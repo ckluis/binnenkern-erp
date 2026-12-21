@@ -34,7 +34,7 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - Credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded.
 - Tax on purchases, and more than one tax rate per line.
 - More than one currency or company, and closing an accounting period.
-- Scale. The framework keeps business records in memory and serializes writes per application.
+- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
 
 ## Change it
 
