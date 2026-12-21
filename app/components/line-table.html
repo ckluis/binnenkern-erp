@@ -1,0 +1,10 @@
+{{$route := .lines}}{{$hide := .hide}}
+<div class="sheet"><table class="lines">
+  <thead><tr><th class="grip">#</th>{{range (presentation $route).Columns}}{{$f := field .}}{{if not (same . $hide)}}<th {{if and (eq $f.Type "number") (not $f.Ref)}}class="num"{{end}}>{{$f.Label}}</th>{{end}}{{end}}</tr></thead>
+  <tbody>{{range $i, $row := .rows}}<tr><td class="grip">{{position $i}}</td>
+  {{range (presentation $route).Columns}}{{$f := field .}}{{$value := index $row .}}{{if same . $hide}}{{continue}}{{end}}
+  {{if $f.Ref}}<td>{{if $value}}{{if eq $f.Ref "ledger"}}<a href="/ledger/{{$value}}"><span class="docnum">{{$value}}</span> {{recordTitle $f.Ref $value}}</a>{{else}}{{recordTitle $f.Ref $value}}{{end}}{{else}}<span class="nil">One-off</span>{{end}}</td>
+  {{else if $f.Unit}}<td class="num">{{if and $value (or $f.Formula (ne $value 0.0))}}{{exact . $value}}{{else}}<span class="nil">–</span>{{end}}</td>
+  {{else if eq $f.Type "number"}}<td class="num">{{if same $value 0}}<span class="nil">–</span>{{else}}{{plain $value}}{{end}}</td>
+  {{else}}<td class="wide">{{coalesce $value}}</td>{{end}}{{end}}</tr>{{end}}</tbody>
+</table></div>

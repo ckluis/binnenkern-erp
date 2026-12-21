@@ -1,7 +1,7 @@
 {{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}
 {{with resource $route}}
 <form id="edit-{{$route}}" class="editor" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
-  <h3>{{title $route}}</h3>
+  {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{range .Fields}}
     {{if .Managed}}{{continue}}{{end}}
     {{$field := .}}{{$value := defaultValue .}}{{if $.id}}{{$value = index $ .Name}}{{end}}
@@ -18,11 +18,11 @@
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if eq .Key "email"}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if not .Optional}}required{{end}}
-        {{if eq .Type "number"}}min="0" step="0.01"{{end}}>
+        {{if eq .Type "number"}}min="0" step="{{.Step}}"{{end}}>
     {{end}}
     </label>
     {{end}}
   {{end}}
-  <button class="primary">{{if $.id}}Save changes{{else}}Create record{{end}}</button>
+  <button class="primary">{{if $.id}}Save changes{{else}}Create {{noun $route}}{{end}}</button>
 </form>
 {{else}}Choose a resource.{{end}}

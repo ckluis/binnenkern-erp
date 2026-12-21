@@ -1,0 +1,8 @@
+{{range commands .route .id}}{{$quiet := or (eq .name "cancel_order" "reopen_order" "void_invoice") (eq .name "cancel_purchase" "reverse_entry")}}{{$box := printf "%s-%v" .name .id}}
+<button type="button" class="{{if $quiet}}outline{{else}}primary{{end}}" popovertarget="{{$box}}">{{.label}}</button>
+<form popover id="{{$box}}" class="actionbox" action="/api/actions/{{.name}}" method="post">
+<strong>{{.label}}</strong><p>{{.description}}</p>
+<input type="hidden" name="id" value="{{.id}}"><input type="hidden" name="version" value="{{.version}}">
+{{range .fields}}<label>{{.Label}}{{if eq .Type "number"}}<input name="{{.Name}}" type="number" min="0" step="{{.Step}}" value="{{plain .Default}}" required {{if eq .Name "pay_amount"}}autofocus{{end}}>{{else}}<input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else}}text{{end}}" value="{{plain .Default}}" autocomplete="off" required {{if .Pattern}}pattern="{{.Pattern}}" title="Use 3 to 64 letters, numbers, dots, dashes or slashes"{{end}} {{if eq .Type "string"}}placeholder="e.g. ACH-20558"{{end}}>{{end}}</label>{{end}}
+<div class="boxfoot"><button type="button" class="outline" popovertarget="{{$box}}" popovertargetaction="hide">Not now</button><button class="{{if eq .name "cancel_order" "void_invoice" "cancel_purchase"}}danger{{else}}primary{{end}}" {{if not .fields}}autofocus{{end}}>{{.label}}</button></div>
+</form>{{end}}

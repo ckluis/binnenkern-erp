@@ -1,19 +1,20 @@
-{{$r:=.route}}{{$p:=presentation $r}}{{$root:=.}}
-<a class="full-page" href="/{{$r}}">← {{title $r}}</a>
-<div class="panelbody docbody">
-<small class="docnum">{{prefix $r}}-{{.id}}</small><h2>{{index . $p.Title}}</h2>
-<div class="doclink"><strong>{{show $p.Value (index . $p.Value)}}</strong><span class="docstate" data-state="{{index . $p.State}}">{{index . $p.State}}</span></div>
-<dl>{{range (resource $r).Fields}}{{if or .Private (and .Managed (ne .Ref "users")) (eq .Key "version" "id" "amount" "name" "status")}}{{continue}}{{end}}
-{{$value:=index $root .Name}}{{if $value}}<dt>{{.Label}}</dt><dd>{{if .Ref}}{{if eq .Ref "users"}}{{(record "users" $value).usr_name}}{{else}}<a data-open href="/{{.Ref}}/{{$value}}">{{recordTitle .Ref $value}} · #{{$value}} ↗</a>{{end}}{{else if eq .Type "date"}}{{date $value}}{{else}}{{$value}}{{end}}</dd>{{end}}{{end}}</dl>
-{{range commands $r .id}}
-<form class="docaction" id="{{.name}}-{{.id}}" action="/api/actions/{{.name}}" method="post">
-<input type="hidden" name="id" value="{{.id}}"><input type="hidden" name="version" value="{{.version}}">
-<p>{{.description}}</p>
-{{range .fields}}<label>{{.Label}}<input name="{{.Name}}" autocomplete="off" required {{if .Pattern}}pattern="{{.Pattern}}"{{end}} placeholder="e.g. PAY-2841"></label>{{end}}
-<button class="primary">{{.label}}</button></form>
-{{else}}{{if and (eq $r "purchases") (eq .pur_status "Requested")}}<p>A different employee must approve this purchase.</p>{{end}}{{end}}
-{{if eq $r "orders"}}{{range related "inv_sor_fk" .sor_id}}<a data-open class="related" href="/invoices/{{inv_id}}">Invoice #{{inv_id}} · {{inv_status}}<small><data>{{inv_amount}}</data> ↗</small></a>{{end}}{{end}}
-{{if eq $r "purchases"}}{{range related "bil_pur_fk" .pur_id}}<a data-open class="related" href="/bills/{{bil_id}}">Bill #{{bil_id}} · {{bil_status}}<small><data>{{bil_amount}}</data> ↗</small></a>{{end}}{{end}}
-{{if ne $r "postings"}}{{$key:="jrn_sor_fk"}}{{$source:=.id}}{{if eq $r "invoices"}}{{$source = .inv_sor_fk}}{{end}}{{if or (eq $r "purchases") (eq $r "bills")}}{{$key = "jrn_pur_fk"}}{{if eq $r "bills"}}{{$source = .bil_pur_fk}}{{end}}{{end}}
-{{range related $key $source}}<a class="related" data-open href="/postings/{{jrn_id}}">#{{jrn_id}} · {{jrn_debit}} / {{jrn_credit}}<small><data>{{jrn_amount}}</data> ↗</small></a>{{end}}{{end}}
-<activity-timeline></activity-timeline></div>
+{{$r := .route}}{{$p := presentation $r}}{{$root := .}}{{$state := index . $p.State}}{{$edit := editable $r .id}}{{$lines := index (lineRoutes $r) 0}}{{$hide := ""}}{{if eq $r "orders"}}{{$hide = "sol_lac_fk"}}{{else if eq $r "invoices"}}{{$hide = "ivl_lac_fk"}}{{end}}
+<div class="doc">
+<header class="dochead">
+  <div class="docid"><span class="docnum">{{prefix $r}}-{{.id}}</span><span class="docstate" data-state="{{if and (eq $r "invoices") (eq $state "Open") (gt .inv_paid 0.0)}}Partly paid{{else}}{{$state}}{{end}}">{{if and (eq $r "invoices") (eq $state "Open")}}{{if gt .inv_paid 0.0}}Partly paid{{else}}Open{{end}}{{else if and (eq $r "bills") (eq $state "Open")}}{{if gt .bil_paid 0.0}}Partly paid{{else}}Open{{end}}{{else}}{{$state}}{{end}}</span>
+  {{if and $p.Due (eq $state "Open")}}{{$due := index . $p.Due}}<span class="{{if lt $due (today 0)}}doclate{{else}}quiet{{end}}">{{if lt $due (today 0)}}Overdue since{{else}}Due{{end}} {{date $due}}</span>{{end}}</div>
+  <div class="doctitle"><div><h1>{{index . $p.Title}}</h1><p>{{template "document-party" .}}</p></div>
+  <div class="docactions">{{if eq $r "purchases"}}{{if and (eq .pur_status "Requested") (same .pur_usr_fk (principal).User)}}<span class="quiet">A colleague must approve this</span>{{end}}{{end}}<document-actions></document-actions></div></div>
+  {{if eq $r "orders"}}{{if ne $state "Cancelled"}}{{template "document-steps" (dict "state" $state "steps" (words "Draft Booked Released Delivered"))}}{{end}}
+  {{else if eq $r "purchases"}}{{if ne $state "Cancelled"}}{{template "document-steps" (dict "state" $state "steps" (words "Requested Approved Received"))}}{{end}}{{end}}
+</header>
+<div class="docgrid {{if $edit}}drafting{{end}}">
+<section class="docmain">
+{{if $edit}}<document-form></document-form>
+{{else}}{{template "line-table" (dict "lines" $lines "rows" (lines $lines .id) "hide" $hide)}}
+<div class="docfoot">{{if eq $r "postings"}}<p class="balanced">{{template "icon-check"}}Debits equal credits</p>{{end}}{{template "document-totals" (dict "route" $r "row" . "live" false "new" false)}}</div>{{end}}
+{{if eq $r "invoices" "bills"}}{{$paid := related (printf "pay_%s_fk" (prefix $r)) .id}}
+<h4 class="sub">Payments</h4>{{if $paid}}<div class="sheet"><table class="lines"><tbody>{{range $paid}}<tr><td><a data-open href="/payments/{{pay_id}}">{{pay_reference}}</a></td><td>{{date .pay_date}}</td><td class="num">{{exact "pay_amount" .pay_amount}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="nil">No payments recorded yet.</p>{{end}}{{end}}
+</section>
+<aside class="docside"><document-links></document-links><activity-timeline></activity-timeline></aside>
+</div></div>

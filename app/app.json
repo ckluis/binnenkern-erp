@@ -2634,6 +2634,17 @@
         "booked",
         "released",
         "delivered"
+      ],
+      "Columns": [
+        "sor_name",
+        "sor_acc_fk",
+        "sor_booked",
+        "sor_reference"
+      ],
+      "Totals": [
+        "sor_subtotal",
+        "sor_tax",
+        "sor_amount"
       ]
     },
     "invoices": {
@@ -2645,7 +2656,14 @@
         "overdue",
         "paid"
       ],
-      "Due": "inv_due"
+      "Due": "inv_due",
+      "Totals": [
+        "inv_subtotal",
+        "inv_tax",
+        "inv_amount",
+        "inv_paid",
+        "inv_balance"
+      ]
     },
     "purchases": {
       "Title": "pur_name",
@@ -2655,6 +2673,13 @@
         "requested",
         "approved",
         "received"
+      ],
+      "Columns": [
+        "pur_name",
+        "pur_sup_fk"
+      ],
+      "Totals": [
+        "pur_amount"
       ]
     },
     "bills": {
@@ -2666,7 +2691,12 @@
         "overdue",
         "paid"
       ],
-      "Due": "bil_due"
+      "Due": "bil_due",
+      "Totals": [
+        "bil_amount",
+        "bil_paid",
+        "bil_balance"
+      ]
     },
     "postings": {
       "Title": "jrn_name",
@@ -2674,6 +2704,13 @@
       "Value": "jrn_amount",
       "Views": [
         "manual"
+      ],
+      "Columns": [
+        "jrn_name",
+        "jrn_date"
+      ],
+      "Totals": [
+        "jrn_amount"
       ]
     },
     "payments": {
@@ -2688,6 +2725,55 @@
     "products": {
       "Title": "prd_name",
       "Value": "prd_price"
+    },
+    "order_lines": {
+      "Columns": [
+        "sol_prd_fk",
+        "sol_name",
+        "sol_quantity",
+        "sol_price",
+        "sol_discount",
+        "sol_rate",
+        "sol_lac_fk",
+        "sol_amount"
+      ]
+    },
+    "invoice_lines": {
+      "Columns": [
+        "ivl_name",
+        "ivl_quantity",
+        "ivl_price",
+        "ivl_discount",
+        "ivl_rate",
+        "ivl_lac_fk",
+        "ivl_amount"
+      ]
+    },
+    "purchase_lines": {
+      "Columns": [
+        "pul_name",
+        "pul_quantity",
+        "pul_price",
+        "pul_lac_fk",
+        "pul_amount"
+      ]
+    },
+    "bill_lines": {
+      "Columns": [
+        "bll_name",
+        "bll_quantity",
+        "bll_price",
+        "bll_lac_fk",
+        "bll_amount"
+      ]
+    },
+    "posting_lines": {
+      "Columns": [
+        "jln_lac_fk",
+        "jln_memo",
+        "jln_debit",
+        "jln_credit"
+      ]
     }
   },
   "Quality": {

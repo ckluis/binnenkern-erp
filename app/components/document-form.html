@@ -1,0 +1,13 @@
+{{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}{{$lines := index (lineRoutes $route) 0}}
+<form id="document-{{$route}}" class="docform" action="/actions/{{$route}}{{if .id}}/{{.id}}{{end}}" method="post" data-calculate="{{$route}}" {{if .id}}data-record="{{.id}}" data-create="no"{{else}}data-create="yes" data-then{{end}}>
+{{if .id}}{{$version := fieldname $route "version"}}<input type="hidden" name="{{$version}}" value="{{index . $version}}">{{end}}
+{{if not .id}}{{with query "sor_opp_fk"}}{{if eq $route "orders"}}<input type="hidden" name="sor_opp_fk" value="{{.}}">{{end}}{{end}}{{end}}
+<div class="docfields">{{range (presentation $route).Columns}}{{$f := field .}}{{$value := defaultValue $f}}{{if $.id}}{{$value = index $ .}}{{end}}
+<label {{if eq . (presentation $route).Title}}class="lead"{{end}}>{{$f.Label}}
+{{if $f.Ref}}{{template "reference" (reference $route $f $value (not $f.Optional))}}
+{{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
+{{if .id}}{{template "line-editor" (dict "lines" $lines "rows" (lines $lines .id) "blanks" (spares 1 (len (lines $lines .id))))}}
+{{else}}{{template "line-editor" (dict "lines" $lines "rows" nil "blanks" (spares 4 0))}}{{end}}
+<div class="docfoot"><p data-problem role="status" hidden></p>{{template "document-totals" (dict "route" $route "row" . "live" true "new" (not .id))}}</div>
+<div class="savebar"><span>{{if .id}}Unsaved changes{{else}}Nothing is saved yet{{end}}</span><div class="spacer"></div>{{if .id}}<button type="reset" class="outline" data-discard>Discard</button>{{end}}<button class="primary">{{if .id}}Save changes{{else if eq $route "postings"}}Post entry{{else if eq $route "purchases"}}Request purchase{{else}}Create draft{{end}}</button></div>
+</form>

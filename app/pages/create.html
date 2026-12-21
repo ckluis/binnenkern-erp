@@ -8,8 +8,8 @@
   <link rel="stylesheet" href="/static/workspace.css">
 </head>
 <body>
-<main record="new" live>
-  <a class="full-page" href="/opportunities">← Workspace</a>
-  <div class="panelbody"><div class="identity"><h2>New record</h2><div class="spacer"></div><feedback-box></feedback-box></div><record-form></record-form></div>
-</main>
-</body></html>
+<div id="app"><workspace-nav></workspace-nav><section id="center"><document-bar></document-bar>
+<main id="content" record="new" live>{{$r := query "resource"}}
+{{if eq $r "orders" "purchases" "postings"}}<div class="doc"><header class="dochead"><h1>New {{if eq $r "orders"}}sales order{{else if eq $r "purchases"}}purchase{{else}}journal entry{{end}}</h1></header><document-form></document-form></div>
+{{else}}<div class="doc narrow"><header class="dochead"><h1>New {{if $r}}{{noun $r}}{{else}}record{{end}}</h1></header><record-form></record-form></div>{{end}}
+</main></section></div></body></html>

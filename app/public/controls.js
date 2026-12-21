@@ -39,7 +39,7 @@
   const active=new URL(location.href),mount=document.querySelector('script[data-base]')?.dataset
   active.hash=''
   if(mount?.home&&(active.pathname===mount.base||active.pathname===mount.base+'/'))active.pathname=mount.base+mount.home
-  for(const link of sidebar.querySelectorAll('a'))link.classList.toggle('current',link.href===active.href)
+  for(const link of sidebar.querySelectorAll('a'))link.classList.toggle('current',link.href===active.href||!new URL(link.href).search&&active.pathname.startsWith(new URL(link.href).pathname+'/'))
  }
  bookmarks()
  document.addEventListener('click',e=>{

@@ -1,11 +1,12 @@
 package erp_test
 
 import (
-	bk "github.com/ckluis/binnenkern/framework"
 	"net/http/httptest"
 	"os"
 	"strings"
 	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
 )
 
 func TestCommerce(t *testing.T) {
@@ -21,37 +22,73 @@ func TestCommerce(t *testing.T) {
 	}
 	a := open(t, o)
 	for _, r := range []string{"orders", "invoices", "purchases", "bills", "postings"} {
-		has(t, a.get("/"+r), "document-register", "To collect")
-		has(t, a.get("/"+r+"/1"), "document-detail")
+		has(t, a.get("/"+r), `class="register"`)
+		has(t, a.get("/"+r+"/1"), `class="doc"`, `class="lines`)
 	}
-	has(t, a.get("/accounts/4"), "Enterprise support", "Open invoices")
+	for _, r := range []string{"payments", "products", "suppliers"} {
+		has(t, a.get("/"+r), `class="register"`)
+		has(t, a.get("/"+r+"/1"), `class="doc narrow"`)
+	}
+	has(t, a.get("/accounts/4"), "Enterprise support", "Open invoices", "New order for this account")
 	has(t, a.get("/opportunities/103"), "Sales order #1")
-	if s := a.rpc("tools/list", "{}"); strings.Contains(s, "update_invoices") || strings.Contains(s, "create_postings") {
+	if s := a.rpc("tools/list", "{}"); strings.Contains(s, "update_invoices") || strings.Contains(s, "create_payments") {
 		t.Fatal("direct financial writes advertised")
 	}
-	a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_amount":440,"pur_status":"Requested","pur_vendor":"West","pur_usr_fk":2}`, 422)
-	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_amount":440,"pur_status":"Requested","pur_vendor":"West"}`, 200), `"pur_usr_fk":1`)
-	a.do("POST", "/api/actions/approve_purchase", `{"id":4,"version":1}`, 403)
-	a.do("POST", "/api/postings", `{}`, 422)
-	a.do("PATCH", "/api/invoices/1", `{"inv_amount":10,"inv_version":1}`, 422)
+
+	// The preview and the saved order price lines the same way.
+	order := `"sor_name":"Dock refit","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":1,"sol_quantity":3,"sol_discount":10},{"sol_prd_fk":3,"sol_quantity":2.5}]`
+	has(t, a.do("POST", "/api/orders", `{`+order+`}`, 200), `"sor_id":7`, `"sor_status":"Draft"`)
+	// 3 x 1850 less 10% is 4995, plus 500 of untaxed work. Tax is 412.09.
+	has(t, a.get("/api/orders/7"), `"sor_subtotal":5495`, `"sor_tax":412.09`, `"sor_amount":5907.09`)
+	has(t, a.get("/orders/7"), "$5,907.09", "Book order", `name="order_lines[0][sol_quantity]"`)
+	a.do("POST", "/api/orders", `{"sor_name":"Empty","sor_acc_fk":1,"order_lines":[]}`, 422)
+	a.do("PATCH", "/api/orders/7", `{"sor_amount":1,"sor_version":1}`, 422)
+
+	a.do("POST", "/api/actions/release_order", `{"id":7,"version":1}`, 409)
+	a.do("POST", "/api/actions/book_order", `{"id":7,"version":1}`, 200)
+	a.do("PATCH", "/api/orders/7", `{"sor_name":"Changed after booking","sor_version":2}`, 422)
+	a.do("POST", "/api/actions/release_order", `{"id":7,"version":2}`, 200)
+	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3}`, 200)
+	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3}`, 409)
+	has(t, a.get("/orders/7"), "INV-4", "JRN-12")
+	has(t, a.get("/api/invoices/4"), `"inv_amount":5907.09`, `"inv_balance":5907.09`)
+	has(t, a.get("/postings/12"), "Receivables", "Product sales", "Services", "Sales tax payable", "$412.09")
+
+	// Payments can be partial, but never more than what is due.
+	pay := `"pay_date":"2026-12-21","pay_reference":`
+	a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":1,"pay_amount":5907.10,`+pay+`"BANK-41"}`, 422)
+	has(t, a.rpc("tools/call", `{"name":"act_collect_invoice","arguments":{"id":4,"version":1,"pay_amount":907.09,`+pay+`"BANK-42"}}`), "Open")
+	has(t, a.get("/invoices/4"), "Partly paid", "$5,000.00", "BANK-42")
+	a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":2,"pay_amount":1000,`+pay+`"BANK-42"}`, 422)
+	a.do("POST", "/api/actions/void_invoice", `{"id":4,"version":2}`, 409)
+	has(t, a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":2,"pay_amount":5000,`+pay+`"BANK-43"}`, 200), `"inv_status":"Paid"`)
+
+	// Winning a deal drafts an order that sales can still change.
 	a.do("POST", "/api/actions/win_deal", `{"id":100,"version":1}`, 200)
-	has(t, a.get("/orders/3"), "Route optimization", "Release order")
-	a.do("POST", "/api/actions/deliver_order", `{"id":3,"version":1}`, 409)
-	a.do("POST", "/api/actions/release_order", `{"id":3,"version":1}`, 200)
-	a.do("POST", "/api/actions/deliver_order", `{"id":3,"version":2}`, 200)
-	a.do("POST", "/api/actions/deliver_order", `{"id":3,"version":2}`, 409)
-	has(t, a.get("/orders/3"), "Invoice #2", "Receivables")
-	has(t, a.get("/invoices/2"), "Record full payment")
-	has(t, a.rpc("tools/call", `{"name":"act_collect_invoice","arguments":{"id":2,"version":1,"inv_reference":"BANK-42"}}`), "Paid")
-	a.do("POST", "/api/actions/collect_invoice", `{"id":1,"version":1,"inv_reference":"BANK-42"}`, 422)
-	has(t, a.get("/api/invoices/1"), `"inv_status":"Open"`)
-	has(t, a.get("/api/postings/4"), "Cash", "Receivables", "185000")
-	a.do("GET", "/api/postings/5", "", 404)
+	has(t, a.get("/orders/8"), "Route optimization", "Book order", "data-calculate")
+
+	// A purchase records who asked for it, and that person cannot approve it.
+	a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_sup_fk":3,"pur_usr_fk":2,"purchase_lines":[{"pul_name":"Servers","pul_quantity":4,"pul_price":110,"pul_lac_fk":6100}]}`, 422)
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_sup_fk":3,"purchase_lines":[{"pul_name":"Servers","pul_quantity":4,"pul_price":110,"pul_lac_fk":6100}]}`, 200), `"pur_usr_fk":1`)
+	has(t, a.get("/api/purchases/6"), `"pur_amount":440`)
+	a.do("POST", "/api/actions/approve_purchase", `{"id":6,"version":1}`, 403)
 	a.do("POST", "/api/actions/receive_purchase", `{"id":2,"version":1}`, 200)
-	a.do("POST", "/api/actions/settle_bill", `{"id":2,"version":1,"bil_reference":"PAY-12"}`, 200)
-	has(t, a.get("/api/postings/6"), "Payables", "Cash", "8400")
-	has(t, a.get("/api/reports/working_capital"), `"Net":176600.00`, `"Net":56000.00`, `"Net":-3200.00`)
-	has(t, a.get("/postings"), "Account balances", "176,600")
+	has(t, a.get("/purchases/2"), "BIL-4")
+	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1200,`+pay+`"PAY-12"}`, 200)
+	has(t, a.get("/bills/1"), "Partly paid", "$2,000.00")
+
+	// Entries balance to the cent, and a posted entry is reversed, not edited.
+	entry := func(credit string) string {
+		return `{"jrn_name":"Accrual","posting_lines":[{"jln_lac_fk":6000,"jln_debit":500.25},{"jln_lac_fk":2000,"jln_credit":` + credit + `}]}`
+	}
+	a.do("POST", "/api/postings", `{}`, 422)
+	a.do("POST", "/api/postings", entry("500.24"), 422)
+	has(t, a.do("POST", "/api/postings", entry("500.25"), 200), `"jrn_id":17`)
+	a.do("PATCH", "/api/postings/17", `{"jrn_name":"Other","jrn_version":1}`, 422)
+	a.do("POST", "/api/actions/reverse_entry", `{"id":17,"version":1}`, 200)
+	has(t, a.get("/postings/18"), "$500.25", "Operating expenses")
+	has(t, a.get("/ledger"), "In balance", "Total assets")
+	has(t, a.get("/ledger/1100"), "journal lines by posting date")
 }
 
 func TestCommerceRoles(t *testing.T) {
@@ -72,23 +109,23 @@ func TestCommerceRoles(t *testing.T) {
 	a.token = "ops"
 	has(t, a.get("/orders"), "Release order")
 	a.do("POST", "/api/actions/receive_purchase", `{"id":1,"version":2}`, 200)
-	a.do("POST", "/api/actions/settle_bill", `{"id":2,"version":1,"bil_reference":"ABC"}`, 403)
+	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1,"pay_date":"2026-12-21","pay_reference":"ABC"}`, 403)
 	a.token = "finance"
-	has(t, a.get("/bills"), "Warehouse site survey", "Record full payment")
-	has(t, a.rpc("tools/call", `{"name":"act_settle_bill","arguments":{"id":2,"version":1,"bil_reference":"BANK-123"}}`), "Paid")
-	has(t, a.get("/api/reports/working_capital"), "52800")
+	has(t, a.get("/bills"), "Warehouse site survey", "Record payment")
+	has(t, a.rpc("tools/call", `{"name":"act_settle_bill","arguments":{"id":1,"version":1,"pay_amount":3200,"pay_date":"2026-12-21","pay_reference":"BANK-123"}}`), "Paid")
+	has(t, a.get("/api/reports/trial_balance"), "278033.32")
 }
 
 func TestScenariosAndLocales(t *testing.T) {
 	a := open(t, bk.Options{Dir: "app"})
 	has(t, a.get("/api/evaluations?replay=1"), "Order to cash", "Purchase to payment")
-	for locale, want := range map[string]string{"en-US": "-$56,000", "nl-NL": "-56.000,00", "de-DE": "-56.000,00"} {
-		r := httptest.NewRequest("GET", "http://localhost/app/postings", nil)
+	for locale, want := range map[string]string{"en-US": "$250,000.00", "nl-NL": "250.000,00", "de-DE": "250.000,00"} {
+		r := httptest.NewRequest("GET", "http://localhost/app/ledger", nil)
 		r.Header.Set("Accept-Language", locale)
 		w := httptest.NewRecorder()
 		a.h.ServeHTTP(w, r)
 		if w.Code != 200 || !strings.Contains(w.Body.String(), want) {
-			t.Errorf("%s: status %d, missing credit %s", locale, w.Code, want)
+			t.Errorf("%s: status %d, missing equity %s", locale, w.Code, want)
 		}
 	}
 }

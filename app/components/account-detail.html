@@ -1,6 +1,7 @@
 {{$unpaid := scope (related "inv_acc_fk" .acc_id) "invoices" "open"}}
-<a class="doclink" href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">Open invoices · {{len $unpaid}}<strong>{{show "inv_amount" (total $unpaid "inv_amount")}} ↗</strong></a>
-{{range related "sor_acc_fk" .acc_id}}<a class="related" data-open href="/orders/{{sor_id}}">SO-{{sor_id}} · {{sor_name}}<small>{{sor_status}} ↗</small></a>{{end}}
+<a class="doclink" href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">Open invoices · {{len $unpaid}}<strong>{{show "inv_balance" (total $unpaid "inv_balance")}} ↗</strong></a>
+{{range related "sor_acc_fk" .acc_id}}<a class="related" data-open href="/orders/{{sor_id}}">SOR-{{sor_id}} · {{sor_name}}<small>{{sor_status}} ↗</small></a>{{end}}
+<a class="related" href="/create?resource=orders&amp;sor_acc_fk={{acc_id}}">{{template "icon-add"}}New order for this account</a>
 {{$deals := related "opp_acc_fk" .acc_id}}
 <div class="stats">
   <section>Open<h2>{{show "opp_amount" (total (scope $deals "opportunities" "open") "opp_amount")}}</h2></section>

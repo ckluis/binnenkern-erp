@@ -1,0 +1,11 @@
+{{$at := .i}}{{$route := .route}}{{$row := .row}}
+<tr data-line {{if .spare}}data-spare{{end}}>
+  <td class="grip"><button type="button" tabindex="-1" data-move-line aria-label="Drag to reorder"><span data-position></span></button>
+    {{if $row}}{{$id := fieldname $route "id"}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{index $row $id}}">{{end}}</td>
+  {{range (presentation $route).Columns}}{{$f := field .}}{{$value := ""}}{{if $row}}{{$value = index $row .}}{{else if and $f.Default (not $f.From) (not $f.Unit)}}{{$value = $f.Default}}{{end}}
+  {{if $f.Formula}}<td class="num"><output data-show="{{.}}">{{if $row}}{{exact . $value}}{{end}}</output></td>
+  {{else if $f.Ref}}<td class="pick">{{template "reference" (lineReference $route $at . $value)}}</td>
+  {{else if eq $f.Type "number"}}<td class="num"><input type="number" inputmode="decimal" name="{{lineName $route $at .}}" value="{{if not (and $f.Unit (same $value 0))}}{{inputAmount $f $value}}{{end}}" min="0" {{with $f.Maximum}}max="{{.}}"{{end}} step="{{$f.Step}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" {{if $f.Unit}}placeholder="0.00"{{end}}></td>
+  {{else}}<td class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" placeholder="{{$f.Label}}"></td>{{end}}{{end}}
+  <td class="drop"><button type="button" data-remove-line aria-label="Remove line">{{template "icon-close"}}</button></td>
+</tr>
