@@ -1029,6 +1029,16 @@
       "order": 3,
       "invoice": 2,
       "credit": 2
+    },
+    {
+      "id": 16,
+      "version": 1,
+      "name": "Sensor freight",
+      "status": "Posted",
+      "date": "2026-12-10",
+      "purchase": 4,
+      "bill": 2,
+      "return": 1
     }
   ],
   "ledger": [
@@ -1678,7 +1688,8 @@
       "name": "Access switch",
       "quantity": 6,
       "price": 900,
-      "lac_fk": 1500
+      "lac_fk": 1500,
+      "rate": 8.25
     },
     {
       "id": 4,
@@ -2329,6 +2340,24 @@
       "lac_fk": 5000,
       "debit": 0.0,
       "credit": 369.0
+    },
+    {
+      "id": 49,
+      "version": 1,
+      "jrn_fk": 16,
+      "position": 1,
+      "lac_fk": 2000,
+      "debit": 180.0,
+      "credit": 0.0
+    },
+    {
+      "id": 50,
+      "version": 1,
+      "jrn_fk": 16,
+      "position": 2,
+      "lac_fk": 6000,
+      "debit": 0.0,
+      "credit": 180.0
     }
   ],
   "movements": [
@@ -2836,6 +2865,34 @@
       "lac_fk": 4000,
       "stocked": true,
       "average": 61.5
+    }
+  ],
+  "returns": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Sensor freight",
+      "status": "Posted",
+      "receipt": 1,
+      "bill": 2,
+      "supplier": 4,
+      "date": "2026-12-10",
+      "reason": "Customs handling was billed twice",
+      "open": 0
+    }
+  ],
+  "return_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "ret_fk": 1,
+      "position": 1,
+      "rcl_fk": 2,
+      "name": "Customs handling",
+      "quantity": 1,
+      "returned": 0,
+      "price": 180,
+      "lac_buy_fk": 6000
     }
   ]
 }

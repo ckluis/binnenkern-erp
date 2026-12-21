@@ -723,6 +723,15 @@
         "default": 6000
       },
       {
+        "name": "prd_tax_buy",
+        "label": "Purchase tax %",
+        "type": "number",
+        "description": "Default tax rate when this product is bought. Use zero for goods you resell tax free.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "prd_reorder",
         "label": "Reorder at",
         "type": "number",
@@ -802,6 +811,13 @@
         "description": "Supplier headquarters.",
         "limit": 160,
         "optional": true
+      },
+      {
+        "name": "sup_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Whether you get the tax this supplier charges back from the tax office, such as VAT. Tax you cannot reclaim is part of the cost.",
+        "default": false
       }
     ]
   },
@@ -1873,13 +1889,39 @@
         "managed": true
       },
       {
-        "name": "pur_amount",
-        "label": "Total",
+        "name": "pur_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Copied from the supplier when the purchase is written. Reclaimed tax is posted to its own account. Other tax is part of the cost.",
+        "default": false,
+        "from": "pur_sup_fk.sup_reclaim"
+      },
+      {
+        "name": "pur_subtotal",
+        "label": "Subtotal",
         "type": "number",
-        "description": "Sum of the purchase lines.",
+        "description": "Sum of the line amounts before tax.",
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(pul_amount)"
+      },
+      {
+        "name": "pur_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sum of the tax on every line.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pul_tax)"
+      },
+      {
+        "name": "pur_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pur_subtotal + pur_tax"
       },
       {
         "name": "pur_received",
@@ -1959,6 +2001,16 @@
         "minimum": 0
       },
       {
+        "name": "pul_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Tax rate the supplier charges on this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "pul_prd_fk.prd_tax_buy"
+      },
+      {
         "name": "pul_lac_fk",
         "label": "Account",
         "type": "integer",
@@ -1970,10 +2022,19 @@
         "name": "pul_amount",
         "label": "Amount",
         "type": "number",
-        "description": "Quantity times unit cost.",
+        "description": "Quantity times unit cost, before tax.",
         "unit": "USD",
         "minimum": 0,
         "formula": "pul_quantity * pul_price"
+      },
+      {
+        "name": "pul_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Amount times the tax rate.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pul_amount * pul_rate / 100"
       },
       {
         "name": "pul_received",
@@ -2048,13 +2109,31 @@
         "default": "$today"
       },
       {
+        "name": "rcp_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Value of what arrived, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rcl_amount)"
+      },
+      {
+        "name": "rcp_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax on what arrived.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rcl_tax)"
+      },
+      {
         "name": "rcp_amount",
         "label": "Total",
         "type": "number",
-        "description": "Sum of the receipt lines.",
+        "description": "Value of what arrived, with tax. The supplier bill has the same total.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "sum(rcl_amount)"
+        "formula": "rcp_subtotal + rcp_tax"
       },
       {
         "name": "rcp_stock",
@@ -2064,6 +2143,23 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "sum(rcl_cost)"
+      },
+      {
+        "name": "rcp_reclaimed",
+        "label": "Tax to reclaim",
+        "type": "number",
+        "description": "Tax posted to the account for tax to reclaim.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rcl_reclaimed)"
+      },
+      {
+        "name": "rcp_left",
+        "label": "Units left to return",
+        "type": "number",
+        "description": "Units that have not been credited by the supplier.",
+        "minimum": 0,
+        "formula": "sum(rcl_left)"
       }
     ]
   },
@@ -2139,6 +2235,22 @@
         "unit": "USD"
       },
       {
+        "name": "rcl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Tax rate from the purchase.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "rcl_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Whether the tax on this line can be reclaimed.",
+        "default": false
+      },
+      {
         "name": "rcl_amount",
         "label": "Amount",
         "type": "number",
@@ -2146,6 +2258,33 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "rcl_quantity * rcl_price"
+      },
+      {
+        "name": "rcl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Amount times the tax rate.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rcl_amount * rcl_rate / 100"
+      },
+      {
+        "name": "rcl_reclaimed",
+        "label": "Tax to reclaim",
+        "type": "number",
+        "description": "Tax that is not part of the cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rcl_tax * rcl_reclaim"
+      },
+      {
+        "name": "rcl_landed",
+        "label": "Cost with tax",
+        "type": "number",
+        "description": "Amount plus the tax that cannot be reclaimed.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rcl_amount + rcl_tax - rcl_reclaimed"
       },
       {
         "name": "rcl_taken",
@@ -2159,19 +2298,455 @@
         "name": "rcl_cost",
         "label": "Stock value",
         "type": "number",
-        "description": "Part of the amount that went into stock.",
+        "description": "Cost of the units that went into stock, with tax that cannot be reclaimed.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "rcl_taken * rcl_price"
+        "formula": "rcl_landed * rcl_stocked"
       },
       {
         "name": "rcl_expense",
         "label": "Expense",
         "type": "number",
-        "description": "Part of the amount booked to the account of the purchase line.",
+        "description": "Cost posted straight to an account, because nothing went into stock.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "rcl_amount - rcl_cost"
+        "formula": "rcl_landed - rcl_cost"
+      },
+      {
+        "name": "rcl_credited",
+        "label": "Credited",
+        "type": "number",
+        "description": "Units the supplier has credited.",
+        "minimum": 0,
+        "formula": "sum(rtl_quantity)"
+      },
+      {
+        "name": "rcl_left",
+        "label": "Left to return",
+        "type": "number",
+        "description": "Units that have not been credited.",
+        "minimum": 0,
+        "formula": "rcl_quantity - rcl_credited"
+      },
+      {
+        "name": "rcl_returnable",
+        "label": "Can leave stock",
+        "type": "number",
+        "description": "Units that can still be sent back from stock.",
+        "minimum": 0,
+        "formula": "rcl_left * rcl_stocked"
+      },
+      {
+        "name": "rcl_credited_net",
+        "label": "Amount credited",
+        "type": "number",
+        "description": "Amount credited so far, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_amount)"
+      },
+      {
+        "name": "rcl_credited_tax",
+        "label": "Tax credited",
+        "type": "number",
+        "description": "Tax credited so far.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_tax)"
+      }
+    ]
+  },
+  {
+    "route": "returns",
+    "table": "supplier_return_ret",
+    "fields": [
+      {
+        "name": "ret_id",
+        "label": "Supplier return ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ret_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ret_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Copied from the receipt.",
+        "limit": 256
+      },
+      {
+        "name": "ret_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A return is final once posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "ret_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "The receipt these goods arrived with.",
+        "key": "receipt"
+      },
+      {
+        "name": "ret_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "The bill this return lowers.",
+        "key": "bill"
+      },
+      {
+        "name": "ret_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "The supplier who takes the goods back.",
+        "key": "supplier"
+      },
+      {
+        "name": "ret_date",
+        "label": "Returned on",
+        "type": "date",
+        "description": "Posting date of the return.",
+        "default": "$today"
+      },
+      {
+        "name": "ret_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the supplier credits this.",
+        "limit": 160
+      },
+      {
+        "name": "ret_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Amount credited before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_amount)"
+      },
+      {
+        "name": "ret_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax credited.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_tax)"
+      },
+      {
+        "name": "ret_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ret_subtotal + ret_tax"
+      },
+      {
+        "name": "ret_open",
+        "label": "Was still due",
+        "type": "number",
+        "description": "What the bill still had open when the goods went back.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "ret_applied",
+        "label": "Taken off the bill",
+        "type": "number",
+        "description": "The part that lowered what you still had to pay.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "min(ret_amount, ret_open)"
+      },
+      {
+        "name": "ret_refunded",
+        "label": "Received back",
+        "type": "number",
+        "description": "Refunds the supplier has paid.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pay_amount)"
+      },
+      {
+        "name": "ret_balance",
+        "label": "Refund due",
+        "type": "number",
+        "description": "What the supplier still has to pay back.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ret_amount - ret_applied - ret_refunded"
+      },
+      {
+        "name": "ret_reclaimed",
+        "label": "Tax no longer reclaimed",
+        "type": "number",
+        "description": "Tax taken off the account for tax to reclaim.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_reclaimed)"
+      },
+      {
+        "name": "ret_cost",
+        "label": "Taken out of stock",
+        "type": "number",
+        "description": "Value of the goods that left stock, at their average cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_cost)"
+      },
+      {
+        "name": "ret_value",
+        "label": "Credit for stocked goods",
+        "type": "number",
+        "description": "What the supplier credits for products kept in stock.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_value)"
+      },
+      {
+        "name": "ret_gain",
+        "label": "Credited above cost",
+        "type": "number",
+        "description": "Credit above the value that left stock.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(ret_value - ret_cost, 0)"
+      },
+      {
+        "name": "ret_loss",
+        "label": "Credited below cost",
+        "type": "number",
+        "description": "Value that left stock above the credit.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(ret_cost - ret_value, 0)"
+      }
+    ]
+  },
+  {
+    "route": "return_lines",
+    "table": "supplier_return_line_rtl",
+    "fields": [
+      {
+        "name": "rtl_id",
+        "label": "Supplier return line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rtl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rtl_ret_fk",
+        "label": "Supplier return",
+        "type": "integer",
+        "description": "The return this line belongs to."
+      },
+      {
+        "name": "rtl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "rtl_rcl_fk",
+        "label": "Receipt line",
+        "type": "integer",
+        "description": "The receipt line this return takes from."
+      },
+      {
+        "name": "rtl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product returned. Empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "rtl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What is credited.",
+        "limit": 160
+      },
+      {
+        "name": "rtl_quantity",
+        "label": "Credited",
+        "type": "number",
+        "description": "Units the supplier credits.",
+        "minimum": 0
+      },
+      {
+        "name": "rtl_returned",
+        "label": "Sent back",
+        "type": "number",
+        "description": "Units that leave your stock. Leave out what you no longer have.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rtl_kept",
+        "label": "Credited but not sent back",
+        "type": "number",
+        "description": "Units credited without leaving stock.",
+        "minimum": 0,
+        "formula": "rtl_quantity - rtl_returned"
+      },
+      {
+        "name": "rtl_price",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Unit cost on the receipt.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rtl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Tax rate on the receipt.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "rtl_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Whether the tax on this line was reclaimed.",
+        "default": false
+      },
+      {
+        "name": "rtl_lac_buy_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Account the cost was posted to."
+      },
+      {
+        "name": "rtl_before",
+        "label": "Credited before",
+        "type": "number",
+        "description": "Units credited by earlier returns.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rtl_net_before",
+        "label": "Amount credited before",
+        "type": "number",
+        "description": "Amount credited by earlier returns.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rtl_tax_before",
+        "label": "Tax credited before",
+        "type": "number",
+        "description": "Tax credited by earlier returns.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rtl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Credit before tax. Returns of one line always add up to its receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "(rtl_before + rtl_quantity) * rtl_price - rtl_net_before"
+      },
+      {
+        "name": "rtl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax credited.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "(rtl_net_before + rtl_amount) * rtl_rate / 100 - rtl_tax_before"
+      },
+      {
+        "name": "rtl_reclaimed",
+        "label": "Tax no longer reclaimed",
+        "type": "number",
+        "description": "The part of the tax that was reclaimed.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtl_tax * rtl_reclaim"
+      },
+      {
+        "name": "rtl_landed",
+        "label": "Cost with tax",
+        "type": "number",
+        "description": "Credit that lowers a cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtl_amount + rtl_tax - rtl_reclaimed"
+      },
+      {
+        "name": "rtl_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Whether these goods went into stock.",
+        "default": false
+      },
+      {
+        "name": "rtl_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Average cost of one unit when it left stock, in USD.",
+        "minimum": 0,
+        "default": 0,
+        "from": "rtl_prd_fk.prd_average"
+      },
+      {
+        "name": "rtl_taken",
+        "label": "Out of stock",
+        "type": "number",
+        "description": "Units that left stock.",
+        "minimum": 0,
+        "formula": "rtl_returned * rtl_stocked"
+      },
+      {
+        "name": "rtl_cost",
+        "label": "Stock value",
+        "type": "number",
+        "description": "Value of the units that left stock.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtl_taken * rtl_average"
+      },
+      {
+        "name": "rtl_value",
+        "label": "Credit for stocked goods",
+        "type": "number",
+        "description": "Credit for a product kept in stock.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtl_landed * rtl_stocked"
+      },
+      {
+        "name": "rtl_expense",
+        "label": "Lower expense",
+        "type": "number",
+        "description": "Credit for something that was posted straight to an account.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtl_landed - rtl_value"
       }
     ]
   },
@@ -2205,7 +2780,8 @@
         "description": "Open until payments cover the total.",
         "enum": [
           "Open",
-          "Paid"
+          "Paid",
+          "Credited"
         ]
       },
       {
@@ -2238,13 +2814,31 @@
         "description": "Last day to pay without being late."
       },
       {
-        "name": "bil_amount",
-        "label": "Total",
+        "name": "bil_subtotal",
+        "label": "Subtotal",
         "type": "number",
-        "description": "Sum of the bill lines.",
+        "description": "Sum of the line amounts before tax.",
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(bll_amount)"
+      },
+      {
+        "name": "bil_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sum of the tax on every line.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(bll_tax)"
+      },
+      {
+        "name": "bil_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bil_subtotal + bil_tax"
       },
       {
         "name": "bil_paid",
@@ -2256,13 +2850,22 @@
         "formula": "sum(pay_amount)"
       },
       {
+        "name": "bil_credited",
+        "label": "Credited",
+        "type": "number",
+        "description": "Supplier returns taken off this bill.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(ret_applied)"
+      },
+      {
         "name": "bil_balance",
         "label": "Balance due",
         "type": "number",
-        "description": "Total less payments.",
+        "description": "Total less payments and returns.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "bil_amount - bil_paid"
+        "formula": "bil_amount - bil_paid - bil_credited"
       }
     ]
   },
@@ -2318,6 +2921,15 @@
         "minimum": 0
       },
       {
+        "name": "bll_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Tax rate on this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "bll_lac_fk",
         "label": "Account",
         "type": "integer",
@@ -2332,6 +2944,15 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "bll_quantity * bll_price"
+      },
+      {
+        "name": "bll_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Amount times the tax rate.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bll_amount * bll_rate / 100"
       }
     ]
   },
@@ -2417,6 +3038,14 @@
         "type": "integer",
         "description": "Credit note this payment refunds.",
         "key": "credit",
+        "optional": true
+      },
+      {
+        "name": "pay_ret_fk",
+        "label": "Supplier return",
+        "type": "integer",
+        "description": "The return a supplier paid back.",
+        "key": "return",
         "optional": true
       }
     ]
@@ -2661,6 +3290,14 @@
         "description": "Credit note that brought the stock back.",
         "key": "credit",
         "optional": true
+      },
+      {
+        "name": "mov_ret_fk",
+        "label": "Supplier return",
+        "type": "integer",
+        "description": "The return that took these goods out of stock.",
+        "key": "return",
+        "optional": true
       }
     ]
   },
@@ -2767,6 +3404,14 @@
         "type": "integer",
         "description": "Credit note that caused the entry.",
         "key": "credit",
+        "optional": true
+      },
+      {
+        "name": "jrn_ret_fk",
+        "label": "Supplier return",
+        "type": "integer",
+        "description": "The supplier return this entry belongs to.",
+        "key": "return",
         "optional": true
       },
       {

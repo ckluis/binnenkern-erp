@@ -32,9 +32,9 @@ func TestRoleScreens(t *testing.T) {
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "orders purchases suppliers products deliveries receipts credits search",
-		"buyer":   "purchases suppliers receipts products search",
-		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts payments postings ledger search",
+		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
+		"buyer":   "purchases suppliers receipts returns products search",
+		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger search",
 	}
 	closed := map[string]string{
 		"ops":     "invoices bills payments postings ledger accounts opportunities contacts forecast today",

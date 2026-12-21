@@ -50,9 +50,9 @@ func TestCommerce(t *testing.T) {
 	a.do("POST", "/api/actions/release_order", `{"id":7,"version":2}`, 200)
 	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3,"dlv_date":"2026-12-21"}`, 200)
 	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3,"dlv_date":"2026-12-21"}`, 409)
-	has(t, a.get("/orders/7"), "INV-5", "JRN-16", "DLV-5")
+	has(t, a.get("/orders/7"), "INV-5", "JRN-17", "DLV-5")
 	has(t, a.get("/api/invoices/5"), `"inv_amount":5907.09`, `"inv_balance":5907.09`)
-	has(t, a.get("/postings/16"), "Cost of sales", "$3,360.00", "Receivables", "Product sales", "Services", "Sales tax payable", "$412.09")
+	has(t, a.get("/postings/17"), "Cost of sales", "$3,360.00", "Receivables", "Product sales", "Services", "Sales tax payable", "$412.09")
 
 	// Payments can be partial, but never more than what is due.
 	pay := `"pay_date":"2026-12-21","pay_reference":`
@@ -83,10 +83,10 @@ func TestCommerce(t *testing.T) {
 	}
 	a.do("POST", "/api/postings", `{}`, 422)
 	a.do("POST", "/api/postings", entry("500.24"), 422)
-	has(t, a.do("POST", "/api/postings", entry("500.25"), 200), `"jrn_id":21`)
-	a.do("PATCH", "/api/postings/21", `{"jrn_name":"Other","jrn_version":1}`, 422)
-	a.do("POST", "/api/actions/reverse_entry", `{"id":21,"version":1}`, 200)
-	has(t, a.get("/postings/22"), "$500.25", "Operating expenses")
+	has(t, a.do("POST", "/api/postings", entry("500.25"), 200), `"jrn_id":22`)
+	a.do("PATCH", "/api/postings/22", `{"jrn_name":"Other","jrn_version":1}`, 422)
+	a.do("POST", "/api/actions/reverse_entry", `{"id":22,"version":1}`, 200)
+	has(t, a.get("/postings/23"), "$500.25", "Operating expenses")
 	has(t, a.get("/ledger"), "In balance", "Total assets")
 	has(t, a.get("/ledger/1100"), "journal lines by posting date")
 }

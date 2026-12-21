@@ -965,6 +965,29 @@
             "0"
           ]
         }
+      ],
+      "written_off": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -1042,6 +1065,28 @@
       "to_refund": [
         {
           "Field": "crd_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "receipts": {
+      "returnable": [
+        {
+          "Field": "rcp_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "returns": {
+      "to_receive": [
+        {
+          "Field": "ret_balance",
           "Op": "not",
           "Values": [
             "0"
@@ -1796,6 +1841,74 @@
       ],
       "Answer": "These customers had already paid for what was credited. Send the refund from your bank, then record it here.",
       "Link": "/credits?scope=to_refund"
+    },
+    {
+      "Title": "Return goods to a supplier",
+      "Terms": [
+        "return goods to a supplier",
+        "return_receipt",
+        "supplier return",
+        "send goods back",
+        "debit note"
+      ],
+      "Tool": "act_return_receipt",
+      "Answer": "Open the receipt and choose Return. This lowers the bill, and anything already paid becomes a refund to receive. Goods leave stock at their average cost.",
+      "Link": "/receipts",
+      "Fields": [
+        "rcp_left",
+        "rcl_credited",
+        "ret_amount"
+      ]
+    },
+    {
+      "Title": "Record a supplier refund",
+      "Terms": [
+        "record a supplier refund",
+        "refund_return",
+        "supplier paid us back"
+      ],
+      "Tool": "act_refund_return",
+      "Answer": "Record a refund the supplier paid, in full or in part. This posts cash against payables. No funds move.",
+      "Link": "/returns?scope=to_receive",
+      "Fields": [
+        "ret_balance",
+        "ret_refunded"
+      ]
+    },
+    {
+      "Title": "Refunds to receive",
+      "Terms": [
+        "refunds to receive",
+        "who owes us a refund",
+        "open supplier refunds"
+      ],
+      "Resource": "returns",
+      "Scope": "to_receive",
+      "ResultFields": [
+        "ret_id",
+        "ret_name",
+        "ret_balance",
+        "ret_date"
+      ],
+      "Answer": "You had already paid for what these suppliers credited. Record the refund here when it arrives.",
+      "Link": "/returns?scope=to_receive"
+    },
+    {
+      "Title": "Tax on purchases",
+      "Terms": [
+        "tax on purchases",
+        "purchase tax",
+        "reclaim tax",
+        "input tax",
+        "vat on purchases"
+      ],
+      "Answer": "Enter the tax rate on each purchase line. If you get the tax back, set Reclaim tax to Yes on the supplier. It is then posted to Tax to reclaim. Otherwise the tax is part of the cost.",
+      "Link": "/suppliers",
+      "Fields": [
+        "pul_rate",
+        "sup_reclaim",
+        "pur_tax"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -1935,7 +2048,7 @@
       }
     },
     "working_capital": {
-      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments and credits. Excludes undelivered orders. Refunds still to send are listed on their own.",
+      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments, credits and returns. Excludes undelivered orders. Refunds still to send or to receive are listed on their own.",
       "Collections": {
         "receivable": {
           "Resource": "invoices",
@@ -1953,6 +2066,12 @@
           "Resource": "credits",
           "Sum": "crd_balance",
           "Scope": "to_refund",
+          "Items": true
+        },
+        "supplier_refunds": {
+          "Resource": "returns",
+          "Sum": "ret_balance",
+          "Scope": "to_receive",
           "Items": true
         }
       },
@@ -2116,7 +2235,7 @@
     },
     "receive_purchase": {
       "Label": "Receive",
-      "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost.",
+      "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost and tax.",
       "Resource": "purchases",
       "Require": {
         "pur_status": "Approved"
@@ -2145,7 +2264,9 @@
               "rcl_prd_fk": "$pul_prd_fk",
               "rcl_name": "$pul_name",
               "rcl_price": "$pul_price",
-              "rcl_quantity": "$pul_remaining"
+              "rcl_quantity": "$pul_remaining",
+              "rcl_rate": "$pul_rate",
+              "rcl_reclaim": "$pur_reclaim"
             }
           }
         ]
@@ -2388,6 +2509,75 @@
           "pay_status": "Posted"
         }
       }
+    },
+    "return_receipt": {
+      "Label": "Return",
+      "Description": "Send goods back, or record what the supplier credits. This lowers the bill, and anything already paid becomes a refund to receive. Goods leave stock at their average cost.",
+      "Resource": "receipts",
+      "Scope": "returnable",
+      "Inputs": [
+        "ret_date",
+        "ret_reason"
+      ],
+      "Creates": {
+        "Create": "returns",
+        "Values": {
+          "ret_name": "$rcp_name",
+          "ret_status": "Posted",
+          "ret_rcp_fk": "$rcp_id",
+          "ret_bil_fk": "$bills",
+          "ret_sup_fk": "$rcp_sup_fk",
+          "ret_open": "$bills.bil_balance"
+        },
+        "Lines": [
+          {
+            "Into": "return_lines",
+            "Each": "receipt_lines",
+            "Inputs": [
+              "rtl_quantity",
+              "rtl_returned"
+            ],
+            "Nonzero": "rtl_quantity",
+            "Values": {
+              "rtl_rcl_fk": "$rcl_id",
+              "rtl_prd_fk": "$rcl_prd_fk",
+              "rtl_name": "$rcl_name",
+              "rtl_quantity": "$rcl_left",
+              "rtl_returned": "$rcl_returnable",
+              "rtl_price": "$rcl_price",
+              "rtl_rate": "$rcl_rate",
+              "rtl_reclaim": "$rcl_reclaim",
+              "rtl_lac_buy_fk": "$rcl_pul_fk.pul_lac_fk",
+              "rtl_stocked": "$rcl_stocked",
+              "rtl_before": "$rcl_credited",
+              "rtl_net_before": "$rcl_credited_net",
+              "rtl_tax_before": "$rcl_credited_tax"
+            }
+          }
+        ]
+      }
+    },
+    "refund_return": {
+      "Label": "Record refund",
+      "Description": "Record a refund the supplier paid, in full or in part. This posts cash against payables. No funds move.",
+      "Resource": "returns",
+      "Scope": "to_receive",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_amount": "$ret_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_ret_fk": "$ret_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        }
+      }
     }
   },
   "Policies": {
@@ -2492,7 +2682,8 @@
         "movements",
         "credits",
         "users",
-        "ledger"
+        "ledger",
+        "returns"
       ],
       "Actions": [
         "book_order",
@@ -2502,7 +2693,8 @@
         "deliver_order",
         "receive_purchase",
         "close_order",
-        "count_stock"
+        "count_stock",
+        "return_receipt"
       ],
       "Reports": [
         "stock"
@@ -2515,6 +2707,7 @@
         "deliveries",
         "receipts",
         "credits",
+        "returns",
         "search",
         "create"
       ],
@@ -2543,7 +2736,8 @@
         "products",
         "counts",
         "movements",
-        "users"
+        "users",
+        "returns"
       ],
       "Actions": [
         "collect_invoice",
@@ -2551,7 +2745,8 @@
         "credit_invoice",
         "refund_credit",
         "settle_bill",
-        "reverse_entry"
+        "reverse_entry",
+        "refund_return"
       ],
       "Reports": [
         "working_capital",
@@ -2568,6 +2763,7 @@
         "products",
         "deliveries",
         "receipts",
+        "returns",
         "payments",
         "postings",
         "ledger",
@@ -2590,12 +2786,14 @@
         "receipts",
         "products",
         "users",
-        "ledger"
+        "ledger",
+        "returns"
       ],
       "Actions": [
         "approve_purchase",
         "cancel_purchase",
-        "close_purchase"
+        "close_purchase",
+        "return_receipt"
       ],
       "Reports": [
         "stock"
@@ -2604,6 +2802,7 @@
         "purchases",
         "suppliers",
         "receipts",
+        "returns",
         "products",
         "search",
         "create"
@@ -2872,7 +3071,8 @@
                   "bll_name": "$rcl_name",
                   "bll_quantity": "$rcl_quantity",
                   "bll_price": "$rcl_price",
-                  "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk"
+                  "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk",
+                  "bll_rate": "$rcl_rate"
                 }
               }
             ]
@@ -2921,6 +3121,14 @@
                 "Values": {
                   "jln_lac_fk": "$rcl_pul_fk.pul_lac_fk",
                   "jln_debit": "$rcl_expense"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_debit": "$new.receipts.rcp_reclaimed"
                 }
               },
               {
@@ -3222,6 +3430,142 @@
           }
         }
       ]
+    },
+    "return_receipt_documents": {
+      "Resource": "receipts",
+      "On": "return_receipt",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "return_lines",
+            "If": "$rtl_taken",
+            "Values": {
+              "mov_name": "$rcp_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$rtl_prd_fk",
+              "mov_date": "$new.returns.ret_date",
+              "mov_out": "$rtl_taken",
+              "mov_used": "$rtl_cost",
+              "mov_ret_fk": "$new.returns"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.returns.ret_date",
+              "jrn_name": "$rcp_name",
+              "jrn_pur_fk": "$rcp_pur_fk",
+              "jrn_bil_fk": "$bills",
+              "jrn_ret_fk": "$new.returns"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.returns.ret_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.returns.ret_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$rtl_lac_buy_fk",
+                  "jln_credit": "$rtl_expense"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_credit": "$new.returns.ret_reclaimed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$new.returns.ret_gain"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$new.returns.ret_loss"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "bills",
+          "When": "written_off",
+          "Set": {
+            "bil_status": "Credited"
+          }
+        },
+        {
+          "Of": "bills",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "refund_return_documents": {
+      "Resource": "returns",
+      "On": "refund_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$ret_name",
+              "jrn_pur_fk": "$ret_rcp_fk.rcp_pur_fk",
+              "jrn_ret_fk": "$ret_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -3459,6 +3803,18 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_refund_credit"
+    },
+    "return_receipt": {
+      "question": "Return goods to a supplier",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_return_receipt"
+    },
+    "refund_return": {
+      "question": "Record a supplier refund",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_refund_return"
     }
   },
   "Stewards": {
@@ -3608,6 +3964,8 @@
         "pur_sup_fk"
       ],
       "Totals": [
+        "pur_subtotal",
+        "pur_tax",
         "pur_amount"
       ]
     },
@@ -3622,8 +3980,11 @@
       ],
       "Due": "bil_due",
       "Totals": [
+        "bil_subtotal",
+        "bil_tax",
         "bil_amount",
         "bil_paid",
+        "bil_credited",
         "bil_balance"
       ]
     },
@@ -3690,6 +4051,7 @@
         "pul_name",
         "pul_quantity",
         "pul_price",
+        "pul_rate",
         "pul_lac_fk",
         "pul_amount"
       ],
@@ -3700,6 +4062,7 @@
         "bll_name",
         "bll_quantity",
         "bll_price",
+        "bll_rate",
         "bll_lac_fk",
         "bll_amount"
       ]
@@ -3744,6 +4107,8 @@
         "rcp_date"
       ],
       "Totals": [
+        "rcp_subtotal",
+        "rcp_tax",
         "rcp_amount",
         "rcp_stock"
       ]
@@ -3754,6 +4119,7 @@
         "rcl_quantity",
         "rcl_taken",
         "rcl_price",
+        "rcl_rate",
         "rcl_amount"
       ]
     },
@@ -3798,6 +4164,39 @@
         "crl_discount",
         "crl_rate",
         "crl_amount"
+      ]
+    },
+    "returns": {
+      "Title": "ret_name",
+      "State": "ret_status",
+      "Value": "ret_amount",
+      "Views": [
+        "to_receive"
+      ],
+      "Columns": [
+        "ret_name",
+        "ret_sup_fk",
+        "ret_rcp_fk",
+        "ret_date",
+        "ret_reason"
+      ],
+      "Totals": [
+        "ret_subtotal",
+        "ret_tax",
+        "ret_amount",
+        "ret_applied",
+        "ret_refunded",
+        "ret_balance"
+      ]
+    },
+    "return_lines": {
+      "Columns": [
+        "rtl_name",
+        "rtl_quantity",
+        "rtl_taken",
+        "rtl_price",
+        "rtl_rate",
+        "rtl_amount"
       ]
     }
   },
@@ -3849,6 +4248,14 @@
       "Owner": "finance",
       "Severity": "warning",
       "Remedy": "Send the refund from your bank, then record it on the credit note."
+    },
+    "supplier_refunds": {
+      "Resource": "returns",
+      "Scope": "to_receive",
+      "Label": "Refunds to receive",
+      "Owner": "finance",
+      "Severity": "warning",
+      "Remedy": "Ask the supplier for the refund, then record it on the return."
     }
   },
   "Lifecycles": {
@@ -3951,7 +4358,8 @@
       "Frozen": [
         "pur_name",
         "pur_sup_fk",
-        "pur_usr_fk"
+        "pur_usr_fk",
+        "pur_reclaim"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -3962,11 +4370,16 @@
           "Open"
         ],
         "Open": [
-          "Paid"
+          "Paid",
+          "Credited"
         ]
       },
       "Via": {
-        "Paid": "settle_bill"
+        "Paid": [
+          "settle_bill",
+          "return_receipt"
+        ],
+        "Credited": "return_receipt"
       },
       "WorkflowOnly": true,
       "ActionOnly": true,
@@ -4046,6 +4459,16 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "ret_status": {
+      "Resource": "returns",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -4100,6 +4523,12 @@
       "Link": "crl_crd_fk",
       "Position": "crl_position",
       "Minimum": 1
+    },
+    "return_lines": {
+      "Parent": "returns",
+      "Link": "rtl_ret_fk",
+      "Position": "rtl_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -4118,6 +4547,11 @@
         "lac_id": 5100,
         "lac_name": "Stock adjustments",
         "lac_type": "Expense"
+      },
+      {
+        "lac_id": 1300,
+        "lac_name": "Tax to reclaim",
+        "lac_type": "Asset"
       }
     ]
   }

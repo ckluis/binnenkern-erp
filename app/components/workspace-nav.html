@@ -15,10 +15,11 @@
 {{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables</a>{{end}}
 {{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with scope (rows "credits") "credits" "to_refund"}}{{len .}}{{end}}</b></a>{{end}}
 {{if may "open" "bills"}}<a href="/bills">{{template "icon-clock"}}Payables</a>{{end}}
-{{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts")}}<h5>Stock</h5>{{end}}
+{{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with scope (rows "products") "products" "low"}}{{len .}}{{end}}</b></a>{{end}}
 {{if may "open" "deliveries"}}<a href="/deliveries">{{template "icon-out"}}Deliveries</a>{{end}}
 {{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}
+{{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with scope (rows "returns") "returns" "to_receive"}}{{len .}}{{end}}</b></a>{{end}}
 {{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
 {{if may "open" "postings"}}<a href="/postings">{{template "icon-list"}}Journal</a>{{end}}

@@ -25,9 +25,11 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
 - **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
+- **Tax on purchases:** each line has its own rate. Set *Reclaim tax* on a supplier when you get the tax back, and it goes to its own account. Otherwise the tax is part of the cost, in stock as well as in expenses.
+- **Returns to a supplier:** credit a receipt in full or line by line, and choose how many units leave the shelf. The credit first lowers the bill. What you had already paid becomes a refund to receive. Goods leave stock at their average cost, and any difference with the credit goes to Stock adjustments.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
-- **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. A buyer cannot approve a purchase they requested.
+- **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -46,10 +48,10 @@ Set `BINNENKERN_IDENTITIES` to its absolute path and start the app. The browser 
 
 ## What is missing
 
-- Returns to a supplier, and using a customer's credit to pay another invoice. A credit note is final.
+- Using a customer's credit to pay another invoice, or a supplier's credit to pay another bill. Credit notes and returns are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
 - Warehouses, serial numbers and batches. Each product has one quantity.
-- Tax on purchases, and more than one tax rate per line.
+- More than one tax rate per line, and a tax return.
 - More than one currency or company, and closing an accounting period.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
 

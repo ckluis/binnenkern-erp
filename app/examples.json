@@ -487,5 +487,87 @@
         "Reject": false
       }
     ]
+  },
+  "Return goods to a supplier": {
+    "Role": "fulfillment",
+    "User": 2,
+    "Action": "return_receipt",
+    "Input": {
+      "id": 4,
+      "version": 1,
+      "ret_date": "2026-12-20",
+      "ret_reason": "Screens flicker"
+    },
+    "Resource": "bills",
+    "ID": 4,
+    "Expect": {
+      "bil_balance": 11925
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "return_receipt",
+        "Input": {
+          "id": 4,
+          "version": 1,
+          "ret_date": "2026-12-20",
+          "ret_reason": "Screens flicker"
+        },
+        "Resource": "bills",
+        "ID": 4,
+        "Expect": {
+          "bil_balance": 11925
+        },
+        "Reject": true
+      },
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "return_receipt",
+        "Input": {
+          "id": 4,
+          "version": 1,
+          "ret_date": "2026-12-20",
+          "ret_reason": "Screens flicker",
+          "return_lines": [
+            {
+              "rtl_rcl_fk": 7,
+              "rtl_quantity": 3,
+              "rtl_returned": 2
+            }
+          ]
+        },
+        "Resource": "returns",
+        "ID": 2,
+        "Expect": {
+          "ret_amount": 2385,
+          "ret_applied": 2385,
+          "ret_cost": 1578,
+          "ret_balance": 0
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "refund_return",
+        "Input": {
+          "id": 1,
+          "version": 1,
+          "pay_amount": 180,
+          "pay_date": "2026-12-21",
+          "pay_reference": "WIRE-R1"
+        },
+        "Resource": "returns",
+        "ID": 1,
+        "Expect": {
+          "ret_balance": 0,
+          "ret_refunded": 180
+        },
+        "Reject": false
+      }
+    ]
   }
 }

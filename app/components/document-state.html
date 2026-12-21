@@ -1,5 +1,6 @@
 {{$r := .route}}{{$row := .row}}{{$state := index $row (presentation $r).State}}{{$shown := $state}}
 {{if eq $state "Open"}}{{if eq $r "invoices"}}{{if gt $row.inv_paid 0.0}}{{$shown = "Partly paid"}}{{end}}{{else if eq $r "bills"}}{{if gt $row.bil_paid 0.0}}{{$shown = "Partly paid"}}{{end}}{{end}}
 {{else if eq $r "credits"}}{{if gt $row.crd_balance 0.0}}{{$shown = "Refund due"}}{{else if gt $row.crd_refunded 0.0}}{{$shown = "Refunded"}}{{else}}{{$shown = "Credited"}}{{end}}
+{{else if eq $r "returns"}}{{if gt $row.ret_balance 0.0}}{{$shown = "Refund due"}}{{else if gt $row.ret_refunded 0.0}}{{$shown = "Refunded"}}{{else}}{{$shown = "Returned"}}{{end}}
 {{else if eq $state "Released"}}{{if gt $row.sor_delivered 0.0}}{{$shown = "Partly delivered"}}{{end}}
 {{else if eq $state "Approved"}}{{if gt $row.pur_received 0.0}}{{$shown = "Partly received"}}{{end}}{{end}}<span class="docstate" data-state="{{$shown}}">{{$shown}}</span>

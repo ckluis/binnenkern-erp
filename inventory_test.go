@@ -118,7 +118,7 @@ func TestInventory(t *testing.T) {
 		return a.do("POST", "/api/actions/count_stock", `{"id":7,"version":`+version+`,"cnt_quantity":`+quantity+`,"cnt_price":`+price+`,"cnt_date":"2026-12-20","cnt_reason":"Year-end count"}`, 200)
 	}
 	has(t, count("1", "24", "410"), `"prd_onhand":24`, `"prd_worth":9840`)
-	has(t, a.get("/postings/20"), "Stock adjustments", "$820.00", "Inventory")
+	has(t, a.get("/postings/21"), "Stock adjustments", "$820.00", "Inventory")
 	has(t, count("2", "30", "500"), `"prd_onhand":30`, `"prd_worth":12840`, `"prd_average":428`)
 	before := len(a.get("/api/postings"))
 	has(t, count("3", "30", "428"), `"prd_onhand":30`)

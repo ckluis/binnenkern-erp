@@ -58,7 +58,7 @@
   const back=e.target.closest('tr').querySelector('[data-follows]')
   if(!back)return
   const all=back.value===back.max
-  back.max=e.target.value||0
+  back.max=Math.min(e.target.value||0,back.dataset.cap??Infinity)
   if(all||Number(back.value)>Number(back.max))back.value=back.max
  })
  document.addEventListener('click',e=>{

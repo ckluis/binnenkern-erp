@@ -28,7 +28,7 @@ func TestReturns(t *testing.T) {
 	}
 	has(t, credit("4", "1", `,"credit_lines":[{"crl_ivl_fk":9,"crl_quantity":4,"crl_returned":3}]`, 200), `"inv_credited":4461.63`, `"inv_balance":21611.03`, `"inv_status":"Open"`)
 	has(t, a.get("/api/credits/3"), `"crd_amount":4461.63`, `"crd_applied":4461.63`, `"crd_balance":0`, `"crd_cost":2367`)
-	has(t, a.get("/postings/16"), "Product sales", "Sales tax payable", "Receivables", "Inventory", "Cost of sales", "$2,367.00")
+	has(t, a.get("/postings/17"), "Product sales", "Sales tax payable", "Receivables", "Inventory", "Cost of sales", "$2,367.00")
 	has(t, a.get("/products/8"), "CRD-3")
 	has(t, a.get("/deliveries/4"), "3 of 20")
 	if got := a.stockAgrees(); got != worth+2367 {
@@ -87,7 +87,7 @@ func TestReturns(t *testing.T) {
 	// Credit notes are only written by the action, and they are final.
 	a.do("POST", "/api/credits", `{"crd_name":"Gift","crd_inv_fk":1,"crd_acc_fk":4,"crd_date":"2026-12-21","crd_reason":"None"}`, 422)
 	a.do("PATCH", "/api/credits/1", `{"crd_version":1,"crd_reason":"Other"}`, 422)
-	a.do("POST", "/api/actions/reverse_entry", `{"id":16,"version":1}`, 409)
+	a.do("POST", "/api/actions/reverse_entry", `{"id":17,"version":1}`, 409)
 	has(t, a.get("/api/reports/working_capital"), `"refunds"`, "922.45")
 }
 
