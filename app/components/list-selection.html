@@ -2,6 +2,7 @@
 <div class="selectbar" data-selection hidden role="region" aria-label="Selected {{$r}}">
 <span><b data-selected>0</b> selected{{if .amount}} · <b data-sum="USD"></b>{{end}}</span>
 {{range $batches}}{{$quiet := eq .name "cancel_order" "close_order" "cancel_purchase" "close_purchase"}}<button type="button" class="{{if $quiet}}outline{{else}}primary{{end}}" data-when="{{.name}}" popovertarget="each-{{.name}}">{{.label}} <i data-fits></i></button>{{end}}
+{{if printable $r}}<a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/print/%s" $r)}}">{{template "icon-print"}}Print</a>{{end}}
 <a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/export/%s" $r)}}" download>{{template "icon-out"}}Export</a>
 <button type="button" class="square" data-unpick aria-label="Clear the selection">{{template "icon-close"}}</button>
 {{range $batches}}<form popover id="each-{{.name}}" class="actionbox" action="/api/actions/{{.name}}/each" method="post" data-each="{{.name}}">

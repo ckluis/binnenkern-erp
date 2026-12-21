@@ -22,7 +22,8 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 ## What works today
 
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast.
-- **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
+- **Quotations:** write an offer for a customer or a deal, print it and mark it as sent. It expires after its last day. When the customer accepts, the app drafts the sales order with the same lines and wins the deal at that amount. A declined or expired quotation can be revised.
+- **Order to cash:** a won deal without a quotation drafts a sales order too. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
 - **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
 - **Using a credit:** what is left on a credit note or a supplier return can pay another open invoice or bill of the same party. The screen lists only the documents that fit and uses as much as fits. Receivables and payables stay equal to the open documents.
@@ -32,8 +33,9 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
+- **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes and purchase orders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
-- **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
+- **Roles:** sales, fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Sales writes quotations, fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -42,6 +44,7 @@ Save this as `identities.json` outside the project, with your own secrets. Each 
 ```json
 [
   {"login": "alex", "user": 1, "role": "admin", "secret": "REPLACE_ADMIN"},
+  {"login": "riley", "user": 1, "role": "sales", "secret": "REPLACE_SALES"},
   {"login": "maya", "user": 2, "role": "fulfillment", "secret": "REPLACE_FULFILLMENT"},
   {"login": "sam", "user": 3, "role": "buyer", "secret": "REPLACE_BUYER"},
   {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"}
@@ -58,7 +61,8 @@ The main gaps:
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
 - Warehouses, serial numbers and batches. Each product has one quantity.
 - More than one tax rate per line, and a tax return.
-- Quotations, printed documents, bank reconciliation and payment reminders.
+- Sending email. You print or save a document and send it yourself, and mark the quotation as sent.
+- Bank reconciliation, customer statements and payment reminders.
 - Importing CSV files, and editing a cell inside a document list.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.

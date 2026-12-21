@@ -3,8 +3,9 @@
 {{if .id}}{{$version := fieldname $route "version"}}<input type="hidden" name="{{$version}}" value="{{index . $version}}">{{end}}
 {{if not .id}}{{with query "sor_opp_fk"}}{{if eq $route "orders"}}<input type="hidden" name="sor_opp_fk" value="{{.}}">{{end}}{{end}}{{end}}
 <div class="docfields">{{range (presentation $route).Columns}}{{$f := field .}}{{$value := defaultValue $f}}{{if $.id}}{{$value = index $ .}}{{end}}
-<label {{if eq . (presentation $route).Title}}class="lead"{{end}}>{{$f.Label}}
+<label {{if or (eq . (presentation $route).Title) (gt $f.Limit 400)}}class="lead"{{end}}>{{$f.Label}}
 {{if $f.Ref}}{{template "reference" (reference $route $f $value (not $f.Optional))}}
+{{else if ge $f.Limit 400}}<textarea name="{{.}}" rows="{{if gt $f.Limit 400}}2{{else}}3{{end}}" maxlength="{{$f.Limit}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}}>{{plain $value}}</textarea>
 {{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
 {{if .id}}{{template "line-editor" (dict "lines" $lines "rows" (lines $lines .id) "blanks" (spares 1 (len (lines $lines .id))))}}
 {{else}}{{template "line-editor" (dict "lines" $lines "rows" nil "blanks" (spares 4 0))}}{{end}}

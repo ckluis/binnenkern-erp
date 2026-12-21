@@ -80,3 +80,11 @@ func has(t *testing.T, s string, words ...string) {
 		}
 	}
 }
+func without(t *testing.T, s string, words ...string) {
+	t.Helper()
+	for _, w := range words {
+		if strings.Contains(s, w) {
+			t.Fatalf("unexpected %q in %.360s", w, s)
+		}
+	}
+}

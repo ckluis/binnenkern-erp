@@ -1,0 +1,38 @@
+/* Documents on paper. The framework sizes the page. */
+.bk-sheet :is(h1,h2,h3,p,dl,dd){margin:0}
+.top,.parties{display:flex;justify-content:space-between;gap:12mm}
+.top{padding-bottom:7mm;border-bottom:1.5pt solid #1d212b}
+.from strong{font-size:13pt;letter-spacing:-.01em}
+.from p{color:#555b6a;font-size:9pt}
+.address{white-space:pre-line}
+.what{text-align:right}
+.what h1{font-size:19pt;line-height:1.15;font-weight:640;letter-spacing:-.025em}
+.number{font-size:11pt;color:#555b6a;font-variant-numeric:tabular-nums}
+.mark{display:inline-block;margin-top:2mm!important;padding:1mm 3mm;border:1pt solid #a3541c;border-radius:4pt;color:#a3541c;font-weight:640;font-size:9.5pt}
+.mark:is([data-mark=Paid],[data-mark=Credited]){border-color:#20765a;color:#20765a}
+.parties{padding:7mm 0 8mm}
+.parties h2,.words h2{font-size:8.5pt;font-weight:560;color:#6b7080;margin-bottom:1mm}
+.parties strong{font-size:11pt}
+.parties dl{display:grid;grid-template-columns:auto auto;gap:.8mm 6mm;align-content:start}
+.parties dt{color:#6b7080}.parties dd{text-align:right;font-variant-numeric:tabular-nums}
+.bk-sheet h3{font-size:12pt;font-weight:620;margin-bottom:2.5mm}
+.reason{color:#555b6a;margin-bottom:3mm!important}
+.items th{font-size:8.5pt;font-weight:560;text-align:left;color:#6b7080;border-bottom:.75pt solid #b9bdc9;padding:0 2.5mm 1.6mm 0}
+.items td{padding:2.2mm 2.5mm 2.2mm 0;border-bottom:.5pt solid #e2e4eb;vertical-align:top}
+.items .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;padding-left:2.5mm;padding-right:0}
+.sums{width:82mm;max-width:100%;margin:4mm 0 0 auto!important}
+.sums div{display:flex;justify-content:space-between;gap:6mm;padding:.9mm 0}
+.sums dt{color:#555b6a}.sums dd{font-variant-numeric:tabular-nums}
+.sums :is(.grand,.due){border-top:.75pt solid #1d212b;margin-top:1.4mm;padding-top:2mm;font-weight:640;font-size:12pt}
+.sums :is(.grand,.due) dt{color:inherit}
+.sums .grand:not(:last-child){margin-bottom:1.4mm}
+.words{margin-top:8mm;max-width:130mm;color:#3f4552}
+.words p{white-space:pre-line}
+.pay{padding:4mm 5mm;background:#f4f5f8;border-radius:5pt}
+.pay strong{font-variant-numeric:tabular-nums}
+.sign{margin-top:14mm}
+.sign p{color:#555b6a}
+.sign div{display:grid;grid-template-columns:1.2fr 1.4fr .8fr;gap:8mm;margin-top:13mm}
+.sign span{border-top:.75pt solid #8a8fa0;padding-top:1mm;font-size:8.5pt;color:#6b7080}
+@media screen and (max-width:700px){.top,.parties{flex-direction:column;gap:20px}.what{text-align:left}.parties dl{justify-content:start}.parties dd{text-align:left}.sign div{gap:14px}.items tr{display:flex;flex-wrap:wrap;border-bottom:1px solid #e2e4eb;padding:8px 0}.items :is(th,td){border:0;padding:0}.items :is(th,td):first-child{flex-basis:100%;font-weight:560}.items .num{flex:1;padding:0 0 0 8px}.items .num:nth-child(2){flex:.7;text-align:left;padding:0}}
+@media print{.screen{display:none}}

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <script defer src="/static/controls.js"></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Fieldwork · Company</title>
+  <link rel="stylesheet" href="/static/workspace.css">
+</head>
+<body>
+<div id="app"><workspace-nav></workspace-nav><section id="center"><document-bar></document-bar>
+<main id="content" source="company" record=":id" live>{{$us := single "company"}}
+<div class="doc narrow"><header class="dochead"><h1>Company</h1><p>These details head every quotation, order, invoice, credit note and purchase you print.</p></header>
+{{if or (may "edit" "company") (and (not $us) (may "create" "company"))}}{{if $us}}{{template "record-form" $us}}{{else}}{{template "record-form" (dict "route" "company" "id" 0)}}{{end}}
+{{else if $us}}<p><strong>{{$us.cpy_name}}</strong></p><p class="notes">{{coalesce $us.cpy_address}}</p>{{end}}</div>
+</main></section></div></body></html>

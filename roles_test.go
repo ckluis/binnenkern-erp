@@ -29,16 +29,19 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
 		{Login: "lead", User: 3, Role: "buyer", Secret: "lead"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
+		{Login: "seller", User: 1, Role: "sales", Secret: "sales"},
 	}
 	a := open(t, o)
 	pages := map[string]string{
 		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
 		"buyer":   "purchases suppliers receipts returns products search",
-		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods search",
+		"sales":   "quotes orders products deliveries search",
+		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods search",
 	}
 	closed := map[string]string{
-		"ops":     "invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today",
-		"buyer":   "orders invoices bills payments postings ledger income balance periods credits accounts opportunities",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities",
+		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today",
+		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities",
 		"finance": "accounts opportunities contacts forecast today",
 	}
 	for token, list := range pages {
@@ -67,6 +70,12 @@ func TestRoleScreens(t *testing.T) {
 				if m[1] == "export" {
 					if file := a.get("/export" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(file, "\ufeffNumber,") {
 						t.Fatalf("%s gets a broken file from %s", token, path)
+					}
+					continue
+				}
+				if m[1] == "print" {
+					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.Contains(sheet, "Fieldwork Supply Co.") || strings.Contains(sheet, "no value") {
+						t.Fatalf("%s gets a broken print from %s", token, path)
 					}
 					continue
 				}

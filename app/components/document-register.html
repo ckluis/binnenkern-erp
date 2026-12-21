@@ -1,6 +1,7 @@
 {{$r := .route}}{{$p := presentation $r}}{{$id := fieldname $r "id"}}
 <div class="ledgerhead"><div class="ledgername"><h1>{{template "route-name" $r}}</h1><b>{{len .allRows}}</b><div class="spacer"></div>
 <form method="get">{{template "list-keep" "q"}}<label class="input">{{template "icon-search"}}<input type="search" name="q" value="{{query "q"}}" placeholder="Search {{.route}}" aria-label="Search {{.route}}"></label></form></div>
+{{if eq $r "quotes"}}<nav class="accountsstrip" aria-label="Quotations by state">{{range $scope := words "draft open expired accepted"}}{{$items := scope (rows "quotes") "quotes" $scope}}<a href="/quotes?scope={{$scope}}" {{if eq (query "scope") $scope}}aria-current="page"{{end}}><small>{{if eq $scope "draft"}}To send{{else if eq $scope "open"}}Waiting for an answer{{else}}{{title $scope}}{{end}} · {{len $items}}</small><strong>{{show "quo_amount" (total $items "quo_amount")}}</strong></a>{{end}}</nav>{{end}}
 {{if eq $r "orders" "invoices" "purchases" "bills"}}<nav class="accountsstrip" aria-label="Business balances">
 {{range $route := words "orders invoices purchases bills"}}{{if not (may "open" $route)}}{{continue}}{{end}}{{$scope := "open"}}{{if eq $route "orders"}}{{$scope = "booked"}}{{else if eq $route "purchases"}}{{$scope = "requested"}}{{end}}
 {{$items := scope (rows $route) $route $scope}}{{$amount := (presentation $route).Value}}{{if eq $route "invoices"}}{{$amount = "inv_balance"}}{{else if eq $route "bills"}}{{$amount = "bil_balance"}}{{end}}

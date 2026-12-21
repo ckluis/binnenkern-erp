@@ -8,7 +8,8 @@
 {{if may "open" "tasks"}}<a href="/tasks">{{template "icon-tasks"}}{{tr "Tasks" "Tasks"}}</a>{{end}}
 {{if may "open" "success"}}<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>{{end}}
 {{if may "open" "forecast"}}<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>{{end}}
-{{if or (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
+{{if or (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
+{{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
 {{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}
 {{if may "open" "purchases"}}<a href="/purchases">{{template "icon-tasks"}}Purchasing</a>{{end}}
 {{if may "open" "suppliers"}}<a href="/suppliers">{{template "icon-people"}}Suppliers</a>{{end}}
@@ -27,6 +28,7 @@
 {{if may "open" "income"}}<a href="/income">{{template "icon-reports"}}Profit &amp; loss</a>{{end}}
 {{if may "open" "balance"}}<a href="/balance">{{template "icon-board"}}Balance sheet</a>{{end}}
 {{if may "open" "periods"}}<a href="/periods">{{template "icon-calendar"}}Closing</a>{{end}}
+{{if may "open" "company"}}<a href="/company">{{template "icon-home"}}Company</a>{{end}}
 {{if or (may "open" "opportunities") savedViews}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}

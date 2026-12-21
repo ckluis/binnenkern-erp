@@ -541,3 +541,14 @@ a:not([href]){color:inherit;text-decoration:none;cursor:default}
 .navviews{display:contents}.navviews a{display:flex;align-items:center;gap:8px;min-height:33px;padding:6px 9px;box-sizing:border-box;border-radius:6px;color:#50525d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navviews a:is(:hover,.current){background:#e9eaf0}
 @media(max-width:1180px){.listtools>.outline span{display:none}}
 @media(max-width:640px){.listbar,.toolrow{flex-direction:column;align-items:stretch}.listbox{max-height:calc(100dvh - 370px)}.listtools{padding:0 var(--edge) 8px}.listtools>.outline span{display:inline}.listtools>.outline{flex:1;justify-content:center;padding:6px 4px}.listtools svg{display:none}.selectbar{width:calc(100vw - 24px);max-width:none;margin-inline:12px;left:12px;bottom:10px}.selectbar>span{flex:1 0 calc(100% - 50px)}.selectbar>[data-unpick]{order:-1;margin-left:auto}.selectbar>span{order:-2}.selectbar .actionbox{left:12px;right:12px;width:auto}.listbox{left:12px;right:12px;width:auto}}
+
+/* Longer texts on a document, such as an address. */
+:is(.docfields,.editor) textarea{width:100%;min-height:62px;padding:8px 10px;font:inherit;line-height:1.45;resize:vertical;border:1px solid var(--rule);border-radius:7px;background:white;color:inherit}
+.docfields .lead textarea{min-height:44px}
+.notes{white-space:pre-line;max-width:68ch}
+.docactions .outline svg{width:15px;height:15px}
+.docstate:is([data-state=Accepted]){--dot:#41a885;background:#e6f6ef;color:#20765a}
+.docstate:is([data-state=Declined]){--dot:#9599a6;background:#f0f1f4;color:#5b5f6c}
+.docstate:is([data-state=Expired]){--dot:#d98a2b;background:#fdf1e0;color:#8f5511}
+.docfields label{align-content:start}
+:is(.docfields,.editor) textarea{font-weight:400;color:#22242a}

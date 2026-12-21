@@ -15,6 +15,8 @@
       <select name="{{.Name}}">{{if .Optional}}<option value="">Not set</option>{{end}}{{range .Enum}}<option value="{{.}}" {{if same $value .}}selected{{end}}>{{label .}}</option>{{end}}</select>
     {{else if eq .Type "boolean"}}
       <select name="{{.Name}}"><option value="false">No</option><option value="true" {{if $value}}selected{{end}}>Yes</option></select>
+    {{else if ge .Limit 400}}
+      <textarea name="{{.Name}}" rows="3" maxlength="{{.Limit}}" {{if not .Optional}}required{{end}}>{{coalesce $value}}</textarea>
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if eq .Key "email"}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if not .Optional}}required{{end}}

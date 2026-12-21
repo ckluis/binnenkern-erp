@@ -1125,6 +1125,93 @@
           ]
         }
       ]
+    },
+    "quotes": {
+      "draft": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "quo_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "expired": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "quo_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Declined"
+          ]
+        }
+      ],
+      "sendable": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "quo_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "revisable": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Sent",
+            "Declined"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -2055,6 +2142,90 @@
         "per_status",
         "per_end"
       ]
+    },
+    {
+      "Title": "Send a quotation",
+      "Terms": [
+        "send a quotation",
+        "send a quote",
+        "send_quote",
+        "mark a quotation as sent"
+      ],
+      "Tool": "act_send_quote",
+      "Answer": "Open a draft quotation, print it or save it as a PDF, and send it to the customer. Then mark it as sent. Its lines and prices are fixed until you revise it. The last day must not have passed.",
+      "Link": "/quotes?scope=draft",
+      "Fields": [
+        "quo_status",
+        "quo_sent",
+        "quo_until"
+      ]
+    },
+    {
+      "Title": "Accept a quotation",
+      "Terms": [
+        "accept a quotation",
+        "accept a quote",
+        "accept_quote",
+        "turn a quotation into an order",
+        "turn a quote into an order"
+      ],
+      "Tool": "act_accept_quote",
+      "Answer": "Accept a sent quotation before its last day. This drafts a sales order with the same lines and wins the linked deal. Revise an expired quotation first.",
+      "Link": "/quotes?scope=open",
+      "Fields": [
+        "quo_status",
+        "quo_amount",
+        "sor_quo_fk"
+      ]
+    },
+    {
+      "Title": "Decline a quotation",
+      "Terms": [
+        "decline a quotation",
+        "decline a quote",
+        "decline_quote",
+        "customer rejected the quote"
+      ],
+      "Tool": "act_decline_quote",
+      "Answer": "Record that the customer said no, with the reason. You can revise a declined quotation and send it again.",
+      "Link": "/quotes?scope=open",
+      "Fields": [
+        "quo_status",
+        "quo_reason"
+      ]
+    },
+    {
+      "Title": "Revise a quotation",
+      "Terms": [
+        "revise a quotation",
+        "revise a quote",
+        "revise_quote",
+        "extend a quotation"
+      ],
+      "Tool": "act_revise_quote",
+      "Answer": "Return a sent, expired or declined quotation to draft. Change its lines, prices or last day, and send it again.",
+      "Link": "/quotes",
+      "Fields": [
+        "quo_status",
+        "quo_until"
+      ]
+    },
+    {
+      "Title": "Print a document",
+      "Terms": [
+        "print an invoice",
+        "print a document",
+        "print a quotation",
+        "save as pdf",
+        "letterhead"
+      ],
+      "Answer": "Open a quotation, order, delivery, invoice, credit note or purchase and choose Print. Save it as a PDF from the print window. Your name, address and payment details come from Company.",
+      "Link": "/company",
+      "Fields": [
+        "cpy_name",
+        "cpy_bank",
+        "cpy_terms"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2680,7 +2851,8 @@
           "crd_status": "Posted",
           "crd_inv_fk": "$inv_id",
           "crd_acc_fk": "$inv_acc_fk",
-          "crd_open": "$inv_balance"
+          "crd_open": "$inv_balance",
+          "crd_address": "$inv_address"
         },
         "Lines": [
           {
@@ -2873,6 +3045,48 @@
       "Set": {
         "per_status": "Closed"
       }
+    },
+    "send_quote": {
+      "Label": "Mark as sent",
+      "Description": "Mark the quotation as sent to the customer. Its lines and prices are fixed from then on.",
+      "Resource": "quotes",
+      "Scope": "sendable",
+      "Set": {
+        "quo_status": "Sent"
+      },
+      "Batch": true
+    },
+    "accept_quote": {
+      "Label": "Accept",
+      "Description": "Record that the customer agreed. This drafts a sales order with the same lines, and wins the linked deal at this amount.",
+      "Resource": "quotes",
+      "Scope": "open",
+      "Set": {
+        "quo_status": "Accepted"
+      }
+    },
+    "decline_quote": {
+      "Label": "Decline",
+      "Description": "Record that the customer said no, and why.",
+      "Resource": "quotes",
+      "Require": {
+        "quo_status": "Sent"
+      },
+      "Inputs": [
+        "quo_reason"
+      ],
+      "Set": {
+        "quo_status": "Declined"
+      }
+    },
+    "revise_quote": {
+      "Label": "Revise",
+      "Description": "Return a sent or declined quotation to draft, to change its lines or its last day.",
+      "Resource": "quotes",
+      "Scope": "revisable",
+      "Set": {
+        "quo_status": "Draft"
+      }
     }
   },
   "Policies": {
@@ -2978,7 +3192,8 @@
         "credits",
         "users",
         "ledger",
-        "returns"
+        "returns",
+        "company"
       ],
       "Actions": [
         "book_order",
@@ -3035,7 +3250,9 @@
         "returns",
         "credit_uses",
         "return_uses",
-        "periods"
+        "periods",
+        "company",
+        "quotes"
       ],
       "Actions": [
         "collect_invoice",
@@ -3074,15 +3291,19 @@
         "create",
         "income",
         "balance",
-        "periods"
+        "periods",
+        "quotes",
+        "company"
       ],
       "Create": [
         "postings",
         "ledger",
-        "periods"
+        "periods",
+        "company"
       ],
       "Edit": [
-        "ledger"
+        "ledger",
+        "company"
       ]
     },
     "buyer": {
@@ -3094,7 +3315,8 @@
         "products",
         "users",
         "ledger",
-        "returns"
+        "returns",
+        "company"
       ],
       "Actions": [
         "approve_purchase",
@@ -3121,6 +3343,48 @@
       "Edit": [
         "purchases",
         "suppliers"
+      ]
+    },
+    "sales": {
+      "Home": "quotes",
+      "Shared": [
+        "quotes",
+        "orders",
+        "accounts",
+        "opportunities",
+        "products",
+        "ledger",
+        "users",
+        "company",
+        "deliveries"
+      ],
+      "Actions": [
+        "send_quote",
+        "accept_quote",
+        "decline_quote",
+        "revise_quote",
+        "book_order",
+        "reopen_order",
+        "cancel_order"
+      ],
+      "Reports": [
+        "pipeline"
+      ],
+      "Pages": [
+        "quotes",
+        "orders",
+        "products",
+        "deliveries",
+        "search",
+        "create"
+      ],
+      "Create": [
+        "quotes",
+        "orders"
+      ],
+      "Edit": [
+        "quotes",
+        "orders"
       ]
     }
   },
@@ -3216,7 +3480,8 @@
               "inv_dlv_fk": "$new.deliveries",
               "inv_acc_fk": "$sor_acc_fk",
               "inv_issued": "$new.deliveries.dlv_date",
-              "inv_due": "$in30days"
+              "inv_due": "$in30days",
+              "inv_address": "$sor_address"
             },
             "Lines": [
               {
@@ -3899,6 +4164,63 @@
           }
         }
       ]
+    },
+    "send_quote_date": {
+      "Resource": "quotes",
+      "On": "send_quote",
+      "Steps": [
+        {
+          "Set": {
+            "quo_sent": "$today"
+          }
+        }
+      ]
+    },
+    "accept_quote_order": {
+      "Resource": "quotes",
+      "On": "accept_quote",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "orders",
+            "Values": {
+              "sor_name": "$quo_name",
+              "sor_status": "Draft",
+              "sor_acc_fk": "$quo_acc_fk",
+              "sor_opp_fk": "$quo_opp_fk",
+              "sor_quo_fk": "$quo_id",
+              "sor_booked": "$today",
+              "sor_address": "$quo_address"
+            },
+            "Lines": [
+              {
+                "Into": "order_lines",
+                "Each": "quote_lines",
+                "Values": {
+                  "sol_prd_fk": "$qul_prd_fk",
+                  "sol_name": "$qul_name",
+                  "sol_quantity": "$qul_quantity",
+                  "sol_price": "$qul_price",
+                  "sol_discount": "$qul_discount",
+                  "sol_rate": "$qul_rate",
+                  "sol_lac_fk": "$qul_lac_fk"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$quo_opp_fk",
+          "When": "open",
+          "Set": {
+            "opp_amount": "$quo_subtotal"
+          }
+        },
+        {
+          "Of": "$quo_opp_fk",
+          "Do": "win_deal"
+        }
+      ]
     }
   },
   "Notices": [
@@ -3925,7 +4247,7 @@
         "download invoice",
         "invoice pdf"
       ],
-      "Explanation": "Fieldwork tracks invoices and confirmed payments. PDF downloads are unavailable."
+      "Explanation": "Fieldwork has no quarterly statement to download. Open an invoice and choose Print to save it as a PDF."
     },
     {
       "Terms": [
@@ -4184,6 +4506,30 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_close_again"
+    },
+    "send_quote": {
+      "question": "Send a quotation",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_send_quote"
+    },
+    "accept_quote": {
+      "question": "Accept a quotation",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_accept_quote"
+    },
+    "decline_quote": {
+      "question": "Decline a quotation",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_decline_quote"
+    },
+    "revise_quote": {
+      "question": "Revise a quotation",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_revise_quote"
     }
   },
   "Stewards": {
@@ -4318,7 +4664,8 @@
         "sor_name",
         "sor_acc_fk",
         "sor_booked",
-        "sor_reference"
+        "sor_reference",
+        "sor_address"
       ],
       "Totals": [
         "sor_subtotal",
@@ -4372,7 +4719,8 @@
       ],
       "Columns": [
         "pur_name",
-        "pur_sup_fk"
+        "pur_sup_fk",
+        "pur_address"
       ],
       "Totals": [
         "pur_subtotal",
@@ -4707,6 +5055,57 @@
         "con_role",
         "con_usr_owner_fk"
       ]
+    },
+    "quotes": {
+      "Title": "quo_name",
+      "State": "quo_status",
+      "Value": "quo_amount",
+      "Due": "quo_until",
+      "Views": [
+        "draft",
+        "open",
+        "expired",
+        "accepted",
+        "declined"
+      ],
+      "Columns": [
+        "quo_name",
+        "quo_acc_fk",
+        "quo_opp_fk",
+        "quo_date",
+        "quo_until",
+        "quo_address",
+        "quo_notes"
+      ],
+      "Totals": [
+        "quo_subtotal",
+        "quo_tax",
+        "quo_amount"
+      ],
+      "List": [
+        "quo_acc_fk",
+        "quo_name",
+        "quo_status",
+        "quo_until",
+        "quo_usr_owner_fk",
+        "quo_amount"
+      ]
+    },
+    "quote_lines": {
+      "Columns": [
+        "qul_prd_fk",
+        "qul_name",
+        "qul_quantity",
+        "qul_price",
+        "qul_discount",
+        "qul_rate",
+        "qul_lac_fk",
+        "qul_amount"
+      ],
+      "Title": "qul_name"
+    },
+    "company": {
+      "Title": "cpy_name"
     }
   },
   "Quality": {
@@ -4804,7 +5203,9 @@
         "sor_opp_fk",
         "sor_acc_fk",
         "sor_booked",
-        "sor_reference"
+        "sor_reference",
+        "sor_quo_fk",
+        "sor_address"
       ]
     },
     "inv_status": {
@@ -4836,7 +5237,8 @@
         "inv_acc_fk",
         "inv_issued",
         "inv_due",
-        "inv_dlv_fk"
+        "inv_dlv_fk",
+        "inv_address"
       ]
     },
     "pur_status": {
@@ -4869,7 +5271,8 @@
         "pur_name",
         "pur_sup_fk",
         "pur_usr_fk",
-        "pur_reclaim"
+        "pur_reclaim",
+        "pur_address"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -5019,6 +5422,44 @@
       },
       "ActionOnly": true,
       "Creator": "per_usr_fk"
+    },
+    "quo_status": {
+      "Resource": "quotes",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Sent"
+        ],
+        "Sent": [
+          "Draft",
+          "Accepted",
+          "Declined"
+        ],
+        "Declined": [
+          "Draft"
+        ]
+      },
+      "Via": {
+        "Sent": "send_quote",
+        "Accepted": "accept_quote",
+        "Declined": "decline_quote"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "quo_name",
+        "quo_acc_fk",
+        "quo_opp_fk",
+        "quo_date",
+        "quo_until",
+        "quo_address",
+        "quo_notes"
+      ],
+      "Creator": "quo_usr_owner_fk"
     }
   },
   "Lines": {
@@ -5079,6 +5520,12 @@
       "Link": "rtl_ret_fk",
       "Position": "rtl_position",
       "Minimum": 1
+    },
+    "quote_lines": {
+      "Parent": "quotes",
+      "Link": "qul_quo_fk",
+      "Position": "qul_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -5130,5 +5577,40 @@
     "Owner": "viw_usr_fk",
     "Shared": "viw_shared",
     "Removed": "viw_removed"
+  },
+  "Singles": [
+    "company"
+  ],
+  "Prints": {
+    "quotes": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "quo_acc_fk"
+    },
+    "orders": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "sor_acc_fk"
+    },
+    "deliveries": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "dlv_acc_fk"
+    },
+    "invoices": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "inv_acc_fk"
+    },
+    "credits": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "crd_acc_fk"
+    },
+    "purchases": {
+      "Component": "print-document",
+      "Paper": "Letter",
+      "Name": "pur_sup_fk"
+    }
   }
 }

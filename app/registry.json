@@ -70,6 +70,22 @@
         "limit": 160
       },
       {
+        "name": "acc_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where quotations and invoices are addressed to.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "acc_taxid",
+        "label": "Tax number",
+        "type": "string",
+        "description": "Tax registration of the customer, printed on invoices.",
+        "limit": 40,
+        "optional": true
+      },
+      {
         "key": "segment",
         "name": "acc_segment",
         "type": "string",
@@ -820,11 +836,333 @@
         "optional": true
       },
       {
+        "name": "sup_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where purchase orders are addressed to.",
+        "limit": 400,
+        "optional": true
+      },
+      {
         "name": "sup_reclaim",
         "label": "Reclaim tax",
         "type": "boolean",
         "description": "Whether you get the tax this supplier charges back from the tax office, such as VAT. Tax you cannot reclaim is part of the cost.",
         "default": false
+      }
+    ]
+  },
+  {
+    "route": "company",
+    "table": "company_cpy",
+    "fields": [
+      {
+        "name": "cpy_id",
+        "label": "Company ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpy_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpy_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Legal name at the top of every document.",
+        "limit": 160
+      },
+      {
+        "name": "cpy_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address at the top of every document.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "cpy_contact",
+        "label": "Contact",
+        "type": "string",
+        "description": "Phone, email or website for questions about a document.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "cpy_taxid",
+        "label": "Tax number",
+        "type": "string",
+        "description": "Your tax registration, printed on invoices.",
+        "limit": 40,
+        "optional": true
+      },
+      {
+        "name": "cpy_bank",
+        "label": "Payment details",
+        "type": "string",
+        "description": "How customers pay you. Printed on open invoices.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "cpy_terms",
+        "label": "Quotation terms",
+        "type": "string",
+        "description": "Printed at the end of every quotation.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "cpy_note",
+        "label": "Invoice note",
+        "type": "string",
+        "description": "Printed at the end of every invoice.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "quotes",
+    "table": "quotation_quo",
+    "fields": [
+      {
+        "name": "quo_id",
+        "label": "Quotation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "quo_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "quo_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Short title of the quotation.",
+        "limit": 256
+      },
+      {
+        "name": "quo_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Drafts can be edited. A sent quotation is fixed until it is revised.",
+        "enum": [
+          "Draft",
+          "Sent",
+          "Accepted",
+          "Declined"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "quo_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Account the offer is for.",
+        "key": "account"
+      },
+      {
+        "name": "quo_opp_fk",
+        "label": "Opportunity",
+        "type": "integer",
+        "description": "Deal this quotation is part of. Accepting it wins the deal.",
+        "key": "deal",
+        "optional": true
+      },
+      {
+        "name": "quo_usr_owner_fk",
+        "label": "Prepared by",
+        "type": "integer",
+        "description": "Person who wrote the quotation.",
+        "key": "owner",
+        "managed": true
+      },
+      {
+        "name": "quo_date",
+        "label": "Quotation date",
+        "type": "date",
+        "description": "Date printed on the quotation.",
+        "default": "$today"
+      },
+      {
+        "name": "quo_until",
+        "label": "Valid until",
+        "type": "date",
+        "description": "Last day the customer can accept. After it the quotation has expired.",
+        "default": "$in30days"
+      },
+      {
+        "name": "quo_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the quotation. Copied from the customer.",
+        "limit": 400,
+        "optional": true,
+        "from": "quo_acc_fk.acc_address"
+      },
+      {
+        "name": "quo_notes",
+        "label": "Notes for the customer",
+        "type": "string",
+        "description": "Printed below the lines.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "quo_sent",
+        "label": "Sent on",
+        "type": "date",
+        "description": "Date the quotation was last marked as sent.",
+        "optional": true
+      },
+      {
+        "name": "quo_reason",
+        "label": "Reason declined",
+        "type": "string",
+        "description": "Why the customer said no.",
+        "limit": 250,
+        "optional": true
+      },
+      {
+        "name": "quo_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the quoted lines before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(qul_amount)"
+      },
+      {
+        "name": "quo_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Sum of the tax on the quoted lines.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(qul_tax)"
+      },
+      {
+        "name": "quo_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus sales tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "quo_subtotal + quo_tax"
+      }
+    ]
+  },
+  {
+    "route": "quote_lines",
+    "table": "quotation_line_qul",
+    "fields": [
+      {
+        "name": "qul_id",
+        "label": "Quotation line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "qul_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "qul_quo_fk",
+        "label": "Quotation",
+        "type": "integer",
+        "description": "The quotation this line belongs to."
+      },
+      {
+        "name": "qul_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "qul_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Catalog product. Leave it empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "qul_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer receives. Copied from the product, then free to edit.",
+        "limit": 160,
+        "from": "qul_prd_fk.prd_name"
+      },
+      {
+        "name": "qul_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "qul_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price of one unit before discount and tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "from": "qul_prd_fk.prd_price"
+      },
+      {
+        "name": "qul_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage taken off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "qul_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Sales tax rate charged on this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "qul_prd_fk.prd_tax"
+      },
+      {
+        "name": "qul_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited for this line.",
+        "default": 4000,
+        "from": "qul_prd_fk.prd_lac_fk"
+      },
+      {
+        "name": "qul_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price less discount, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "qul_quantity * qul_price * (100 - qul_discount) / 100"
+      },
+      {
+        "name": "qul_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the line amount.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "qul_amount * qul_rate / 100"
       }
     ]
   },
@@ -883,6 +1221,14 @@
         "optional": true
       },
       {
+        "name": "sor_quo_fk",
+        "label": "Quotation",
+        "type": "integer",
+        "description": "Accepted quotation the order came from.",
+        "optional": true,
+        "unique": true
+      },
+      {
         "name": "sor_booked",
         "label": "Order date",
         "type": "date",
@@ -896,6 +1242,15 @@
         "description": "Purchase order number of the customer.",
         "limit": 64,
         "optional": true
+      },
+      {
+        "name": "sor_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the order and its invoices. Copied from the customer.",
+        "limit": 400,
+        "optional": true,
+        "from": "sor_acc_fk.acc_address"
       },
       {
         "name": "sor_subtotal",
@@ -1300,6 +1655,14 @@
         "description": "Last day to pay without being late."
       },
       {
+        "name": "inv_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the invoice when it was issued.",
+        "limit": 400,
+        "optional": true
+      },
+      {
         "name": "inv_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -1571,6 +1934,14 @@
         "type": "integer",
         "description": "Account that receives the credit.",
         "key": "account"
+      },
+      {
+        "name": "crd_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the credit note, from its invoice.",
+        "limit": 400,
+        "optional": true
       },
       {
         "name": "crd_date",
@@ -1991,6 +2362,15 @@
         "type": "integer",
         "description": "Company that delivers the purchase.",
         "key": "supplier"
+      },
+      {
+        "name": "pur_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the purchase order. Copied from the supplier.",
+        "limit": 400,
+        "optional": true,
+        "from": "pur_sup_fk.sup_address"
       },
       {
         "name": "pur_usr_fk",
