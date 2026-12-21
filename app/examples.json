@@ -139,23 +139,39 @@
       "version": 1
     },
     "Resource": "orders",
-    "ID": 3,
+    "ID": 7,
     "Expect": {
       "sor_amount": 185000,
-      "sor_opp_fk": 100
+      "sor_opp_fk": 100,
+      "sor_status": "Draft"
     },
     "Reject": false,
     "Then": [
       {
         "Role": "fulfillment",
         "User": 2,
-        "Action": "release_order",
+        "Action": "book_order",
         "Input": {
-          "id": 3,
+          "id": 7,
           "version": 1
         },
         "Resource": "orders",
-        "ID": 3,
+        "ID": 7,
+        "Expect": {
+          "sor_status": "Booked"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "release_order",
+        "Input": {
+          "id": 7,
+          "version": 2
+        },
+        "Resource": "orders",
+        "ID": 7,
         "Expect": {
           "sor_status": "Released"
         },
@@ -166,13 +182,14 @@
         "User": 2,
         "Action": "deliver_order",
         "Input": {
-          "id": 3,
-          "version": 2
+          "id": 7,
+          "version": 3
         },
         "Resource": "invoices",
-        "ID": 2,
+        "ID": 4,
         "Expect": {
-          "inv_amount": 185000
+          "inv_amount": 185000,
+          "inv_balance": 185000
         },
         "Reject": false
       },
@@ -181,15 +198,36 @@
         "User": 2,
         "Action": "collect_invoice",
         "Input": {
-          "id": 2,
+          "id": 4,
           "version": 1,
-          "inv_reference": "SET-100"
+          "pay_amount": 85000,
+          "pay_date": "2026-12-20",
+          "pay_reference": "SET-100"
         },
-        "Resource": "postings",
+        "Resource": "invoices",
         "ID": 4,
         "Expect": {
-          "jrn_debit": "Cash",
-          "jrn_amount": 185000
+          "inv_balance": 100000,
+          "inv_status": "Open"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "collect_invoice",
+        "Input": {
+          "id": 4,
+          "version": 2,
+          "pay_amount": 100000,
+          "pay_date": "2026-12-20",
+          "pay_reference": "SET-102"
+        },
+        "Resource": "invoices",
+        "ID": 4,
+        "Expect": {
+          "inv_balance": 0,
+          "inv_status": "Paid"
         },
         "Reject": false
       }
@@ -234,7 +272,7 @@
           "version": 2
         },
         "Resource": "bills",
-        "ID": 2,
+        "ID": 4,
         "Expect": {
           "bil_amount": 12500
         },
@@ -245,14 +283,17 @@
         "User": 2,
         "Action": "settle_bill",
         "Input": {
-          "id": 2,
+          "id": 4,
           "version": 1,
-          "bil_reference": "SET-101"
+          "pay_amount": 12500,
+          "pay_date": "2026-12-20",
+          "pay_reference": "SET-101"
         },
-        "Resource": "postings",
+        "Resource": "bills",
         "ID": 4,
         "Expect": {
-          "jrn_credit": "Cash"
+          "bil_status": "Paid",
+          "bil_balance": 0
         },
         "Reject": false
       }

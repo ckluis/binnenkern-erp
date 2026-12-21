@@ -698,20 +698,50 @@
       "version": 1,
       "name": "Warehouse expansion",
       "account": 2,
-      "deal": 103,
-      "amount": 128000,
       "status": "Booked",
-      "booked": "2026-12-08"
+      "booked": "2026-12-08",
+      "deal": 103
     },
     {
       "id": 2,
       "version": 1,
       "name": "Enterprise support",
       "account": 4,
-      "deal": 110,
-      "amount": 56000,
       "status": "Delivered",
-      "booked": "2026-12-02"
+      "booked": "2026-12-02",
+      "deal": 110
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Grid monitoring pilot",
+      "account": 6,
+      "status": "Delivered",
+      "booked": "2026-10-20"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Clinic tablet rollout",
+      "account": 5,
+      "status": "Delivered",
+      "booked": "2026-11-03"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Cold chain sensors",
+      "account": 2,
+      "status": "Draft",
+      "booked": "2026-12-18"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Fleet tablets",
+      "account": 1,
+      "status": "Released",
+      "booked": "2026-12-15"
     }
   ],
   "invoices": [
@@ -721,10 +751,29 @@
       "name": "Enterprise support",
       "account": 4,
       "order": 2,
-      "amount": 56000,
       "status": "Open",
       "issued": "2026-12-05",
       "due": "2027-01-04"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Grid monitoring pilot",
+      "account": 6,
+      "order": 3,
+      "status": "Paid",
+      "issued": "2026-10-28",
+      "due": "2026-11-27"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Clinic tablet rollout",
+      "account": 5,
+      "order": 4,
+      "status": "Open",
+      "issued": "2026-11-12",
+      "due": "2026-12-12"
     }
   ],
   "purchases": [
@@ -732,27 +781,40 @@
       "id": 1,
       "version": 1,
       "name": "Warehouse site survey",
-      "vendor": "Cedar Engineering",
+      "supplier": 1,
       "requester": 1,
-      "amount": 12500,
       "status": "Requested"
     },
     {
       "id": 2,
       "version": 1,
       "name": "Network installation",
-      "vendor": "Slate Systems",
+      "supplier": 2,
       "requester": 1,
-      "amount": 8400,
       "status": "Approved"
     },
     {
       "id": 3,
       "version": 1,
       "name": "Cloud hosting",
-      "vendor": "Tidal Cloud",
+      "supplier": 3,
       "requester": 1,
-      "amount": 3200,
+      "status": "Received"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Sensor freight",
+      "supplier": 4,
+      "requester": 1,
+      "status": "Received"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Contract review",
+      "supplier": 5,
+      "requester": 1,
       "status": "Received"
     }
   ],
@@ -761,35 +823,1122 @@
       "id": 1,
       "version": 1,
       "name": "Cloud hosting",
-      "vendor": "Tidal Cloud",
+      "supplier": 3,
       "purchase": 3,
-      "amount": 3200,
       "status": "Open",
       "due": "2026-12-30"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Sensor freight",
+      "supplier": 4,
+      "purchase": 4,
+      "status": "Paid",
+      "due": "2026-11-25"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Contract review",
+      "supplier": 5,
+      "purchase": 5,
+      "status": "Open",
+      "due": "2026-12-10"
     }
   ],
   "postings": [
     {
       "id": 1,
       "version": 1,
-      "name": "Enterprise support",
+      "name": "Opening balance",
       "status": "Posted",
-      "order": 2,
-      "amount": 56000,
-      "date": "2026-12-05",
-      "debit": "Receivables",
-      "credit": "Sales"
+      "date": "2026-10-01"
     },
     {
       "id": 2,
       "version": 1,
+      "name": "Enterprise support",
+      "status": "Posted",
+      "date": "2026-12-05",
+      "order": 2,
+      "invoice": 1
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Grid monitoring pilot",
+      "status": "Posted",
+      "date": "2026-10-28",
+      "order": 3,
+      "invoice": 2
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Grid monitoring pilot",
+      "status": "Posted",
+      "date": "2026-11-20",
+      "order": 3,
+      "invoice": 2,
+      "payment": 1
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Clinic tablet rollout",
+      "status": "Posted",
+      "date": "2026-11-12",
+      "order": 4,
+      "invoice": 3
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Clinic tablet rollout",
+      "status": "Posted",
+      "date": "2026-12-02",
+      "order": 4,
+      "invoice": 3,
+      "payment": 2
+    },
+    {
+      "id": 7,
+      "version": 1,
       "name": "Cloud hosting",
       "status": "Posted",
-      "purchase": 3,
-      "amount": 3200,
       "date": "2026-11-30",
-      "debit": "Expenses",
-      "credit": "Payables"
+      "purchase": 3,
+      "bill": 1
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "name": "Sensor freight",
+      "status": "Posted",
+      "date": "2026-10-26",
+      "purchase": 4,
+      "bill": 2
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "name": "Sensor freight",
+      "status": "Posted",
+      "date": "2026-11-18",
+      "purchase": 4,
+      "bill": 2,
+      "payment": 3
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "name": "Contract review",
+      "status": "Posted",
+      "date": "2026-11-10",
+      "purchase": 5,
+      "bill": 3
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "name": "Contract review",
+      "status": "Posted",
+      "date": "2026-12-01",
+      "purchase": 5,
+      "bill": 3,
+      "payment": 4
+    }
+  ],
+  "ledger": [
+    {
+      "id": 1000,
+      "version": 1,
+      "name": "Cash",
+      "type": "Asset"
+    },
+    {
+      "id": 1100,
+      "version": 1,
+      "name": "Receivables",
+      "type": "Asset"
+    },
+    {
+      "id": 1500,
+      "version": 1,
+      "name": "Equipment",
+      "type": "Asset"
+    },
+    {
+      "id": 2000,
+      "version": 1,
+      "name": "Payables",
+      "type": "Liability"
+    },
+    {
+      "id": 2200,
+      "version": 1,
+      "name": "Sales tax payable",
+      "type": "Liability"
+    },
+    {
+      "id": 3000,
+      "version": 1,
+      "name": "Owner's equity",
+      "type": "Equity"
+    },
+    {
+      "id": 4000,
+      "version": 1,
+      "name": "Product sales",
+      "type": "Income"
+    },
+    {
+      "id": 4100,
+      "version": 1,
+      "name": "Subscriptions",
+      "type": "Income"
+    },
+    {
+      "id": 4200,
+      "version": 1,
+      "name": "Services",
+      "type": "Income"
+    },
+    {
+      "id": 6000,
+      "version": 1,
+      "name": "Operating expenses",
+      "type": "Expense"
+    },
+    {
+      "id": 6100,
+      "version": 1,
+      "name": "Professional services",
+      "type": "Expense"
+    },
+    {
+      "id": 6200,
+      "version": 1,
+      "name": "Cloud and software",
+      "type": "Expense"
+    },
+    {
+      "id": 6400,
+      "version": 1,
+      "name": "Bank fees",
+      "type": "Expense"
+    }
+  ],
+  "products": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Pallet racking bay",
+      "code": "RACK-40",
+      "unit": "each",
+      "price": 1850.0,
+      "tax": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Warehouse control licence",
+      "code": "WCS-1Y",
+      "unit": "year",
+      "price": 24000.0,
+      "tax": 0,
+      "lac_fk": 4100
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Installation",
+      "code": "INST-H",
+      "unit": "hour",
+      "price": 200.0,
+      "tax": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Enterprise support",
+      "code": "SUP-ENT",
+      "unit": "year",
+      "price": 42000.0,
+      "tax": 0,
+      "lac_fk": 4100
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Onboarding",
+      "code": "ONB-H",
+      "unit": "hour",
+      "price": 200.0,
+      "tax": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Temperature sensor",
+      "code": "SENS-T",
+      "unit": "each",
+      "price": 149.5,
+      "tax": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "name": "Sensor gateway",
+      "code": "GATE-1",
+      "unit": "each",
+      "price": 890.0,
+      "tax": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "name": "Rugged tablet",
+      "code": "TAB-R",
+      "unit": "each",
+      "price": 1120.0,
+      "tax": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "name": "Vehicle dock",
+      "code": "DOCK-V",
+      "unit": "each",
+      "price": 189.0,
+      "tax": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "name": "Training",
+      "code": "TRAIN-D",
+      "unit": "day",
+      "price": 1600.0,
+      "tax": 0,
+      "lac_fk": 4200
+    }
+  ],
+  "suppliers": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Cedar Engineering",
+      "category": "Engineering",
+      "city": "Denver"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Slate Systems",
+      "category": "Networking",
+      "city": "Austin"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Tidal Cloud",
+      "category": "Hosting",
+      "city": "Seattle"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Harrow Logistics",
+      "category": "Freight",
+      "city": "Chicago"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Pine Street Legal",
+      "category": "Legal",
+      "city": "Boston"
+    }
+  ],
+  "order_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "sor_fk": 1,
+      "prd_fk": 1,
+      "position": 1,
+      "name": "Pallet racking bay",
+      "quantity": 40,
+      "price": 1850.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "sor_fk": 1,
+      "prd_fk": 2,
+      "position": 2,
+      "name": "Warehouse control licence",
+      "quantity": 1,
+      "price": 24000.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4100
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "sor_fk": 1,
+      "prd_fk": 3,
+      "position": 3,
+      "name": "Installation",
+      "quantity": 150,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "sor_fk": 2,
+      "prd_fk": 4,
+      "position": 1,
+      "name": "Enterprise support",
+      "quantity": 1,
+      "price": 42000.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4100
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "sor_fk": 2,
+      "prd_fk": 5,
+      "position": 2,
+      "name": "Onboarding",
+      "quantity": 70,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "sor_fk": 3,
+      "prd_fk": 6,
+      "position": 1,
+      "name": "Temperature sensor",
+      "quantity": 48,
+      "price": 149.5,
+      "discount": 5,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "sor_fk": 3,
+      "prd_fk": 7,
+      "position": 2,
+      "name": "Sensor gateway",
+      "quantity": 4,
+      "price": 890.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "sor_fk": 3,
+      "prd_fk": 3,
+      "position": 3,
+      "name": "Installation",
+      "quantity": 24,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "sor_fk": 4,
+      "prd_fk": 8,
+      "position": 1,
+      "name": "Rugged tablet",
+      "quantity": 30,
+      "price": 1120.0,
+      "discount": 10,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "sor_fk": 4,
+      "prd_fk": 9,
+      "position": 2,
+      "name": "Vehicle dock",
+      "quantity": 30,
+      "price": 189.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "sor_fk": 4,
+      "prd_fk": 10,
+      "position": 3,
+      "name": "Training",
+      "quantity": 2,
+      "price": 1600.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "sor_fk": 5,
+      "prd_fk": 6,
+      "position": 1,
+      "name": "Temperature sensor",
+      "quantity": 120,
+      "price": 149.5,
+      "discount": 12.5,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "sor_fk": 5,
+      "prd_fk": 7,
+      "position": 2,
+      "name": "Sensor gateway",
+      "quantity": 6,
+      "price": 890.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "sor_fk": 5,
+      "prd_fk": 3,
+      "position": 3,
+      "name": "Installation",
+      "quantity": 16,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "sor_fk": 6,
+      "prd_fk": 8,
+      "position": 1,
+      "name": "Rugged tablet",
+      "quantity": 45,
+      "price": 1120.0,
+      "discount": 8,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 16,
+      "version": 1,
+      "sor_fk": 6,
+      "prd_fk": 9,
+      "position": 2,
+      "name": "Vehicle dock",
+      "quantity": 45,
+      "price": 189.0,
+      "discount": 8,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 17,
+      "version": 1,
+      "sor_fk": 6,
+      "prd_fk": 5,
+      "position": 3,
+      "name": "Onboarding",
+      "quantity": 12,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    }
+  ],
+  "invoice_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "inv_fk": 1,
+      "position": 1,
+      "name": "Enterprise support",
+      "quantity": 1,
+      "price": 42000.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4100
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "inv_fk": 1,
+      "position": 2,
+      "name": "Onboarding",
+      "quantity": 70,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "inv_fk": 2,
+      "position": 1,
+      "name": "Temperature sensor",
+      "quantity": 48,
+      "price": 149.5,
+      "discount": 5,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "inv_fk": 2,
+      "position": 2,
+      "name": "Sensor gateway",
+      "quantity": 4,
+      "price": 890.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "inv_fk": 2,
+      "position": 3,
+      "name": "Installation",
+      "quantity": 24,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "inv_fk": 3,
+      "position": 1,
+      "name": "Rugged tablet",
+      "quantity": 30,
+      "price": 1120.0,
+      "discount": 10,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "inv_fk": 3,
+      "position": 2,
+      "name": "Vehicle dock",
+      "quantity": 30,
+      "price": 189.0,
+      "discount": 0,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "inv_fk": 3,
+      "position": 3,
+      "name": "Training",
+      "quantity": 2,
+      "price": 1600.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200
+    }
+  ],
+  "purchase_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "pur_fk": 1,
+      "position": 1,
+      "name": "Structural survey",
+      "quantity": 1,
+      "price": 9500,
+      "lac_fk": 6100
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "pur_fk": 1,
+      "position": 2,
+      "name": "Floor load report",
+      "quantity": 2,
+      "price": 1500,
+      "lac_fk": 6100
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "pur_fk": 2,
+      "position": 1,
+      "name": "Access switch",
+      "quantity": 6,
+      "price": 900,
+      "lac_fk": 1500
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "pur_fk": 2,
+      "position": 2,
+      "name": "Cabling",
+      "quantity": 30,
+      "price": 100,
+      "lac_fk": 6100
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "pur_fk": 3,
+      "position": 1,
+      "name": "Compute, November",
+      "quantity": 1,
+      "price": 2650,
+      "lac_fk": 6200
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "pur_fk": 3,
+      "position": 2,
+      "name": "Backup storage",
+      "quantity": 11,
+      "price": 50,
+      "lac_fk": 6200
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "pur_fk": 4,
+      "position": 1,
+      "name": "Air freight",
+      "quantity": 3,
+      "price": 640,
+      "lac_fk": 6000
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "pur_fk": 4,
+      "position": 2,
+      "name": "Customs handling",
+      "quantity": 1,
+      "price": 180,
+      "lac_fk": 6000
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "pur_fk": 5,
+      "position": 1,
+      "name": "Partner hours",
+      "quantity": 6,
+      "price": 450,
+      "lac_fk": 6100
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "pur_fk": 5,
+      "position": 2,
+      "name": "Associate hours",
+      "quantity": 14,
+      "price": 220,
+      "lac_fk": 6100
+    }
+  ],
+  "bill_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "bil_fk": 1,
+      "position": 1,
+      "name": "Compute, November",
+      "quantity": 1,
+      "price": 2650,
+      "lac_fk": 6200
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "bil_fk": 1,
+      "position": 2,
+      "name": "Backup storage",
+      "quantity": 11,
+      "price": 50,
+      "lac_fk": 6200
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "bil_fk": 2,
+      "position": 1,
+      "name": "Air freight",
+      "quantity": 3,
+      "price": 640,
+      "lac_fk": 6000
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "bil_fk": 2,
+      "position": 2,
+      "name": "Customs handling",
+      "quantity": 1,
+      "price": 180,
+      "lac_fk": 6000
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "bil_fk": 3,
+      "position": 1,
+      "name": "Partner hours",
+      "quantity": 6,
+      "price": 450,
+      "lac_fk": 6100
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "bil_fk": 3,
+      "position": 2,
+      "name": "Associate hours",
+      "quantity": 14,
+      "price": 220,
+      "lac_fk": 6100
+    }
+  ],
+  "payments": [
+    {
+      "id": 1,
+      "version": 1,
+      "reference": "ACH-20417",
+      "status": "Posted",
+      "direction": "Received",
+      "date": "2026-11-20",
+      "amount": 16033.32,
+      "invoice": 2
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "reference": "ACH-20533",
+      "status": "Posted",
+      "direction": "Received",
+      "date": "2026-12-02",
+      "amount": 20000.0,
+      "invoice": 3
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "reference": "WIRE-8841",
+      "status": "Posted",
+      "direction": "Sent",
+      "date": "2026-11-18",
+      "amount": 2100.0,
+      "bill": 2
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "reference": "WIRE-8902",
+      "status": "Posted",
+      "direction": "Sent",
+      "date": "2026-12-01",
+      "amount": 2700.0,
+      "bill": 3
+    }
+  ],
+  "posting_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "jrn_fk": 1,
+      "position": 1,
+      "lac_fk": 1000,
+      "debit": 250000.0,
+      "credit": 0.0
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "jrn_fk": 1,
+      "position": 2,
+      "lac_fk": 3000,
+      "debit": 0.0,
+      "credit": 250000.0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "jrn_fk": 2,
+      "position": 1,
+      "lac_fk": 1100,
+      "debit": 56000.0,
+      "credit": 0.0
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "jrn_fk": 2,
+      "position": 2,
+      "lac_fk": 4100,
+      "debit": 0.0,
+      "credit": 42000.0
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "jrn_fk": 2,
+      "position": 3,
+      "lac_fk": 4200,
+      "debit": 0.0,
+      "credit": 14000.0
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 1,
+      "lac_fk": 1100,
+      "debit": 16033.32,
+      "credit": 0.0
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 2,
+      "lac_fk": 4000,
+      "debit": 0.0,
+      "credit": 10377.2
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 3,
+      "lac_fk": 4200,
+      "debit": 0.0,
+      "credit": 4800.0
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 4,
+      "lac_fk": 2200,
+      "debit": 0.0,
+      "credit": 856.12
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "jrn_fk": 4,
+      "position": 1,
+      "lac_fk": 1000,
+      "debit": 16033.32,
+      "credit": 0.0
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "jrn_fk": 4,
+      "position": 2,
+      "lac_fk": 1100,
+      "debit": 0.0,
+      "credit": 16033.32
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 1,
+      "lac_fk": 1100,
+      "debit": 42072.58,
+      "credit": 0.0
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 2,
+      "lac_fk": 4000,
+      "debit": 0.0,
+      "credit": 35910.0
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 3,
+      "lac_fk": 4200,
+      "debit": 0.0,
+      "credit": 3200.0
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 4,
+      "lac_fk": 2200,
+      "debit": 0.0,
+      "credit": 2962.58
+    },
+    {
+      "id": 16,
+      "version": 1,
+      "jrn_fk": 6,
+      "position": 1,
+      "lac_fk": 1000,
+      "debit": 20000.0,
+      "credit": 0.0
+    },
+    {
+      "id": 17,
+      "version": 1,
+      "jrn_fk": 6,
+      "position": 2,
+      "lac_fk": 1100,
+      "debit": 0.0,
+      "credit": 20000.0
+    },
+    {
+      "id": 18,
+      "version": 1,
+      "jrn_fk": 7,
+      "position": 1,
+      "lac_fk": 6200,
+      "debit": 3200.0,
+      "credit": 0.0
+    },
+    {
+      "id": 19,
+      "version": 1,
+      "jrn_fk": 7,
+      "position": 2,
+      "lac_fk": 2000,
+      "debit": 0.0,
+      "credit": 3200.0
+    },
+    {
+      "id": 20,
+      "version": 1,
+      "jrn_fk": 8,
+      "position": 1,
+      "lac_fk": 6000,
+      "debit": 2100.0,
+      "credit": 0.0
+    },
+    {
+      "id": 21,
+      "version": 1,
+      "jrn_fk": 8,
+      "position": 2,
+      "lac_fk": 2000,
+      "debit": 0.0,
+      "credit": 2100.0
+    },
+    {
+      "id": 22,
+      "version": 1,
+      "jrn_fk": 9,
+      "position": 1,
+      "lac_fk": 2000,
+      "debit": 2100.0,
+      "credit": 0.0
+    },
+    {
+      "id": 23,
+      "version": 1,
+      "jrn_fk": 9,
+      "position": 2,
+      "lac_fk": 1000,
+      "debit": 0.0,
+      "credit": 2100.0
+    },
+    {
+      "id": 24,
+      "version": 1,
+      "jrn_fk": 10,
+      "position": 1,
+      "lac_fk": 6100,
+      "debit": 5780.0,
+      "credit": 0.0
+    },
+    {
+      "id": 25,
+      "version": 1,
+      "jrn_fk": 10,
+      "position": 2,
+      "lac_fk": 2000,
+      "debit": 0.0,
+      "credit": 5780.0
+    },
+    {
+      "id": 26,
+      "version": 1,
+      "jrn_fk": 11,
+      "position": 1,
+      "lac_fk": 2000,
+      "debit": 2700.0,
+      "credit": 0.0
+    },
+    {
+      "id": 27,
+      "version": 1,
+      "jrn_fk": 11,
+      "position": 2,
+      "lac_fk": 1000,
+      "debit": 0.0,
+      "credit": 2700.0
     }
   ]
 }

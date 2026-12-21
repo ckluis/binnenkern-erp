@@ -602,67 +602,356 @@
     ]
   },
   {
+    "route": "ledger",
+    "table": "ledger_account_lac",
+    "fields": [
+      {
+        "name": "lac_id",
+        "label": "Ledger account ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lac_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lac_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the account. Its ID is the account number.",
+        "limit": 160
+      },
+      {
+        "name": "lac_type",
+        "label": "Type",
+        "type": "string",
+        "description": "Where the account appears in the financial statements.",
+        "enum": [
+          "Asset",
+          "Liability",
+          "Equity",
+          "Income",
+          "Expense"
+        ]
+      }
+    ]
+  },
+  {
+    "route": "products",
+    "table": "product_prd",
+    "fields": [
+      {
+        "name": "prd_id",
+        "label": "Product ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prd_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name shown on orders and invoices.",
+        "limit": 160
+      },
+      {
+        "name": "prd_code",
+        "label": "Code",
+        "type": "string",
+        "description": "Short unique product code.",
+        "limit": 24,
+        "unique": true,
+        "pattern": "^[A-Z0-9][A-Z0-9-]{1,23}$"
+      },
+      {
+        "name": "prd_unit",
+        "label": "Sold by",
+        "type": "string",
+        "description": "Unit one quantity stands for.",
+        "enum": [
+          "each",
+          "hour",
+          "day",
+          "year"
+        ],
+        "default": "each"
+      },
+      {
+        "name": "prd_price",
+        "label": "List price",
+        "type": "number",
+        "description": "Default unit price. Existing orders keep the price they were written with.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "prd_tax",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Default sales tax rate.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "prd_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited when this product is invoiced.",
+        "default": 4000
+      }
+    ]
+  },
+  {
+    "route": "suppliers",
+    "table": "supplier_sup",
+    "fields": [
+      {
+        "name": "sup_id",
+        "label": "Supplier ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sup_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sup_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Company that supplies goods or services.",
+        "limit": 160,
+        "unique": true
+      },
+      {
+        "name": "sup_category",
+        "label": "Category",
+        "type": "string",
+        "description": "What the supplier provides.",
+        "limit": 160
+      },
+      {
+        "name": "sup_city",
+        "label": "City",
+        "type": "string",
+        "description": "Supplier headquarters.",
+        "limit": 160,
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "orders",
     "table": "sales_order_sor",
     "fields": [
       {
         "name": "sor_id",
-        "label": "Document ID",
+        "label": "Sales order ID",
         "type": "integer",
-        "description": "Document ID."
+        "description": "Stable record identifier."
       },
       {
         "name": "sor_version",
         "label": "Record version",
         "type": "integer",
-        "description": "Record version."
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
       },
       {
         "name": "sor_name",
         "label": "Description",
         "type": "string",
-        "description": "Description.",
+        "description": "Short title of the order.",
         "limit": 256
       },
       {
         "name": "sor_status",
         "label": "Status",
         "type": "string",
-        "description": "Status.",
+        "description": "Drafts can be edited. A booked order is fixed until it is reopened.",
         "enum": [
+          "Draft",
           "Booked",
           "Released",
-          "Delivered"
-        ]
-      },
-      {
-        "name": "sor_amount",
-        "label": "Amount",
-        "type": "number",
-        "description": "Amount.",
-        "unit": "USD",
-        "minimum": 0
-      },
-      {
-        "name": "sor_opp_fk",
-        "label": "Won opportunity",
-        "type": "integer",
-        "description": "Won opportunity.",
-        "key": "deal",
-        "unique": true
+          "Delivered",
+          "Cancelled"
+        ],
+        "default": "Draft"
       },
       {
         "name": "sor_acc_fk",
         "label": "Customer",
         "type": "integer",
-        "description": "Customer.",
+        "description": "Account that places the order.",
         "key": "account"
       },
       {
+        "name": "sor_opp_fk",
+        "label": "Won opportunity",
+        "type": "integer",
+        "description": "Deal the order came from. Empty for a direct order.",
+        "key": "deal",
+        "unique": true,
+        "optional": true
+      },
+      {
         "name": "sor_booked",
-        "label": "Booked on",
+        "label": "Order date",
         "type": "date",
-        "description": "Booked on."
+        "description": "Date the customer agreed to the order.",
+        "default": "$today"
+      },
+      {
+        "name": "sor_reference",
+        "label": "Customer reference",
+        "type": "string",
+        "description": "Purchase order number of the customer.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "sor_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the order lines before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(sol_amount)"
+      },
+      {
+        "name": "sor_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Sum of the tax on the order lines.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(sol_tax)"
+      },
+      {
+        "name": "sor_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus sales tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sor_subtotal + sor_tax"
+      }
+    ]
+  },
+  {
+    "route": "order_lines",
+    "table": "sales_order_line_sol",
+    "fields": [
+      {
+        "name": "sol_id",
+        "label": "Order line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sol_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sol_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "The sales order this line belongs to."
+      },
+      {
+        "name": "sol_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "sol_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Catalog product. Leave it empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "sol_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer receives. Copied from the product, then free to edit.",
+        "limit": 160,
+        "from": "sol_prd_fk.prd_name"
+      },
+      {
+        "name": "sol_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "sol_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price of one unit before discount and tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "from": "sol_prd_fk.prd_price"
+      },
+      {
+        "name": "sol_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage taken off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "sol_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Sales tax rate charged on this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "sol_prd_fk.prd_tax"
+      },
+      {
+        "name": "sol_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited for this line.",
+        "default": 4000,
+        "from": "sol_prd_fk.prd_lac_fk"
+      },
+      {
+        "name": "sol_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price less discount, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sol_quantity * sol_price * (100 - sol_discount) / 100"
+      },
+      {
+        "name": "sol_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the line amount.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sol_amount * sol_rate / 100"
       }
     ]
   },
@@ -672,46 +961,39 @@
     "fields": [
       {
         "name": "inv_id",
-        "label": "Document ID",
+        "label": "Invoice ID",
         "type": "integer",
-        "description": "Document ID."
+        "description": "Stable record identifier."
       },
       {
         "name": "inv_version",
         "label": "Record version",
         "type": "integer",
-        "description": "Record version."
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
       },
       {
         "name": "inv_name",
         "label": "Description",
         "type": "string",
-        "description": "Description.",
+        "description": "Short title copied from the order.",
         "limit": 256
       },
       {
         "name": "inv_status",
         "label": "Status",
         "type": "string",
-        "description": "Status.",
+        "description": "Open until payments cover the total.",
         "enum": [
           "Open",
-          "Paid"
+          "Paid",
+          "Void"
         ]
-      },
-      {
-        "name": "inv_amount",
-        "label": "Amount",
-        "type": "number",
-        "description": "Amount.",
-        "unit": "USD",
-        "minimum": 0
       },
       {
         "name": "inv_sor_fk",
         "label": "Sales order",
         "type": "integer",
-        "description": "Sales order.",
+        "description": "Delivered order.",
         "key": "order",
         "unique": true
       },
@@ -719,30 +1001,161 @@
         "name": "inv_acc_fk",
         "label": "Customer",
         "type": "integer",
-        "description": "Customer.",
+        "description": "Account that owes the invoice.",
         "key": "account"
       },
       {
         "name": "inv_issued",
         "label": "Issued on",
         "type": "date",
-        "description": "Issued on."
+        "description": "Invoice date."
       },
       {
         "name": "inv_due",
         "label": "Payment due",
         "type": "date",
-        "description": "Payment due."
+        "description": "Last day to pay without being late."
       },
       {
-        "name": "inv_reference",
-        "label": "Settlement reference",
+        "name": "inv_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the invoice lines before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(ivl_amount)"
+      },
+      {
+        "name": "inv_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Sum of the tax on the invoice lines.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(ivl_tax)"
+      },
+      {
+        "name": "inv_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus sales tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "inv_subtotal + inv_tax"
+      },
+      {
+        "name": "inv_paid",
+        "label": "Paid",
+        "type": "number",
+        "description": "Sum of recorded payments.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pay_amount)"
+      },
+      {
+        "name": "inv_balance",
+        "label": "Balance due",
+        "type": "number",
+        "description": "Total less payments.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "inv_amount - inv_paid"
+      }
+    ]
+  },
+  {
+    "route": "invoice_lines",
+    "table": "sales_invoice_line_ivl",
+    "fields": [
+      {
+        "name": "ivl_id",
+        "label": "Invoice line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ivl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ivl_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "The invoice this line belongs to."
+      },
+      {
+        "name": "ivl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "ivl_name",
+        "label": "Description",
         "type": "string",
-        "description": "Unique external reference confirming full settlement. Never enter bank details.",
-        "optional": true,
-        "unique": true,
-        "limit": 64,
-        "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{2,63}$"
+        "description": "What the customer receives. Copied from the product, then free to edit.",
+        "limit": 160
+      },
+      {
+        "name": "ivl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "ivl_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price of one unit before discount and tax.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ivl_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage taken off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "ivl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Sales tax rate charged on this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "ivl_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited for this line.",
+        "default": 4000
+      },
+      {
+        "name": "ivl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price less discount, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ivl_quantity * ivl_price * (100 - ivl_discount) / 100"
+      },
+      {
+        "name": "ivl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the line amount.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ivl_amount * ivl_rate / 100"
       }
     ]
   },
@@ -752,56 +1165,128 @@
     "fields": [
       {
         "name": "pur_id",
-        "label": "Document ID",
+        "label": "Purchase order ID",
         "type": "integer",
-        "description": "Document ID."
+        "description": "Stable record identifier."
       },
       {
         "name": "pur_version",
         "label": "Record version",
         "type": "integer",
-        "description": "Record version."
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
       },
       {
         "name": "pur_name",
         "label": "Description",
         "type": "string",
-        "description": "Description.",
+        "description": "Short title of the purchase.",
         "limit": 256
       },
       {
         "name": "pur_status",
         "label": "Status",
         "type": "string",
-        "description": "Status.",
+        "description": "The requester can edit until a colleague approves.",
         "enum": [
           "Requested",
           "Approved",
-          "Received"
-        ]
+          "Received",
+          "Cancelled"
+        ],
+        "default": "Requested"
       },
       {
-        "name": "pur_amount",
-        "label": "Amount",
-        "type": "number",
-        "description": "Amount.",
-        "unit": "USD",
-        "minimum": 0
-      },
-      {
-        "name": "pur_vendor",
+        "name": "pur_sup_fk",
         "label": "Supplier",
-        "type": "string",
-        "description": "Supplier.",
-        "limit": 90
+        "type": "integer",
+        "description": "Company that delivers the purchase.",
+        "key": "supplier"
       },
       {
         "name": "pur_usr_fk",
         "label": "Requested by",
         "type": "integer",
-        "description": "Requested by.",
+        "description": "Employee who asked for the purchase. They cannot approve it.",
         "key": "requester",
         "managed": true
+      },
+      {
+        "name": "pur_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Sum of the purchase lines.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pul_amount)"
+      }
+    ]
+  },
+  {
+    "route": "purchase_lines",
+    "table": "purchase_order_line_pul",
+    "fields": [
+      {
+        "name": "pul_id",
+        "label": "Purchase line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pul_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pul_pur_fk",
+        "label": "Purchase order",
+        "type": "integer",
+        "description": "The purchase order this line belongs to."
+      },
+      {
+        "name": "pul_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "pul_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the supplier delivers.",
+        "limit": 160
+      },
+      {
+        "name": "pul_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "pul_price",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Cost of one unit, including any tax the supplier charges.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pul_lac_fk",
+        "label": "Expense account",
+        "type": "integer",
+        "description": "Ledger account debited on receipt.",
+        "default": 6000
+      },
+      {
+        "name": "pul_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times unit cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pul_quantity * pul_price"
       }
     ]
   },
@@ -811,71 +1296,227 @@
     "fields": [
       {
         "name": "bil_id",
-        "label": "Document ID",
+        "label": "Supplier bill ID",
         "type": "integer",
-        "description": "Document ID."
+        "description": "Stable record identifier."
       },
       {
         "name": "bil_version",
         "label": "Record version",
         "type": "integer",
-        "description": "Record version."
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
       },
       {
         "name": "bil_name",
         "label": "Description",
         "type": "string",
-        "description": "Description.",
+        "description": "Short title copied from the purchase.",
         "limit": 256
       },
       {
         "name": "bil_status",
         "label": "Status",
         "type": "string",
-        "description": "Status.",
+        "description": "Open until payments cover the total.",
         "enum": [
           "Open",
           "Paid"
         ]
       },
       {
-        "name": "bil_amount",
-        "label": "Amount",
-        "type": "number",
-        "description": "Amount.",
-        "unit": "USD",
-        "minimum": 0
-      },
-      {
         "name": "bil_pur_fk",
         "label": "Purchase order",
         "type": "integer",
-        "description": "Purchase order.",
+        "description": "Received purchase.",
         "key": "purchase",
         "unique": true
       },
       {
-        "name": "bil_vendor",
+        "name": "bil_sup_fk",
         "label": "Supplier",
-        "type": "string",
-        "description": "Supplier.",
-        "limit": 90
+        "type": "integer",
+        "description": "Company to pay.",
+        "key": "supplier"
       },
       {
         "name": "bil_due",
         "label": "Payment due",
         "type": "date",
-        "description": "Payment due."
+        "description": "Last day to pay without being late."
       },
       {
-        "name": "bil_reference",
-        "label": "Settlement reference",
+        "name": "bil_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Sum of the bill lines.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(bll_amount)"
+      },
+      {
+        "name": "bil_paid",
+        "label": "Paid",
+        "type": "number",
+        "description": "Sum of recorded payments.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pay_amount)"
+      },
+      {
+        "name": "bil_balance",
+        "label": "Balance due",
+        "type": "number",
+        "description": "Total less payments.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bil_amount - bil_paid"
+      }
+    ]
+  },
+  {
+    "route": "bill_lines",
+    "table": "supplier_bill_line_bll",
+    "fields": [
+      {
+        "name": "bll_id",
+        "label": "Bill line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bll_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bll_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "The supplier bill this line belongs to."
+      },
+      {
+        "name": "bll_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "bll_name",
+        "label": "Description",
         "type": "string",
-        "description": "Unique external reference confirming full settlement. Never enter bank details.",
-        "optional": true,
-        "unique": true,
+        "description": "What the supplier delivers.",
+        "limit": 160
+      },
+      {
+        "name": "bll_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "bll_price",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Cost of one unit, including any tax the supplier charges.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bll_lac_fk",
+        "label": "Expense account",
+        "type": "integer",
+        "description": "Ledger account debited on receipt.",
+        "default": 6000
+      },
+      {
+        "name": "bll_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times unit cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bll_quantity * bll_price"
+      }
+    ]
+  },
+  {
+    "route": "payments",
+    "table": "payment_pay",
+    "fields": [
+      {
+        "name": "pay_id",
+        "label": "Payment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pay_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pay_reference",
+        "label": "Reference",
+        "type": "string",
+        "description": "Unique settlement reference from the bank. Never enter bank details.",
         "limit": 64,
+        "unique": true,
         "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]{2,63}$"
+      },
+      {
+        "name": "pay_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Payments are final.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "pay_direction",
+        "label": "Direction",
+        "type": "string",
+        "description": "Received from a customer or sent to a supplier.",
+        "enum": [
+          "Received",
+          "Sent"
+        ]
+      },
+      {
+        "name": "pay_date",
+        "label": "Payment date",
+        "type": "date",
+        "description": "Date the money moved.",
+        "default": "$today"
+      },
+      {
+        "name": "pay_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Amount that moved.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pay_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Customer invoice this payment covers.",
+        "key": "invoice",
+        "optional": true
+      },
+      {
+        "name": "pay_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Supplier bill this payment covers.",
+        "key": "bill",
+        "optional": true
       }
     ]
   },
@@ -885,73 +1526,159 @@
     "fields": [
       {
         "name": "jrn_id",
-        "label": "Document ID",
+        "label": "Journal entry ID",
         "type": "integer",
-        "description": "Document ID."
+        "description": "Stable record identifier."
       },
       {
         "name": "jrn_version",
         "label": "Record version",
         "type": "integer",
-        "description": "Record version."
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
       },
       {
         "name": "jrn_name",
         "label": "Description",
         "type": "string",
-        "description": "Description.",
+        "description": "What the entry records.",
         "limit": 256
       },
       {
         "name": "jrn_status",
         "label": "Status",
         "type": "string",
-        "description": "Status.",
+        "description": "Entries are final. Correct one by reversing it.",
         "enum": [
           "Posted"
-        ]
-      },
-      {
-        "name": "jrn_amount",
-        "label": "Amount",
-        "type": "number",
-        "description": "Amount.",
-        "unit": "USD",
-        "minimum": 0
+        ],
+        "default": "Posted"
       },
       {
         "name": "jrn_date",
         "label": "Posting date",
         "type": "date",
-        "description": "Posting date."
+        "description": "Accounting date.",
+        "default": "$today"
       },
       {
-        "name": "jrn_debit",
-        "label": "Debit account",
-        "type": "string",
-        "description": "Debit account."
-      },
-      {
-        "name": "jrn_credit",
-        "label": "Credit account",
-        "type": "string",
-        "description": "Credit account."
+        "name": "jrn_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Sum of the debits, equal to the sum of the credits.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(jln_debit)"
       },
       {
         "name": "jrn_sor_fk",
         "label": "Sales order",
         "type": "integer",
-        "description": "Sales order.",
+        "description": "Order that caused the entry.",
         "key": "order",
+        "optional": true
+      },
+      {
+        "name": "jrn_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that caused the entry.",
+        "key": "invoice",
         "optional": true
       },
       {
         "name": "jrn_pur_fk",
         "label": "Purchase order",
         "type": "integer",
-        "description": "Purchase order.",
+        "description": "Purchase that caused the entry.",
         "key": "purchase",
         "optional": true
+      },
+      {
+        "name": "jrn_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Bill that caused the entry.",
+        "key": "bill",
+        "optional": true
+      },
+      {
+        "name": "jrn_pay_fk",
+        "label": "Payment",
+        "type": "integer",
+        "description": "Payment that caused the entry.",
+        "key": "payment",
+        "optional": true
+      },
+      {
+        "name": "jrn_jrn_fk",
+        "label": "Reverses entry",
+        "type": "integer",
+        "description": "Earlier entry this one cancels out.",
+        "key": "reverses",
+        "optional": true,
+        "unique": true
+      }
+    ]
+  },
+  {
+    "route": "posting_lines",
+    "table": "journal_line_jln",
+    "fields": [
+      {
+        "name": "jln_id",
+        "label": "Journal line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "jln_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "jln_jrn_fk",
+        "label": "Journal entry",
+        "type": "integer",
+        "description": "The entry this line belongs to."
+      },
+      {
+        "name": "jln_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line in the entry."
+      },
+      {
+        "name": "jln_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Ledger account."
+      },
+      {
+        "name": "jln_memo",
+        "label": "Memo",
+        "type": "string",
+        "description": "Note for this line.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "jln_debit",
+        "label": "Debit",
+        "type": "number",
+        "description": "Amount on the debit side.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "jln_credit",
+        "label": "Credit",
+        "type": "number",
+        "description": "Amount on the credit side.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
       }
     ]
   }

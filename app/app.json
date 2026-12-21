@@ -655,6 +655,15 @@
       ]
     },
     "orders": {
+      "draft": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
       "booked": [
         {
           "Field": "sor_status",
@@ -681,6 +690,16 @@
             "Delivered"
           ]
         }
+      ],
+      "cancellable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Booked"
+          ]
+        }
       ]
     },
     "invoices": {
@@ -690,15 +709,6 @@
           "Op": "eq",
           "Values": [
             "Open"
-          ]
-        }
-      ],
-      "paid": [
-        {
-          "Field": "inv_status",
-          "Op": "eq",
-          "Values": [
-            "Paid"
           ]
         }
       ],
@@ -715,6 +725,47 @@
           "Op": "lt",
           "Values": [
             "today"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "unpaid": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -744,6 +795,16 @@
           "Op": "eq",
           "Values": [
             "Received"
+          ]
+        }
+      ],
+      "cancellable": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Requested",
+            "Approved"
           ]
         }
       ]
@@ -782,15 +843,56 @@
             "today"
           ]
         }
+      ],
+      "settled": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
-      "posted": [
+      "manual": [
         {
-          "Field": "jrn_status",
+          "Field": "jrn_sor_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_pur_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_jrn_fk",
+          "Op": "missing"
+        }
+      ]
+    },
+    "payments": {
+      "received": [
+        {
+          "Field": "pay_direction",
           "Op": "eq",
           "Values": [
-            "Posted"
+            "Received"
+          ]
+        }
+      ],
+      "sent": [
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
           ]
         }
       ]
@@ -1023,7 +1125,7 @@
         "win_deal"
       ],
       "Tool": "act_win_deal",
-      "Answer": "Set an open deal to Closed won, or call win_deal with the deal ID and current version. Winning records the win time and creates a kickoff once. A new win also books one sales order for fulfillment.",
+      "Answer": "Set an open deal to Closed won, or call win_deal with the deal ID and current version. Winning records the win time and creates a kickoff once. A new win also drafts one sales order.",
       "Link": "/opportunities?scope=open",
       "Fields": [
         "opp_stage",
@@ -1201,7 +1303,7 @@
         "release_order"
       ],
       "Tool": "act_release_order",
-      "Answer": "Release a booked sales order for delivery. Its amount was captured when the opportunity was won.",
+      "Answer": "Release a booked order for delivery.",
       "Link": "/orders",
       "Fields": [
         "sor_status",
@@ -1215,7 +1317,7 @@
         "deliver_order"
       ],
       "Tool": "act_deliver_order",
-      "Answer": "Confirm the full order was delivered. Issue a net 30 invoice and debit receivables against sales.",
+      "Answer": "Confirm the full order was delivered. This issues an invoice due in 30 days and posts the sale and its tax to the journal.",
       "Link": "/orders",
       "Fields": [
         "sor_status",
@@ -1231,11 +1333,11 @@
         "mark invoice paid"
       ],
       "Tool": "act_collect_invoice",
-      "Answer": "Record a confirmed full customer payment with its unique settlement reference. Debit cash and credit receivables. No funds move.",
+      "Answer": "Record a confirmed customer payment in full or in part. This posts cash against receivables. No funds move.",
       "Link": "/invoices",
       "Fields": [
         "inv_status",
-        "inv_amount"
+        "inv_balance"
       ]
     },
     {
@@ -1259,7 +1361,7 @@
         "receive_purchase"
       ],
       "Tool": "act_receive_purchase",
-      "Answer": "Confirm receipt of the service and create a supplier bill due in 30 days. Debit expenses and credit payables.",
+      "Answer": "Confirm receipt. This creates a supplier bill due in 30 days and posts the expense to the journal.",
       "Link": "/purchases",
       "Fields": [
         "pur_status",
@@ -1273,11 +1375,11 @@
         "settle_bill"
       ],
       "Tool": "act_settle_bill",
-      "Answer": "Record a confirmed full payment to the supplier. Debit payables and credit cash. No funds move.",
+      "Answer": "Record a confirmed payment to the supplier in full or in part. This posts payables against cash. No funds move.",
       "Link": "/bills",
       "Fields": [
         "bil_status",
-        "bil_amount"
+        "bil_balance"
       ]
     },
     {
@@ -1305,11 +1407,81 @@
       "ResultFields": [
         "inv_id",
         "inv_name",
-        "inv_amount",
+        "inv_balance",
         "inv_due"
       ],
-      "Answer": "Invoices are issued when an order is delivered. Check the due date and confirm the settlement reference before marking one paid.",
+      "Answer": "Invoices are issued when an order is delivered. Record each payment with its settlement reference. An invoice closes when its balance reaches zero.",
       "Link": "/invoices?scope=open"
+    },
+    {
+      "Title": "Book an order",
+      "Terms": [
+        "book an order",
+        "book_order",
+        "confirm an order"
+      ],
+      "Tool": "act_book_order",
+      "Answer": "Confirm a draft order. Its lines and prices are fixed from then on.",
+      "Link": "/orders?scope=draft",
+      "Fields": [
+        "sor_status",
+        "sor_amount"
+      ]
+    },
+    {
+      "Title": "Cancel an order",
+      "Terms": [
+        "cancel an order",
+        "cancel_order"
+      ],
+      "Tool": "act_cancel_order",
+      "Answer": "Cancel a draft or booked order. Nothing is delivered or invoiced.",
+      "Link": "/orders",
+      "Fields": [
+        "sor_status"
+      ]
+    },
+    {
+      "Title": "Void an invoice",
+      "Terms": [
+        "void an invoice",
+        "void_invoice",
+        "cancel an invoice"
+      ],
+      "Tool": "act_void_invoice",
+      "Answer": "Cancel an invoice that has no payments. This posts an entry that reverses the sale.",
+      "Link": "/invoices?scope=open",
+      "Fields": [
+        "inv_status",
+        "inv_paid"
+      ]
+    },
+    {
+      "Title": "Reverse a journal entry",
+      "Terms": [
+        "reverse a journal entry",
+        "reverse_entry",
+        "correct a journal entry"
+      ],
+      "Tool": "act_reverse_entry",
+      "Answer": "Post an opposite entry dated today. The original stays in the journal.",
+      "Link": "/postings?scope=manual",
+      "Fields": [
+        "jrn_name",
+        "jrn_amount"
+      ]
+    },
+    {
+      "Title": "Trial balance",
+      "Terms": [
+        "trial balance",
+        "account balances",
+        "chart of accounts",
+        "ledger balances"
+      ],
+      "Tool": "report_trial_balance",
+      "Answer": "The trial balance adds up every journal line by ledger account. Debits always equal credits.",
+      "Link": "/ledger"
     }
   ],
   "IdentityResource": "users",
@@ -1449,31 +1621,19 @@
       }
     },
     "working_capital": {
-      "Description": "Open receivables less unpaid supplier bills in USD. Excludes unfulfilled orders.",
+      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments. Excludes undelivered orders.",
       "Collections": {
         "receivable": {
           "Resource": "invoices",
-          "Sum": "inv_amount",
+          "Sum": "inv_balance",
           "Scope": "open",
           "Items": true
         },
         "payable": {
           "Resource": "bills",
-          "Sum": "bil_amount",
+          "Sum": "bil_balance",
           "Scope": "open",
           "Items": true
-        },
-        "journal": {
-          "Resource": "postings",
-          "Sum": "jrn_amount",
-          "Groups": [
-            "jrn_debit",
-            "jrn_credit"
-          ],
-          "NetBy": [
-            "jrn_debit",
-            "jrn_credit"
-          ]
         }
       },
       "Metrics": {
@@ -1486,6 +1646,23 @@
           "Description": "Outstanding customer invoices less unpaid supplier bills."
         }
       }
+    },
+    "trial_balance": {
+      "Description": "Debits, credits and the difference for every ledger account with entries.",
+      "Collections": {
+        "ledger": {
+          "Resource": "posting_lines",
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
+        }
+      },
+      "Metrics": {}
     }
   },
   "Actions": {
@@ -1542,7 +1719,7 @@
       "Percent": 85
     },
     "release_order": {
-      "Description": "Release a booked sales order for delivery. Its amount was captured when the opportunity was won.",
+      "Description": "Release a booked order for delivery.",
       "Resource": "orders",
       "Require": {
         "sor_status": "Booked"
@@ -1553,7 +1730,7 @@
       "Label": "Release order"
     },
     "deliver_order": {
-      "Description": "Confirm the full order was delivered. Issue a net 30 invoice and debit receivables against sales.",
+      "Description": "Confirm the full order was delivered. This issues an invoice due in 30 days and posts the sale and its tax to the journal.",
       "Resource": "orders",
       "Require": {
         "sor_status": "Released"
@@ -1562,20 +1739,6 @@
         "sor_status": "Delivered"
       },
       "Label": "Confirm delivery & invoice"
-    },
-    "collect_invoice": {
-      "Description": "Record a confirmed full customer payment with its unique settlement reference. Debit cash and credit receivables. No funds move.",
-      "Resource": "invoices",
-      "Require": {
-        "inv_status": "Open"
-      },
-      "Set": {
-        "inv_status": "Paid"
-      },
-      "Inputs": [
-        "inv_reference"
-      ],
-      "Label": "Record full payment"
     },
     "approve_purchase": {
       "Description": "Approve the purchase request as a different employee from the requester.",
@@ -1590,7 +1753,7 @@
       "Label": "Approve purchase"
     },
     "receive_purchase": {
-      "Description": "Confirm receipt of the service and create a supplier bill due in 30 days. Debit expenses and credit payables.",
+      "Description": "Confirm receipt. This creates a supplier bill due in 30 days and posts the expense to the journal.",
       "Resource": "purchases",
       "Require": {
         "pur_status": "Approved"
@@ -1600,19 +1763,129 @@
       },
       "Label": "Confirm receipt & create bill"
     },
+    "book_order": {
+      "Label": "Book order",
+      "Description": "Confirm a draft order. Its lines and prices are fixed from then on.",
+      "Resource": "orders",
+      "Require": {
+        "sor_status": "Draft"
+      },
+      "Set": {
+        "sor_status": "Booked"
+      }
+    },
+    "reopen_order": {
+      "Label": "Return to draft",
+      "Description": "Return a booked order to draft so its lines can change.",
+      "Resource": "orders",
+      "Require": {
+        "sor_status": "Booked"
+      },
+      "Set": {
+        "sor_status": "Draft"
+      }
+    },
+    "cancel_order": {
+      "Label": "Cancel order",
+      "Description": "Cancel a draft or booked order. Nothing is delivered or invoiced.",
+      "Resource": "orders",
+      "Scope": "cancellable",
+      "Set": {
+        "sor_status": "Cancelled"
+      }
+    },
+    "collect_invoice": {
+      "Label": "Record payment",
+      "Description": "Record a confirmed customer payment in full or in part. This posts cash against receivables. No funds move.",
+      "Resource": "invoices",
+      "Require": {
+        "inv_status": "Open"
+      },
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_amount": "$inv_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_inv_fk": "$inv_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        }
+      }
+    },
+    "void_invoice": {
+      "Label": "Void invoice",
+      "Description": "Cancel an invoice that has no payments. This posts an entry that reverses the sale.",
+      "Resource": "invoices",
+      "Scope": "unpaid",
+      "Set": {
+        "inv_status": "Void"
+      }
+    },
+    "cancel_purchase": {
+      "Label": "Cancel purchase",
+      "Description": "Cancel a purchase that has not been received.",
+      "Resource": "purchases",
+      "Scope": "cancellable",
+      "Set": {
+        "pur_status": "Cancelled"
+      }
+    },
     "settle_bill": {
-      "Description": "Record a confirmed full payment to the supplier. Debit payables and credit cash. No funds move.",
+      "Label": "Record payment",
+      "Description": "Record a confirmed payment to the supplier in full or in part. This posts payables against cash. No funds move.",
       "Resource": "bills",
       "Require": {
         "bil_status": "Open"
       },
-      "Set": {
-        "bil_status": "Paid"
-      },
       "Inputs": [
-        "bil_reference"
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
       ],
-      "Label": "Record full payment"
+      "Suggest": {
+        "pay_amount": "$bil_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_bil_fk": "$bil_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted"
+        }
+      }
+    },
+    "reverse_entry": {
+      "Label": "Reverse entry",
+      "Description": "Post an opposite entry dated today. The original stays in the journal.",
+      "Resource": "postings",
+      "Scope": "manual",
+      "Creates": {
+        "Create": "postings",
+        "Values": {
+          "jrn_name": "$jrn_name",
+          "jrn_status": "Posted",
+          "jrn_date": "$today",
+          "jrn_jrn_fk": "$jrn_id"
+        },
+        "Lines": [
+          {
+            "Into": "posting_lines",
+            "Each": "posting_lines",
+            "Values": {
+              "jln_lac_fk": "$jln_lac_fk",
+              "jln_memo": "$jln_memo",
+              "jln_debit": "$jln_credit",
+              "jln_credit": "$jln_debit"
+            }
+          }
+        ]
+      }
     }
   },
   "Policies": {
@@ -1707,9 +1980,15 @@
       "Home": "orders",
       "Shared": [
         "orders",
-        "purchases"
+        "purchases",
+        "accounts",
+        "products",
+        "suppliers"
       ],
       "Actions": [
+        "book_order",
+        "reopen_order",
+        "cancel_order",
         "release_order",
         "deliver_order",
         "receive_purchase"
@@ -1723,23 +2002,32 @@
         "invoices",
         "purchases",
         "bills",
-        "postings"
+        "payments",
+        "postings",
+        "ledger",
+        "accounts",
+        "suppliers"
       ],
       "Actions": [
         "collect_invoice",
-        "settle_bill"
+        "void_invoice",
+        "settle_bill",
+        "reverse_entry"
       ],
       "Reports": [
-        "working_capital"
+        "working_capital",
+        "trial_balance"
       ]
     },
     "buyer": {
       "Home": "purchases",
       "Shared": [
-        "purchases"
+        "purchases",
+        "suppliers"
       ],
       "Actions": [
-        "approve_purchase"
+        "approve_purchase",
+        "cancel_purchase"
       ],
       "Reports": []
     }
@@ -1800,14 +2088,24 @@
             "Create": "orders",
             "Values": {
               "sor_name": "$opp_name",
-              "sor_status": "Booked",
-              "sor_amount": "$opp_amount",
+              "sor_status": "Draft",
               "sor_opp_fk": "$opp_id",
               "sor_acc_fk": "$opp_acc_fk",
               "sor_booked": "$today"
             },
             "Marker": "status",
-            "ChildParent": "deal"
+            "ChildParent": "deal",
+            "Lines": [
+              {
+                "Into": "order_lines",
+                "Values": {
+                  "sol_name": "$opp_name",
+                  "sol_quantity": 1,
+                  "sol_price": "$opp_amount",
+                  "sol_lac_fk": 4000
+                }
+              }
+            ]
           }
         }
       ]
@@ -1823,26 +2121,64 @@
             "Values": {
               "inv_name": "$sor_name",
               "inv_status": "Open",
-              "inv_amount": "$sor_amount",
               "inv_sor_fk": "$sor_id",
               "inv_acc_fk": "$sor_acc_fk",
               "inv_issued": "$today",
               "inv_due": "$in30days"
-            }
+            },
+            "Lines": [
+              {
+                "Into": "invoice_lines",
+                "Each": "order_lines",
+                "Values": {
+                  "ivl_name": "$sol_name",
+                  "ivl_quantity": "$sol_quantity",
+                  "ivl_price": "$sol_price",
+                  "ivl_discount": "$sol_discount",
+                  "ivl_rate": "$sol_rate",
+                  "ivl_lac_fk": "$sol_lac_fk"
+                }
+              }
+            ]
           }
         },
         {
           "Create": {
             "Create": "postings",
             "Values": {
-              "jrn_name": "$sor_name",
               "jrn_status": "Posted",
-              "jrn_amount": "$sor_amount",
-              "jrn_debit": "Receivables",
-              "jrn_credit": "Sales",
               "jrn_date": "$today",
-              "jrn_sor_fk": "$sor_id"
-            }
+              "jrn_name": "$sor_name",
+              "jrn_sor_fk": "$sor_id",
+              "jrn_inv_fk": "$new.invoices"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$sor_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "order_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$sol_lac_fk",
+                  "jln_credit": "$sol_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_credit": "$sor_tax"
+                }
+              }
+            ]
           }
         }
       ]
@@ -1850,20 +2186,40 @@
     "collect_invoice_documents": {
       "Resource": "invoices",
       "On": "collect_invoice",
-      "Once": true,
       "Steps": [
         {
           "Create": {
             "Create": "postings",
             "Values": {
-              "jrn_name": "$inv_name",
               "jrn_status": "Posted",
-              "jrn_amount": "$inv_amount",
-              "jrn_debit": "Cash",
-              "jrn_credit": "Receivables",
-              "jrn_date": "$today",
-              "jrn_sor_fk": "$inv_sor_fk"
-            }
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$inv_name",
+              "jrn_sor_fk": "$inv_sor_fk",
+              "jrn_inv_fk": "$inv_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
           }
         }
       ]
@@ -1879,25 +2235,53 @@
             "Values": {
               "bil_name": "$pur_name",
               "bil_status": "Open",
-              "bil_amount": "$pur_amount",
               "bil_pur_fk": "$pur_id",
-              "bil_vendor": "$pur_vendor",
+              "bil_sup_fk": "$pur_sup_fk",
               "bil_due": "$in30days"
-            }
+            },
+            "Lines": [
+              {
+                "Into": "bill_lines",
+                "Each": "purchase_lines",
+                "Values": {
+                  "bll_name": "$pul_name",
+                  "bll_quantity": "$pul_quantity",
+                  "bll_price": "$pul_price",
+                  "bll_lac_fk": "$pul_lac_fk"
+                }
+              }
+            ]
           }
         },
         {
           "Create": {
             "Create": "postings",
             "Values": {
-              "jrn_name": "$pur_name",
               "jrn_status": "Posted",
-              "jrn_amount": "$pur_amount",
-              "jrn_debit": "Expenses",
-              "jrn_credit": "Payables",
               "jrn_date": "$today",
-              "jrn_pur_fk": "$pur_id"
-            }
+              "jrn_name": "$pur_name",
+              "jrn_pur_fk": "$pur_id",
+              "jrn_bil_fk": "$new.bills"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "purchase_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pul_lac_fk",
+                  "jln_debit": "$pul_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$pur_amount"
+                }
+              }
+            ]
           }
         }
       ]
@@ -1905,20 +2289,86 @@
     "settle_bill_documents": {
       "Resource": "bills",
       "On": "settle_bill",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$bil_name",
+              "jrn_pur_fk": "$bil_pur_fk",
+              "jrn_bil_fk": "$bil_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "void_invoice_documents": {
+      "Resource": "invoices",
+      "On": "void_invoice",
       "Once": true,
       "Steps": [
         {
           "Create": {
             "Create": "postings",
             "Values": {
-              "jrn_name": "$bil_name",
               "jrn_status": "Posted",
-              "jrn_amount": "$bil_amount",
-              "jrn_debit": "Payables",
-              "jrn_credit": "Cash",
               "jrn_date": "$today",
-              "jrn_pur_fk": "$bil_pur_fk"
-            }
+              "jrn_name": "$inv_name",
+              "jrn_sor_fk": "$inv_sor_fk",
+              "jrn_inv_fk": "$inv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "invoice_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ivl_lac_fk",
+                  "jln_debit": "$ivl_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_debit": "$inv_tax"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$inv_amount"
+                }
+              }
+            ]
           }
         }
       ]
@@ -2180,6 +2630,7 @@
       "State": "sor_status",
       "Value": "sor_amount",
       "Views": [
+        "draft",
         "booked",
         "released",
         "delivered"
@@ -2222,8 +2673,21 @@
       "State": "jrn_status",
       "Value": "jrn_amount",
       "Views": [
-        "posted"
+        "manual"
       ]
+    },
+    "payments": {
+      "Title": "pay_reference",
+      "State": "pay_direction",
+      "Value": "pay_amount",
+      "Views": [
+        "received",
+        "sent"
+      ]
+    },
+    "products": {
+      "Title": "prd_name",
+      "Value": "prd_price"
     }
   },
   "Quality": {
@@ -2265,27 +2729,37 @@
       "Resource": "orders",
       "Allowed": {
         "": [
-          "Booked"
+          "Draft"
+        ],
+        "Draft": [
+          "Booked",
+          "Cancelled"
         ],
         "Booked": [
-          "Released"
+          "Released",
+          "Draft",
+          "Cancelled"
         ],
         "Released": [
           "Delivered"
         ]
       },
       "Via": {
+        "Booked": "book_order",
         "Released": "release_order",
-        "Delivered": "deliver_order"
+        "Delivered": "deliver_order",
+        "Cancelled": "cancel_order"
       },
-      "WorkflowOnly": true,
       "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
       "Frozen": [
         "sor_name",
-        "sor_amount",
         "sor_opp_fk",
         "sor_acc_fk",
-        "sor_booked"
+        "sor_booked",
+        "sor_reference"
       ]
     },
     "inv_status": {
@@ -2295,27 +2769,23 @@
           "Open"
         ],
         "Open": [
-          "Paid"
+          "Paid",
+          "Void"
         ]
       },
       "Via": {
-        "Paid": "collect_invoice"
+        "Paid": "collect_invoice",
+        "Void": "void_invoice"
       },
       "WorkflowOnly": true,
       "ActionOnly": true,
       "Frozen": [
         "inv_name",
-        "inv_amount",
         "inv_sor_fk",
         "inv_acc_fk",
         "inv_issued",
         "inv_due"
-      ],
-      "Required": {
-        "Paid": [
-          "inv_reference"
-        ]
-      }
+      ]
     },
     "pur_status": {
       "Resource": "purchases",
@@ -2324,22 +2794,26 @@
           "Requested"
         ],
         "Requested": [
-          "Approved"
+          "Approved",
+          "Cancelled"
         ],
         "Approved": [
-          "Received"
+          "Received",
+          "Cancelled"
         ]
       },
       "Via": {
         "Approved": "approve_purchase",
-        "Received": "receive_purchase"
+        "Received": "receive_purchase",
+        "Cancelled": "cancel_purchase"
       },
-      "WorkflowOnly": false,
       "ActionOnly": true,
+      "Editable": [
+        "Requested"
+      ],
       "Frozen": [
         "pur_name",
-        "pur_amount",
-        "pur_vendor",
+        "pur_sup_fk",
         "pur_usr_fk"
       ],
       "Creator": "pur_usr_fk"
@@ -2361,16 +2835,20 @@
       "ActionOnly": true,
       "Frozen": [
         "bil_name",
-        "bil_amount",
         "bil_pur_fk",
-        "bil_vendor",
+        "bil_sup_fk",
         "bil_due"
-      ],
-      "Required": {
-        "Paid": [
-          "bil_reference"
+      ]
+    },
+    "pay_status": {
+      "Resource": "payments",
+      "Allowed": {
+        "": [
+          "Posted"
         ]
-      }
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     },
     "jrn_status": {
       "Resource": "postings",
@@ -2379,17 +2857,42 @@
           "Posted"
         ]
       },
-      "Via": {},
-      "WorkflowOnly": true,
-      "ActionOnly": true,
-      "Frozen": [
-        "jrn_name",
-        "jrn_amount",
-        "jrn_date",
-        "jrn_debit",
-        "jrn_credit",
-        "jrn_sor_fk",
-        "jrn_pur_fk"
+      "ActionOnly": true
+    }
+  },
+  "Lines": {
+    "order_lines": {
+      "Parent": "orders",
+      "Link": "sol_sor_fk",
+      "Position": "sol_position",
+      "Minimum": 1
+    },
+    "invoice_lines": {
+      "Parent": "invoices",
+      "Link": "ivl_inv_fk",
+      "Position": "ivl_position",
+      "Minimum": 1
+    },
+    "purchase_lines": {
+      "Parent": "purchases",
+      "Link": "pul_pur_fk",
+      "Position": "pul_position",
+      "Minimum": 1
+    },
+    "bill_lines": {
+      "Parent": "bills",
+      "Link": "bll_bil_fk",
+      "Position": "bll_position",
+      "Minimum": 1
+    },
+    "posting_lines": {
+      "Parent": "postings",
+      "Link": "jln_jrn_fk",
+      "Position": "jln_position",
+      "Minimum": 2,
+      "Balance": [
+        "jln_debit",
+        "jln_credit"
       ]
     }
   }
