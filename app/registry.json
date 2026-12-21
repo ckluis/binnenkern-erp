@@ -1338,13 +1338,22 @@
         "formula": "sum(crd_applied)"
       },
       {
+        "name": "inv_used",
+        "label": "Paid with credit",
+        "type": "number",
+        "description": "Credit from other invoices used to pay this one.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(cru_amount)"
+      },
+      {
         "name": "inv_balance",
         "label": "Balance due",
         "type": "number",
-        "description": "Total less payments and credits.",
+        "description": "Total less payments, credit notes and credit used.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "inv_amount - inv_paid - inv_credited"
+        "formula": "inv_amount - inv_paid - inv_credited - inv_used"
       },
       {
         "name": "inv_left",
@@ -1625,13 +1634,22 @@
         "formula": "sum(pay_amount)"
       },
       {
+        "name": "crd_used",
+        "label": "Used on invoices",
+        "type": "number",
+        "description": "The part that paid other invoices.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(cru_amount)"
+      },
+      {
         "name": "crd_balance",
         "label": "To refund",
         "type": "number",
-        "description": "Part of the credit that the customer had already paid, less refunds.",
+        "description": "What the customer can still get back or use on an invoice.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "crd_amount - crd_applied - crd_refunded"
+        "formula": "crd_amount - crd_applied - crd_refunded - crd_used"
       },
       {
         "name": "crd_cost",
@@ -1833,6 +1851,93 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "crl_taken * crl_average"
+      }
+    ]
+  },
+  {
+    "route": "credit_uses",
+    "table": "credit_use_cru",
+    "fields": [
+      {
+        "name": "cru_id",
+        "label": "Credit use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cru_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cru_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A use is final once posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "cru_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "The credit note this credit comes from.",
+        "key": "credit"
+      },
+      {
+        "name": "cru_inv_paid_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "The invoice this credit pays. It has to be open and belong to the same customer.",
+        "key": "invoice"
+      },
+      {
+        "name": "cru_date",
+        "label": "Used on",
+        "type": "date",
+        "description": "Day the credit was used.",
+        "default": "$today"
+      },
+      {
+        "name": "cru_before",
+        "label": "Credit before",
+        "type": "number",
+        "description": "Credit that was left at that moment.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "from": "cru_crd_fk.crd_balance"
+      },
+      {
+        "name": "cru_due",
+        "label": "Due before",
+        "type": "number",
+        "description": "What the invoice still had open at that moment.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "from": "cru_inv_paid_fk.inv_balance"
+      },
+      {
+        "name": "cru_amount",
+        "label": "Credit used",
+        "type": "number",
+        "description": "As much of the credit as fits.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "min(cru_before, cru_due)"
+      },
+      {
+        "name": "cru_left",
+        "label": "Still due",
+        "type": "number",
+        "description": "What the invoice has open afterwards.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "cru_due - cru_amount"
       }
     ]
   },
@@ -2479,13 +2584,22 @@
         "formula": "sum(pay_amount)"
       },
       {
+        "name": "ret_used",
+        "label": "Used on bills",
+        "type": "number",
+        "description": "The part that paid other bills.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtu_amount)"
+      },
+      {
         "name": "ret_balance",
         "label": "Refund due",
         "type": "number",
-        "description": "What the supplier still has to pay back.",
+        "description": "What the supplier still has to pay back, or what you can use on a bill.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "ret_amount - ret_applied - ret_refunded"
+        "formula": "ret_amount - ret_applied - ret_refunded - ret_used"
       },
       {
         "name": "ret_reclaimed",
@@ -2751,6 +2865,93 @@
     ]
   },
   {
+    "route": "return_uses",
+    "table": "return_use_rtu",
+    "fields": [
+      {
+        "name": "rtu_id",
+        "label": "Return use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rtu_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rtu_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A use is final once posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "rtu_ret_fk",
+        "label": "Supplier return",
+        "type": "integer",
+        "description": "The supplier return this credit comes from.",
+        "key": "return"
+      },
+      {
+        "name": "rtu_bil_paid_fk",
+        "label": "Bill",
+        "type": "integer",
+        "description": "The bill this credit pays. It has to be open and belong to the same supplier.",
+        "key": "bill"
+      },
+      {
+        "name": "rtu_date",
+        "label": "Used on",
+        "type": "date",
+        "description": "Day the credit was used.",
+        "default": "$today"
+      },
+      {
+        "name": "rtu_before",
+        "label": "Credit before",
+        "type": "number",
+        "description": "Credit that was left at that moment.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "from": "rtu_ret_fk.ret_balance"
+      },
+      {
+        "name": "rtu_due",
+        "label": "Due before",
+        "type": "number",
+        "description": "What the bill still had open at that moment.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "from": "rtu_bil_paid_fk.bil_balance"
+      },
+      {
+        "name": "rtu_amount",
+        "label": "Credit used",
+        "type": "number",
+        "description": "As much of the credit as fits.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "min(rtu_before, rtu_due)"
+      },
+      {
+        "name": "rtu_left",
+        "label": "Still due",
+        "type": "number",
+        "description": "What the bill has open afterwards.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rtu_due - rtu_amount"
+      }
+    ]
+  },
+  {
     "route": "bills",
     "table": "supplier_bill_bil",
     "fields": [
@@ -2859,13 +3060,22 @@
         "formula": "sum(ret_applied)"
       },
       {
+        "name": "bil_used",
+        "label": "Paid with credit",
+        "type": "number",
+        "description": "Credit from other bills used to pay this one.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtu_amount)"
+      },
+      {
         "name": "bil_balance",
         "label": "Balance due",
         "type": "number",
-        "description": "Total less payments and returns.",
+        "description": "Total less payments, returns and credit used.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "bil_amount - bil_paid - bil_credited"
+        "formula": "bil_amount - bil_paid - bil_credited - bil_used"
       }
     ]
   },

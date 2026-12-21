@@ -171,7 +171,7 @@ func TestSupplierReturns(t *testing.T) {
 	// What was already paid comes back in one refund or more.
 	as("finance")
 	has(t, a.get("/returns"), "Refund due", "Supplier returns")
-	has(t, a.get("/returns/1"), "Record refund", "the supplier owes you $180.00")
+	has(t, a.get("/returns/1"), "Record refund", "The supplier owes you $180.00")
 	refund := func(version, amount, reference string, status int) string {
 		return a.do("POST", "/api/actions/refund_return", `{"id":1,"version":`+version+`,"pay_amount":`+amount+`,"pay_date":"2026-12-21","pay_reference":"`+reference+`"}`, status)
 	}

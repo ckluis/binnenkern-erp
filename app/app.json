@@ -778,6 +778,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "inv_used",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "settled": [
@@ -830,6 +837,13 @@
         },
         {
           "Field": "inv_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_used",
           "Op": "eq",
           "Values": [
             "0"
@@ -983,6 +997,13 @@
         },
         {
           "Field": "bil_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_used",
           "Op": "eq",
           "Values": [
             "0"
@@ -1909,6 +1930,39 @@
         "sup_reclaim",
         "pur_tax"
       ]
+    },
+    {
+      "Title": "Use a credit on another invoice",
+      "Terms": [
+        "use a credit on another invoice",
+        "use_credit",
+        "apply a credit note",
+        "pay an invoice with credit",
+        "reconcile a credit"
+      ],
+      "Tool": "act_use_credit",
+      "Answer": "Open the credit note and choose Use on an invoice. It lists the open invoices of that customer and uses as much credit as fits. The rest stays on the credit note.",
+      "Link": "/credits?scope=to_refund",
+      "Fields": [
+        "crd_used",
+        "inv_used"
+      ]
+    },
+    {
+      "Title": "Use a supplier credit on another bill",
+      "Terms": [
+        "use a supplier credit on another bill",
+        "use_return",
+        "apply a supplier credit",
+        "pay a bill with credit"
+      ],
+      "Tool": "act_use_return",
+      "Answer": "Open the supplier return and choose Use on a bill. It lists the open bills of that supplier and uses as much credit as fits. The rest stays on the return.",
+      "Link": "/returns?scope=to_receive",
+      "Fields": [
+        "ret_used",
+        "bil_used"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2578,6 +2632,56 @@
           "pay_status": "Posted"
         }
       }
+    },
+    "use_credit": {
+      "Label": "Use on an invoice",
+      "Description": "Pay another open invoice of this customer with the credit that is left. Both sit in Receivables, so no journal entry is needed. This cannot be undone.",
+      "Resource": "credits",
+      "Scope": "to_refund",
+      "Inputs": [
+        "cru_inv_paid_fk",
+        "cru_date"
+      ],
+      "Choices": {
+        "cru_inv_paid_fk": {
+          "Scope": "open",
+          "Match": {
+            "inv_acc_fk": "$crd_acc_fk"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "credit_uses",
+        "Values": {
+          "cru_crd_fk": "$crd_id",
+          "cru_status": "Posted"
+        }
+      }
+    },
+    "use_return": {
+      "Label": "Use on a bill",
+      "Description": "Pay another open bill of this supplier with the credit that is left. Both sit in Payables, so no journal entry is needed. This cannot be undone.",
+      "Resource": "returns",
+      "Scope": "to_receive",
+      "Inputs": [
+        "rtu_bil_paid_fk",
+        "rtu_date"
+      ],
+      "Choices": {
+        "rtu_bil_paid_fk": {
+          "Scope": "open",
+          "Match": {
+            "bil_sup_fk": "$ret_sup_fk"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "return_uses",
+        "Values": {
+          "rtu_ret_fk": "$ret_id",
+          "rtu_status": "Posted"
+        }
+      }
     }
   },
   "Policies": {
@@ -2737,7 +2841,9 @@
         "counts",
         "movements",
         "users",
-        "returns"
+        "returns",
+        "credit_uses",
+        "return_uses"
       ],
       "Actions": [
         "collect_invoice",
@@ -2746,7 +2852,9 @@
         "refund_credit",
         "settle_bill",
         "reverse_entry",
-        "refund_return"
+        "refund_return",
+        "use_credit",
+        "use_return"
       ],
       "Reports": [
         "working_capital",
@@ -3566,6 +3674,32 @@
           }
         }
       ]
+    },
+    "use_credit_documents": {
+      "Resource": "credits",
+      "On": "use_credit",
+      "Steps": [
+        {
+          "Of": "$new.credit_uses.cru_inv_paid_fk",
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "use_return_documents": {
+      "Resource": "returns",
+      "On": "use_return",
+      "Steps": [
+        {
+          "Of": "$new.return_uses.rtu_bil_paid_fk",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -3815,6 +3949,18 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_refund_return"
+    },
+    "use_credit": {
+      "question": "Use a credit on another invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_use_credit"
+    },
+    "use_return": {
+      "question": "Use a supplier credit on another bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_use_return"
     }
   },
   "Stewards": {
@@ -3947,6 +4093,7 @@
         "inv_amount",
         "inv_paid",
         "inv_credited",
+        "inv_used",
         "inv_balance"
       ]
     },
@@ -3985,6 +4132,7 @@
         "bil_amount",
         "bil_paid",
         "bil_credited",
+        "bil_used",
         "bil_balance"
       ]
     },
@@ -4152,6 +4300,7 @@
         "crd_amount",
         "crd_applied",
         "crd_refunded",
+        "crd_used",
         "crd_balance"
       ]
     },
@@ -4186,6 +4335,7 @@
         "ret_amount",
         "ret_applied",
         "ret_refunded",
+        "ret_used",
         "ret_balance"
       ]
     },
@@ -4244,18 +4394,18 @@
     "refunds_due": {
       "Resource": "credits",
       "Scope": "to_refund",
-      "Label": "Refunds to send",
+      "Label": "Credits to refund or use",
       "Owner": "finance",
       "Severity": "warning",
-      "Remedy": "Send the refund from your bank, then record it on the credit note."
+      "Remedy": "Use the credit on another invoice of the customer, or send a refund and record it on the credit note."
     },
     "supplier_refunds": {
       "Resource": "returns",
       "Scope": "to_receive",
-      "Label": "Refunds to receive",
+      "Label": "Supplier credits to use or collect",
       "Owner": "finance",
       "Severity": "warning",
-      "Remedy": "Ask the supplier for the refund, then record it on the return."
+      "Remedy": "Use the credit on another bill of the supplier, or ask for the refund and record it on the return."
     }
   },
   "Lifecycles": {
@@ -4313,7 +4463,8 @@
       "Via": {
         "Paid": [
           "collect_invoice",
-          "credit_invoice"
+          "credit_invoice",
+          "use_credit"
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice"
@@ -4377,7 +4528,8 @@
       "Via": {
         "Paid": [
           "settle_bill",
-          "return_receipt"
+          "return_receipt",
+          "use_return"
         ],
         "Credited": "return_receipt"
       },
@@ -4462,6 +4614,26 @@
     },
     "ret_status": {
       "Resource": "returns",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "cru_status": {
+      "Resource": "credit_uses",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "rtu_status": {
+      "Resource": "return_uses",
       "Allowed": {
         "": [
           "Posted"

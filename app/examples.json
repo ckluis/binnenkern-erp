@@ -569,5 +569,78 @@
         "Reject": false
       }
     ]
+  },
+  "Pay with a credit": {
+    "Role": "fulfillment",
+    "User": 2,
+    "Action": "use_credit",
+    "Input": {
+      "id": 2,
+      "version": 1,
+      "cru_inv_paid_fk": 1,
+      "cru_date": "2026-12-21"
+    },
+    "Resource": "invoices",
+    "ID": 1,
+    "Expect": {
+      "inv_balance": 56000
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "use_credit",
+        "Input": {
+          "id": 2,
+          "version": 1,
+          "cru_inv_paid_fk": 3,
+          "cru_date": "2026-12-21"
+        },
+        "Resource": "invoices",
+        "ID": 3,
+        "Expect": {
+          "inv_used": 0
+        },
+        "Reject": true
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "use_credit",
+        "Input": {
+          "id": 2,
+          "version": 1,
+          "cru_inv_paid_fk": 1,
+          "cru_date": "2026-12-21"
+        },
+        "Resource": "invoices",
+        "ID": 1,
+        "Expect": {
+          "inv_used": 922.45,
+          "inv_balance": 55077.55,
+          "inv_status": "Open"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "use_return",
+        "Input": {
+          "id": 1,
+          "version": 1,
+          "rtu_bil_paid_fk": 4,
+          "rtu_date": "2026-12-21"
+        },
+        "Resource": "bills",
+        "ID": 4,
+        "Expect": {
+          "bil_used": 180,
+          "bil_balance": 11745
+        },
+        "Reject": false
+      }
+    ]
   }
 }
