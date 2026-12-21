@@ -153,7 +153,8 @@ func TestInventoryRoles(t *testing.T) {
 	}})
 	a.token = "ops"
 	has(t, a.get("/orders/6"), `name="delivery_lines[0][dll_quantity]"`, `value="25"`)
-	has(t, a.get("/products"), "Products to reorder", "Count stock")
+	has(t, a.get("/products"), "Below reorder level")
+	has(t, a.get("/products/8"), "Reorder", "Count stock")
 	has(t, a.rpc("tools/call", `{"name":"act_deliver_order","arguments":{"id":6,"version":1,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":16,"dll_quantity":3}]}}`), `"sor_delivered":43`)
 	a.token = "finance"
 	has(t, a.get("/deliveries/5"), "Vehicle dock")

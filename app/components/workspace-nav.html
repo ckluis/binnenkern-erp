@@ -1,37 +1,37 @@
 <div class="brand"><i></i>Fieldwork</div>
 <a class="find" data-commands aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k" href="/search">{{template "icon-search"}}{{tr "Search" "Search"}} <kbd>⌘ K</kbd></a>
-<a href="/today">{{template "icon-home"}}{{tr "My day" "My day"}}<b data-region="count">{{len (where (scope (rows "tasks") "tasks" "today") "tsk_usr_owner_fk" "eq" (principal).User)}}</b></a>
-<h5>{{tr "Workspace" "Workspace"}}</h5>
-<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>
-<a href="/accounts">{{template "icon-accounts"}}{{tr "Accounts" "Accounts"}}</a>
-<a href="/contacts">{{template "icon-people"}}{{tr "Contacts" "Contacts"}}</a>
-<a href="/tasks">{{template "icon-tasks"}}{{tr "Tasks" "Tasks"}}</a>
-<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>
-<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>
-<h5>Operations</h5>
-<a href="/orders">{{template "icon-deals"}}Sales orders</a>
-<a href="/purchases">{{template "icon-tasks"}}Purchasing</a>
-<a href="/suppliers">{{template "icon-people"}}Suppliers</a>
-<a href="/invoices">{{template "icon-reports"}}Receivables</a>
-<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with scope (rows "credits") "credits" "to_refund"}}{{len .}}{{end}}</b></a>
-<a href="/bills">{{template "icon-clock"}}Payables</a>
-<h5>Stock</h5>
-<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with scope (rows "products") "products" "low"}}{{len .}}{{end}}</b></a>
-<a href="/deliveries">{{template "icon-out"}}Deliveries</a>
-<a href="/receipts">{{template "icon-in"}}Receipts</a>
-<h5>Finance</h5>
-<a href="/payments">{{template "icon-check"}}Payments</a>
-<a href="/postings">{{template "icon-list"}}Journal</a>
-<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>
-<h5>{{tr "Views" "Views"}}</h5>
-<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>
-<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>
-<a href="/opportunities?scope=soon">{{template "icon-calendar"}}{{tr "Closing in 30 days" "Closing in 30 days"}}</a>
+{{if may "open" "today"}}<a href="/today">{{template "icon-home"}}{{tr "My day" "My day"}}<b data-region="count">{{len (where (scope (rows "tasks") "tasks" "today") "tsk_usr_owner_fk" "eq" (principal).User)}}</b></a>{{end}}
+{{if or (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
+{{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
+{{if may "open" "accounts"}}<a href="/accounts">{{template "icon-accounts"}}{{tr "Accounts" "Accounts"}}</a>{{end}}
+{{if may "open" "contacts"}}<a href="/contacts">{{template "icon-people"}}{{tr "Contacts" "Contacts"}}</a>{{end}}
+{{if may "open" "tasks"}}<a href="/tasks">{{template "icon-tasks"}}{{tr "Tasks" "Tasks"}}</a>{{end}}
+{{if may "open" "success"}}<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>{{end}}
+{{if may "open" "forecast"}}<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>{{end}}
+{{if or (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
+{{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}
+{{if may "open" "purchases"}}<a href="/purchases">{{template "icon-tasks"}}Purchasing</a>{{end}}
+{{if may "open" "suppliers"}}<a href="/suppliers">{{template "icon-people"}}Suppliers</a>{{end}}
+{{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables</a>{{end}}
+{{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with scope (rows "credits") "credits" "to_refund"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "bills"}}<a href="/bills">{{template "icon-clock"}}Payables</a>{{end}}
+{{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts")}}<h5>Stock</h5>{{end}}
+{{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with scope (rows "products") "products" "low"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "deliveries"}}<a href="/deliveries">{{template "icon-out"}}Deliveries</a>{{end}}
+{{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}
+{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger")}}<h5>Finance</h5>{{end}}
+{{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
+{{if may "open" "postings"}}<a href="/postings">{{template "icon-list"}}Journal</a>{{end}}
+{{if may "open" "ledger"}}<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>{{end}}
+{{if may "open" "opportunities"}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
+{{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
+{{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}
+{{if may "open" "opportunities"}}<a href="/opportunities?scope=soon">{{template "icon-calendar"}}{{tr "Closing in 30 days" "Closing in 30 days"}}</a>{{end}}
 <div data-saved="views"></div>
 <h5>{{tr "Favorites" "Favorites"}}</h5>
 <div data-saved="pins"></div>
 <footer>
 <a class="support" href="/help">{{template "icon-help"}}{{tr "Help" "Help"}}</a>
 <feedback-box></feedback-box>
-<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>Fieldwork workspace</small></span></div></footer>
+<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>{{with (principal).Role}}{{if eq . "admin"}}Fieldwork workspace{{else}}{{title .}}{{end}}{{end}}</small></span></div></footer>
 <template id="saved-link"><div class="viewline"><a></a><button aria-label="Remove shortcut">×</button></div></template>

@@ -27,7 +27,22 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
-- **Roles:** fulfillment, finance and buyer each see their own documents and actions.
+- **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. A buyer cannot approve a purchase they requested.
+
+## Sign in as a role
+
+Save this as `identities.json` outside the project, with your own secrets. Each `user` is an id from the app's users.
+
+```json
+[
+  {"login": "alex", "user": 1, "role": "admin", "secret": "REPLACE_ADMIN"},
+  {"login": "maya", "user": 2, "role": "fulfillment", "secret": "REPLACE_FULFILLMENT"},
+  {"login": "sam", "user": 3, "role": "buyer", "secret": "REPLACE_BUYER"},
+  {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"}
+]
+```
+
+Set `BINNENKERN_IDENTITIES` to its absolute path and start the app. The browser then asks for a login and its secret. Without this file, everyone who can reach the app has full access.
 
 ## What is missing
 

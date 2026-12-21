@@ -15,8 +15,8 @@
 </tbody></table></div>{{end}}
 {{range .fields}}<label>{{.Label}}{{if eq .Type "number"}}<input name="{{.Name}}" type="number" min="0" step="{{.Step}}" value="{{plain .Default}}" required {{if eq .Name "pay_amount" "cnt_quantity"}}autofocus{{end}}>{{else}}<input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else}}text{{end}}" value="{{if and (eq .Type "date") (not .Default)}}{{today 0}}{{else}}{{plain .Default}}{{end}}" autocomplete="off" required {{if .Pattern}}pattern="{{.Pattern}}" title="Use 3 to 64 letters, numbers, dots, dashes or slashes"{{end}} {{if eq .Name "pay_reference"}}placeholder="e.g. ACH-20558"{{else if eq .Name "cnt_reason"}}placeholder="e.g. Year-end count"{{else if eq .Name "crd_reason"}}placeholder="e.g. Two units arrived broken"{{end}}>{{end}}</label>{{end}}
 {{if .fields}}<dl class="outcome">
-{{if eq .name "deliver_order"}}<div><dt>Invoice total</dt><dd data-show="invoices.inv_amount"></dd></div><div><dt>Left to deliver</dt><dd data-show="sor_remaining"></dd></div>
-{{else if eq .name "receive_purchase"}}<div><dt>Bill total</dt><dd data-show="bills.bil_amount"></dd></div><div><dt>Left to receive</dt><dd data-show="pur_remaining"></dd></div>
+{{if eq .name "deliver_order"}}{{if resource "invoices"}}<div><dt>Invoice total</dt><dd data-show="invoices.inv_amount"></dd></div>{{end}}<div><dt>Left to deliver</dt><dd data-show="sor_remaining"></dd></div>
+{{else if eq .name "receive_purchase"}}{{if resource "bills"}}<div><dt>Bill total</dt><dd data-show="bills.bil_amount"></dd></div>{{end}}<div><dt>Left to receive</dt><dd data-show="pur_remaining"></dd></div>
 {{else if eq .name "credit_invoice"}}<div><dt>Credit with tax</dt><dd data-show="credits.crd_amount"></dd></div><div><dt>Taken off the balance</dt><dd data-show="credits.crd_applied"></dd></div><div><dt>To refund</dt><dd data-show="credits.crd_balance"></dd></div>
 {{else if eq .name "refund_credit"}}<div><dt>Left to refund</dt><dd data-show="crd_balance"></dd></div>
 {{else if eq .name "collect_invoice"}}<div><dt>Balance after this</dt><dd data-show="inv_balance"></dd></div>

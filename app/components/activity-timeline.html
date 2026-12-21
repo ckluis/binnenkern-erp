@@ -1,4 +1,4 @@
-<section class="block"><h4>Activity</h4>
+{{if may "note" .route}}<section class="block"><h4>Activity</h4>
 {{if eq (query "tab") "activity"}}
 <form id="activityDraft" method="post" action="/actions/{{.route}}/{{.id}}" class="note">
   <input type="hidden" name="_action" value="note">
@@ -11,4 +11,4 @@
 {{range activity .route .id}}
  <article>{{template "icon-clock"}}<div><strong>{{label .type}}</strong><small>{{date .at}}</small><p>{{if eq .type "action"}}{{human .text}}{{else}}{{.text}}{{end}}</p></div></article>
 {{else}}<p>No activity yet.</p>{{end}}
-</section>
+</section>{{end}}

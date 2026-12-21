@@ -3,5 +3,5 @@
 <span>{{if eq $r "postings" "payments" "ledger"}}Finance{{else if eq $r "products" "deliveries" "receipts"}}Stock{{else if eq $r "suppliers"}}Purchasing{{else if eq $r "orders" "purchases" "invoices" "credits" "bills"}}Operations{{else}}Workspace{{end}}</span>{{template "icon-right"}}
 {{if or .id (eq (pageName) "/create")}}<a href="/{{$r}}">{{template "route-name" $r}}</a>{{template "icon-right"}}<strong>{{if .id}}<span class="upper">{{prefix $r}}-{{.id}}</span>{{else}}New{{end}}</strong><div class="spacer"></div>
 {{else}}<strong>{{template "route-name" $r}}</strong><div class="spacer"></div>
-{{if eq $r "orders" "purchases" "postings"}}<a class="primary" href="/create?resource={{$r}}">{{template "icon-add"}}New {{if eq $r "orders"}}order{{else if eq $r "purchases"}}purchase{{else}}entry{{end}}</a>
+{{if not (may "create" $r)}}{{else if eq $r "orders" "purchases" "postings"}}<a class="primary" href="/create?resource={{$r}}">{{template "icon-add"}}New {{if eq $r "orders"}}order{{else if eq $r "purchases"}}purchase{{else}}entry{{end}}</a>
 {{else if eq $r "products" "suppliers" "ledger"}}<a class="primary" data-open href="/create?resource={{$r}}">{{template "icon-add"}}New {{if eq $r "products"}}product{{else if eq $r "suppliers"}}supplier{{else}}account{{end}}</a>{{end}}{{end}}

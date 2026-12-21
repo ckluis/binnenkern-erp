@@ -2,23 +2,27 @@
 {{$needed := total $need "sol_remaining"}}{{$arriving := total $coming "pul_remaining"}}{{$free := difference .prd_onhand $needed}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">PRD-{{prd_id}}</span><span class="docnum">{{prd_code}}</span>{{if .prd_stocked}}{{if gt .prd_short 0.0}}<span class="docstate" data-state="Open">Reorder</span>{{end}}{{end}}</div>
 <div class="doctitle"><div><h1>{{prd_name}}</h1><p>{{exact "prd_price" .prd_price}} {{if eq .prd_unit "each"}}each{{else}}per {{prd_unit}}{{end}}{{if gt .prd_tax 0.0}} · {{plain .prd_tax}}% tax{{end}}</p></div>
-<div class="docactions"><a class="outline" data-open href="/products/{{prd_id}}?tab=edit">{{template "icon-edit"}}Edit</a><document-actions></document-actions></div></div>
+<div class="docactions">{{if may "edit" "products"}}<a class="outline" data-open href="/products/{{prd_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}<document-actions></document-actions></div></div>
 {{if .prd_stocked}}<dl class="figures">
 <div><dt>On hand</dt><dd {{if gt .prd_short 0.0}}class="doclate"{{end}}>{{plain .prd_onhand}}</dd><small>{{if gt .prd_reorder 0.0}}Reorder at {{plain .prd_reorder}}{{else}}No reorder level{{end}}</small></div>
-<div><dt>Needed for orders</dt><dd>{{plain $needed}}</dd><small>{{if lt $free 0.0}}<span class="doclate">Short by {{plain (difference $needed .prd_onhand)}}</span>{{else}}{{plain $free}} left to promise{{end}}</small></div>
+{{if resource "orders"}}<div><dt>Needed for orders</dt><dd>{{plain $needed}}</dd><small>{{if lt $free 0.0}}<span class="doclate">Short by {{plain (difference $needed .prd_onhand)}}</span>{{else}}{{plain $free}} left to promise{{end}}</small></div>{{end}}
 <div><dt>On the way</dt><dd>{{plain $arriving}}</dd><small>From approved purchases</small></div>
 <div><dt>Stock value</dt><dd>{{exact "prd_worth" .prd_worth}}</dd><small>{{exact "prd_worth" .prd_average}} average cost</small></div></dl>{{end}}</header>
 <div class="docgrid"><section class="docmain">
-{{if .prd_stocked}}{{$rows := running (orderBy (related "mov_prd_fk" .prd_id) "mov_date") "mov_in" "mov_out"}}
+{{if and .prd_stocked (not (resource "movements"))}}
+<h4 class="sub first">Received from suppliers</h4><div class="sheet"><table class="lines"><thead><tr><th>Date</th><th>Receipt</th><th>Supplier</th><th class="num">Quantity</th><th class="num">Unit cost</th></tr></thead>
+<tbody>{{range orderBy (related "rcl_prd_fk" .prd_id) "rcl_rcp_fk.rcp_date"}}{{$line := .}}{{with .links.rcl_rcp_fk}}<tr><td>{{date .rcp_date}}</td><td><a class="docnum" data-open href="/receipts/{{rcp_id}}">RCP-{{rcp_id}}</a></td><td class="wide">{{recordTitle "suppliers" .rcp_sup_fk}}</td><td class="num">{{plain $line.rcl_quantity}}</td><td class="num">{{exact "rcl_price" $line.rcl_price}}</td></tr>{{end}}
+{{else}}<tr><td colspan="5"><p class="nil">Nothing received yet.</p></td></tr>{{end}}</tbody></table></div>
+{{else if .prd_stocked}}{{$rows := running (orderBy (related "mov_prd_fk" .prd_id) "mov_date") "mov_in" "mov_out"}}
 <h4 class="sub first">Stock movements</h4><div class="sheet"><table class="lines"><thead><tr><th>Date</th><th>Description</th><th>Source</th><th class="num">In</th><th class="num">Out</th><th class="num">On hand</th><th class="num">Value</th></tr></thead>
 <tbody>{{range $rows}}<tr><td>{{date .mov_date}}</td><td class="wide">{{mov_name}}</td>
 <td>{{if .mov_dlv_fk}}<a class="docnum" data-open href="/deliveries/{{mov_dlv_fk}}">DLV-{{mov_dlv_fk}}</a>{{else if .mov_rcp_fk}}<a class="docnum" data-open href="/receipts/{{mov_rcp_fk}}">RCP-{{mov_rcp_fk}}</a>{{else if .mov_crd_fk}}<a class="docnum" data-open href="/credits/{{mov_crd_fk}}">CRD-{{mov_crd_fk}}</a>{{else if .mov_cnt_fk}}Count{{else}}Opening{{end}}</td>
 <td class="num">{{if gt .mov_in 0.0}}{{plain .mov_in}}{{end}}</td><td class="num">{{if gt .mov_out 0.0}}{{plain .mov_out}}{{end}}</td><td class="num strong">{{plain .balance}}</td>
 <td class="num">{{if gt .mov_out 0.0}}<span class="quiet">−{{exact "mov_used" .mov_used}}</span>{{else}}{{exact "mov_added" .mov_added}}{{end}}</td></tr>
 {{else}}<tr><td colspan="7"><p class="nil">Nothing in stock yet. Receive a purchase, or count what is on the shelf.</p></td></tr>{{end}}</tbody></table></div>
-{{else}}<p class="nil">This product is not kept in stock. Edit it to start tracking a quantity.</p>{{end}}
+{{else}}<p class="nil">This product is not kept in stock. {{if may "edit" "products"}}Edit it to start tracking a quantity.{{end}}</p>{{end}}
 </section><aside class="docside">
-<section class="block"><h4>Open orders</h4>{{range $need}}<a class="related" data-open href="/orders/{{sol_sor_fk}}">{{template "icon-note"}}<span>{{recordTitle "orders" .sol_sor_fk}}</span><small>{{plain .sol_remaining}} to deliver</small></a>{{else}}<p class="nil">No open orders.</p>{{end}}</section>
+{{if resource "orders"}}<section class="block"><h4>Open orders</h4>{{range $need}}<a class="related" data-open href="/orders/{{sol_sor_fk}}">{{template "icon-note"}}<span>{{recordTitle "orders" .sol_sor_fk}}</span><small>{{plain .sol_remaining}} to deliver</small></a>{{else}}<p class="nil">No open orders.</p>{{end}}</section>{{end}}
 <section class="block"><h4>On the way</h4>{{range $coming}}<a class="related" data-open href="/purchases/{{pul_pur_fk}}">{{template "icon-tasks"}}<span>{{recordTitle "purchases" .pul_pur_fk}}</span><small>{{plain .pul_remaining}} to receive</small></a>{{else}}<p class="nil">Nothing on the way.</p>{{end}}</section>
 <section class="block"><h4>Accounts</h4><a class="related" data-open href="/ledger/{{prd_lac_fk}}"><span class="docnum">{{prd_lac_fk}}</span><span>{{recordTitle "ledger" .prd_lac_fk}}</span><small>Sales</small></a><a class="related" data-open href="/ledger/{{prd_lac_buy_fk}}"><span class="docnum">{{prd_lac_buy_fk}}</span><span>{{recordTitle "ledger" .prd_lac_buy_fk}}</span><small>Purchases</small></a></section>
 </aside></div></div>

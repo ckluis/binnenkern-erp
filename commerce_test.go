@@ -104,14 +104,14 @@ func TestCommerceRoles(t *testing.T) {
 		t.Fatal("rep has finance tool")
 	}
 	a.token = "buyer"
-	has(t, a.get("/purchases"), "Approve purchase")
+	has(t, a.get("/purchases/1"), "Approve purchase")
 	a.do("POST", "/api/actions/approve_purchase", `{"id":1,"version":1}`, 200)
 	a.token = "ops"
-	has(t, a.get("/orders"), "Release order")
+	has(t, a.get("/orders/1"), "Release order")
 	a.do("POST", "/api/actions/receive_purchase", `{"id":1,"version":2,"rcp_date":"2026-12-21"}`, 200)
 	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1,"pay_date":"2026-12-21","pay_reference":"ABC"}`, 403)
 	a.token = "finance"
-	has(t, a.get("/bills"), "Warehouse site survey", "Record payment")
+	has(t, a.get("/bills"), "Warehouse site survey")
 	has(t, a.rpc("tools/call", `{"name":"act_settle_bill","arguments":{"id":1,"version":1,"pay_amount":3200,"pay_date":"2026-12-21","pay_reference":"BANK-123"}}`), "Paid")
 	has(t, a.get("/api/reports/trial_balance"), "278033.32")
 }

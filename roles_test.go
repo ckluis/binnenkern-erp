@@ -1,0 +1,122 @@
+package erp_test
+
+import (
+	"net/http/httptest"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+var href = regexp.MustCompile(`href="/app/([a-z]+)([/?][^"]*)?"`)
+
+// Every role works in the same screens. It never meets a link, a button or a
+// name it has no access to, and it can create what its job needs.
+func TestRoleScreens(t *testing.T) {
+	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	if o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{
+		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
+		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
+		{Login: "lead", User: 3, Role: "buyer", Secret: "lead"},
+		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
+	}
+	a := open(t, o)
+	pages := map[string]string{
+		"ops":     "orders purchases suppliers products deliveries receipts credits search",
+		"buyer":   "purchases suppliers receipts products search",
+		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts payments postings ledger search",
+	}
+	closed := map[string]string{
+		"ops":     "invoices bills payments postings ledger accounts opportunities contacts forecast today",
+		"buyer":   "orders invoices bills payments postings ledger credits accounts opportunities",
+		"finance": "accounts opportunities contacts forecast today",
+	}
+	for token, list := range pages {
+		a.token = token
+		may := map[string]bool{"create": true, "help": true, "work": true}
+		for _, p := range strings.Fields(list) {
+			may[p] = true
+		}
+		seen := map[string]bool{}
+		queue := []string{}
+		for _, p := range strings.Fields(list) {
+			queue = append(queue, "/"+p)
+		}
+		for len(queue) > 0 {
+			path := queue[0]
+			queue = queue[1:]
+			if seen[path] || len(seen) > 400 {
+				continue
+			}
+			seen[path] = true
+			page := a.get(path)
+			if !strings.Contains(page, "<workspace-nav>") || strings.Contains(page, "no value") {
+				t.Fatalf("%s sees a plain or broken %s", token, path)
+			}
+			for _, m := range href.FindAllStringSubmatch(page, -1) {
+				if !may[m[1]] {
+					t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
+				}
+				if m[1] != "help" && m[1] != "work" && !strings.Contains(m[2], "sort=") {
+					queue = append(queue, "/"+m[1]+strings.ReplaceAll(m[2], "&amp;", "&"))
+				}
+			}
+		}
+		if len(seen) < 25 {
+			t.Fatalf("%s reached only %d pages", token, len(seen))
+		}
+		for _, p := range strings.Fields(closed[token]) {
+			r := httptest.NewRequest("GET", "http://localhost/app/"+p, nil)
+			r.Header.Set("Authorization", "Bearer "+token)
+			w := httptest.NewRecorder()
+			a.h.ServeHTTP(w, r)
+			if strings.Contains(w.Body.String(), "<workspace-nav>") {
+				t.Fatalf("%s opened %s", token, p)
+			}
+		}
+	}
+
+	// A buyer requests, a colleague approves, and neither sees the bill.
+	a.token = "buyer"
+	page := a.get("/create?resource=purchases")
+	has(t, page, "Request purchase", "Professional services")
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Spare tablets","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 200), `"pur_id":8`, `"pur_usr_fk":2`, `"pur_amount":2800`)
+	has(t, a.do("PATCH", "/api/purchases/8", `{"pur_version":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":5,"pul_price":700}]}`, 200), `"pur_amount":3500`)
+	has(t, a.get("/purchases/8"), "A colleague must approve this", "Save changes")
+	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":2}`, 403)
+	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1}`, 403)
+	a.do("POST", "/api/postings", `{"jrn_name":"Mine"}`, 403)
+	a.do("PATCH", "/api/products/8", `{"prd_version":1,"prd_price":1}`, 403)
+	a.token = "lead"
+	a.do("PATCH", "/api/purchases/8", `{"pur_version":2,"pur_name":"Changed"}`, 422)
+	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":2}`, 200)
+
+	// Fulfillment drafts and receives, without a view of the bill.
+	a.token = "ops"
+	has(t, a.do("POST", "/api/actions/receive_purchase/preview", `{"id":8,"version":3}`, 200), `"problem":""`)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":8,"version":3,"rcp_date":"2026-12-21"}`, 200)
+	page = a.get("/purchases/8")
+	if strings.Contains(page, "BIL-") || strings.Contains(page, "JRN-") {
+		t.Fatal("fulfillment sees the bill")
+	}
+	has(t, a.do("POST", "/api/orders", `{"sor_name":"Counter sale","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 200), `"sor_id":7`, `"sor_status":"Draft"`)
+	a.do("POST", "/api/purchases", `{"pur_name":"Mine","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 403)
+	a.do("PATCH", "/api/ledger/1000", `{"lac_version":1,"lac_name":"Mine"}`, 403)
+
+	// Finance posts entries but does not write orders.
+	a.token = "finance"
+	has(t, a.get("/bills/5"), "Spare tablets")
+	a.do("POST", "/api/postings", `{"jrn_name":"Bank fee","posting_lines":[{"jln_lac_fk":6100,"jln_debit":12},{"jln_lac_fk":1000,"jln_credit":12}]}`, 200)
+	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 403)
+	has(t, a.get("/ledger"), "In balance")
+}

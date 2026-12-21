@@ -101,7 +101,8 @@ func TestReturnRoles(t *testing.T) {
 	a.do("POST", "/api/actions/credit_invoice", `{"id":2,"version":1,"crd_date":"2026-12-21","crd_reason":"Late"}`, 403)
 	a.do("POST", "/api/actions/credit_invoice/preview", `{"id":2,"version":1}`, 403)
 	a.token = "finance"
-	has(t, a.get("/credits"), "Refunds to send", "Record refund")
+	has(t, a.get("/credits"), "Refunds to send")
+	has(t, a.get("/credits/2"), "Record refund")
 	has(t, a.rpc("tools/call", `{"name":"act_credit_invoice","arguments":{"id":1,"version":1,"crd_date":"2026-12-21","crd_reason":"Fewer hours","credit_lines":[{"crl_ivl_fk":2,"crl_quantity":10,"crl_returned":0}]}}`), `"inv_balance":54000`)
 }
 

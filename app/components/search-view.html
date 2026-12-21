@@ -3,7 +3,7 @@
 <form class="tools"><label class="input"><input type="search" autofocus name="q" placeholder="Search all records" value="{{query "q"}}"></label><button class="primary">Search</button></form>
 {{range sequence}}
  {{$route := .Route}}
- {{if ne $route "users"}}
+ {{if may "open" $route}}
  {{$result := window (search (rows $route))}}
  <section class="block"><h4>{{title $route}} · {{$result.count}}</h4>
  {{if $result.prev}}<a href="{{$result.prev}}">← Previous</a>{{end}}{{if $result.next}}<a href="{{$result.next}}">Next →</a>{{end}}
