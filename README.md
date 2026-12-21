@@ -32,10 +32,20 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 
 - Returns and credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded. Voiding an invoice does not bring its goods back into stock.
 - Warehouses, serial numbers and batches. Each product has one quantity.
-- Upgrades. New required fields are not filled in on data saved by an older version of the app.
 - Tax on purchases, and more than one tax rate per line.
 - More than one currency or company, and closing an accounting period.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
+
+## Update it
+
+The app opens data saved by an earlier version. Workspaces in `app/.data` need no command. With PostgreSQL, set `BINNENKERN_DATABASE_URL`, take a backup and run:
+
+```sh
+go tool binnenkern plan -app app
+go tool binnenkern migrate -app app -base VERSION
+```
+
+The plan lists every change and prints the version to use in the second command.
 
 ## Change it
 

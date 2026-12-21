@@ -720,7 +720,7 @@
         "label": "Purchase account",
         "type": "integer",
         "description": "Ledger account debited when this product is bought. Goods kept in stock always go to Inventory.",
-        "default": 1200
+        "default": 6000
       },
       {
         "name": "prd_reorder",
@@ -1243,9 +1243,10 @@
         "name": "inv_dlv_fk",
         "label": "Delivery",
         "type": "integer",
-        "description": "Delivery this invoice bills.",
+        "description": "Delivery this invoice bills. Empty for invoices from before deliveries were recorded.",
         "key": "delivery",
-        "unique": true
+        "unique": true,
+        "optional": true
       },
       {
         "name": "inv_acc_fk",
@@ -1808,9 +1809,10 @@
         "name": "bil_rcp_fk",
         "label": "Receipt",
         "type": "integer",
-        "description": "Receipt this bill covers.",
+        "description": "Receipt this bill covers. Empty for bills from before receipts were recorded.",
         "key": "receipt",
-        "unique": true
+        "unique": true,
+        "optional": true
       },
       {
         "name": "bil_sup_fk",
