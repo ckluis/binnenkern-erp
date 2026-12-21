@@ -22,17 +22,18 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 ## What works today
 
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast.
-- **Order to cash:** winning a deal books a sales order. Delivery creates an invoice and a journal entry. A confirmed full payment closes the invoice.
+- **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. Delivery creates the invoice and its journal entry. Payments can be partial.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Receipt creates a supplier bill and a journal entry.
+- **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
+- **Catalog:** products and suppliers.
 - **Roles:** fulfillment, finance and buyer each see their own documents and actions.
 
 ## What is missing
 
-- Line items, products, quantities and tax. An order is a single amount.
-- A chart of accounts and journal entries with more than two lines.
-- Partial payments, cancellations and credit notes.
-- Supplier records. A supplier is a text field.
-- Inventory.
+- Inventory, and partial deliveries or receipts.
+- Credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded.
+- Tax on purchases, and more than one tax rate per line.
+- More than one currency or company, and closing an accounting period.
 - Scale. The framework keeps business records in memory and serializes writes per application.
 
 ## Change it

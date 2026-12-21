@@ -69,27 +69,31 @@ footer span{margin-right:auto}
 <section class="hero"><div class="lead"><h1>From won deal to paid invoice.</h1>
 <div><p>An open source CRM and ERP in one workspace. Sales, fulfillment, purchasing and finance work from the same records.</p>
 <div class="row"><a class="btn" href="#run">Run it locally</a><a href="https://github.com/ckluis/binnenkern-erp">View the source</a></div></div></div>
-<figure><div class="shot"><picture><source media="(max-width:600px)" srcset="img/orders-s.webp" width="780" height="1120"><img src="img/orders.webp" width="2560" height="1360" alt="The sales orders screen, with totals to pay, to collect, awaiting release and awaiting approval above a list of three orders."></picture></div>
+<figure><div class="shot"><picture><source media="(max-width:600px)" srcset="img/orders-s.webp" width="780" height="1120"><img src="img/orders.webp" width="2560" height="1360" alt="The sales orders screen, with totals to pay, to collect, awaiting release and awaiting approval above a list of six orders."></picture></div>
 <figcaption>The running app with fictional data. Its sample company workspace is called Fieldwork.</figcaption></figure></section>
 
 <section class="part" id="deal"><div class="top"><h2>Follow one deal</h2><p>Northwind is about to sign for $185,000. Here is what the app does with it, from proposal to cash.</p></div>
 <ol class="steps">
-<li><div><h3>Sales wins the deal</h3><p>The rep moves Route optimization to Closed won. The app books a sales order and creates an onboarding task for customer success.</p></div><div class="shot"><img loading="lazy" src="img/deal.webp" width="1200" height="690" alt="Route optimization in the Proposal stage, worth $185,000."></div></li>
-<li><div><h3>Fulfillment releases the order</h3><p>The order keeps the amount from the moment the deal was won. It links back to the deal and the customer, and offers the one action that applies now.</p></div><div class="shot"><img loading="lazy" src="img/order.webp" width="1200" height="780" alt="Sales order 3 with status Booked and a Release order button."></div></li>
-<li><div><h3>Delivery creates the invoice</h3><p>Confirming delivery issues an invoice due in 30 days and posts a journal entry: debit receivables, credit sales.</p></div><div class="shot"><img loading="lazy" src="img/delivered.webp" width="1200" height="650" alt="The same order marked Delivered, with links to invoice 2 and its journal entry."></div></li>
-<li><div><h3>Finance records the payment</h3><p>A payment needs its own settlement reference, so the same bank transfer can’t close two invoices. The second entry moves the amount from receivables to cash.</p></div><div class="shot"><img loading="lazy" src="img/paid.webp" width="1200" height="810" alt="Invoice 2 marked Paid with settlement reference BANK-42 and two journal entries."></div></li>
+<li><div><h3>Sales wins the deal</h3><p>The rep moves Route optimization to Closed won. The app drafts a sales order and creates an onboarding task for customer success.</p></div><div class="shot"><img loading="lazy" src="img/deal.webp" width="1200" height="690" alt="Route optimization in the Proposal stage, worth $185,000."></div></li>
+<li><div><h3>The draft gets its lines</h3><p>Pick a product and its price, tax and income account come along. Totals update as you type, using the same calculation that saves the order. Booking fixes the prices.</p></div><div class="shot"><img loading="lazy" src="img/order.webp" width="1200" height="1219" alt="A draft order with three lines being edited, a discount on one of them, and a total of $188,076.24."></div></li>
+<li><div><h3>Delivery creates the invoice</h3><p>Confirming delivery issues an invoice with the same lines, due in 30 days. The journal entry credits each income account and the sales tax.</p></div><div class="shot"><img loading="lazy" src="img/delivered.webp" width="1200" height="963" alt="The same order marked Delivered, with links to invoice 4 and its journal entry."></div></li>
+<li><div><h3>Finance records the payment</h3><p>Northwind pays $90,000 first, and the invoice keeps the rest open. Each payment needs its own reference, so the same bank transfer can’t count twice.</p></div><div class="shot"><img loading="lazy" src="img/paid.webp" width="1200" height="1083" alt="Invoice 4 marked Partly paid, with $90,000.00 received and $98,076.24 still due."></div></li>
 </ol>
-<figure class="after"><div class="shot"><picture><source media="(max-width:600px)" srcset="img/journal-s.webp" width="780" height="1520"><img loading="lazy" src="img/journal.webp" width="2560" height="1460" alt="The journal with account balances for cash, expenses, payables, receivables and sales above four entries."></picture></div><figcaption>The journal afterwards. Cash is up $185,000, and each balance links to the entries behind it.</figcaption></figure></section>
+<figure class="after"><div class="shot"><picture><source media="(max-width:600px)" srcset="img/journal-s.webp" width="780" height="1520"><img loading="lazy" src="img/journal.webp" width="2560" height="1460" alt="Accounts and balances, with debits, credits and a balance for each account, grouped into assets, liabilities and equity."></picture></div><figcaption>The accounts afterwards. Cash is up $90,000, and each balance opens a statement with the entries behind it.</figcaption></figure></section>
 
-<section class="part" id="purchase"><div class="duo"><div><h2>Nobody approves their own purchase</h2><p>The server records who asked for a purchase, and a different employee has to approve it. Hiding a button isn’t enough: the same rule applies to the API and to agents.</p><p>When the service arrives, the receipt creates the supplier bill and its journal entry.</p></div><div class="shot"><img loading="lazy" src="img/purchase.webp" width="1200" height="476" alt="A $12,500 purchase requested by Alex Morgan, with the note that a different employee must approve it."></div></div></section>
+<section class="part" id="purchase"><div class="duo"><div><h2>Nobody approves their own purchase</h2><p>The server records who asked for a purchase, and a different employee has to approve it. Hiding a button isn’t enough: the same rule applies to the API and to agents.</p><p>When the service arrives, the receipt creates the supplier bill and its journal entry.</p></div><div class="shot"><img loading="lazy" src="img/purchase.webp" width="1200" height="903" alt="A $12,500 purchase requested by Alex Morgan, with the note that a colleague must approve it."></div></div></section>
 
 <section class="band"><div class="duo"><div><h2>One definition behind every button</h2><p>This is the action finance uses to record a payment. <a class="more" href="https://ckluis.github.io/binnenkern/">Binnenkern</a>, the Go framework underneath, turns it into the button, the API call, the Help answer and the tool an AI agent can use.</p><p>The ERP exists to push that framework. When a screen needs something the framework can’t do, the framework gets it.</p></div>
 <pre tabindex="0" aria-label="Excerpt from app.json"><b>"collect_invoice"</b>: {
-  "Label": "Record full payment",
+  "Label": "Record payment",
   "Resource": "invoices",
   "Require": { "inv_status": "Open" },
-  "Inputs": ["inv_reference"],
-  "Set": { "inv_status": "Paid" }
+  "Inputs": ["pay_amount", "pay_date", "pay_reference"],
+  "Suggest": { "pay_amount": "$inv_balance" },
+  "Creates": {
+    "Create": "payments",
+    "Values": { "pay_inv_fk": "$inv_id", … }
+  }
 }</pre></div></section>
 
 <section class="part run" id="run"><h2>Run it on your machine</h2>
