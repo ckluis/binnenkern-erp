@@ -379,5 +379,113 @@
         "Reject": false
       }
     ]
+  },
+  "Return goods and refund": {
+    "Role": "finance",
+    "User": 2,
+    "Action": "credit_invoice",
+    "Input": {
+      "id": 2,
+      "version": 1,
+      "crd_date": "2026-12-20",
+      "crd_reason": "Wrong gateway",
+      "credit_lines": [
+        {
+          "crl_ivl_fk": 4,
+          "crl_quantity": 5,
+          "crl_returned": 1
+        }
+      ]
+    },
+    "Resource": "invoices",
+    "ID": 2,
+    "Expect": {
+      "inv_status": "Paid",
+      "inv_credited": 0
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "credit_invoice",
+        "Input": {
+          "id": 2,
+          "version": 1,
+          "crd_date": "2026-12-20",
+          "crd_reason": "Wrong gateway"
+        },
+        "Resource": "invoices",
+        "ID": 2,
+        "Expect": {
+          "inv_left": 70
+        },
+        "Reject": true
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "credit_invoice",
+        "Input": {
+          "id": 2,
+          "version": 1,
+          "crd_date": "2026-12-20",
+          "crd_reason": "Wrong gateway",
+          "credit_lines": [
+            {
+              "crl_ivl_fk": 4,
+              "crl_quantity": 2,
+              "crl_returned": 1
+            }
+          ]
+        },
+        "Resource": "credits",
+        "ID": 3,
+        "Expect": {
+          "crd_amount": 1926.85,
+          "crd_applied": 0,
+          "crd_balance": 1926.85,
+          "crd_cost": 410
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "refund_credit",
+        "Input": {
+          "id": 3,
+          "version": 1,
+          "pay_amount": 2000,
+          "pay_date": "2026-12-21",
+          "pay_reference": "REF-1"
+        },
+        "Resource": "credits",
+        "ID": 3,
+        "Expect": {
+          "crd_balance": 1926.85
+        },
+        "Reject": true
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "refund_credit",
+        "Input": {
+          "id": 3,
+          "version": 1,
+          "pay_amount": 1926.85,
+          "pay_date": "2026-12-21",
+          "pay_reference": "REF-1"
+        },
+        "Resource": "credits",
+        "ID": 3,
+        "Expect": {
+          "crd_balance": 0,
+          "crd_refunded": 1926.85
+        },
+        "Reject": false
+      }
+    ]
   }
 }

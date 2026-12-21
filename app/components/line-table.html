@@ -7,5 +7,5 @@
   {{else if $f.Unit}}<td class="num">{{if and $value (or $f.Formula (ne $value 0.0))}}{{exact . $value}}{{else}}<span class="nil">–</span>{{end}}</td>
   {{else if eq . "dll_average"}}<td class="num">{{if index $row "dll_stocked"}}{{exact "dll_cost" $value}}{{else}}<span class="nil">–</span>{{end}}</td>
   {{else if eq $f.Type "number"}}<td class="num">{{if same $value 0}}<span class="nil">–</span>{{else}}{{plain $value}}{{end}}</td>
-  {{else}}<td class="wide">{{coalesce $value}}</td>{{end}}{{end}}{{if $done}}{{$of := 0.0}}{{if eq $done "sol_delivered"}}{{$of = $row.sol_quantity}}{{else}}{{$of = $row.pul_quantity}}{{end}}{{$n := index $row $done}}<td class="num done" data-done="{{if same $n $of}}all{{else if gt $n 0.0}}part{{else}}none{{end}}"><progress max="{{plain $of}}" value="{{plain $n}}" aria-hidden="true"></progress>{{plain $n}} of {{plain $of}}</td>{{end}}</tr>{{end}}</tbody>
+  {{else}}<td class="wide">{{coalesce $value}}</td>{{end}}{{end}}{{if $done}}{{$of := index $row (fieldname $route "quantity")}}{{$n := index $row $done}}<td class="num done" data-done="{{if same $n $of}}all{{else if gt $n 0.0}}part{{else}}none{{end}}"><progress max="{{plain $of}}" value="{{plain $n}}" aria-hidden="true"></progress>{{plain $n}} of {{plain $of}}</td>{{end}}</tr>{{end}}</tbody>
 </table></div>

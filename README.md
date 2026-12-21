@@ -23,6 +23,7 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast.
 - **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
+- **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
@@ -30,7 +31,8 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 
 ## What is missing
 
-- Returns and credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded. Voiding an invoice does not bring its goods back into stock.
+- Returns to a supplier, and using a customer's credit to pay another invoice. A credit note is final.
+- Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
 - Warehouses, serial numbers and batches. Each product has one quantity.
 - Tax on purchases, and more than one tax rate per line.
 - More than one currency or company, and closing an accounting period.

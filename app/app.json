@@ -403,6 +403,16 @@
         "Purchase to payment"
       ],
       "MinSamples": 5
+    },
+    "credit_invoice": {
+      "MinSamples": 5,
+      "Criteria": {
+        "amount": {
+          "Kind": "preserve",
+          "Field": "inv_amount",
+          "Critical": true
+        }
+      }
     }
   },
   "name": "Fieldwork",
@@ -761,6 +771,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "inv_credited",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "settled": [
@@ -773,6 +790,46 @@
         },
         {
           "Field": "inv_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "creditable": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "inv_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "written_off": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_paid",
           "Op": "eq",
           "Values": [
             "0"
@@ -927,6 +984,10 @@
         {
           "Field": "jrn_cnt_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jrn_crd_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -970,6 +1031,17 @@
         },
         {
           "Field": "prd_short",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "credits": {
+      "to_refund": [
+        {
+          "Field": "crd_balance",
           "Op": "not",
           "Values": [
             "0"
@@ -1534,11 +1606,12 @@
         "cancel an invoice"
       ],
       "Tool": "act_void_invoice",
-      "Answer": "Cancel an invoice that has no payments. This posts an entry that reverses the sale.",
+      "Answer": "Cancel an invoice that was issued by mistake and has no payments. This posts an entry that reverses the sale. Use a credit note when goods come back.",
       "Link": "/invoices?scope=open",
       "Fields": [
         "inv_status",
-        "inv_paid"
+        "inv_paid",
+        "inv_credited"
       ]
     },
     {
@@ -1670,6 +1743,59 @@
       "Fields": [
         "pur_status"
       ]
+    },
+    {
+      "Title": "Credit an invoice",
+      "Terms": [
+        "credit an invoice",
+        "credit_invoice",
+        "credit note",
+        "return goods",
+        "customer return",
+        "take goods back"
+      ],
+      "Tool": "act_credit_invoice",
+      "Answer": "Credit all or part of an invoice. This lowers what the customer owes, and anything already paid becomes a refund to send. Goods that came back return to stock at the cost they left with.",
+      "Link": "/invoices",
+      "Fields": [
+        "inv_status",
+        "inv_left",
+        "crd_amount"
+      ]
+    },
+    {
+      "Title": "Record a refund",
+      "Terms": [
+        "record a refund",
+        "refund_credit",
+        "refund a customer",
+        "pay back a customer"
+      ],
+      "Tool": "act_refund_credit",
+      "Answer": "Record a refund that was sent to the customer, in full or in part. This posts cash against receivables. No funds move.",
+      "Link": "/credits?scope=to_refund",
+      "Fields": [
+        "crd_balance",
+        "crd_refunded"
+      ]
+    },
+    {
+      "Title": "Refunds to send",
+      "Terms": [
+        "refunds to send",
+        "open refunds",
+        "who do we owe a refund"
+      ],
+      "Resource": "credits",
+      "Scope": "to_refund",
+      "ResultFields": [
+        "crd_id",
+        "crd_name",
+        "crd_balance",
+        "crd_date"
+      ],
+      "Answer": "These customers had already paid for what was credited. Send the refund from your bank, then record it here.",
+      "Link": "/credits?scope=to_refund"
     }
   ],
   "IdentityResource": "users",
@@ -1809,7 +1935,7 @@
       }
     },
     "working_capital": {
-      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments. Excludes undelivered orders.",
+      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments and credits. Excludes undelivered orders. Refunds still to send are listed on their own.",
       "Collections": {
         "receivable": {
           "Resource": "invoices",
@@ -1821,6 +1947,12 @@
           "Resource": "bills",
           "Sum": "bil_balance",
           "Scope": "open",
+          "Items": true
+        },
+        "refunds": {
+          "Resource": "credits",
+          "Sum": "crd_balance",
+          "Scope": "to_refund",
           "Items": true
         }
       },
@@ -2076,7 +2208,7 @@
     },
     "void_invoice": {
       "Label": "Void invoice",
-      "Description": "Cancel an invoice that has no payments. This posts an entry that reverses the sale.",
+      "Description": "Cancel an invoice that was issued by mistake and has no payments. This posts an entry that reverses the sale. Use a credit note when goods come back.",
       "Resource": "invoices",
       "Scope": "unpaid",
       "Set": {
@@ -2189,6 +2321,73 @@
           "cnt_average": "$prd_average"
         }
       }
+    },
+    "credit_invoice": {
+      "Label": "Credit",
+      "Description": "Credit all or part of an invoice. This lowers what the customer owes, and anything already paid becomes a refund to send. Goods that came back return to stock at the cost they left with.",
+      "Resource": "invoices",
+      "Scope": "creditable",
+      "Inputs": [
+        "crd_date",
+        "crd_reason"
+      ],
+      "Creates": {
+        "Create": "credits",
+        "Values": {
+          "crd_name": "$inv_name",
+          "crd_status": "Posted",
+          "crd_inv_fk": "$inv_id",
+          "crd_acc_fk": "$inv_acc_fk",
+          "crd_open": "$inv_balance"
+        },
+        "Lines": [
+          {
+            "Into": "credit_lines",
+            "Each": "invoice_lines",
+            "Inputs": [
+              "crl_quantity",
+              "crl_returned"
+            ],
+            "Nonzero": "crl_quantity",
+            "Values": {
+              "crl_ivl_fk": "$ivl_id",
+              "crl_dll_fk": "$ivl_dll_fk",
+              "crl_name": "$ivl_name",
+              "crl_quantity": "$ivl_left",
+              "crl_returned": "$ivl_returnable",
+              "crl_price": "$ivl_price",
+              "crl_discount": "$ivl_discount",
+              "crl_rate": "$ivl_rate",
+              "crl_lac_fk": "$ivl_lac_fk",
+              "crl_before": "$ivl_credited",
+              "crl_net_before": "$ivl_credited_net",
+              "crl_tax_before": "$ivl_credited_tax"
+            }
+          }
+        ]
+      }
+    },
+    "refund_credit": {
+      "Label": "Record refund",
+      "Description": "Record a refund that was sent to the customer, in full or in part. This posts cash against receivables. No funds move.",
+      "Resource": "credits",
+      "Scope": "to_refund",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_amount": "$crd_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_crd_fk": "$crd_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted"
+        }
+      }
     }
   },
   "Policies": {
@@ -2290,7 +2489,8 @@
         "deliveries",
         "receipts",
         "counts",
-        "movements"
+        "movements",
+        "credits"
       ],
       "Actions": [
         "book_order",
@@ -2311,6 +2511,7 @@
       "Shared": [
         "orders",
         "invoices",
+        "credits",
         "purchases",
         "bills",
         "payments",
@@ -2327,6 +2528,8 @@
       "Actions": [
         "collect_invoice",
         "void_invoice",
+        "credit_invoice",
+        "refund_credit",
         "settle_bill",
         "reverse_entry"
       ],
@@ -2458,7 +2661,8 @@
                   "ivl_price": "$dll_sol_fk.sol_price",
                   "ivl_discount": "$dll_sol_fk.sol_discount",
                   "ivl_rate": "$dll_sol_fk.sol_rate",
-                  "ivl_lac_fk": "$dll_sol_fk.sol_lac_fk"
+                  "ivl_lac_fk": "$dll_sol_fk.sol_lac_fk",
+                  "ivl_dll_fk": "$dll_id"
                 }
               }
             ]
@@ -2831,6 +3035,132 @@
           }
         }
       ]
+    },
+    "credit_invoice_documents": {
+      "Resource": "invoices",
+      "On": "credit_invoice",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "credit_lines",
+            "If": "$crl_taken",
+            "Values": {
+              "mov_name": "$inv_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$crl_prd_fk",
+              "mov_date": "$new.credits.crd_date",
+              "mov_in": "$crl_taken",
+              "mov_added": "$crl_cost",
+              "mov_crd_fk": "$new.credits"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.credits.crd_date",
+              "jrn_name": "$inv_name",
+              "jrn_sor_fk": "$inv_sor_fk",
+              "jrn_inv_fk": "$inv_id",
+              "jrn_crd_fk": "$new.credits"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "credit_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$crl_lac_fk",
+                  "jln_debit": "$crl_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_debit": "$new.credits.crd_tax"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.credits.crd_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.credits.crd_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_credit": "$new.credits.crd_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "written_off",
+          "Set": {
+            "inv_status": "Credited"
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "refund_credit_documents": {
+      "Resource": "credits",
+      "On": "refund_credit",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$crd_name",
+              "jrn_sor_fk": "$crd_inv_fk.inv_sor_fk",
+              "jrn_crd_fk": "$crd_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -3056,6 +3386,18 @@
       "role": "finance",
       "expect": "available",
       "tool": "report_trial_balance"
+    },
+    "credit_invoice": {
+      "question": "Credit an invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_credit_invoice"
+    },
+    "refund_credit": {
+      "question": "Record a refund",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_refund_credit"
     }
   },
   "Stewards": {
@@ -3187,6 +3529,7 @@
         "inv_tax",
         "inv_amount",
         "inv_paid",
+        "inv_credited",
         "inv_balance"
       ]
     },
@@ -3277,7 +3620,8 @@
         "ivl_rate",
         "ivl_lac_fk",
         "ivl_amount"
-      ]
+      ],
+      "Title": "ivl_name"
     },
     "purchase_lines": {
       "Columns": [
@@ -3360,6 +3704,40 @@
     "movements": {
       "Title": "mov_name",
       "State": "mov_status"
+    },
+    "credits": {
+      "Title": "crd_name",
+      "State": "crd_status",
+      "Value": "crd_amount",
+      "Views": [
+        "to_refund"
+      ],
+      "Columns": [
+        "crd_name",
+        "crd_acc_fk",
+        "crd_inv_fk",
+        "crd_date",
+        "crd_reason"
+      ],
+      "Totals": [
+        "crd_subtotal",
+        "crd_tax",
+        "crd_amount",
+        "crd_applied",
+        "crd_refunded",
+        "crd_balance"
+      ]
+    },
+    "credit_lines": {
+      "Columns": [
+        "crl_name",
+        "crl_quantity",
+        "crl_taken",
+        "crl_price",
+        "crl_discount",
+        "crl_rate",
+        "crl_amount"
+      ]
     }
   },
   "Quality": {
@@ -3402,6 +3780,14 @@
       "Owner": "fulfillment",
       "Severity": "warning",
       "Remedy": "Request a purchase, or lower the reorder level of a product you no longer keep."
+    },
+    "refunds_due": {
+      "Resource": "credits",
+      "Scope": "to_refund",
+      "Label": "Refunds to send",
+      "Owner": "finance",
+      "Severity": "warning",
+      "Remedy": "Send the refund from your bank, then record it on the credit note."
     }
   },
   "Lifecycles": {
@@ -3452,12 +3838,17 @@
         ],
         "Open": [
           "Paid",
-          "Void"
+          "Void",
+          "Credited"
         ]
       },
       "Via": {
-        "Paid": "collect_invoice",
-        "Void": "void_invoice"
+        "Paid": [
+          "collect_invoice",
+          "credit_invoice"
+        ],
+        "Void": "void_invoice",
+        "Credited": "credit_invoice"
       },
       "WorkflowOnly": true,
       "ActionOnly": true,
@@ -3584,6 +3975,16 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "crd_status": {
+      "Resource": "credits",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -3631,6 +4032,12 @@
       "Parent": "receipts",
       "Link": "rcl_rcp_fk",
       "Position": "rcl_position",
+      "Minimum": 1
+    },
+    "credit_lines": {
+      "Parent": "credits",
+      "Link": "crl_crd_fk",
+      "Position": "crl_position",
       "Minimum": 1
     }
   },

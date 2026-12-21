@@ -12,7 +12,7 @@
 {{if .prd_stocked}}{{$rows := running (orderBy (related "mov_prd_fk" .prd_id) "mov_date") "mov_in" "mov_out"}}
 <h4 class="sub first">Stock movements</h4><div class="sheet"><table class="lines"><thead><tr><th>Date</th><th>Description</th><th>Source</th><th class="num">In</th><th class="num">Out</th><th class="num">On hand</th><th class="num">Value</th></tr></thead>
 <tbody>{{range $rows}}<tr><td>{{date .mov_date}}</td><td class="wide">{{mov_name}}</td>
-<td>{{if .mov_dlv_fk}}<a class="docnum" data-open href="/deliveries/{{mov_dlv_fk}}">DLV-{{mov_dlv_fk}}</a>{{else if .mov_rcp_fk}}<a class="docnum" data-open href="/receipts/{{mov_rcp_fk}}">RCP-{{mov_rcp_fk}}</a>{{else if .mov_cnt_fk}}Count{{else}}Opening{{end}}</td>
+<td>{{if .mov_dlv_fk}}<a class="docnum" data-open href="/deliveries/{{mov_dlv_fk}}">DLV-{{mov_dlv_fk}}</a>{{else if .mov_rcp_fk}}<a class="docnum" data-open href="/receipts/{{mov_rcp_fk}}">RCP-{{mov_rcp_fk}}</a>{{else if .mov_crd_fk}}<a class="docnum" data-open href="/credits/{{mov_crd_fk}}">CRD-{{mov_crd_fk}}</a>{{else if .mov_cnt_fk}}Count{{else}}Opening{{end}}</td>
 <td class="num">{{if gt .mov_in 0.0}}{{plain .mov_in}}{{end}}</td><td class="num">{{if gt .mov_out 0.0}}{{plain .mov_out}}{{end}}</td><td class="num strong">{{plain .balance}}</td>
 <td class="num">{{if gt .mov_out 0.0}}<span class="quiet">−{{exact "mov_used" .mov_used}}</span>{{else}}{{exact "mov_added" .mov_added}}{{end}}</td></tr>
 {{else}}<tr><td colspan="7"><p class="nil">Nothing in stock yet. Receive a purchase, or count what is on the shelf.</p></td></tr>{{end}}</tbody></table></div>

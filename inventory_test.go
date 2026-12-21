@@ -44,11 +44,40 @@ func (a *suite) stockAgrees() float64 {
 	return worth
 }
 
+// Receivables hold what customers still owe, less the refunds they are owed.
+func (a *suite) receivablesAgree() {
+	a.t.Helper()
+	var lines, invoices, credits []map[string]any
+	for route, into := range map[string]*[]map[string]any{"posting_lines": &lines, "invoices": &invoices, "credits": &credits} {
+		if e := json.Unmarshal([]byte(a.get("/api/"+route)), into); e != nil {
+			a.t.Fatal(e)
+		}
+	}
+	due := 0.0
+	for _, x := range invoices {
+		if x["inv_status"] != "Void" {
+			due += x["inv_balance"].(float64)
+		}
+	}
+	for _, x := range credits {
+		due -= x["crd_balance"].(float64)
+	}
+	for _, l := range lines {
+		if l["jln_lac_fk"] == 1100.0 {
+			due -= l["jln_debit"].(float64) - l["jln_credit"].(float64)
+		}
+	}
+	if math.Abs(due) > .001 {
+		a.t.Fatalf("receivables differ from the open invoices by %.2f", due)
+	}
+}
+
 func TestInventory(t *testing.T) {
 	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
 	a.stockAgrees()
+	a.receivablesAgree()
 	has(t, a.get("/orders/6"), "Partly delivered", "20 of 45", "DLV-4", `name="delivery_lines[0][dll_quantity]"`, `max="25"`)
 	has(t, a.get("/products/8"), "Short by 20", "Tablet restock", "Count stock")
 	has(t, a.get("/products"), "Average cost")
@@ -89,7 +118,7 @@ func TestInventory(t *testing.T) {
 		return a.do("POST", "/api/actions/count_stock", `{"id":7,"version":`+version+`,"cnt_quantity":`+quantity+`,"cnt_price":`+price+`,"cnt_date":"2026-12-20","cnt_reason":"Year-end count"}`, 200)
 	}
 	has(t, count("1", "24", "410"), `"prd_onhand":24`, `"prd_worth":9840`)
-	has(t, a.get("/postings/18"), "Stock adjustments", "$820.00", "Inventory")
+	has(t, a.get("/postings/20"), "Stock adjustments", "$820.00", "Inventory")
 	has(t, count("2", "30", "500"), `"prd_onhand":30`, `"prd_worth":12840`, `"prd_average":428`)
 	before := len(a.get("/api/postings"))
 	has(t, count("3", "30", "428"), `"prd_onhand":30`)

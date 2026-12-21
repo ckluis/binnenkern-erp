@@ -52,6 +52,22 @@
   store(key,items.some(x=>x.path===path)?items.filter(x=>x.path!==path):[...items,{title:name,path}])
   bookmarks()
  })
+ // Goods can only come back for units that are credited, so that number follows.
+ document.addEventListener('input',e=>{
+  if(!e.target.matches('[data-leads]'))return
+  const back=e.target.closest('tr').querySelector('[data-follows]')
+  if(!back)return
+  const all=back.value===back.max
+  back.max=e.target.value||0
+  if(all||Number(back.value)>Number(back.max))back.value=back.max
+ })
+ document.addEventListener('click',e=>{
+  const form=e.target.closest('[data-zero]')?.form
+  if(!form)return
+  const counts=form.querySelectorAll('[data-leads]')
+  for(const count of counts){count.value=0;count.dispatchEvent(new Event('input',{bubbles:true}))}
+  counts[0]?.select()
+ })
  document.addEventListener('change',e=>{
   if(e.target.matches('[data-all]'))for(const check of app.querySelectorAll('[name=_rows]'))check.checked=e.target.checked
  })

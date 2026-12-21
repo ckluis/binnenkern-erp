@@ -13,9 +13,10 @@
 <a href="/purchases">{{template "icon-tasks"}}Purchasing</a>
 <a href="/suppliers">{{template "icon-people"}}Suppliers</a>
 <a href="/invoices">{{template "icon-reports"}}Receivables</a>
+<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with scope (rows "credits") "credits" "to_refund"}}{{len .}}{{end}}</b></a>
 <a href="/bills">{{template "icon-clock"}}Payables</a>
 <h5>Stock</h5>
-<a href="/products">{{template "icon-stock"}}Products{{with scope (rows "products") "products" "low"}}<b title="Below reorder level">{{len .}}</b>{{end}}</a>
+<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with scope (rows "products") "products" "low"}}{{len .}}{{end}}</b></a>
 <a href="/deliveries">{{template "icon-out"}}Deliveries</a>
 <a href="/receipts">{{template "icon-in"}}Receipts</a>
 <h5>Finance</h5>

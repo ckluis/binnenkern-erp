@@ -1195,6 +1195,14 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "dll_taken * dll_average"
+      },
+      {
+        "name": "dll_returned",
+        "label": "Returned",
+        "type": "number",
+        "description": "Units that came back into stock.",
+        "minimum": 0,
+        "formula": "sum(crl_taken)"
       }
     ]
   },
@@ -1225,11 +1233,12 @@
         "name": "inv_status",
         "label": "Status",
         "type": "string",
-        "description": "Open until payments cover the total.",
+        "description": "Open until the balance is zero. An invoice that was credited before any payment ends as Credited.",
         "enum": [
           "Open",
           "Paid",
-          "Void"
+          "Void",
+          "Credited"
         ]
       },
       {
@@ -1304,13 +1313,30 @@
         "formula": "sum(pay_amount)"
       },
       {
+        "name": "inv_credited",
+        "label": "Credited",
+        "type": "number",
+        "description": "Part of the credit notes that was taken off this invoice.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crd_applied)"
+      },
+      {
         "name": "inv_balance",
         "label": "Balance due",
         "type": "number",
-        "description": "Total less payments.",
+        "description": "Total less payments and credits.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "inv_amount - inv_paid"
+        "formula": "inv_amount - inv_paid - inv_credited"
+      },
+      {
+        "name": "inv_left",
+        "label": "Units not credited",
+        "type": "number",
+        "description": "Units on all lines that a credit note can still cover.",
+        "minimum": 0,
+        "formula": "sum(ivl_left)"
       }
     ]
   },
@@ -1341,6 +1367,13 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the line on the document."
+      },
+      {
+        "name": "ivl_dll_fk",
+        "label": "Delivery line",
+        "type": "integer",
+        "description": "Delivery line this line bills. Empty for invoices from before deliveries were recorded.",
+        "optional": true
       },
       {
         "name": "ivl_name",
@@ -1407,6 +1440,383 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "ivl_amount * ivl_rate / 100"
+      },
+      {
+        "name": "ivl_stocked",
+        "label": "Came from stock",
+        "type": "boolean",
+        "description": "Whether these units can go back into stock.",
+        "default": false,
+        "from": "ivl_dll_fk.dll_stocked"
+      },
+      {
+        "name": "ivl_credited",
+        "label": "Credited",
+        "type": "number",
+        "description": "Units on credit notes so far.",
+        "minimum": 0,
+        "formula": "sum(crl_quantity)"
+      },
+      {
+        "name": "ivl_left",
+        "label": "Left to credit",
+        "type": "number",
+        "description": "Units that a credit note can still cover.",
+        "minimum": 0,
+        "formula": "ivl_quantity - ivl_credited"
+      },
+      {
+        "name": "ivl_returnable",
+        "label": "Can go back into stock",
+        "type": "number",
+        "description": "Units left to credit that came from stock.",
+        "minimum": 0,
+        "formula": "ivl_left * ivl_stocked"
+      },
+      {
+        "name": "ivl_credited_net",
+        "label": "Amount credited",
+        "type": "number",
+        "description": "Credited so far before tax.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crl_amount)"
+      },
+      {
+        "name": "ivl_credited_tax",
+        "label": "Tax credited",
+        "type": "number",
+        "description": "Tax credited so far.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crl_tax)"
+      }
+    ]
+  },
+  {
+    "route": "credits",
+    "table": "credit_note_crd",
+    "fields": [
+      {
+        "name": "crd_id",
+        "label": "Credit note ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "crd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "crd_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Short title copied from the invoice.",
+        "limit": 256
+      },
+      {
+        "name": "crd_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Credit notes are final.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "crd_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that the credit note corrects.",
+        "key": "invoice"
+      },
+      {
+        "name": "crd_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Account that receives the credit.",
+        "key": "account"
+      },
+      {
+        "name": "crd_date",
+        "label": "Credited on",
+        "type": "date",
+        "description": "Date of the credit note.",
+        "default": "$today"
+      },
+      {
+        "name": "crd_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the customer gets a credit. The customer can read this.",
+        "limit": 160
+      },
+      {
+        "name": "crd_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the credited lines before tax.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crl_amount)"
+      },
+      {
+        "name": "crd_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Sum of the tax on the credited lines.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crl_tax)"
+      },
+      {
+        "name": "crd_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Subtotal plus sales tax.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "crd_subtotal + crd_tax"
+      },
+      {
+        "name": "crd_open",
+        "label": "Was still due",
+        "type": "number",
+        "description": "Balance of the invoice just before this credit note.",
+        "minimum": 0,
+        "unit": "USD",
+        "default": 0
+      },
+      {
+        "name": "crd_applied",
+        "label": "Taken off the invoice",
+        "type": "number",
+        "description": "Part of the credit that lowers what the customer still has to pay.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "min(crd_amount, crd_open)"
+      },
+      {
+        "name": "crd_refunded",
+        "label": "Refunded",
+        "type": "number",
+        "description": "Sum of the refunds sent to the customer.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(pay_amount)"
+      },
+      {
+        "name": "crd_balance",
+        "label": "To refund",
+        "type": "number",
+        "description": "Part of the credit that the customer had already paid, less refunds.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "crd_amount - crd_applied - crd_refunded"
+      },
+      {
+        "name": "crd_cost",
+        "label": "Cost back in stock",
+        "type": "number",
+        "description": "Cost of the goods that came back into stock.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(crl_cost)"
+      }
+    ]
+  },
+  {
+    "route": "credit_lines",
+    "table": "credit_note_line_crl",
+    "fields": [
+      {
+        "name": "crl_id",
+        "label": "Credit note line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "crl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "crl_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "The credit note this line belongs to."
+      },
+      {
+        "name": "crl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "crl_ivl_fk",
+        "label": "Invoice line",
+        "type": "integer",
+        "description": "The invoice line this credit corrects."
+      },
+      {
+        "name": "crl_dll_fk",
+        "label": "Delivery line",
+        "type": "integer",
+        "description": "The delivery that the goods left with.",
+        "optional": true
+      },
+      {
+        "name": "crl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that was credited. Empty for a one-off line.",
+        "optional": true,
+        "from": "crl_dll_fk.dll_prd_fk"
+      },
+      {
+        "name": "crl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What is credited.",
+        "limit": 160
+      },
+      {
+        "name": "crl_quantity",
+        "label": "Credit",
+        "type": "number",
+        "description": "Units the customer does not have to pay for.",
+        "minimum": 0
+      },
+      {
+        "name": "crl_returned",
+        "label": "Back in stock",
+        "type": "number",
+        "description": "Units that came back and can be sold again.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "crl_kept",
+        "label": "Credited but not returned",
+        "type": "number",
+        "description": "Credited units that did not go back into stock.",
+        "minimum": 0,
+        "formula": "crl_quantity - crl_returned"
+      },
+      {
+        "name": "crl_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price of one unit on the invoice.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "crl_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Discount on the invoice line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "crl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Sales tax rate on the invoice line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "crl_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account debited for this line.",
+        "from": "crl_ivl_fk.ivl_lac_fk"
+      },
+      {
+        "name": "crl_before",
+        "label": "Credited before",
+        "type": "number",
+        "description": "Units credited by earlier credit notes.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "crl_net_before",
+        "label": "Amount credited before",
+        "type": "number",
+        "description": "Amount on earlier credit notes, before tax.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "crl_tax_before",
+        "label": "Tax credited before",
+        "type": "number",
+        "description": "Tax on earlier credit notes.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "crl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Amount before tax. The credit notes for a line never add up to more than the line.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "(crl_before + crl_quantity) * crl_price * (100 - crl_discount) / 100 - crl_net_before"
+      },
+      {
+        "name": "crl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the amount.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "(crl_net_before + crl_amount) * crl_rate / 100 - crl_tax_before"
+      },
+      {
+        "name": "crl_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Whether this product was taken from stock.",
+        "default": false,
+        "from": "crl_dll_fk.dll_stocked"
+      },
+      {
+        "name": "crl_average",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Cost of one unit when it was delivered, in USD. Returned goods go back at this cost.",
+        "minimum": 0,
+        "default": 0,
+        "from": "crl_dll_fk.dll_average"
+      },
+      {
+        "name": "crl_taken",
+        "label": "Into stock",
+        "type": "number",
+        "description": "Units added to stock.",
+        "minimum": 0,
+        "formula": "crl_returned * crl_stocked"
+      },
+      {
+        "name": "crl_cost",
+        "label": "Stock value",
+        "type": "number",
+        "description": "Units into stock times their cost.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "crl_taken * crl_average"
       }
     ]
   },
@@ -1964,7 +2374,7 @@
         "name": "pay_direction",
         "label": "Direction",
         "type": "string",
-        "description": "Received from a customer or sent to a supplier.",
+        "description": "Received from a customer, or sent to a supplier or as a refund.",
         "enum": [
           "Received",
           "Sent"
@@ -1999,6 +2409,14 @@
         "type": "integer",
         "description": "Supplier bill this payment covers.",
         "key": "bill",
+        "optional": true
+      },
+      {
+        "name": "pay_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note this payment refunds.",
+        "key": "credit",
         "optional": true
       }
     ]
@@ -2235,6 +2653,14 @@
         "description": "Count that corrected the stock.",
         "key": "count",
         "optional": true
+      },
+      {
+        "name": "mov_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note that brought the stock back.",
+        "key": "credit",
+        "optional": true
       }
     ]
   },
@@ -2333,6 +2759,14 @@
         "type": "integer",
         "description": "Stock count that caused the entry.",
         "key": "count",
+        "optional": true
+      },
+      {
+        "name": "jrn_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note that caused the entry.",
+        "key": "credit",
         "optional": true
       },
       {

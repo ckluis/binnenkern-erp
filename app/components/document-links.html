@@ -1,5 +1,5 @@
 {{$r := .route}}{{$order := 0.0}}{{$buy := 0.0}}
-{{if eq $r "orders"}}{{$order = .id}}{{else if eq $r "invoices"}}{{$order = .inv_sor_fk}}{{else if eq $r "purchases"}}{{$buy = .id}}{{else if eq $r "bills"}}{{$buy = .bil_pur_fk}}{{else if eq $r "deliveries"}}{{$order = .dlv_sor_fk}}{{else if eq $r "receipts"}}{{$buy = .rcp_pur_fk}}{{else}}{{if .jrn_sor_fk}}{{$order = .jrn_sor_fk}}{{end}}{{if .jrn_pur_fk}}{{$buy = .jrn_pur_fk}}{{end}}{{end}}
+{{if eq $r "orders"}}{{$order = .id}}{{else if eq $r "invoices"}}{{$order = .inv_sor_fk}}{{else if eq $r "purchases"}}{{$buy = .id}}{{else if eq $r "bills"}}{{$buy = .bil_pur_fk}}{{else if eq $r "deliveries"}}{{$order = .dlv_sor_fk}}{{else if eq $r "receipts"}}{{$buy = .rcp_pur_fk}}{{else if eq $r "credits"}}{{with record "invoices" .crd_inv_fk}}{{$order = .inv_sor_fk}}{{end}}{{else}}{{if .jrn_sor_fk}}{{$order = .jrn_sor_fk}}{{end}}{{if .jrn_pur_fk}}{{$buy = .jrn_pur_fk}}{{end}}{{end}}
 <section class="block"><h4>Related</h4>
 {{if $order}}{{with record "orders" $order}}
  {{if .sor_opp_fk}}<a class="related" data-open href="/opportunities/{{sor_opp_fk}}">{{template "icon-deals"}}<span>{{recordTitle "opportunities" .sor_opp_fk}}</span><small>Deal</small></a>{{end}}
@@ -7,6 +7,7 @@
  {{if and (eq $r "orders") (not (related "jrn_sor_fk" $order))}}<p class="nil">The invoice and journal entry appear on delivery.</p>{{end}}
  {{range related "dlv_sor_fk" $order}}{{if not (and (eq $r "deliveries") (same .dlv_id $.id))}}<a class="related" data-open href="/deliveries/{{dlv_id}}">{{template "icon-deals"}}<span>DLV-{{dlv_id}}</span><small>{{date .dlv_date}}</small></a>{{end}}{{end}}
  {{range related "inv_sor_fk" $order}}{{if not (and (eq $r "invoices") (same .inv_id $.id))}}<a class="related" data-open href="/invoices/{{inv_id}}">{{template "icon-reports"}}<span>INV-{{inv_id}}</span><small>{{inv_status}} · <data>{{inv_balance}}</data> due</small></a>{{end}}{{end}}
+ {{range related "inv_sor_fk" $order}}{{range related "crd_inv_fk" .inv_id}}{{if not (and (eq $r "credits") (same .crd_id $.id))}}<a class="related" data-open href="/credits/{{crd_id}}">{{template "icon-credit"}}<span>CRD-{{crd_id}}</span><small>{{if gt .crd_balance 0.0}}<data>{{crd_balance}}</data> to refund{{else}}<data>{{crd_amount}}</data>{{end}}</small></a>{{end}}{{end}}{{end}}
  {{range related "jrn_sor_fk" $order}}{{if and (eq $r "postings") (same .jrn_id $.id)}}{{continue}}{{end}}<a class="related" data-open href="/postings/{{jrn_id}}">{{template "icon-list"}}<span>JRN-{{jrn_id}}</span><small>{{date .jrn_date}} · <data>{{jrn_amount}}</data></small></a>{{end}}
 {{else if $buy}}
  {{if ne $r "purchases"}}<a class="related" data-open href="/purchases/{{$buy}}">{{template "icon-note"}}<span>PUR-{{$buy}}</span><small>Purchase</small></a>{{end}}
