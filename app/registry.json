@@ -707,6 +707,60 @@
         "type": "integer",
         "description": "Ledger account credited when this product is invoiced.",
         "default": 4000
+      },
+      {
+        "name": "prd_stocked",
+        "label": "Keep in stock",
+        "type": "boolean",
+        "description": "Track the quantity and value on hand. Turn this off for services and licences.",
+        "default": false
+      },
+      {
+        "name": "prd_lac_buy_fk",
+        "label": "Purchase account",
+        "type": "integer",
+        "description": "Ledger account debited when this product is bought. Goods kept in stock always go to Inventory.",
+        "default": 1200
+      },
+      {
+        "name": "prd_reorder",
+        "label": "Reorder at",
+        "type": "number",
+        "description": "Stock level at which to buy more. Zero means never.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "prd_onhand",
+        "label": "On hand",
+        "type": "number",
+        "description": "Units in stock now.",
+        "minimum": 0,
+        "formula": "sum(mov_in) - sum(mov_out)"
+      },
+      {
+        "name": "prd_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Moving average cost of one unit in stock, in USD.",
+        "minimum": 0,
+        "formula": "ratio(prd_worth, prd_onhand)"
+      },
+      {
+        "name": "prd_worth",
+        "label": "Stock value",
+        "type": "number",
+        "description": "Cost of the units in stock. The Inventory account holds the same total.",
+        "unit": "USD",
+        "formula": "sum(mov_added) - sum(mov_used)"
+      },
+      {
+        "name": "prd_short",
+        "label": "Below reorder level",
+        "type": "number",
+        "description": "Units needed to get back to the reorder level.",
+        "minimum": 0,
+        "formula": "max(prd_reorder - prd_onhand, 0)"
       }
     ]
   },
@@ -778,13 +832,14 @@
         "name": "sor_status",
         "label": "Status",
         "type": "string",
-        "description": "Drafts can be edited. A booked order is fixed until it is reopened.",
+        "description": "Drafts can be edited. A booked order is fixed until it is reopened. A closed order stopped before everything was delivered.",
         "enum": [
           "Draft",
           "Booked",
           "Released",
           "Delivered",
-          "Cancelled"
+          "Cancelled",
+          "Closed"
         ],
         "default": "Draft"
       },
@@ -845,6 +900,22 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sor_subtotal + sor_tax"
+      },
+      {
+        "name": "sor_delivered",
+        "label": "Units delivered",
+        "type": "number",
+        "description": "Units delivered so far on all lines.",
+        "minimum": 0,
+        "formula": "sum(sol_delivered)"
+      },
+      {
+        "name": "sor_remaining",
+        "label": "Units to deliver",
+        "type": "number",
+        "description": "Units still to deliver on all lines.",
+        "minimum": 0,
+        "formula": "sum(sol_remaining)"
       }
     ]
   },
@@ -952,6 +1023,178 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sol_amount * sol_rate / 100"
+      },
+      {
+        "name": "sol_delivered",
+        "label": "Delivered",
+        "type": "number",
+        "description": "Units delivered so far.",
+        "minimum": 0,
+        "formula": "sum(dll_quantity)"
+      },
+      {
+        "name": "sol_remaining",
+        "label": "To deliver",
+        "type": "number",
+        "description": "Units still to deliver.",
+        "minimum": 0,
+        "formula": "sol_quantity - sol_delivered"
+      }
+    ]
+  },
+  {
+    "route": "deliveries",
+    "table": "delivery_dlv",
+    "fields": [
+      {
+        "name": "dlv_id",
+        "label": "Delivery ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dlv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dlv_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Short title copied from the order.",
+        "limit": 256
+      },
+      {
+        "name": "dlv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Deliveries are final.",
+        "enum": [
+          "Delivered"
+        ],
+        "default": "Delivered"
+      },
+      {
+        "name": "dlv_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order the delivery belongs to.",
+        "key": "order"
+      },
+      {
+        "name": "dlv_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Account that received the delivery.",
+        "key": "account"
+      },
+      {
+        "name": "dlv_date",
+        "label": "Delivered on",
+        "type": "date",
+        "description": "Date the customer received the goods or service.",
+        "default": "$today"
+      },
+      {
+        "name": "dlv_cost",
+        "label": "Cost of goods",
+        "type": "number",
+        "description": "Cost of the stock that left with this delivery.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(dll_cost)"
+      }
+    ]
+  },
+  {
+    "route": "delivery_lines",
+    "table": "delivery_line_dll",
+    "fields": [
+      {
+        "name": "dll_id",
+        "label": "Delivery line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dll_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dll_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "The delivery this line belongs to."
+      },
+      {
+        "name": "dll_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "dll_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "The order line this quantity counts towards."
+      },
+      {
+        "name": "dll_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product delivered. Empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "dll_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What was delivered.",
+        "limit": 160
+      },
+      {
+        "name": "dll_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units delivered.",
+        "minimum": 0
+      },
+      {
+        "name": "dll_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Whether this product is kept in stock.",
+        "default": false,
+        "from": "dll_prd_fk.prd_stocked"
+      },
+      {
+        "name": "dll_average",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Average cost of one unit when it left stock, in USD.",
+        "minimum": 0,
+        "default": 0,
+        "from": "dll_prd_fk.prd_average"
+      },
+      {
+        "name": "dll_taken",
+        "label": "From stock",
+        "type": "number",
+        "description": "Units that left stock.",
+        "minimum": 0,
+        "formula": "dll_quantity * dll_stocked"
+      },
+      {
+        "name": "dll_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Units from stock times their average cost.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "dll_taken * dll_average"
       }
     ]
   },
@@ -993,8 +1236,15 @@
         "name": "inv_sor_fk",
         "label": "Sales order",
         "type": "integer",
-        "description": "Delivered order.",
-        "key": "order",
+        "description": "Order the invoice bills. An order delivered in parts has several invoices.",
+        "key": "order"
+      },
+      {
+        "name": "inv_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Delivery this invoice bills.",
+        "key": "delivery",
         "unique": true
       },
       {
@@ -1191,7 +1441,8 @@
           "Requested",
           "Approved",
           "Received",
-          "Cancelled"
+          "Cancelled",
+          "Closed"
         ],
         "default": "Requested"
       },
@@ -1218,6 +1469,22 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(pul_amount)"
+      },
+      {
+        "name": "pur_received",
+        "label": "Units received",
+        "type": "number",
+        "description": "Units received so far on all lines.",
+        "minimum": 0,
+        "formula": "sum(pul_received)"
+      },
+      {
+        "name": "pur_remaining",
+        "label": "Units to receive",
+        "type": "number",
+        "description": "Units still to receive on all lines.",
+        "minimum": 0,
+        "formula": "sum(pul_remaining)"
       }
     ]
   },
@@ -1250,11 +1517,19 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "pul_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Catalog product. Leave it empty for anything else you buy.",
+        "optional": true
+      },
+      {
         "name": "pul_name",
         "label": "Description",
         "type": "string",
         "description": "What the supplier delivers.",
-        "limit": 160
+        "limit": 160,
+        "from": "pul_prd_fk.prd_name"
       },
       {
         "name": "pul_quantity",
@@ -1274,10 +1549,11 @@
       },
       {
         "name": "pul_lac_fk",
-        "label": "Expense account",
+        "label": "Account",
         "type": "integer",
-        "description": "Ledger account debited on receipt.",
-        "default": 6000
+        "description": "Ledger account debited on receipt. Goods kept in stock always go to Inventory.",
+        "default": 6000,
+        "from": "pul_prd_fk.prd_lac_buy_fk"
       },
       {
         "name": "pul_amount",
@@ -1287,6 +1563,204 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "pul_quantity * pul_price"
+      },
+      {
+        "name": "pul_received",
+        "label": "Received",
+        "type": "number",
+        "description": "Units received so far.",
+        "minimum": 0,
+        "formula": "sum(rcl_quantity)"
+      },
+      {
+        "name": "pul_remaining",
+        "label": "To receive",
+        "type": "number",
+        "description": "Units still to receive.",
+        "minimum": 0,
+        "formula": "pul_quantity - pul_received"
+      }
+    ]
+  },
+  {
+    "route": "receipts",
+    "table": "goods_receipt_rcp",
+    "fields": [
+      {
+        "name": "rcp_id",
+        "label": "Receipt ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rcp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rcp_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Short title copied from the purchase.",
+        "limit": 256
+      },
+      {
+        "name": "rcp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Receipts are final.",
+        "enum": [
+          "Received"
+        ],
+        "default": "Received"
+      },
+      {
+        "name": "rcp_pur_fk",
+        "label": "Purchase order",
+        "type": "integer",
+        "description": "Purchase the receipt belongs to.",
+        "key": "purchase"
+      },
+      {
+        "name": "rcp_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Company that delivered.",
+        "key": "supplier"
+      },
+      {
+        "name": "rcp_date",
+        "label": "Received on",
+        "type": "date",
+        "description": "Date the goods or service arrived.",
+        "default": "$today"
+      },
+      {
+        "name": "rcp_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Sum of the receipt lines.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(rcl_amount)"
+      },
+      {
+        "name": "rcp_stock",
+        "label": "Added to stock",
+        "type": "number",
+        "description": "Part of the total that went into stock.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "sum(rcl_cost)"
+      }
+    ]
+  },
+  {
+    "route": "receipt_lines",
+    "table": "goods_receipt_line_rcl",
+    "fields": [
+      {
+        "name": "rcl_id",
+        "label": "Receipt line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rcl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rcl_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "The receipt this line belongs to."
+      },
+      {
+        "name": "rcl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "rcl_pul_fk",
+        "label": "Purchase line",
+        "type": "integer",
+        "description": "The purchase line this quantity counts towards."
+      },
+      {
+        "name": "rcl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product received. Empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "rcl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What was received.",
+        "limit": 160
+      },
+      {
+        "name": "rcl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units received.",
+        "minimum": 0
+      },
+      {
+        "name": "rcl_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Whether this product is kept in stock.",
+        "default": false,
+        "from": "rcl_prd_fk.prd_stocked"
+      },
+      {
+        "name": "rcl_price",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Cost of one unit on the purchase.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "rcl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times unit cost.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "rcl_quantity * rcl_price"
+      },
+      {
+        "name": "rcl_taken",
+        "label": "Into stock",
+        "type": "number",
+        "description": "Units that went into stock.",
+        "minimum": 0,
+        "formula": "rcl_quantity * rcl_stocked"
+      },
+      {
+        "name": "rcl_cost",
+        "label": "Stock value",
+        "type": "number",
+        "description": "Part of the amount that went into stock.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "rcl_taken * rcl_price"
+      },
+      {
+        "name": "rcl_expense",
+        "label": "Expense",
+        "type": "number",
+        "description": "Part of the amount booked to the account of the purchase line.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "rcl_amount - rcl_cost"
       }
     ]
   },
@@ -1327,8 +1801,15 @@
         "name": "bil_pur_fk",
         "label": "Purchase order",
         "type": "integer",
-        "description": "Received purchase.",
-        "key": "purchase",
+        "description": "Purchase the bill covers. A purchase received in parts has several bills.",
+        "key": "purchase"
+      },
+      {
+        "name": "bil_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "Receipt this bill covers.",
+        "key": "receipt",
         "unique": true
       },
       {
@@ -1426,7 +1907,7 @@
       },
       {
         "name": "bll_lac_fk",
-        "label": "Expense account",
+        "label": "Account",
         "type": "integer",
         "description": "Ledger account debited on receipt.",
         "default": 6000
@@ -1521,6 +2002,241 @@
     ]
   },
   {
+    "route": "counts",
+    "table": "stock_count_cnt",
+    "fields": [
+      {
+        "name": "cnt_id",
+        "label": "Stock count ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cnt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cnt_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that was counted.",
+        "key": "product"
+      },
+      {
+        "name": "cnt_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Counts are final. Count again to correct one.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "cnt_date",
+        "label": "Counted on",
+        "type": "date",
+        "description": "Date of the count.",
+        "default": "$today"
+      },
+      {
+        "name": "cnt_expected",
+        "label": "Expected",
+        "type": "number",
+        "description": "Units on hand according to the records.",
+        "minimum": 0
+      },
+      {
+        "name": "cnt_quantity",
+        "label": "Counted",
+        "type": "number",
+        "description": "Units found on the shelf.",
+        "minimum": 0
+      },
+      {
+        "name": "cnt_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the count differs, such as damage or an opening balance.",
+        "limit": 160
+      },
+      {
+        "name": "cnt_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Average cost of one unit at the time, in USD. Missing units are written off at this cost.",
+        "minimum": 0
+      },
+      {
+        "name": "cnt_price",
+        "label": "Cost of extra units",
+        "type": "number",
+        "description": "Cost of one unit in USD for units found above the expected quantity.",
+        "minimum": 0
+      },
+      {
+        "name": "cnt_gain",
+        "label": "Found",
+        "type": "number",
+        "description": "Units above the expected quantity.",
+        "minimum": 0,
+        "formula": "max(cnt_quantity - cnt_expected, 0)"
+      },
+      {
+        "name": "cnt_loss",
+        "label": "Missing",
+        "type": "number",
+        "description": "Units below the expected quantity.",
+        "minimum": 0,
+        "formula": "max(cnt_expected - cnt_quantity, 0)"
+      },
+      {
+        "name": "cnt_added",
+        "label": "Value added",
+        "type": "number",
+        "description": "Units found times their cost.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "cnt_gain * cnt_price"
+      },
+      {
+        "name": "cnt_used",
+        "label": "Value written off",
+        "type": "number",
+        "description": "Missing units times the average cost.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "cnt_loss * cnt_average"
+      },
+      {
+        "name": "cnt_shift",
+        "label": "Difference",
+        "type": "number",
+        "description": "Units found or missing.",
+        "minimum": 0,
+        "formula": "cnt_gain + cnt_loss"
+      },
+      {
+        "name": "cnt_value",
+        "label": "Adjustment",
+        "type": "number",
+        "description": "Change in stock value, up or down.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "cnt_added + cnt_used"
+      }
+    ]
+  },
+  {
+    "route": "movements",
+    "table": "stock_movement_mov",
+    "fields": [
+      {
+        "name": "mov_id",
+        "label": "Stock movement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mov_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mov_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What moved the stock.",
+        "limit": 256
+      },
+      {
+        "name": "mov_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Movements are final.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "mov_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that moved.",
+        "key": "product"
+      },
+      {
+        "name": "mov_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Date the stock moved.",
+        "default": "$today"
+      },
+      {
+        "name": "mov_in",
+        "label": "In",
+        "type": "number",
+        "description": "Units added.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mov_out",
+        "label": "Out",
+        "type": "number",
+        "description": "Units taken.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mov_added",
+        "label": "Value in",
+        "type": "number",
+        "description": "Cost of the units added.",
+        "minimum": 0,
+        "unit": "USD",
+        "default": 0
+      },
+      {
+        "name": "mov_used",
+        "label": "Value out",
+        "type": "number",
+        "description": "Cost of the units taken.",
+        "minimum": 0,
+        "unit": "USD",
+        "default": 0
+      },
+      {
+        "name": "mov_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Delivery that took the stock.",
+        "key": "delivery",
+        "optional": true
+      },
+      {
+        "name": "mov_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "Receipt that added the stock.",
+        "key": "receipt",
+        "optional": true
+      },
+      {
+        "name": "mov_cnt_fk",
+        "label": "Stock count",
+        "type": "integer",
+        "description": "Count that corrected the stock.",
+        "key": "count",
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "postings",
     "table": "journal_entry_jrn",
     "fields": [
@@ -1607,6 +2323,14 @@
         "type": "integer",
         "description": "Payment that caused the entry.",
         "key": "payment",
+        "optional": true
+      },
+      {
+        "name": "jrn_cnt_fk",
+        "label": "Stock count",
+        "type": "integer",
+        "description": "Stock count that caused the entry.",
+        "key": "count",
         "optional": true
       },
       {

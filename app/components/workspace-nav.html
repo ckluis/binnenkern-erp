@@ -11,15 +11,17 @@
 <h5>Operations</h5>
 <a href="/orders">{{template "icon-deals"}}Sales orders</a>
 <a href="/purchases">{{template "icon-tasks"}}Purchasing</a>
+<a href="/suppliers">{{template "icon-people"}}Suppliers</a>
 <a href="/invoices">{{template "icon-reports"}}Receivables</a>
 <a href="/bills">{{template "icon-clock"}}Payables</a>
+<h5>Stock</h5>
+<a href="/products">{{template "icon-stock"}}Products{{with scope (rows "products") "products" "low"}}<b title="Below reorder level">{{len .}}</b>{{end}}</a>
+<a href="/deliveries">{{template "icon-out"}}Deliveries</a>
+<a href="/receipts">{{template "icon-in"}}Receipts</a>
 <h5>Finance</h5>
 <a href="/payments">{{template "icon-check"}}Payments</a>
 <a href="/postings">{{template "icon-list"}}Journal</a>
 <a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>
-<h5>Catalog</h5>
-<a href="/products">{{template "icon-deals"}}Products</a>
-<a href="/suppliers">{{template "icon-people"}}Suppliers</a>
 <h5>{{tr "Views" "Views"}}</h5>
 <a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>
 <a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>

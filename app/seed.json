@@ -753,7 +753,8 @@
       "order": 2,
       "status": "Open",
       "issued": "2026-12-05",
-      "due": "2027-01-04"
+      "due": "2027-01-04",
+      "delivery": 3
     },
     {
       "id": 2,
@@ -763,7 +764,8 @@
       "order": 3,
       "status": "Paid",
       "issued": "2026-10-28",
-      "due": "2026-11-27"
+      "due": "2026-11-27",
+      "delivery": 1
     },
     {
       "id": 3,
@@ -773,7 +775,19 @@
       "order": 4,
       "status": "Open",
       "issued": "2026-11-12",
-      "due": "2026-12-12"
+      "due": "2026-12-12",
+      "delivery": 2
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Fleet tablets",
+      "account": 1,
+      "order": 6,
+      "delivery": 4,
+      "status": "Open",
+      "issued": "2026-12-17",
+      "due": "2027-01-16"
     }
   ],
   "purchases": [
@@ -816,6 +830,22 @@
       "supplier": 5,
       "requester": 1,
       "status": "Received"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Tablet restock",
+      "supplier": 6,
+      "requester": 1,
+      "status": "Approved"
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "name": "Racking for the winter",
+      "supplier": 7,
+      "requester": 1,
+      "status": "Requested"
     }
   ],
   "bills": [
@@ -826,7 +856,8 @@
       "supplier": 3,
       "purchase": 3,
       "status": "Open",
-      "due": "2026-12-30"
+      "due": "2026-12-30",
+      "receipt": 3
     },
     {
       "id": 2,
@@ -835,7 +866,8 @@
       "supplier": 4,
       "purchase": 4,
       "status": "Paid",
-      "due": "2026-11-25"
+      "due": "2026-11-25",
+      "receipt": 1
     },
     {
       "id": 3,
@@ -844,7 +876,18 @@
       "supplier": 5,
       "purchase": 5,
       "status": "Open",
-      "due": "2026-12-10"
+      "due": "2026-12-10",
+      "receipt": 2
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Tablet restock",
+      "supplier": 6,
+      "purchase": 6,
+      "receipt": 4,
+      "status": "Open",
+      "due": "2027-01-13"
     }
   ],
   "postings": [
@@ -948,6 +991,24 @@
       "purchase": 5,
       "bill": 3,
       "payment": 4
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "name": "Tablet restock",
+      "status": "Posted",
+      "date": "2026-12-14",
+      "purchase": 6,
+      "bill": 4
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "name": "Fleet tablets",
+      "status": "Posted",
+      "date": "2026-12-17",
+      "order": 6,
+      "invoice": 4
     }
   ],
   "ledger": [
@@ -961,6 +1022,12 @@
       "id": 1100,
       "version": 1,
       "name": "Receivables",
+      "type": "Asset"
+    },
+    {
+      "id": 1200,
+      "version": 1,
+      "name": "Inventory",
       "type": "Asset"
     },
     {
@@ -1006,6 +1073,18 @@
       "type": "Income"
     },
     {
+      "id": 5000,
+      "version": 1,
+      "name": "Cost of sales",
+      "type": "Expense"
+    },
+    {
+      "id": 5100,
+      "version": 1,
+      "name": "Stock adjustments",
+      "type": "Expense"
+    },
+    {
       "id": 6000,
       "version": 1,
       "name": "Operating expenses",
@@ -1039,7 +1118,10 @@
       "unit": "each",
       "price": 1850.0,
       "tax": 8.25,
-      "lac_fk": 4000
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 20
     },
     {
       "id": 2,
@@ -1049,7 +1131,10 @@
       "unit": "year",
       "price": 24000.0,
       "tax": 0,
-      "lac_fk": 4100
+      "lac_fk": 4100,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
     },
     {
       "id": 3,
@@ -1059,7 +1144,10 @@
       "unit": "hour",
       "price": 200.0,
       "tax": 0,
-      "lac_fk": 4200
+      "lac_fk": 4200,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
     },
     {
       "id": 4,
@@ -1069,7 +1157,10 @@
       "unit": "year",
       "price": 42000.0,
       "tax": 0,
-      "lac_fk": 4100
+      "lac_fk": 4100,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
     },
     {
       "id": 5,
@@ -1079,7 +1170,10 @@
       "unit": "hour",
       "price": 200.0,
       "tax": 0,
-      "lac_fk": 4200
+      "lac_fk": 4200,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
     },
     {
       "id": 6,
@@ -1089,7 +1183,10 @@
       "unit": "each",
       "price": 149.5,
       "tax": 8.25,
-      "lac_fk": 4000
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 150
     },
     {
       "id": 7,
@@ -1099,7 +1196,10 @@
       "unit": "each",
       "price": 890.0,
       "tax": 8.25,
-      "lac_fk": 4000
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 10
     },
     {
       "id": 8,
@@ -1109,7 +1209,10 @@
       "unit": "each",
       "price": 1120.0,
       "tax": 8.25,
-      "lac_fk": 4000
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 20
     },
     {
       "id": 9,
@@ -1119,7 +1222,10 @@
       "unit": "each",
       "price": 189.0,
       "tax": 8.25,
-      "lac_fk": 4000
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 30
     },
     {
       "id": 10,
@@ -1129,7 +1235,10 @@
       "unit": "day",
       "price": 1600.0,
       "tax": 0,
-      "lac_fk": 4200
+      "lac_fk": 4200,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
     }
   ],
   "suppliers": [
@@ -1167,6 +1276,20 @@
       "name": "Pine Street Legal",
       "category": "Legal",
       "city": "Boston"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Ridgeline Devices",
+      "category": "Hardware",
+      "city": "Portland"
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "name": "Ironwood Storage",
+      "category": "Racking",
+      "city": "Tacoma"
     }
   ],
   "order_lines": [
@@ -1488,6 +1611,30 @@
       "discount": 0,
       "rate": 0,
       "lac_fk": 4200
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "inv_fk": 4,
+      "position": 1,
+      "name": "Rugged tablet",
+      "quantity": 20,
+      "price": 1120.0,
+      "discount": 8,
+      "rate": 8.25,
+      "lac_fk": 4000
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "inv_fk": 4,
+      "position": 2,
+      "name": "Vehicle dock",
+      "quantity": 20,
+      "price": 189.0,
+      "discount": 8,
+      "rate": 8.25,
+      "lac_fk": 4000
     }
   ],
   "purchase_lines": [
@@ -1590,6 +1737,38 @@
       "quantity": 14,
       "price": 220,
       "lac_fk": 6100
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "pur_fk": 6,
+      "position": 1,
+      "prd_fk": 8,
+      "name": "Rugged tablet",
+      "quantity": 40,
+      "price": 795.0,
+      "lac_fk": 1200
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "pur_fk": 6,
+      "position": 2,
+      "name": "Insured freight",
+      "quantity": 1,
+      "price": 260.0,
+      "lac_fk": 6000
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "pur_fk": 7,
+      "position": 1,
+      "prd_fk": 1,
+      "name": "Pallet racking bay",
+      "quantity": 20,
+      "price": 1145.0,
+      "lac_fk": 1200
     }
   ],
   "bill_lines": [
@@ -1652,6 +1831,16 @@
       "quantity": 14,
       "price": 220,
       "lac_fk": 6100
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "bil_fk": 4,
+      "position": 1,
+      "name": "Rugged tablet",
+      "quantity": 15,
+      "price": 795.0,
+      "lac_fk": 1200
     }
   ],
   "payments": [
@@ -1939,6 +2128,555 @@
       "lac_fk": 1000,
       "debit": 0.0,
       "credit": 2700.0
+    },
+    {
+      "id": 28,
+      "version": 1,
+      "jrn_fk": 1,
+      "position": 3,
+      "lac_fk": 1200,
+      "debit": 142500.0,
+      "credit": 0.0
+    },
+    {
+      "id": 29,
+      "version": 1,
+      "jrn_fk": 1,
+      "position": 4,
+      "lac_fk": 3000,
+      "debit": 0.0,
+      "credit": 142500.0
+    },
+    {
+      "id": 30,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 5,
+      "lac_fk": 5000,
+      "debit": 4592.0,
+      "credit": 0.0
+    },
+    {
+      "id": 31,
+      "version": 1,
+      "jrn_fk": 3,
+      "position": 6,
+      "lac_fk": 1200,
+      "debit": 0.0,
+      "credit": 4592.0
+    },
+    {
+      "id": 32,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 5,
+      "lac_fk": 5000,
+      "debit": 25560.0,
+      "credit": 0.0
+    },
+    {
+      "id": 33,
+      "version": 1,
+      "jrn_fk": 5,
+      "position": 6,
+      "lac_fk": 1200,
+      "debit": 0.0,
+      "credit": 25560.0
+    },
+    {
+      "id": 34,
+      "version": 1,
+      "jrn_fk": 12,
+      "position": 1,
+      "lac_fk": 1200,
+      "debit": 11925.0,
+      "credit": 0.0
+    },
+    {
+      "id": 35,
+      "version": 1,
+      "jrn_fk": 12,
+      "position": 2,
+      "lac_fk": 2000,
+      "debit": 0.0,
+      "credit": 11925.0
+    },
+    {
+      "id": 36,
+      "version": 1,
+      "jrn_fk": 13,
+      "position": 1,
+      "lac_fk": 1100,
+      "debit": 26072.66,
+      "credit": 0.0
+    },
+    {
+      "id": 37,
+      "version": 1,
+      "jrn_fk": 13,
+      "position": 2,
+      "lac_fk": 4000,
+      "debit": 0.0,
+      "credit": 24085.6
+    },
+    {
+      "id": 38,
+      "version": 1,
+      "jrn_fk": 13,
+      "position": 3,
+      "lac_fk": 2200,
+      "debit": 0.0,
+      "credit": 1987.06
+    },
+    {
+      "id": 39,
+      "version": 1,
+      "jrn_fk": 13,
+      "position": 4,
+      "lac_fk": 5000,
+      "debit": 17220.0,
+      "credit": 0.0
+    },
+    {
+      "id": 40,
+      "version": 1,
+      "jrn_fk": 13,
+      "position": 5,
+      "lac_fk": 1200,
+      "debit": 0.0,
+      "credit": 17220.0
     }
-  ]
+  ],
+  "movements": [
+    {
+      "id": 1,
+      "version": 1,
+      "product": 1,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 60,
+      "out": 0,
+      "added": 67200,
+      "used": 0
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "product": 6,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 400,
+      "out": 0,
+      "added": 24600.0,
+      "used": 0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "product": 7,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 30,
+      "out": 0,
+      "added": 12300,
+      "used": 0
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "product": 8,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 40,
+      "out": 0,
+      "added": 31200,
+      "used": 0
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "product": 9,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 100,
+      "out": 0,
+      "added": 7200,
+      "used": 0
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "product": 6,
+      "date": "2026-10-28",
+      "status": "Posted",
+      "name": "Grid monitoring pilot",
+      "in": 0,
+      "out": 48,
+      "added": 0,
+      "used": 2952.0,
+      "delivery": 1
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "product": 7,
+      "date": "2026-10-28",
+      "status": "Posted",
+      "name": "Grid monitoring pilot",
+      "in": 0,
+      "out": 4,
+      "added": 0,
+      "used": 1640.0,
+      "delivery": 1
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "product": 8,
+      "date": "2026-11-12",
+      "status": "Posted",
+      "name": "Clinic tablet rollout",
+      "in": 0,
+      "out": 30,
+      "added": 0,
+      "used": 23400.0,
+      "delivery": 2
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "product": 9,
+      "date": "2026-11-12",
+      "status": "Posted",
+      "name": "Clinic tablet rollout",
+      "in": 0,
+      "out": 30,
+      "added": 0,
+      "used": 2160.0,
+      "delivery": 2
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "product": 8,
+      "date": "2026-12-14",
+      "status": "Posted",
+      "name": "Tablet restock",
+      "in": 15,
+      "out": 0,
+      "added": 11925.0,
+      "used": 0,
+      "receipt": 4
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "product": 8,
+      "date": "2026-12-17",
+      "status": "Posted",
+      "name": "Fleet tablets",
+      "in": 0,
+      "out": 20,
+      "added": 0,
+      "used": 15780.0,
+      "delivery": 4
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "product": 9,
+      "date": "2026-12-17",
+      "status": "Posted",
+      "name": "Fleet tablets",
+      "in": 0,
+      "out": 20,
+      "added": 0,
+      "used": 1440.0,
+      "delivery": 4
+    }
+  ],
+  "deliveries": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Grid monitoring pilot",
+      "status": "Delivered",
+      "order": 3,
+      "account": 6,
+      "date": "2026-10-28"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Clinic tablet rollout",
+      "status": "Delivered",
+      "order": 4,
+      "account": 5,
+      "date": "2026-11-12"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Enterprise support",
+      "status": "Delivered",
+      "order": 2,
+      "account": 4,
+      "date": "2026-12-05"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Fleet tablets",
+      "status": "Delivered",
+      "order": 6,
+      "account": 1,
+      "date": "2026-12-17"
+    }
+  ],
+  "delivery_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "dlv_fk": 1,
+      "position": 1,
+      "sol_fk": 6,
+      "prd_fk": 6,
+      "name": "Temperature sensor",
+      "quantity": 48,
+      "stocked": true,
+      "average": 61.5
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "dlv_fk": 1,
+      "position": 2,
+      "sol_fk": 7,
+      "prd_fk": 7,
+      "name": "Sensor gateway",
+      "quantity": 4,
+      "stocked": true,
+      "average": 410.0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "dlv_fk": 1,
+      "position": 3,
+      "sol_fk": 8,
+      "prd_fk": 3,
+      "name": "Installation",
+      "quantity": 24,
+      "stocked": false,
+      "average": 0
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "dlv_fk": 2,
+      "position": 1,
+      "sol_fk": 9,
+      "prd_fk": 8,
+      "name": "Rugged tablet",
+      "quantity": 30,
+      "stocked": true,
+      "average": 780.0
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "dlv_fk": 2,
+      "position": 2,
+      "sol_fk": 10,
+      "prd_fk": 9,
+      "name": "Vehicle dock",
+      "quantity": 30,
+      "stocked": true,
+      "average": 72.0
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "dlv_fk": 2,
+      "position": 3,
+      "sol_fk": 11,
+      "prd_fk": 10,
+      "name": "Training",
+      "quantity": 2,
+      "stocked": false,
+      "average": 0
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "dlv_fk": 3,
+      "position": 1,
+      "sol_fk": 4,
+      "prd_fk": 4,
+      "name": "Enterprise support",
+      "quantity": 1,
+      "stocked": false,
+      "average": 0
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "dlv_fk": 3,
+      "position": 2,
+      "sol_fk": 5,
+      "prd_fk": 5,
+      "name": "Onboarding",
+      "quantity": 70,
+      "stocked": false,
+      "average": 0
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "dlv_fk": 4,
+      "position": 1,
+      "sol_fk": 15,
+      "prd_fk": 8,
+      "name": "Rugged tablet",
+      "quantity": 20,
+      "stocked": true,
+      "average": 789.0
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "dlv_fk": 4,
+      "position": 2,
+      "sol_fk": 16,
+      "prd_fk": 9,
+      "name": "Vehicle dock",
+      "quantity": 20,
+      "stocked": true,
+      "average": 72.0
+    }
+  ],
+  "receipts": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Sensor freight",
+      "status": "Received",
+      "purchase": 4,
+      "supplier": 4,
+      "date": "2026-10-26"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Contract review",
+      "status": "Received",
+      "purchase": 5,
+      "supplier": 5,
+      "date": "2026-11-10"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Cloud hosting",
+      "status": "Received",
+      "purchase": 3,
+      "supplier": 3,
+      "date": "2026-11-30"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Tablet restock",
+      "status": "Received",
+      "purchase": 6,
+      "supplier": 6,
+      "date": "2026-12-14"
+    }
+  ],
+  "receipt_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "rcp_fk": 1,
+      "position": 1,
+      "pul_fk": 7,
+      "name": "Air freight",
+      "quantity": 3,
+      "stocked": false,
+      "price": 640
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rcp_fk": 1,
+      "position": 2,
+      "pul_fk": 8,
+      "name": "Customs handling",
+      "quantity": 1,
+      "stocked": false,
+      "price": 180
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rcp_fk": 2,
+      "position": 1,
+      "pul_fk": 9,
+      "name": "Partner hours",
+      "quantity": 6,
+      "stocked": false,
+      "price": 450
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rcp_fk": 2,
+      "position": 2,
+      "pul_fk": 10,
+      "name": "Associate hours",
+      "quantity": 14,
+      "stocked": false,
+      "price": 220
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "rcp_fk": 3,
+      "position": 1,
+      "pul_fk": 5,
+      "name": "Compute, November",
+      "quantity": 1,
+      "stocked": false,
+      "price": 2650
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "rcp_fk": 3,
+      "position": 2,
+      "pul_fk": 6,
+      "name": "Backup storage",
+      "quantity": 11,
+      "stocked": false,
+      "price": 50
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "rcp_fk": 4,
+      "position": 1,
+      "pul_fk": 11,
+      "name": "Rugged tablet",
+      "quantity": 15,
+      "stocked": true,
+      "price": 795.0,
+      "prd_fk": 8
+    }
+  ],
+  "counts": []
 }

@@ -21,11 +21,11 @@ func TestCommerce(t *testing.T) {
 		o.InitDatabase = false
 	}
 	a := open(t, o)
-	for _, r := range []string{"orders", "invoices", "purchases", "bills", "postings"} {
+	for _, r := range []string{"orders", "invoices", "purchases", "bills", "postings", "deliveries", "receipts"} {
 		has(t, a.get("/"+r), `class="register"`)
 		has(t, a.get("/"+r+"/1"), `class="doc"`, `class="lines`)
 	}
-	for _, r := range []string{"payments", "products", "suppliers"} {
+	for _, r := range []string{"payments", "suppliers"} {
 		has(t, a.get("/"+r), `class="register"`)
 		has(t, a.get("/"+r+"/1"), `class="doc narrow"`)
 	}
@@ -48,20 +48,20 @@ func TestCommerce(t *testing.T) {
 	a.do("POST", "/api/actions/book_order", `{"id":7,"version":1}`, 200)
 	a.do("PATCH", "/api/orders/7", `{"sor_name":"Changed after booking","sor_version":2}`, 422)
 	a.do("POST", "/api/actions/release_order", `{"id":7,"version":2}`, 200)
-	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3}`, 200)
-	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3}`, 409)
-	has(t, a.get("/orders/7"), "INV-4", "JRN-12")
-	has(t, a.get("/api/invoices/4"), `"inv_amount":5907.09`, `"inv_balance":5907.09`)
-	has(t, a.get("/postings/12"), "Receivables", "Product sales", "Services", "Sales tax payable", "$412.09")
+	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3,"dlv_date":"2026-12-21"}`, 200)
+	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3,"dlv_date":"2026-12-21"}`, 409)
+	has(t, a.get("/orders/7"), "INV-5", "JRN-14", "DLV-5")
+	has(t, a.get("/api/invoices/5"), `"inv_amount":5907.09`, `"inv_balance":5907.09`)
+	has(t, a.get("/postings/14"), "Cost of sales", "$3,360.00", "Receivables", "Product sales", "Services", "Sales tax payable", "$412.09")
 
 	// Payments can be partial, but never more than what is due.
 	pay := `"pay_date":"2026-12-21","pay_reference":`
-	a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":1,"pay_amount":5907.10,`+pay+`"BANK-41"}`, 422)
-	has(t, a.rpc("tools/call", `{"name":"act_collect_invoice","arguments":{"id":4,"version":1,"pay_amount":907.09,`+pay+`"BANK-42"}}`), "Open")
-	has(t, a.get("/invoices/4"), "Partly paid", "$5,000.00", "BANK-42")
-	a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":2,"pay_amount":1000,`+pay+`"BANK-42"}`, 422)
-	a.do("POST", "/api/actions/void_invoice", `{"id":4,"version":2}`, 409)
-	has(t, a.do("POST", "/api/actions/collect_invoice", `{"id":4,"version":2,"pay_amount":5000,`+pay+`"BANK-43"}`, 200), `"inv_status":"Paid"`)
+	a.do("POST", "/api/actions/collect_invoice", `{"id":5,"version":1,"pay_amount":5907.10,`+pay+`"BANK-41"}`, 422)
+	has(t, a.rpc("tools/call", `{"name":"act_collect_invoice","arguments":{"id":5,"version":1,"pay_amount":907.09,`+pay+`"BANK-42"}}`), "Open")
+	has(t, a.get("/invoices/5"), "Partly paid", "$5,000.00", "BANK-42")
+	a.do("POST", "/api/actions/collect_invoice", `{"id":5,"version":2,"pay_amount":1000,`+pay+`"BANK-42"}`, 422)
+	a.do("POST", "/api/actions/void_invoice", `{"id":5,"version":2}`, 409)
+	has(t, a.do("POST", "/api/actions/collect_invoice", `{"id":5,"version":2,"pay_amount":5000,`+pay+`"BANK-43"}`, 200), `"inv_status":"Paid"`)
 
 	// Winning a deal drafts an order that sales can still change.
 	a.do("POST", "/api/actions/win_deal", `{"id":100,"version":1}`, 200)
@@ -70,10 +70,10 @@ func TestCommerce(t *testing.T) {
 	// A purchase records who asked for it, and that person cannot approve it.
 	a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_sup_fk":3,"pur_usr_fk":2,"purchase_lines":[{"pul_name":"Servers","pul_quantity":4,"pul_price":110,"pul_lac_fk":6100}]}`, 422)
 	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_sup_fk":3,"purchase_lines":[{"pul_name":"Servers","pul_quantity":4,"pul_price":110,"pul_lac_fk":6100}]}`, 200), `"pur_usr_fk":1`)
-	has(t, a.get("/api/purchases/6"), `"pur_amount":440`)
-	a.do("POST", "/api/actions/approve_purchase", `{"id":6,"version":1}`, 403)
-	a.do("POST", "/api/actions/receive_purchase", `{"id":2,"version":1}`, 200)
-	has(t, a.get("/purchases/2"), "BIL-4")
+	has(t, a.get("/api/purchases/8"), `"pur_amount":440`)
+	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":1}`, 403)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":2,"version":1,"rcp_date":"2026-12-21"}`, 200)
+	has(t, a.get("/purchases/2"), "BIL-5")
 	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1200,`+pay+`"PAY-12"}`, 200)
 	has(t, a.get("/bills/1"), "Partly paid", "$2,000.00")
 
@@ -83,10 +83,10 @@ func TestCommerce(t *testing.T) {
 	}
 	a.do("POST", "/api/postings", `{}`, 422)
 	a.do("POST", "/api/postings", entry("500.24"), 422)
-	has(t, a.do("POST", "/api/postings", entry("500.25"), 200), `"jrn_id":17`)
-	a.do("PATCH", "/api/postings/17", `{"jrn_name":"Other","jrn_version":1}`, 422)
-	a.do("POST", "/api/actions/reverse_entry", `{"id":17,"version":1}`, 200)
-	has(t, a.get("/postings/18"), "$500.25", "Operating expenses")
+	has(t, a.do("POST", "/api/postings", entry("500.25"), 200), `"jrn_id":19`)
+	a.do("PATCH", "/api/postings/19", `{"jrn_name":"Other","jrn_version":1}`, 422)
+	a.do("POST", "/api/actions/reverse_entry", `{"id":19,"version":1}`, 200)
+	has(t, a.get("/postings/20"), "$500.25", "Operating expenses")
 	has(t, a.get("/ledger"), "In balance", "Total assets")
 	has(t, a.get("/ledger/1100"), "journal lines by posting date")
 }
@@ -108,7 +108,7 @@ func TestCommerceRoles(t *testing.T) {
 	a.do("POST", "/api/actions/approve_purchase", `{"id":1,"version":1}`, 200)
 	a.token = "ops"
 	has(t, a.get("/orders"), "Release order")
-	a.do("POST", "/api/actions/receive_purchase", `{"id":1,"version":2}`, 200)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":1,"version":2,"rcp_date":"2026-12-21"}`, 200)
 	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1,"pay_date":"2026-12-21","pay_reference":"ABC"}`, 403)
 	a.token = "finance"
 	has(t, a.get("/bills"), "Warehouse site survey", "Record payment")
@@ -119,7 +119,7 @@ func TestCommerceRoles(t *testing.T) {
 func TestScenariosAndLocales(t *testing.T) {
 	a := open(t, bk.Options{Dir: "app"})
 	has(t, a.get("/api/evaluations?replay=1"), "Order to cash", "Purchase to payment")
-	for locale, want := range map[string]string{"en-US": "$250,000.00", "nl-NL": "250.000,00", "de-DE": "250.000,00"} {
+	for locale, want := range map[string]string{"en-US": "$392,500.00", "nl-NL": "392.500,00", "de-DE": "392.500,00"} {
 		r := httptest.NewRequest("GET", "http://localhost/app/ledger", nil)
 		r.Header.Set("Accept-Language", locale)
 		w := httptest.NewRecorder()

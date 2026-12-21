@@ -452,3 +452,20 @@ document-bar>a:not(.primary,.outline){color:var(--dim)}document-bar>a:not(.prima
 #center>main[record]:has(>.panelbody)>*{width:100%}
 #center>main[record]>.panelbody{padding-inline:0}
 #center>main[record] record-heading>:is(.identity,.actions){padding-inline:0}
+
+/* Stock. Quantities lead and money explains them. */
+.actionbox.picking{width:min(520px,calc(100vw - 24px))}
+.picking .lines input{width:78px;text-align:right;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:white}.picking .lines .doclate{color:#bf4c34}
+.picking .sheet{max-height:46vh;overflow:auto}
+.docstate:is([data-state="Partly delivered"],[data-state="Partly received"]){--dot:#4b8fd6;background:#e8f1fc;color:#285f9a}
+.docstate[data-state=Closed]{--dot:#9599a6;background:#f0f1f4;color:#5b5f6c}
+.done progress{appearance:none;display:inline-block;width:46px;height:4px;border:0;border-radius:3px;overflow:hidden;background:#ececf1;margin:0 9px 0 0;vertical-align:middle}
+.done progress::-webkit-progress-bar{background:#ececf1}.done progress::-webkit-progress-value{background:var(--done,#4b8fd6)}.done progress::-moz-progress-bar{background:var(--done,#4b8fd6)}
+.done[data-done=all]{--done:#41a885}.done[data-done=none]{color:var(--dim)!important}.lines td.done{white-space:nowrap;min-width:138px}
+.figures{display:grid;gap:0;align-items:stretch;grid-template-columns:repeat(4,1fr);border:1px solid var(--rule);border-radius:10px;margin:22px 0 0}
+.figures div{align-content:start;margin:0;padding:13px 16px;display:grid;gap:3px}.figures div+div{border-left:1px solid var(--rule)}
+.figures dt,.figures small{color:var(--dim);font-size:12px}.figures dd{font-size:21px;font-weight:620;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.sub.first{margin-top:4px}
+@container doc (max-width:640px){.figures{grid-template-columns:1fr 1fr}.figures div:nth-child(3){border-left:0}.figures div:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media(max-width:640px){.actionbox,.actionbox.picking{left:12px;right:12px;width:auto}.picking .lines td:is(:first-child,:last-child,:nth-child(n)){padding-inline:7px}.picking .lines input{width:62px}}
+@container doc (max-width:860px){.editing .pick{min-width:124px}.editing .wide{min-width:150px}.editing output{min-width:76px}.editing .num input{min-width:64px}}

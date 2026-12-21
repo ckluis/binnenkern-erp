@@ -372,46 +372,24 @@
       "Scope": "pilotProposal"
     },
     "deliver_order": {
+      "MinSamples": 5,
       "Criteria": {
-        "documentAmount": {
-          "Kind": "matches",
-          "Child": "invoices",
-          "Link": "inv_sor_fk",
-          "Field": "inv_amount",
-          "From": "sor_amount",
-          "Critical": true
-        },
-        "journalAmount": {
-          "Kind": "matches",
-          "Child": "postings",
-          "Link": "jrn_sor_fk",
-          "Field": "jrn_amount",
-          "From": "sor_amount",
+        "amount": {
+          "Kind": "preserve",
+          "Field": "sor_amount",
           "Critical": true
         }
-      },
-      "MinSamples": 5
+      }
     },
     "receive_purchase": {
+      "MinSamples": 5,
       "Criteria": {
-        "documentAmount": {
-          "Kind": "matches",
-          "Child": "bills",
-          "Link": "bil_pur_fk",
-          "Field": "bil_amount",
-          "From": "pur_amount",
-          "Critical": true
-        },
-        "journalAmount": {
-          "Kind": "matches",
-          "Child": "postings",
-          "Link": "jrn_pur_fk",
-          "Field": "jrn_amount",
-          "From": "pur_amount",
+        "amount": {
+          "Kind": "preserve",
+          "Field": "pur_amount",
           "Critical": true
         }
-      },
-      "MinSamples": 5
+      }
     },
     "approve_purchase": {
       "Criteria": {
@@ -700,6 +678,38 @@
             "Booked"
           ]
         }
+      ],
+      "partial": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_delivered",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "fulfilled": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_remaining",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "invoices": {
@@ -806,6 +816,45 @@
             "Requested",
             "Approved"
           ]
+        },
+        {
+          "Field": "pur_received",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "partial": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pur_received",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "complete": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pur_remaining",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -874,6 +923,10 @@
         {
           "Field": "jrn_jrn_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jrn_cnt_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -893,6 +946,33 @@
           "Op": "eq",
           "Values": [
             "Sent"
+          ]
+        }
+      ]
+    },
+    "products": {
+      "stocked": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "low": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_short",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -1314,14 +1394,17 @@
       "Title": "Confirm delivery",
       "Terms": [
         "confirm delivery",
-        "deliver_order"
+        "deliver_order",
+        "deliver an order",
+        "partial delivery",
+        "deliver part of an order"
       ],
       "Tool": "act_deliver_order",
-      "Answer": "Confirm the full order was delivered. This issues an invoice due in 30 days and posts the sale and its tax to the journal.",
-      "Link": "/orders",
+      "Answer": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice due in 30 days and posts the sale and its cost.",
+      "Link": "/orders?scope=released",
       "Fields": [
         "sor_status",
-        "sor_amount"
+        "sol_remaining"
       ]
     },
     {
@@ -1358,14 +1441,16 @@
       "Title": "Receive a purchase",
       "Terms": [
         "receive a purchase",
-        "receive_purchase"
+        "receive_purchase",
+        "partial receipt",
+        "receive goods"
       ],
       "Tool": "act_receive_purchase",
-      "Answer": "Confirm receipt. This creates a supplier bill due in 30 days and posts the expense to the journal.",
-      "Link": "/purchases",
+      "Answer": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost.",
+      "Link": "/purchases?scope=approved",
       "Fields": [
         "pur_status",
-        "pur_amount"
+        "pul_remaining"
       ]
     },
     {
@@ -1482,6 +1567,109 @@
       "Tool": "report_trial_balance",
       "Answer": "The trial balance adds up every journal line by ledger account. Debits always equal credits.",
       "Link": "/ledger"
+    },
+    {
+      "Title": "Count stock",
+      "Terms": [
+        "count stock",
+        "stock count",
+        "correct the stock",
+        "count_stock"
+      ],
+      "Tool": "act_count_stock",
+      "Answer": "Record how many units are on the shelf. A difference changes the stock and is posted to Stock adjustments.",
+      "Link": "/products?scope=stocked",
+      "Fields": [
+        "prd_onhand",
+        "cnt_quantity"
+      ]
+    },
+    {
+      "Title": "Close an order",
+      "Terms": [
+        "close an order",
+        "close_order",
+        "stop an order"
+      ],
+      "Tool": "act_close_order",
+      "Answer": "Stop delivering this order. What was delivered stays invoiced and the rest is dropped.",
+      "Link": "/orders?scope=released",
+      "Fields": [
+        "sor_status",
+        "sor_remaining"
+      ]
+    },
+    {
+      "Title": "Close a purchase",
+      "Terms": [
+        "close a purchase",
+        "close_purchase"
+      ],
+      "Tool": "act_close_purchase",
+      "Answer": "Stop waiting for the rest of a partly received purchase. What was received stays billed.",
+      "Link": "/purchases?scope=partial",
+      "Fields": [
+        "pur_status",
+        "pur_remaining"
+      ]
+    },
+    {
+      "Title": "Stock value",
+      "Terms": [
+        "stock value",
+        "inventory value",
+        "what is in stock",
+        "stock on hand"
+      ],
+      "Tool": "report_stock",
+      "Answer": "Goods in stock are valued at their moving average cost. The total equals the Inventory account.",
+      "Link": "/products?scope=stocked"
+    },
+    {
+      "Title": "Products to reorder",
+      "Terms": [
+        "products to reorder",
+        "low stock",
+        "what should we reorder",
+        "running low"
+      ],
+      "Resource": "products",
+      "Scope": "low",
+      "ResultFields": [
+        "prd_id",
+        "prd_name",
+        "prd_onhand",
+        "prd_reorder"
+      ],
+      "Answer": "These products are below the level at which you want to buy more.",
+      "Link": "/products?scope=low"
+    },
+    {
+      "Title": "Return an order to draft",
+      "Terms": [
+        "return an order to draft",
+        "reopen an order",
+        "reopen_order"
+      ],
+      "Tool": "act_reopen_order",
+      "Answer": "Return a booked order to draft so its lines can change.",
+      "Link": "/orders?scope=booked",
+      "Fields": [
+        "sor_status"
+      ]
+    },
+    {
+      "Title": "Cancel a purchase",
+      "Terms": [
+        "cancel a purchase",
+        "cancel_purchase"
+      ],
+      "Tool": "act_cancel_purchase",
+      "Answer": "Cancel a purchase that has not been received.",
+      "Link": "/purchases",
+      "Fields": [
+        "pur_status"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -1663,6 +1851,23 @@
         }
       },
       "Metrics": {}
+    },
+    "stock": {
+      "Description": "Value of the goods in stock at average cost, and the products below their reorder level.",
+      "Collections": {
+        "onhand": {
+          "Resource": "products",
+          "Scope": "stocked",
+          "Sum": "prd_worth",
+          "Items": true
+        },
+        "low": {
+          "Resource": "products",
+          "Scope": "low",
+          "Items": true
+        }
+      },
+      "Metrics": {}
     }
   },
   "Actions": {
@@ -1730,15 +1935,40 @@
       "Label": "Release order"
     },
     "deliver_order": {
-      "Description": "Confirm the full order was delivered. This issues an invoice due in 30 days and posts the sale and its tax to the journal.",
+      "Label": "Deliver",
+      "Description": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice due in 30 days and posts the sale and its cost.",
       "Resource": "orders",
       "Require": {
         "sor_status": "Released"
       },
-      "Set": {
-        "sor_status": "Delivered"
-      },
-      "Label": "Confirm delivery & invoice"
+      "Inputs": [
+        "dlv_date"
+      ],
+      "Creates": {
+        "Create": "deliveries",
+        "Values": {
+          "dlv_name": "$sor_name",
+          "dlv_status": "Delivered",
+          "dlv_sor_fk": "$sor_id",
+          "dlv_acc_fk": "$sor_acc_fk"
+        },
+        "Lines": [
+          {
+            "Into": "delivery_lines",
+            "Each": "order_lines",
+            "Inputs": [
+              "dll_quantity"
+            ],
+            "Nonzero": "dll_quantity",
+            "Values": {
+              "dll_sol_fk": "$sol_id",
+              "dll_prd_fk": "$sol_prd_fk",
+              "dll_name": "$sol_name",
+              "dll_quantity": "$sol_remaining"
+            }
+          }
+        ]
+      }
     },
     "approve_purchase": {
       "Description": "Approve the purchase request as a different employee from the requester.",
@@ -1753,15 +1983,41 @@
       "Label": "Approve purchase"
     },
     "receive_purchase": {
-      "Description": "Confirm receipt. This creates a supplier bill due in 30 days and posts the expense to the journal.",
+      "Label": "Receive",
+      "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost.",
       "Resource": "purchases",
       "Require": {
         "pur_status": "Approved"
       },
-      "Set": {
-        "pur_status": "Received"
-      },
-      "Label": "Confirm receipt & create bill"
+      "Inputs": [
+        "rcp_date"
+      ],
+      "Creates": {
+        "Create": "receipts",
+        "Values": {
+          "rcp_name": "$pur_name",
+          "rcp_status": "Received",
+          "rcp_pur_fk": "$pur_id",
+          "rcp_sup_fk": "$pur_sup_fk"
+        },
+        "Lines": [
+          {
+            "Into": "receipt_lines",
+            "Each": "purchase_lines",
+            "Inputs": [
+              "rcl_quantity"
+            ],
+            "Nonzero": "rcl_quantity",
+            "Values": {
+              "rcl_pul_fk": "$pul_id",
+              "rcl_prd_fk": "$pul_prd_fk",
+              "rcl_name": "$pul_name",
+              "rcl_price": "$pul_price",
+              "rcl_quantity": "$pul_remaining"
+            }
+          }
+        ]
+      }
     },
     "book_order": {
       "Label": "Book order",
@@ -1886,6 +2142,53 @@
           }
         ]
       }
+    },
+    "close_order": {
+      "Label": "Close order",
+      "Description": "Stop delivering this order. What was delivered stays invoiced and the rest is dropped.",
+      "Resource": "orders",
+      "Require": {
+        "sor_status": "Released"
+      },
+      "Set": {
+        "sor_status": "Closed"
+      }
+    },
+    "close_purchase": {
+      "Label": "Close purchase",
+      "Description": "Stop waiting for the rest of a partly received purchase. What was received stays billed.",
+      "Resource": "purchases",
+      "Scope": "partial",
+      "Set": {
+        "pur_status": "Closed"
+      }
+    },
+    "count_stock": {
+      "Label": "Count stock",
+      "Description": "Record how many units are on the shelf. A difference changes the stock and is posted to Stock adjustments.",
+      "Resource": "products",
+      "Require": {
+        "prd_stocked": true
+      },
+      "Inputs": [
+        "cnt_quantity",
+        "cnt_price",
+        "cnt_date",
+        "cnt_reason"
+      ],
+      "Suggest": {
+        "cnt_quantity": "$prd_onhand",
+        "cnt_price": "$prd_average"
+      },
+      "Creates": {
+        "Create": "counts",
+        "Values": {
+          "cnt_prd_fk": "$prd_id",
+          "cnt_status": "Posted",
+          "cnt_expected": "$prd_onhand",
+          "cnt_average": "$prd_average"
+        }
+      }
     }
   },
   "Policies": {
@@ -1983,7 +2286,11 @@
         "purchases",
         "accounts",
         "products",
-        "suppliers"
+        "suppliers",
+        "deliveries",
+        "receipts",
+        "counts",
+        "movements"
       ],
       "Actions": [
         "book_order",
@@ -1991,9 +2298,13 @@
         "cancel_order",
         "release_order",
         "deliver_order",
-        "receive_purchase"
+        "receive_purchase",
+        "close_order",
+        "count_stock"
       ],
-      "Reports": []
+      "Reports": [
+        "stock"
+      ]
     },
     "finance": {
       "Home": "orders",
@@ -2006,7 +2317,12 @@
         "postings",
         "ledger",
         "accounts",
-        "suppliers"
+        "suppliers",
+        "deliveries",
+        "receipts",
+        "products",
+        "counts",
+        "movements"
       ],
       "Actions": [
         "collect_invoice",
@@ -2016,20 +2332,26 @@
       ],
       "Reports": [
         "working_capital",
-        "trial_balance"
+        "trial_balance",
+        "stock"
       ]
     },
     "buyer": {
       "Home": "purchases",
       "Shared": [
         "purchases",
-        "suppliers"
+        "suppliers",
+        "receipts",
+        "products"
       ],
       "Actions": [
         "approve_purchase",
-        "cancel_purchase"
+        "cancel_purchase",
+        "close_purchase"
       ],
-      "Reports": []
+      "Reports": [
+        "stock"
+      ]
     }
   },
   "FieldTerms": {
@@ -2113,7 +2435,6 @@
     "deliver_order_documents": {
       "Resource": "orders",
       "On": "deliver_order",
-      "Once": true,
       "Steps": [
         {
           "Create": {
@@ -2122,21 +2443,22 @@
               "inv_name": "$sor_name",
               "inv_status": "Open",
               "inv_sor_fk": "$sor_id",
+              "inv_dlv_fk": "$new.deliveries",
               "inv_acc_fk": "$sor_acc_fk",
-              "inv_issued": "$today",
+              "inv_issued": "$new.deliveries.dlv_date",
               "inv_due": "$in30days"
             },
             "Lines": [
               {
                 "Into": "invoice_lines",
-                "Each": "order_lines",
+                "Each": "delivery_lines",
                 "Values": {
-                  "ivl_name": "$sol_name",
-                  "ivl_quantity": "$sol_quantity",
-                  "ivl_price": "$sol_price",
-                  "ivl_discount": "$sol_discount",
-                  "ivl_rate": "$sol_rate",
-                  "ivl_lac_fk": "$sol_lac_fk"
+                  "ivl_name": "$dll_name",
+                  "ivl_quantity": "$dll_quantity",
+                  "ivl_price": "$dll_sol_fk.sol_price",
+                  "ivl_discount": "$dll_sol_fk.sol_discount",
+                  "ivl_rate": "$dll_sol_fk.sol_rate",
+                  "ivl_lac_fk": "$dll_sol_fk.sol_lac_fk"
                 }
               }
             ]
@@ -2144,10 +2466,26 @@
         },
         {
           "Create": {
+            "Create": "movements",
+            "Each": "delivery_lines",
+            "If": "$dll_taken",
+            "Values": {
+              "mov_name": "$sor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$dll_prd_fk",
+              "mov_date": "$new.deliveries.dlv_date",
+              "mov_out": "$dll_taken",
+              "mov_used": "$dll_cost",
+              "mov_dlv_fk": "$new.deliveries"
+            }
+          }
+        },
+        {
+          "Create": {
             "Create": "postings",
             "Values": {
               "jrn_status": "Posted",
-              "jrn_date": "$today",
+              "jrn_date": "$new.deliveries.dlv_date",
               "jrn_name": "$sor_name",
               "jrn_sor_fk": "$sor_id",
               "jrn_inv_fk": "$new.invoices"
@@ -2157,17 +2495,17 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_debit": "$sor_amount"
+                  "jln_debit": "$new.invoices.inv_amount"
                 }
               },
               {
                 "Into": "posting_lines",
-                "Each": "order_lines",
+                "Each": "invoice_lines",
                 "Merge": true,
                 "Nonzero": "jln_credit",
                 "Values": {
-                  "jln_lac_fk": "$sol_lac_fk",
-                  "jln_credit": "$sol_amount"
+                  "jln_lac_fk": "$ivl_lac_fk",
+                  "jln_credit": "$ivl_amount"
                 }
               },
               {
@@ -2175,10 +2513,32 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 2200,
-                  "jln_credit": "$sor_tax"
+                  "jln_credit": "$new.invoices.inv_tax"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_debit": "$new.deliveries.dlv_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.deliveries.dlv_cost"
                 }
               }
             ]
+          }
+        },
+        {
+          "When": "fulfilled",
+          "Set": {
+            "sor_status": "Delivered"
           }
         }
       ]
@@ -2227,7 +2587,6 @@
     "receive_purchase_documents": {
       "Resource": "purchases",
       "On": "receive_purchase",
-      "Once": true,
       "Steps": [
         {
           "Create": {
@@ -2236,18 +2595,19 @@
               "bil_name": "$pur_name",
               "bil_status": "Open",
               "bil_pur_fk": "$pur_id",
+              "bil_rcp_fk": "$new.receipts",
               "bil_sup_fk": "$pur_sup_fk",
               "bil_due": "$in30days"
             },
             "Lines": [
               {
                 "Into": "bill_lines",
-                "Each": "purchase_lines",
+                "Each": "receipt_lines",
                 "Values": {
-                  "bll_name": "$pul_name",
-                  "bll_quantity": "$pul_quantity",
-                  "bll_price": "$pul_price",
-                  "bll_lac_fk": "$pul_lac_fk"
+                  "bll_name": "$rcl_name",
+                  "bll_quantity": "$rcl_quantity",
+                  "bll_price": "$rcl_price",
+                  "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk"
                 }
               }
             ]
@@ -2255,10 +2615,26 @@
         },
         {
           "Create": {
+            "Create": "movements",
+            "Each": "receipt_lines",
+            "If": "$rcl_taken",
+            "Values": {
+              "mov_name": "$pur_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$rcl_prd_fk",
+              "mov_date": "$new.receipts.rcp_date",
+              "mov_in": "$rcl_taken",
+              "mov_added": "$rcl_cost",
+              "mov_rcp_fk": "$new.receipts"
+            }
+          }
+        },
+        {
+          "Create": {
             "Create": "postings",
             "Values": {
               "jrn_status": "Posted",
-              "jrn_date": "$today",
+              "jrn_date": "$new.receipts.rcp_date",
               "jrn_name": "$pur_name",
               "jrn_pur_fk": "$pur_id",
               "jrn_bil_fk": "$new.bills"
@@ -2266,22 +2642,36 @@
             "Lines": [
               {
                 "Into": "posting_lines",
-                "Each": "purchase_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.receipts.rcp_stock"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "receipt_lines",
                 "Merge": true,
                 "Nonzero": "jln_debit",
                 "Values": {
-                  "jln_lac_fk": "$pul_lac_fk",
-                  "jln_debit": "$pul_amount"
+                  "jln_lac_fk": "$rcl_pul_fk.pul_lac_fk",
+                  "jln_debit": "$rcl_expense"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_credit": "$pur_amount"
+                  "jln_credit": "$new.receipts.rcp_amount"
                 }
               }
             ]
+          }
+        },
+        {
+          "When": "complete",
+          "Set": {
+            "pur_status": "Received"
           }
         }
       ]
@@ -2366,6 +2756,75 @@
                 "Values": {
                   "jln_lac_fk": 1100,
                   "jln_credit": "$inv_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "count_stock_documents": {
+      "Resource": "products",
+      "On": "count_stock",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "If": "$new.counts.cnt_shift",
+            "Values": {
+              "mov_name": "$new.counts.cnt_reason",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$prd_id",
+              "mov_date": "$new.counts.cnt_date",
+              "mov_in": "$new.counts.cnt_gain",
+              "mov_out": "$new.counts.cnt_loss",
+              "mov_added": "$new.counts.cnt_added",
+              "mov_used": "$new.counts.cnt_used",
+              "mov_cnt_fk": "$new.counts"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.counts.cnt_value",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.counts.cnt_date",
+              "jrn_name": "$new.counts.cnt_reason",
+              "jrn_cnt_fk": "$new.counts"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.counts.cnt_added"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$new.counts.cnt_added"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$new.counts.cnt_used"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.counts.cnt_used"
                 }
               }
             ]
@@ -2531,6 +2990,72 @@
       "role": "finance",
       "expect": "available",
       "tool": "report_working_capital"
+    },
+    "count_stock": {
+      "question": "Count stock",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_count_stock"
+    },
+    "stock_value": {
+      "question": "What is our inventory value?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_stock"
+    },
+    "book_order": {
+      "question": "Book an order",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_book_order"
+    },
+    "cancel_order": {
+      "question": "Cancel an order",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_cancel_order"
+    },
+    "cancel_purchase": {
+      "question": "Cancel a purchase",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_cancel_purchase"
+    },
+    "close_order": {
+      "question": "Close an order",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_close_order"
+    },
+    "close_purchase": {
+      "question": "Close a purchase",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_close_purchase"
+    },
+    "reopen_order": {
+      "question": "Return an order to draft",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_reopen_order"
+    },
+    "reverse_entry": {
+      "question": "Reverse a journal entry",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reverse_entry"
+    },
+    "void_invoice": {
+      "question": "Void an invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_void_invoice"
+    },
+    "trial_balance": {
+      "question": "Trial balance",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_trial_balance"
     }
   },
   "Stewards": {
@@ -2724,7 +3249,11 @@
     },
     "products": {
       "Title": "prd_name",
-      "Value": "prd_price"
+      "Value": "prd_price",
+      "Views": [
+        "stocked",
+        "low"
+      ]
     },
     "order_lines": {
       "Columns": [
@@ -2736,7 +3265,8 @@
         "sol_rate",
         "sol_lac_fk",
         "sol_amount"
-      ]
+      ],
+      "Title": "sol_name"
     },
     "invoice_lines": {
       "Columns": [
@@ -2751,12 +3281,14 @@
     },
     "purchase_lines": {
       "Columns": [
+        "pul_prd_fk",
         "pul_name",
         "pul_quantity",
         "pul_price",
         "pul_lac_fk",
         "pul_amount"
-      ]
+      ],
+      "Title": "pul_name"
     },
     "bill_lines": {
       "Columns": [
@@ -2774,6 +3306,60 @@
         "jln_debit",
         "jln_credit"
       ]
+    },
+    "deliveries": {
+      "Title": "dlv_name",
+      "State": "dlv_status",
+      "Value": "dlv_cost",
+      "Columns": [
+        "dlv_name",
+        "dlv_acc_fk",
+        "dlv_date"
+      ],
+      "Totals": [
+        "dlv_cost"
+      ]
+    },
+    "delivery_lines": {
+      "Columns": [
+        "dll_name",
+        "dll_quantity",
+        "dll_taken",
+        "dll_average",
+        "dll_cost"
+      ]
+    },
+    "receipts": {
+      "Title": "rcp_name",
+      "State": "rcp_status",
+      "Value": "rcp_amount",
+      "Columns": [
+        "rcp_name",
+        "rcp_sup_fk",
+        "rcp_date"
+      ],
+      "Totals": [
+        "rcp_amount",
+        "rcp_stock"
+      ]
+    },
+    "receipt_lines": {
+      "Columns": [
+        "rcl_name",
+        "rcl_quantity",
+        "rcl_taken",
+        "rcl_price",
+        "rcl_amount"
+      ]
+    },
+    "counts": {
+      "Title": "cnt_reason",
+      "State": "cnt_status",
+      "Value": "cnt_value"
+    },
+    "movements": {
+      "Title": "mov_name",
+      "State": "mov_status"
     }
   },
   "Quality": {
@@ -2808,6 +3394,14 @@
       "Owner": "finance",
       "Severity": "warning",
       "Remedy": "Check the due date and confirm settlement with finance."
+    },
+    "stock_low": {
+      "Resource": "products",
+      "Scope": "low",
+      "Label": "Products to reorder",
+      "Owner": "fulfillment",
+      "Severity": "warning",
+      "Remedy": "Request a purchase, or lower the reorder level of a product you no longer keep."
     }
   },
   "Lifecycles": {
@@ -2827,14 +3421,16 @@
           "Cancelled"
         ],
         "Released": [
-          "Delivered"
+          "Delivered",
+          "Closed"
         ]
       },
       "Via": {
         "Booked": "book_order",
         "Released": "release_order",
         "Delivered": "deliver_order",
-        "Cancelled": "cancel_order"
+        "Cancelled": "cancel_order",
+        "Closed": "close_order"
       },
       "ActionOnly": true,
       "Editable": [
@@ -2870,7 +3466,8 @@
         "inv_sor_fk",
         "inv_acc_fk",
         "inv_issued",
-        "inv_due"
+        "inv_due",
+        "inv_dlv_fk"
       ]
     },
     "pur_status": {
@@ -2885,13 +3482,15 @@
         ],
         "Approved": [
           "Received",
-          "Cancelled"
+          "Cancelled",
+          "Closed"
         ]
       },
       "Via": {
         "Approved": "approve_purchase",
         "Received": "receive_purchase",
-        "Cancelled": "cancel_purchase"
+        "Cancelled": "cancel_purchase",
+        "Closed": "close_purchase"
       },
       "ActionOnly": true,
       "Editable": [
@@ -2923,7 +3522,8 @@
         "bil_name",
         "bil_pur_fk",
         "bil_sup_fk",
-        "bil_due"
+        "bil_due",
+        "bil_rcp_fk"
       ]
     },
     "pay_status": {
@@ -2943,6 +3543,46 @@
           "Posted"
         ]
       },
+      "ActionOnly": true
+    },
+    "dlv_status": {
+      "Resource": "deliveries",
+      "Allowed": {
+        "": [
+          "Delivered"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "rcp_status": {
+      "Resource": "receipts",
+      "Allowed": {
+        "": [
+          "Received"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "cnt_status": {
+      "Resource": "counts",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "mov_status": {
+      "Resource": "movements",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
       "ActionOnly": true
     }
   },
@@ -2980,6 +3620,18 @@
         "jln_debit",
         "jln_credit"
       ]
+    },
+    "delivery_lines": {
+      "Parent": "deliveries",
+      "Link": "dll_dlv_fk",
+      "Position": "dll_position",
+      "Minimum": 1
+    },
+    "receipt_lines": {
+      "Parent": "receipts",
+      "Link": "rcl_rcp_fk",
+      "Position": "rcl_position",
+      "Minimum": 1
     }
   }
 }

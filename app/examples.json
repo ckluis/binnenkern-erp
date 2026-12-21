@@ -183,10 +183,11 @@
         "Action": "deliver_order",
         "Input": {
           "id": 7,
-          "version": 3
+          "version": 3,
+          "dlv_date": "2026-12-20"
         },
         "Resource": "invoices",
-        "ID": 4,
+        "ID": 5,
         "Expect": {
           "inv_amount": 185000,
           "inv_balance": 185000
@@ -198,14 +199,14 @@
         "User": 2,
         "Action": "collect_invoice",
         "Input": {
-          "id": 4,
+          "id": 5,
           "version": 1,
           "pay_amount": 85000,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-100"
         },
         "Resource": "invoices",
-        "ID": 4,
+        "ID": 5,
         "Expect": {
           "inv_balance": 100000,
           "inv_status": "Open"
@@ -217,14 +218,14 @@
         "User": 2,
         "Action": "collect_invoice",
         "Input": {
-          "id": 4,
+          "id": 5,
           "version": 2,
           "pay_amount": 100000,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-102"
         },
         "Resource": "invoices",
-        "ID": 4,
+        "ID": 5,
         "Expect": {
           "inv_balance": 0,
           "inv_status": "Paid"
@@ -269,10 +270,11 @@
         "Action": "receive_purchase",
         "Input": {
           "id": 1,
-          "version": 2
+          "version": 2,
+          "rcp_date": "2026-12-20"
         },
         "Resource": "bills",
-        "ID": 4,
+        "ID": 5,
         "Expect": {
           "bil_amount": 12500
         },
@@ -283,17 +285,96 @@
         "User": 2,
         "Action": "settle_bill",
         "Input": {
-          "id": 4,
+          "id": 5,
           "version": 1,
           "pay_amount": 12500,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-101"
         },
         "Resource": "bills",
-        "ID": 4,
+        "ID": 5,
         "Expect": {
           "bil_status": "Paid",
           "bil_balance": 0
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Deliver in parts": {
+    "Role": "fulfillment",
+    "User": 2,
+    "Action": "deliver_order",
+    "Input": {
+      "id": 6,
+      "version": 1,
+      "dlv_date": "2026-12-20"
+    },
+    "Resource": "orders",
+    "ID": 6,
+    "Expect": {
+      "sor_status": "Released",
+      "sor_delivered": 40
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "deliver_order",
+        "Input": {
+          "id": 6,
+          "version": 1,
+          "dlv_date": "2026-12-20",
+          "delivery_lines": [
+            {
+              "dll_sol_fk": 15,
+              "dll_quantity": 5
+            },
+            {
+              "dll_sol_fk": 17,
+              "dll_quantity": 12
+            }
+          ]
+        },
+        "Resource": "products",
+        "ID": 8,
+        "Expect": {
+          "prd_onhand": 0,
+          "prd_worth": 0
+        },
+        "Reject": false
+      },
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "receive_purchase",
+        "Input": {
+          "id": 6,
+          "version": 1,
+          "rcp_date": "2026-12-20"
+        },
+        "Resource": "purchases",
+        "ID": 6,
+        "Expect": {
+          "pur_status": "Received"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "fulfillment",
+        "User": 2,
+        "Action": "deliver_order",
+        "Input": {
+          "id": 6,
+          "version": 2,
+          "dlv_date": "2026-12-21"
+        },
+        "Resource": "orders",
+        "ID": 6,
+        "Expect": {
+          "sor_status": "Delivered",
+          "sor_remaining": 0
         },
         "Reject": false
       }

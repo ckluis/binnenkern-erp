@@ -22,16 +22,17 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 ## What works today
 
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast.
-- **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. Delivery creates the invoice and its journal entry. Payments can be partial.
-- **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Receipt creates a supplier bill and a journal entry.
+- **Order to cash:** a won deal drafts a sales order. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
+- **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
+- **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
-- **Catalog:** products and suppliers.
 - **Roles:** fulfillment, finance and buyer each see their own documents and actions.
 
 ## What is missing
 
-- Inventory, and partial deliveries or receipts.
-- Credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded.
+- Returns and credit notes. An unpaid invoice can be voided, but a paid one cannot be refunded. Voiding an invoice does not bring its goods back into stock.
+- Warehouses, serial numbers and batches. Each product has one quantity.
+- Upgrades. New required fields are not filled in on data saved by an older version of the app.
 - Tax on purchases, and more than one tax rate per line.
 - More than one currency or company, and closing an accounting period.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.

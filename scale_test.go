@@ -79,6 +79,7 @@ func TestScale(t *testing.T) {
 	measure("order list", "admin", 3, get("/app/orders"))
 	measure("open invoices", "admin", 3, get("/app/invoices?scope=open"))
 	measure("trial balance", "admin", 3, get("/app/ledger"))
+	measure("product page", "admin", 3, get("/app/products/6"))
 	measure("journal", "admin", 3, get("/app/postings"))
 	measure("api record", "admin", 5, get("/api/orders/1"))
 	measure("finance home", "finance", 3, get("/work"))
@@ -89,7 +90,7 @@ func TestScale(t *testing.T) {
 		return "POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New %d","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":1,"sol_quantity":2},{"sol_prd_fk":3,"sol_quantity":4}]}`, i)
 	})
 	measure("deliver an order", "admin", 1, func(int) (string, string, string) {
-		return "POST", "/api/actions/deliver_order", `{"id":6,"version":1}`
+		return "POST", "/api/actions/deliver_order", `{"id":6,"version":1,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":16,"dll_quantity":25}]}`
 	})
 }
 
@@ -122,7 +123,7 @@ func grow(t *testing.T, file string, n int) int {
 func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string][]map[string]any {
 	t.Helper()
 	out := map[string][]map[string]any{}
-	for _, route := range []string{"orders", "order_lines", "invoices", "invoice_lines", "payments", "postings", "posting_lines"} {
+	for _, route := range []string{"orders", "order_lines", "invoices", "invoice_lines", "deliveries", "delivery_lines", "movements", "payments", "postings", "posting_lines"} {
 		var rows []map[string]any
 		if e := json.Unmarshal(seed[route], &rows); e != nil {
 			t.Fatal(e)
@@ -140,12 +141,24 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 	}
 	pick("orders", "id", 3)
 	pick("order_lines", "sor_fk", 3)
+	pick("deliveries", "id", 1)
+	pick("delivery_lines", "dlv_fk", 1)
+	pick("movements", "delivery", 1)
+	// Enough opening stock for every copy.
+	for _, x := range copies["movements"] {
+		for _, y := range out["movements"] {
+			if y["product"] == x["product"] && y["date"] == "2026-10-01" {
+				y["in"] = y["in"].(float64) + x["out"].(float64)*float64(n)
+				y["added"] = y["added"].(float64) + x["used"].(float64)*float64(n)
+			}
+		}
+	}
 	pick("invoices", "id", 2)
 	pick("invoice_lines", "inv_fk", 2)
 	pick("payments", "id", 1)
 	pick("postings", "id", 3, 4)
 	pick("posting_lines", "jrn_fk", 3, 4)
-	links := map[string]bool{"id": true, "order": true, "invoice": true, "payment": true, "sor_fk": true, "inv_fk": true, "jrn_fk": true}
+	links := map[string]bool{"id": true, "order": true, "invoice": true, "payment": true, "sor_fk": true, "sol_fk": true, "delivery": true, "dlv_fk": true, "inv_fk": true, "jrn_fk": true}
 	for i := 1; i <= n; i++ {
 		for route, rows := range copies {
 			for _, x := range rows {
@@ -159,7 +172,7 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 				if route == "payments" {
 					y["reference"] = fmt.Sprintf("ACH-S%d", i)
 				}
-				if route == "orders" || route == "invoices" {
+				if route == "orders" || route == "invoices" || route == "deliveries" {
 					y["account"] = float64(i%8 + 1)
 				}
 				out[route] = append(out[route], y)

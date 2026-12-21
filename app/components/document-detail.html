@@ -1,20 +1,22 @@
-{{$r := .route}}{{$p := presentation $r}}{{$root := .}}{{$state := index . $p.State}}{{$edit := editable $r .id}}{{$lines := index (lineRoutes $r) 0}}{{$hide := ""}}{{if eq $r "orders"}}{{$hide = "sol_lac_fk"}}{{else if eq $r "invoices"}}{{$hide = "ivl_lac_fk"}}{{end}}
+{{$r := .route}}{{$p := presentation $r}}{{$root := .}}{{$state := index . $p.State}}{{$edit := editable $r .id}}{{$lines := index (lineRoutes $r) 0}}{{$hide := ""}}{{$done := ""}}{{if and (eq $r "orders") (eq $state "Released" "Delivered" "Closed")}}{{$done = "sol_delivered"}}{{else if and (eq $r "purchases") (eq $state "Approved" "Received" "Closed")}}{{$done = "pul_received"}}{{end}}{{if eq $r "orders"}}{{$hide = "sol_lac_fk"}}{{else if eq $r "invoices"}}{{$hide = "ivl_lac_fk"}}{{end}}
 <div class="doc">
 <header class="dochead">
-  <div class="docid"><span class="docnum">{{prefix $r}}-{{.id}}</span><span class="docstate" data-state="{{if and (eq $r "invoices") (eq $state "Open") (gt .inv_paid 0.0)}}Partly paid{{else}}{{$state}}{{end}}">{{if and (eq $r "invoices") (eq $state "Open")}}{{if gt .inv_paid 0.0}}Partly paid{{else}}Open{{end}}{{else if and (eq $r "bills") (eq $state "Open")}}{{if gt .bil_paid 0.0}}Partly paid{{else}}Open{{end}}{{else}}{{$state}}{{end}}</span>
+  <div class="docid"><span class="docnum">{{prefix $r}}-{{.id}}</span>{{template "document-state" (dict "route" $r "row" .)}}
   {{if and $p.Due (eq $state "Open")}}{{$due := index . $p.Due}}<span class="{{if lt $due (today 0)}}doclate{{else}}quiet{{end}}">{{if lt $due (today 0)}}Overdue since{{else}}Due{{end}} {{date $due}}</span>{{end}}</div>
   <div class="doctitle"><div><h1>{{index . $p.Title}}</h1><p>{{template "document-party" .}}</p></div>
   <div class="docactions">{{if eq $r "purchases"}}{{if and (eq .pur_status "Requested") (same .pur_usr_fk (principal).User)}}<span class="quiet">A colleague must approve this</span>{{end}}{{end}}<document-actions></document-actions></div></div>
-  {{if eq $r "orders"}}{{if ne $state "Cancelled"}}{{template "document-steps" (dict "state" $state "steps" (words "Draft Booked Released Delivered"))}}{{end}}
-  {{else if eq $r "purchases"}}{{if ne $state "Cancelled"}}{{template "document-steps" (dict "state" $state "steps" (words "Requested Approved Received"))}}{{end}}{{end}}
+  {{if eq $r "orders"}}{{if not (eq $state "Cancelled" "Closed")}}{{template "document-steps" (dict "state" $state "steps" (words "Draft Booked Released Delivered"))}}{{end}}
+  {{else if eq $r "purchases"}}{{if not (eq $state "Cancelled" "Closed")}}{{template "document-steps" (dict "state" $state "steps" (words "Requested Approved Received"))}}{{end}}{{end}}
 </header>
 <div class="docgrid {{if $edit}}drafting{{end}}">
 <section class="docmain">
 {{if $edit}}<document-form></document-form>
-{{else}}{{template "line-table" (dict "lines" $lines "rows" (lines $lines .id) "hide" $hide)}}
+{{else}}{{template "line-table" (dict "lines" $lines "rows" (lines $lines .id) "hide" $hide "done" $done)}}
 <div class="docfoot">{{if eq $r "postings"}}<p class="balanced">{{template "icon-check"}}Debits equal credits</p>{{end}}{{template "document-totals" (dict "route" $r "row" . "live" false "new" false)}}</div>{{end}}
 {{if eq $r "invoices" "bills"}}{{$paid := related (printf "pay_%s_fk" (prefix $r)) .id}}
 <h4 class="sub">Payments</h4>{{if $paid}}<div class="sheet"><table class="lines"><tbody>{{range $paid}}<tr><td><a data-open href="/payments/{{pay_id}}">{{pay_reference}}</a></td><td>{{date .pay_date}}</td><td class="num">{{exact "pay_amount" .pay_amount}}</td></tr>{{end}}</tbody></table></div>{{else}}<p class="nil">No payments recorded yet.</p>{{end}}{{end}}
+{{if eq $r "orders"}}{{with related "dlv_sor_fk" .id}}<h4 class="sub">Deliveries</h4><div class="sheet"><table class="lines"><tbody>{{range .}}<tr><td><a class="docnum" data-open href="/deliveries/{{dlv_id}}">DLV-{{dlv_id}}</a></td><td>{{date .dlv_date}}</td><td class="wide">{{range $i, $x := lines "delivery_lines" .dlv_id}}{{if $i}}, {{end}}{{plain $x.dll_quantity}} × {{$x.dll_name}}{{end}}</td><td class="num">{{range related "inv_dlv_fk" .dlv_id}}<a data-open href="/invoices/{{inv_id}}">{{exact "inv_amount" .inv_amount}}</a>{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}{{end}}
+{{if eq $r "purchases"}}{{with related "rcp_pur_fk" .id}}<h4 class="sub">Receipts</h4><div class="sheet"><table class="lines"><tbody>{{range .}}<tr><td><a class="docnum" data-open href="/receipts/{{rcp_id}}">RCP-{{rcp_id}}</a></td><td>{{date .rcp_date}}</td><td class="wide">{{range $i, $x := lines "receipt_lines" .rcp_id}}{{if $i}}, {{end}}{{plain $x.rcl_quantity}} × {{$x.rcl_name}}{{end}}</td><td class="num">{{range related "bil_rcp_fk" .rcp_id}}<a data-open href="/bills/{{bil_id}}">{{exact "bil_amount" .bil_amount}}</a>{{end}}</td></tr>{{end}}</tbody></table></div>{{end}}{{end}}
 </section>
 <aside class="docside"><document-links></document-links><activity-timeline></activity-timeline></aside>
 </div></div>

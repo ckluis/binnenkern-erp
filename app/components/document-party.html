@@ -1,3 +1,5 @@
 {{$r := .route}}{{if or (eq $r "orders") (eq $r "invoices")}}{{$id := index . (fieldname $r "account")}}<a data-open href="/accounts/{{$id}}">{{recordTitle "accounts" $id}}</a>{{if eq $r "orders"}} · Ordered {{date .sor_booked}}{{with .sor_reference}} · Ref {{.}}{{end}}{{else}} · Issued {{date .inv_issued}}{{end}}
+{{else if eq $r "deliveries"}}<a data-open href="/accounts/{{dlv_acc_fk}}">{{recordTitle "accounts" .dlv_acc_fk}}</a> · Delivered {{date .dlv_date}}
+{{else if eq $r "receipts"}}<a data-open href="/suppliers/{{rcp_sup_fk}}">{{recordTitle "suppliers" .rcp_sup_fk}}</a> · Received {{date .rcp_date}}
 {{else if or (eq $r "purchases") (eq $r "bills")}}<a data-open href="/suppliers/{{index . (fieldname $r "supplier")}}">{{recordTitle "suppliers" (index . (fieldname $r "supplier"))}}</a>{{if eq $r "purchases"}} · Requested by {{recordTitle "users" .pur_usr_fk}}{{end}}
 {{else}}Posted {{date .jrn_date}}{{if .jrn_jrn_fk}} · Reverses <a data-open href="/postings/{{jrn_jrn_fk}}">JRN-{{jrn_jrn_fk}}</a>{{end}}{{end}}
