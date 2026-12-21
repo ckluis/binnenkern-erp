@@ -39,9 +39,24 @@
   const active=new URL(location.href),mount=document.querySelector('script[data-base]')?.dataset
   active.hash=''
   if(mount?.home&&(active.pathname===mount.base||active.pathname===mount.base+'/'))active.pathname=mount.base+mount.home
-  for(const link of sidebar.querySelectorAll('a'))link.classList.toggle('current',link.href===active.href||!new URL(link.href).search&&active.pathname.startsWith(new URL(link.href).pathname+'/'))
+  const links=[...sidebar.querySelectorAll('a[href]')],exact=links.some(link=>link.href===active.href)
+  for(const link of links){
+   const to=new URL(link.href)
+   link.classList.toggle('current',link.href===active.href||!to.search&&(!exact&&active.pathname===to.pathname||active.pathname.startsWith(to.pathname+'/')))
+  }
  }
  bookmarks()
+ document.addEventListener('bk-refresh',bookmarks)
+ // The order of the column boxes is the order of the columns.
+ document.addEventListener('click',e=>{
+  const row=e.target.closest('[data-raise]')?.parentElement
+  if(row?.previousElementSibling){row.previousElementSibling.before(row);row.querySelector('[data-raise]').focus()}
+  if(e.target.closest('[data-unpick]')){
+   const boxes=e.target.closest('[data-collection]').querySelectorAll('[data-pick]')
+   for(const box of boxes)box.checked=false
+   boxes[0]?.dispatchEvent(new Event('change',{bubbles:true}))
+  }
+ })
  document.addEventListener('click',e=>{
   const key=e.target.closest('[data-bookmark]')?.dataset.bookmark
   if(!key)return

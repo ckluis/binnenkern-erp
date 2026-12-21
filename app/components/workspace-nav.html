@@ -27,10 +27,11 @@
 {{if may "open" "income"}}<a href="/income">{{template "icon-reports"}}Profit &amp; loss</a>{{end}}
 {{if may "open" "balance"}}<a href="/balance">{{template "icon-board"}}Balance sheet</a>{{end}}
 {{if may "open" "periods"}}<a href="/periods">{{template "icon-calendar"}}Closing</a>{{end}}
-{{if may "open" "opportunities"}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
+{{if or (may "open" "opportunities") savedViews}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=soon">{{template "icon-calendar"}}{{tr "Closing in 30 days" "Closing in 30 days"}}</a>{{end}}
+<div data-region="views" class="navviews">{{range savedViews}}<a href="{{.href}}" title="{{if .shared}}Shared by {{.by}}{{else}}Only you see this view{{end}}">{{template "icon-star"}}{{.name}}</a>{{end}}</div>
 <div data-saved="views"></div>
 <h5>{{tr "Favorites" "Favorites"}}</h5>
 <div data-saved="pins"></div>

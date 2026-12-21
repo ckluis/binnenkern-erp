@@ -1,0 +1,12 @@
+{{$c := .column}}{{$row := .row}}{{$r := .route}}{{$p := presentation $r}}{{$f := $c.field}}{{$v := index $row $c.name}}{{$key := index $row (fieldname $r "id")}}
+{{if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
+{{else if eq $c.name "pay_direction"}}<td><span class="docstate" data-state="{{$v}}">{{$v}}</span></td>
+{{else if and (eq $c.name $p.State) (ne $r "payments")}}<td>{{template "document-state" (dict "route" $r "row" $row)}}</td>
+{{else if eq $v nil}}<td {{if eq $c.kind "number"}}class="num nil"{{else}}class="nil"{{end}}>–</td>
+{{else if eq $c.kind "link"}}{{if eq $f.Ref "accounts"}}<td><i class="mark m{{$v}}">{{first (recordTitle "accounts" $v)}}</i>{{recordTitle "accounts" $v}}</td>
+{{else if eq $f.Ref "suppliers" "products" "users" "ledger" "opportunities"}}<td>{{cell $f $row}}</td>
+{{else}}<td class="docnum">{{with prefix $f.Ref}}{{.}}-{{end}}{{$v}}</td>{{end}}
+{{else if eq $c.kind "date"}}<td {{if and (eq $c.name $p.Due) (eq (index $row $p.State) "Open") (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</td>
+{{else if eq $c.kind "number"}}{{$void := and (eq $c.name "inv_balance") (ne $row.inv_status "Open")}}{{if or $void (and (eq $v 0.0) (ne $c.name $p.Value))}}<td class="num nil">–</td>{{else}}<td class="num{{if and (eq $c.name "prd_onhand") (gt $row.prd_short 0.0)}} doclate{{end}}">{{if eq $c.name "prd_average"}}{{exact "prd_worth" $v}}{{else}}{{cell $f $row}}{{end}}</td>{{end}}
+{{else if eq $c.name "prd_code"}}<td class="docnum">{{$v}}</td>
+{{else}}<td>{{cell $f $row}}</td>{{end}}

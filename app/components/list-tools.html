@@ -1,0 +1,37 @@
+{{$r := .route}}
+<div class="listtools">
+<button type="button" class="outline" popovertarget="list-filter" aria-label="Filter">{{template "icon-filter"}}<span>Filter</span></button>
+{{if .columns}}<button type="button" class="outline" popovertarget="list-columns" aria-label="Columns">{{template "icon-board"}}<span>Columns</span></button>{{end}}
+{{$saved := false}}{{range savedViews $r}}{{if .active}}{{$saved = .}}{{end}}{{end}}
+<button type="button" class="outline" popovertarget="list-save" aria-label="Save view">{{template "icon-save"}}<span>{{if $saved}}View{{else}}Save view{{end}}</span></button>
+<a class="outline" href="{{address (printf "/export/%s" $r)}}" download aria-label="Export" title="Download these rows and columns as a spreadsheet">{{template "icon-out"}}<span>Export</span></a>
+
+<div popover id="list-filter" class="actionbox listbox"><strong>Filter {{$r}}</strong>
+{{range listFields $r}}{{$f := .field}}<details name="list-filter"><summary>{{.label}}</summary>
+<form method="get" action="/{{$r}}">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}">
+{{if eq .kind "yesno"}}<input type="hidden" name="op" value="eq"><div class="choices"><button class="outline" name="value" value="true">Yes</button><button class="outline" name="value" value="false">No</button></div>
+{{else if eq .kind "choice"}}<select name="op" aria-label="{{.label}} comparison"><option value="eq">is any of</option><option value="not">is none of</option></select>
+{{range $f.Enum}}<label class="check"><input type="checkbox" name="value" value="{{.}}"> {{label .}}</label>{{end}}<button class="primary">Apply</button>
+{{else}}<div class="pairline"><select name="op" aria-label="{{.label}} comparison">{{range .ops}}{{if not (eq .op "missing" "present" "in")}}{{if not (and $f.Ref (eq .op "eq" "not"))}}<option value="{{.op}}">{{.label}}</option>{{end}}{{end}}{{end}}</select>
+<input name="value" required aria-label="{{.label}}" {{if eq .kind "number"}}type="number" step="any" inputmode="decimal"{{else if eq .kind "date"}}type="date"{{else}}type="search" autocomplete="off"{{end}}></div><button class="primary">Apply</button>{{end}}</form>
+{{if eq .kind "date"}}<form method="get" action="/{{$r}}" class="choices">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}"><input type="hidden" name="op" value="in">{{range spans}}<button class="outline" name="value" value="{{index . 0}}">{{label (index . 1)}}</button>{{end}}</form>{{end}}
+{{if $f.Optional}}<form method="get" action="/{{$r}}" class="choices">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}"><button class="outline" name="op" value="missing">Empty</button><button class="outline" name="op" value="present">Filled in</button></form>{{end}}
+</details>{{end}}</div>
+
+{{if .columns}}<form popover id="list-columns" class="actionbox listbox" method="get" action="/{{$r}}"><strong>Columns</strong>{{template "list-keep" "cols"}}
+<div class="columnlist">{{range listFields $r}}<div><label class="check"><input type="checkbox" name="cols" value="{{.name}}" {{if .shown}}checked{{end}}> {{.label}}</label><button type="button" class="square" data-raise aria-label="Move {{.label}} up">↑</button></div>{{end}}</div>
+<div class="boxfoot">{{if query "cols"}}<a class="outline" href="{{url "cols" ""}}">Reset</a>{{end}}<button class="primary">Show</button></div></form>{{end}}
+
+<div popover id="list-save" class="actionbox">
+{{if and $saved $saved.mine}}<form action="/views/{{$saved.id}}" method="post"><strong>{{$saved.name}}</strong>
+<label>Name <input name="name" value="{{$saved.name}}" maxlength="60" required></label>
+<input type="hidden" name="shared" value="no"><label class="check"><input type="checkbox" name="shared" value="yes" {{if $saved.shared}}checked{{end}}> Share with everyone who can open this list</label>
+<div class="boxfoot"><button class="outline" name="remove" value="yes">Remove</button><button class="primary">Save</button></div></form>
+{{else}}<form action="/views" method="post"><strong>Save this view</strong><p>{{if $saved}}{{$saved.by}} shares “{{$saved.name}}”. Save your own copy under a new name.{{else}}Keeps the filters, columns and order. The same name replaces your earlier view.{{end}}</p>
+<input type="hidden" name="page" value="{{$r}}">{{template "list-address"}}
+<label>Name <input name="name" maxlength="60" required placeholder="Large open {{$r}}"></label>
+<label class="check"><input type="checkbox" name="shared" value="yes"> Share with everyone who can open this list</label>
+<div class="boxfoot"><button class="primary">Save view</button></div></form>{{end}}</div>
+</div>
+{{define "list-keep"}}{{range $k := keep}}{{$skip := false}}{{range words $}}{{if eq . $k.name}}{{$skip = true}}{{end}}{{end}}{{if not $skip}}<input type="hidden" name="{{$k.name}}" value="{{$k.value}}">{{end}}{{end}}{{end}}
+{{define "list-address"}}<input type="hidden" name="query" value="{{with address ""}}{{slice . 1}}{{end}}">{{end}}

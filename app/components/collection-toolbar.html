@@ -23,8 +23,9 @@
     <a href="{{url "scope" "done"}}" data-active="{{eq (query "scope") "done"}}">Completed</a>
   {{end}}
 </div>
-<form class="tools" method="get">
+<div class="toolrow"><form class="tools" method="get">
   {{range $k := words "period dateField fromToday opp_forecast opp_acc_fk"}}<input type="hidden" name="{{$k}}" value="{{query $k}}">{{end}}
+  {{range keep}}{{if eq .name "where"}}<input type="hidden" name="where" value="{{.value}}">{{end}}{{end}}
   <input type="hidden" name="scope" value="{{query "scope"}}">
   <input type="hidden" name="mode" value="{{query "mode"}}">
   <input type="hidden" name="sort" value="{{query "sort"}}">
@@ -40,8 +41,8 @@
   </select>
   {{end}}
   <button class="outline">Apply</button><a href="{{url "scope" "" "q" "" $owner "" "opp_stage" "" "sort" "" "period" "" "fromToday" "" "dateField" "" "opp_forecast" "" "opp_acc_fk" ""}}">Reset</a>
-  <div class="spacer"></div><button type="button" class="outline" data-bookmark="views">{{template "icon-save"}}Save view</button>
-</form>
+  </form>
+{{template "list-tools" (dict "route" .route "columns" false)}}</div>{{template "list-filters" .}}
 <form id="bulk" class="bulk" action="/actions/{{.route}}" method="post">
   <input type="hidden" name="_action" value="bulk">
   <span>Assign selected to</span>

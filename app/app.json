@@ -2393,7 +2393,8 @@
       "Set": {
         "sor_status": "Released"
       },
-      "Label": "Release order"
+      "Label": "Release order",
+      "Batch": true
     },
     "deliver_order": {
       "Label": "Deliver",
@@ -2429,7 +2430,8 @@
             }
           }
         ]
-      }
+      },
+      "Batch": true
     },
     "approve_purchase": {
       "Description": "Approve the purchase request as a different employee from the requester.",
@@ -2441,7 +2443,8 @@
         "pur_status": "Approved"
       },
       "DifferentFrom": "pur_usr_fk",
-      "Label": "Approve purchase"
+      "Label": "Approve purchase",
+      "Batch": true
     },
     "receive_purchase": {
       "Label": "Receive",
@@ -2480,7 +2483,8 @@
             }
           }
         ]
-      }
+      },
+      "Batch": true
     },
     "book_order": {
       "Label": "Book order",
@@ -2491,7 +2495,8 @@
       },
       "Set": {
         "sor_status": "Booked"
-      }
+      },
+      "Batch": true
     },
     "reopen_order": {
       "Label": "Return to draft",
@@ -2511,7 +2516,8 @@
       "Scope": "cancellable",
       "Set": {
         "sor_status": "Cancelled"
-      }
+      },
+      "Batch": true
     },
     "collect_invoice": {
       "Label": "Record payment",
@@ -2535,7 +2541,8 @@
           "pay_direction": "Received",
           "pay_status": "Posted"
         }
-      }
+      },
+      "Batch": true
     },
     "void_invoice": {
       "Label": "Void invoice",
@@ -2553,7 +2560,8 @@
       "Scope": "cancellable",
       "Set": {
         "pur_status": "Cancelled"
-      }
+      },
+      "Batch": true
     },
     "settle_bill": {
       "Label": "Record payment",
@@ -2577,7 +2585,8 @@
           "pay_direction": "Sent",
           "pay_status": "Posted"
         }
-      }
+      },
+      "Batch": true
     },
     "reverse_entry": {
       "Label": "Reverse entry",
@@ -2615,7 +2624,8 @@
       },
       "Set": {
         "sor_status": "Closed"
-      }
+      },
+      "Batch": true
     },
     "close_purchase": {
       "Label": "Close purchase",
@@ -2624,7 +2634,8 @@
       "Scope": "partial",
       "Set": {
         "pur_status": "Closed"
-      }
+      },
+      "Batch": true
     },
     "count_stock": {
       "Label": "Count stock",
@@ -2718,7 +2729,8 @@
           "pay_direction": "Sent",
           "pay_status": "Posted"
         }
-      }
+      },
+      "Batch": true
     },
     "return_receipt": {
       "Label": "Return",
@@ -2787,7 +2799,8 @@
           "pay_direction": "Received",
           "pay_status": "Posted"
         }
-      }
+      },
+      "Batch": true
     },
     "use_credit": {
       "Label": "Use on an invoice",
@@ -4247,6 +4260,15 @@
         "soon",
         "won",
         "noNext"
+      ],
+      "List": [
+        "opp_name",
+        "opp_acc_fk",
+        "opp_stage",
+        "opp_amount",
+        "opp_closeDate",
+        "opp_usr_owner_fk",
+        "opp_nextStep"
       ]
     },
     "tasks": {
@@ -4255,6 +4277,14 @@
         "open",
         "today",
         "done"
+      ],
+      "List": [
+        "tsk_name",
+        "tsk_opp_fk",
+        "tsk_dueDate",
+        "tsk_priority",
+        "tsk_done",
+        "tsk_usr_owner_fk"
       ]
     },
     "accounts": {
@@ -4263,6 +4293,15 @@
       "Views": [
         "atRisk",
         "renewals"
+      ],
+      "List": [
+        "acc_name",
+        "acc_industry",
+        "acc_segment",
+        "acc_city",
+        "acc_usr_owner_fk",
+        "acc_arr",
+        "acc_renewalDate"
       ]
     },
     "orders": {
@@ -4285,6 +4324,13 @@
         "sor_subtotal",
         "sor_tax",
         "sor_amount"
+      ],
+      "List": [
+        "sor_acc_fk",
+        "sor_name",
+        "sor_status",
+        "sor_booked",
+        "sor_amount"
       ]
     },
     "invoices": {
@@ -4305,6 +4351,14 @@
         "inv_credited",
         "inv_used",
         "inv_balance"
+      ],
+      "List": [
+        "inv_acc_fk",
+        "inv_name",
+        "inv_status",
+        "inv_due",
+        "inv_balance",
+        "inv_amount"
       ]
     },
     "purchases": {
@@ -4323,6 +4377,12 @@
       "Totals": [
         "pur_subtotal",
         "pur_tax",
+        "pur_amount"
+      ],
+      "List": [
+        "pur_sup_fk",
+        "pur_name",
+        "pur_status",
         "pur_amount"
       ]
     },
@@ -4344,6 +4404,14 @@
         "bil_credited",
         "bil_used",
         "bil_balance"
+      ],
+      "List": [
+        "bil_sup_fk",
+        "bil_name",
+        "bil_status",
+        "bil_due",
+        "bil_balance",
+        "bil_amount"
       ]
     },
     "postings": {
@@ -4359,6 +4427,11 @@
       ],
       "Totals": [
         "jrn_amount"
+      ],
+      "List": [
+        "jrn_date",
+        "jrn_name",
+        "jrn_amount"
       ]
     },
     "payments": {
@@ -4368,6 +4441,12 @@
       "Views": [
         "received",
         "sent"
+      ],
+      "List": [
+        "pay_date",
+        "pay_reference",
+        "pay_direction",
+        "pay_amount"
       ]
     },
     "products": {
@@ -4376,6 +4455,18 @@
       "Views": [
         "stocked",
         "low"
+      ],
+      "List": [
+        "prd_name",
+        "prd_code",
+        "prd_unit",
+        "prd_onhand",
+        "prd_average",
+        "prd_worth",
+        "prd_price"
+      ],
+      "Totals": [
+        "prd_worth"
       ]
     },
     "order_lines": {
@@ -4444,6 +4535,13 @@
       ],
       "Totals": [
         "dlv_cost"
+      ],
+      "List": [
+        "dlv_date",
+        "dlv_acc_fk",
+        "dlv_name",
+        "dlv_sor_fk",
+        "dlv_cost"
       ]
     },
     "delivery_lines": {
@@ -4469,6 +4567,13 @@
         "rcp_tax",
         "rcp_amount",
         "rcp_stock"
+      ],
+      "List": [
+        "rcp_date",
+        "rcp_sup_fk",
+        "rcp_name",
+        "rcp_pur_fk",
+        "rcp_amount"
       ]
     },
     "receipt_lines": {
@@ -4512,6 +4617,15 @@
         "crd_refunded",
         "crd_used",
         "crd_balance"
+      ],
+      "List": [
+        "crd_date",
+        "crd_acc_fk",
+        "crd_name",
+        "crd_inv_fk",
+        "crd_status",
+        "crd_balance",
+        "crd_amount"
       ]
     },
     "credit_lines": {
@@ -4547,6 +4661,15 @@
         "ret_refunded",
         "ret_used",
         "ret_balance"
+      ],
+      "List": [
+        "ret_date",
+        "ret_sup_fk",
+        "ret_name",
+        "ret_rcp_fk",
+        "ret_status",
+        "ret_balance",
+        "ret_amount"
       ]
     },
     "return_lines": {
@@ -4566,6 +4689,23 @@
       "Columns": [
         "per_end",
         "per_status"
+      ]
+    },
+    "suppliers": {
+      "Title": "sup_name",
+      "List": [
+        "sup_name",
+        "sup_category",
+        "sup_city"
+      ]
+    },
+    "contacts": {
+      "List": [
+        "con_name",
+        "con_acc_fk",
+        "con_title",
+        "con_role",
+        "con_usr_owner_fk"
       ]
     }
   },
@@ -4981,5 +5121,14 @@
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
+  },
+  "SavedViews": {
+    "Resource": "saved_views",
+    "Name": "viw_name",
+    "Page": "viw_page",
+    "Query": "viw_query",
+    "Owner": "viw_usr_fk",
+    "Shared": "viw_shared",
+    "Removed": "viw_removed"
   }
 }

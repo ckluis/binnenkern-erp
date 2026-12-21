@@ -1,0 +1,13 @@
+{{$r := .route}}{{if not .row}}
+{{if eq $r "postings"}}<th>Accounts</th><th>Source</th>
+{{else if eq $r "payments"}}<th>Party</th><th>Document</th>
+{{else if eq $r "suppliers"}}<th class="num">Purchases</th>{{if resource "bills"}}<th class="num">To pay</th>{{end}}
+{{else if eq $r "deliveries"}}{{if resource "invoices"}}<th>Invoice</th>{{end}}
+{{else if eq $r "receipts"}}{{if resource "bills"}}<th>Bill</th>{{end}}{{end}}
+{{else}}{{with .row}}{{$key := index . (fieldname $r "id")}}
+{{if eq $r "postings"}}<td class="flow">{{range $i, $line := lines "posting_lines" $key}}{{if $i}}<em>·</em>{{end}}<span class="{{if gt $line.jln_debit 0.0}}dr{{else}}cr{{end}}">{{recordTitle "ledger" $line.jln_lac_fk}}</span>{{end}}</td>
+<td class="quiet">{{if .jrn_pay_fk}}{{if or .jrn_crd_fk .jrn_ret_fk}}Refund{{else}}Payment{{end}}{{else if .jrn_ret_fk}}Return RET-{{jrn_ret_fk}}{{else if .jrn_crd_fk}}Credit note CRD-{{jrn_crd_fk}}{{else if .jrn_inv_fk}}Invoice INV-{{jrn_inv_fk}}{{else if .jrn_bil_fk}}Bill BIL-{{jrn_bil_fk}}{{else if .jrn_jrn_fk}}Reversal{{else if .jrn_cnt_fk}}Stock count{{else}}Manual{{end}}</td>
+{{else if eq $r "payments"}}{{if .pay_inv_fk}}<td>{{with .links.pay_inv_fk}}{{recordTitle "accounts" .inv_acc_fk}}{{end}}</td><td class="docnum">INV-{{pay_inv_fk}}</td>{{else if .pay_crd_fk}}<td>{{with .links.pay_crd_fk}}{{recordTitle "accounts" .crd_acc_fk}}{{end}}</td><td class="docnum">CRD-{{pay_crd_fk}}</td>{{else if .pay_ret_fk}}<td>{{with .links.pay_ret_fk}}{{recordTitle "suppliers" .ret_sup_fk}}{{end}}</td><td class="docnum">RET-{{pay_ret_fk}}</td>{{else}}<td>{{with .links.pay_bil_fk}}{{recordTitle "suppliers" .bil_sup_fk}}{{end}}</td><td class="docnum">BIL-{{pay_bil_fk}}</td>{{end}}
+{{else if eq $r "suppliers"}}<td class="num">{{len (related "pur_sup_fk" $key)}}</td>{{if resource "bills"}}<td class="num">{{exact "bil_balance" (total (scope (related "bil_sup_fk" $key) "bills" "open") "bil_balance")}}</td>{{end}}
+{{else if eq $r "deliveries"}}{{if resource "invoices"}}<td class="docnum">{{range related "inv_dlv_fk" $key}}INV-{{inv_id}}{{end}}</td>{{end}}
+{{else if eq $r "receipts"}}{{if resource "bills"}}<td class="docnum">{{range related "bil_rcp_fk" $key}}BIL-{{bil_id}}{{end}}</td>{{end}}{{end}}{{end}}{{end}}

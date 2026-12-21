@@ -3756,5 +3756,63 @@
         "default": 0
       }
     ]
+  },
+  {
+    "route": "saved_views",
+    "table": "saved_view_viw",
+    "fields": [
+      {
+        "name": "viw_id",
+        "label": "Saved view ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "viw_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "viw_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people see in the menu.",
+        "limit": 60
+      },
+      {
+        "name": "viw_page",
+        "label": "List",
+        "type": "string",
+        "description": "The page the view opens.",
+        "limit": 60
+      },
+      {
+        "name": "viw_query",
+        "label": "Filters and columns",
+        "type": "string",
+        "description": "The address of the list without its page.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "viw_usr_fk",
+        "label": "Saved by",
+        "type": "integer",
+        "description": "Employee who saved the view."
+      },
+      {
+        "name": "viw_shared",
+        "label": "Shared with the team",
+        "type": "boolean",
+        "description": "Everyone who can open the list sees a shared view."
+      },
+      {
+        "name": "viw_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "A removed view is hidden from every list."
+      }
+    ]
   }
 ]

@@ -308,7 +308,7 @@ document-register{display:flex;flex-direction:column;min-height:100%}
 .accountsstrip a:nth-child(1){--dot:#da9944}.accountsstrip a:nth-child(2){--dot:#3fa881}.accountsstrip a:nth-child(4){--dot:#649bd9}
 .accountsstrip strong{font-size:clamp(17px,1.7vw,24px);letter-spacing:-.045em;font-variant-numeric:tabular-nums}
 .register td{padding-block:15px}.register td:last-child,.register th:last-child{text-align:right;font-variant-numeric:tabular-nums;color:inherit}
-.register td:first-child,.register th:first-child{padding-right:18px;width:126px}
+.register :is(td,th):first-child:not(.pick){padding-right:18px;width:126px}
 .docnum{font:11px ui-monospace,monospace;color:#777987;text-transform:uppercase;letter-spacing:.05em}
 .docstate{background:#efeffc;color:#504f9e;border-radius:16px;padding:4px 9px;font-size:12px}
 .docstate:is([data-state=Paid],[data-state=Delivered],[data-state=Received],[data-state=Posted]){--dot:#41a885;background:#e6f6ef;color:#20765a}
@@ -510,3 +510,34 @@ a:not([href]){color:inherit;text-decoration:none;cursor:default}
 @media(max-width:640px){.statement tr:not(.group)>:first-child{display:none}.statement :is(td,th){padding-inline:8px}.statement :is(td,th):nth-child(2),.statement .group th{padding-left:var(--edge);width:auto}.statement th{white-space:normal}}
 @media(max-width:640px){.closings :is(td,th):nth-child(3){display:none}}
 @media print{workspace-nav,document-bar,.periodpick,feedback-box,.docactions{display:none!important}#app,#center,#content,.scroll{display:block!important;height:auto!important;overflow:visible!important}}
+
+/* A list keeps its filters, columns and selection close to the rows. */
+.listbar{display:flex;align-items:center;border-bottom:1px solid var(--rule);flex:none}
+.listbar .tabs{flex:1;min-width:0;border:0;scrollbar-width:none}.listbar .tabs>a{flex:none}.listbar .tabs svg{width:13px;height:13px;color:var(--dim)}
+.listtools{display:flex;gap:6px;flex:none;padding:7px var(--edge) 7px 12px}
+.listtools>.outline{padding:5px 9px;font-size:12px}.listtools svg{width:14px;height:14px}
+.toolrow{display:flex;align-items:center;border-bottom:1px solid var(--rule);flex:none}.toolrow .tools{flex:1;min-width:0;border:0}
+.chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px var(--edge);border-bottom:1px solid var(--rule);font-size:12px;flex:none}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 4px 3px 10px;border-radius:14px;background:#efeffc;color:#3f3e86}
+.chip em{font-style:normal;color:#7776b0}.chip b{font-weight:570}
+.chip a{display:grid;place-items:center;width:20px;height:20px;border-radius:50%;font-size:15px;line-height:1}.chip a:hover{background:#dcdcf8}
+.chips>a{color:var(--dim);padding:3px 6px}
+.listbox{width:300px;max-height:min(560px,calc(100dvh - 285px));overflow:auto;gap:8px}
+.listbox details{border-top:1px solid var(--rule);margin:0 -16px;padding:0 16px}
+.listbox{align-content:start}.listbox>details+details,.listbox>details{margin-top:-8px}.listbox summary{padding:8px 0;cursor:pointer;font-size:13px;color:inherit}.listbox summary::marker{color:var(--dim)}.listbox :is(input:not([type=checkbox]),select){height:32px;border:1px solid var(--rule);border-radius:7px;padding:0 8px;background:white;font:inherit}.listbox details[open] summary{font-weight:570}
+.listbox details form{display:grid;gap:8px;padding-bottom:12px}
+.listbox .choices{display:flex;flex-wrap:wrap;gap:6px}.listbox .choices .outline{padding:4px 9px;font-size:12px}
+.listbox .pairline{display:grid;grid-template-columns:96px 1fr;gap:6px}.listbox .pairline>*{min-width:0;width:100%;box-sizing:border-box}
+.actionbox .check{display:flex;flex-direction:row;align-items:center;gap:8px;font-size:13px;color:inherit}.actionbox .check input{width:auto;margin:0;flex:none}
+#list-save>form{display:grid;gap:12px}
+.columnlist>div{display:flex;align-items:center;justify-content:space-between;min-height:30px}.columnlist .square{width:26px;height:26px;color:var(--dim)}.columnlist>div:first-child .square{visibility:hidden}
+.register tr>:is(td,th).pick:first-child{width:18px;padding-right:8px}.register .pick+:is(td,th){width:96px;padding-right:18px}.register .flow{white-space:normal;min-width:180px}.register .rowtitle{display:inline-block;min-width:110px}
+.register .pick input{margin:0;vertical-align:middle}
+.register tr:has([data-pick]:checked){background:#f4f4fe}
+.selectbar{position:sticky;left:0;bottom:14px;z-index:4;display:flex;align-items:center;flex-wrap:wrap;gap:8px;width:max-content;max-width:calc(100% - 28px);box-sizing:border-box;margin:14px auto;padding:9px 12px 9px 16px;border:1px solid var(--rule);border-radius:12px;background:white;box-shadow:0 12px 44px #1a1e3a2e;font-size:13px}
+.selectbar[hidden],.selectbar [hidden]{display:none!important}.selectbar i{font-style:normal;opacity:.75}
+.selectbar .actionbox{top:auto;bottom:calc(anchor(top) + 9px);right:auto;left:anchor(left)}
+@supports not (top:anchor(bottom)){.selectbar .actionbox{inset:0;margin:auto}}
+.navviews{display:contents}.navviews a{display:flex;align-items:center;gap:8px;min-height:33px;padding:6px 9px;box-sizing:border-box;border-radius:6px;color:#50525d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.navviews a:is(:hover,.current){background:#e9eaf0}
+@media(max-width:1180px){.listtools>.outline span{display:none}}
+@media(max-width:640px){.listbar,.toolrow{flex-direction:column;align-items:stretch}.listbox{max-height:calc(100dvh - 370px)}.listtools{padding:0 var(--edge) 8px}.listtools>.outline span{display:inline}.listtools>.outline{flex:1;justify-content:center;padding:6px 4px}.listtools svg{display:none}.selectbar{width:calc(100vw - 24px);max-width:none;margin-inline:12px;left:12px;bottom:10px}.selectbar>span{flex:1 0 calc(100% - 50px)}.selectbar>[data-unpick]{order:-1;margin-left:auto}.selectbar>span{order:-2}.selectbar .actionbox{left:12px;right:12px;width:auto}.listbox{left:12px;right:12px;width:auto}}

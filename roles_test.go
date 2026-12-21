@@ -64,6 +64,12 @@ func TestRoleScreens(t *testing.T) {
 				t.Fatalf("%s sees a plain or broken %s", token, path)
 			}
 			for _, m := range href.FindAllStringSubmatch(page, -1) {
+				if m[1] == "export" {
+					if file := a.get("/export" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(file, "\ufeffNumber,") {
+						t.Fatalf("%s gets a broken file from %s", token, path)
+					}
+					continue
+				}
 				if !may[m[1]] {
 					t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
 				}

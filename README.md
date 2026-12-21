@@ -32,6 +32,7 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
+- **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
 - **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
@@ -58,6 +59,7 @@ The main gaps:
 - Warehouses, serial numbers and batches. Each product has one quantity.
 - More than one tax rate per line, and a tax return.
 - Quotations, printed documents, bank reconciliation and payment reminders.
+- Importing CSV files, and editing a cell inside a document list.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
 
