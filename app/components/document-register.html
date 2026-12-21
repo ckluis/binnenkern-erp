@@ -1,0 +1,22 @@
+{{$r:=.route}}{{$p:=presentation $r}}{{$id:=fieldname $r "id"}}
+<div class="ledgerhead">
+<div class="ledgername"><h1>{{if eq $r "orders"}}Sales orders{{else if eq $r "invoices"}}Receivables{{else if eq $r "bills"}}Payables{{else if eq $r "postings"}}Journal{{else}}Purchasing{{end}}</h1><b>{{len .allRows}}</b>
+<div class="spacer"></div><form method="get"><input type="hidden" name="scope" value="{{query "scope"}}"><input class="input" type="search" name="q" value="{{query "q"}}" placeholder="Search {{.route}}" aria-label="Search {{.route}}"></form></div>
+<nav class="accountsstrip" aria-label="Business balances">
+{{range $route,$scope:=dict "orders" "booked" "invoices" "open" "bills" "open" "purchases" "requested"}}
+{{$items:=scope (rows $route) $route $scope}}{{$amount:=(presentation $route).Value}}
+<a href="/{{$route}}?scope={{$scope}}" {{if eq $route $r}}aria-current="page"{{end}}><small>{{if eq $route "invoices"}}To collect{{else if eq $route "bills"}}To pay{{else if eq $route "orders"}}Awaiting release{{else}}Awaiting approval{{end}} · {{len $items}}</small><strong>{{show $amount (total $items $amount)}}</strong></a>
+{{end}}</nav>{{if and (eq $r "postings") (canReport "working_capital")}}<account-balances></account-balances>{{end}}</div>
+<div class="tabs"><a href="/{{$r}}" data-active="{{eq (query "scope") ""}}">All</a>{{range $p.Views}}<a href="{{url "scope" .}}" data-active="{{eq (query "scope") .}}">{{title .}} <b>{{len (scope (rows $r) $r .)}}</b></a>{{end}}<div class="spacer"></div>{{if ne $r "postings"}}<span class="summary">{{show $p.Value (total .allRows $p.Value)}} in view</span>{{end}}</div>
+<div class="scroll" data-scroll><table class="register">
+<thead><tr><th>{{template "sort" $id}}</th><th>{{template "sort" $p.Title}}</th>
+{{if eq $r "postings"}}<th>Debit</th><th>Credit</th><th>{{template "sort" "jrn_date"}}</th>{{else}}<th>Counterparty</th><th>{{template "sort" $p.State}}</th>{{if $p.Due}}<th>{{template "sort" $p.Due}}</th>{{end}}{{end}}<th>{{template "sort" $p.Value}}</th></tr></thead>
+<tbody>{{range .rows}}<tr data-key="{{index . $id}}"><td><a class="docnum" href="/{{$r}}/{{index . $id}}">{{prefix $r}}-{{index . $id}}</a></td>
+<td><a class="rowtitle" href="/{{$r}}/{{index . $id}}">{{index . $p.Title}}</a></td>
+{{if eq $r "postings"}}<td>{{jrn_debit}}</td><td>{{jrn_credit}}</td><td>{{date .jrn_date}}</td>
+{{else}}<td>{{if or (eq $r "orders") (eq $r "invoices")}}{{with record "accounts" (index . (fieldname $r "account"))}}{{acc_name}}{{end}}{{else}}{{index . (fieldname $r "vendor")}}{{end}}</td>
+<td><span class="docstate" data-state="{{index . $p.State}}">{{index . $p.State}}</span></td>
+{{if $p.Due}}<td {{if and (eq (index . $p.State) "Open") (lt (index . $p.Due) (today 0))}}class="doclate"{{end}}>{{date (index . $p.Due)}}</td>{{end}}{{end}}
+<td>{{show $p.Value (index . $p.Value)}}</td></tr>
+{{else}}<tr><td colspan="7"><p class="docempty">No matching {{.route}}. <a href="/{{$r}}">Clear filters</a></p></td></tr>{{end}}</tbody></table></div>
+{{if or .prev .next}}<nav class="tabs">{{if .prev}}<a href="{{.prev}}">Previous</a>{{end}}{{if .next}}<a href="{{.next}}">Next</a>{{end}}</nav>{{end}}

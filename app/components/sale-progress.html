@@ -1,0 +1,5 @@
+{{range related "sor_opp_fk" .opp_id}}
+  {{range related "inv_sor_fk" .sor_id}}
+    <span class="docstate" data-state="{{inv_status}}">{{if eq .inv_status "Paid"}}Paid{{else if lt .inv_due (today 0)}}Overdue{{else}}Due {{date .inv_due}}{{end}}</span>
+  {{else}}<span class="docstate" data-state="{{sor_status}}">{{sor_status}}</span>{{end}}
+{{else}}{{if eq .opp_stage "closedWon"}}No order{{else}}—{{end}}{{end}}

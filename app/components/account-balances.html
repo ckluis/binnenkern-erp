@@ -1,0 +1,8 @@
+{{with (report "working_capital").collections.journal}}
+<details class="balances" open><summary>Account balances · USD</summary><div class="balancegrid">
+{{range .Balances}}<section><small>{{.Value}}</small><strong>{{show "jrn_amount" (decimal .Net)}}</strong>
+{{if .LeftLink}}<a href="{{.LeftLink}}">Dr {{show "jrn_amount" (decimal .Left)}} ↗</a>{{end}}
+{{if .RightLink}}<a href="{{.RightLink}}">Cr {{show "jrn_amount" (decimal .Right)}} ↗</a>{{end}}</section>
+{{else}}<p>Balances appear when the first entry posts.</p>{{end}}
+</div><p>Debits less credits across the journal. Select a side to filter the entries below.</p></details>
+{{end}}

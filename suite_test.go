@@ -1,0 +1,82 @@
+package erp_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+type suite struct {
+	t     *testing.T
+	h     http.Handler
+	token string
+}
+
+func open(t *testing.T, o bk.Options) *suite {
+	t.Helper()
+	a, e := bk.Open(o)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(a.Close)
+	return &suite{t, a.Handler(), ""}
+}
+func (a *suite) do(method, path, body string, status int) string {
+	a.t.Helper()
+	r := httptest.NewRequest(method, "http://localhost"+path, bytes.NewBufferString(body))
+	r.Header.Set("Accept", "application/json, text/event-stream")
+	if path == "/help" {
+		r.Header.Set("Accept", "text/html")
+	}
+	r.Header.Set("Content-Type", "application/json")
+	if strings.HasPrefix(path, "/actions/") {
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	}
+	if a.token != "" {
+		r.Header.Set("Authorization", "Bearer "+a.token)
+	} else {
+		r.SetBasicAuth("demo", "pass")
+	}
+	w := httptest.NewRecorder()
+	a.h.ServeHTTP(w, r)
+	if w.Code != status {
+		a.t.Fatalf("%s %s returned %d, wanted %d: %.350s", method, path, w.Code, status, w.Body.String())
+	}
+	return w.Body.String()
+}
+func (a *suite) get(path string) string { a.t.Helper(); return a.do("GET", path, "", 200) }
+func (a *suite) rpc(method, params string) string {
+	a.t.Helper()
+	resp := a.do("POST", "/mcp", fmt.Sprintf(`{"jsonrpc":"2.0","id":5,"method":"%s","params":%s}`, method, params), 200)
+	var out struct {
+		Result struct {
+			IsError bool
+			Content []struct{ Text string }
+		}
+		Error any
+	}
+	if json.Unmarshal([]byte(resp), &out) != nil || out.Error != nil {
+		a.t.Fatal(resp)
+	}
+	if out.Result.IsError {
+		a.t.Fatal(resp)
+	}
+	if len(out.Result.Content) > 0 {
+		return out.Result.Content[0].Text
+	}
+	return resp
+}
+func has(t *testing.T, s string, words ...string) {
+	t.Helper()
+	for _, w := range words {
+		if !strings.Contains(s, w) {
+			t.Fatalf("missing %q in %.360s", w, s)
+		}
+	}
+}

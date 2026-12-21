@@ -1,0 +1,19 @@
+{{$r:=.route}}{{$p:=presentation $r}}{{$root:=.}}
+<a class="full-page" href="/{{$r}}">← {{title $r}}</a>
+<div class="panelbody docbody">
+<small class="docnum">{{prefix $r}}-{{.id}}</small><h2>{{index . $p.Title}}</h2>
+<div class="doclink"><strong>{{show $p.Value (index . $p.Value)}}</strong><span class="docstate" data-state="{{index . $p.State}}">{{index . $p.State}}</span></div>
+<dl>{{range (resource $r).Fields}}{{if or .Private (and .Managed (ne .Ref "users")) (eq .Key "version" "id" "amount" "name" "status")}}{{continue}}{{end}}
+{{$value:=index $root .Name}}{{if $value}}<dt>{{.Label}}</dt><dd>{{if .Ref}}{{if eq .Ref "users"}}{{(record "users" $value).usr_name}}{{else}}<a data-open href="/{{.Ref}}/{{$value}}">{{recordTitle .Ref $value}} · #{{$value}} ↗</a>{{end}}{{else if eq .Type "date"}}{{date $value}}{{else}}{{$value}}{{end}}</dd>{{end}}{{end}}</dl>
+{{range commands $r .id}}
+<form class="docaction" id="{{.name}}-{{.id}}" action="/api/actions/{{.name}}" method="post">
+<input type="hidden" name="id" value="{{.id}}"><input type="hidden" name="version" value="{{.version}}">
+<p>{{.description}}</p>
+{{range .fields}}<label>{{.Label}}<input name="{{.Name}}" autocomplete="off" required {{if .Pattern}}pattern="{{.Pattern}}"{{end}} placeholder="e.g. PAY-2841"></label>{{end}}
+<button class="primary">{{.label}}</button></form>
+{{else}}{{if and (eq $r "purchases") (eq .pur_status "Requested")}}<p>A different employee must approve this purchase.</p>{{end}}{{end}}
+{{if eq $r "orders"}}{{range related "inv_sor_fk" .sor_id}}<a data-open class="related" href="/invoices/{{inv_id}}">Invoice #{{inv_id}} · {{inv_status}}<small><data>{{inv_amount}}</data> ↗</small></a>{{end}}{{end}}
+{{if eq $r "purchases"}}{{range related "bil_pur_fk" .pur_id}}<a data-open class="related" href="/bills/{{bil_id}}">Bill #{{bil_id}} · {{bil_status}}<small><data>{{bil_amount}}</data> ↗</small></a>{{end}}{{end}}
+{{if ne $r "postings"}}{{$key:="jrn_sor_fk"}}{{$source:=.id}}{{if eq $r "invoices"}}{{$source = .inv_sor_fk}}{{end}}{{if or (eq $r "purchases") (eq $r "bills")}}{{$key = "jrn_pur_fk"}}{{if eq $r "bills"}}{{$source = .bil_pur_fk}}{{end}}{{end}}
+{{range related $key $source}}<a class="related" data-open href="/postings/{{jrn_id}}">#{{jrn_id}} · {{jrn_debit}} / {{jrn_credit}}<small><data>{{jrn_amount}}</data> ↗</small></a>{{end}}{{end}}
+<activity-timeline></activity-timeline></div>

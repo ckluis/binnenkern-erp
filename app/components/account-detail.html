@@ -1,0 +1,13 @@
+{{$unpaid := scope (related "inv_acc_fk" .acc_id) "invoices" "open"}}
+<a class="doclink" href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">Open invoices · {{len $unpaid}}<strong>{{show "inv_amount" (total $unpaid "inv_amount")}} ↗</strong></a>
+{{range related "sor_acc_fk" .acc_id}}<a class="related" data-open href="/orders/{{sor_id}}">SO-{{sor_id}} · {{sor_name}}<small>{{sor_status}} ↗</small></a>{{end}}
+{{$deals := related "opp_acc_fk" .acc_id}}
+<div class="stats">
+  <section>Open<h2>{{show "opp_amount" (total (scope $deals "opportunities" "open") "opp_amount")}}</h2></section>
+  <section>Won<h2>{{show "opp_amount" (total (scope $deals "opportunities" "won") "opp_amount")}}</h2></section>
+</div>
+<dl><dt>Success owner</dt><dd>{{with .links.acc_usr_success_fk}}{{usr_name}}{{else}}Unassigned{{end}}</dd>
+<dt>Renewal</dt><dd>{{or .acc_renewalDate "Unknown"}}</dd><dt>ARR</dt><dd>{{if ne .acc_arr nil}}{{show "acc_arr" .acc_arr}}{{else}}Unknown{{end}}</dd>
+<dt>Health</dt><dd>{{if .acc_health}}{{label .acc_health}}{{else}}Unknown{{end}}</dd>
+<dt>Evidence</dt><dd>{{or .acc_healthReason "—"}}</dd><dt>Last review</dt><dd>{{date .acc_reviewDate}}</dd><dt>Industry</dt><dd>{{acc_industry}}</dd><dt>City</dt><dd>{{acc_city}}</dd><dt>Segment</dt><dd>{{acc_segment}}</dd>
+<dt>Owner</dt><dd><owner-name via="acc_usr_owner_fk"></owner-name></dd></dl>

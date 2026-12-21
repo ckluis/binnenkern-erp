@@ -1,0 +1,4 @@
+<button type="button" class="square" data-sidebar aria-label="Toggle sidebar">{{template "icon-sidebar"}}</button>
+<span>Operations</span>{{template "icon-right"}}<strong>{{title .route}}</strong><div class="spacer"></div>
+{{if eq .route "purchases"}}<a data-open class="primary" href="/create?resource=purchases&amp;pur_status=Requested">New purchase</a>{{end}}
+{{if canReport "working_capital"}}<a class="outline" href="/postings">Account balances ↗</a>{{end}}
