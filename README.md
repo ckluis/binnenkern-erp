@@ -4,7 +4,7 @@ An ERP built on [Binnenkern](https://github.com/ckluis/binnenkern), a Go framewo
 
 The goal is to push the framework. Each ERP feature tests its HTML and design capabilities as well as its engine. When the ERP needs something the framework lacks, the framework gets it, on the way to a framework for SaaS products.
 
-**Early preview** · [MIT](LICENSE) · Fictional data only
+**Early preview** · [Website](https://ckluis.github.io/binnenkern-erp/) · [MIT](LICENSE) · Fictional data only
 
 ## Run it
 

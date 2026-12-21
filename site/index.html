@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Binnenkern ERP: from won deal to paid invoice</title>
+<meta name="description" content="An open source CRM and ERP built on the Binnenkern framework. Follow one deal through its sales order, invoice, payment and journal entries.">
+<meta name="color-scheme" content="light">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Binnenkern ERP">
+<meta property="og:description" content="An open source CRM and ERP built on the Binnenkern framework.">
+<meta property="og:url" content="https://ckluis.github.io/binnenkern-erp/">
+<meta property="og:image" content="https://ckluis.github.io/binnenkern-erp/img/social.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235a4cd8'/%3E%3Cpath d='M9 10h14M9 16h14M9 22h8' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+:root{--paper:#fcfcff;--ink:#1b1d30;--accent:#5a4cd8;--dim:#5f6074;--edge:#dfdfed;--wash:#f2f1fb;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+html{scroll-behavior:smooth;scroll-padding-top:32px}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 -apple-system,BlinkMacSystemFont,Inter,Helvetica,Arial,sans-serif;letter-spacing:-.012em;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,ol,pre,figure{margin:0;padding:0}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px;border-radius:4px}
+img{display:block;width:100%;height:auto}
+header,main>section,footer{width:min(90%,1180px);margin-inline:auto}
+header,footer,nav,.brand,.row{display:flex;align-items:center}
+header{padding:24px 0;gap:28px;justify-content:space-between}
+.brand{gap:10px;font-weight:650;font-size:20px;letter-spacing:-.04em;text-decoration:none}
+.brand svg{width:28px}
+nav{gap:28px;font-size:15px}
+nav a,footer a{text-decoration:none;color:var(--dim)}
+nav a:hover,footer a:hover{color:var(--ink)}
+h1{font-size:clamp(44px,7vw,88px);line-height:1;letter-spacing:-.06em;font-weight:600;max-width:12ch;text-wrap:balance}
+h2{font-size:clamp(32px,4vw,50px);line-height:1.06;letter-spacing:-.05em;font-weight:600;text-wrap:balance}
+h3{font-size:24px;line-height:1.2;letter-spacing:-.035em;font-weight:600}
+p{color:var(--dim);max-width:60ch}
+.hero{padding:clamp(40px,7vw,88px) 0 0}
+.lead{display:grid;grid-template-columns:1.5fr 1fr;gap:6%;align-items:end}
+.lead p{font-size:19px}
+.row{gap:22px;margin-top:26px;flex-wrap:wrap}
+.btn{background:var(--accent);color:#fff;text-decoration:none;font-weight:560;padding:12px 20px;border-radius:10px}
+.btn:hover{background:#483bc0}
+.row a:not(.btn),.more{color:var(--accent);font-weight:540;text-underline-offset:4px}
+.shot{border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:#fff}
+.hero .shot{margin-top:clamp(40px,5vw,64px);box-shadow:0 30px 80px #2f258022}
+figcaption{font-size:14px;color:var(--dim);margin-top:14px}
+.part{padding:clamp(80px,10vw,136px) 0 0}
+.top{display:grid;gap:16px;margin-bottom:clamp(32px,5vw,60px)}
+.top p{font-size:19px}
+.steps{list-style:none}
+.steps li{display:grid;grid-template-columns:1fr 1.25fr;gap:7%;align-items:center;padding:clamp(28px,4vw,52px) 0;border-top:1px solid var(--edge)}
+.steps p{margin-top:12px}
+.steps .shot,.duo .shot{padding:20px 14px 16px;background:linear-gradient(#fff,#fff) padding-box}
+.after{margin-top:20px}
+.duo{display:grid;grid-template-columns:1fr 1.15fr;gap:7%;align-items:center}
+.duo>*{min-width:0}
+.duo p{margin-top:18px}
+.band{background:var(--wash);margin-top:clamp(80px,10vw,136px);padding:clamp(64px,8vw,104px) 5%;width:100%!important}
+.band .duo{max-width:1180px;margin:auto}
+pre{font:14px/1.7 var(--mono);letter-spacing:0;overflow-x:auto;background:#1c1d33;color:#e9e8f8;border-radius:14px;padding:26px}
+pre b{color:#b5abff;font-weight:500}
+code{font:.88em var(--mono);letter-spacing:0}
+.run pre{margin-top:28px}
+footer{margin-top:clamp(80px,10vw,128px);border-top:1px solid var(--edge);padding:30px 0 40px;gap:12px 28px;flex-wrap:wrap;font-size:15px;color:var(--dim)}
+footer span{margin-right:auto}
+@media(max-width:820px){.lead,.duo,.steps li{grid-template-columns:minmax(0,1fr);gap:26px}nav a:not(:last-child){display:none}pre{font-size:13px;padding:20px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<header><a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#5a4cd8"/><path d="M9 10h14M9 16h14M9 22h8" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>Binnenkern ERP</a>
+<nav aria-label="Main"><a href="#deal">Follow a deal</a><a href="#purchase">Purchasing</a><a href="#run">Run it</a><a href="https://github.com/ckluis/binnenkern-erp">GitHub</a></nav></header>
+<main>
+<section class="hero"><div class="lead"><h1>From won deal to paid invoice.</h1>
+<div><p>An open source CRM and ERP in one workspace. Sales, fulfillment, purchasing and finance work from the same records.</p>
+<div class="row"><a class="btn" href="#run">Run it locally</a><a href="https://github.com/ckluis/binnenkern-erp">View the source</a></div></div></div>
+<figure><div class="shot"><picture><source media="(max-width:600px)" srcset="img/orders-s.webp" width="780" height="1120"><img src="img/orders.webp" width="2560" height="1360" alt="The sales orders screen, with totals to pay, to collect, awaiting release and awaiting approval above a list of three orders."></picture></div>
+<figcaption>The running app with fictional data. Its sample company workspace is called Fieldwork.</figcaption></figure></section>
+
+<section class="part" id="deal"><div class="top"><h2>Follow one deal</h2><p>Northwind is about to sign for $185,000. Here is what the app does with it, from proposal to cash.</p></div>
+<ol class="steps">
+<li><div><h3>Sales wins the deal</h3><p>The rep moves Route optimization to Closed won. The app books a sales order and creates an onboarding task for customer success.</p></div><div class="shot"><img loading="lazy" src="img/deal.webp" width="1200" height="690" alt="Route optimization in the Proposal stage, worth $185,000."></div></li>
+<li><div><h3>Fulfillment releases the order</h3><p>The order keeps the amount from the moment the deal was won. It links back to the deal and the customer, and offers the one action that applies now.</p></div><div class="shot"><img loading="lazy" src="img/order.webp" width="1200" height="780" alt="Sales order 3 with status Booked and a Release order button."></div></li>
+<li><div><h3>Delivery creates the invoice</h3><p>Confirming delivery issues an invoice due in 30 days and posts a journal entry: debit receivables, credit sales.</p></div><div class="shot"><img loading="lazy" src="img/delivered.webp" width="1200" height="650" alt="The same order marked Delivered, with links to invoice 2 and its journal entry."></div></li>
+<li><div><h3>Finance records the payment</h3><p>A payment needs its own settlement reference, so the same bank transfer can’t close two invoices. The second entry moves the amount from receivables to cash.</p></div><div class="shot"><img loading="lazy" src="img/paid.webp" width="1200" height="810" alt="Invoice 2 marked Paid with settlement reference BANK-42 and two journal entries."></div></li>
+</ol>
+<figure class="after"><div class="shot"><picture><source media="(max-width:600px)" srcset="img/journal-s.webp" width="780" height="1520"><img loading="lazy" src="img/journal.webp" width="2560" height="1460" alt="The journal with account balances for cash, expenses, payables, receivables and sales above four entries."></picture></div><figcaption>The journal afterwards. Cash is up $185,000, and each balance links to the entries behind it.</figcaption></figure></section>
+
+<section class="part" id="purchase"><div class="duo"><div><h2>Nobody approves their own purchase</h2><p>The server records who asked for a purchase, and a different employee has to approve it. Hiding a button isn’t enough: the same rule applies to the API and to agents.</p><p>When the service arrives, the receipt creates the supplier bill and its journal entry.</p></div><div class="shot"><img loading="lazy" src="img/purchase.webp" width="1200" height="476" alt="A $12,500 purchase requested by Alex Morgan, with the note that a different employee must approve it."></div></div></section>
+
+<section class="band"><div class="duo"><div><h2>One definition behind every button</h2><p>This is the action finance uses to record a payment. <a class="more" href="https://ckluis.github.io/binnenkern/">Binnenkern</a>, the Go framework underneath, turns it into the button, the API call, the Help answer and the tool an AI agent can use.</p><p>The ERP exists to push that framework. When a screen needs something the framework can’t do, the framework gets it.</p></div>
+<pre tabindex="0" aria-label="Excerpt from app.json"><b>"collect_invoice"</b>: {
+  "Label": "Record full payment",
+  "Resource": "invoices",
+  "Require": { "inv_status": "Open" },
+  "Inputs": ["inv_reference"],
+  "Set": { "inv_status": "Paid" }
+}</pre></div></section>
+
+<section class="part run" id="run"><h2>Run it on your machine</h2>
+<pre tabindex="0" aria-label="Commands to run the ERP">git clone https://github.com/ckluis/binnenkern
+git clone https://github.com/ckluis/binnenkern-erp
+cd binnenkern-erp
+go tool binnenkern dev -app app -port 8183</pre>
+<p style="margin-top:22px">You need Go 1.25 or later. There is no database to set up and no frontend build. Then open <code>127.0.0.1:8183/app/orders</code>. The demo lets anyone who can reach it edit, so keep it on your own machine.</p>
+<p style="margin-top:14px">It isn’t ready to run a business yet. The README lists <a class="more" href="https://github.com/ckluis/binnenkern-erp#what-is-missing">what is still missing</a>.</p></section>
+</main>
+<footer><span>Binnenkern ERP, MIT licensed</span><a href="https://ckluis.github.io/binnenkern/">The framework</a><a href="https://github.com/ckluis/binnenkern-erp">GitHub</a></footer>
+</body></html>
