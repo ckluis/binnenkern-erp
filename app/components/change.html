@@ -1,0 +1,1 @@
+{{$by := difference .now .was}}<span class="change">{{if eq $by 0.0}}Same as {{.before}}{{else if gt $by 0.0}}{{show "jln_debit" $by}} more than {{.before}}{{else}}{{show "jln_debit" (difference 0.0 $by)}} less than {{.before}}{{end}}</span>

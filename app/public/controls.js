@@ -71,4 +71,10 @@
  document.addEventListener('change',e=>{
   if(e.target.matches('[data-all]'))for(const check of app.querySelectorAll('[name=_rows]'))check.checked=e.target.checked
  })
+ // A long menu opens where the current page is.
+ const here=[...sidebar.querySelectorAll('a[href]')].find(a=>!a.search&&(location.pathname===a.pathname||location.pathname.startsWith(a.pathname+'/')))
+ if(here){
+  const top=here.offsetTop-sidebar.offsetTop
+  if(top+here.offsetHeight>sidebar.clientHeight-(sidebar.querySelector('footer')?.offsetHeight||0))sidebar.scrollTop=top-sidebar.clientHeight/2
+ }
 })()

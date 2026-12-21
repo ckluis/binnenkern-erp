@@ -34,11 +34,11 @@ func TestRoleScreens(t *testing.T) {
 	pages := map[string]string{
 		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
 		"buyer":   "purchases suppliers receipts returns products search",
-		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger search",
+		"finance": "orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods search",
 	}
 	closed := map[string]string{
-		"ops":     "invoices bills payments postings ledger accounts opportunities contacts forecast today",
-		"buyer":   "orders invoices bills payments postings ledger credits accounts opportunities",
+		"ops":     "invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today",
+		"buyer":   "orders invoices bills payments postings ledger income balance periods credits accounts opportunities",
 		"finance": "accounts opportunities contacts forecast today",
 	}
 	for token, list := range pages {

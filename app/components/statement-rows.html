@@ -1,0 +1,5 @@
+{{$s := .}}<tr class="group"><th colspan="4" scope="rowgroup">{{.title}}</th></tr>
+{{range .accounts}}{{$id := .lac_id}}{{$now := 0.0}}{{$was := 0.0}}{{range $s.now}}{{if same .Value $id}}{{$now = decimal .Net}}{{end}}{{end}}{{range $s.was}}{{if same .Value $id}}{{$was = decimal .Net}}{{end}}{{end}}{{if $s.credit}}{{$now = difference 0.0 $now}}{{$was = difference 0.0 $was}}{{end}}
+{{if or (ne $now 0.0) (ne $was 0.0)}}<tr><td><a class="docnum" href="/ledger/{{lac_id}}?period={{$s.period}}">{{lac_id}}</a></td><td><a class="rowtitle" href="/ledger/{{lac_id}}?period={{$s.period}}">{{lac_name}}</a></td><td class="num">{{if ne $now 0.0}}{{exact "jln_debit" $now}}{{else}}<span class="nil">–</span>{{end}}</td><td class="num quiet">{{if ne $was 0.0}}{{exact "jln_debit" $was}}{{else}}<span class="nil">–</span>{{end}}</td></tr>{{end}}{{end}}
+{{with .extra}}<tr><td></td><td>{{.label}}</td><td class="num">{{exact "jln_debit" .now}}</td><td class="num quiet">{{exact "jln_debit" .was}}</td></tr>{{end}}
+<tr class="subtotal"><td></td><td>{{.label}}</td><td class="num">{{exact "jln_debit" .total}}</td><td class="num quiet">{{exact "jln_debit" .before}}</td></tr>

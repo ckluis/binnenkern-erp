@@ -636,6 +636,13 @@
           "Income",
           "Expense"
         ]
+      },
+      {
+        "name": "lac_direct",
+        "label": "Cost of sales",
+        "type": "boolean",
+        "description": "Set to Yes for an expense that comes with each sale. The profit and loss statement takes it off before gross profit.",
+        "default": false
       }
     ]
   },
@@ -3508,6 +3515,59 @@
         "description": "The return that took these goods out of stock.",
         "key": "return",
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "periods",
+    "table": "accounting_period_per",
+    "fields": [
+      {
+        "name": "per_id",
+        "label": "Period ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "per_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "per_name",
+        "label": "Note",
+        "type": "string",
+        "description": "What was checked before closing.",
+        "limit": 160,
+        "default": "Month end"
+      },
+      {
+        "name": "per_end",
+        "label": "Closed through",
+        "type": "date",
+        "description": "Last day that is closed. Every earlier day is closed too.",
+        "default": "$lastMonthEnd",
+        "unique": true
+      },
+      {
+        "name": "per_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Nothing can be posted on a closed day.",
+        "enum": [
+          "Closed",
+          "Open"
+        ],
+        "default": "Closed"
+      },
+      {
+        "name": "per_usr_fk",
+        "label": "Closed by",
+        "type": "integer",
+        "description": "Employee who closed the period.",
+        "key": "closer",
+        "managed": true
       }
     ]
   },

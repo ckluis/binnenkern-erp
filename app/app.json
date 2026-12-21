@@ -1114,6 +1114,17 @@
           ]
         }
       ]
+    },
+    "periods": {
+      "closed": [
+        {
+          "Field": "per_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -1963,6 +1974,87 @@
         "ret_used",
         "bil_used"
       ]
+    },
+    {
+      "Title": "Profit and loss",
+      "Terms": [
+        "profit and loss",
+        "income statement",
+        "net income",
+        "gross profit",
+        "margin"
+      ],
+      "Tool": "report_income",
+      "Answer": "Choose a month, quarter or year. Income less cost of sales is gross profit. Less the other expenses it is net income. Every amount opens the entries behind it.",
+      "Link": "/income",
+      "Fields": [
+        "jln_debit",
+        "jln_credit",
+        "lac_direct"
+      ]
+    },
+    {
+      "Title": "Balance sheet",
+      "Terms": [
+        "balance sheet",
+        "assets and liabilities",
+        "financial position"
+      ],
+      "Tool": "report_balance",
+      "Answer": "Shows what the company owns and owes at the end of a period. Earnings to date are income less expenses since the first entry.",
+      "Link": "/balance",
+      "Fields": [
+        "jln_debit",
+        "jln_credit",
+        "lac_type"
+      ]
+    },
+    {
+      "Title": "Close a period",
+      "Terms": [
+        "close a period",
+        "close the month",
+        "close the books",
+        "month end",
+        "lock postings"
+      ],
+      "Answer": "Open Closing, check the list and close the month. Nothing can then be posted on those days. An administrator can reopen the latest period.",
+      "Link": "/periods",
+      "Fields": [
+        "per_end",
+        "per_status"
+      ]
+    },
+    {
+      "Title": "Reopen a closed period",
+      "Terms": [
+        "reopen a closed period",
+        "reopen_period",
+        "unlock a month",
+        "post in a closed period"
+      ],
+      "Tool": "act_reopen_period",
+      "Answer": "An administrator opens Closing and chooses Reopen on the latest period. Correct the entries, then close it again.",
+      "Link": "/periods",
+      "Fields": [
+        "per_status",
+        "per_end"
+      ]
+    },
+    {
+      "Title": "Close a period again",
+      "Terms": [
+        "close a period again",
+        "close_again",
+        "close a reopened month"
+      ],
+      "Tool": "act_close_again",
+      "Answer": "Open Closing and choose Close again on the reopened period.",
+      "Link": "/periods",
+      "Fields": [
+        "per_status",
+        "per_end"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2170,6 +2262,70 @@
           "Resource": "products",
           "Scope": "low",
           "Items": true
+        }
+      },
+      "Metrics": {}
+    },
+    "income": {
+      "Description": "Debits, credits and the difference for every ledger account in a period, next to the period before.",
+      "Collections": {
+        "now": {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
+        },
+        "before": {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Offset": -1,
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
+        }
+      },
+      "Metrics": {}
+    },
+    "balance": {
+      "Description": "Balance of every ledger account at the end of a period, next to the period before.",
+      "Collections": {
+        "now": {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Until": true,
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
+        },
+        "before": {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Until": true,
+          "Offset": -1,
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
         }
       },
       "Metrics": {}
@@ -2682,6 +2838,28 @@
           "rtu_status": "Posted"
         }
       }
+    },
+    "reopen_period": {
+      "Label": "Reopen",
+      "Description": "Allow entries on these days again. Reopen the latest period first.",
+      "Resource": "periods",
+      "Require": {
+        "per_status": "Closed"
+      },
+      "Set": {
+        "per_status": "Open"
+      }
+    },
+    "close_again": {
+      "Label": "Close again",
+      "Description": "Close these days again after a correction.",
+      "Resource": "periods",
+      "Require": {
+        "per_status": "Open"
+      },
+      "Set": {
+        "per_status": "Closed"
+      }
     }
   },
   "Policies": {
@@ -2843,7 +3021,8 @@
         "users",
         "returns",
         "credit_uses",
-        "return_uses"
+        "return_uses",
+        "periods"
       ],
       "Actions": [
         "collect_invoice",
@@ -2854,12 +3033,15 @@
         "reverse_entry",
         "refund_return",
         "use_credit",
-        "use_return"
+        "use_return",
+        "close_again"
       ],
       "Reports": [
         "working_capital",
         "trial_balance",
-        "stock"
+        "stock",
+        "income",
+        "balance"
       ],
       "Pages": [
         "orders",
@@ -2876,11 +3058,15 @@
         "postings",
         "ledger",
         "search",
-        "create"
+        "create",
+        "income",
+        "balance",
+        "periods"
       ],
       "Create": [
         "postings",
-        "ledger"
+        "ledger",
+        "periods"
       ],
       "Edit": [
         "ledger"
@@ -3961,6 +4147,30 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_use_return"
+    },
+    "income": {
+      "question": "Profit and loss",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_income"
+    },
+    "balance": {
+      "question": "Balance sheet",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_balance"
+    },
+    "reopen_period": {
+      "question": "Reopen a closed period",
+      "role": "admin",
+      "expect": "available",
+      "tool": "act_reopen_period"
+    },
+    "close_again": {
+      "question": "Close a period again",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_close_again"
     }
   },
   "Stewards": {
@@ -4348,6 +4558,15 @@
         "rtl_rate",
         "rtl_amount"
       ]
+    },
+    "periods": {
+      "Title": "per_name",
+      "State": "per_status",
+      "Views": [],
+      "Columns": [
+        "per_end",
+        "per_status"
+      ]
     }
   },
   "Quality": {
@@ -4641,6 +4860,25 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "per_status": {
+      "Resource": "periods",
+      "Allowed": {
+        "": [
+          "Closed"
+        ],
+        "Closed": [
+          "Open"
+        ],
+        "Open": [
+          "Closed"
+        ]
+      },
+      "Via": {
+        "Open": "reopen_period"
+      },
+      "ActionOnly": true,
+      "Creator": "per_usr_fk"
     }
   },
   "Lines": {
@@ -4708,23 +4946,40 @@
       {
         "lac_id": 1200,
         "lac_name": "Inventory",
-        "lac_type": "Asset"
+        "lac_type": "Asset",
+        "lac_direct": false
       },
       {
         "lac_id": 5000,
         "lac_name": "Cost of sales",
-        "lac_type": "Expense"
+        "lac_type": "Expense",
+        "lac_direct": true
       },
       {
         "lac_id": 5100,
         "lac_name": "Stock adjustments",
-        "lac_type": "Expense"
+        "lac_type": "Expense",
+        "lac_direct": true
       },
       {
         "lac_id": 1300,
         "lac_name": "Tax to reclaim",
-        "lac_type": "Asset"
+        "lac_type": "Asset",
+        "lac_direct": false
       }
     ]
+  },
+  "Locks": {
+    "books": {
+      "Resource": "periods",
+      "Scope": "closed",
+      "Date": "per_end",
+      "Dates": [
+        "jrn_date",
+        "mov_date",
+        "cnt_date"
+      ],
+      "Message": "The books are closed through {date}. Use a later date."
+    }
   }
 }

@@ -30,6 +30,8 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Returns to a supplier:** credit a receipt in full or line by line, and choose how many units leave the shelf. The credit first lowers the bill. What you had already paid becomes a refund to receive. Goods leave stock at their average cost, and any difference with the credit goes to Stock adjustments.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
+- **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
+- **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Roles:** fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
@@ -49,11 +51,14 @@ Set `BINNENKERN_IDENTITIES` to its absolute path and start the app. The browser 
 
 ## What is missing
 
+The main gaps:
+
 - Undoing a credit note, a return or the use of a credit. All three are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
 - Warehouses, serial numbers and batches. Each product has one quantity.
 - More than one tax rate per line, and a tax return.
-- More than one currency or company, and closing an accounting period.
+- Quotations, printed documents, bank reconciliation and payment reminders.
+- More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
 
 ## Update it

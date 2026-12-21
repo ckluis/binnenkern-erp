@@ -20,10 +20,13 @@
 {{if may "open" "deliveries"}}<a href="/deliveries">{{template "icon-out"}}Deliveries</a>{{end}}
 {{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}
 {{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with scope (rows "returns") "returns" "to_receive"}}{{len .}}{{end}}</b></a>{{end}}
-{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger")}}<h5>Finance</h5>{{end}}
+{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
 {{if may "open" "postings"}}<a href="/postings">{{template "icon-list"}}Journal</a>{{end}}
 {{if may "open" "ledger"}}<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>{{end}}
+{{if may "open" "income"}}<a href="/income">{{template "icon-reports"}}Profit &amp; loss</a>{{end}}
+{{if may "open" "balance"}}<a href="/balance">{{template "icon-board"}}Balance sheet</a>{{end}}
+{{if may "open" "periods"}}<a href="/periods">{{template "icon-calendar"}}Closing</a>{{end}}
 {{if may "open" "opportunities"}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}

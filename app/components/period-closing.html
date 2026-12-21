@@ -1,0 +1,15 @@
+{{$last := closedThrough "books"}}{{$ledger := (report "trial_balance" "all").collections.ledger}}
+{{$first := today 0}}{{range rows "postings"}}{{if lt .jrn_date $first}}{{$first = .jrn_date}}{{end}}{{end}}
+{{$next := ""}}{{range periods "month" 60}}{{$end := (periodSpan .).until}}{{if and (lt $end (today 0)) (gt $end $last) (ge $end $first)}}{{$next = .}}{{end}}{{end}}
+<div class="doc narrow"><header class="dochead"><div class="doctitle"><div><h1>Closing</h1><p>{{if $last}}{{periodName (printf "..%s" $last)}} the books are closed. New entries need a later date.{{else}}Nothing is closed yet.{{end}}</p></div></div></header>
+{{if $next}}{{$end := (periodSpan $next).until}}{{$r := report "income" $next}}{{$entries := len (periodRows (rows "postings") "jrn_date" $next)}}
+<section class="closebox"><h4>Next: {{periodName $next}}</h4><ul class="checks">
+<li data-ok="{{same $ledger.ExactTotal $ledger.Less}}">{{template "icon-check"}}<span>{{if same $ledger.ExactTotal $ledger.Less}}Debits and credits are in balance{{else}}Debits and credits differ{{end}}</span><a href="/ledger">Accounts</a></li>
+<li data-ok="true">{{template "icon-check"}}<span>{{$entries}} {{if eq $entries 1}}entry{{else}}entries{{end}} in {{periodName $next}}</span><a href="/income?period={{$next}}">Profit &amp; loss</a></li>
+{{$late := where (scope (rows "bills") "bills" "open") "bil_due" "lte" $end}}{{with $late}}<li>{{template "icon-clock"}}<span>{{len .}} {{if eq (len .) 1}}bill was{{else}}bills were{{end}} due by then and {{if eq (len .) 1}}is{{else}}are{{end}} still open</span><a href="/bills?scope=open">Payables</a></li>{{end}}
+{{$owed := where (scope (rows "invoices") "invoices" "open") "inv_due" "lte" $end}}{{with $owed}}<li>{{template "icon-clock"}}<span>{{len .}} {{if eq (len .) 1}}invoice was{{else}}invoices were{{end}} due by then and {{if eq (len .) 1}}is{{else}}are{{end}} still open</span><a href="/invoices?scope=open">Receivables</a></li>{{end}}</ul>
+{{if may "create" "periods"}}<form action="/actions/periods" method="post"><input type="hidden" name="per_end" value="{{$end}}"><label>Note<input name="per_name" value="Month end" maxlength="160" required></label><button class="primary">Close {{periodName $next}}</button></form>{{end}}</section>
+{{else}}<section class="closebox"><h4>Everything up to last month is closed</h4><p class="quiet">The current month can be closed when it is over.</p></section>{{end}}
+<h4 class="sub">History</h4><div class="sheet"><table class="lines closings"><thead><tr><th>Closed</th><th>Note</th><th>By</th><th>Status</th><th></th></tr></thead><tbody>
+{{range orderBy (rows "periods") "-per_end"}}<tr><td>{{periodName (printf "..%s" .per_end)}}</td><td class="wide">{{per_name}}</td><td>{{recordTitle "users" .per_usr_fk}}</td><td><span class="docstate" data-state="{{per_status}}">{{per_status}}</span></td><td class="num">{{if or (ne .per_status "Closed") (eq .per_end $last)}}{{template "document-actions" (dict "route" "periods" "id" .per_id)}}{{end}}</td></tr>
+{{else}}<tr><td colspan="5"><p class="nil">No period has been closed.</p></td></tr>{{end}}</tbody></table></div></div>

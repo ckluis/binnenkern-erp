@@ -1,4 +1,4 @@
-{{range commands .route .id}}{{$quiet := or (eq .name "cancel_order" "reopen_order" "void_invoice" "close_order") (eq .name "cancel_purchase" "reverse_entry" "close_purchase" "count_stock" "credit_invoice" "return_receipt") (eq .name "use_credit" "use_return")}}{{$box := printf "%s-%v" .name .id}}
+{{range commands .route .id}}{{$quiet := or (eq .name "cancel_order" "reopen_order" "void_invoice" "close_order") (eq .name "cancel_purchase" "reverse_entry" "close_purchase" "count_stock" "credit_invoice" "return_receipt") (eq .name "use_credit" "use_return" "reopen_period" "close_again")}}{{$box := printf "%s-%v" .name .id}}
 <button type="button" class="{{if $quiet}}outline{{else}}primary{{end}}" popovertarget="{{$box}}">{{.label}}</button>
 <form popover id="{{$box}}" class="actionbox{{if .lines}} picking{{end}}" action="/api/actions/{{.name}}" method="post" {{if .fields}}data-preview{{end}}>
 <strong>{{.label}}</strong><p>{{.description}}</p>
