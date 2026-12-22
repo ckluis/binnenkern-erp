@@ -34,6 +34,14 @@
 {{if may "open" "recurring_bills"}}<a href="/recurring_bills">{{template "icon-repeat"}}Recurring bills</a>{{end}}
 {{if may "open" "email_templates"}}<a href="/email_templates">{{template "icon-mail"}}Email templates</a>{{end}}
 {{if may "open" "schedules"}}<a href="/schedules">{{template "icon-clock"}}Schedules</a>{{end}}
+{{if or (may "open" "works") (may "open" "planning") (may "open" "shop")}}<h5>Production</h5>{{end}}
+{{if may "open" "works"}}<a href="/works">{{template "icon-tasks"}}Work orders<b data-region="works-late" title="Late">{{with tally "works" "late"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "shop"}}<a href="/shop">{{template "icon-clock"}}Shop floor</a>{{end}}
+{{if may "open" "planning"}}<a href="/planning">{{template "icon-calendar"}}Planning</a>{{end}}
+{{if may "open" "capacity"}}<a href="/capacity">{{template "icon-board"}}Capacity</a>{{end}}
+{{if may "open" "boms"}}<a href="/boms">{{template "icon-list"}}Bills of materials</a>{{end}}
+{{if may "open" "workstations"}}<a href="/workstations">{{template "icon-home"}}Workstations</a>{{end}}
+{{if may "open" "production"}}<a href="/production">{{template "icon-reports"}}Production figures</a>{{end}}
 {{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}

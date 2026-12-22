@@ -71,7 +71,7 @@ func TestWarehouses(t *testing.T) {
 	}
 	a := open(t, o)
 	a.placesAgree()
-	has(t, a.get("/stock"), "Reno depot", "$107,422.00")
+	has(t, a.get("/stock"), "Reno depot", "$114,478.19")
 	// On 20 November the sensors were between the two warehouses.
 	has(t, a.get("/stock?on=2026-11-20"), "In transit", "140")
 	has(t, a.get("/api/reports/stock_on?period=2026-11-20..2026-11-20"), `"Net":140`)
@@ -203,7 +203,7 @@ func TestReordering(t *testing.T) {
 	a.do("POST", "/api/actions/reserve_order", `{"id":6,"version":1}`, 403)
 	// Five tablets will be left once the open order and purchase are done.
 	has(t, a.get("/api/products/8"), `"prd_projected":5`, `"prd_short":15`, `"prd_suggest":20`)
-	has(t, a.get("/reorder"), "Ridgeline Devices", "2 products", "No supplier yet", "$21,800.00")
+	has(t, a.get("/reorder"), "Ridgeline Devices", "2 products", "No supplier yet", "$22,110.00")
 	has(t, a.act("order_stock", 6, "", 200), `"sup_low":0`)
 	purchases := a.list("purchases")
 	made := purchases[len(purchases)-1]

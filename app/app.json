@@ -882,6 +882,23 @@
             "0"
           ]
         }
+      ],
+      "to_make": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_to_make",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "invoices": {
@@ -1187,6 +1204,16 @@
           "Op": "eq",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "coming": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Requested",
+            "Approved"
           ]
         }
       ]
@@ -1530,6 +1557,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "prd_made",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
         }
       ],
       "services": [
@@ -1554,6 +1588,64 @@
           "Op": "eq",
           "Values": [
             "hour"
+          ]
+        }
+      ],
+      "to_make": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_made",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_short",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "prd_planned",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "made": [
+        {
+          "Field": "prd_made",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "makeable": [
+        {
+          "Field": "prd_bom_usual_fk",
+          "Op": "present"
+        }
+      ],
+      "dismantled": [
+        {
+          "Field": "prd_bom_usual_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "prd_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -3038,6 +3130,568 @@
           "Op": "lt",
           "Values": [
             "today"
+          ]
+        }
+      ]
+    },
+    "workstations": {
+      "active": [
+        {
+          "Field": "wks_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "boms": {
+      "draft": [
+        {
+          "Field": "bom_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "bom_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "retired": [
+        {
+          "Field": "bom_status",
+          "Op": "eq",
+          "Values": [
+            "Retired"
+          ]
+        }
+      ],
+      "startable": [
+        {
+          "Field": "bom_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Retired"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "bom_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Retired"
+          ]
+        }
+      ]
+    },
+    "works": {
+      "planned": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "released": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        }
+      ],
+      "timed": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "wor_auto",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "in_progress": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        }
+      ],
+      "coming": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        }
+      ],
+      "workable": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "due_soon": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_due",
+          "Op": "lte",
+          "Values": [
+            "in7days"
+          ]
+        }
+      ],
+      "to_release": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "wor_start",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_issue": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_missing",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "returnable": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_issued",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "cancellable": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released"
+          ]
+        },
+        {
+          "Field": "wor_issued",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wor_hours",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wor_running",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "untouched": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "wor_issued",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wor_hours",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wor_running",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "reservable": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_unreserved",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "reserved": [
+        {
+          "Field": "wor_reserved",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_finish": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_steps",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wor_remaining",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "complete": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_remaining",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "recent": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        },
+        {
+          "Field": "wor_ended",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        },
+        {
+          "Field": "wor_ended",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        },
+        {
+          "Field": "wor_ended",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ]
+    },
+    "work_materials": {
+      "needed": [
+        {
+          "Field": "wom_state",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "wom_state",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        }
+      ]
+    },
+    "work_operations": {
+      "open": [
+        {
+          "Field": "wop_state",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wop_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "doable": [
+        {
+          "Field": "wop_state",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wop_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "work_times": {
+      "running": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ],
+      "recent": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        },
+        {
+          "Field": "wtm_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        },
+        {
+          "Field": "wtm_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        },
+        {
+          "Field": "wtm_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ]
+    },
+    "outputs": {
+      "recent": [
+        {
+          "Field": "out_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "out_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "out_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
           ]
         }
       ]
@@ -5600,6 +6254,395 @@
         "prd_warranty",
         "eqp_until",
         "eqp_serial"
+      ]
+    },
+    {
+      "Title": "Use a bill of materials",
+      "Terms": [
+        "activate_bom",
+        "activate a bill of materials",
+        "approve a recipe"
+      ],
+      "Tool": "act_activate_bom",
+      "Answer": "Open the draft and choose Activate. New work orders copy it, and the version before it is retired.",
+      "Link": "/boms?scope=draft",
+      "Fields": [
+        "bom_status",
+        "prd_bom_usual_fk"
+      ]
+    },
+    {
+      "Title": "Stop using a bill of materials",
+      "Terms": [
+        "retire_bom",
+        "retire a bill of materials"
+      ],
+      "Tool": "act_retire_bom",
+      "Answer": "Choose Retire on an active bill of materials. Work orders that copied it stay as they are.",
+      "Link": "/boms?scope=active",
+      "Fields": [
+        "bom_status"
+      ]
+    },
+    {
+      "Title": "Change a bill of materials",
+      "Terms": [
+        "revise_bom",
+        "new version of a bill of materials",
+        "change a recipe",
+        "revise components"
+      ],
+      "Tool": "act_revise_bom",
+      "Answer": "An active bill of materials cannot change. Choose New version, change the draft, and activate it.",
+      "Link": "/boms?scope=active",
+      "Fields": [
+        "bom_number",
+        "bom_bom_before_fk"
+      ]
+    },
+    {
+      "Title": "Planned cost of a product",
+      "Terms": [
+        "set_cost",
+        "planned cost of a product",
+        "standard cost"
+      ],
+      "Tool": "act_set_cost",
+      "Answer": "The bill of materials shows what a product costs on every level. Choose Set planned cost to use that in plans. The stock keeps its real cost.",
+      "Link": "/boms",
+      "Fields": [
+        "prd_cost",
+        "prd_estimate"
+      ]
+    },
+    {
+      "Title": "Plan a work order for a product",
+      "Terms": [
+        "make_product",
+        "plan work for a product",
+        "manufacture a product",
+        "produce a product"
+      ],
+      "Tool": "act_make_product",
+      "Answer": "Choose Plan work on the product and say how many and by when. Materials and operations come from its bill of materials.",
+      "Link": "/planning",
+      "Fields": [
+        "wor_quantity",
+        "wor_due"
+      ]
+    },
+    {
+      "Title": "Make what an order needs",
+      "Terms": [
+        "make_order",
+        "plan work for a sales order",
+        "make to order"
+      ],
+      "Tool": "act_make_order",
+      "Answer": "Choose Plan work on the sales order. Each line that is made here and not reserved gets a work order.",
+      "Link": "/orders?scope=to_make",
+      "Fields": [
+        "sor_to_make",
+        "wor_sor_fk"
+      ]
+    },
+    {
+      "Title": "When a customer expects an order",
+      "Terms": [
+        "date_order",
+        "promised date",
+        "change the promised date",
+        "customer delivery date"
+      ],
+      "Tool": "act_date_order",
+      "Answer": "Set Promised for on the order, or choose Change promised date later. Planning works towards that day.",
+      "Link": "/orders",
+      "Fields": [
+        "sor_due"
+      ]
+    },
+    {
+      "Title": "When a purchase arrives",
+      "Terms": [
+        "date_purchase",
+        "expected date of a purchase",
+        "arrival date"
+      ],
+      "Tool": "act_date_purchase",
+      "Answer": "Set Expected on the purchase, or choose Change expected date. Planning counts on the goods from that day.",
+      "Link": "/purchases",
+      "Fields": [
+        "pur_due"
+      ]
+    },
+    {
+      "Title": "Buy what planning asks for",
+      "Terms": [
+        "buy_planned",
+        "buy materials for planning",
+        "material requirements"
+      ],
+      "Tool": "act_buy_planned",
+      "Answer": "Open Planning. What has to be bought is grouped by supplier, with quantities. Choose Request purchase.",
+      "Link": "/planning",
+      "Fields": [
+        "pul_quantity"
+      ]
+    },
+    {
+      "Title": "Move or resize a work order",
+      "Terms": [
+        "replan_work",
+        "change the plan of a work order",
+        "reschedule work"
+      ],
+      "Tool": "act_replan_work",
+      "Answer": "Choose Change plan to set another quantity or other dates. A planned order can also be dragged on the timeline.",
+      "Link": "/works?mode=plan",
+      "Fields": [
+        "wor_start",
+        "wor_due",
+        "wor_quantity"
+      ]
+    },
+    {
+      "Title": "Hand work to the workshop",
+      "Terms": [
+        "release_work",
+        "release a work order",
+        "release work"
+      ],
+      "Tool": "act_release_work",
+      "Answer": "Choose Release. With Release by itself set, it happens on the first day of the order. After that, materials and hours can be written on it.",
+      "Link": "/works?scope=planned",
+      "Fields": [
+        "wor_status"
+      ]
+    },
+    {
+      "Title": "Change materials of a released order",
+      "Terms": [
+        "unrelease_work",
+        "take a work order back",
+        "back to planning"
+      ],
+      "Tool": "act_unrelease_work",
+      "Answer": "Choose Back to planning, as long as nothing was issued or worked on. Then edit the materials and operations.",
+      "Link": "/works?scope=released",
+      "Fields": [
+        "wor_status"
+      ]
+    },
+    {
+      "Title": "Drop a work order",
+      "Terms": [
+        "cancel_work",
+        "cancel a work order"
+      ],
+      "Tool": "act_cancel_work",
+      "Answer": "Choose Cancel. After materials were issued, return them and choose Close early instead.",
+      "Link": "/works",
+      "Fields": [
+        "wor_status"
+      ]
+    },
+    {
+      "Title": "Keep materials for a work order",
+      "Terms": [
+        "reserve_work",
+        "reserve materials",
+        "allocate components"
+      ],
+      "Tool": "act_reserve_work",
+      "Answer": "Choose Reserve materials on the work order. Other orders cannot take them any more.",
+      "Link": "/works?scope=released",
+      "Fields": [
+        "wom_reserved"
+      ]
+    },
+    {
+      "Title": "Free materials of a work order",
+      "Terms": [
+        "unreserve_work",
+        "free reserved materials"
+      ],
+      "Tool": "act_unreserve_work",
+      "Answer": "Choose Release materials to give them back to others.",
+      "Link": "/works",
+      "Fields": [
+        "wom_reserved"
+      ]
+    },
+    {
+      "Title": "Take materials to the workshop",
+      "Terms": [
+        "issue_materials",
+        "issue materials",
+        "material consumption",
+        "pick components"
+      ],
+      "Tool": "act_issue_materials",
+      "Answer": "Choose Issue materials and check the quantities. Their cost moves from stock to work in progress.",
+      "Link": "/works?scope=to_issue",
+      "Fields": [
+        "wom_issued",
+        "wom_remaining"
+      ]
+    },
+    {
+      "Title": "Bring materials back",
+      "Terms": [
+        "return_materials",
+        "return materials from a work order",
+        "unused materials"
+      ],
+      "Tool": "act_return_materials",
+      "Answer": "Choose Return materials and enter what comes back. It goes into stock at the cost it was issued for.",
+      "Link": "/works?scope=in_progress",
+      "Fields": [
+        "mil_returned"
+      ]
+    },
+    {
+      "Title": "Start the clock in the workshop",
+      "Terms": [
+        "start_work",
+        "start work on an operation",
+        "clock in on a job"
+      ],
+      "Tool": "act_start_work",
+      "Answer": "Open Shop floor, find your workstation and press Start. Others see that somebody is on it.",
+      "Link": "/shop",
+      "Fields": [
+        "wtm_started",
+        "wop_running"
+      ]
+    },
+    {
+      "Title": "Stop the clock in the workshop",
+      "Terms": [
+        "stop_work",
+        "stop work on an operation",
+        "clock out of a job"
+      ],
+      "Tool": "act_stop_work",
+      "Answer": "Press Stop on the shop floor. Say how many units passed and failed, and whether the operation is finished.",
+      "Link": "/shop",
+      "Fields": [
+        "wtm_good",
+        "wtm_rejected",
+        "wtm_final"
+      ]
+    },
+    {
+      "Title": "Write workshop hours afterwards",
+      "Terms": [
+        "log_work",
+        "log hours on a work order",
+        "workshop hours"
+      ],
+      "Tool": "act_log_work",
+      "Answer": "Choose Log work on the work order, pick the operation and enter the hours and units.",
+      "Link": "/works",
+      "Fields": [
+        "wtm_hours"
+      ]
+    },
+    {
+      "Title": "Put finished goods into stock",
+      "Terms": [
+        "finish_work",
+        "finish units",
+        "finished goods",
+        "complete a work order"
+      ],
+      "Tool": "act_finish_work",
+      "Answer": "Choose Finish units and enter how many passed and failed. They go into stock at their real cost. You can do it in parts.",
+      "Link": "/works?scope=to_finish",
+      "Fields": [
+        "out_good",
+        "out_rejected",
+        "wor_unit"
+      ]
+    },
+    {
+      "Title": "Stop a work order before it is done",
+      "Terms": [
+        "close_work",
+        "close a work order early",
+        "abandon a work order"
+      ],
+      "Tool": "act_close_work",
+      "Answer": "Return unused materials first. Then choose Close early. What is still in progress is written off as scrap.",
+      "Link": "/works?scope=in_progress",
+      "Fields": [
+        "out_dropped",
+        "wor_scrap"
+      ]
+    },
+    {
+      "Title": "Take products apart again",
+      "Terms": [
+        "take_apart",
+        "take a product apart",
+        "disassemble",
+        "dismantle"
+      ],
+      "Tool": "act_take_apart",
+      "Answer": "Choose Take apart on the product. Its parts go back into stock. Enter parts that broke as not usable.",
+      "Link": "/products?scope=dismantled",
+      "Fields": [
+        "tka_quantity",
+        "tkl_lost"
+      ]
+    },
+    {
+      "Title": "What to make and what to buy",
+      "Terms": [
+        "what to make",
+        "production plan",
+        "mrp",
+        "material planning"
+      ],
+      "Answer": "Planning compares open orders and reorder levels with stock and with what is coming, day by day and through every level of the bills of materials. It says how many, by when, and which orders need it.",
+      "Link": "/planning",
+      "Fields": [
+        "prd_days",
+        "prd_made",
+        "sor_due"
+      ]
+    },
+    {
+      "Title": "How full the workshop is",
+      "Terms": [
+        "capacity",
+        "workshop load",
+        "machine load",
+        "bottleneck"
+      ],
+      "Answer": "Capacity fits open operations into the hours of each workstation, the most urgent order first. It shows when each order will really be done.",
+      "Link": "/capacity",
+      "Fields": [
+        "wks_places",
+        "wks_cal_fk",
+        "wop_left"
+      ]
+    },
+    {
+      "Title": "What production really costs",
+      "Terms": [
+        "cost against plan",
+        "production cost",
+        "cost of a work order",
+        "work in progress"
+      ],
+      "Answer": "Each work order shows planned and real cost of materials and hours. Production compares them for a period, with scrap and late orders.",
+      "Link": "/production",
+      "Fields": [
+        "wor_planned",
+        "wor_spent",
+        "wor_wip",
+        "wor_scrap"
       ]
     }
   ],
@@ -8395,6 +9438,571 @@
       "Set": {
         "eqp_status": "In use"
       }
+    },
+    "activate_bom": {
+      "Label": "Activate",
+      "Description": "Use this one from now on. The version before it is retired, and new work orders copy this one.",
+      "Resource": "boms",
+      "Scope": "startable",
+      "Set": {
+        "bom_status": "Active",
+        "bom_since": "$today"
+      }
+    },
+    "retire_bom": {
+      "Label": "Retire",
+      "Description": "Stop using it. The product has no bill of materials until you activate another one.",
+      "Resource": "boms",
+      "Scope": "active",
+      "Set": {
+        "bom_status": "Retired"
+      }
+    },
+    "revise_bom": {
+      "Label": "New version",
+      "Description": "Copy it to a draft that you can change. This one stays in use until you activate the new one.",
+      "Resource": "boms",
+      "Scope": "settled",
+      "Creates": {
+        "Create": "boms",
+        "Values": {
+          "bom_name": "$bom_name",
+          "bom_status": "Draft",
+          "bom_prd_made_fk": "$bom_prd_made_fk",
+          "bom_quantity": "$bom_quantity",
+          "bom_bom_before_fk": "$bom_id",
+          "bom_note": "$bom_note"
+        },
+        "Lines": [
+          {
+            "Into": "bom_lines",
+            "Each": "bom_lines",
+            "Values": {
+              "bml_prd_fk": "$bml_prd_fk",
+              "bml_quantity": "$bml_quantity",
+              "bml_scrap": "$bml_scrap",
+              "bml_whole": "$bml_whole"
+            }
+          },
+          {
+            "Into": "bom_operations",
+            "Each": "bom_operations",
+            "Values": {
+              "bmo_name": "$bmo_name",
+              "bmo_wks_fk": "$bmo_wks_fk",
+              "bmo_setup": "$bmo_setup",
+              "bmo_minutes": "$bmo_minutes",
+              "bmo_note": "$bmo_note"
+            }
+          },
+          {
+            "Into": "bom_leftovers",
+            "Each": "bom_leftovers",
+            "Values": {
+              "bmb_prd_fk": "$bmb_prd_fk",
+              "bmb_quantity": "$bmb_quantity",
+              "bmb_price": "$bmb_price"
+            }
+          }
+        ]
+      }
+    },
+    "set_cost": {
+      "Label": "Set planned cost",
+      "Description": "Use this as the cost of the product in plans and suggestions. Stock keeps its real cost.",
+      "Resource": "products",
+      "Scope": "makeable",
+      "Inputs": [
+        "prd_cost"
+      ],
+      "Suggest": {
+        "prd_cost": "$prd_estimate"
+      }
+    },
+    "make_product": {
+      "Label": "Plan work",
+      "Description": "Plan a work order for this product. Materials and operations are copied from its bill of materials.",
+      "Resource": "products",
+      "Scope": "makeable",
+      "Inputs": [
+        "wor_quantity",
+        "wor_start",
+        "wor_due"
+      ],
+      "Suggest": {
+        "wor_quantity": "$prd_suggest",
+        "wor_start": "$today",
+        "wor_due": "$in14days"
+      },
+      "Creates": {
+        "Create": "works",
+        "Values": {
+          "wor_status": "Planned",
+          "wor_prd_made_fk": "$prd_id"
+        }
+      }
+    },
+    "make_order": {
+      "Label": "Plan work",
+      "Description": "Plan a work order for each line that is made here and not in stock.",
+      "Resource": "orders",
+      "Scope": "to_make",
+      "Batch": true
+    },
+    "date_order": {
+      "Label": "Change promised date",
+      "Description": "Tell planning when the customer expects the goods.",
+      "Resource": "orders",
+      "Scope": "movable",
+      "Inputs": [
+        "sor_due"
+      ],
+      "Suggest": {
+        "sor_due": "$sor_due"
+      }
+    },
+    "date_purchase": {
+      "Label": "Change expected date",
+      "Description": "Tell planning when the goods arrive.",
+      "Resource": "purchases",
+      "Scope": "coming",
+      "Inputs": [
+        "pur_due"
+      ],
+      "Suggest": {
+        "pur_due": "$pur_due"
+      }
+    },
+    "buy_planned": {
+      "Label": "Request purchase",
+      "Description": "Request a purchase of what planning asks for from this supplier. A colleague approves it.",
+      "Resource": "suppliers",
+      "Inputs": [
+        "pur_whs_fk",
+        "pur_due"
+      ],
+      "Optional": [
+        "pur_whs_fk",
+        "pur_due"
+      ],
+      "Choices": {
+        "pur_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "purchases",
+        "Values": {
+          "pur_name": "Materials",
+          "pur_status": "Requested",
+          "pur_sup_fk": "$sup_id"
+        },
+        "Lines": [
+          {
+            "Into": "purchase_lines",
+            "Each": "products",
+            "Link": "prd_sup_fk",
+            "Scope": "stocked",
+            "Sort": "prd_name",
+            "Inputs": [
+              "pul_quantity",
+              "pul_price"
+            ],
+            "Nonzero": "pul_quantity",
+            "Values": {
+              "pul_prd_fk": "$prd_id",
+              "pul_name": "$prd_name",
+              "pul_quantity": "$prd_suggest",
+              "pul_price": "$prd_estimate",
+              "pul_txc_fk": "$prd_txc_buy_fk",
+              "pul_lac_fk": "$prd_lac_buy_fk"
+            }
+          }
+        ]
+      }
+    },
+    "replan_work": {
+      "Label": "Change plan",
+      "Description": "Change the quantity or the dates. What is needed changes with it.",
+      "Resource": "works",
+      "Scope": "open",
+      "Inputs": [
+        "wor_quantity",
+        "wor_start",
+        "wor_due"
+      ],
+      "Suggest": {
+        "wor_quantity": "$wor_quantity",
+        "wor_start": "$wor_start",
+        "wor_due": "$wor_due"
+      }
+    },
+    "release_work": {
+      "Label": "Release",
+      "Description": "Hand it to the workshop. Materials can be issued and hours written on it.",
+      "Resource": "works",
+      "Scope": "planned",
+      "Set": {
+        "wor_status": "Released"
+      },
+      "Batch": true
+    },
+    "unrelease_work": {
+      "Label": "Back to planning",
+      "Description": "Take it back from the workshop to change materials or operations.",
+      "Resource": "works",
+      "Scope": "untouched",
+      "Set": {
+        "wor_status": "Planned"
+      }
+    },
+    "cancel_work": {
+      "Label": "Cancel",
+      "Description": "Drop this order. Nothing was issued or worked on yet.",
+      "Resource": "works",
+      "Scope": "cancellable",
+      "Set": {
+        "wor_status": "Cancelled"
+      },
+      "Batch": true
+    },
+    "reserve_work": {
+      "Label": "Reserve materials",
+      "Description": "Keep materials in stock for this order, so that nobody else takes them.",
+      "Resource": "works",
+      "Scope": "reservable",
+      "Batch": true,
+      "Creates": {
+        "Create": "reservations",
+        "Values": {
+          "rsv_name": "$wor_name",
+          "rsv_status": "Reserved",
+          "rsv_wor_fk": "$wor_id"
+        },
+        "Lines": [
+          {
+            "Into": "reservation_lines",
+            "Each": "work_materials",
+            "Inputs": [
+              "rsl_quantity"
+            ],
+            "Nonzero": "rsl_quantity",
+            "Upto": [
+              "$wom_bin_fk.bin_free"
+            ],
+            "Values": {
+              "rsl_wom_fk": "$wom_id",
+              "rsl_name": "$wom_name",
+              "rsl_quantity": "$wom_unreserved"
+            }
+          }
+        ]
+      }
+    },
+    "unreserve_work": {
+      "Label": "Release materials",
+      "Description": "Give back what is reserved for this order.",
+      "Resource": "works",
+      "Scope": "reserved",
+      "Creates": {
+        "Create": "reservations",
+        "Values": {
+          "rsv_name": "$wor_name",
+          "rsv_status": "Released",
+          "rsv_wor_fk": "$wor_id"
+        },
+        "Lines": [
+          {
+            "Into": "reservation_lines",
+            "Each": "work_materials",
+            "Nonzero": "rsl_quantity",
+            "Values": {
+              "rsl_wom_fk": "$wom_id",
+              "rsl_name": "$wom_name",
+              "rsl_quantity": "-$wom_reserved"
+            }
+          }
+        ]
+      }
+    },
+    "issue_materials": {
+      "Label": "Issue materials",
+      "Description": "Take materials from stock for this order. Their cost moves to work in progress.",
+      "Resource": "works",
+      "Scope": "workable",
+      "Inputs": [
+        "mis_date"
+      ],
+      "Creates": {
+        "Create": "material_issues",
+        "Values": {
+          "mis_name": "$wor_name",
+          "mis_status": "Posted",
+          "mis_wor_fk": "$wor_id",
+          "mis_whs_fk": "$wor_whs_fk"
+        },
+        "Lines": [
+          {
+            "Into": "material_issue_lines",
+            "Each": "work_materials",
+            "Inputs": [
+              "mil_quantity"
+            ],
+            "Nonzero": "mil_quantity",
+            "Upto": [
+              "$wom_reserved",
+              "$wom_bin_fk.bin_free"
+            ],
+            "Values": {
+              "mil_wom_fk": "$wom_id",
+              "mil_prd_fk": "$wom_prd_fk",
+              "mil_quantity": "$wom_remaining"
+            }
+          }
+        ]
+      },
+      "Batch": true
+    },
+    "return_materials": {
+      "Label": "Return materials",
+      "Description": "Put materials back into stock at the cost they were issued for.",
+      "Resource": "works",
+      "Scope": "returnable",
+      "Inputs": [
+        "mis_date"
+      ],
+      "Creates": {
+        "Create": "material_issues",
+        "Values": {
+          "mis_name": "$wor_name",
+          "mis_status": "Posted",
+          "mis_wor_fk": "$wor_id",
+          "mis_whs_fk": "$wor_whs_fk"
+        },
+        "Lines": [
+          {
+            "Into": "material_issue_lines",
+            "Each": "work_materials",
+            "Inputs": [
+              "mil_returned"
+            ],
+            "Nonzero": "mil_returned",
+            "Most": "$wom_issued",
+            "Values": {
+              "mil_wom_fk": "$wom_id",
+              "mil_prd_fk": "$wom_prd_fk",
+              "mil_returned": "$wom_spare",
+              "mil_rate": "$wom_average"
+            }
+          }
+        ]
+      }
+    },
+    "start_work": {
+      "Label": "Start work",
+      "Description": "Start the clock on an operation. Stop it when you are done or take a break.",
+      "Resource": "works",
+      "Scope": "workable",
+      "Inputs": [
+        "wtm_wop_fk"
+      ],
+      "Choices": {
+        "wtm_wop_fk": {
+          "Scope": "doable",
+          "Match": {
+            "wop_wor_fk": "$wor_id"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "work_times",
+        "Values": {
+          "wtm_status": "Running",
+          "wtm_wor_fk": "$wor_id",
+          "wtm_started": "$now",
+          "wtm_live": 1
+        }
+      }
+    },
+    "log_work": {
+      "Label": "Log work",
+      "Description": "Write hours on an operation afterwards.",
+      "Resource": "works",
+      "Scope": "workable",
+      "Inputs": [
+        "wtm_wop_fk",
+        "wtm_date",
+        "wtm_hours",
+        "wtm_good",
+        "wtm_rejected",
+        "wtm_final",
+        "wtm_note"
+      ],
+      "Optional": [
+        "wtm_note"
+      ],
+      "Choices": {
+        "wtm_wop_fk": {
+          "Scope": "doable",
+          "Match": {
+            "wop_wor_fk": "$wor_id"
+          }
+        }
+      },
+      "Suggest": {
+        "wtm_date": "$today",
+        "wtm_good": "$wor_ready",
+        "wtm_rejected": 0,
+        "wtm_final": true
+      },
+      "Creates": {
+        "Create": "work_times",
+        "Values": {
+          "wtm_status": "Done",
+          "wtm_wor_fk": "$wor_id"
+        }
+      }
+    },
+    "stop_work": {
+      "Label": "Stop work",
+      "Description": "Stop the clock and say how many units you did.",
+      "Resource": "work_times",
+      "Scope": "running",
+      "Inputs": [
+        "wtm_good",
+        "wtm_rejected",
+        "wtm_final",
+        "wtm_hours",
+        "wtm_note"
+      ],
+      "Optional": [
+        "wtm_hours",
+        "wtm_note"
+      ],
+      "Suggest": {
+        "wtm_good": 0,
+        "wtm_rejected": 0,
+        "wtm_final": false
+      },
+      "Set": {
+        "wtm_status": "Done",
+        "wtm_stopped": "$now",
+        "wtm_live": 0
+      }
+    },
+    "finish_work": {
+      "Label": "Finish units",
+      "Description": "Put finished units into stock at their real cost. Do it for a part or for the whole order.",
+      "Resource": "works",
+      "Scope": "workable",
+      "Inputs": [
+        "out_date",
+        "out_good",
+        "out_rejected"
+      ],
+      "Suggest": {
+        "out_date": "$today",
+        "out_good": "$wor_ready",
+        "out_rejected": "$wor_lost"
+      },
+      "Creates": {
+        "Create": "outputs",
+        "Values": {
+          "out_name": "$wor_name",
+          "out_status": "Posted",
+          "out_wor_fk": "$wor_id",
+          "out_prd_made_fk": "$wor_prd_made_fk",
+          "out_whs_fk": "$wor_whs_fk",
+          "out_open": "$wor_remaining",
+          "out_wip": "$wor_wip"
+        },
+        "Lines": [
+          {
+            "Into": "output_lines",
+            "Each": "work_leftovers",
+            "Inputs": [
+              "oul_quantity"
+            ],
+            "Nonzero": "oul_quantity",
+            "Values": {
+              "oul_wol_fk": "$wol_id",
+              "oul_prd_fk": "$wol_prd_fk",
+              "oul_quantity": "$wol_left",
+              "oul_price": "$wol_price"
+            }
+          }
+        ]
+      }
+    },
+    "close_work": {
+      "Label": "Close early",
+      "Description": "Give up the units that are not finished. Return unused materials first, because what is left in progress is written off as scrap.",
+      "Resource": "works",
+      "Scope": "in_progress",
+      "Creates": {
+        "Create": "outputs",
+        "Values": {
+          "out_name": "$wor_name",
+          "out_status": "Posted",
+          "out_wor_fk": "$wor_id",
+          "out_prd_made_fk": "$wor_prd_made_fk",
+          "out_whs_fk": "$wor_whs_fk",
+          "out_open": "$wor_remaining",
+          "out_wip": "$wor_wip",
+          "out_dropped": "$wor_remaining"
+        }
+      }
+    },
+    "take_apart": {
+      "Label": "Take apart",
+      "Description": "Take units out of stock and put their parts back. What cannot be recovered is booked as a difference.",
+      "Resource": "products",
+      "Scope": "dismantled",
+      "Inputs": [
+        "tka_whs_fk",
+        "tka_quantity",
+        "tka_date"
+      ],
+      "Optional": [
+        "tka_whs_fk"
+      ],
+      "Choices": {
+        "tka_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      },
+      "Suggest": {
+        "tka_quantity": 1,
+        "tka_date": "$today"
+      },
+      "Creates": {
+        "Create": "disassemblies",
+        "Values": {
+          "tka_name": "$prd_name",
+          "tka_status": "Posted",
+          "tka_prd_apart_fk": "$prd_id"
+        },
+        "Lines": [
+          {
+            "Into": "disassembly_lines",
+            "Each": "bom_lines",
+            "Match": {
+              "bml_bom_fk": "$prd_bom_usual_fk"
+            },
+            "Inputs": [
+              "tkl_lost"
+            ],
+            "Values": {
+              "tkl_bml_fk": "$bml_id",
+              "tkl_prd_fk": "$bml_prd_fk",
+              "tkl_per": "$bml_net",
+              "tkl_lost": 0
+            }
+          }
+        ]
+      }
     }
   },
   "Policies": {
@@ -8529,7 +10137,8 @@
         "reservations",
         "email_templates",
         "equipment",
-        "service_levels"
+        "service_levels",
+        "works"
       ],
       "Actions": [
         "book_order",
@@ -8549,7 +10158,10 @@
         "receive_transfer",
         "move_transfer",
         "return_transfer",
-        "cancel_transfer"
+        "cancel_transfer",
+        "make_order",
+        "date_order",
+        "issue_materials"
       ],
       "Reports": [
         "stock",
@@ -8574,7 +10186,8 @@
         "reservations",
         "stock",
         "email",
-        "equipment"
+        "equipment",
+        "works"
       ],
       "Create": [
         "orders",
@@ -8590,7 +10203,36 @@
         "deliveries",
         "orders",
         "purchases"
-      ]
+      ],
+      "Hidden": {
+        "works": [
+          "wor_planned_material",
+          "wor_planned_work",
+          "wor_planned",
+          "wor_material",
+          "wor_work",
+          "wor_spent",
+          "wor_settled",
+          "wor_wip",
+          "wor_scrap",
+          "wor_value",
+          "wor_unit"
+        ],
+        "work_materials": [
+          "wom_price",
+          "wom_planned",
+          "wom_cost",
+          "wom_average"
+        ],
+        "work_operations": [
+          "wop_rate",
+          "wop_planned",
+          "wop_cost"
+        ],
+        "work_leftovers": [
+          "wol_price"
+        ]
+      }
     },
     "finance": {
       "Home": "home",
@@ -8638,7 +10280,15 @@
         "tasks",
         "issues",
         "equipment",
-        "service_levels"
+        "service_levels",
+        "works",
+        "boms",
+        "workstations",
+        "calendars",
+        "material_issues",
+        "work_times",
+        "outputs",
+        "disassemblies"
       ],
       "Actions": [
         "collect_invoice",
@@ -8690,7 +10340,8 @@
         "complete_project",
         "reopen_project",
         "start_order_project",
-        "bill_issue"
+        "bill_issue",
+        "close_work"
       ],
       "Reports": [
         "working_capital",
@@ -8746,7 +10397,11 @@
         "schedules",
         "projects",
         "time",
-        "issues"
+        "issues",
+        "works",
+        "boms",
+        "production",
+        "workstations"
       ],
       "Create": [
         "postings",
@@ -8805,7 +10460,11 @@
         "warehouses",
         "bins",
         "movements",
-        "email_templates"
+        "email_templates",
+        "works",
+        "boms",
+        "workstations",
+        "calendars"
       ],
       "Actions": [
         "approve_purchase",
@@ -8814,7 +10473,9 @@
         "return_receipt",
         "order_stock",
         "set_reorder",
-        "move_purchase"
+        "move_purchase",
+        "buy_planned",
+        "date_purchase"
       ],
       "Reports": [
         "stock",
@@ -8836,7 +10497,8 @@
         "stock",
         "reorder",
         "email",
-        "email_templates"
+        "email_templates",
+        "planning"
       ],
       "Create": [
         "purchases",
@@ -8877,7 +10539,8 @@
         "projects",
         "issues",
         "equipment",
-        "service_levels"
+        "service_levels",
+        "works"
       ],
       "Actions": [
         "send_quote",
@@ -8902,7 +10565,8 @@
         "reopen_lead",
         "start_deal_project",
         "start_order_project",
-        "reopen_issue"
+        "reopen_issue",
+        "date_order"
       ],
       "Reports": [
         "pipeline",
@@ -8971,6 +10635,33 @@
           "prj_margin",
           "prj_forecast",
           "prj_over"
+        ],
+        "works": [
+          "wor_planned_material",
+          "wor_planned_work",
+          "wor_planned",
+          "wor_material",
+          "wor_work",
+          "wor_spent",
+          "wor_settled",
+          "wor_wip",
+          "wor_scrap",
+          "wor_value",
+          "wor_unit"
+        ],
+        "work_materials": [
+          "wom_price",
+          "wom_planned",
+          "wom_cost",
+          "wom_average"
+        ],
+        "work_operations": [
+          "wop_rate",
+          "wop_planned",
+          "wop_cost"
+        ],
+        "work_leftovers": [
+          "wol_price"
         ]
       }
     },
@@ -9297,6 +10988,236 @@
         "equipment",
         "accounts",
         "contacts"
+      ]
+    },
+    "production": {
+      "Home": "home",
+      "Shared": [
+        "works",
+        "boms",
+        "workstations",
+        "material_issues",
+        "outputs",
+        "disassemblies",
+        "warehouses",
+        "bins",
+        "movements",
+        "reservations",
+        "products",
+        "users",
+        "calendars",
+        "company",
+        "work_times",
+        "orders",
+        "accounts",
+        "suppliers",
+        "purchases"
+      ],
+      "Hidden": {
+        "products": [
+          "prd_price",
+          "prd_txc_sell_fk",
+          "prd_tax",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_txc_buy_fk",
+          "prd_tax_buy"
+        ],
+        "orders": [
+          "sor_subtotal",
+          "sor_tax",
+          "sor_amount",
+          "sor_opp_fk",
+          "sor_quo_fk",
+          "sor_prj_fk",
+          "sor_ter_fk",
+          "sor_txc_fk",
+          "sor_reference",
+          "sor_address"
+        ],
+        "order_lines": [
+          "sol_price",
+          "sol_discount",
+          "sol_txc_fk",
+          "sol_rate",
+          "sol_lac_fk",
+          "sol_amount",
+          "sol_tax"
+        ],
+        "accounts": [
+          "acc_taxid",
+          "acc_txc_own_fk",
+          "acc_ter_usual_fk",
+          "acc_remind",
+          "acc_segment",
+          "acc_renewalDate",
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate"
+        ],
+        "purchases": [
+          "pur_subtotal",
+          "pur_tax",
+          "pur_amount",
+          "pur_prj_fk",
+          "pur_ter_fk",
+          "pur_reclaim",
+          "pur_address"
+        ],
+        "purchase_lines": [
+          "pul_price",
+          "pul_txc_fk",
+          "pul_rate",
+          "pul_lac_fk",
+          "pul_amount",
+          "pul_tax"
+        ]
+      },
+      "Actions": [
+        "activate_bom",
+        "retire_bom",
+        "revise_bom",
+        "set_cost",
+        "make_product",
+        "make_order",
+        "replan_work",
+        "release_work",
+        "unrelease_work",
+        "cancel_work",
+        "reserve_work",
+        "unreserve_work",
+        "issue_materials",
+        "return_materials",
+        "start_work",
+        "stop_work",
+        "log_work",
+        "finish_work",
+        "close_work",
+        "take_apart",
+        "count_stock"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "works",
+        "boms",
+        "workstations",
+        "shop",
+        "planning",
+        "capacity",
+        "production",
+        "products",
+        "movements",
+        "stock",
+        "warehouses",
+        "reservations",
+        "calendars",
+        "search",
+        "create",
+        "schedules"
+      ],
+      "Reports": [
+        "stock",
+        "stock_on"
+      ],
+      "Create": [
+        "works",
+        "boms",
+        "workstations",
+        "calendars"
+      ],
+      "Edit": [
+        "works",
+        "boms",
+        "workstations",
+        "calendars"
+      ]
+    },
+    "operator": {
+      "Home": "shop",
+      "Shared": [
+        "works",
+        "workstations",
+        "warehouses",
+        "bins",
+        "products",
+        "users",
+        "boms",
+        "calendars",
+        "company"
+      ],
+      "Owner": {
+        "work_times": "wtm_usr_fk"
+      },
+      "Hidden": {
+        "products": [
+          "prd_price",
+          "prd_txc_sell_fk",
+          "prd_tax",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_txc_buy_fk",
+          "prd_tax_buy",
+          "prd_cost",
+          "prd_average",
+          "prd_worth",
+          "prd_estimate",
+          "prd_outlay",
+          "prd_sup_fk"
+        ],
+        "workstations": [
+          "wks_rate"
+        ],
+        "works": [
+          "wor_sol_fk",
+          "wor_sor_fk",
+          "wor_planned_material",
+          "wor_planned_work",
+          "wor_planned",
+          "wor_material",
+          "wor_work",
+          "wor_spent",
+          "wor_settled",
+          "wor_wip",
+          "wor_scrap",
+          "wor_value",
+          "wor_unit"
+        ],
+        "work_materials": [
+          "wom_price",
+          "wom_planned",
+          "wom_cost",
+          "wom_average"
+        ],
+        "work_operations": [
+          "wop_rate",
+          "wop_planned",
+          "wop_cost"
+        ],
+        "work_leftovers": [
+          "wol_price"
+        ],
+        "work_times": [
+          "wtm_rate",
+          "wtm_cost"
+        ],
+        "bom_leftovers": [
+          "bmb_price"
+        ]
+      },
+      "Actions": [
+        "start_work",
+        "stop_work",
+        "log_work",
+        "issue_materials",
+        "finish_work"
+      ],
+      "Pages": [
+        "shop",
+        "inbox",
+        "works",
+        "search"
       ]
     }
   },
@@ -11108,6 +13029,594 @@
           "Do": "post_invoice"
         }
       ]
+    },
+    "activate_bom_product": {
+      "Resource": "boms",
+      "On": "activate_bom",
+      "Steps": [
+        {
+          "Of": "$bom_bom_before_fk",
+          "When": "active",
+          "Set": {
+            "bom_status": "Retired"
+          }
+        },
+        {
+          "Of": "$bom_prd_made_fk",
+          "Set": {
+            "prd_bom_usual_fk": "$bom_id",
+            "prd_made": true
+          }
+        }
+      ]
+    },
+    "retire_bom_product": {
+      "Resource": "boms",
+      "On": "retire_bom",
+      "Steps": [
+        {
+          "Of": "products",
+          "Set": {
+            "prd_bom_usual_fk": null,
+            "prd_made": false
+          }
+        }
+      ]
+    },
+    "make_order_works": {
+      "Resource": "orders",
+      "On": "make_order",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "works",
+            "Each": "order_lines",
+            "If": "$sol_to_make",
+            "Values": {
+              "wor_status": "Planned",
+              "wor_prd_made_fk": "$sol_prd_fk",
+              "wor_quantity": "$sol_to_make",
+              "wor_sol_fk": "$sol_id",
+              "wor_sor_fk": "$sor_id",
+              "wor_due": "$sor_due"
+            }
+          }
+        }
+      ]
+    },
+    "unrelease_work_stock": {
+      "Resource": "works",
+      "On": "unrelease_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "reservations",
+            "Values": {
+              "rsv_name": "$wor_name",
+              "rsv_status": "Released",
+              "rsv_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "reservation_lines",
+                "Each": "work_materials",
+                "Nonzero": "rsl_quantity",
+                "Values": {
+                  "rsl_wom_fk": "$wom_id",
+                  "rsl_name": "$wom_name",
+                  "rsl_quantity": "-$wom_reserved"
+                }
+              }
+            ],
+            "Filled": true
+          }
+        }
+      ]
+    },
+    "cancel_work_stock": {
+      "Resource": "works",
+      "On": "cancel_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "reservations",
+            "Values": {
+              "rsv_name": "$wor_name",
+              "rsv_status": "Released",
+              "rsv_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "reservation_lines",
+                "Each": "work_materials",
+                "Nonzero": "rsl_quantity",
+                "Values": {
+                  "rsl_wom_fk": "$wom_id",
+                  "rsl_name": "$wom_name",
+                  "rsl_quantity": "-$wom_reserved"
+                }
+              }
+            ],
+            "Filled": true
+          }
+        }
+      ]
+    },
+    "issue_materials_documents": {
+      "Resource": "works",
+      "On": "issue_materials",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "material_issue_lines",
+            "If": "$mil_quantity",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$mil_prd_fk",
+              "mov_date": "$new.material_issues.mis_date",
+              "mov_out": "$mil_quantity",
+              "mov_used": "$mil_cost",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.material_issues.mis_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.material_issues.mis_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.material_issues.mis_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$new.material_issues.mis_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.material_issues.mis_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "released",
+          "Set": {
+            "wor_status": "In progress"
+          }
+        }
+      ]
+    },
+    "return_materials_documents": {
+      "Resource": "works",
+      "On": "return_materials",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "material_issue_lines",
+            "If": "$mil_returned",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$mil_prd_fk",
+              "mov_date": "$new.material_issues.mis_date",
+              "mov_in": "$mil_returned",
+              "mov_added": "$mil_back",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.material_issues.mis_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.material_issues.mis_back",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.material_issues.mis_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.material_issues.mis_back"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_credit": "$new.material_issues.mis_back"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "start_work_status": {
+      "Resource": "works",
+      "On": "start_work",
+      "Steps": [
+        {
+          "When": "released",
+          "Set": {
+            "wor_status": "In progress"
+          }
+        }
+      ]
+    },
+    "log_work_documents": {
+      "Resource": "works",
+      "On": "log_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.work_times.wtm_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.work_times.wtm_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$new.work_times.wtm_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5200,
+                  "jln_credit": "$new.work_times.wtm_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "released",
+          "Set": {
+            "wor_status": "In progress"
+          }
+        }
+      ]
+    },
+    "stop_work_documents": {
+      "Resource": "work_times",
+      "On": "stop_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$wtm_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$wtm_date",
+              "jrn_name": "$wtm_wor_fk.wor_name",
+              "jrn_wor_fk": "$wtm_wor_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$wtm_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5200,
+                  "jln_credit": "$wtm_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "finish_work_documents": {
+      "Resource": "works",
+      "On": "finish_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "If": "$new.outputs.out_good",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$wor_prd_made_fk",
+              "mov_date": "$new.outputs.out_date",
+              "mov_in": "$new.outputs.out_good",
+              "mov_added": "$new.outputs.out_cost",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.outputs.out_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "output_lines",
+            "If": "$oul_quantity",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$oul_prd_fk",
+              "mov_date": "$new.outputs.out_date",
+              "mov_in": "$oul_quantity",
+              "mov_added": "$oul_value",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.outputs.out_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.outputs.out_share",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.outputs.out_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.outputs.out_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.outputs.out_leftover"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5400,
+                  "jln_debit": "$new.outputs.out_scrap"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_credit": "$new.outputs.out_share"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "released",
+          "Set": {
+            "wor_status": "In progress"
+          }
+        },
+        {
+          "When": "complete",
+          "Set": {
+            "wor_status": "Finished",
+            "wor_ended": "$new.outputs.out_date"
+          }
+        }
+      ]
+    },
+    "close_work_documents": {
+      "Resource": "works",
+      "On": "close_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "If": "$new.outputs.out_good",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$wor_prd_made_fk",
+              "mov_date": "$new.outputs.out_date",
+              "mov_in": "$new.outputs.out_good",
+              "mov_added": "$new.outputs.out_cost",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.outputs.out_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "output_lines",
+            "If": "$oul_quantity",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$oul_prd_fk",
+              "mov_date": "$new.outputs.out_date",
+              "mov_in": "$oul_quantity",
+              "mov_added": "$oul_value",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.outputs.out_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.outputs.out_share",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.outputs.out_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.outputs.out_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.outputs.out_leftover"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5400,
+                  "jln_debit": "$new.outputs.out_scrap"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_credit": "$new.outputs.out_share"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "complete",
+          "Set": {
+            "wor_status": "Finished",
+            "wor_ended": "$new.outputs.out_date"
+          }
+        }
+      ]
+    },
+    "take_apart_documents": {
+      "Resource": "products",
+      "On": "take_apart",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Values": {
+              "mov_name": "$prd_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$prd_id",
+              "mov_date": "$new.disassemblies.tka_date",
+              "mov_out": "$new.disassemblies.tka_quantity",
+              "mov_used": "$new.disassemblies.tka_cost",
+              "mov_tka_fk": "$new.disassemblies",
+              "mov_whs_fk": "$new.disassemblies.tka_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "disassembly_lines",
+            "If": "$tkl_quantity",
+            "Values": {
+              "mov_name": "$prd_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$tkl_prd_fk",
+              "mov_date": "$new.disassemblies.tka_date",
+              "mov_in": "$tkl_quantity",
+              "mov_added": "$tkl_value",
+              "mov_tka_fk": "$new.disassemblies",
+              "mov_whs_fk": "$new.disassemblies.tka_whs_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.disassemblies.tka_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.disassemblies.tka_date",
+              "jrn_name": "$prd_name",
+              "jrn_tka_fk": "$new.disassemblies"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.disassemblies.tka_value"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.disassemblies.tka_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5300,
+                  "jln_debit": "$new.disassemblies.tka_loss"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5300,
+                  "jln_credit": "$new.disassemblies.tka_gain"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -11883,6 +14392,144 @@
       "role": "support",
       "expect": "available",
       "tool": "act_restore_equipment"
+    },
+    "activate_bom": {
+      "question": "Activate a bill of materials",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_activate_bom"
+    },
+    "retire_bom": {
+      "question": "Retire a bill of materials",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_retire_bom"
+    },
+    "revise_bom": {
+      "question": "New version of a bill of materials",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_revise_bom"
+    },
+    "set_cost": {
+      "question": "Set the planned cost of a product",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_set_cost"
+    },
+    "make_product": {
+      "question": "Plan work for a product",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_make_product"
+    },
+    "make_order": {
+      "question": "Plan work for a sales order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_make_order"
+    },
+    "date_order": {
+      "question": "Change the promised date",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_date_order"
+    },
+    "date_purchase": {
+      "question": "Change the expected date of a purchase",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_date_purchase"
+    },
+    "buy_planned": {
+      "question": "Buy materials for planning",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_buy_planned"
+    },
+    "replan_work": {
+      "question": "Change the plan of a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_replan_work"
+    },
+    "release_work": {
+      "question": "Release a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_release_work"
+    },
+    "unrelease_work": {
+      "question": "Take a work order back to planning",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_unrelease_work"
+    },
+    "cancel_work": {
+      "question": "Cancel a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_cancel_work"
+    },
+    "reserve_work": {
+      "question": "Reserve materials for a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_reserve_work"
+    },
+    "unreserve_work": {
+      "question": "Free reserved materials of a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_unreserve_work"
+    },
+    "issue_materials": {
+      "question": "Issue materials to a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_issue_materials"
+    },
+    "return_materials": {
+      "question": "Return materials from a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_return_materials"
+    },
+    "start_work": {
+      "question": "Start work on an operation",
+      "role": "operator",
+      "expect": "available",
+      "tool": "act_start_work"
+    },
+    "stop_work": {
+      "question": "Stop work on an operation",
+      "role": "operator",
+      "expect": "available",
+      "tool": "act_stop_work"
+    },
+    "log_work": {
+      "question": "Log hours on a work order",
+      "role": "operator",
+      "expect": "available",
+      "tool": "act_log_work"
+    },
+    "finish_work": {
+      "question": "Finish units of a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_finish_work"
+    },
+    "close_work": {
+      "question": "Close a work order early",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_close_work"
+    },
+    "take_apart": {
+      "question": "Take a product apart",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_take_apart"
     }
   },
   "Stewards": {
@@ -12039,6 +14686,7 @@
         "sor_acc_fk",
         "sor_prj_fk",
         "sor_booked",
+        "sor_due",
         "sor_whs_fk",
         "sor_reference",
         "sor_ter_fk",
@@ -12110,6 +14758,7 @@
         "pur_sup_fk",
         "pur_prj_fk",
         "pur_whs_fk",
+        "pur_due",
         "pur_ter_fk",
         "pur_address"
       ],
@@ -12749,6 +15398,7 @@
         "rsv_name",
         "rsv_status",
         "rsv_sor_fk",
+        "rsv_wor_fk",
         "rsv_quantity"
       ]
     },
@@ -13029,6 +15679,210 @@
         "svt_priority",
         "svt_answer",
         "svt_solve"
+      ]
+    },
+    "workstations": {
+      "Title": "wks_name",
+      "List": [
+        "wks_name",
+        "wks_active",
+        "wks_places",
+        "wks_cal_fk",
+        "wks_rate"
+      ],
+      "Columns": [
+        "wks_name",
+        "wks_rate",
+        "wks_places",
+        "wks_cal_fk",
+        "wks_active",
+        "wks_note"
+      ]
+    },
+    "boms": {
+      "Title": "bom_name",
+      "State": "bom_status",
+      "Views": [
+        "active",
+        "draft",
+        "retired"
+      ],
+      "List": [
+        "bom_name",
+        "bom_number",
+        "bom_status",
+        "bom_prd_made_fk",
+        "bom_quantity",
+        "bom_since"
+      ],
+      "Columns": [
+        "bom_prd_made_fk",
+        "bom_name",
+        "bom_quantity",
+        "bom_note"
+      ]
+    },
+    "bom_lines": {
+      "Title": "bml_name",
+      "Columns": [
+        "bml_prd_fk",
+        "bml_quantity",
+        "bml_scrap",
+        "bml_whole"
+      ]
+    },
+    "bom_operations": {
+      "Title": "bmo_name",
+      "Columns": [
+        "bmo_name",
+        "bmo_wks_fk",
+        "bmo_setup",
+        "bmo_minutes",
+        "bmo_note"
+      ]
+    },
+    "bom_leftovers": {
+      "Title": "bmb_name",
+      "Columns": [
+        "bmb_prd_fk",
+        "bmb_quantity",
+        "bmb_price"
+      ]
+    },
+    "works": {
+      "Title": "wor_name",
+      "State": "wor_status",
+      "Value": "wor_spent",
+      "Due": "wor_due",
+      "Views": [
+        "open",
+        "late",
+        "to_issue",
+        "to_finish",
+        "finished"
+      ],
+      "List": [
+        "wor_name",
+        "wor_status",
+        "wor_quantity",
+        "wor_done",
+        "wor_start",
+        "wor_due",
+        "wor_sor_fk",
+        "wor_planned",
+        "wor_spent"
+      ],
+      "Totals": [
+        "wor_planned",
+        "wor_spent"
+      ],
+      "Columns": [
+        "wor_prd_made_fk",
+        "wor_bom_fk",
+        "wor_name",
+        "wor_quantity",
+        "wor_whs_fk",
+        "wor_start",
+        "wor_due",
+        "wor_sor_fk",
+        "wor_usr_fk",
+        "wor_auto",
+        "wor_note"
+      ]
+    },
+    "work_materials": {
+      "Title": "wom_name",
+      "Columns": [
+        "wom_prd_fk",
+        "wom_name",
+        "wom_per",
+        "wom_whole"
+      ]
+    },
+    "work_operations": {
+      "Title": "wop_name",
+      "Columns": [
+        "wop_name",
+        "wop_wks_fk",
+        "wop_setup",
+        "wop_minutes",
+        "wop_note"
+      ]
+    },
+    "work_leftovers": {
+      "Title": "wol_name",
+      "Columns": [
+        "wol_prd_fk",
+        "wol_per",
+        "wol_price"
+      ]
+    },
+    "material_issues": {
+      "Title": "mis_name",
+      "State": "mis_status",
+      "List": [
+        "mis_date",
+        "mis_wor_fk",
+        "mis_cost",
+        "mis_back"
+      ]
+    },
+    "material_issue_lines": {
+      "Columns": [
+        "mil_prd_fk",
+        "mil_quantity",
+        "mil_returned",
+        "mil_cost"
+      ]
+    },
+    "work_times": {
+      "Title": "wtm_name",
+      "State": "wtm_status",
+      "List": [
+        "wtm_date",
+        "wtm_wor_fk",
+        "wtm_wop_fk",
+        "wtm_usr_fk",
+        "wtm_hours",
+        "wtm_good",
+        "wtm_rejected"
+      ]
+    },
+    "outputs": {
+      "Title": "out_name",
+      "State": "out_status",
+      "List": [
+        "out_date",
+        "out_wor_fk",
+        "out_prd_made_fk",
+        "out_good",
+        "out_rejected",
+        "out_cost"
+      ]
+    },
+    "output_lines": {
+      "Columns": [
+        "oul_prd_fk",
+        "oul_quantity",
+        "oul_price"
+      ]
+    },
+    "disassemblies": {
+      "Title": "tka_name",
+      "State": "tka_status",
+      "List": [
+        "tka_date",
+        "tka_prd_apart_fk",
+        "tka_quantity",
+        "tka_cost"
+      ]
+    },
+    "disassembly_lines": {
+      "Columns": [
+        "tkl_prd_fk",
+        "tkl_quantity",
+        "tkl_lost",
+        "tkl_value"
       ]
     }
   },
@@ -13862,6 +16716,134 @@
         "In use",
         "Retired"
       ]
+    },
+    "bom_status": {
+      "Resource": "boms",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Active"
+        ],
+        "Active": [
+          "Retired"
+        ],
+        "Retired": [
+          "Active"
+        ]
+      },
+      "Via": {
+        "Active": "activate_bom",
+        "Retired": [
+          "retire_bom",
+          "activate_bom"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "bom_name",
+        "bom_prd_made_fk",
+        "bom_quantity",
+        "bom_note",
+        "bom_bom_before_fk"
+      ]
+    },
+    "wtm_status": {
+      "Resource": "work_times",
+      "Allowed": {
+        "": [
+          "Running",
+          "Done"
+        ],
+        "Running": [
+          "Done"
+        ]
+      },
+      "Via": {
+        "Done": "stop_work"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "wor_status": {
+      "Resource": "works",
+      "Allowed": {
+        "": [
+          "Planned"
+        ],
+        "Planned": [
+          "Released",
+          "Cancelled"
+        ],
+        "Released": [
+          "In progress",
+          "Planned",
+          "Cancelled"
+        ],
+        "In progress": [
+          "Finished"
+        ]
+      },
+      "Via": {
+        "Planned": "unrelease_work",
+        "Released": "release_work",
+        "In progress": [
+          "issue_materials",
+          "start_work",
+          "log_work",
+          "finish_work"
+        ],
+        "Finished": [
+          "finish_work",
+          "close_work"
+        ],
+        "Cancelled": "cancel_work"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Planned"
+      ],
+      "Frozen": [
+        "wor_name",
+        "wor_prd_made_fk",
+        "wor_bom_fk",
+        "wor_whs_fk",
+        "wor_sor_fk"
+      ]
+    },
+    "mis_status": {
+      "Resource": "material_issues",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "out_status": {
+      "Resource": "outputs",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "tka_status": {
+      "Resource": "disassemblies",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -13986,6 +16968,83 @@
       "Link": "svt_svl_fk",
       "Position": "svt_position",
       "Minimum": 1
+    },
+    "bom_lines": {
+      "Parent": "boms",
+      "Link": "bml_bom_fk",
+      "Position": "bml_position",
+      "Minimum": 1
+    },
+    "bom_operations": {
+      "Parent": "boms",
+      "Link": "bmo_bom_fk",
+      "Position": "bmo_position"
+    },
+    "bom_leftovers": {
+      "Parent": "boms",
+      "Link": "bmb_bom_fk",
+      "Position": "bmb_position"
+    },
+    "work_materials": {
+      "Parent": "works",
+      "Link": "wom_wor_fk",
+      "Position": "wom_position",
+      "Fill": {
+        "From": "wor_bom_fk",
+        "Each": "bom_lines",
+        "Values": {
+          "wom_prd_fk": "$bml_prd_fk",
+          "wom_per": "$bml_per",
+          "wom_whole": "$bml_whole"
+        }
+      }
+    },
+    "work_operations": {
+      "Parent": "works",
+      "Link": "wop_wor_fk",
+      "Position": "wop_position",
+      "Fill": {
+        "From": "wor_bom_fk",
+        "Each": "bom_operations",
+        "Values": {
+          "wop_name": "$bmo_name",
+          "wop_wks_fk": "$bmo_wks_fk",
+          "wop_setup": "$bmo_setup",
+          "wop_minutes": "$bmo_minutes",
+          "wop_note": "$bmo_note"
+        }
+      }
+    },
+    "work_leftovers": {
+      "Parent": "works",
+      "Link": "wol_wor_fk",
+      "Position": "wol_position",
+      "Fill": {
+        "From": "wor_bom_fk",
+        "Each": "bom_leftovers",
+        "Values": {
+          "wol_prd_fk": "$bmb_prd_fk",
+          "wol_per": "$bmb_per",
+          "wol_price": "$bmb_price"
+        }
+      }
+    },
+    "material_issue_lines": {
+      "Parent": "material_issues",
+      "Link": "mil_mis_fk",
+      "Position": "mil_position",
+      "Minimum": 1
+    },
+    "output_lines": {
+      "Parent": "outputs",
+      "Link": "oul_out_fk",
+      "Position": "oul_position"
+    },
+    "disassembly_lines": {
+      "Parent": "disassemblies",
+      "Link": "tkl_tka_fk",
+      "Position": "tkl_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -14019,6 +17078,30 @@
         "lac_name": "Tax to pay",
         "lac_type": "Liability",
         "lac_direct": false
+      },
+      {
+        "lac_id": 1250,
+        "lac_name": "Work in progress",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 5200,
+        "lac_name": "Workshop hours in products",
+        "lac_type": "Expense",
+        "lac_direct": true
+      },
+      {
+        "lac_id": 5300,
+        "lac_name": "Disassembly differences",
+        "lac_type": "Expense",
+        "lac_direct": true
+      },
+      {
+        "lac_id": 5400,
+        "lac_name": "Scrap",
+        "lac_type": "Expense",
+        "lac_direct": true
       }
     ],
     "tax_codes": [
@@ -14226,7 +17309,11 @@
       "Dates": [
         "jrn_date",
         "mov_date",
-        "cnt_date"
+        "cnt_date",
+        "mis_date",
+        "wtm_date",
+        "out_date",
+        "tka_date"
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
@@ -14294,6 +17381,11 @@
       "Component": "print-return",
       "Paper": "Letter",
       "Name": "txr_name"
+    },
+    "works": {
+      "Component": "print-work",
+      "Paper": "Letter",
+      "Name": "wor_name"
     }
   },
   "Statements": {
@@ -14656,7 +17748,8 @@
         "prd_reorder",
         "prd_lot",
         "prd_sup_fk",
-        "prd_cost"
+        "prd_cost",
+        "prd_days"
       ],
       "Key": [
         "prd_code"
@@ -14697,6 +17790,11 @@
           "Cost",
           "Purchase price",
           "Buying price"
+        ],
+        "prd_days": [
+          "Lead time",
+          "Lead time days",
+          "Delivery days"
         ]
       }
     },
@@ -15204,6 +18302,95 @@
         "Detail": "trf_whs_to_fk"
       },
       {
+        "Name": "work_running",
+        "Label": "Work that is running",
+        "Resource": "work_times",
+        "Scope": "running",
+        "Actions": [
+          "stop_work"
+        ],
+        "Owner": "wtm_usr_fk",
+        "Link": "/works/{wtm_wor_fk}",
+        "Detail": "wtm_wor_fk wtm_wks_fk"
+      },
+      {
+        "Name": "works_late",
+        "Label": "Late work orders",
+        "Resource": "works",
+        "Scope": "late",
+        "Actions": [
+          "replan_work"
+        ],
+        "Roles": [
+          "production",
+          "admin"
+        ],
+        "Due": "wor_due",
+        "Detail": "wor_prd_made_fk wor_remaining"
+      },
+      {
+        "Name": "works_to_finish",
+        "Label": "Units to put into stock",
+        "Resource": "works",
+        "Scope": "to_finish",
+        "Actions": [
+          "finish_work"
+        ],
+        "Roles": [
+          "production",
+          "operator",
+          "admin"
+        ],
+        "Due": "wor_due",
+        "Detail": "wor_ready"
+      },
+      {
+        "Name": "works_to_release",
+        "Label": "Work orders to release",
+        "Resource": "works",
+        "Scope": "to_release",
+        "Actions": [
+          "release_work"
+        ],
+        "Roles": [
+          "production",
+          "admin"
+        ],
+        "Due": "wor_start",
+        "Value": "wor_planned",
+        "Detail": "wor_usr_fk"
+      },
+      {
+        "Name": "orders_to_make",
+        "Label": "Orders that need work",
+        "Resource": "orders",
+        "Scope": "to_make",
+        "Actions": [
+          "make_order"
+        ],
+        "Roles": [
+          "production",
+          "fulfillment",
+          "admin"
+        ],
+        "Due": "sor_due",
+        "Detail": "sor_acc_fk"
+      },
+      {
+        "Name": "products_to_make",
+        "Label": "Products to make",
+        "Resource": "products",
+        "Scope": "to_make",
+        "Actions": [
+          "make_product"
+        ],
+        "Roles": [
+          "production",
+          "admin"
+        ],
+        "Detail": "prd_onhand prd_reorder"
+      },
+      {
         "Name": "reorder",
         "Label": "Products to order",
         "Resource": "suppliers",
@@ -15627,6 +18814,41 @@
         "Resource": "issues",
         "Scope": "solved_lately"
       }
+    ],
+    "production": [
+      {
+        "Label": "To release",
+        "Resource": "works",
+        "Scope": "planned"
+      },
+      {
+        "Label": "In progress",
+        "Resource": "works",
+        "Scope": "in_progress"
+      },
+      {
+        "Label": "Due this week",
+        "Resource": "works",
+        "Scope": "due_soon"
+      },
+      {
+        "Label": "Late",
+        "Resource": "works",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Cost in progress",
+        "Resource": "works",
+        "Scope": "in_progress",
+        "Sum": "wor_wip"
+      },
+      {
+        "Label": "To make",
+        "Resource": "products",
+        "Scope": "to_make",
+        "Alert": true
+      }
     ]
   },
   "Discussions": {
@@ -15660,7 +18882,8 @@
       "quotes": "quo_usr_owner_fk",
       "purchases": "pur_usr_fk",
       "projects": "prj_usr_owner_fk",
-      "issues": "iss_usr_fk"
+      "issues": "iss_usr_fk",
+      "works": "wor_usr_fk"
     }
   },
   "Files": {
@@ -16061,6 +19284,18 @@
           "support"
         ],
         "Result": "/equipment"
+      },
+      "release_works": {
+        "Label": "Release work orders",
+        "Description": "Hands a work order that is set to release by itself to the workshop on its first day.",
+        "Resource": "works",
+        "Scope": "timed",
+        "Do": "release_work",
+        "Date": "wor_start",
+        "Roles": [
+          "production"
+        ],
+        "Result": "/works?scope=released"
       }
     }
   },
@@ -16076,6 +19311,12 @@
       "Start": "prj_start",
       "End": "prj_end",
       "Done": "closed"
+    },
+    "works": {
+      "Start": "wor_start",
+      "End": "wor_due",
+      "Done": "finished",
+      "Weekdays": true
     }
   },
   "Weeks": {
@@ -16131,6 +19372,93 @@
         "Stopped": "iss_solve_stopped",
         "State": "iss_solve_state"
       }
+    }
+  },
+  "Structures": {
+    "materials": {
+      "Label": "Bill of materials",
+      "Resource": "boms",
+      "Item": "bom_prd_made_fk",
+      "Makes": "bom_quantity",
+      "Usual": "prd_bom_usual_fk",
+      "Lines": "bom_lines",
+      "Part": "bml_prd_fk",
+      "Quantity": "bml_quantity",
+      "Extra": "bml_scrap",
+      "Whole": "bml_whole",
+      "Price": "prd_estimate",
+      "Stock": "prd_free",
+      "Work": {
+        "Lines": "bom_operations",
+        "Station": "bmo_wks_fk",
+        "Rate": "wks_rate",
+        "Setup": "bmo_setup",
+        "Each": "bmo_minutes"
+      }
+    }
+  },
+  "Supply": {
+    "materials": {
+      "Label": "What to make and buy",
+      "Structure": "materials",
+      "Scope": "stocked",
+      "Stock": "prd_onhand",
+      "Least": "prd_reorder",
+      "Lot": "prd_lot",
+      "Days": "prd_days",
+      "Made": "prd_made",
+      "Together": 7,
+      "Needs": [
+        {
+          "Resource": "order_lines",
+          "Scope": "needed",
+          "Item": "sol_prd_fk",
+          "Quantity": "sol_remaining",
+          "Date": "sol_sor_fk.sor_due, sol_sor_fk.sor_booked",
+          "About": "sol_sor_fk"
+        },
+        {
+          "Resource": "work_materials",
+          "Scope": "open",
+          "Item": "wom_prd_fk",
+          "Quantity": "wom_remaining",
+          "Date": "wom_wor_fk.wor_start",
+          "About": "wom_wor_fk"
+        }
+      ],
+      "Coming": [
+        {
+          "Resource": "purchase_lines",
+          "Scope": "coming",
+          "Item": "pul_prd_fk",
+          "Quantity": "pul_remaining",
+          "Date": "pul_pur_fk.pur_due",
+          "About": "pul_pur_fk"
+        },
+        {
+          "Resource": "works",
+          "Scope": "open",
+          "Item": "wor_prd_made_fk",
+          "Quantity": "wor_remaining",
+          "Date": "wor_due"
+        }
+      ]
+    }
+  },
+  "Capacity": {
+    "workshop": {
+      "Label": "Workshop",
+      "Station": "workstations",
+      "Places": "wks_places",
+      "Calendar": "wks_cal_fk",
+      "Work": "work_operations",
+      "Scope": "open",
+      "At": "wop_wks_fk",
+      "Hours": "wop_left",
+      "Order": "wop_position",
+      "Job": "wop_wor_fk",
+      "Start": "wor_start",
+      "Due": "wor_due"
     }
   }
 }

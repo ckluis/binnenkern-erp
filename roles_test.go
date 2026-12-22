@@ -33,16 +33,20 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "planner", User: 2, Role: "project_manager", Secret: "plan"},
 		{Login: "crew", User: 3, Role: "team", Secret: "team"},
 		{Login: "helper", User: 3, Role: "support", Secret: "support", Purposes: []string{"sales"}},
+		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
+		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
-		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder movements warehouses search import",
+		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search",
+		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import",
 		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search",
-		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time import search",
+		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search",
 		"plan":    "home inbox projects time timesheet tasks schedules invoices bills issues import search",
 		"team":    "home inbox projects time timesheet tasks search",
 		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search",
+		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search",
+		"shop":    "shop inbox works search",
 	}
 	closed := map[string]string{
 		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet",
@@ -51,7 +55,9 @@ func TestRoleScreens(t *testing.T) {
 		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet",
 		"plan":    "email accounts opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes",
 		"team":    "email accounts opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment",
-		"support": "opportunities leads quotes orders products projects invoices bills purchases suppliers payments postings ledger income company forecast today aging banks stock terms tax_codes",
+		"support": "opportunities leads quotes orders products projects invoices bills purchases suppliers payments postings ledger income company forecast today aging banks stock terms tax_codes works boms shop",
+		"make":    "orders purchases suppliers accounts invoices bills payments postings ledger income company forecast today aging banks reorder issues projects",
+		"shop":    "home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules",
 	}
 	for token, list := range pages {
 		a.token = token
@@ -97,7 +103,7 @@ func TestRoleScreens(t *testing.T) {
 				}
 			}
 		}
-		if len(seen) < 25 {
+		if len(seen) < 25 && token != "shop" {
 			t.Fatalf("%s reached only %d pages", token, len(seen))
 		}
 		for _, p := range strings.Fields(closed[token]) {

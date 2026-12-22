@@ -57,13 +57,19 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Warehouses:** see each product per warehouse, today or at the end of any day. Orders and purchases name the warehouse they use. A transfer moves goods, which count as in transit until they arrive.
 - **Reserving stock:** keep free units for an order, so that no other order can take them. A delivery starts with what is reserved, and cancelling or closing the order frees the rest.
 - **Reordering:** set a level, an order size and a supplier per product. The app compares the level with stock, open orders and goods on the way, and drafts one purchase per supplier for what falls short.
+- **Bills of materials:** list the parts, the waste and the work a product takes. A part can have its own bill, and you see every level as one tree with its cost and what is short. A new version is a draft until you activate it, and orders under way keep the version they started with.
+- **Work orders:** plan one from a sales order, from a shortage or on its own. Reserve its materials, issue them, start and stop the clock on each operation, and finish all or part of it. Plan on a board or a timeline, and print the order for the workshop.
+- **What it really cost:** materials and hours collect in work in progress, and finished units go into stock at that cost. Rejected units and leftovers take their share. You can return unused materials, close an order early or take a product apart, and each step writes its journal entry.
+- **Planning:** see what to make and what to buy, by when and why, for all open orders and every level of parts. Turn a row into a work order or a purchase request.
+- **Capacity:** see how full each workstation is per day, counting its opening hours, and when each order will be done. *Production figures* compares output, hours and cost with the plan.
+- **Shop floor:** people in the workshop get one page with the work they can do now, large buttons for a phone, and no costs.
 - **Stock movements:** one list of every unit in or out, with its warehouse, value and source. Filter it by product, warehouse or date.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes, purchase orders, customer statements and payment reminders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
-- **Roles:** sales, fulfillment, finance, buyers, support, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. Support works on issues and equipment, sets the service levels and never sees a cost. The team sees its projects and tasks and writes hours, without any amounts. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
+- **Roles:** sales, fulfillment, finance, buyers, production, operators, support, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. Support works on issues and equipment, sets the service levels and never sees a cost. The team sees its projects and tasks and writes hours, without any amounts. Production plans and releases work, and operators book their materials and hours without seeing what anything costs. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -78,7 +84,9 @@ Save this as `identities.json` outside the project, with your own secrets. Each 
   {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"},
   {"login": "pat", "user": 2, "role": "project_manager", "secret": "REPLACE_PROJECTS"},
   {"login": "kim", "user": 3, "role": "team", "secret": "REPLACE_TEAM"},
-  {"login": "robin", "user": 3, "role": "support", "purposes": ["sales"], "secret": "REPLACE_SUPPORT"}
+  {"login": "robin", "user": 3, "role": "support", "purposes": ["sales"], "secret": "REPLACE_SUPPORT"},
+  {"login": "jo", "user": 4, "role": "production", "secret": "REPLACE_PRODUCTION"},
+  {"login": "lee", "user": 3, "role": "operator", "secret": "REPLACE_OPERATOR"}
 ]
 ```
 
@@ -90,7 +98,8 @@ The main gaps:
 
 - Undoing a credit note, a return or the use of a credit. All three are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
-- Serial numbers and batches.
+- Serial numbers and batches, checks on quality, and work that a supplier does with your materials.
+- Undoing a finished batch of units, overhead costs beyond the rate of a workstation, and moving the operations of one order by hand on the capacity plan.
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
 - A discount for paying early.

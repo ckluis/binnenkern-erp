@@ -1071,7 +1071,10 @@
           "each",
           "hour",
           "day",
-          "year"
+          "year",
+          "metre",
+          "kilogram",
+          "litre"
         ],
         "default": "each"
       },
@@ -1131,6 +1134,31 @@
         "type": "boolean",
         "description": "Track the quantity and value on hand. Turn this off for services and licences.",
         "default": false
+      },
+      {
+        "name": "prd_made",
+        "label": "Made here",
+        "type": "boolean",
+        "description": "Planning suggests to make this product instead of buying it.",
+        "default": false
+      },
+      {
+        "name": "prd_bom_usual_fk",
+        "label": "Bill of materials",
+        "type": "integer",
+        "description": "What this product is normally made with. Activate a bill of materials to change it.",
+        "unique": true,
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "prd_days",
+        "label": "Days to get it",
+        "type": "integer",
+        "description": "Days from ordering or starting until it is in stock. Planning counts back from the day it is needed.",
+        "minimum": 0,
+        "maximum": 365,
+        "default": 0
       },
       {
         "name": "prd_lac_buy_fk",
@@ -1241,17 +1269,25 @@
         "name": "prd_needed",
         "label": "Needed for orders",
         "type": "number",
-        "description": "Units on booked and released orders that are not delivered yet.",
-        "formula": "sum(sol_remaining, needed)",
+        "description": "Booked and released orders, and released work, still need this much.",
+        "formula": "sum(sol_remaining, needed) + sum(wom_remaining, needed)",
         "minimum": 0
       },
       {
         "name": "prd_coming",
         "label": "On the way",
         "type": "number",
-        "description": "Units on open purchases that have not arrived.",
-        "formula": "sum(pul_remaining, coming)",
+        "description": "Open purchases and released work still bring this much.",
+        "formula": "sum(pul_remaining, coming) + sum(wor_remaining, coming)",
         "minimum": 0
+      },
+      {
+        "name": "prd_planned",
+        "label": "Planned",
+        "type": "number",
+        "description": "Planned work that is not released yet will bring this much.",
+        "minimum": 0,
+        "formula": "sum(wor_remaining, planned)"
       },
       {
         "name": "prd_projected",
@@ -1816,7 +1852,7 @@
         "label": "Reserved",
         "type": "number",
         "description": "Units kept here for orders.",
-        "formula": "sum(sol_reserved)",
+        "formula": "sum(sol_reserved) + sum(wom_reserved)",
         "minimum": 0
       },
       {
@@ -1908,6 +1944,13 @@
         "type": "date",
         "description": "Date the customer agreed to the order.",
         "default": "$today"
+      },
+      {
+        "name": "sor_due",
+        "label": "Promised for",
+        "type": "date",
+        "description": "Day the customer expects the goods. Planning works towards it.",
+        "optional": true
       },
       {
         "name": "sor_whs_fk",
@@ -2008,6 +2051,14 @@
         "description": "Units of goods still to deliver that nothing is kept for.",
         "formula": "sum(sol_unreserved)",
         "minimum": 0
+      },
+      {
+        "name": "sor_to_make",
+        "label": "To make",
+        "type": "number",
+        "description": "Units that still need a work order.",
+        "minimum": 0,
+        "formula": "sum(sol_to_make)"
       }
     ]
   },
@@ -2080,6 +2131,15 @@
         "default": false,
         "derived": true,
         "from": "sol_prd_fk.prd_stocked"
+      },
+      {
+        "name": "sol_made",
+        "label": "Made here",
+        "type": "boolean",
+        "description": "Copied from the product.",
+        "follows": "sol_prd_fk.prd_made",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "sol_bin_fk",
@@ -2215,6 +2275,22 @@
         "description": "Units still to deliver that nothing is kept for.",
         "formula": "(sol_remaining - sol_reserved) * sol_stocked",
         "minimum": 0
+      },
+      {
+        "name": "sol_making",
+        "label": "Being made",
+        "type": "number",
+        "description": "Open work orders for this line.",
+        "minimum": 0,
+        "formula": "sum(wor_remaining, open)"
+      },
+      {
+        "name": "sol_to_make",
+        "label": "To make",
+        "type": "number",
+        "description": "Not reserved and not being made yet.",
+        "minimum": 0,
+        "formula": "max(sol_unreserved - sol_making, 0) * sol_made"
       }
     ]
   },
@@ -3693,6 +3769,13 @@
         "description": "Warehouse the goods should arrive at.",
         "default": 1,
         "fits": "places"
+      },
+      {
+        "name": "pur_due",
+        "label": "Expected",
+        "type": "date",
+        "description": "Day the goods should arrive.",
+        "optional": true
       },
       {
         "name": "pur_address",
@@ -6318,6 +6401,20 @@
         "type": "integer",
         "description": "Transfer that moved the goods.",
         "optional": true
+      },
+      {
+        "name": "mov_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order the goods were moved for.",
+        "optional": true
+      },
+      {
+        "name": "mov_tka_fk",
+        "label": "Disassembly",
+        "type": "integer",
+        "description": "Disassembly the goods were moved for.",
+        "optional": true
       }
     ]
   },
@@ -6489,7 +6586,16 @@
         "name": "rsv_sor_fk",
         "label": "Sales order",
         "type": "integer",
-        "description": "Order the goods are kept for."
+        "description": "Sales order the goods are kept for. Empty for a work order.",
+        "optional": true,
+        "unless": "rsv_wor_fk"
+      },
+      {
+        "name": "rsv_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order the materials are kept for.",
+        "optional": true
       },
       {
         "name": "rsv_date",
@@ -6542,6 +6648,14 @@
         "description": "Order line the goods are kept for. Empty once that line was removed.",
         "optional": true,
         "cleared": true
+      },
+      {
+        "name": "rsl_wom_fk",
+        "label": "Material",
+        "type": "integer",
+        "description": "Material of a work order.",
+        "cleared": true,
+        "optional": true
       },
       {
         "name": "rsl_name",
@@ -7042,6 +7156,20 @@
         "type": "integer",
         "description": "Bank line that was booked with this entry.",
         "key": "line",
+        "optional": true
+      },
+      {
+        "name": "jrn_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order this entry belongs to.",
+        "optional": true
+      },
+      {
+        "name": "jrn_tka_fk",
+        "label": "Disassembly",
+        "type": "integer",
+        "description": "Disassembly this entry belongs to.",
         "optional": true
       },
       {
@@ -9309,6 +9437,2016 @@
         "minimum": 0,
         "formula": "sum(tim_value, to_invoice)",
         "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "workstations",
+    "table": "workstation_wks",
+    "fields": [
+      {
+        "name": "wks_id",
+        "label": "Workstation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wks_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wks_name",
+        "label": "Name",
+        "type": "string",
+        "description": "A machine, a bench or a team.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "wks_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn it off when nobody plans work here any more.",
+        "default": true
+      },
+      {
+        "name": "wks_rate",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "Wages, energy and wear of one hour. It goes into the cost of what is made.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wks_places",
+        "label": "Jobs side by side",
+        "type": "integer",
+        "description": "How many jobs can run at the same time.",
+        "minimum": 1,
+        "maximum": 50,
+        "default": 1
+      },
+      {
+        "name": "wks_cal_fk",
+        "label": "Working hours",
+        "type": "integer",
+        "description": "Hours in which this place works. Empty means day and night.",
+        "optional": true
+      },
+      {
+        "name": "wks_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Where it is and what to know.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "boms",
+    "table": "bill_of_materials_bom",
+    "fields": [
+      {
+        "name": "bom_id",
+        "label": "Bill of materials ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bom_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bom_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Usually the name of the product.",
+        "limit": 160,
+        "from": "bom_prd_made_fk.prd_name"
+      },
+      {
+        "name": "bom_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Only an active one is used for new work.",
+        "enum": [
+          "Draft",
+          "Active",
+          "Retired"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "bom_prd_made_fk",
+        "label": "Makes",
+        "type": "integer",
+        "description": "Product that comes out.",
+        "fits": "stocked"
+      },
+      {
+        "name": "bom_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many come out of the amounts below.",
+        "minimum": 0.001,
+        "default": 1
+      },
+      {
+        "name": "bom_bom_before_fk",
+        "label": "Replaces",
+        "type": "integer",
+        "description": "Version before this one.",
+        "differs": "bom_id",
+        "optional": true
+      },
+      {
+        "name": "bom_previous",
+        "label": "Version before",
+        "type": "integer",
+        "description": "Number of the version before.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "bom_bom_before_fk.bom_number"
+      },
+      {
+        "name": "bom_number",
+        "label": "Version",
+        "type": "integer",
+        "description": "Counts up with each new version.",
+        "minimum": 1,
+        "formula": "bom_previous + 1"
+      },
+      {
+        "name": "bom_since",
+        "label": "Active since",
+        "type": "date",
+        "description": "Day it was activated.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bom_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What changed, and what to look out for.",
+        "limit": 2000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "bom_lines",
+    "table": "bill_of_materials_line_bml",
+    "fields": [
+      {
+        "name": "bml_id",
+        "label": "Component ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bml_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bml_bom_fk",
+        "label": "Bill of materials",
+        "type": "integer",
+        "description": "Bill of materials this component belongs to."
+      },
+      {
+        "name": "bml_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the components."
+      },
+      {
+        "name": "bml_prd_fk",
+        "label": "Component",
+        "type": "integer",
+        "description": "Product that goes in. It can have a bill of materials of its own.",
+        "fits": "stocked"
+      },
+      {
+        "name": "bml_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "from": "bml_prd_fk.prd_name"
+      },
+      {
+        "name": "bml_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much goes in.",
+        "minimum": 1e-06,
+        "default": 1
+      },
+      {
+        "name": "bml_scrap",
+        "label": "Scrap %",
+        "type": "number",
+        "description": "Share that is lost on the way, such as offcuts.",
+        "minimum": 0,
+        "maximum": 500,
+        "default": 0
+      },
+      {
+        "name": "bml_whole",
+        "label": "Whole units",
+        "type": "boolean",
+        "description": "Round up to whole units, such as a sheet or a box.",
+        "default": true
+      },
+      {
+        "name": "bml_batch",
+        "label": "Comes out",
+        "type": "number",
+        "description": "Copied from the bill of materials.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "bml_bom_fk.bom_quantity"
+      },
+      {
+        "name": "bml_net",
+        "label": "Per unit",
+        "type": "number",
+        "description": "For one finished unit, without scrap.",
+        "minimum": 0,
+        "formula": "ratio(bml_quantity, bml_batch)"
+      },
+      {
+        "name": "bml_per",
+        "label": "Per unit with scrap",
+        "type": "number",
+        "description": "For one finished unit.",
+        "minimum": 0,
+        "formula": "ratio(bml_quantity * (100 + bml_scrap) / 100, bml_batch)"
+      }
+    ]
+  },
+  {
+    "route": "bom_operations",
+    "table": "bill_of_materials_step_bmo",
+    "fields": [
+      {
+        "name": "bmo_id",
+        "label": "Operation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bmo_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bmo_bom_fk",
+        "label": "Bill of materials",
+        "type": "integer",
+        "description": "Bill of materials this operation belongs to."
+      },
+      {
+        "name": "bmo_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Operations follow each other in this order."
+      },
+      {
+        "name": "bmo_name",
+        "label": "Operation",
+        "type": "string",
+        "description": "What is done, such as Cut or Assemble.",
+        "limit": 160
+      },
+      {
+        "name": "bmo_wks_fk",
+        "label": "Workstation",
+        "type": "integer",
+        "description": "Where it is done.",
+        "fits": "active"
+      },
+      {
+        "name": "bmo_setup",
+        "label": "Setup minutes",
+        "type": "number",
+        "description": "Once for each work order.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "bmo_minutes",
+        "label": "Minutes per unit",
+        "type": "number",
+        "description": "For one finished unit.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "bmo_note",
+        "label": "Instructions",
+        "type": "string",
+        "description": "What the operator has to know.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "bom_leftovers",
+    "table": "bill_of_materials_leftover_bmb",
+    "fields": [
+      {
+        "name": "bmb_id",
+        "label": "Leftover ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bmb_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bmb_bom_fk",
+        "label": "Bill of materials",
+        "type": "integer",
+        "description": "Bill of materials this leftover belongs to."
+      },
+      {
+        "name": "bmb_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the leftovers."
+      },
+      {
+        "name": "bmb_prd_fk",
+        "label": "Leftover",
+        "type": "integer",
+        "description": "Product that comes out as well, such as offcuts you can sell.",
+        "fits": "stocked"
+      },
+      {
+        "name": "bmb_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "from": "bmb_prd_fk.prd_name"
+      },
+      {
+        "name": "bmb_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much is left over.",
+        "minimum": 1e-06,
+        "default": 1
+      },
+      {
+        "name": "bmb_price",
+        "label": "Worth per unit",
+        "type": "number",
+        "description": "Taken off the cost of the main product.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bmb_batch",
+        "label": "Comes out",
+        "type": "number",
+        "description": "Copied from the bill of materials.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "bmb_bom_fk.bom_quantity"
+      },
+      {
+        "name": "bmb_per",
+        "label": "Per unit",
+        "type": "number",
+        "description": "For one finished unit.",
+        "minimum": 0,
+        "formula": "ratio(bmb_quantity, bmb_batch)"
+      }
+    ]
+  },
+  {
+    "route": "works",
+    "table": "work_order_wor",
+    "fields": [
+      {
+        "name": "wor_id",
+        "label": "Work order ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wor_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wor_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Usually the name of the product.",
+        "limit": 160,
+        "from": "wor_prd_made_fk.prd_name"
+      },
+      {
+        "name": "wor_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Materials and hours can be written on released work.",
+        "enum": [
+          "Planned",
+          "Released",
+          "In progress",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "wor_prd_made_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What is made.",
+        "fits": "makeable"
+      },
+      {
+        "name": "wor_bom_fk",
+        "label": "Bill of materials",
+        "type": "integer",
+        "description": "Materials and operations are copied from it.",
+        "fits": "active",
+        "agrees": {
+          "wor_prd_made_fk": "bom_prd_made_fk"
+        },
+        "from": "wor_prd_made_fk.prd_bom_usual_fk"
+      },
+      {
+        "name": "wor_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many to make.",
+        "minimum": 0.001,
+        "default": 1
+      },
+      {
+        "name": "wor_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Materials come from here and finished goods go here.",
+        "default": 1,
+        "fits": "places",
+        "from": "wor_sor_fk.sor_whs_fk"
+      },
+      {
+        "name": "wor_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "Line of the sales order this is made for.",
+        "cleared": true,
+        "optional": true
+      },
+      {
+        "name": "wor_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order this is made for.",
+        "optional": true
+      },
+      {
+        "name": "wor_usr_fk",
+        "label": "Responsible",
+        "type": "integer",
+        "description": "Colleague who looks after it.",
+        "optional": true
+      },
+      {
+        "name": "wor_start",
+        "label": "Start",
+        "type": "date",
+        "description": "First day of work.",
+        "default": "$today"
+      },
+      {
+        "name": "wor_due",
+        "label": "Due",
+        "type": "date",
+        "description": "Day it has to be finished.",
+        "default": "$in14days"
+      },
+      {
+        "name": "wor_auto",
+        "label": "Release by itself",
+        "type": "boolean",
+        "description": "Hand it to the workshop on its first day without asking.",
+        "default": false
+      },
+      {
+        "name": "wor_ended",
+        "label": "Finished on",
+        "type": "date",
+        "description": "Day the last unit was finished.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wor_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What the workshop has to know.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "wor_finished",
+        "label": "Finished",
+        "type": "number",
+        "description": "Good units in stock.",
+        "minimum": 0,
+        "formula": "sum(out_good)"
+      },
+      {
+        "name": "wor_rejected",
+        "label": "Rejected",
+        "type": "number",
+        "description": "Units that failed.",
+        "minimum": 0,
+        "formula": "sum(out_rejected)"
+      },
+      {
+        "name": "wor_dropped",
+        "label": "Not made",
+        "type": "number",
+        "description": "Units that were given up when the order was closed.",
+        "minimum": 0,
+        "formula": "sum(out_dropped)"
+      },
+      {
+        "name": "wor_remaining",
+        "label": "Still to make",
+        "type": "number",
+        "description": "Units that are neither finished nor rejected.",
+        "minimum": 0,
+        "formula": "wor_quantity - wor_finished - wor_rejected - wor_dropped",
+        "refusal": "That is more than this work order still has to make. Change its quantity first."
+      },
+      {
+        "name": "wor_done",
+        "label": "Done %",
+        "type": "number",
+        "description": "Share of the quantity that is finished.",
+        "minimum": 0,
+        "formula": "ratio(100 * (wor_quantity - wor_remaining), wor_quantity)"
+      },
+      {
+        "name": "wor_lost",
+        "label": "Rejected at a station",
+        "type": "number",
+        "description": "Units rejected in an operation that were not taken off yet.",
+        "minimum": 0,
+        "formula": "min(max(sum(wop_rejected) - wor_rejected, 0), wor_remaining)"
+      },
+      {
+        "name": "wor_ready",
+        "label": "Can be finished",
+        "type": "number",
+        "description": "Units left after what was rejected.",
+        "minimum": 0,
+        "formula": "wor_remaining - wor_lost"
+      },
+      {
+        "name": "wor_missing",
+        "label": "Materials to issue",
+        "type": "number",
+        "description": "Quantity over all materials.",
+        "minimum": 0,
+        "formula": "sum(wom_remaining)"
+      },
+      {
+        "name": "wor_issued",
+        "label": "Materials issued",
+        "type": "number",
+        "description": "Quantity over all materials.",
+        "minimum": 0,
+        "formula": "sum(wom_issued)"
+      },
+      {
+        "name": "wor_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Kept in stock for this order.",
+        "minimum": 0,
+        "formula": "sum(wom_reserved)"
+      },
+      {
+        "name": "wor_unreserved",
+        "label": "Not reserved",
+        "type": "number",
+        "description": "Materials that are neither issued nor reserved.",
+        "minimum": 0,
+        "formula": "sum(wom_unreserved)"
+      },
+      {
+        "name": "wor_steps",
+        "label": "Open operations",
+        "type": "number",
+        "description": "Operations that are not finished.",
+        "minimum": 0,
+        "formula": "sum(wop_open)"
+      },
+      {
+        "name": "wor_running",
+        "label": "Running now",
+        "type": "number",
+        "description": "People at work on it.",
+        "minimum": 0,
+        "formula": "sum(wop_running)"
+      },
+      {
+        "name": "wor_after",
+        "label": "Work after the last unit",
+        "type": "number",
+        "description": "Keeps an order open while somebody works on it.",
+        "minimum": 0,
+        "formula": "0 - wor_running * (1 - ratio(wor_remaining, wor_remaining))",
+        "refusal": "Somebody still works on this order. Stop that work first, then finish the last unit."
+      },
+      {
+        "name": "wor_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours worked.",
+        "minimum": 0,
+        "formula": "sum(wop_booked)"
+      },
+      {
+        "name": "wor_hours_planned",
+        "label": "Planned hours",
+        "type": "number",
+        "description": "Hours the bill of materials allows.",
+        "minimum": 0,
+        "formula": "sum(wop_hours)"
+      },
+      {
+        "name": "wor_planned_material",
+        "label": "Planned materials",
+        "type": "number",
+        "description": "At the prices of the day it was planned.",
+        "formula": "sum(wom_planned)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_planned_work",
+        "label": "Planned work",
+        "type": "number",
+        "description": "At the rates of the workstations.",
+        "formula": "sum(wop_planned)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_planned",
+        "label": "Planned cost",
+        "type": "number",
+        "description": "Materials and work.",
+        "formula": "wor_planned_material + wor_planned_work",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_material",
+        "label": "Materials used",
+        "type": "number",
+        "description": "Issued less returned.",
+        "formula": "sum(wom_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_work",
+        "label": "Work done",
+        "type": "number",
+        "description": "Hours at the rate of each workstation.",
+        "formula": "sum(wop_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_spent",
+        "label": "Real cost",
+        "type": "number",
+        "description": "Materials and work so far.",
+        "formula": "wor_material + wor_work",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_settled",
+        "label": "Taken out",
+        "type": "number",
+        "description": "Went into stock, or was written off as scrap.",
+        "formula": "sum(out_share)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_wip",
+        "label": "In progress",
+        "type": "number",
+        "description": "Cost that is still in the workshop.",
+        "formula": "wor_spent - wor_settled",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_scrap",
+        "label": "Scrap",
+        "type": "number",
+        "description": "Cost of rejected units.",
+        "formula": "sum(out_scrap)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_value",
+        "label": "Into stock",
+        "type": "number",
+        "description": "Cost of the good units.",
+        "formula": "sum(out_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_unit",
+        "label": "Cost per unit",
+        "type": "number",
+        "description": "Real cost of one good unit.",
+        "formula": "ratio(wor_value, wor_finished)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "work_materials",
+    "table": "work_material_wom",
+    "fields": [
+      {
+        "name": "wom_id",
+        "label": "Material ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wom_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wom_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order that needs it."
+      },
+      {
+        "name": "wom_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the materials."
+      },
+      {
+        "name": "wom_state",
+        "label": "State",
+        "type": "string",
+        "description": "Copied from the work order.",
+        "enum": [
+          "Planned",
+          "Released",
+          "In progress",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Planned",
+        "derived": true,
+        "from": "wom_wor_fk.wor_status"
+      },
+      {
+        "name": "wom_units",
+        "label": "Order quantity",
+        "type": "number",
+        "description": "Copied from the work order.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "wom_wor_fk.wor_quantity"
+      },
+      {
+        "name": "wom_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Copied from the work order.",
+        "default": 1,
+        "derived": true,
+        "from": "wom_wor_fk.wor_whs_fk"
+      },
+      {
+        "name": "wom_prd_fk",
+        "label": "Material",
+        "type": "integer",
+        "description": "Product that goes in.",
+        "fits": "stocked"
+      },
+      {
+        "name": "wom_bin_fk",
+        "label": "Stock place",
+        "type": "integer",
+        "description": "Product in the warehouse of the order.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "wom_prd_fk",
+            "bin_whs_fk": "wom_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true
+      },
+      {
+        "name": "wom_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "from": "wom_prd_fk.prd_name"
+      },
+      {
+        "name": "wom_per",
+        "label": "Per unit",
+        "type": "number",
+        "description": "For one finished unit, with scrap.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "wom_whole",
+        "label": "Whole units",
+        "type": "boolean",
+        "description": "Round up to whole units.",
+        "default": true
+      },
+      {
+        "name": "wom_needed",
+        "label": "Needed",
+        "type": "number",
+        "description": "For the whole order.",
+        "minimum": 0,
+        "formula": "up(wom_per * wom_units - 0.0001) * wom_whole + wom_per * wom_units * (1 - wom_whole)"
+      },
+      {
+        "name": "wom_issued",
+        "label": "Issued",
+        "type": "number",
+        "description": "Taken from stock, less what came back.",
+        "minimum": 0,
+        "formula": "sum(mil_quantity) - sum(mil_returned)"
+      },
+      {
+        "name": "wom_remaining",
+        "label": "To issue",
+        "type": "number",
+        "description": "Still needed.",
+        "minimum": 0,
+        "formula": "max(wom_needed - wom_issued, 0)"
+      },
+      {
+        "name": "wom_spare",
+        "label": "Issued too much",
+        "type": "number",
+        "description": "More than the order needs.",
+        "minimum": 0,
+        "formula": "max(wom_issued - wom_needed, 0)"
+      },
+      {
+        "name": "wom_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Kept in stock for this order.",
+        "minimum": 0,
+        "formula": "sum(rsl_quantity) - sum(mil_held)"
+      },
+      {
+        "name": "wom_unreserved",
+        "label": "Not reserved",
+        "type": "number",
+        "description": "Still needed and not reserved.",
+        "minimum": 0,
+        "formula": "max(wom_remaining - wom_reserved, 0)"
+      },
+      {
+        "name": "wom_price",
+        "label": "Planned price",
+        "type": "number",
+        "description": "Cost of one unit on the day it was planned.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "wom_prd_fk.prd_estimate"
+      },
+      {
+        "name": "wom_planned",
+        "label": "Planned cost",
+        "type": "number",
+        "description": "Quantity at the planned price.",
+        "formula": "wom_needed * wom_price",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wom_cost",
+        "label": "Real cost",
+        "type": "number",
+        "description": "What was issued at its cost in stock.",
+        "formula": "sum(mil_cost) - sum(mil_back)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wom_average",
+        "label": "Cost per unit",
+        "type": "number",
+        "description": "What one issued unit cost.",
+        "minimum": 0,
+        "formula": "ratio(wom_cost, wom_issued)"
+      }
+    ]
+  },
+  {
+    "route": "work_operations",
+    "table": "work_operation_wop",
+    "fields": [
+      {
+        "name": "wop_id",
+        "label": "Operation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wop_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wop_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order this operation belongs to."
+      },
+      {
+        "name": "wop_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Operations follow each other in this order."
+      },
+      {
+        "name": "wop_state",
+        "label": "State",
+        "type": "string",
+        "description": "Copied from the work order.",
+        "enum": [
+          "Planned",
+          "Released",
+          "In progress",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Planned",
+        "derived": true,
+        "from": "wop_wor_fk.wor_status"
+      },
+      {
+        "name": "wop_units",
+        "label": "Order quantity",
+        "type": "number",
+        "description": "Copied from the work order.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "wop_wor_fk.wor_quantity"
+      },
+      {
+        "name": "wop_name",
+        "label": "Operation",
+        "type": "string",
+        "description": "What is done.",
+        "limit": 160
+      },
+      {
+        "name": "wop_wks_fk",
+        "label": "Workstation",
+        "type": "integer",
+        "description": "Where it is done.",
+        "fits": "active"
+      },
+      {
+        "name": "wop_setup",
+        "label": "Setup minutes",
+        "type": "number",
+        "description": "Once.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "wop_minutes",
+        "label": "Minutes per unit",
+        "type": "number",
+        "description": "For one finished unit.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "wop_note",
+        "label": "Instructions",
+        "type": "string",
+        "description": "What the operator has to know.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "wop_rate",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "Copied from the workstation.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "wop_wks_fk.wks_rate"
+      },
+      {
+        "name": "wop_hours",
+        "label": "Planned hours",
+        "type": "number",
+        "description": "Setup and time for every unit.",
+        "minimum": 0,
+        "formula": "(wop_setup + wop_minutes * wop_units) / 60"
+      },
+      {
+        "name": "wop_booked",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours worked.",
+        "minimum": 0,
+        "formula": "sum(wtm_hours)"
+      },
+      {
+        "name": "wop_good",
+        "label": "Good",
+        "type": "number",
+        "description": "Units that passed.",
+        "minimum": 0,
+        "formula": "sum(wtm_good)"
+      },
+      {
+        "name": "wop_rejected",
+        "label": "Rejected",
+        "type": "number",
+        "description": "Units that failed.",
+        "minimum": 0,
+        "formula": "sum(wtm_rejected)"
+      },
+      {
+        "name": "wop_running",
+        "label": "Running now",
+        "type": "number",
+        "description": "People at work on it.",
+        "minimum": 0,
+        "formula": "sum(wtm_live)"
+      },
+      {
+        "name": "wop_open",
+        "label": "Open",
+        "type": "number",
+        "description": "1 until somebody says it is finished.",
+        "minimum": 0,
+        "formula": "1 - min(sum(wtm_closing), 1)"
+      },
+      {
+        "name": "wop_left",
+        "label": "Hours left",
+        "type": "number",
+        "description": "At least a quarter of an hour while it is open.",
+        "minimum": 0,
+        "formula": "max(wop_hours - wop_booked, 0.25) * wop_open"
+      },
+      {
+        "name": "wop_planned",
+        "label": "Planned cost",
+        "type": "number",
+        "description": "Planned hours at the rate.",
+        "formula": "wop_hours * wop_rate",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wop_cost",
+        "label": "Real cost",
+        "type": "number",
+        "description": "Hours worked at the rate.",
+        "formula": "sum(wtm_cost)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "work_leftovers",
+    "table": "work_leftover_wol",
+    "fields": [
+      {
+        "name": "wol_id",
+        "label": "Leftover ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wol_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wol_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order it comes from."
+      },
+      {
+        "name": "wol_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the leftovers."
+      },
+      {
+        "name": "wol_units",
+        "label": "Order quantity",
+        "type": "number",
+        "description": "Copied from the work order.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "wol_wor_fk.wor_quantity"
+      },
+      {
+        "name": "wol_prd_fk",
+        "label": "Leftover",
+        "type": "integer",
+        "description": "Product that comes out as well.",
+        "fits": "stocked"
+      },
+      {
+        "name": "wol_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "from": "wol_prd_fk.prd_name"
+      },
+      {
+        "name": "wol_per",
+        "label": "Per unit",
+        "type": "number",
+        "description": "For one finished unit.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "wol_price",
+        "label": "Worth per unit",
+        "type": "number",
+        "description": "Taken off the cost of the main product.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wol_expected",
+        "label": "Expected",
+        "type": "number",
+        "description": "For the whole order.",
+        "minimum": 0,
+        "formula": "wol_per * wol_units"
+      },
+      {
+        "name": "wol_got",
+        "label": "Put in stock",
+        "type": "number",
+        "description": "What was left over so far.",
+        "minimum": 0,
+        "formula": "sum(oul_quantity)"
+      },
+      {
+        "name": "wol_left",
+        "label": "Still expected",
+        "type": "number",
+        "description": "Not put in stock yet.",
+        "minimum": 0,
+        "formula": "max(wol_expected - wol_got, 0)"
+      }
+    ]
+  },
+  {
+    "route": "material_issues",
+    "table": "material_issue_mis",
+    "fields": [
+      {
+        "name": "mis_id",
+        "label": "Material issue ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mis_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mis_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the work order.",
+        "limit": 160
+      },
+      {
+        "name": "mis_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Issues are final. Return materials to correct one.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "mis_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order the materials are for."
+      },
+      {
+        "name": "mis_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the materials were.",
+        "default": 1
+      },
+      {
+        "name": "mis_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the materials moved.",
+        "default": "$today"
+      },
+      {
+        "name": "mis_cost",
+        "label": "Issued",
+        "type": "number",
+        "description": "Cost of what left the stock.",
+        "formula": "sum(mil_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mis_back",
+        "label": "Returned",
+        "type": "number",
+        "description": "Cost of what came back.",
+        "formula": "sum(mil_back)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "material_issue_lines",
+    "table": "material_issue_line_mil",
+    "fields": [
+      {
+        "name": "mil_id",
+        "label": "Issued material ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mil_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mil_mis_fk",
+        "label": "Material issue",
+        "type": "integer",
+        "description": "Issue this line belongs to."
+      },
+      {
+        "name": "mil_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "mil_wom_fk",
+        "label": "Material",
+        "type": "integer",
+        "description": "Material of the work order."
+      },
+      {
+        "name": "mil_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that moved."
+      },
+      {
+        "name": "mil_quantity",
+        "label": "Issue",
+        "type": "number",
+        "description": "How much leaves the stock.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mil_returned",
+        "label": "Return",
+        "type": "number",
+        "description": "How much goes back.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mil_ready",
+        "label": "Was reserved",
+        "type": "number",
+        "description": "Reserved before this issue.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "mil_wom_fk.wom_reserved"
+      },
+      {
+        "name": "mil_held",
+        "label": "From the reservation",
+        "type": "number",
+        "description": "Part that was reserved.",
+        "minimum": 0,
+        "formula": "min(mil_quantity, mil_ready)"
+      },
+      {
+        "name": "mil_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Average cost in stock on that day.",
+        "minimum": 0,
+        "default": 0,
+        "from": "mil_prd_fk.prd_average"
+      },
+      {
+        "name": "mil_rate",
+        "label": "Cost of a return",
+        "type": "number",
+        "description": "What the units had cost when they were issued.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mil_cost",
+        "label": "Issued cost",
+        "type": "number",
+        "description": "Quantity at the average cost.",
+        "formula": "mil_quantity * mil_average",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mil_back",
+        "label": "Returned cost",
+        "type": "number",
+        "description": "Quantity at the cost it was issued for.",
+        "formula": "mil_returned * mil_rate",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "work_times",
+    "table": "work_time_wtm",
+    "fields": [
+      {
+        "name": "wtm_id",
+        "label": "Working time ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wtm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wtm_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Running until somebody stops it.",
+        "enum": [
+          "Running",
+          "Done"
+        ],
+        "default": "Done"
+      },
+      {
+        "name": "wtm_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the operation.",
+        "limit": 160,
+        "from": "wtm_wop_fk.wop_name"
+      },
+      {
+        "name": "wtm_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order the time is for."
+      },
+      {
+        "name": "wtm_wop_fk",
+        "label": "Operation",
+        "type": "integer",
+        "description": "What was done.",
+        "agrees": {
+          "wtm_wor_fk": "wop_wor_fk"
+        }
+      },
+      {
+        "name": "wtm_wks_fk",
+        "label": "Workstation",
+        "type": "integer",
+        "description": "Where it was done.",
+        "default": 1,
+        "derived": true,
+        "from": "wtm_wop_fk.wop_wks_fk"
+      },
+      {
+        "name": "wtm_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who did it.",
+        "default": "$me"
+      },
+      {
+        "name": "wtm_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the work.",
+        "default": "$today"
+      },
+      {
+        "name": "wtm_started",
+        "label": "Started",
+        "type": "string",
+        "description": "UTC time the work started.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wtm_stopped",
+        "label": "Stopped",
+        "type": "string",
+        "description": "UTC time the work stopped.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wtm_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours worked. Counted when you start and stop, and you can correct it.",
+        "minimum": 0,
+        "maximum": 24,
+        "lasts": {
+          "from": "wtm_started",
+          "until": "wtm_stopped"
+        },
+        "refusal": "The clock ran for longer than a day. Enter the hours that you worked.",
+        "optional": true
+      },
+      {
+        "name": "wtm_good",
+        "label": "Good units",
+        "type": "number",
+        "description": "Units that passed.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "wtm_rejected",
+        "label": "Rejected units",
+        "type": "number",
+        "description": "Units that failed.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "wtm_final",
+        "label": "Operation finished",
+        "type": "boolean",
+        "description": "Nothing more to do in this operation.",
+        "default": false
+      },
+      {
+        "name": "wtm_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What the next shift should know.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "wtm_live",
+        "label": "Running",
+        "type": "number",
+        "description": "1 while it runs.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "wtm_closing",
+        "label": "Closes the operation",
+        "type": "number",
+        "description": "1 when the operation is finished.",
+        "minimum": 0,
+        "formula": "wtm_final * 1"
+      },
+      {
+        "name": "wtm_rate",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "Copied from the operation.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "wtm_wop_fk.wop_rate"
+      },
+      {
+        "name": "wtm_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Hours at the rate.",
+        "formula": "wtm_hours * wtm_rate",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "outputs",
+    "table": "work_output_out",
+    "fields": [
+      {
+        "name": "out_id",
+        "label": "Finished goods ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "out_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "out_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the work order.",
+        "limit": 160
+      },
+      {
+        "name": "out_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once it is posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "out_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order it comes from."
+      },
+      {
+        "name": "out_prd_made_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was made."
+      },
+      {
+        "name": "out_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where it was put.",
+        "default": 1
+      },
+      {
+        "name": "out_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was finished.",
+        "default": "$today"
+      },
+      {
+        "name": "out_good",
+        "label": "Good units",
+        "type": "number",
+        "description": "Units that go into stock.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "out_rejected",
+        "label": "Rejected units",
+        "type": "number",
+        "description": "Units that failed. Their cost is booked as scrap.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "out_dropped",
+        "label": "Not made",
+        "type": "number",
+        "description": "Units that will not be made.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "out_open",
+        "label": "Were still to make",
+        "type": "number",
+        "description": "Before this.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "out_wip",
+        "label": "Was in progress",
+        "type": "number",
+        "description": "Cost in the workshop before this.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_share",
+        "label": "Taken out",
+        "type": "number",
+        "description": "Share of the cost in progress for these units. The last unit takes the rest.",
+        "formula": "out_wip * min(ratio(out_good + out_rejected + out_dropped, out_open), 1)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_scrap",
+        "label": "Scrap",
+        "type": "number",
+        "description": "Cost of the units that failed or were given up.",
+        "formula": "out_share * ratio(out_rejected + out_dropped, out_good + out_rejected + out_dropped)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_leftover",
+        "label": "Leftovers",
+        "type": "number",
+        "description": "Worth of what was left over.",
+        "formula": "sum(oul_value)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_cost",
+        "label": "Into stock",
+        "type": "number",
+        "description": "Real cost of the good units.",
+        "formula": "out_share - out_scrap - out_leftover",
+        "refusal": "The leftovers are worth more than these units cost. Enter fewer leftovers, or issue the materials first.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_unit",
+        "label": "Cost per unit",
+        "type": "number",
+        "description": "Real cost of one good unit.",
+        "formula": "ratio(out_cost, out_good)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "output_lines",
+    "table": "work_output_leftover_oul",
+    "fields": [
+      {
+        "name": "oul_id",
+        "label": "Leftover in stock ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "oul_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "oul_out_fk",
+        "label": "Finished goods",
+        "type": "integer",
+        "description": "Entry this leftover belongs to."
+      },
+      {
+        "name": "oul_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "oul_wol_fk",
+        "label": "Leftover",
+        "type": "integer",
+        "description": "Leftover of the work order."
+      },
+      {
+        "name": "oul_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was left over."
+      },
+      {
+        "name": "oul_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much goes into stock.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "oul_price",
+        "label": "Worth per unit",
+        "type": "number",
+        "description": "Taken off the cost of the main product.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "oul_value",
+        "label": "Worth",
+        "type": "number",
+        "description": "Quantity at that price.",
+        "formula": "oul_quantity * oul_price",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "disassemblies",
+    "table": "disassembly_tka",
+    "fields": [
+      {
+        "name": "tka_id",
+        "label": "Disassembly ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tka_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tka_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160
+      },
+      {
+        "name": "tka_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once it is posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "tka_prd_apart_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was taken apart."
+      },
+      {
+        "name": "tka_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where it was, and where the parts go.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
+        "name": "tka_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was taken apart.",
+        "default": "$today"
+      },
+      {
+        "name": "tka_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many were taken apart.",
+        "minimum": 0.001,
+        "default": 1
+      },
+      {
+        "name": "tka_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Average cost in stock on that day.",
+        "minimum": 0,
+        "default": 0,
+        "from": "tka_prd_apart_fk.prd_average"
+      },
+      {
+        "name": "tka_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What left the stock.",
+        "formula": "tka_quantity * tka_average",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tka_value",
+        "label": "Parts",
+        "type": "number",
+        "description": "What the parts are worth.",
+        "formula": "sum(tkl_value)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tka_loss",
+        "label": "Lost",
+        "type": "number",
+        "description": "Work and broken parts that cannot be recovered.",
+        "formula": "max(tka_cost - tka_value, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tka_gain",
+        "label": "Gained",
+        "type": "number",
+        "description": "Parts that are worth more than the product.",
+        "formula": "max(tka_value - tka_cost, 0)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "disassembly_lines",
+    "table": "disassembly_line_tkl",
+    "fields": [
+      {
+        "name": "tkl_id",
+        "label": "Recovered part ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tkl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tkl_tka_fk",
+        "label": "Disassembly",
+        "type": "integer",
+        "description": "Disassembly this part comes from."
+      },
+      {
+        "name": "tkl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "tkl_bml_fk",
+        "label": "Component",
+        "type": "integer",
+        "description": "Line of the bill of materials."
+      },
+      {
+        "name": "tkl_prd_fk",
+        "label": "Part",
+        "type": "integer",
+        "description": "Product that goes back into stock."
+      },
+      {
+        "name": "tkl_units",
+        "label": "Taken apart",
+        "type": "number",
+        "description": "Copied from the disassembly.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "tkl_tka_fk.tka_quantity"
+      },
+      {
+        "name": "tkl_per",
+        "label": "Per unit",
+        "type": "number",
+        "description": "From the bill of materials, without scrap.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "tkl_lost",
+        "label": "Not usable",
+        "type": "number",
+        "description": "Parts that broke or cannot be used again.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "tkl_quantity",
+        "label": "Recovered",
+        "type": "number",
+        "description": "What goes back into stock.",
+        "minimum": 0,
+        "formula": "max(tkl_per * tkl_units - tkl_lost, 0)"
+      },
+      {
+        "name": "tkl_price",
+        "label": "Cost per unit",
+        "type": "number",
+        "description": "Usual cost of the part.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "tkl_prd_fk.prd_estimate"
+      },
+      {
+        "name": "tkl_value",
+        "label": "Worth",
+        "type": "number",
+        "description": "Recovered quantity at that cost.",
+        "formula": "tkl_quantity * tkl_price",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   }

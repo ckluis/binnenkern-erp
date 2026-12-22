@@ -119,7 +119,7 @@ func TestCommerceRoles(t *testing.T) {
 func TestScenariosAndLocales(t *testing.T) {
 	a := open(t, bk.Options{HoldSchedules: true, Dir: "app"})
 	has(t, a.get("/api/evaluations?replay=1"), "Order to cash", "Purchase to payment")
-	for locale, want := range map[string]string{"en-US": "$392,500.00", "nl-NL": "392.500,00", "de-DE": "392.500,00"} {
+	for locale, want := range map[string]string{"en-US": "$401,577.50", "nl-NL": "401.577,50", "de-DE": "401.577,50"} {
 		r := httptest.NewRequest("GET", "http://localhost/app/ledger", nil)
 		r.Header.Set("Accept-Language", locale)
 		w := httptest.NewRecorder()

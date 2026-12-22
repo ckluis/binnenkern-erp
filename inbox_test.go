@@ -79,6 +79,8 @@ func TestInbox(t *testing.T) {
 		{Login: "controller", User: 4, Role: "finance", Secret: "finance"},
 		{Login: "seller", User: 1, Role: "sales", Secret: "sales"},
 		{Login: "cs", User: 2, Role: "success", Secret: "success"},
+		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
+		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
 	}
 	a := open(t, o)
 	// Every role finds its own work, and nothing it cannot do.
@@ -87,6 +89,8 @@ func TestInbox(t *testing.T) {
 		"buyer":   "purchases_to_approve reorder",
 		"finance": "projects_to_bill invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book",
+		"make":    "works_to_release",
+		"shop":    "work_running",
 	} {
 		a.token = token
 		box := a.inbox()
@@ -94,10 +98,15 @@ func TestInbox(t *testing.T) {
 			t.Errorf("%s: %s, want %s", token, got, want)
 		}
 		page := a.get("/")
-		if token != "" {
-			page = a.get("/home")
+		if token == "shop" {
+			// The workshop starts with the work itself.
+			has(t, a.get("/shop"), "You are working on")
+		} else {
+			if token != "" {
+				page = a.get("/home")
+			}
+			has(t, page, "Needs attention", "<h1>Hello, ")
 		}
-		has(t, page, "Needs attention", "<h1>Hello, ")
 		has(t, a.get("/inbox"), "Mark all as read")
 		for _, x := range box.Items {
 			if x.Href == "" {
