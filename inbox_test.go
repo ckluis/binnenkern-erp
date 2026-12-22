@@ -89,7 +89,7 @@ func TestInbox(t *testing.T) {
 	for token, want := range map[string]string{
 		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive batches_expiring materials_to_send employee_tasks leave_to_decide hours_to_hand_in hours_to_approve claims_to_approve",
 		"buyer":   "purchases_to_approve materials_to_send reorder claims_returned",
-		"finance": "projects_to_bill invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file assets_to_start warranties_ending hours_to_hand_in claims_to_approve claims_to_book advances_to_pay",
+		"finance": "projects_to_bill orders_held purchases_to_approve invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file assets_to_start warranties_ending hours_to_hand_in claims_to_approve claims_to_book advances_to_pay",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book leave_to_decide hours_to_approve hours_missing claims_to_approve advances_to_approve",
 		"make":    "rejected_goods works_to_release jobs_to_take warranties_ending hours_to_hand_in",
 		"check":   "rejected_goods problems_to_take batches_expiring hours_to_hand_in",

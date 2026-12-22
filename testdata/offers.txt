@@ -13,10 +13,16 @@ add_cash, shifts Closed: refused
 add_cash, shifts Open: offered
 add_payslip, pay_runs Draft: offered
 add_payslip, pay_runs Paid: refused
+allow_order, orders Booked: offered to some
+allow_order, orders Delivered: refused
+allow_order, orders Draft: refused
+allow_order, orders Released: refused
 answer_issue, issues Closed: refused
 answer_issue, issues Open: offered
 answer_issue, issues Solved: refused
 answer_issue, issues Waiting: refused
+answer_request, supplier_quotes Answered: refused
+answer_request, supplier_quotes Asked: refused
 apply_discount, opportunities any: offered to some
 approve_advance, advances Approved: refused
 approve_advance, advances Asked: offered
@@ -34,6 +40,10 @@ approve_purchase, purchases Received: refused
 approve_purchase, purchases Requested: offered
 approve_run, pay_runs Draft: offered
 approve_run, pay_runs Paid: refused
+ask_again, supplier_quotes Answered: refused
+ask_again, supplier_quotes Asked: refused
+ask_supplier, quote_requests Draft: refused
+ask_supplier, quote_requests Sent: offered
 assign_issue, issues Closed: refused
 assign_issue, issues Open: offered
 assign_issue, issues Solved: refused
@@ -110,6 +120,8 @@ close_problem, problems Open: offered
 close_purchase, purchases Approved: offered to some
 close_purchase, purchases Received: refused
 close_purchase, purchases Requested: refused
+close_request, quote_requests Draft: offered
+close_request, quote_requests Sent: offered
 close_shift, shifts Closed: refused
 close_shift, shifts Open: offered
 close_work, works Finished: refused
@@ -154,6 +166,8 @@ decline_quote, quotes Accepted: refused
 decline_quote, quotes Declined: refused
 decline_quote, quotes Draft: refused
 decline_quote, quotes Sent: offered
+decline_request, supplier_quotes Answered: offered
+decline_request, supplier_quotes Asked: offered
 deliver_order, orders Booked: refused
 deliver_order, orders Delivered: refused
 deliver_order, orders Draft: refused
@@ -218,6 +232,8 @@ keep_employee, employees Active: refused
 keep_employee, employees Joining: refused
 keep_employee, employees Leaving: offered
 keep_employee, employees Left: refused
+keep_prices, supplier_quotes Answered: offered
+keep_prices, supplier_quotes Asked: refused
 log_call, opportunities any: offered
 log_issue_time, issues Closed: refused
 log_issue_time, issues Open: offered
@@ -266,6 +282,8 @@ open_week, employees Active: offered to some
 open_week, employees Joining: refused
 open_week, employees Leaving: refused
 open_week, employees Left: refused
+order_offer, supplier_quotes Answered: offered
+order_offer, supplier_quotes Asked: refused
 order_stock, suppliers any: refused
 outsource_product, products any: refused
 pause_bills, recurring_bills Active: offered
@@ -319,7 +337,7 @@ refund_deposit, payments Posted: refused
 refund_return, returns Posted: offered
 reject_inspection, inspections Rejected: refused
 release_lot, lots Available: refused
-release_order, orders Booked: offered
+release_order, orders Booked: offered to some
 release_order, orders Delivered: refused
 release_order, orders Draft: refused
 release_order, orders Released: refused
@@ -355,6 +373,8 @@ reopen_problem, problems Open: refused
 reopen_project, projects Active: refused
 reopen_project, projects Completed: offered
 reopen_project, projects Planned: refused
+reopen_request, quote_requests Draft: refused
+reopen_request, quote_requests Sent: refused
 reopen_run, pay_runs Draft: refused
 reopen_run, pay_runs Paid: refused
 repeat_bill, bills Draft: refused
@@ -431,10 +451,13 @@ send_quote, quotes Accepted: refused
 send_quote, quotes Declined: refused
 send_quote, quotes Draft: offered
 send_quote, quotes Sent: refused
+send_request, quote_requests Draft: offered
+send_request, quote_requests Sent: refused
 send_transfer, transfers Draft: offered
 send_transfer, transfers In transit: refused
 send_transfer, transfers Received: refused
 set_cost, products any: refused
+set_limit, accounts any: offered
 set_reorder, products any: offered to some
 settle_bill, bills Draft: refused
 settle_bill, bills Open: offered
@@ -471,7 +494,7 @@ start_employee, employees Active: refused
 start_employee, employees Joining: offered
 start_employee, employees Leaving: refused
 start_employee, employees Left: refused
-start_order_project, orders Booked: refused
+start_order_project, orders Booked: offered to some
 start_order_project, orders Delivered: refused
 start_order_project, orders Draft: offered
 start_order_project, orders Released: refused
@@ -499,7 +522,7 @@ unrelease_work, works Finished: refused
 unrelease_work, works In progress: refused
 unrelease_work, works Planned: refused
 unrelease_work, works Released: offered
-unreserve_order, orders Booked: offered
+unreserve_order, orders Booked: offered to some
 unreserve_order, orders Delivered: refused
 unreserve_order, orders Draft: refused
 unreserve_order, orders Released: refused

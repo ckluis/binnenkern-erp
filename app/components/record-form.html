@@ -1,6 +1,6 @@
 {{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}
 {{with resource $route}}
-<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment" "works" "workstations" "tills" "problems" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "personal" "pay_components" "expense_categories"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
+<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment" "works" "workstations" "tills" "problems" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "personal" "pay_components" "expense_categories" "prices" "supplier_prices" "approval_limits"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{if and (eq $route "leave") (not $.id)}}{{range related "emp_usr_fk" (principal).User}}{{range related "lvr_emp_fk" .emp_id}}{{if ge .lvr_until (today 0)}}{{$a := allowance "leave" .lvr_id (iff (gt .lvr_from (today 0)) .lvr_from (today 0))}}<p class="across forabout">{{template "icon-plane"}}<span>{{lvr_name}} until {{fullDate .lvr_until}}: you have {{plain $a.left}} days now, and {{plain $a.end}} at the end with what is planned.</span></p>{{end}}{{end}}{{end}}{{end}}
   {{range .Fields}}
@@ -33,7 +33,7 @@
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{$usual}}"{{else if not .Optional}}required{{end}}
         {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
     {{end}}
-    {{if eq $route "projects" "time" "tasks" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
+    {{if eq $route "projects" "time" "tasks" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs" "price_lists" "prices" "customer_groups" "supplier_prices" "approval_limits"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
     {{end}}
   {{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}

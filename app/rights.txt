@@ -104,6 +104,7 @@ role assistant runs withdraw_leave
 role assistant reads the report pipeline
 role buyer starts at home
 role buyer opens advances
+role buyer opens approval_limits
 role buyer opens assets
 role buyer opens away
 role buyer opens create
@@ -126,12 +127,15 @@ role buyer opens problems
 role buyer opens products
 role buyer opens purchases
 role buyer opens quality
+role buyer opens quote_requests
 role buyer opens receipts
 role buyer opens reorder
 role buyer opens returns
 role buyer opens scan
 role buyer opens search
 role buyer opens stock
+role buyer opens supplier_prices
+role buyer opens supplier_quotes
 role buyer opens suppliers
 role buyer opens timesheets
 role buyer opens warehouses
@@ -146,6 +150,9 @@ role buyer reads suppliers
 role buyer creates suppliers
 role buyer changes suppliers
 role buyer emails about suppliers
+role buyer reads supplier_prices
+role buyer creates supplier_prices
+role buyer changes supplier_prices
 role buyer reads company
 role buyer reads warehouses
 role buyer reads bins
@@ -154,6 +161,15 @@ role buyer creates purchases
 role buyer changes purchases
 role buyer emails about purchases
 role buyer reads purchase_lines with purchases
+role buyer reads quote_requests
+role buyer creates quote_requests
+role buyer changes quote_requests
+role buyer reads request_lines with quote_requests
+role buyer reads request_suppliers with quote_requests
+role buyer reads supplier_quotes
+role buyer changes supplier_quotes
+role buyer emails about supplier_quotes
+role buyer reads supplier_quote_lines with supplier_quotes
 role buyer reads receipts
 role buyer reads receipt_lines with receipts
 role buyer reads returns
@@ -205,6 +221,7 @@ role buyer reads asset_plans
 role buyer reads asset_jobs
 role buyer reads asset_job_parts
 role buyer reads departments
+role buyer reads approval_limits
 role buyer reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role buyer never sees emp_status
 role buyer never sees emp_contract
@@ -245,37 +262,46 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer runs answer_request
 role buyer runs approve_advance
 role buyer runs approve_claim
 role buyer runs approve_hours
 role buyer runs approve_leave
 role buyer runs approve_purchase
+role buyer runs ask_again
+role buyer runs ask_supplier
 role buyer runs buy_planned
 role buyer runs cancel_claim
 role buyer runs cancel_purchase
 role buyer runs close_problem
 role buyer runs close_purchase
+role buyer runs close_request
 role buyer runs close_work
 role buyer runs date_purchase
 role buyer runs decline_advance
 role buyer runs decline_leave
+role buyer runs decline_request
 role buyer runs finish_task
 role buyer runs finish_work
 role buyer runs hand_in_claim
 role buyer runs hand_in_hours
 role buyer runs issue_materials
+role buyer runs keep_prices
 role buyer runs make_product
 role buyer runs move_purchase
+role buyer runs order_offer
 role buyer runs order_stock
 role buyer runs outsource_product
 role buyer runs release_work
 role buyer runs remind_hours
+role buyer runs reopen_request
 role buyer runs replan_work
 role buyer runs report_job
 role buyer runs return_claim
 role buyer runs return_hours
 role buyer runs return_materials
 role buyer runs return_receipt
+role buyer runs send_request
 role buyer runs set_reorder
 role buyer runs skip_task
 role buyer runs take_problem
@@ -307,11 +333,19 @@ role cashier opens till
 role cashier opens timesheets
 role cashier reads users
 role cashier reads accounts
+role cashier never sees acc_limit
+role cashier never sees acc_limit_note
 role cashier never sees acc_remind
 role cashier never sees acc_arr
 role cashier never sees acc_health
 role cashier never sees acc_healthReason
 role cashier never sees acc_reviewDate
+role cashier never sees acc_owed
+role cashier never sees acc_ordered
+role cashier never sees acc_ahead
+role cashier never sees acc_used
+role cashier never sees acc_excess
+role cashier never sees acc_held
 role cashier creates accounts
 role cashier reads tax_codes
 role cashier reads products
@@ -575,6 +609,7 @@ role executive reads the report renewals
 role finance starts at home
 role finance opens advances
 role finance opens aging
+role finance opens approval_limits
 role finance opens asset_categories
 role finance opens asset_jobs
 role finance opens asset_moves
@@ -592,6 +627,7 @@ role finance opens cash_moves
 role finance opens company
 role finance opens create
 role finance opens credits
+role finance opens customer_groups
 role finance opens deferrals
 role finance opens deliveries
 role finance opens disposals
@@ -622,12 +658,15 @@ role finance opens payslips
 role finance opens periods
 role finance opens person_rates
 role finance opens postings
+role finance opens price_lists
+role finance opens prices
 role finance opens product_groups
 role finance opens production
 role finance opens products
 role finance opens projects
 role finance opens purchases
 role finance opens quality
+role finance opens quote_requests
 role finance opens quotes
 role finance opens recalls
 role finance opens receipts
@@ -643,6 +682,7 @@ role finance opens schedules
 role finance opens search
 role finance opens shifts
 role finance opens stock
+role finance opens supplier_quotes
 role finance opens suppliers
 role finance opens tax_codes
 role finance opens tax_returns
@@ -673,6 +713,7 @@ role finance changes tax_codes
 role finance reads products
 role finance reads suppliers
 role finance emails about suppliers
+role finance reads supplier_prices
 role finance reads company
 role finance creates company
 role finance changes company
@@ -701,6 +742,11 @@ role finance reads credit_lines with credits
 role finance reads credit_uses
 role finance reads purchases
 role finance reads purchase_lines with purchases
+role finance reads quote_requests
+role finance reads request_lines with quote_requests
+role finance reads request_suppliers with quote_requests
+role finance reads supplier_quotes
+role finance reads supplier_quote_lines with supplier_quotes
 role finance reads receipts
 role finance reads receipt_lines with receipts
 role finance reads returns
@@ -802,6 +848,7 @@ role finance reads asset_job_parts
 role finance reads deferrals
 role finance reads deferral_parts
 role finance reads departments
+role finance reads approval_limits
 role finance reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role finance never sees emp_status
 role finance never sees emp_contract
@@ -851,6 +898,15 @@ role finance never sees pyl_lac_owed_fk
 role finance reads product_groups
 role finance creates product_groups
 role finance changes product_groups
+role finance reads price_lists
+role finance creates price_lists
+role finance changes price_lists
+role finance reads prices
+role finance creates prices
+role finance changes prices
+role finance reads customer_groups
+role finance creates customer_groups
+role finance changes customer_groups
 role finance reads tenders
 role finance creates tenders
 role finance changes tenders
@@ -865,10 +921,12 @@ role finance reads sale_lines with sales
 role finance reads sale_payments with sales
 role finance reads sale_returns
 role finance reads sale_return_lines with sale_returns
+role finance runs allow_order
 role finance runs approve_advance
 role finance runs approve_claim
 role finance runs approve_hours
 role finance runs approve_leave
+role finance runs approve_purchase
 role finance runs bill_issue
 role finance runs bill_project
 role finance runs book_claim
@@ -935,6 +993,7 @@ role finance runs reverse_booking
 role finance runs reverse_entry
 role finance runs scrap_asset
 role finance runs sell_asset
+role finance runs set_limit
 role finance runs settle_bill
 role finance runs settle_line
 role finance runs settle_supplier
@@ -1804,6 +1863,8 @@ role production reads accounts
 role production never sees acc_taxid
 role production never sees acc_txc_own_fk
 role production never sees acc_ter_usual_fk
+role production never sees acc_limit
+role production never sees acc_limit_note
 role production never sees acc_remind
 role production never sees acc_segment
 role production never sees acc_renewalDate
@@ -1811,6 +1872,12 @@ role production never sees acc_arr
 role production never sees acc_health
 role production never sees acc_healthReason
 role production never sees acc_reviewDate
+role production never sees acc_owed
+role production never sees acc_ordered
+role production never sees acc_ahead
+role production never sees acc_used
+role production never sees acc_excess
+role production never sees acc_held
 role production reads tax_codes
 role production reads products
 role production never sees prd_price
@@ -2079,6 +2146,14 @@ role project_manager opens timesheet
 role project_manager opens timesheets
 role project_manager reads users
 role project_manager reads accounts
+role project_manager never sees acc_limit
+role project_manager never sees acc_limit_note
+role project_manager never sees acc_owed
+role project_manager never sees acc_ordered
+role project_manager never sees acc_ahead
+role project_manager never sees acc_used
+role project_manager never sees acc_excess
+role project_manager never sees acc_held
 role project_manager reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
 role project_manager creates tasks
 role project_manager changes tasks
@@ -2271,6 +2346,8 @@ role quality reads accounts
 role quality never sees acc_taxid
 role quality never sees acc_txc_own_fk
 role quality never sees acc_ter_usual_fk
+role quality never sees acc_limit
+role quality never sees acc_limit_note
 role quality never sees acc_remind
 role quality never sees acc_segment
 role quality never sees acc_renewalDate
@@ -2278,6 +2355,12 @@ role quality never sees acc_arr
 role quality never sees acc_health
 role quality never sees acc_healthReason
 role quality never sees acc_reviewDate
+role quality never sees acc_owed
+role quality never sees acc_ordered
+role quality never sees acc_ahead
+role quality never sees acc_used
+role quality never sees acc_excess
+role quality never sees acc_held
 role quality reads tax_codes
 role quality reads products
 role quality never sees prd_fee
@@ -2649,6 +2732,7 @@ role sales opens advances
 role sales opens away
 role sales opens contacts
 role sales opens create
+role sales opens customer_groups
 role sales opens deliveries
 role sales opens email
 role sales opens email_templates
@@ -2668,6 +2752,7 @@ role sales opens opportunities
 role sales opens orders
 role sales opens outcomes
 role sales opens payslips
+role sales opens price_lists
 role sales opens products
 role sales opens projects
 role sales opens quotes
@@ -2855,6 +2940,9 @@ role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
+role sales reads price_lists
+role sales reads prices
+role sales reads customer_groups
 role sales runs accept_quote
 role sales runs approve_advance
 role sales runs approve_claim
@@ -2916,6 +3004,8 @@ role store_manager opens lots
 role store_manager opens me
 role store_manager opens movements
 role store_manager opens payslips
+role store_manager opens price_lists
+role store_manager opens prices
 role store_manager opens product_groups
 role store_manager opens products
 role store_manager opens sale_returns
@@ -3046,6 +3136,8 @@ role store_manager never sees pyl_lac_owed_fk
 role store_manager reads product_groups
 role store_manager creates product_groups
 role store_manager changes product_groups
+role store_manager reads price_lists
+role store_manager reads prices
 role store_manager reads tenders
 role store_manager never sees tnd_lac_fk
 role store_manager reads tills
@@ -3243,11 +3335,19 @@ role support reads accounts
 role support never sees acc_taxid
 role support never sees acc_txc_own_fk
 role support never sees acc_ter_usual_fk
+role support never sees acc_limit
+role support never sees acc_limit_note
 role support never sees acc_remind
 role support never sees acc_arr
 role support never sees acc_health
 role support never sees acc_healthReason
 role support never sees acc_reviewDate
+role support never sees acc_owed
+role support never sees acc_ordered
+role support never sees acc_ahead
+role support never sees acc_used
+role support never sees acc_excess
+role support never sees acc_held
 role support emails about accounts
 role support reads contacts
 role support creates contacts
@@ -3488,6 +3588,8 @@ role team reads accounts
 role team never sees acc_taxid
 role team never sees acc_txc_own_fk
 role team never sees acc_ter_usual_fk
+role team never sees acc_limit
+role team never sees acc_limit_note
 role team never sees acc_remind
 role team never sees acc_segment
 role team never sees acc_renewalDate
@@ -3495,6 +3597,12 @@ role team never sees acc_arr
 role team never sees acc_health
 role team never sees acc_healthReason
 role team never sees acc_reviewDate
+role team never sees acc_owed
+role team never sees acc_ordered
+role team never sees acc_ahead
+role team never sees acc_used
+role team never sees acc_excess
+role team never sees acc_held
 role team reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
 role team never sees tsk_opp_fk
 role team never sees tsk_amount
@@ -3655,20 +3763,30 @@ action add_cash needs shf_status eq Open
 action add_payslip needs pyr_status eq Draft
 action add_payslip needs pyr_slips not 0
 action add_payslip chooses psl_emp_fk from {"Scope":"active"}
+action allow_order needs sor_status eq Booked
+action allow_order needs sor_held eq 1
 action answer_issue needs iss_status eq Open
+action answer_request needs sqo_status eq Asked
+action answer_request needs sqo_request eq Sent
+action answer_request needs sqo_goods not 0
 action apply_discount needs opp_stage not closedWon closedLost
 action approve_advance needs adv_status eq Asked
 action approve_advance needs the manager {"Person":"adv_emp_fk","Also":["people"]}
 action approve_claim needs exc_status eq Handed in
 action approve_claim needs the manager {"Person":"exc_emp_fk","Also":["people"]}
+action approve_claim needs a limit in approval_limits for exc_total
 action approve_hours needs tms_status eq Handed in
 action approve_hours needs the manager {"Person":"tms_usr_fk","Also":["people"]}
 action approve_leave needs lea_status eq Asked
 action approve_leave needs the manager {"Person":"lea_emp_fk","Also":["people"]}
 action approve_purchase needs pur_status to be "Requested"
 action approve_purchase needs another person than pur_usr_fk
+action approve_purchase needs a limit in approval_limits for pur_amount
 action approve_run needs pyr_status eq Draft
 action approve_run needs pyr_slips not 0
+action ask_again needs sqo_status eq Declined
+action ask_again needs sqo_request eq Sent
+action ask_supplier needs rfq_status to be "Sent"
 action assign_issue needs iss_status eq Open Waiting
 action bill_issue needs iss_acc_fk present
 action bill_issue needs iss_ready not 0
@@ -3718,6 +3836,7 @@ action close_purchase needs pur_status eq Approved
 action close_purchase needs pur_received not 0
 action close_recall needs rca_status eq Open
 action close_recall needs rca_waiting eq 0
+action close_request needs rfq_status eq Draft Sent
 action close_shift needs shf_status eq Open
 action close_shift can go without shf_note
 action close_work needs wor_status eq In progress
@@ -3752,6 +3871,9 @@ action decline_advance needs the manager {"Person":"adv_emp_fk","Also":["people"
 action decline_leave needs lea_status eq Asked
 action decline_leave needs the manager {"Person":"lea_emp_fk","Also":["people"]}
 action decline_quote needs quo_status to be "Sent"
+action decline_request needs sqo_status eq Asked Answered
+action decline_request needs sqo_request eq Sent
+action decline_request can go without sqo_reason
 action deliver_order needs sor_status to be "Released"
 action drop_cash needs shf_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
@@ -3789,6 +3911,9 @@ action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
 action issue_materials needs wor_status eq Released In progress
 action keep_employee needs emp_status eq Leaving
+action keep_prices needs sqo_status eq Answered Ordered
+action keep_prices needs sqo_kept missing
+action keep_prices needs sqo_products not 0
 action log_issue_time needs iss_status not Closed
 action log_issue_time can go without tim_note
 action log_issue_time chooses tim_prd_fk from {"Scope":"hourly"}
@@ -3830,6 +3955,10 @@ action open_till needs til_live eq 0
 action open_week needs emp_writes eq true
 action open_week needs emp_status eq Active Leaving
 action open_week needs emp_usr_fk present
+action order_offer needs sqo_status eq Answered Ordered
+action order_offer needs sqo_request eq Sent
+action order_offer needs sqo_goods not 0
+action order_offer can go without pur_due
 action order_stock needs sup_low not 0
 action order_stock can go without pur_whs_fk
 action order_stock chooses pur_whs_fk from {"Scope":"places","First":true}
@@ -3895,6 +4024,8 @@ action release_lot needs lot_status eq Blocked Recalled Rejected Expired
 action release_lot can go without lot_expiry
 action release_lot can go without lot_note
 action release_order needs sor_status to be "Booked"
+action release_order needs sor_status eq Booked
+action release_order needs sor_held eq 0
 action release_work needs wor_status eq Planned
 action remind_hours needs tms_status eq Open
 action remind_hours needs tms_due eq true
@@ -3913,6 +4044,9 @@ action reopen_order needs sor_status to be "Booked"
 action reopen_period needs per_status to be "Closed"
 action reopen_problem needs prb_status eq Closed
 action reopen_project needs prj_status eq Completed Cancelled
+action reopen_request needs rfq_status eq Ordered Closed
+action reopen_request needs rfq_remaining not 0
+action reopen_request needs rfq_asked not 0
 action reopen_run needs pyr_status eq Approved
 action repeat_bill needs bil_pur_fk missing
 action repeat_bill needs bil_status not Draft
@@ -3975,8 +4109,11 @@ action sell_asset needs ast_status eq In use
 action sell_asset can go without dsp_reason
 action send_quote needs quo_status eq Draft
 action send_quote needs quo_until gte today
+action send_request needs rfq_status to be "Draft"
 action send_transfer needs trf_status to be "Draft"
 action set_cost needs prd_bom_usual_fk present
+action set_limit can go without acc_limit
+action set_limit can go without acc_limit_note
 action set_reorder needs prd_stocked to be true
 action set_reorder can go without prd_sup_fk
 action set_reorder can go without prd_cost
@@ -4286,6 +4423,7 @@ state inv_status freezes inv_ter_fk
 state inv_status freezes inv_txc_fk
 state inv_status freezes inv_prj_fk
 state inv_status freezes inv_until
+state inv_status freezes inv_prl_fk
 state inv_status reaches Cancelled through "cancel_invoice"
 state inv_status reaches Credited through "credit_invoice"
 state inv_status reaches Open through "post_invoice"
@@ -4552,6 +4690,7 @@ state quo_status freezes quo_address
 state quo_status freezes quo_notes
 state quo_status freezes quo_ter_fk
 state quo_status freezes quo_txc_fk
+state quo_status freezes quo_prl_fk
 state quo_status reaches Accepted through "accept_quote"
 state quo_status reaches Declined through "decline_quote"
 state quo_status reaches Sent through "send_quote"
@@ -4590,6 +4729,26 @@ state rcp_status starts only through a workflow
 state ret_status goes from  to Posted
 state ret_status changes only through actions
 state ret_status starts only through a workflow
+state rfq_status sets rfq_usr_fk to the person who starts it
+state rfq_status goes from  to Draft
+state rfq_status goes from Closed to Sent
+state rfq_status goes from Draft to Sent
+state rfq_status goes from Draft to Closed
+state rfq_status goes from Ordered to Sent
+state rfq_status goes from Sent to Ordered
+state rfq_status goes from Sent to Closed
+state rfq_status can be edited in Draft
+state rfq_status freezes rfq_name
+state rfq_status freezes rfq_date
+state rfq_status freezes rfq_until
+state rfq_status freezes rfq_due
+state rfq_status freezes rfq_whs_fk
+state rfq_status freezes rfq_prj_fk
+state rfq_status freezes rfq_notes
+state rfq_status reaches Closed through "close_request"
+state rfq_status reaches Ordered through "order_offer"
+state rfq_status reaches Sent through ["send_request","reopen_request"]
+state rfq_status changes only through actions
 state rin_status goes from  to Active
 state rin_status goes from Active to Paused
 state rin_status goes from Active to Ended
@@ -4641,12 +4800,38 @@ state sor_status freezes sor_address
 state sor_status freezes sor_ter_fk
 state sor_status freezes sor_txc_fk
 state sor_status freezes sor_prj_fk
+state sor_status freezes sor_prl_fk
 state sor_status reaches Booked through "book_order"
 state sor_status reaches Cancelled through "cancel_order"
 state sor_status reaches Closed through "close_order"
 state sor_status reaches Delivered through "deliver_order"
 state sor_status reaches Released through "release_order"
 state sor_status changes only through actions
+state sqo_status goes from  to Asked
+state sqo_status goes from Answered to Answered
+state sqo_status goes from Answered to Declined
+state sqo_status goes from Answered to Ordered
+state sqo_status goes from Asked to Answered
+state sqo_status goes from Asked to Declined
+state sqo_status goes from Declined to Asked
+state sqo_status goes from Ordered to Ordered
+state sqo_status can be edited in Asked
+state sqo_status can be edited in Answered
+state sqo_status freezes sqo_name
+state sqo_status freezes sqo_rfq_fk
+state sqo_status freezes sqo_sup_fk
+state sqo_status freezes sqo_asked
+state sqo_status freezes sqo_reference
+state sqo_status freezes sqo_valid
+state sqo_status freezes sqo_delivery
+state sqo_status freezes sqo_ter_fk
+state sqo_status freezes sqo_extra
+state sqo_status freezes sqo_notes
+state sqo_status reaches Answered through "answer_request"
+state sqo_status reaches Asked through "ask_again"
+state sqo_status reaches Declined through "decline_request"
+state sqo_status reaches Ordered through "order_offer"
+state sqo_status changes only through actions
 state tim_invoiced can be edited in Cancelled
 state tim_invoiced can be edited in Void
 state tim_invoiced freezes tim_date

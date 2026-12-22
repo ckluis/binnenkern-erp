@@ -11,7 +11,10 @@
       "version": 1,
       "address": "410 West Kinzie Street\nChicago, IL 60654",
       "taxid": "36-4400121",
-      "email": "accounts@northwind.example"
+      "email": "accounts@northwind.example",
+      "cgr_fk": 1,
+      "prl_own_fk": 2,
+      "limit": 300000
     },
     {
       "id": 2,
@@ -23,7 +26,10 @@
       "version": 1,
       "address": "22 Fish Pier Road\nBoston, MA 02210",
       "taxid": "04-3300418",
-      "email": "accounts@harborfoods.example"
+      "email": "accounts@harborfoods.example",
+      "cgr_fk": 2,
+      "limit": 250000,
+      "limit_note": "Raised for the warehouse expansion."
     },
     {
       "id": 3,
@@ -48,7 +54,9 @@
       "taxid": "74-2900377",
       "ter_usual_fk": 5,
       "email": "accounts@orbitlabs.example",
-      "svl_fk": 2
+      "svl_fk": 2,
+      "cgr_fk": 2,
+      "limit": 60000
     },
     {
       "id": 5,
@@ -60,7 +68,10 @@
       "version": 1,
       "address": "1201 Third Avenue\nSeattle, WA 98101",
       "taxid": "91-1700254",
-      "email": "accounts@arcwell.example"
+      "email": "accounts@arcwell.example",
+      "cgr_fk": 2,
+      "limit": 40000,
+      "limit_note": "Agreed with their finance team in October."
     },
     {
       "id": 6,
@@ -85,7 +96,8 @@
       "taxid": "13-5200640",
       "ter_usual_fk": 3,
       "email": "accounts@meridian.example",
-      "remind": "2026-12-21"
+      "remind": "2026-12-21",
+      "cgr_fk": 2
     },
     {
       "id": 8,
@@ -96,7 +108,10 @@
       "owner": 4,
       "version": 1,
       "address": "318 NW 11th Avenue\nPortland, OR 97209",
-      "email": "accounts@claystudio.example"
+      "email": "accounts@claystudio.example",
+      "cgr_fk": 1,
+      "limit": 0,
+      "limit_note": "New customer. Pays before delivery."
     }
   ],
   "people": [
@@ -1019,6 +1034,15 @@
       "status": "Delivered",
       "booked": "2026-11-20",
       "address": "410 West Kinzie Street\nChicago, IL 60654"
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "name": "Clinic onboarding, second wave",
+      "account": 5,
+      "status": "Booked",
+      "booked": "2026-12-21",
+      "address": "1201 Third Avenue\nSeattle, WA 98101"
     }
   ],
   "invoices": [
@@ -2503,6 +2527,34 @@
       "position": 1,
       "name": "Training",
       "quantity": 3,
+      "price": 1600.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200,
+      "txc_fk": 1
+    },
+    {
+      "id": 22,
+      "version": 1,
+      "sor_fk": 11,
+      "prd_fk": 5,
+      "position": 1,
+      "name": "Onboarding",
+      "quantity": 60,
+      "price": 200.0,
+      "discount": 0,
+      "rate": 0,
+      "lac_fk": 4200,
+      "txc_fk": 1
+    },
+    {
+      "id": 23,
+      "version": 1,
+      "sor_fk": 11,
+      "prd_fk": 10,
+      "position": 2,
+      "name": "Training",
+      "quantity": 5,
       "price": 1600.0,
       "discount": 0,
       "rate": 0,
@@ -14166,7 +14218,8 @@
       "float": 200,
       "most": 10,
       "text": "Open Monday to Saturday, 8 to 6.\nReturns within 30 days with this receipt.",
-      "lac_fk": 1030
+      "lac_fk": 1030,
+      "prl_fk": 3
     },
     {
       "id": 2,
@@ -14176,6 +14229,452 @@
       "float": 150,
       "most": 10,
       "text": "Returns within 30 days with this receipt."
+    }
+  ],
+  "price_lists": [
+    {
+      "version": 1,
+      "id": 1,
+      "name": "Dealers",
+      "note": "Resellers with a yearly contract. Reviewed every January."
+    },
+    {
+      "version": 1,
+      "id": 2,
+      "name": "Northwind agreement",
+      "note": "Agreed for the depot programme in 2026 and 2027."
+    },
+    {
+      "version": 1,
+      "id": 3,
+      "name": "Shop offers"
+    }
+  ],
+  "prices": [
+    {
+      "id": 1,
+      "version": 1,
+      "prl_fk": 1,
+      "percent": 5,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "prl_fk": 1,
+      "pgr_fk": 1,
+      "percent": 12,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "prl_fk": 1,
+      "prd_fk": 6,
+      "price": 128,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "prl_fk": 1,
+      "prd_fk": 6,
+      "price": 119,
+      "least": 50,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "prl_fk": 1,
+      "prd_fk": 6,
+      "price": 109,
+      "least": 250,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "prl_fk": 1,
+      "prd_fk": 1,
+      "price": 1690,
+      "least": 10,
+      "from": "2026-01-01"
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "prl_fk": 2,
+      "prd_fk": 8,
+      "price": 985,
+      "from": "2026-06-01",
+      "until": "2027-12-31"
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "prl_fk": 2,
+      "prd_fk": 8,
+      "price": 940,
+      "least": 100,
+      "from": "2026-06-01",
+      "until": "2027-12-31"
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "prl_fk": 2,
+      "prd_fk": 3,
+      "price": 180,
+      "from": "2026-06-01"
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "prl_fk": 3,
+      "prd_fk": 13,
+      "price": 5.5,
+      "least": 10,
+      "from": "2026-12-01"
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "prl_fk": 3,
+      "pgr_fk": 3,
+      "percent": 10,
+      "from": "2026-12-01",
+      "until": "2027-01-31"
+    }
+  ],
+  "customer_groups": [
+    {
+      "version": 1,
+      "id": 1,
+      "name": "Dealers",
+      "prl_fk": 1
+    },
+    {
+      "version": 1,
+      "id": 2,
+      "name": "Direct customers"
+    }
+  ],
+  "supplier_prices": [
+    {
+      "version": 1,
+      "id": 1,
+      "sup_fk": 6,
+      "prd_fk": 6,
+      "least": 0,
+      "price": 61.5,
+      "code": "TS-200",
+      "from": "2026-01-01"
+    },
+    {
+      "version": 1,
+      "id": 2,
+      "sup_fk": 6,
+      "prd_fk": 6,
+      "least": 100,
+      "price": 56,
+      "code": "TS-200",
+      "from": "2026-01-01"
+    },
+    {
+      "version": 1,
+      "id": 3,
+      "sup_fk": 7,
+      "prd_fk": 14,
+      "least": 0,
+      "price": 38,
+      "code": "ENC-3040",
+      "from": "2026-03-01"
+    },
+    {
+      "version": 1,
+      "id": 4,
+      "sup_fk": 7,
+      "prd_fk": 14,
+      "least": 50,
+      "price": 34.5,
+      "code": "ENC-3040",
+      "from": "2026-03-01"
+    }
+  ],
+  "approval_limits": [
+    {
+      "id": 1,
+      "version": 1,
+      "for": "Purchases",
+      "role": "Buyer",
+      "most": 25000
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "for": "Purchases",
+      "role": "Finance",
+      "most": 100000
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "for": "Purchases",
+      "usr_fk": 1
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "for": "Expenses",
+      "role": "Team",
+      "most": 1000
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "for": "Expenses",
+      "role": "People"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "for": "Expenses",
+      "most": 2500
+    }
+  ],
+  "quote_requests": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Sensors for the cold rooms",
+      "status": "Sent",
+      "usr_fk": 3,
+      "date": "2026-12-14",
+      "until": "2026-12-23",
+      "due": "2027-01-18",
+      "whs_fk": 1,
+      "notes": "Calibration certificates with every sensor, please."
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Steel for the spring run",
+      "status": "Draft",
+      "usr_fk": 3,
+      "date": "2026-12-21",
+      "until": "2027-01-08",
+      "due": "2027-02-15",
+      "whs_fk": 1
+    }
+  ],
+  "request_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 1,
+      "name": "Temperature sensor",
+      "quantity": 150,
+      "prd_fk": 6
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 2,
+      "name": "Sensor gateway",
+      "quantity": 6,
+      "prd_fk": 7
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 3,
+      "name": "Calibration certificate",
+      "quantity": 150
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rfq_fk": 2,
+      "position": 1,
+      "prd_fk": 18,
+      "name": "Sheet steel 2 mm",
+      "quantity": 400
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "rfq_fk": 2,
+      "position": 2,
+      "prd_fk": 14,
+      "name": "Steel enclosure",
+      "quantity": 120
+    }
+  ],
+  "request_suppliers": [
+    {
+      "id": 1,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 1,
+      "sup_fk": 6
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 2,
+      "sup_fk": 2
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rfq_fk": 1,
+      "position": 3,
+      "sup_fk": 1
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rfq_fk": 2,
+      "position": 1,
+      "sup_fk": 7
+    }
+  ],
+  "supplier_quotes": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Sensors for the cold rooms",
+      "status": "Answered",
+      "rfq_fk": 1,
+      "sup_fk": 6,
+      "asked": "2026-12-14",
+      "answered": "2026-12-16",
+      "reference": "RD-20871",
+      "valid": "2027-01-15",
+      "delivery": "2027-01-12",
+      "extra": 0
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Sensors for the cold rooms",
+      "status": "Answered",
+      "rfq_fk": 1,
+      "sup_fk": 2,
+      "asked": "2026-12-14",
+      "answered": "2026-12-17",
+      "reference": "Q-5512",
+      "valid": "2026-12-31",
+      "delivery": "2027-01-20",
+      "extra": 180
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Sensors for the cold rooms",
+      "status": "Asked",
+      "rfq_fk": 1,
+      "sup_fk": 1,
+      "asked": "2026-12-14"
+    }
+  ],
+  "supplier_quote_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "sqo_fk": 1,
+      "position": 1,
+      "rql_fk": 1,
+      "name": "Temperature sensor",
+      "quantity": 150,
+      "prd_fk": 6,
+      "price": 56
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "sqo_fk": 1,
+      "position": 2,
+      "rql_fk": 2,
+      "name": "Sensor gateway",
+      "quantity": 6,
+      "prd_fk": 7,
+      "price": 398
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "sqo_fk": 1,
+      "position": 3,
+      "rql_fk": 3,
+      "name": "Calibration certificate",
+      "quantity": 150,
+      "price": 4.5
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "sqo_fk": 2,
+      "position": 1,
+      "rql_fk": 1,
+      "name": "Temperature sensor",
+      "quantity": 150,
+      "prd_fk": 6,
+      "price": 58.5
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "sqo_fk": 2,
+      "position": 2,
+      "rql_fk": 2,
+      "name": "Sensor gateway",
+      "quantity": 6,
+      "prd_fk": 7,
+      "price": 365
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "sqo_fk": 2,
+      "position": 3,
+      "rql_fk": 3,
+      "name": "Calibration certificate",
+      "quantity": 150
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "sqo_fk": 3,
+      "position": 1,
+      "rql_fk": 1,
+      "name": "Temperature sensor",
+      "quantity": 150,
+      "prd_fk": 6
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "sqo_fk": 3,
+      "position": 2,
+      "rql_fk": 2,
+      "name": "Sensor gateway",
+      "quantity": 6,
+      "prd_fk": 7
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "sqo_fk": 3,
+      "position": 3,
+      "rql_fk": 3,
+      "name": "Calibration certificate",
+      "quantity": 150
     }
   ]
 }

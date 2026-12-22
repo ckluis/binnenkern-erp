@@ -110,6 +110,49 @@
         "optional": true
       },
       {
+        "name": "acc_cgr_fk",
+        "label": "Customer group",
+        "type": "integer",
+        "description": "Decides which price list applies.",
+        "optional": true
+      },
+      {
+        "name": "acc_prl_own_fk",
+        "label": "Own price list",
+        "type": "integer",
+        "description": "Prices agreed with this customer. It goes before the list of the group.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "acc_prl_group_fk",
+        "label": "Price list of the group",
+        "type": "integer",
+        "description": "The list that the customer group uses.",
+        "follows": "acc_cgr_fk.cgr_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "acc_limit",
+        "label": "Credit limit",
+        "type": "number",
+        "description": "How much this customer can owe, with orders that are not delivered yet. Empty means no limit, and 0 means that they pay first.",
+        "minimum": 0,
+        "unit": "USD",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "acc_limit_note",
+        "label": "Reason for the limit",
+        "type": "string",
+        "description": "Why the limit is what it is.",
+        "limit": 250,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "acc_svl_fk",
         "label": "Service level",
         "type": "integer",
@@ -210,6 +253,57 @@
         "type": "integer",
         "label": "Version",
         "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "acc_owed",
+        "label": "Open invoices",
+        "type": "number",
+        "description": "What this customer still has to pay.",
+        "formula": "sum(inv_balance, open)",
+        "unit": "USD"
+      },
+      {
+        "name": "acc_ordered",
+        "label": "Orders not delivered",
+        "type": "number",
+        "description": "Booked orders that no invoice covers yet, with tax.",
+        "formula": "sum(sor_open, committed)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "acc_ahead",
+        "label": "Paid in advance",
+        "type": "number",
+        "description": "Deposits and credit notes that are not used yet.",
+        "formula": "sum(pay_left) + sum(crd_balance)",
+        "unit": "USD"
+      },
+      {
+        "name": "acc_used",
+        "label": "Credit used",
+        "type": "number",
+        "description": "Open invoices and orders, less what was paid in advance.",
+        "formula": "max(acc_owed + acc_ordered - acc_ahead, 0)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "acc_excess",
+        "label": "Over the limit",
+        "type": "number",
+        "description": "How far this customer is above the credit limit.",
+        "formula": "max(acc_used - acc_limit, 0) * given(acc_limit)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "acc_held",
+        "label": "Is over the limit",
+        "type": "number",
+        "description": "1 when the customer is above the credit limit.",
+        "formula": "ratio(acc_excess, acc_excess)",
+        "minimum": 0
       }
     ]
   },
@@ -1537,6 +1631,79 @@
     ]
   },
   {
+    "route": "supplier_prices",
+    "table": "supplier_price_spr",
+    "fields": [
+      {
+        "name": "spr_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "spr_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "spr_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who sells it at this price."
+      },
+      {
+        "name": "spr_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What the price is for."
+      },
+      {
+        "name": "spr_least",
+        "label": "From quantity",
+        "type": "number",
+        "description": "The price counts from this quantity on one line.",
+        "minimum": 0,
+        "default": 0,
+        "within": [
+          "spr_sup_fk",
+          "spr_prd_fk",
+          "spr_from"
+        ]
+      },
+      {
+        "name": "spr_price",
+        "label": "Price",
+        "type": "number",
+        "description": "What one unit costs us.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "spr_code",
+        "label": "Their number",
+        "type": "string",
+        "description": "What the supplier calls this product.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "spr_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day this price counts.",
+        "default": "$today"
+      },
+      {
+        "name": "spr_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day this price counts. Leave it empty while there is no end.",
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "company",
     "table": "company_cpy",
     "fields": [
@@ -1708,6 +1875,15 @@
         "from": "quo_acc_fk.acc_txc_own_fk"
       },
       {
+        "name": "quo_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "Decides the prices on this quote. Copied from the customer.",
+        "fits": "active",
+        "from": "quo_acc_fk.acc_prl_own_fk, quo_acc_fk.acc_prl_group_fk",
+        "optional": true
+      },
+      {
         "name": "quo_notes",
         "label": "Notes for the customer",
         "type": "string",
@@ -1795,6 +1971,33 @@
         "optional": true
       },
       {
+        "name": "qul_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The price list of the document.",
+        "from": "qul_quo_fk.quo_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "qul_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "The group of the product, to find its price.",
+        "from": "qul_prd_fk.prd_pgr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "qul_day",
+        "label": "Price of",
+        "type": "date",
+        "description": "The day whose prices count.",
+        "from": "qul_quo_fk.quo_date",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "qul_name",
         "label": "Description",
         "type": "string",
@@ -1811,13 +2014,43 @@
         "default": 1
       },
       {
+        "name": "qul_prc_fk",
+        "label": "List price",
+        "type": "integer",
+        "description": "The price from the list that applies to this quantity and day.",
+        "infer": {
+          "match": {
+            "prc_prl_fk": "qul_prl_fk",
+            "prc_prd_fk": "qul_prd_fk",
+            "prc_pgr_fk": "qul_pgr_fk"
+          },
+          "wide": [
+            "prc_prd_fk",
+            "prc_pgr_fk"
+          ],
+          "upto": {
+            "prc_least": "qul_quantity"
+          },
+          "latest": {
+            "prc_from": "qul_day"
+          },
+          "until": {
+            "prc_until": "qul_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "qul_price",
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "unit": "USD",
         "minimum": 0,
-        "from": "qul_prd_fk.prd_price"
+        "from": "qul_prc_fk.prc_price, qul_prd_fk.prd_price"
       },
       {
         "name": "qul_discount",
@@ -1826,7 +2059,8 @@
         "description": "Percentage taken off this line.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "from": "qul_prc_fk.prc_percent"
       },
       {
         "name": "qul_txc_fk",
@@ -2144,6 +2378,15 @@
         "from": "sor_acc_fk.acc_txc_own_fk"
       },
       {
+        "name": "sor_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "Decides the prices on this order. Copied from the customer.",
+        "fits": "active",
+        "from": "sor_acc_fk.acc_prl_own_fk, sor_acc_fk.acc_prl_group_fk",
+        "optional": true
+      },
+      {
         "name": "sor_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -2169,6 +2412,58 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sor_subtotal + sor_tax"
+      },
+      {
+        "name": "sor_open",
+        "label": "Not invoiced",
+        "type": "number",
+        "description": "The part of the order that no invoice covers yet, with tax.",
+        "formula": "sum(sol_open)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sor_over",
+        "label": "Customer over the limit",
+        "type": "number",
+        "description": "1 while the customer of a booked order is above the credit limit.",
+        "follows": "sor_acc_fk.acc_held",
+        "while": "booked",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_usr_allowed_fk",
+        "label": "Allowed by",
+        "type": "integer",
+        "description": "Who let this order go ahead above the credit limit.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_allowed",
+        "label": "Allowed on",
+        "type": "date",
+        "description": "When this order was allowed.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_allowed_note",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why this order can go ahead above the credit limit.",
+        "limit": 250,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_held",
+        "label": "On hold",
+        "type": "number",
+        "description": "1 while the credit limit keeps this order back.",
+        "formula": "sor_over * (1 - given(sor_usr_allowed_fk))",
+        "minimum": 0
       },
       {
         "name": "sor_delivered",
@@ -2253,6 +2548,33 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "sol_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The price list of the document.",
+        "from": "sol_sor_fk.sor_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sol_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "The group of the product, to find its price.",
+        "from": "sol_prd_fk.prd_pgr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sol_day",
+        "label": "Price of",
+        "type": "date",
+        "description": "The day whose prices count.",
+        "from": "sol_sor_fk.sor_booked",
+        "derived": true,
         "optional": true
       },
       {
@@ -2341,13 +2663,43 @@
         "default": 1
       },
       {
+        "name": "sol_prc_fk",
+        "label": "List price",
+        "type": "integer",
+        "description": "The price from the list that applies to this quantity and day.",
+        "infer": {
+          "match": {
+            "prc_prl_fk": "sol_prl_fk",
+            "prc_prd_fk": "sol_prd_fk",
+            "prc_pgr_fk": "sol_pgr_fk"
+          },
+          "wide": [
+            "prc_prd_fk",
+            "prc_pgr_fk"
+          ],
+          "upto": {
+            "prc_least": "sol_quantity"
+          },
+          "latest": {
+            "prc_from": "sol_day"
+          },
+          "until": {
+            "prc_until": "sol_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "sol_price",
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "unit": "USD",
         "minimum": 0,
-        "from": "sol_prd_fk.prd_price"
+        "from": "sol_prc_fk.prc_price, sol_prd_fk.prd_price"
       },
       {
         "name": "sol_discount",
@@ -2356,7 +2708,8 @@
         "description": "Percentage taken off this line.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "from": "sol_prc_fk.prc_percent"
       },
       {
         "name": "sol_txc_fk",
@@ -2426,6 +2779,15 @@
         "description": "Units still to deliver.",
         "minimum": 0,
         "formula": "sol_quantity - sol_delivered"
+      },
+      {
+        "name": "sol_open",
+        "label": "Not invoiced",
+        "type": "number",
+        "description": "What the customer still has to receive, with tax.",
+        "formula": "(sol_amount + sol_tax) * ratio(sol_remaining, sol_quantity)",
+        "minimum": 0,
+        "unit": "USD"
       },
       {
         "name": "sol_reserved",
@@ -2849,6 +3211,15 @@
         "from": "inv_acc_fk.acc_txc_own_fk"
       },
       {
+        "name": "inv_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "Decides the prices on this invoice. Copied from the customer.",
+        "fits": "active",
+        "from": "inv_acc_fk.acc_prl_own_fk, inv_acc_fk.acc_prl_group_fk",
+        "optional": true
+      },
+      {
         "name": "inv_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -3001,6 +3372,33 @@
         "fits": "services"
       },
       {
+        "name": "ivl_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The price list of the document.",
+        "from": "ivl_inv_fk.inv_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "ivl_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "The group of the product, to find its price.",
+        "from": "ivl_prd_fk.prd_pgr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "ivl_day",
+        "label": "Price of",
+        "type": "date",
+        "description": "The day whose prices count.",
+        "from": "ivl_inv_fk.inv_issued",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "ivl_dll_fk",
         "label": "Delivery line",
         "type": "integer",
@@ -3025,13 +3423,43 @@
         "default": 1
       },
       {
+        "name": "ivl_prc_fk",
+        "label": "List price",
+        "type": "integer",
+        "description": "The price from the list that applies to this quantity and day.",
+        "infer": {
+          "match": {
+            "prc_prl_fk": "ivl_prl_fk",
+            "prc_prd_fk": "ivl_prd_fk",
+            "prc_pgr_fk": "ivl_pgr_fk"
+          },
+          "wide": [
+            "prc_prd_fk",
+            "prc_pgr_fk"
+          ],
+          "upto": {
+            "prc_least": "ivl_quantity"
+          },
+          "latest": {
+            "prc_from": "ivl_day"
+          },
+          "until": {
+            "prc_until": "ivl_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "ivl_price",
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "unit": "USD",
         "minimum": 0,
-        "from": "ivl_prd_fk.prd_price"
+        "from": "ivl_prc_fk.prc_price, ivl_prd_fk.prd_price"
       },
       {
         "name": "ivl_discount",
@@ -3040,7 +3468,8 @@
         "description": "Percentage taken off this line.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "from": "ivl_prc_fk.prc_percent"
       },
       {
         "name": "ivl_txc_fk",
@@ -4005,6 +4434,14 @@
         "optional": true
       },
       {
+        "name": "pur_sqo_fk",
+        "label": "Supplier quotation",
+        "type": "integer",
+        "description": "The answer this purchase comes from.",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "pur_whs_fk",
         "label": "Deliver to",
         "type": "integer",
@@ -4133,6 +4570,15 @@
         "optional": true
       },
       {
+        "name": "pul_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "The supplier of the purchase.",
+        "from": "pul_pur_fk.pur_sup_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "pul_state",
         "label": "Purchase status",
         "type": "string",
@@ -4147,6 +4593,22 @@
         "default": "Requested",
         "derived": true,
         "from": "pul_pur_fk.pur_status"
+      },
+      {
+        "name": "pul_rql_fk",
+        "label": "Line of the request",
+        "type": "integer",
+        "description": "The request for prices this line comes from.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pul_sql_fk",
+        "label": "Line of the quotation",
+        "type": "integer",
+        "description": "The price this line was ordered at.",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "pul_name",
@@ -4165,13 +4627,38 @@
         "default": 1
       },
       {
+        "name": "pul_spr_fk",
+        "label": "Agreed price",
+        "type": "integer",
+        "description": "The price of this supplier that applies to this quantity.",
+        "infer": {
+          "match": {
+            "spr_sup_fk": "pul_sup_fk",
+            "spr_prd_fk": "pul_prd_fk"
+          },
+          "upto": {
+            "spr_least": "pul_quantity"
+          },
+          "latest": {
+            "spr_from": "$today"
+          },
+          "until": {
+            "spr_until": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "pul_price",
         "label": "Unit cost",
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
         "unit": "USD",
         "minimum": 0,
-        "from": "pul_prd_fk.prd_cost"
+        "from": "pul_spr_fk.spr_price, pul_prd_fk.prd_cost"
       },
       {
         "name": "pul_txc_fk",
@@ -4241,6 +4728,559 @@
         "description": "Units still to receive.",
         "minimum": 0,
         "formula": "pul_quantity - pul_received"
+      }
+    ]
+  },
+  {
+    "route": "quote_requests",
+    "table": "quote_request_rfq",
+    "fields": [
+      {
+        "name": "rfq_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rfq_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rfq_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the prices are for.",
+        "limit": 256
+      },
+      {
+        "name": "rfq_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where the request is.",
+        "enum": [
+          "Draft",
+          "Sent",
+          "Ordered",
+          "Closed"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "rfq_usr_fk",
+        "label": "Asked by",
+        "type": "integer",
+        "description": "Who asks for the prices.",
+        "managed": true
+      },
+      {
+        "name": "rfq_date",
+        "label": "Date",
+        "type": "date",
+        "description": "The day of the request.",
+        "default": "$today"
+      },
+      {
+        "name": "rfq_until",
+        "label": "Answer by",
+        "type": "date",
+        "description": "The last day for an answer.",
+        "optional": true
+      },
+      {
+        "name": "rfq_due",
+        "label": "Needed by",
+        "type": "date",
+        "description": "When the goods have to be here.",
+        "optional": true
+      },
+      {
+        "name": "rfq_whs_fk",
+        "label": "Deliver to",
+        "type": "integer",
+        "description": "Where the goods go.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
+        "name": "rfq_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "The project that needs this.",
+        "optional": true
+      },
+      {
+        "name": "rfq_notes",
+        "label": "Notes for the suppliers",
+        "type": "string",
+        "description": "What a supplier has to know to give a price.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "rfq_asked",
+        "label": "Suppliers asked",
+        "type": "number",
+        "description": "How many suppliers got the request.",
+        "formula": "sum(sqo_one)",
+        "minimum": 0
+      },
+      {
+        "name": "rfq_answers",
+        "label": "Answers",
+        "type": "number",
+        "description": "How many suppliers gave prices.",
+        "formula": "sum(sqo_given)",
+        "minimum": 0
+      },
+      {
+        "name": "rfq_waiting",
+        "label": "No answer yet",
+        "type": "number",
+        "description": "How many suppliers still have to answer.",
+        "formula": "sum(sqo_open)",
+        "minimum": 0
+      },
+      {
+        "name": "rfq_ordered",
+        "label": "Ordered",
+        "type": "number",
+        "description": "How many units are on a purchase.",
+        "formula": "sum(rql_ordered)",
+        "minimum": 0
+      },
+      {
+        "name": "rfq_remaining",
+        "label": "To order",
+        "type": "number",
+        "description": "How many units are not on a purchase yet.",
+        "formula": "sum(rql_remaining)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "request_lines",
+    "table": "quote_request_line_rql",
+    "fields": [
+      {
+        "name": "rql_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rql_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rql_rfq_fk",
+        "label": "Request",
+        "type": "integer",
+        "description": "The request this line belongs to."
+      },
+      {
+        "name": "rql_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "rql_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Catalog product. Leave it empty for something else.",
+        "optional": true
+      },
+      {
+        "name": "rql_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What we need. Copied from the product, then free to edit.",
+        "limit": 160,
+        "from": "rql_prd_fk.prd_name"
+      },
+      {
+        "name": "rql_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much we need.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "rql_ordered",
+        "label": "Ordered",
+        "type": "number",
+        "description": "How much is on a purchase.",
+        "formula": "sum(pul_quantity, live)",
+        "minimum": 0
+      },
+      {
+        "name": "rql_remaining",
+        "label": "To order",
+        "type": "number",
+        "description": "How much is not on a purchase yet.",
+        "formula": "max(rql_quantity - rql_ordered, 0)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "request_suppliers",
+    "table": "quote_request_supplier_rqs",
+    "fields": [
+      {
+        "name": "rqs_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rqs_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rqs_rfq_fk",
+        "label": "Request",
+        "type": "integer",
+        "description": "The request this belongs to."
+      },
+      {
+        "name": "rqs_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the suppliers."
+      },
+      {
+        "name": "rqs_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who we ask for a price.",
+        "within": [
+          "rqs_rfq_fk"
+        ]
+      }
+    ]
+  },
+  {
+    "route": "supplier_quotes",
+    "table": "supplier_quote_sqo",
+    "fields": [
+      {
+        "name": "sqo_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sqo_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sqo_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the prices are for.",
+        "limit": 256
+      },
+      {
+        "name": "sqo_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether the supplier has answered.",
+        "enum": [
+          "Asked",
+          "Answered",
+          "Declined",
+          "Ordered"
+        ],
+        "default": "Asked"
+      },
+      {
+        "name": "sqo_rfq_fk",
+        "label": "Request",
+        "type": "integer",
+        "description": "The request this supplier got."
+      },
+      {
+        "name": "sqo_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who gives the price.",
+        "within": [
+          "sqo_rfq_fk"
+        ]
+      },
+      {
+        "name": "sqo_request",
+        "label": "Status of the request",
+        "type": "string",
+        "description": "Whether the request is still open.",
+        "enum": [
+          "Draft",
+          "Sent",
+          "Ordered",
+          "Closed"
+        ],
+        "follows": "sqo_rfq_fk.rfq_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sqo_asked",
+        "label": "Asked on",
+        "type": "date",
+        "description": "When the supplier got the request.",
+        "default": "$today"
+      },
+      {
+        "name": "sqo_answered",
+        "label": "Answered on",
+        "type": "date",
+        "description": "When the answer came in.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sqo_reference",
+        "label": "Their number",
+        "type": "string",
+        "description": "The number of the supplier on this quotation.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "sqo_valid",
+        "label": "Prices until",
+        "type": "date",
+        "description": "The last day these prices count.",
+        "optional": true
+      },
+      {
+        "name": "sqo_kept",
+        "label": "Prices kept on",
+        "type": "date",
+        "description": "When these prices went to the agreed prices.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sqo_delivery",
+        "label": "Delivery",
+        "type": "date",
+        "description": "When they can deliver.",
+        "optional": true
+      },
+      {
+        "name": "sqo_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "When we would have to pay.",
+        "default": 1,
+        "from": "sqo_sup_fk.sup_ter_usual_fk"
+      },
+      {
+        "name": "sqo_extra",
+        "label": "Shipping and other costs",
+        "type": "number",
+        "description": "What they charge on top, once.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sqo_extra_due",
+        "label": "Other costs to order",
+        "type": "number",
+        "description": "The other costs, until the first order from this quotation.",
+        "formula": "sqo_extra * is(sqo_status, Answered)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sqo_notes",
+        "label": "Notes",
+        "type": "string",
+        "description": "Anything else in the answer that matters.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "sqo_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the supplier gives no price.",
+        "limit": 250,
+        "optional": true
+      },
+      {
+        "name": "sqo_goods",
+        "label": "Goods",
+        "type": "number",
+        "description": "The goods without tax.",
+        "formula": "sum(sql_amount)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sqo_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "Goods and other costs, without tax.",
+        "formula": "sqo_goods + sqo_extra",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sqo_missing",
+        "label": "Without a price",
+        "type": "number",
+        "description": "How many lines this supplier gives no price for.",
+        "formula": "sum(sql_missing)",
+        "minimum": 0
+      },
+      {
+        "name": "sqo_products",
+        "label": "Products with a price",
+        "type": "number",
+        "description": "How many lines name a product from the catalog.",
+        "formula": "sum(sql_catalog)",
+        "minimum": 0
+      },
+      {
+        "name": "sqo_one",
+        "label": "Counts as asked",
+        "type": "number",
+        "description": "Always 1, to count the suppliers.",
+        "formula": "given(sqo_sup_fk)",
+        "minimum": 0
+      },
+      {
+        "name": "sqo_given",
+        "label": "Counts as an answer",
+        "type": "number",
+        "description": "1 when the supplier gave prices.",
+        "formula": "is(sqo_status, Answered) + is(sqo_status, Ordered)",
+        "minimum": 0
+      },
+      {
+        "name": "sqo_open",
+        "label": "Still has to answer",
+        "type": "number",
+        "description": "1 while there is no answer.",
+        "formula": "is(sqo_status, Asked)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "supplier_quote_lines",
+    "table": "supplier_quote_line_sql",
+    "fields": [
+      {
+        "name": "sql_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sql_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sql_sqo_fk",
+        "label": "Quotation",
+        "type": "integer",
+        "description": "The quotation this line belongs to."
+      },
+      {
+        "name": "sql_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "sql_rql_fk",
+        "label": "Line of the request",
+        "type": "integer",
+        "description": "What we asked for.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sql_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "The product in our catalog.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sql_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What we asked for, or what they offer instead.",
+        "limit": 160
+      },
+      {
+        "name": "sql_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much the price is for.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "sql_price",
+        "label": "Price",
+        "type": "number",
+        "description": "What one unit costs. Leave it empty when they do not have it.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "sql_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price.",
+        "formula": "sql_quantity * sql_price",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "sql_orderable",
+        "label": "Can be ordered",
+        "type": "number",
+        "description": "The quantity, when there is a price for it.",
+        "formula": "sql_quantity * given(sql_price)",
+        "minimum": 0
+      },
+      {
+        "name": "sql_catalog",
+        "label": "From the catalog",
+        "type": "number",
+        "description": "1 when this is a product with a price.",
+        "formula": "given(sql_prd_fk) * given(sql_price)",
+        "minimum": 0
+      },
+      {
+        "name": "sql_missing",
+        "label": "Without a price",
+        "type": "number",
+        "description": "1 when the supplier gives no price.",
+        "formula": "1 - given(sql_price)",
+        "minimum": 0
       }
     ]
   },
@@ -15624,6 +16664,68 @@
     ]
   },
   {
+    "route": "approval_limits",
+    "table": "approval_limit_apv",
+    "fields": [
+      {
+        "name": "apv_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "apv_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "apv_for",
+        "label": "For",
+        "type": "string",
+        "description": "What the limit is about.",
+        "enum": [
+          "Purchases",
+          "Expenses"
+        ],
+        "default": "Purchases"
+      },
+      {
+        "name": "apv_role",
+        "label": "Role",
+        "type": "string",
+        "description": "Everyone with this role can approve up to the amount. Without a role and a person, the limit is for everybody else.",
+        "enum": [
+          "Buyer",
+          "Finance",
+          "Fulfillment",
+          "Project manager",
+          "Production",
+          "Store manager",
+          "People",
+          "Team"
+        ],
+        "optional": true
+      },
+      {
+        "name": "apv_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "One person. Their own limit counts instead of the one of their role.",
+        "optional": true
+      },
+      {
+        "name": "apv_most",
+        "label": "Up to",
+        "type": "number",
+        "description": "The highest amount, with tax. Leave it empty for any amount.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "employees",
     "table": "employee_emp",
     "fields": [
@@ -17190,7 +18292,7 @@
         "description": "Amount, or distance times the rate.",
         "unit": "USD",
         "minimum": 0.01,
-        "formula": "exl_amount * (1 - given(exl_rate)) + exl_distance * exl_rate",
+        "formula": "exl_amount * (1 - ratio(exl_rate, exl_rate)) + exl_distance * exl_rate",
         "refusal": "Enter an amount, or the distance for travel by own car."
       },
       {
@@ -18189,6 +19291,166 @@
     ]
   },
   {
+    "route": "price_lists",
+    "table": "price_list_prl",
+    "fields": [
+      {
+        "name": "prl_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prl_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What this list is called, such as Dealers.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "prl_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Whether documents can use this list.",
+        "default": true
+      },
+      {
+        "name": "prl_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What was agreed, or who the list is for.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "prices",
+    "table": "list_price_prc",
+    "fields": [
+      {
+        "name": "prc_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prc_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prc_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The list this price is in."
+      },
+      {
+        "name": "prc_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "The product. Leave it empty for a whole group or everything.",
+        "optional": true
+      },
+      {
+        "name": "prc_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "A discount for every product in this group. A price for the product itself goes first.",
+        "optional": true
+      },
+      {
+        "name": "prc_least",
+        "label": "From quantity",
+        "type": "number",
+        "description": "The price counts from this quantity on one line.",
+        "minimum": 0,
+        "default": 0,
+        "within": [
+          "prc_prl_fk",
+          "prc_prd_fk",
+          "prc_pgr_fk",
+          "prc_from"
+        ]
+      },
+      {
+        "name": "prc_price",
+        "label": "Price",
+        "type": "number",
+        "description": "What one unit costs. Leave it empty to give only a discount.",
+        "minimum": 0,
+        "unless": "prc_percent",
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "prc_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Taken off the price. Without a price of its own, off the usual price of the product.",
+        "minimum": 0,
+        "maximum": 100,
+        "optional": true
+      },
+      {
+        "name": "prc_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day this price counts.",
+        "default": "$today"
+      },
+      {
+        "name": "prc_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day this price counts. Leave it empty while there is no end.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "customer_groups",
+    "table": "customer_group_cgr",
+    "fields": [
+      {
+        "name": "cgr_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cgr_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cgr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What kind of customers these are, such as Dealers.",
+        "limit": 60,
+        "unique": true
+      },
+      {
+        "name": "cgr_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The prices for everyone in this group, unless a customer has a list of their own.",
+        "fits": "active",
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "tenders",
     "table": "tender_tnd",
     "fields": [
@@ -18291,6 +19553,14 @@
         "minimum": 0,
         "maximum": 100,
         "default": 10
+      },
+      {
+        "name": "til_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The prices at this till, such as offers in the shop. A customer with their own list keeps it.",
+        "fits": "active",
+        "optional": true
       },
       {
         "name": "til_text",
@@ -18908,6 +20178,15 @@
         "from": "tsl_acc_fk.acc_txc_own_fk"
       },
       {
+        "name": "tsl_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "Whose prices this sale uses.",
+        "from": "tsl_acc_fk.acc_prl_own_fk, tsl_acc_fk.acc_prl_group_fk, tsl_til_fk.til_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "tsl_units",
         "label": "Units",
         "type": "number",
@@ -19081,6 +20360,33 @@
         "refusal": "This product is not sold at the till."
       },
       {
+        "name": "tsn_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The price list of the document.",
+        "from": "tsn_tsl_fk.tsl_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tsn_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "The group of the product, to find its price.",
+        "from": "tsn_prd_fk.prd_pgr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tsn_day",
+        "label": "Price of",
+        "type": "date",
+        "description": "The day whose prices count.",
+        "from": "tsn_tsl_fk.tsl_date",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "tsn_name",
         "label": "Description",
         "type": "string",
@@ -19098,6 +20404,36 @@
         "default": 1
       },
       {
+        "name": "tsn_prc_fk",
+        "label": "List price",
+        "type": "integer",
+        "description": "The price from the list that applies to this quantity and day.",
+        "infer": {
+          "match": {
+            "prc_prl_fk": "tsn_prl_fk",
+            "prc_prd_fk": "tsn_prd_fk",
+            "prc_pgr_fk": "tsn_pgr_fk"
+          },
+          "wide": [
+            "prc_prd_fk",
+            "prc_pgr_fk"
+          ],
+          "upto": {
+            "prc_least": "tsn_quantity"
+          },
+          "latest": {
+            "prc_from": "tsn_day"
+          },
+          "until": {
+            "prc_until": "tsn_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "tsn_price",
         "label": "Price",
         "type": "number",
@@ -19105,7 +20441,7 @@
         "derived": true,
         "unit": "USD",
         "minimum": 0,
-        "from": "tsn_prd_fk.prd_price"
+        "from": "tsn_prc_fk.prc_price, tsn_prd_fk.prd_price"
       },
       {
         "name": "tsn_percent",
@@ -19115,7 +20451,7 @@
         "minimum": 0,
         "maximum": 100,
         "default": 0,
-        "from": "tsn_tsl_fk.tsl_percent"
+        "from": "tsn_prc_fk.prc_percent, tsn_tsl_fk.tsl_percent"
       },
       {
         "name": "tsn_most",
@@ -19129,12 +20465,23 @@
         "from": "tsn_tsl_fk.tsl_most"
       },
       {
+        "name": "tsn_offer",
+        "label": "Discount of the list",
+        "type": "number",
+        "description": "The discount that the price list gives. The cashier needs no right for it.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "tsn_prc_fk.prc_percent"
+      },
+      {
         "name": "tsn_room",
         "label": "Discount left",
         "type": "number",
         "description": "Keeps a discount within what the till allows.",
         "minimum": 0,
-        "formula": "tsn_most - tsn_percent",
+        "formula": "max(tsn_most, tsn_offer) - tsn_percent",
         "refusal": "This till does not allow such a high discount."
       },
       {

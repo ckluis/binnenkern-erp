@@ -508,6 +508,21 @@
     },
     "checklist_runs": {
       "": "-clr_date"
+    },
+    "quote_requests": {
+      "": "-rfq_id"
+    },
+    "supplier_quotes": {
+      "": "-sqo_id"
+    },
+    "prices": {
+      "": "prc_prd_fk,prc_least"
+    },
+    "supplier_prices": {
+      "": "spr_prd_fk,spr_least"
+    },
+    "approval_limits": {
+      "": "apv_most"
     }
   },
   "FeedbackWorkflows": {
@@ -810,6 +825,15 @@
           "Field": "acc_remind",
           "Op": "missing"
         }
+      ],
+      "over_limit": [
+        {
+          "Field": "acc_held",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
       ]
     },
     "orders": {
@@ -977,6 +1001,48 @@
         {
           "Field": "sor_to_check",
           "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "committed": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        }
+      ],
+      "held": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "sor_held",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "releasable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "sor_held",
+          "Op": "eq",
           "Values": [
             "0"
           ]
@@ -2350,6 +2416,17 @@
           "Values": [
             "Requested",
             "Approved"
+          ]
+        }
+      ],
+      "live": [
+        {
+          "Field": "pul_state",
+          "Op": "eq",
+          "Values": [
+            "Requested",
+            "Approved",
+            "Received"
           ]
         }
       ]
@@ -6114,6 +6191,326 @@
           ]
         }
       ]
+    },
+    "price_lists": {
+      "active": [
+        {
+          "Field": "prl_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "prices": {
+      "now": [
+        {
+          "Field": "prc_from",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "prc_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "quote_requests": {
+      "draft": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "sent": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "to_compare": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "rfq_answers",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "rfq_waiting",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "rfq_waiting",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "rfq_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "ordered": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Ordered"
+          ]
+        }
+      ],
+      "covered": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "rfq_remaining",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "closable": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Sent"
+          ]
+        }
+      ],
+      "reopenable": [
+        {
+          "Field": "rfq_status",
+          "Op": "eq",
+          "Values": [
+            "Ordered",
+            "Closed"
+          ]
+        },
+        {
+          "Field": "rfq_remaining",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "rfq_asked",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "supplier_quotes": {
+      "open": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "sqo_request",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "answerable": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Asked",
+            "Answered"
+          ]
+        },
+        {
+          "Field": "sqo_request",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "answered": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Answered"
+          ]
+        }
+      ],
+      "to_order": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Answered",
+            "Ordered"
+          ]
+        },
+        {
+          "Field": "sqo_request",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "sqo_goods",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "given": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Answered",
+            "Ordered"
+          ]
+        }
+      ],
+      "ordered": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Ordered"
+          ]
+        }
+      ],
+      "answers": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "sqo_request",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "sqo_goods",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Declined"
+          ]
+        },
+        {
+          "Field": "sqo_request",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "keepable": [
+        {
+          "Field": "sqo_status",
+          "Op": "eq",
+          "Values": [
+            "Answered",
+            "Ordered"
+          ]
+        },
+        {
+          "Field": "sqo_kept",
+          "Op": "missing"
+        },
+        {
+          "Field": "sqo_products",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "supplier_quote_lines": {
+      "priced": [
+        {
+          "Field": "sql_price",
+          "Op": "present"
+        }
+      ]
     }
   },
   "Rollup": {
@@ -6557,7 +6954,7 @@
         "approve_purchase"
       ],
       "Tool": "act_approve_purchase",
-      "Answer": "Approve the purchase request as a different employee from the requester.",
+      "Answer": "Approve the purchase request as a different employee from the requester. The amount has to be within your approval limit. The page of the purchase says who can approve it.",
       "Link": "/purchases",
       "Fields": [
         "pur_status",
@@ -10421,6 +10818,180 @@
       "Fields": [
         "tsl_amount"
       ]
+    },
+    {
+      "Title": "Let an order go above the credit limit",
+      "Terms": [
+        "order go above the credit limit",
+        "allow_order",
+        "release an order on hold"
+      ],
+      "Tool": "act_allow_order",
+      "Answer": "An order of a customer who is over the credit limit waits as soon as it is booked. Finance opens it, chooses Allow this order and says why. A payment that brings the customer below the limit ends the hold as well.",
+      "Link": "/orders?scope=held",
+      "Fields": [
+        "sor_allowed_note"
+      ]
+    },
+    {
+      "Title": "Set a credit limit",
+      "Terms": [
+        "set a credit limit",
+        "set_limit",
+        "how much a customer can owe"
+      ],
+      "Tool": "act_set_limit",
+      "Answer": "Open the customer and choose Set credit limit. Open invoices and orders that are not delivered count towards it. Empty means no limit, and 0 means that they pay first.",
+      "Link": "/accounts",
+      "Fields": [
+        "acc_limit",
+        "acc_limit_note"
+      ]
+    },
+    {
+      "Title": "Ask suppliers for a price",
+      "Terms": [
+        "ask suppliers for a price",
+        "send_request",
+        "request for quotation"
+      ],
+      "Tool": "act_send_request",
+      "Answer": "Write down what you need and who to ask, then choose Mark as sent. Every supplier gets a request of their own that you can email or print.",
+      "Link": "/quote_requests",
+      "Fields": [
+        "rfq_status"
+      ]
+    },
+    {
+      "Title": "Ask one more supplier for a price",
+      "Terms": [
+        "one more supplier for a price",
+        "ask_supplier"
+      ],
+      "Tool": "act_ask_supplier",
+      "Answer": "Open the request and choose Ask another supplier.",
+      "Link": "/quote_requests?scope=sent",
+      "Fields": [
+        "sqo_sup_fk"
+      ]
+    },
+    {
+      "Title": "Record the prices of a supplier",
+      "Terms": [
+        "record the prices of a supplier",
+        "answer_request",
+        "enter a supplier quotation"
+      ],
+      "Tool": "act_answer_request",
+      "Answer": "Open the request, choose Enter prices below the supplier, fill in the prices and save the answer.",
+      "Link": "/supplier_quotes?scope=open",
+      "Fields": [
+        "sqo_status"
+      ]
+    },
+    {
+      "Title": "Record that a supplier gives no price",
+      "Terms": [
+        "supplier gives no price",
+        "decline_request"
+      ],
+      "Tool": "act_decline_request",
+      "Answer": "Open the quotation of the supplier and choose No offer.",
+      "Link": "/supplier_quotes?scope=open",
+      "Fields": [
+        "sqo_reason"
+      ]
+    },
+    {
+      "Title": "Ask a supplier again",
+      "Terms": [
+        "ask a supplier again",
+        "ask_again"
+      ],
+      "Tool": "act_ask_again",
+      "Answer": "Open the quotation that ended without an offer and choose Ask again.",
+      "Link": "/supplier_quotes",
+      "Fields": [
+        "sqo_status"
+      ]
+    },
+    {
+      "Title": "Order from a supplier quotation",
+      "Terms": [
+        "order from a supplier quotation",
+        "order_offer",
+        "compare supplier prices"
+      ],
+      "Tool": "act_order_offer",
+      "Answer": "Open the request to see every answer side by side. Choose Order from this supplier, and set the quantities if you split the order. A colleague approves the purchase.",
+      "Link": "/quote_requests?scope=to_compare",
+      "Fields": [
+        "pul_quantity"
+      ]
+    },
+    {
+      "Title": "Keep the prices of a supplier",
+      "Terms": [
+        "keep the prices of a supplier",
+        "keep_prices"
+      ],
+      "Tool": "act_keep_prices",
+      "Answer": "Open the answer of the supplier and choose Keep these prices. Later purchases from this supplier use them until they end.",
+      "Link": "/supplier_quotes?scope=answered",
+      "Fields": [
+        "spr_price"
+      ]
+    },
+    {
+      "Title": "Close a request for quotation",
+      "Terms": [
+        "close a request for quotation",
+        "close_request"
+      ],
+      "Tool": "act_close_request",
+      "Answer": "Open the request and choose Close without ordering.",
+      "Link": "/quote_requests?scope=sent",
+      "Fields": [
+        "rfq_status"
+      ]
+    },
+    {
+      "Title": "Open a request for quotation again",
+      "Terms": [
+        "open a request for quotation again",
+        "reopen_request"
+      ],
+      "Tool": "act_reopen_request",
+      "Answer": "Open the closed request and choose Open again.",
+      "Link": "/quote_requests",
+      "Fields": [
+        "rfq_status"
+      ]
+    },
+    {
+      "Title": "Give a customer other prices",
+      "Terms": [
+        "price list",
+        "prices for a customer",
+        "quantity discount"
+      ],
+      "Answer": "Make a price list with prices for products, or a discount for a group or everything. Choose the list on a customer group, a customer or a till. Quotations, orders, invoices and sales then use it.",
+      "Link": "/price_lists",
+      "Fields": [
+        "prc_price"
+      ]
+    },
+    {
+      "Title": "Say who can approve how much",
+      "Terms": [
+        "approval limit",
+        "approve how much"
+      ],
+      "Answer": "Approval limits say up to which amount a role or a person can approve purchases and expenses. A limit for a person counts instead of the one of their role, and a limit without either is for everybody else. An administrator sets them.",
+      "Link": "/approval_limits",
+      "Fields": [
+        "apv_most"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -11210,7 +11781,9 @@
         "sor_status": "Released"
       },
       "Label": "Release order",
-      "Batch": true
+      "Batch": true,
+      "Scope": "releasable",
+      "Refusal": "This order is on hold, because the customer is over the credit limit. Finance can allow it."
     },
     "deliver_order": {
       "Label": "Deliver",
@@ -11257,7 +11830,7 @@
       "Batch": true
     },
     "approve_purchase": {
-      "Description": "Approve the purchase request as a different employee from the requester.",
+      "Description": "Approve the purchase as a different person from the one who asked. The amount has to be within your approval limit.",
       "Resource": "purchases",
       "Require": {
         "pur_status": "Requested"
@@ -11267,7 +11840,17 @@
       },
       "DifferentFrom": "pur_usr_fk",
       "Label": "Approve purchase",
-      "Batch": true
+      "Batch": true,
+      "Limit": {
+        "Resource": "approval_limits",
+        "Match": {
+          "apv_for": "Purchases"
+        },
+        "Role": "apv_role",
+        "Person": "apv_usr_fk",
+        "Most": "apv_most",
+        "Amount": "pur_amount"
+      }
     },
     "receive_purchase": {
       "Label": "Receive",
@@ -11333,7 +11916,10 @@
         "sor_status": "Booked"
       },
       "Set": {
-        "sor_status": "Draft"
+        "sor_status": "Draft",
+        "sor_usr_allowed_fk": null,
+        "sor_allowed": null,
+        "sor_allowed_note": null
       }
     },
     "cancel_order": {
@@ -15149,6 +15735,16 @@
         "exc_status": "Approved",
         "exc_usr_fk": "$me",
         "exc_decided": "$today"
+      },
+      "Limit": {
+        "Resource": "approval_limits",
+        "Match": {
+          "apv_for": "Expenses"
+        },
+        "Role": "apv_role",
+        "Person": "apv_usr_fk",
+        "Most": "apv_most",
+        "Amount": "exc_total"
       }
     },
     "return_claim": {
@@ -15670,6 +16266,199 @@
         "shf_done": 1,
         "shf_usr_live_fk": null
       }
+    },
+    "allow_order": {
+      "Label": "Allow this order",
+      "Description": "Let this order go ahead although the customer is above the credit limit. It says who allowed it and why.",
+      "Resource": "orders",
+      "Scope": "held",
+      "Refusal": "This order is not on hold.",
+      "Inputs": [
+        "sor_allowed_note"
+      ],
+      "Set": {
+        "sor_usr_allowed_fk": "$me",
+        "sor_allowed": "$today"
+      }
+    },
+    "set_limit": {
+      "Label": "Set credit limit",
+      "Description": "Say how much this customer can owe, with orders that are not delivered yet. Leave it empty for no limit. With 0 they pay first.",
+      "Resource": "accounts",
+      "Inputs": [
+        "acc_limit",
+        "acc_limit_note"
+      ],
+      "Optional": [
+        "acc_limit",
+        "acc_limit_note"
+      ],
+      "Suggest": {
+        "acc_limit": "$acc_limit",
+        "acc_limit_note": "$acc_limit_note"
+      }
+    },
+    "send_request": {
+      "Label": "Mark as sent",
+      "Description": "Ask these suppliers for a price. Each gets a request of their own, which you can email.",
+      "Resource": "quote_requests",
+      "Require": {
+        "rfq_status": "Draft"
+      },
+      "Set": {
+        "rfq_status": "Sent"
+      }
+    },
+    "ask_supplier": {
+      "Label": "Ask another supplier",
+      "Description": "Send the same request to one more supplier.",
+      "Resource": "quote_requests",
+      "Require": {
+        "rfq_status": "Sent"
+      },
+      "Inputs": [
+        "sqo_sup_fk"
+      ],
+      "Creates": {
+        "Create": "supplier_quotes",
+        "Values": {
+          "sqo_name": "$rfq_name",
+          "sqo_rfq_fk": "$rfq_id"
+        },
+        "Lines": [
+          {
+            "Into": "supplier_quote_lines",
+            "Each": "request_lines",
+            "Values": {
+              "sql_rql_fk": "$rql_id",
+              "sql_prd_fk": "$rql_prd_fk",
+              "sql_name": "$rql_name",
+              "sql_quantity": "$rql_quantity"
+            }
+          }
+        ]
+      }
+    },
+    "close_request": {
+      "Label": "Close without ordering",
+      "Description": "Stop this request. Nothing more is ordered from it.",
+      "Resource": "quote_requests",
+      "Scope": "closable",
+      "Set": {
+        "rfq_status": "Closed"
+      }
+    },
+    "reopen_request": {
+      "Label": "Open again",
+      "Description": "Open the request again, such as after a purchase was cancelled.",
+      "Resource": "quote_requests",
+      "Scope": "reopenable",
+      "Set": {
+        "rfq_status": "Sent"
+      }
+    },
+    "answer_request": {
+      "Label": "Record answer",
+      "Description": "The prices of this supplier are in. They can be compared from now on.",
+      "Resource": "supplier_quotes",
+      "Scope": "answers",
+      "Refusal": "Fill in a price first.",
+      "Set": {
+        "sqo_status": "Answered",
+        "sqo_answered": "$today"
+      }
+    },
+    "decline_request": {
+      "Label": "No offer",
+      "Description": "The supplier gives no price for this request.",
+      "Resource": "supplier_quotes",
+      "Scope": "answerable",
+      "Inputs": [
+        "sqo_reason"
+      ],
+      "Optional": [
+        "sqo_reason"
+      ],
+      "Set": {
+        "sqo_status": "Declined"
+      }
+    },
+    "ask_again": {
+      "Label": "Ask again",
+      "Description": "Wait for an answer of this supplier after all.",
+      "Resource": "supplier_quotes",
+      "Scope": "declined",
+      "Set": {
+        "sqo_status": "Asked",
+        "sqo_reason": null
+      }
+    },
+    "order_offer": {
+      "Label": "Order from this supplier",
+      "Description": "Request a purchase at these prices. Choose what to take, so that one request can be split over suppliers. A colleague approves it.",
+      "Resource": "supplier_quotes",
+      "Scope": "to_order",
+      "Refusal": "There are no prices to order at.",
+      "Inputs": [
+        "pur_due"
+      ],
+      "Optional": [
+        "pur_due"
+      ],
+      "Suggest": {
+        "pur_due": "$sqo_delivery"
+      },
+      "Creates": {
+        "Create": "purchases",
+        "Values": {
+          "pur_name": "$sqo_name",
+          "pur_status": "Requested",
+          "pur_sup_fk": "$sqo_sup_fk",
+          "pur_sqo_fk": "$sqo_id",
+          "pur_whs_fk": "$sqo_rfq_fk.rfq_whs_fk",
+          "pur_prj_fk": "$sqo_rfq_fk.rfq_prj_fk",
+          "pur_ter_fk": "$sqo_ter_fk"
+        },
+        "Lines": [
+          {
+            "Into": "purchase_lines",
+            "Each": "supplier_quote_lines",
+            "Inputs": [
+              "pul_quantity"
+            ],
+            "Nonzero": "pul_quantity",
+            "Upto": [
+              "$sql_rql_fk.rql_remaining"
+            ],
+            "Values": {
+              "pul_sql_fk": "$sql_id",
+              "pul_rql_fk": "$sql_rql_fk",
+              "pul_prd_fk": "$sql_prd_fk",
+              "pul_name": "$sql_name",
+              "pul_quantity": "$sql_orderable",
+              "pul_price": "$sql_price"
+            }
+          },
+          {
+            "Into": "purchase_lines",
+            "Nonzero": "pul_price",
+            "Values": {
+              "pul_name": "Shipping and other costs",
+              "pul_quantity": 1,
+              "pul_price": "$sqo_extra_due"
+            }
+          }
+        ]
+      }
+    },
+    "keep_prices": {
+      "Label": "Keep these prices",
+      "Description": "Use these prices for later purchases from this supplier, until the day they end.",
+      "Resource": "supplier_quotes",
+      "Scope": "keepable",
+      "Set": {
+        "sqo_kept": "$today"
+      }
     }
   },
   "Policies": {
@@ -16073,7 +16862,14 @@
         "shifts",
         "cash_moves",
         "sales",
-        "sale_returns"
+        "sale_returns",
+        "price_lists",
+        "prices",
+        "customer_groups",
+        "supplier_prices",
+        "approval_limits",
+        "quote_requests",
+        "supplier_quotes"
       ],
       "Actions": [
         "collect_invoice",
@@ -16150,7 +16946,10 @@
         "cover_claim",
         "pay_advance",
         "return_advance",
-        "pay_run"
+        "pay_run",
+        "allow_order",
+        "set_limit",
+        "approve_purchase"
       ],
       "Reports": [
         "working_capital",
@@ -16238,7 +17037,13 @@
         "cash_moves",
         "tills",
         "tenders",
-        "product_groups"
+        "product_groups",
+        "price_lists",
+        "prices",
+        "customer_groups",
+        "approval_limits",
+        "quote_requests",
+        "supplier_quotes"
       ],
       "Create": [
         "postings",
@@ -16264,7 +17069,10 @@
         "person_rates",
         "tenders",
         "tills",
-        "product_groups"
+        "product_groups",
+        "price_lists",
+        "prices",
+        "customer_groups"
       ],
       "Edit": [
         "ledger",
@@ -16287,7 +17095,10 @@
         "person_rates",
         "tenders",
         "tills",
-        "product_groups"
+        "product_groups",
+        "price_lists",
+        "prices",
+        "customer_groups"
       ],
       "Email": [
         "invoices",
@@ -16335,7 +17146,11 @@
         "asset_moves",
         "asset_plans",
         "asset_jobs",
-        "asset_job_parts"
+        "asset_job_parts",
+        "supplier_prices",
+        "quote_requests",
+        "supplier_quotes",
+        "approval_limits"
       ],
       "Actions": [
         "approve_purchase",
@@ -16358,7 +17173,16 @@
         "close_work",
         "close_problem",
         "take_problem",
-        "report_job"
+        "report_job",
+        "send_request",
+        "ask_supplier",
+        "close_request",
+        "reopen_request",
+        "answer_request",
+        "decline_request",
+        "ask_again",
+        "order_offer",
+        "keep_prices"
       ],
       "Reports": [
         "stock",
@@ -16388,26 +17212,36 @@
         "quality",
         "scan",
         "works",
-        "assets"
+        "assets",
+        "quote_requests",
+        "supplier_quotes",
+        "supplier_prices",
+        "approval_limits"
       ],
       "Create": [
         "purchases",
         "suppliers",
         "email_templates",
         "problems",
-        "works"
+        "works",
+        "quote_requests",
+        "supplier_prices"
       ],
       "Edit": [
         "purchases",
         "suppliers",
         "email_templates",
         "problems",
-        "works"
+        "works",
+        "quote_requests",
+        "supplier_quotes",
+        "supplier_prices"
       ],
       "Email": [
         "purchases",
         "suppliers",
-        "works"
+        "works",
+        "supplier_quotes"
       ],
       "Hidden": {
         "assets": [
@@ -16445,7 +17279,10 @@
         "recalls",
         "recall_notices",
         "inspections",
-        "check_plans"
+        "check_plans",
+        "price_lists",
+        "prices",
+        "customer_groups"
       ],
       "Actions": [
         "send_quote",
@@ -16503,7 +17340,9 @@
         "lots",
         "recalls",
         "recall_notices",
-        "scan"
+        "scan",
+        "price_lists",
+        "customer_groups"
       ],
       "Create": [
         "quotes",
@@ -16660,7 +17499,15 @@
           "acc_arr",
           "acc_health",
           "acc_healthReason",
-          "acc_reviewDate"
+          "acc_reviewDate",
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ]
       },
       "Actions": [
@@ -16788,6 +17635,16 @@
           "tim_rate",
           "tim_cost",
           "tim_pra_fk"
+        ],
+        "accounts": [
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ]
       }
     },
@@ -16870,7 +17727,15 @@
           "acc_arr",
           "acc_health",
           "acc_healthReason",
-          "acc_reviewDate"
+          "acc_reviewDate",
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ],
         "tasks": [
           "tsk_amount",
@@ -17067,7 +17932,15 @@
           "acc_arr",
           "acc_health",
           "acc_healthReason",
-          "acc_reviewDate"
+          "acc_reviewDate",
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ],
         "purchases": [
           "pur_subtotal",
@@ -17463,7 +18336,15 @@
           "acc_arr",
           "acc_health",
           "acc_healthReason",
-          "acc_reviewDate"
+          "acc_reviewDate",
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ],
         "purchases": [
           "pur_subtotal",
@@ -17920,7 +18801,15 @@
           "acc_health",
           "acc_healthReason",
           "acc_reviewDate",
-          "acc_remind"
+          "acc_remind",
+          "acc_limit",
+          "acc_limit_note",
+          "acc_owed",
+          "acc_ordered",
+          "acc_ahead",
+          "acc_used",
+          "acc_excess",
+          "acc_held"
         ]
       },
       "Actions": [
@@ -17980,7 +18869,9 @@
         "movements",
         "transfers",
         "counts",
-        "suppliers"
+        "suppliers",
+        "price_lists",
+        "prices"
       ],
       "Hidden": {
         "products": [
@@ -18056,7 +18947,9 @@
         "scan",
         "create",
         "email",
-        "email_templates"
+        "email_templates",
+        "price_lists",
+        "prices"
       ],
       "Create": [
         "sales",
@@ -18175,7 +19068,8 @@
               "inv_due": "$in30days",
               "inv_address": "$sor_address",
               "inv_ter_fk": "$sor_ter_fk",
-              "inv_prj_fk": "$sor_prj_fk"
+              "inv_prj_fk": "$sor_prj_fk",
+              "inv_prl_fk": "$sor_prl_fk"
             },
             "Lines": [
               {
@@ -19021,7 +19915,8 @@
               "sor_booked": "$today",
               "sor_address": "$quo_address",
               "sor_ter_fk": "$quo_ter_fk",
-              "sor_txc_fk": "$quo_txc_fk"
+              "sor_txc_fk": "$quo_txc_fk",
+              "sor_prl_fk": "$quo_prl_fk"
             },
             "Lines": [
               {
@@ -22735,6 +23630,73 @@
           }
         }
       ]
+    },
+    "ask_suppliers": {
+      "Resource": "quote_requests",
+      "On": "send_request",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "supplier_quotes",
+            "Each": "request_suppliers",
+            "Values": {
+              "sqo_name": "$rfq_name",
+              "sqo_rfq_fk": "$rfq_id",
+              "sqo_sup_fk": "$rqs_sup_fk"
+            },
+            "Lines": [
+              {
+                "Into": "supplier_quote_lines",
+                "Each": "request_lines",
+                "Values": {
+                  "sql_rql_fk": "$rql_id",
+                  "sql_prd_fk": "$rql_prd_fk",
+                  "sql_name": "$rql_name",
+                  "sql_quantity": "$rql_quantity"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "order_offer_request": {
+      "Resource": "supplier_quotes",
+      "On": "order_offer",
+      "Steps": [
+        {
+          "Set": {
+            "sqo_status": "Ordered"
+          }
+        },
+        {
+          "Of": "$sqo_rfq_fk",
+          "When": "covered",
+          "Set": {
+            "rfq_status": "Ordered"
+          }
+        }
+      ]
+    },
+    "keep_offer_prices": {
+      "Resource": "supplier_quotes",
+      "On": "keep_prices",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "supplier_prices",
+            "Each": "supplier_quote_lines",
+            "If": "$sql_catalog",
+            "Values": {
+              "spr_sup_fk": "$sqo_sup_fk",
+              "spr_prd_fk": "$sql_prd_fk",
+              "spr_least": "$sql_quantity",
+              "spr_price": "$sql_price",
+              "spr_until": "$sqo_valid"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -24158,6 +25120,72 @@
       "role": "cashier",
       "expect": "available",
       "tool": "act_pay_out"
+    },
+    "allow_order": {
+      "question": "Let an order go above the credit limit",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_allow_order"
+    },
+    "set_limit": {
+      "question": "Set a credit limit",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_set_limit"
+    },
+    "send_request": {
+      "question": "Ask suppliers for a price",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_send_request"
+    },
+    "ask_supplier": {
+      "question": "Ask one more supplier for a price",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_ask_supplier"
+    },
+    "close_request": {
+      "question": "Close a request for quotation",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_close_request"
+    },
+    "reopen_request": {
+      "question": "Open a request for quotation again",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_reopen_request"
+    },
+    "answer_request": {
+      "question": "Record the prices of a supplier",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_answer_request"
+    },
+    "decline_request": {
+      "question": "Record that a supplier gives no price",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_decline_request"
+    },
+    "ask_again": {
+      "question": "Ask a supplier again",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_ask_again"
+    },
+    "order_offer": {
+      "question": "Order from a supplier quotation",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_order_offer"
+    },
+    "keep_prices": {
+      "question": "Keep the prices of a supplier",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_keep_prices"
     }
   },
   "Stewards": {
@@ -24287,7 +25315,8 @@
       "Views": [
         "atRisk",
         "renewals",
-        "to_remind"
+        "to_remind",
+        "over_limit"
       ],
       "List": [
         "acc_name",
@@ -24306,6 +25335,7 @@
       "Views": [
         "draft",
         "booked",
+        "held",
         "released",
         "delivered"
       ],
@@ -24318,6 +25348,7 @@
         "sor_whs_fk",
         "sor_reference",
         "sor_ter_fk",
+        "sor_prl_fk",
         "sor_address"
       ],
       "Totals": [
@@ -24367,6 +25398,7 @@
         "inv_prj_fk",
         "inv_issued",
         "inv_ter_fk",
+        "inv_prl_fk",
         "inv_due",
         "inv_txc_fk",
         "inv_address"
@@ -24778,6 +25810,7 @@
         "quo_date",
         "quo_until",
         "quo_ter_fk",
+        "quo_prl_fk",
         "quo_address",
         "quo_notes"
       ],
@@ -26606,6 +27639,179 @@
         "trt_units",
         "trt_amount"
       ]
+    },
+    "price_lists": {
+      "Title": "prl_name",
+      "List": [
+        "prl_name",
+        "prl_active",
+        "prl_note"
+      ],
+      "Columns": [
+        "prl_name",
+        "prl_active",
+        "prl_note"
+      ],
+      "Views": [
+        "active"
+      ]
+    },
+    "prices": {
+      "Named": "{prc_prl_fk}: {prc_prd_fk}",
+      "List": [
+        "prc_prl_fk",
+        "prc_prd_fk",
+        "prc_pgr_fk",
+        "prc_least",
+        "prc_price",
+        "prc_percent",
+        "prc_from",
+        "prc_until"
+      ],
+      "Columns": [
+        "prc_prl_fk",
+        "prc_prd_fk",
+        "prc_pgr_fk",
+        "prc_least",
+        "prc_price",
+        "prc_percent",
+        "prc_from",
+        "prc_until"
+      ],
+      "Views": [
+        "now",
+        "ended"
+      ]
+    },
+    "customer_groups": {
+      "Title": "cgr_name",
+      "List": [
+        "cgr_name",
+        "cgr_prl_fk"
+      ],
+      "Columns": [
+        "cgr_name",
+        "cgr_prl_fk"
+      ]
+    },
+    "supplier_prices": {
+      "Named": "{spr_prd_fk} from {spr_sup_fk}",
+      "List": [
+        "spr_sup_fk",
+        "spr_prd_fk",
+        "spr_code",
+        "spr_least",
+        "spr_price",
+        "spr_from",
+        "spr_until"
+      ],
+      "Columns": [
+        "spr_sup_fk",
+        "spr_prd_fk",
+        "spr_code",
+        "spr_least",
+        "spr_price",
+        "spr_from",
+        "spr_until"
+      ]
+    },
+    "quote_requests": {
+      "Title": "rfq_name",
+      "State": "rfq_status",
+      "Due": "rfq_until",
+      "Views": [
+        "draft",
+        "sent",
+        "to_compare",
+        "late",
+        "ordered"
+      ],
+      "List": [
+        "rfq_name",
+        "rfq_status",
+        "rfq_until",
+        "rfq_asked",
+        "rfq_answers",
+        "rfq_usr_fk"
+      ],
+      "Columns": [
+        "rfq_name",
+        "rfq_date",
+        "rfq_until",
+        "rfq_due",
+        "rfq_whs_fk",
+        "rfq_prj_fk",
+        "rfq_notes"
+      ]
+    },
+    "request_lines": {
+      "Title": "rql_name",
+      "Columns": [
+        "rql_prd_fk",
+        "rql_name",
+        "rql_quantity"
+      ]
+    },
+    "request_suppliers": {
+      "Columns": [
+        "rqs_sup_fk"
+      ]
+    },
+    "supplier_quotes": {
+      "Title": "sqo_name",
+      "State": "sqo_status",
+      "Value": "sqo_amount",
+      "Due": "sqo_valid",
+      "Views": [
+        "open",
+        "answered",
+        "ordered"
+      ],
+      "List": [
+        "sqo_sup_fk",
+        "sqo_name",
+        "sqo_status",
+        "sqo_asked",
+        "sqo_delivery",
+        "sqo_amount"
+      ],
+      "Columns": [
+        "sqo_reference",
+        "sqo_valid",
+        "sqo_delivery",
+        "sqo_ter_fk",
+        "sqo_extra",
+        "sqo_notes"
+      ],
+      "Totals": [
+        "sqo_goods",
+        "sqo_extra",
+        "sqo_amount"
+      ]
+    },
+    "supplier_quote_lines": {
+      "Title": "sql_name",
+      "Columns": [
+        "sql_name",
+        "sql_quantity",
+        "sql_price",
+        "sql_amount"
+      ]
+    },
+    "approval_limits": {
+      "Named": "{apv_for}: {apv_role}",
+      "List": [
+        "apv_for",
+        "apv_role",
+        "apv_usr_fk",
+        "apv_most"
+      ],
+      "Columns": [
+        "apv_for",
+        "apv_role",
+        "apv_usr_fk",
+        "apv_most"
+      ]
     }
   },
   "Quality": {
@@ -26724,7 +27930,8 @@
         "sor_address",
         "sor_ter_fk",
         "sor_txc_fk",
-        "sor_prj_fk"
+        "sor_prj_fk",
+        "sor_prl_fk"
       ]
     },
     "inv_status": {
@@ -26770,7 +27977,8 @@
         "inv_ter_fk",
         "inv_txc_fk",
         "inv_prj_fk",
-        "inv_until"
+        "inv_until",
+        "inv_prl_fk"
       ],
       "Editable": [
         "Draft"
@@ -27015,7 +28223,8 @@
         "quo_address",
         "quo_notes",
         "quo_ter_fk",
-        "quo_txc_fk"
+        "quo_txc_fk",
+        "quo_prl_fk"
       ],
       "Creator": "quo_usr_owner_fk"
     },
@@ -28282,6 +29491,96 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "rfq_status": {
+      "Resource": "quote_requests",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Sent",
+          "Closed"
+        ],
+        "Sent": [
+          "Ordered",
+          "Closed"
+        ],
+        "Ordered": [
+          "Sent"
+        ],
+        "Closed": [
+          "Sent"
+        ]
+      },
+      "Via": {
+        "Sent": [
+          "send_request",
+          "reopen_request"
+        ],
+        "Ordered": "order_offer",
+        "Closed": "close_request"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "rfq_name",
+        "rfq_date",
+        "rfq_until",
+        "rfq_due",
+        "rfq_whs_fk",
+        "rfq_prj_fk",
+        "rfq_notes"
+      ],
+      "Creator": "rfq_usr_fk"
+    },
+    "sqo_status": {
+      "Resource": "supplier_quotes",
+      "Allowed": {
+        "": [
+          "Asked"
+        ],
+        "Asked": [
+          "Answered",
+          "Declined"
+        ],
+        "Answered": [
+          "Answered",
+          "Declined",
+          "Ordered"
+        ],
+        "Declined": [
+          "Asked"
+        ],
+        "Ordered": [
+          "Ordered"
+        ]
+      },
+      "Via": {
+        "Answered": "answer_request",
+        "Declined": "decline_request",
+        "Ordered": "order_offer",
+        "Asked": "ask_again"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Asked",
+        "Answered"
+      ],
+      "Frozen": [
+        "sqo_name",
+        "sqo_rfq_fk",
+        "sqo_sup_fk",
+        "sqo_asked",
+        "sqo_reference",
+        "sqo_valid",
+        "sqo_delivery",
+        "sqo_ter_fk",
+        "sqo_extra",
+        "sqo_notes"
+      ]
     }
   },
   "Lines": {
@@ -28563,6 +29862,25 @@
       "Parent": "sale_returns",
       "Link": "trl_trt_fk",
       "Position": "trl_position",
+      "Minimum": 1
+    },
+    "request_lines": {
+      "Parent": "quote_requests",
+      "Link": "rql_rfq_fk",
+      "Position": "rql_position",
+      "Minimum": 1
+    },
+    "request_suppliers": {
+      "Parent": "quote_requests",
+      "Link": "rqs_rfq_fk",
+      "Position": "rqs_position",
+      "Minimum": 1,
+      "Maximum": 20
+    },
+    "supplier_quote_lines": {
+      "Parent": "supplier_quotes",
+      "Link": "sql_sqo_fk",
+      "Position": "sql_position",
       "Minimum": 1
     }
   },
@@ -29117,6 +30435,11 @@
       "Component": "print-shift",
       "Paper": "80mm",
       "Name": "shf_date"
+    },
+    "supplier_quotes": {
+      "Component": "print-request",
+      "Paper": "Letter",
+      "Name": "sqo_sup_fk"
     }
   },
   "Statements": {
@@ -29909,6 +31232,86 @@
           "Gross salary"
         ]
       }
+    },
+    "prices": {
+      "Label": "Import prices",
+      "Fields": [
+        "prc_prl_fk",
+        "prc_prd_fk",
+        "prc_pgr_fk",
+        "prc_least",
+        "prc_price",
+        "prc_percent",
+        "prc_from",
+        "prc_until"
+      ],
+      "Key": [
+        "prc_prl_fk",
+        "prc_prd_fk",
+        "prc_pgr_fk",
+        "prc_least",
+        "prc_from"
+      ],
+      "Names": {
+        "prc_prl_fk": [
+          "List"
+        ],
+        "prc_prd_fk": [
+          "Item",
+          "Article",
+          "SKU"
+        ],
+        "prc_least": [
+          "Quantity",
+          "Minimum"
+        ],
+        "prc_price": [
+          "Unit price"
+        ],
+        "prc_percent": [
+          "Discount"
+        ]
+      }
+    },
+    "supplier_prices": {
+      "Label": "Import supplier prices",
+      "Fields": [
+        "spr_sup_fk",
+        "spr_prd_fk",
+        "spr_least",
+        "spr_price",
+        "spr_code",
+        "spr_from",
+        "spr_until"
+      ],
+      "Key": [
+        "spr_sup_fk",
+        "spr_prd_fk",
+        "spr_least",
+        "spr_from"
+      ],
+      "Names": {
+        "spr_sup_fk": [
+          "Vendor"
+        ],
+        "spr_prd_fk": [
+          "Item",
+          "Article",
+          "SKU"
+        ],
+        "spr_least": [
+          "Quantity",
+          "Minimum"
+        ],
+        "spr_price": [
+          "Unit price",
+          "Cost"
+        ],
+        "spr_code": [
+          "Supplier number",
+          "Supplier SKU"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -30184,6 +31587,21 @@
         "Detail": "sor_acc_fk"
       },
       {
+        "Name": "orders_held",
+        "Label": "Orders over the credit limit",
+        "Resource": "orders",
+        "Scope": "held",
+        "Actions": [
+          "allow_order"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Detail": "sor_acc_fk",
+        "Value": "sor_amount"
+      },
+      {
         "Name": "orders_to_deliver",
         "Label": "Orders to deliver",
         "Resource": "orders",
@@ -30202,6 +31620,28 @@
           "approve_purchase"
         ],
         "Detail": "pur_sup_fk"
+      },
+      {
+        "Name": "quotes_to_compare",
+        "Label": "Supplier prices to compare",
+        "Resource": "quote_requests",
+        "Scope": "to_compare",
+        "Roles": [
+          "buyer",
+          "admin"
+        ],
+        "Detail": "rfq_answers"
+      },
+      {
+        "Name": "requests_late",
+        "Label": "Suppliers that have not answered",
+        "Resource": "quote_requests",
+        "Scope": "late",
+        "Roles": [
+          "buyer",
+          "admin"
+        ],
+        "Detail": "rfq_waiting"
       },
       {
         "Name": "goods_to_receive",
@@ -31430,7 +32870,8 @@
       "assets": "ast_usr_fk",
       "expense_claims": "exc_usr_own_fk",
       "leave": "lea_usr_own_fk",
-      "timesheets": "tms_usr_fk"
+      "timesheets": "tms_usr_fk",
+      "quote_requests": "rfq_usr_fk"
     }
   },
   "Files": {
@@ -31671,6 +33112,14 @@
         ],
         "Subject": "Your receipt {number}",
         "Body": "Hello {first name},\n\nThank you for your visit on {date}. Your receipt {number} for {amount} is attached. Keep it in case you want to return something.\n\nKind regards,\n{company}"
+      },
+      "supplier_quotes": {
+        "Party": "sqo_sup_fk",
+        "Words": {
+          "supplier": "sqo_sup_fk"
+        },
+        "Subject": "Request for a quotation {number}: {title}",
+        "Body": "Hello {first name},\n\nPlease give us your best price for the items in the attached request {number}. Let us know when you can deliver and how long your prices are valid.\n\nIf you cannot offer some of the items, please tell us which ones.\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {

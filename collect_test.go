@@ -188,7 +188,7 @@ func TestUpgradeToCollecting(t *testing.T) {
 	has(t, a.get("/payments"), "Orbit Labs", "INV-2")
 	a.balancesAgree()
 	a.statementsAgree()
-	a.do("POST", "/api/actions/collect_account", `{"id":4,"version":1,"pay_amount":51000,"pay_date":"2026-12-21","pay_reference":"NEW-1"}`, 200)
+	a.do("POST", "/api/actions/collect_account", `{"id":4,"version":2,"pay_amount":51000,"pay_date":"2026-12-21","pay_reference":"NEW-1"}`, 200)
 	a.do("POST", "/api/actions/settle_supplier", `{"id":6,"version":2,"pay_amount":11825,"pay_date":"2026-12-21","pay_reference":"NEW-2"}`, 200)
 	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/invoices/1"), `"inv_status":"Paid"`, `"inv_paid":56000`)

@@ -51,11 +51,15 @@
 {{if may "open" "tills"}}<a href="/tills">{{template "icon-home"}}Tills</a>{{end}}
 {{if may "open" "tenders"}}<a href="/tenders">{{template "icon-credit"}}Ways to pay</a>{{end}}
 {{if may "open" "product_groups"}}<a href="/product_groups">{{template "icon-list"}}Product groups</a>{{end}}
-{{if or (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
+{{if or (may "open" "quote_requests") (may "open" "price_lists") (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
 {{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
-{{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}
+{{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders{{if tally "orders" "held"}}<b data-region="orders-held" title="Over the credit limit">{{with tally "orders" "held"}}{{.}}{{end}}</b>{{end}}</a>{{end}}
+{{if may "open" "price_lists"}}<a href="/price_lists">{{template "icon-tag"}}Price lists</a>{{end}}
+{{if may "open" "customer_groups"}}<a href="/customer_groups">{{template "icon-accounts"}}Customer groups</a>{{end}}
 {{if may "open" "purchases"}}<a href="/purchases">{{template "icon-tasks"}}Purchasing</a>{{end}}
+{{if may "open" "quote_requests"}}<a href="/quote_requests">{{template "icon-out"}}Requests for quotation<b data-region="to-compare" title="Every supplier has answered">{{with tally "quote_requests" "to_compare"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "suppliers"}}<a href="/suppliers">{{template "icon-people"}}Suppliers</a>{{end}}
+{{if may "open" "supplier_prices"}}<a href="/supplier_prices">{{template "icon-tag"}}Supplier prices</a>{{end}}
 {{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables<b data-region="unposted" title="Drafts to post">{{with tally "invoices" "draft"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "recurring_invoices"}}<a href="/recurring_invoices">{{template "icon-repeat"}}Recurring invoices</a>{{end}}
 {{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with tally "credits" "to_refund"}}{{.}}{{end}}</b></a>{{end}}
@@ -100,7 +104,7 @@
 {{if may "open" "locations"}}<a href="/locations">{{template "icon-home"}}Places</a>{{end}}
 {{if may "open" "disposals"}}<a href="/disposals">{{template "icon-back"}}Sold &amp; scrapped</a>{{end}}
 {{if may "open" "asset_categories"}}<a href="/asset_categories">{{template "icon-list"}}Asset categories</a>{{end}}
-{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging")}}<h5>Finance</h5>{{end}}
+{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging") (may "open" "approval_limits")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
 {{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with tally "bank_lines" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with tally "invoices" "overdue"}}{{.}}{{end}}</b></a>{{end}}
@@ -114,6 +118,7 @@
 {{if may "open" "periods"}}<a href="/periods">{{template "icon-calendar"}}Closing</a>{{end}}
 {{if may "open" "tax_codes"}}<a href="/tax_codes">{{template "icon-list"}}Tax codes</a>{{end}}
 {{if may "open" "terms"}}<a href="/terms">{{template "icon-calendar"}}Payment terms</a>{{end}}
+{{if may "open" "approval_limits"}}<a href="/approval_limits">{{template "icon-check"}}Approval limits</a>{{end}}
 {{if may "open" "company"}}<a href="/company">{{template "icon-home"}}Company</a>{{end}}
 {{if or (may "open" "opportunities") savedViews}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}

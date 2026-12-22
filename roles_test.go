@@ -69,6 +69,10 @@ func TestRoleScreens(t *testing.T) {
 	for token := range pages {
 		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips"
 	}
+	pages["finance"] += " price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
+	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
+	pages["sales"] += " price_lists customer_groups"
+	pages["store"] += " price_lists prices"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	closed := map[string]string{
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
@@ -85,6 +89,13 @@ func TestRoleScreens(t *testing.T) {
 		"check":   "orders purchases quotes invoices bills payments postings ledger income company accounts banks stock boms planning transfers leads import",
 		"shop":    "check_plans problems quality recalls recall_notices home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules asset_categories locations asset_register disposals asset_plans deferrals asset_moves",
 	}
+	for token, list := range map[string]string{
+		"till": "price_lists approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
+		"ops": "prices supplier_prices quote_requests approval_limits", "buyer": "price_lists prices customer_groups", "finance": "supplier_prices", "plan": "price_lists supplier_quotes approval_limits",
+	} {
+		closed[token] += " " + list
+	}
+
 	for token := range pages {
 		if token != "people" {
 			closed[token] += " salaries pay_components checklists leave_types leave_rights departments"
@@ -178,7 +189,7 @@ func TestRoleScreens(t *testing.T) {
 	if strings.Contains(page, "BIL-") || strings.Contains(page, "JRN-") {
 		t.Fatal("fulfillment sees the bill")
 	}
-	has(t, a.do("POST", "/api/orders", `{"sor_name":"Counter sale","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 200), `"sor_id":11`, `"sor_status":"Draft"`)
+	has(t, a.do("POST", "/api/orders", `{"sor_name":"Counter sale","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 200), `"sor_id":12`, `"sor_status":"Draft"`)
 	a.do("POST", "/api/purchases", `{"pur_name":"Mine","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 403)
 	a.do("PATCH", "/api/ledger/1000", `{"lac_version":1,"lac_name":"Mine"}`, 403)
 

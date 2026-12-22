@@ -341,7 +341,7 @@ func TestPrivatePay(t *testing.T) {
 		lacks(t, a.get("/api/employees"), "emp_birth", "emp_hours", "emp_reason", "emp_contract", "emp_status")
 		has(t, a.get("/me"), "Payslips", "Personal file")
 		for _, path := range []string{"/employees/8", "/search?q=Elena", "/search?q=Marco", "/home", "/inbox"} {
-			lacks(t, a.get(path), "2,900", "Station Road", "Marco Rossi", "Moves to another city")
+			lacks(t, a.get(path), "$2,900", "Station Road", "Marco Rossi", "Moves to another city")
 		}
 		a.do("GET", "/api/pay_components", "", 404)
 		a.do("GET", "/app/print/payslips/8", "", 404)

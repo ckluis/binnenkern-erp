@@ -152,7 +152,7 @@ func TestUpgradeToQuotations(t *testing.T) {
 	has(t, a.get("/app/print/invoices/1"), "Your company", "Add your name and address", "Orbit Labs")
 	has(t, a.get("/company"), "Create company")
 	a.do("POST", "/api/company", `{"cpy_name":"Harbor Trading"}`, 200)
-	a.do("PATCH", "/api/accounts/4", `{"acc_version":1,"acc_address":"5 Elm Street"}`, 200)
+	a.do("PATCH", "/api/accounts/4", `{"acc_version":2,"acc_address":"5 Elm Street"}`, 200)
 	has(t, a.get("/app/print/invoices/1"), "Harbor Trading", "5 Elm Street")
 	a.do("POST", "/api/quotes", `{"quo_name":"First","quo_acc_fk":4,"quote_lines":[{"qul_prd_fk":1}]}`, 200)
 	a.do("POST", "/api/actions/send_quote", `{"id":1,"version":1}`, 200)
