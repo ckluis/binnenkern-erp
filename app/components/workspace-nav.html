@@ -1,7 +1,9 @@
-<div class="brand"><i></i>Fieldwork</div>
+<div class="pinned"><div class="brand"><i></i>Fieldwork</div>
 <a class="find" data-commands aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k" href="/search">{{template "icon-search"}}{{tr "Search" "Search"}} <kbd>⌘ K</kbd></a>
-{{if may "open" "today"}}<a href="/today">{{template "icon-home"}}{{tr "My day" "My day"}}<b data-region="count">{{len (where (scope (rows "tasks") "tasks" "today") "tsk_usr_owner_fk" "eq" (principal).User)}}</b></a>{{end}}
+{{if may "open" "home"}}<a href="/home">{{template "icon-home"}}{{tr "Home" "Home"}}</a>{{end}}
+{{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}</div>
 {{if or (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
+{{if may "open" "today"}}<a href="/today">{{template "icon-calendar"}}{{tr "My day" "My day"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
 {{if may "open" "accounts"}}<a href="/accounts">{{template "icon-accounts"}}{{tr "Accounts" "Accounts"}}</a>{{end}}
 {{if may "open" "contacts"}}<a href="/contacts">{{template "icon-people"}}{{tr "Contacts" "Contacts"}}</a>{{end}}
@@ -14,23 +16,23 @@
 {{if may "open" "purchases"}}<a href="/purchases">{{template "icon-tasks"}}Purchasing</a>{{end}}
 {{if may "open" "suppliers"}}<a href="/suppliers">{{template "icon-people"}}Suppliers</a>{{end}}
 {{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables</a>{{end}}
-{{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with scope (rows "credits") "credits" "to_refund"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with tally "credits" "to_refund"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "bills"}}<a href="/bills">{{template "icon-in"}}Payables</a>{{end}}
 {{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
-{{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with scope (rows "products") "products" "low"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "reorder"}}<a href="/reorder">{{template "icon-tasks"}}Reorder</a>{{end}}
 {{if may "open" "reservations"}}<a href="/reservations">{{template "icon-star"}}Reservations</a>{{end}}
-{{if may "open" "transfers"}}<a href="/transfers">{{template "icon-right"}}Transfers<b data-region="transit" title="In transit">{{with scope (rows "transfers") "transfers" "in_transit"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "transfers"}}<a href="/transfers">{{template "icon-right"}}Transfers<b data-region="transit" title="In transit">{{with tally "transfers" "in_transit"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "movements"}}<a href="/movements">{{template "icon-list"}}Movements</a>{{end}}
 {{if may "open" "deliveries"}}<a href="/deliveries">{{template "icon-out"}}Deliveries</a>{{end}}
 {{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}
-{{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with scope (rows "returns") "returns" "to_receive"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with tally "returns" "to_receive"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "warehouses"}}<a href="/warehouses">{{template "icon-home"}}Warehouses</a>{{end}}
 {{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
-{{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with scope (rows "bank_lines") "bank_lines" "open"}}{{len .}}{{end}}</b></a>{{end}}
-{{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with scope (rows "invoices") "invoices" "overdue"}}{{len .}}{{end}}</b></a>{{end}}
+{{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with tally "bank_lines" "open"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with tally "invoices" "overdue"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "reminders"}}<a href="/reminders">{{template "icon-note"}}Reminders</a>{{end}}
 {{if may "open" "postings"}}<a href="/postings">{{template "icon-list"}}Journal</a>{{end}}
 {{if may "open" "ledger"}}<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>{{end}}

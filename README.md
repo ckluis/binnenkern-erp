@@ -17,10 +17,12 @@ cd binnenkern-erp
 go tool binnenkern dev -app app -port 8183
 ```
 
-Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives every caller editor access, so keep it on loopback.
+Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every caller editor access, so keep it on loopback.
 
 ## What works today
 
+- **Home and inbox:** each role starts with its own figures and the records that wait for it: an order to release, a purchase to approve, a bill that is due. Do the work from the list, mark an item as read or put it off until a day. It leaves the inbox when the work is done.
+- **Commands and keys:** press Command K or Ctrl K to run an action on the open record, start a new one or find *INV-9*. J and K move through any list, Enter opens a row, X ticks it, and `?` shows the rest.
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast.
 - **Quotations:** write an offer for a customer or a deal, print it and mark it as sent. It expires after its last day. When the customer accepts, the app drafts the sales order with the same lines and wins the deal at that amount. A declined or expired quotation can be revised.
 - **Order to cash:** a won deal without a quotation drafts a sales order too. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
@@ -78,7 +80,7 @@ The main gaps:
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
 - More than one currency or company.
-- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Lists took up to 0.3 seconds, a trial balance 0.5 seconds and the finance home page 1.1 seconds. The first start, which works out every total, took 48 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
+- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.2 seconds, and a trial balance 0.5 seconds. The first start, which works out every total, took 20 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 
 ## Update it
 

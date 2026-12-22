@@ -1,0 +1,166 @@
+package erp_test
+
+import (
+	"encoding/json"
+	"net/http/httptest"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+type waiting struct {
+	Count   int
+	Unread  int
+	Sources []struct {
+		Name  string
+		Count int
+	}
+	Items []struct {
+		Key, Href, Number string
+		Actions           []struct{ Name string }
+	}
+	Snoozed []struct{ Key string }
+}
+
+func (a *suite) inbox() waiting {
+	a.t.Helper()
+	var box waiting
+	if e := json.Unmarshal([]byte(a.do("GET", "/api/inbox", "", 200)), &box); e != nil {
+		a.t.Fatal(e)
+	}
+	return box
+}
+func (w waiting) names() string {
+	var out []string
+	for _, s := range w.Sources {
+		out = append(out, s.Name)
+	}
+	return strings.Join(out, " ")
+}
+func (w waiting) has(key string) bool {
+	return slices.ContainsFunc(w.Items, func(x struct {
+		Key, Href, Number string
+		Actions           []struct{ Name string }
+	}) bool {
+		return x.Key == key
+	})
+}
+func (a *suite) mark(do, item, until string) {
+	a.t.Helper()
+	r := httptest.NewRequest("POST", "http://localhost/api/inbox", strings.NewReader("do="+do+"&item="+item+"&until="+until))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.Header.Set("Accept", "application/json")
+	r.Header.Set("Authorization", "Bearer "+a.token)
+	w := httptest.NewRecorder()
+	a.h.ServeHTTP(w, r)
+	if w.Code != 200 {
+		a.t.Fatalf("%s %s: %d %s", do, item, w.Code, w.Body.String())
+	}
+}
+
+func TestInbox(t *testing.T) {
+	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{
+		{Login: "ops", User: 2, Role: "fulfillment", Secret: "ops"},
+		{Login: "lead", User: 3, Role: "buyer", Secret: "buyer"},
+		{Login: "controller", User: 4, Role: "finance", Secret: "finance"},
+		{Login: "seller", User: 1, Role: "sales", Secret: "sales"},
+		{Login: "cs", User: 2, Role: "success", Secret: "success"},
+	}
+	a := open(t, o)
+	// Every role finds its own work, and nothing it cannot do.
+	for token, want := range map[string]string{
+		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive",
+		"buyer":   "purchases_to_approve reorder",
+		"finance": "invoices_late bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
+		"sales":   "quotes_to_send quotes_expired orders_to_book",
+	} {
+		a.token = token
+		box := a.inbox()
+		if got := box.names(); got != want {
+			t.Errorf("%s: %s, want %s", token, got, want)
+		}
+		page := a.get("/")
+		if token != "" {
+			page = a.get("/home")
+		}
+		has(t, page, "Needs attention", "<h1>Hello, ")
+		has(t, a.get("/inbox"), "Mark all as read")
+		for _, x := range box.Items {
+			if x.Href == "" {
+				t.Errorf("%s has no page for %s", token, x.Key)
+			}
+			if len(x.Actions) == 0 {
+				t.Errorf("%s can do nothing about %s", token, x.Key)
+			}
+			a.get(x.Href)
+		}
+	}
+	a.token = "success"
+	has(t, a.get("/work"), "Waiting for you")
+
+	// The work leaves one inbox and turns up in the next.
+	a.token = "sales"
+	if !a.inbox().has("orders_to_book/5") {
+		t.Fatal("the draft order is not waiting")
+	}
+	has(t, a.act("book_order", 5, "", 200), `"sor_status":"Booked"`)
+	if a.inbox().has("orders_to_book/5") {
+		t.Fatal("a booked order still waits to be booked")
+	}
+	a.token = "ops"
+	if !a.inbox().has("orders_to_release/5") {
+		t.Fatal("the booked order does not wait for release")
+	}
+	// The menu starts with the delivery the order waits for, not with closing it.
+	menu := a.do("GET", "/api/commands?resource=orders&id=6", "", 200)
+	if deliver := strings.Index(menu, `"name":"deliver_order"`); deliver < 0 || deliver > strings.Index(menu, `"name":"close_order"`) {
+		t.Fatalf("delivering is not the first command: %s", menu)
+	}
+	// Reading and putting off belong to one person and stay with the data.
+	before := a.inbox()
+	a.mark("read", "orders_to_release/5", "")
+	if got := a.inbox(); got.Unread != before.Unread-1 || got.Count != before.Count {
+		t.Fatalf("read: %d of %d", got.Unread, got.Count)
+	}
+	a.mark("snooze", "orders_to_release/5", "in1days")
+}
+
+// Data from the version without an inbox opens, and gets one.
+func TestUpgradeToInbox(t *testing.T) {
+	b, e := os.ReadFile("testdata/before-inbox.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	file := filepath.Join(t.TempDir(), "state.json")
+	if e = os.WriteFile(file, b, 0o600); e != nil {
+		t.Fatal(e)
+	}
+	a := open(t, bk.Options{Dir: "app", File: file})
+	a.placesAgree()
+	has(t, a.get("/invoices"), "Late ones")
+	box := a.inbox()
+	if !box.has("invoices_late/5") || box.has("my_tasks/301") {
+		t.Fatalf("inbox %+v", box)
+	}
+	a.mark("snooze", "invoices_late/5", "2099-01-01")
+	a = open(t, bk.Options{Dir: "app", File: file})
+	if box = a.inbox(); box.has("invoices_late/5") || len(box.Snoozed) != 1 {
+		t.Fatal("the item did not stay put off")
+	}
+	has(t, a.get("/inbox?view=snoozed"), "Bring back")
+	has(t, a.get("/home"), "Needs attention")
+}

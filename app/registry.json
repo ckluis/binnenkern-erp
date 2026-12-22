@@ -6241,5 +6241,49 @@
         "description": "A removed view is hidden from every list."
       }
     ]
+  },
+  {
+    "route": "inbox_marks",
+    "table": "inbox_mark_ibm",
+    "fields": [
+      {
+        "name": "ibm_id",
+        "label": "Inbox mark ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ibm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ibm_usr_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose inbox the mark belongs to."
+      },
+      {
+        "name": "ibm_item",
+        "label": "Item",
+        "type": "string",
+        "description": "The list and the record it stands for.",
+        "limit": 80
+      },
+      {
+        "name": "ibm_read",
+        "label": "Read",
+        "type": "boolean",
+        "description": "The employee has seen this item."
+      },
+      {
+        "name": "ibm_until",
+        "label": "Put off until",
+        "type": "date",
+        "description": "The item stays out of the inbox until this day.",
+        "optional": true
+      }
+    ]
   }
 ]

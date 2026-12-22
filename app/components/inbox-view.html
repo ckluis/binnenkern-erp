@@ -1,0 +1,14 @@
+{{$box := inbox}}{{$only := query "source"}}{{$snoozed := eq (query "view") "snoozed"}}{{$items := $box.items}}{{if $snoozed}}{{$items = $box.snoozed}}{{end}}
+<div class="ledgerhead"><div class="ledgername"><h1>Inbox</h1><b>{{$box.count}}</b><div class="spacer"></div>
+{{if and $box.unread $box.marks (not $snoozed)}}<form action="/api/inbox" method="post"><input type="hidden" name="do" value="read">{{range $items}}{{if and .unread (or (not $only) (eq $only .source))}}<input type="hidden" name="item" value="{{.key}}">{{end}}{{end}}<button class="outline">{{template "icon-check"}}Mark all as read</button></form>{{end}}</div></div>
+<div class="listbar"><div class="tabs"><a href="/inbox" data-active="{{and (not $only) (not $snoozed)}}">All</a>{{range $box.sources}}<a href="/inbox?source={{.name}}" data-active="{{and (eq $only .name) (not $snoozed)}}">{{.label}} <b>{{plain .all}}</b></a>{{end}}<a href="/inbox?view=snoozed" data-active="{{$snoozed}}">Put off <b>{{len $box.snoozed}}</b></a></div></div>
+<div class="scroll waitlist" data-scroll data-collection>
+{{if $snoozed}}{{range $items}}{{template "inbox-row" (dict "item" . "label" true "snoozed" true)}}{{else}}<div class="docempty">Nothing is put off.</div>{{end}}
+{{else}}{{$shown := 0}}{{range $when := words "late today soon later open"}}{{$first := true}}
+{{range $items}}{{if and (eq .when $when) (or (not $only) (eq $only .source))}}{{if $first}}{{$first = false}}<h2>{{if eq $when "late"}}Late{{else if eq $when "today"}}Today{{else if eq $when "soon"}}In the next 7 days{{else if eq $when "later"}}Later{{else}}Any time{{end}}</h2>{{end}}{{$shown = 1}}{{template "inbox-row" (dict "item" . "label" (not $only) "triage" true)}}{{end}}{{end}}{{end}}
+{{range $box.sources}}{{if and .more (or (not $only) (eq $only .name))}}<p class="docempty">{{.more}} more in <a href="{{.href}}">{{.label}}</a></p>{{end}}{{end}}
+{{if not $shown}}<div class="docempty">{{if $only}}Nothing waits here. <a href="/inbox">Show everything</a>{{else}}You are done. New work shows up here by itself.{{end}}</div>{{end}}{{end}}</div>
+<form popover id="snooze" class="actionbox" action="/api/inbox" method="post"><strong>Put off until</strong><p>It comes back as something new on that day.</p>
+<input type="hidden" name="do" value="snooze"><input type="hidden" name="item" value="">
+<div class="choices"><button class="outline" name="until" value="{{today 1}}">Tomorrow</button><button class="outline" name="until" value="{{today 3}}">In 3 days</button><button class="outline" name="until" value="{{today 7}}">In a week</button></div>
+<div class="boxfoot"><label>Another day <input type="date" data-until min="{{today 1}}"></label><button class="primary" data-pickday>Put off</button></div></form>

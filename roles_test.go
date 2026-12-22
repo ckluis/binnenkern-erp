@@ -33,10 +33,10 @@ func TestRoleScreens(t *testing.T) {
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
-		"buyer":   "purchases suppliers receipts returns products stock reorder movements warehouses search import",
-		"sales":   "quotes orders products deliveries reservations search",
-		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses import search",
+		"ops":     "home inbox orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
+		"buyer":   "home inbox purchases suppliers receipts returns products stock reorder movements warehouses search import",
+		"sales":   "home inbox quotes orders products deliveries reservations search",
+		"finance": "home inbox quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses import search",
 	}
 	closed := map[string]string{
 		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses",

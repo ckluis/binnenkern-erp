@@ -1,0 +1,9 @@
+{{$x := .item}}{{$snoozed := index . "snoozed"}}<div class="waiting" data-key="{{$x.key}}" {{if $x.unread}}data-unread{{end}}>
+<i class="unread" aria-hidden="true"></i>
+<a data-open class="waitname" href="{{or $x.href "/inbox"}}"><strong>{{$x.title}}</strong>{{if $x.unread}}<span class="bk-sr">Not read</span>{{end}}<small>{{if index . "label"}}{{$x.label}} · {{end}}{{with $x.number}}{{.}}{{end}}{{with $x.detail}} · {{.}}{{end}}</small></a>
+<span class="waitvalue">{{$x.value}}</span>
+<span class="waitdue {{if eq $x.when "late"}}late{{end}}">{{if $snoozed}}Back {{date $x.until}}{{else if $x.due}}{{date $x.due}}{{end}}</span>
+<span class="waitdo">{{if $snoozed}}<form action="/api/inbox" method="post"><input type="hidden" name="do" value="wake"><button class="outline" name="item" value="{{$x.key}}">Bring back</button></form>
+{{else}}{{$to := printf "/%v/%v" $x.resource $x.id}}{{if and $x.actions (eq $x.href $to)}}{{with index $x.actions 0}}<button type="button" class="outline" data-run="{{.name}}" data-for="{{$x.resource}}/{{$x.id}}">{{.label}}</button>{{end}}{{else}}<a class="outline" href="{{$x.href}}">Open</a>{{end}}
+{{if index . "triage"}}{{if (inbox).marks}}<form action="/api/inbox" method="post"><input type="hidden" name="do" value="{{if $x.unread}}read{{else}}unread{{end}}"><button class="square" name="item" value="{{$x.key}}" data-hotkey="e" title="{{if $x.unread}}Mark as read{{else}}Mark as not read{{end}}" aria-label="{{if $x.unread}}Mark as read{{else}}Mark as not read{{end}}">{{template "icon-check"}}</button></form>
+<button type="button" class="square" popovertarget="snooze" data-item="{{$x.key}}" data-hotkey="h" title="Put off" aria-label="Put off">{{template "icon-clock"}}</button>{{end}}{{end}}{{end}}</span></div>

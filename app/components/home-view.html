@@ -1,0 +1,19 @@
+{{$box := inbox}}{{$me := record "users" (principal).User}}
+<div class="pad homepage">
+<header><p>{{date (today 0)}}</p><h1>{{if $me}}Hello, {{index (words $me.usr_name) 0}}{{else}}Hello{{end}}</h1></header>
+{{with figures}}<nav class="homefigures" aria-label="Figures">{{range .}}<a {{with .href}}href="{{.}}"{{end}} {{if .alert}}data-alert{{end}}><small>{{.label}}</small><strong>{{.value}}</strong>{{if .summed}}<span>{{.count}} {{if eq .count 1}}record{{else}}records{{end}}</span>{{end}}</a>{{end}}</nav>{{end}}
+<div class="homecols"><section class="attention" aria-label="Needs attention"><div class="homehead"><h2>Needs attention</h2><a href="/inbox">Open the inbox{{with $box.unread}} · {{.}} new{{end}}</a></div>
+{{range $source := $box.sources}}{{$n := 0.0}}<div class="waitgroup"><h3><a href="/inbox?source={{.name}}">{{.label}}</a> <b>{{plain .all}}</b>{{if .late}}<span class="late">{{.late}} late</span>{{end}}</h3>
+{{range $box.items}}{{if and (eq .source $source.name) (lt $n 3.0)}}{{$n = sum $n 1.0}}{{template "inbox-row" (dict "item" .)}}{{end}}{{end}}
+{{$left := difference .all $n}}{{if gt $left 0.0}}<a class="waitmore" href="/inbox?source={{.name}}">{{plain $left}} more</a>{{end}}</div>
+{{else}}<p class="docempty">Nothing waits for you. New work shows up here by itself.</p>{{end}}</section>
+<aside class="homecards">
+{{if canReport "aging"}}{{$all := (report "aging" "all").collections}}{{template "home-ages" (dict "title" "What customers owe" "href" "/aging" "of" $all.receivable "field" "ivp_open")}}{{if resource "bills"}}{{template "home-ages" (dict "title" "What you owe" "href" "/aging?side=suppliers" "of" $all.payable "field" "blp_open")}}{{end}}{{end}}
+{{if may "open" "quotes"}}{{template "home-steps" (dict "title" "Quotations" "route" "quotes" "field" "quo_amount" "scopes" (words "draft open expired accepted"))}}{{end}}
+{{if and (may "open" "orders") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Sales orders" "route" "orders" "field" "sor_amount" "scopes" (words "draft booked released partial"))}}{{end}}
+{{if and (may "open" "purchases") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Purchases" "route" "purchases" "field" "pur_amount" "scopes" (words "requested approved partial"))}}{{end}}
+</aside></div></div>
+{{define "home-ages"}}{{$of := .of}}{{$field := .field}}<section class="homecard"><div class="homehead"><h2>{{.title}}</h2><a href="{{.href}}">{{show $field $of.Total}}</a></div>
+{{range $i, $x := $of.Ages}}<div class="barline" data-late="{{$i}}"><span>{{if $i}}{{$x.Label}} late{{else}}{{$x.Label}}{{end}}</span><progress max="100" value="{{printf "%.0f" $x.Share}}" aria-hidden="true"></progress><b>{{show $field $x.Total}}</b></div>{{end}}</section>{{end}}
+{{define "home-steps"}}{{$r := .route}}{{$f := .field}}{{$most := 1.0}}{{range .scopes}}{{$n := tallied $r . $f}}{{if gt $n $most}}{{$most = $n}}{{end}}{{end}}<section class="homecard"><div class="homehead"><h2>{{.title}}</h2><a href="/{{$r}}">All {{tally $r ""}}</a></div>
+{{range .scopes}}{{$n := tallied $r . $f}}<a class="barline" href="/{{$r}}?scope={{.}}"><span>{{title .}} · {{tally $r .}}</span><progress max="{{plain $most}}" value="{{plain $n}}" aria-hidden="true"></progress><b>{{show $f $n}}</b></a>{{end}}</section>{{end}}

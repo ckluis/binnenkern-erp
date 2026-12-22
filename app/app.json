@@ -416,7 +416,7 @@
     }
   },
   "name": "Fieldwork",
-  "home": "/opportunities",
+  "home": "/home",
   "DefaultSort": {
     "opportunities": {
       "soon": "opp_closeDate"
@@ -3427,6 +3427,27 @@
         "mov_in",
         "mov_out"
       ]
+    },
+    {
+      "Title": "What waits for you",
+      "Terms": [
+        "inbox",
+        "my inbox",
+        "what needs my attention",
+        "what should i do next"
+      ],
+      "Answer": "The inbox lists every record that waits for something you can do, the most urgent first. It empties itself as the work gets done. Put an item off until a day, or mark it as read.",
+      "Link": "/inbox"
+    },
+    {
+      "Title": "Keyboard shortcuts and commands",
+      "Terms": [
+        "keyboard shortcuts",
+        "command menu",
+        "shortcuts"
+      ],
+      "Answer": "Press Command K, or Ctrl K, to run an action, open a page or find a record by number or name. In a list, J and K move, Enter opens and X selects. Press ? for the full list.",
+      "Link": "/home"
     }
   ],
   "IdentityResource": "users",
@@ -5370,7 +5391,7 @@
       ]
     },
     "fulfillment": {
-      "Home": "orders",
+      "Home": "home",
       "Shared": [
         "orders",
         "purchases",
@@ -5418,6 +5439,8 @@
         "stock_on"
       ],
       "Pages": [
+        "home",
+        "inbox",
         "orders",
         "purchases",
         "suppliers",
@@ -5446,7 +5469,7 @@
       ]
     },
     "finance": {
-      "Home": "orders",
+      "Home": "home",
       "Shared": [
         "orders",
         "invoices",
@@ -5526,6 +5549,8 @@
         "stock_on"
       ],
       "Pages": [
+        "home",
+        "inbox",
         "orders",
         "purchases",
         "suppliers",
@@ -5585,7 +5610,7 @@
       ]
     },
     "buyer": {
-      "Home": "purchases",
+      "Home": "home",
       "Shared": [
         "purchases",
         "suppliers",
@@ -5615,6 +5640,8 @@
         "stock_on"
       ],
       "Pages": [
+        "home",
+        "inbox",
         "purchases",
         "suppliers",
         "receipts",
@@ -5638,7 +5665,7 @@
       ]
     },
     "sales": {
-      "Home": "quotes",
+      "Home": "home",
       "Shared": [
         "quotes",
         "orders",
@@ -5671,6 +5698,8 @@
         "pipeline"
       ],
       "Pages": [
+        "home",
+        "inbox",
         "quotes",
         "orders",
         "products",
@@ -10034,5 +10063,413 @@
         "MonthEnd": "tel_month_end"
       }
     }
+  },
+  "Inbox": {
+    "Marks": {
+      "Resource": "inbox_marks",
+      "Person": "ibm_usr_fk",
+      "Item": "ibm_item",
+      "Read": "ibm_read",
+      "Until": "ibm_until"
+    },
+    "Sources": [
+      {
+        "Name": "my_tasks",
+        "Label": "Tasks",
+        "Resource": "tasks",
+        "Scope": "open",
+        "Actions": [
+          "complete_task"
+        ],
+        "Owner": "tsk_usr_owner_fk",
+        "Detail": "tsk_opp_fk",
+        "Ahead": 2
+      },
+      {
+        "Name": "handoffs",
+        "Label": "Handoffs to accept",
+        "Resource": "tasks",
+        "Scope": "incoming",
+        "Actions": [
+          "accept_handoff"
+        ],
+        "Roles": [
+          "admin"
+        ],
+        "Detail": "tsk_opp_fk"
+      },
+      {
+        "Name": "late_deals",
+        "Label": "Deals past their close date",
+        "Resource": "opportunities",
+        "Scope": "risk",
+        "Actions": [
+          "win_deal"
+        ],
+        "Owner": "opp_usr_owner_fk",
+        "Detail": "opp_acc_fk"
+      },
+      {
+        "Name": "quotes_to_send",
+        "Label": "Quotations to send",
+        "Resource": "quotes",
+        "Scope": "draft",
+        "Actions": [
+          "send_quote"
+        ],
+        "Detail": "quo_acc_fk"
+      },
+      {
+        "Name": "quotes_expired",
+        "Label": "Expired quotations",
+        "Resource": "quotes",
+        "Scope": "expired",
+        "Actions": [
+          "revise_quote",
+          "decline_quote",
+          "accept_quote"
+        ],
+        "Detail": "quo_acc_fk"
+      },
+      {
+        "Name": "orders_to_book",
+        "Label": "Orders to book",
+        "Resource": "orders",
+        "Scope": "draft",
+        "Actions": [
+          "book_order"
+        ],
+        "Detail": "sor_acc_fk"
+      },
+      {
+        "Name": "orders_to_release",
+        "Label": "Orders to release",
+        "Resource": "orders",
+        "Scope": "booked",
+        "Actions": [
+          "release_order"
+        ],
+        "Detail": "sor_acc_fk"
+      },
+      {
+        "Name": "orders_to_deliver",
+        "Label": "Orders to deliver",
+        "Resource": "orders",
+        "Scope": "released",
+        "Actions": [
+          "deliver_order"
+        ],
+        "Detail": "sor_acc_fk"
+      },
+      {
+        "Name": "purchases_to_approve",
+        "Label": "Purchases to approve",
+        "Resource": "purchases",
+        "Scope": "requested",
+        "Actions": [
+          "approve_purchase"
+        ],
+        "Detail": "pur_sup_fk"
+      },
+      {
+        "Name": "goods_to_receive",
+        "Label": "Goods to receive",
+        "Resource": "purchases",
+        "Scope": "approved",
+        "Actions": [
+          "receive_purchase"
+        ],
+        "Detail": "pur_sup_fk"
+      },
+      {
+        "Name": "transfers_to_send",
+        "Label": "Transfers to send",
+        "Resource": "transfers",
+        "Scope": "draft",
+        "Actions": [
+          "send_transfer",
+          "move_transfer"
+        ],
+        "Due": "trf_date",
+        "Detail": "trf_whs_to_fk"
+      },
+      {
+        "Name": "transfers_to_receive",
+        "Label": "Transfers to receive",
+        "Resource": "transfers",
+        "Scope": "in_transit",
+        "Actions": [
+          "receive_transfer"
+        ],
+        "Detail": "trf_whs_to_fk"
+      },
+      {
+        "Name": "reorder",
+        "Label": "Products to order",
+        "Resource": "suppliers",
+        "Scope": "reorder",
+        "Actions": [
+          "order_stock"
+        ],
+        "Detail": "sup_category",
+        "Link": "/reorder",
+        "Roles": [
+          "buyer",
+          "admin"
+        ]
+      },
+      {
+        "Name": "invoices_late",
+        "Label": "Overdue invoices",
+        "Resource": "invoices",
+        "Scope": "overdue",
+        "Actions": [
+          "collect_invoice"
+        ],
+        "Value": "inv_balance",
+        "Detail": "inv_acc_fk"
+      },
+      {
+        "Name": "bills_to_post",
+        "Label": "Bills to post",
+        "Resource": "bills",
+        "Scope": "draft",
+        "Actions": [
+          "post_bill"
+        ],
+        "Detail": "bil_sup_fk"
+      },
+      {
+        "Name": "bills_to_pay",
+        "Label": "Bills to pay",
+        "Resource": "bills",
+        "Scope": "open",
+        "Actions": [
+          "settle_bill"
+        ],
+        "Value": "bil_balance",
+        "Detail": "bil_sup_fk",
+        "Ahead": 7
+      },
+      {
+        "Name": "refunds_to_send",
+        "Label": "Refunds to send",
+        "Resource": "credits",
+        "Scope": "to_refund",
+        "Actions": [
+          "refund_credit",
+          "use_credit"
+        ],
+        "Value": "crd_balance",
+        "Detail": "crd_acc_fk"
+      },
+      {
+        "Name": "refunds_to_collect",
+        "Label": "Supplier credits to use",
+        "Resource": "returns",
+        "Scope": "to_receive",
+        "Actions": [
+          "use_return",
+          "refund_return"
+        ],
+        "Value": "ret_balance",
+        "Detail": "ret_sup_fk"
+      },
+      {
+        "Name": "bank_lines",
+        "Label": "Bank lines to match",
+        "Resource": "bank_lines",
+        "Scope": "open",
+        "Actions": [
+          "match_line",
+          "receive_line",
+          "settle_line",
+          "book_line"
+        ],
+        "Detail": "bkl_bnk_fk",
+        "Link": "/banks/{bkl_bnk_fk}?line={bkl_id}"
+      },
+      {
+        "Name": "tax_to_file",
+        "Label": "Tax returns to file",
+        "Resource": "tax_returns",
+        "Scope": "ended",
+        "Actions": [
+          "file_return"
+        ],
+        "Due": "txr_until"
+      },
+      {
+        "Name": "tax_to_pay",
+        "Label": "Tax to pay",
+        "Resource": "tax_returns",
+        "Scope": "to_pay",
+        "Actions": [
+          "remit_return"
+        ],
+        "Value": "txr_balance"
+      },
+      {
+        "Name": "tax_to_collect",
+        "Label": "Tax refunds",
+        "Resource": "tax_returns",
+        "Scope": "to_collect",
+        "Actions": [
+          "collect_return"
+        ],
+        "Value": "txr_balance"
+      }
+    ]
+  },
+  "Homes": {
+    "admin": [
+      {
+        "Label": "My open deals",
+        "Resource": "opportunities",
+        "Scope": "open",
+        "Sum": "opp_amount",
+        "Owner": "opp_usr_owner_fk"
+      },
+      {
+        "Label": "To collect",
+        "Resource": "invoices",
+        "Scope": "open",
+        "Sum": "inv_balance"
+      },
+      {
+        "Label": "Overdue from customers",
+        "Resource": "invoices",
+        "Scope": "overdue",
+        "Sum": "inv_balance",
+        "Alert": true
+      },
+      {
+        "Label": "To pay",
+        "Resource": "bills",
+        "Scope": "open",
+        "Sum": "bil_balance"
+      },
+      {
+        "Label": "Below reorder level",
+        "Resource": "products",
+        "Scope": "low",
+        "Alert": true
+      }
+    ],
+    "finance": [
+      {
+        "Label": "To collect",
+        "Resource": "invoices",
+        "Scope": "open",
+        "Sum": "inv_balance"
+      },
+      {
+        "Label": "Overdue from customers",
+        "Resource": "invoices",
+        "Scope": "overdue",
+        "Sum": "inv_balance",
+        "Alert": true
+      },
+      {
+        "Label": "To pay",
+        "Resource": "bills",
+        "Scope": "open",
+        "Sum": "bil_balance"
+      },
+      {
+        "Label": "Overdue to suppliers",
+        "Resource": "bills",
+        "Scope": "overdue",
+        "Sum": "bil_balance",
+        "Alert": true
+      },
+      {
+        "Label": "Bank lines to match",
+        "Resource": "bank_lines",
+        "Scope": "open"
+      }
+    ],
+    "sales": [
+      {
+        "Label": "Waiting for an answer",
+        "Resource": "quotes",
+        "Scope": "open",
+        "Sum": "quo_amount"
+      },
+      {
+        "Label": "Expired",
+        "Resource": "quotes",
+        "Scope": "expired",
+        "Sum": "quo_amount",
+        "Alert": true
+      },
+      {
+        "Label": "Orders to book",
+        "Resource": "orders",
+        "Scope": "draft",
+        "Sum": "sor_amount"
+      },
+      {
+        "Label": "Waiting for release",
+        "Resource": "orders",
+        "Scope": "booked",
+        "Sum": "sor_amount"
+      }
+    ],
+    "fulfillment": [
+      {
+        "Label": "To release",
+        "Resource": "orders",
+        "Scope": "booked"
+      },
+      {
+        "Label": "To deliver",
+        "Resource": "orders",
+        "Scope": "released"
+      },
+      {
+        "Label": "To receive",
+        "Resource": "purchases",
+        "Scope": "approved"
+      },
+      {
+        "Label": "In transit",
+        "Resource": "transfers",
+        "Scope": "in_transit"
+      },
+      {
+        "Label": "Below reorder level",
+        "Resource": "products",
+        "Scope": "low",
+        "Alert": true
+      }
+    ],
+    "buyer": [
+      {
+        "Label": "To approve",
+        "Resource": "purchases",
+        "Scope": "requested",
+        "Sum": "pur_amount"
+      },
+      {
+        "Label": "On the way",
+        "Resource": "purchases",
+        "Scope": "approved",
+        "Sum": "pur_amount"
+      },
+      {
+        "Label": "Below reorder level",
+        "Resource": "products",
+        "Scope": "low",
+        "Sum": "prd_outlay",
+        "Alert": true
+      },
+      {
+        "Label": "Supplier credits",
+        "Resource": "returns",
+        "Scope": "to_receive",
+        "Sum": "ret_balance"
+      }
+    ]
   }
 }

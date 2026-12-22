@@ -90,7 +90,7 @@
  const here=[...sidebar.querySelectorAll('a[href]')].find(a=>!a.search&&(location.pathname===a.pathname||location.pathname.startsWith(a.pathname+'/')))
  if(here){
   const top=here.offsetTop-sidebar.offsetTop
-  if(top+here.offsetHeight>sidebar.clientHeight-(sidebar.querySelector('footer')?.offsetHeight||0))sidebar.scrollTop=top-sidebar.clientHeight/2
+  if(top+here.offsetHeight>sidebar.clientHeight-(sidebar.querySelector('footer')?.offsetHeight||0))sidebar.scrollTop=top-sidebar.clientHeight*.6
  }
  // Entries chosen for one bank line have to add up to it.
  function adds(form){
@@ -111,5 +111,15 @@
   const boxes=[...document.querySelectorAll('[data-pick]')]
   for(const box of boxes)box.checked=box.dataset.runs.split(' ').includes(action)
   boxes[0]?.dispatchEvent(new Event('change',{bubbles:true}))
+ })
+ // One form puts off any item: the button that opens it says which one.
+ document.addEventListener('click',e=>{
+  const item=e.target.closest('[popovertarget=snooze][data-item]')?.dataset.item
+  if(item)document.querySelector('#snooze [name=item]').value=item
+  const go=e.target.closest('[data-pickday]')
+  if(!go)return
+  const day=go.form.querySelector('[data-until]')
+  if(!day.value||!day.checkValidity()){e.preventDefault();day.required=true;day.reportValidity();return}
+  go.name='until';go.value=day.value
  })
 })()
