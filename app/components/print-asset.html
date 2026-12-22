@@ -1,0 +1,1 @@
+{{$us := single "company"}}{{$x := .}}<section class="labels">{{range spares 12 0}}<div class="label bk-keep"><strong>{{$x.ast_name}}</strong>{{barcode (printf "AST-%v" (plain $x.ast_id))}}<p class="code">AST-{{plain $x.ast_id}}</p><p>{{with $us}}Property of {{.cpy_name}}{{end}}</p>{{with $x.ast_serial}}<p>{{.}}</p>{{end}}</div>{{end}}</section>

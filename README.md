@@ -69,6 +69,12 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Work done by a supplier:** send your materials to a supplier, see what is there, and receive the result at the cost of the materials and the work. The bill for the work waits as a draft.
 - **Scanning and labels:** find a product, a number or a document by its code, with the camera of a phone or a hand scanner. Print labels with a bar code.
 - **Stock movements:** one list of every unit in or out, with its warehouse, value and source. Filter it by product, warehouse or date.
+- **Assets:** keep a register of what the company owns, with its place, who has it, serial number, warranty and files. A bill or a goods receipt drafts the asset, or enter one that you already use. Depreciation follows a straight line, a declining balance or your own amounts, and each asset shows its whole plan.
+- **Depreciation and value:** each month is booked on its last day with its journal entry, and part of a month counts by its days. Change the value or the time it lasts, split off one laptop out of four, or sell or scrap it. You see the gain or loss before you confirm.
+- **Asset register:** cost, depreciation and value at the end of any month, quarter or year, per asset or per category, checked against the ledger.
+- **Who has what:** hand an asset to a colleague or move it to another place. The history stays, and you can print a receipt to sign and a label to scan.
+- **Repairs and maintenance:** report a fault, take the job, use parts from stock and note the bill. The cost is an expense or adds to the value. A maintenance plan opens the next job on its day.
+- **Costs over months:** spread a yearly insurance bill or a prepaid subscription over the months it covers. Each month gets its part in the profit and loss statement.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
@@ -103,7 +109,7 @@ The main gaps:
 
 - Undoing a credit note, a return or the use of a credit. All three are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
-- Serial numbers and batches, checks on quality, and work that a supplier does with your materials.
+- Counting all assets in one go, sending an asset in use back to its supplier, and a second depreciation plan for tax.
 - Undoing a finished batch of units, overhead costs beyond the rate of a workstation, and moving the operations of one order by hand on the capacity plan.
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
@@ -116,7 +122,7 @@ The main gaps:
 - Editing a cell inside a document list.
 - A form on your website that adds leads or issues.
 - More than one currency or company.
-- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.2 seconds, and a trial balance 0.5 seconds. The first start, which works out every total, took 20 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
+- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.3 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.3 seconds, a trial balance 0.5 and the asset register 0.6 seconds. The first start, which works out every total, took 23 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 
 ## Update it
 

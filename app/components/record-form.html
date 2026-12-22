@@ -1,9 +1,9 @@
 {{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}
 {{with resource $route}}
-<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment" "works" "workstations" "problems"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
+<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment" "works" "workstations" "problems" "assets" "asset_categories" "asset_jobs" "asset_plans"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{range .Fields}}
-    {{if or .Managed .Derived .Formula}}{{continue}}{{end}}
+    {{if or .Managed .Derived .Formula}}{{continue}}{{end}}{{if $.id}}{{if fixed $route $.id .Name}}{{continue}}{{end}}{{end}}{{if or (eq .Name "ast_status" "ast_next" "ast_part" "ast_end" "job_status" "prd_asc_fk" "apl_active") (and (eq .Name "job_cost" "job_bil_fk" "job_adds" "job_months" "job_done" "job_work") (not $.id))}}{{if not (and $.id (eq .Name "prd_asc_fk" "apl_active"))}}{{continue}}{{end}}{{end}}
     {{if or (eq .Name "prj_status") (and (eq .Name "tsk_done") (not $.id))}}{{continue}}{{end}}{{if and (eq .Name "tsk_opp_fk") (or (query "tsk_prj_fk") (and $.id (index $ "tsk_prj_fk")))}}{{continue}}{{end}}{{if and (eq .Name "tsk_prj_fk" "tsk_tsk_after_fk" "tsk_estimate" "tsk_amount") (or (query "tsk_opp_fk") (and $.id (hasField "tasks" "tsk_opp_fk") (index $ "tsk_opp_fk")))}}{{continue}}{{end}}
     {{if and (eq $route "leads") (eq .Name "led_status" "led_contacted" "led_closed" "led_reason" "led_remark")}}{{continue}}{{end}}
     {{if and (eq .Name "opp_lossReason" "opp_lostTo" "opp_lossNote") (not (and $.id (eq (coalesce (index $ "opp_stage")) "closedLost")))}}{{continue}}{{end}}
@@ -13,8 +13,8 @@
     {{if eq .Key "version"}}
       {{if $.id}}<input type="hidden" name="{{.Name}}" value="{{$value}}">{{end}}
     {{else if ne .Key "id"}}
-    {{if eq .Name "iss_eqp_fk"}}<h4 class="formpart">What it is about</h4>{{else if eq .Name "eqp_dlv_fk"}}<h4 class="formpart">Sale and warranty</h4>{{else if eq .Name "eqp_svl_fk"}}<h4 class="formpart">Service agreement and maintenance</h4>{{else if eq .Name "prj_prd_fk"}}<h4 class="formpart">What the customer pays</h4>{{else if eq .Name "prj_budget_hours"}}<h4 class="formpart">What we plan to spend</h4>{{end}}
-    {{$usual := ""}}{{if and .From (not $.id)}}{{$usual = "As on the project"}}{{if eq .Name "iss_svl_fk"}}{{$usual = "As agreed with the customer"}}{{else if eq .Name "iss_prd_fk"}}{{$usual = "As on the equipment"}}{{else if eq .Name "eqp_sold"}}{{$usual = "Day of the delivery, or today"}}{{else if eq $route "equipment" "works"}}{{$usual = "As on the product"}}{{if eq .Name "wor_whs_fk"}}{{$usual = "As on the sales order, or the main one"}}{{end}}{{end}}{{end}}{{$near := 0}}{{if eq .Name "tsk_tsk_after_fk"}}{{$near = query "tsk_prj_fk"}}{{if $.id}}{{$near = index $ "tsk_prj_fk"}}{{end}}{{else if and (eq .Name "tim_tsk_fk") $.id}}{{$near = index $ "tim_prj_fk"}}{{end}}
+    {{if eq .Name "iss_eqp_fk"}}<h4 class="formpart">What it is about</h4>{{else if eq .Name "eqp_dlv_fk"}}<h4 class="formpart">Sale and warranty</h4>{{else if eq .Name "eqp_svl_fk"}}<h4 class="formpart">Service agreement and maintenance</h4>{{else if eq .Name "ast_bought"}}<h4 class="formpart">Purchase</h4>{{else if eq .Name "ast_start"}}<h4 class="formpart">Depreciation</h4>{{else if eq .Name "ast_worn"}}<h4 class="formpart">If you already use it</h4>{{else if eq .Name "asc_method"}}<h4 class="formpart">Depreciation</h4>{{else if eq .Name "asc_lac_cost_fk"}}<h4 class="formpart">Accounts</h4>{{else if eq .Name "prj_prd_fk"}}<h4 class="formpart">What the customer pays</h4>{{else if eq .Name "prj_budget_hours"}}<h4 class="formpart">What we plan to spend</h4>{{end}}
+    {{$usual := ""}}{{if and .From (not $.id)}}{{$usual = "As on the project"}}{{if eq .Name "iss_svl_fk"}}{{$usual = "As agreed with the customer"}}{{else if eq .Name "iss_prd_fk"}}{{$usual = "As on the equipment"}}{{else if eq .Name "eqp_sold"}}{{$usual = "Day of the delivery, or today"}}{{else if eq $route "assets"}}{{$usual = "As in the category"}}{{else if eq $route "equipment" "works"}}{{$usual = "As on the product"}}{{if eq .Name "wor_whs_fk"}}{{$usual = "As on the sales order, or the main one"}}{{end}}{{end}}{{end}}{{$near := 0}}{{if eq .Name "tsk_tsk_after_fk"}}{{$near = query "tsk_prj_fk"}}{{if $.id}}{{$near = index $ "tsk_prj_fk"}}{{end}}{{else if and (eq .Name "tim_tsk_fk") $.id}}{{$near = index $ "tim_prj_fk"}}{{end}}
     <label {{if or (eq .Key "name" "note") (ge .Limit 200)}}class="across"{{end}} title="{{.Description}}">{{.Label}}
     {{if and $near .Ref}}
       <select name="{{.Name}}"><option value="">{{if eq .Name "tim_tsk_fk"}}None{{else}}Nothing, it can start any time{{end}}</option>{{range orderBy (related "tsk_prj_fk" $near) "tsk_dueDate"}}{{if not (and (eq $field.Name "tsk_tsk_after_fk") (same .tsk_id $.id))}}<option value="{{tsk_id}}" {{if same .tsk_id $value}}selected{{end}}>{{tsk_name}}</option>{{end}}{{end}}</select>
@@ -31,7 +31,7 @@
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{$usual}}"{{else if not .Optional}}required{{end}}
         {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
     {{end}}
-    {{if eq $route "projects" "time" "tasks" "equipment" "works" "workstations"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
+    {{if eq $route "projects" "time" "tasks" "equipment" "works" "workstations" "assets" "asset_categories" "asset_jobs" "asset_plans"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
     {{end}}
   {{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}

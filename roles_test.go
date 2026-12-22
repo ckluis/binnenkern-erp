@@ -39,28 +39,28 @@ func TestRoleScreens(t *testing.T) {
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search lots inspections recalls scan problems",
-		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works",
+		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search lots inspections recalls scan problems assets locations asset_jobs asset_plans asset_moves",
+		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works assets",
 		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search lots recalls recall_notices scan",
-		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search lots inspections quality recalls",
+		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search lots inspections quality recalls assets asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves scan",
 		"plan":    "home inbox projects time timesheet tasks schedules invoices bills issues import search",
 		"team":    "home inbox projects time timesheet tasks search",
 		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
-		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan",
+		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan assets locations asset_jobs asset_plans asset_moves",
 		"check":   "home inbox inspections check_plans problems quality lots recalls recall_notices scan products suppliers receipts movements works email email_templates schedules search",
-		"shop":    "shop inbox works search lots inspections scan",
+		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",
 	}
 	closed := map[string]string{
 		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
-		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices",
-		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks recalls recall_notices check_plans",
-		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet recall_notices check_plans scan",
+		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices asset_categories asset_register disposals deferrals",
+		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
+		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet recall_notices check_plans",
 		"plan":    "email accounts opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes lots inspections problems recalls quality scan",
 		"team":    "email accounts opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment lots inspections problems recalls quality scan",
 		"support": "opportunities leads quotes orders products projects invoices bills purchases suppliers payments postings ledger income company forecast today aging banks stock terms tax_codes works boms shop inspections check_plans quality",
-		"make":    "orders purchases suppliers accounts invoices bills payments postings ledger income company forecast today aging banks reorder issues projects",
+		"make":    "orders purchases suppliers accounts invoices bills payments postings ledger income company forecast today aging banks reorder issues projects asset_categories asset_register disposals deferrals",
 		"check":   "orders purchases quotes invoices bills payments postings ledger income company accounts banks stock boms planning transfers leads import",
-		"shop":    "check_plans problems quality recalls recall_notices home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules",
+		"shop":    "check_plans problems quality recalls recall_notices home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules asset_categories locations asset_register disposals asset_plans deferrals asset_moves",
 	}
 	for token, list := range pages {
 		a.token = token

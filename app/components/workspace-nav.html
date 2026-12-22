@@ -62,6 +62,15 @@
 {{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}
 {{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with tally "returns" "to_receive"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "warehouses"}}<a href="/warehouses">{{template "icon-home"}}Warehouses</a>{{end}}
+{{if or (may "open" "assets") (may "open" "asset_jobs")}}<h5>Assets</h5>{{end}}
+{{if may "open" "assets"}}<a href="/assets?scope=in_use">{{template "icon-asset"}}Assets{{if may "open" "asset_register"}}<b data-region="assets-new" title="To put in use">{{with tally "assets" "draft"}}{{.}}{{end}}</b>{{end}}</a>{{end}}
+{{if may "open" "asset_register"}}<a href="/asset_register">{{template "icon-reports"}}Asset register</a>{{end}}
+{{if may "open" "asset_jobs"}}<a href="/asset_jobs?scope=open">{{template "icon-wrench"}}Repairs &amp; maintenance<b data-region="jobs-new" title="Nobody has taken">{{with tally "asset_jobs" "untaken"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "asset_plans"}}<a href="/asset_plans">{{template "icon-repeat"}}Maintenance plans</a>{{end}}
+{{if may "open" "asset_moves"}}<a href="/asset_moves">{{template "icon-right"}}Moves</a>{{end}}
+{{if may "open" "locations"}}<a href="/locations">{{template "icon-home"}}Places</a>{{end}}
+{{if may "open" "disposals"}}<a href="/disposals">{{template "icon-back"}}Sold &amp; scrapped</a>{{end}}
+{{if may "open" "asset_categories"}}<a href="/asset_categories">{{template "icon-list"}}Asset categories</a>{{end}}
 {{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
 {{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with tally "bank_lines" "open"}}{{.}}{{end}}</b></a>{{end}}
@@ -71,6 +80,7 @@
 {{if may "open" "ledger"}}<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>{{end}}
 {{if may "open" "income"}}<a href="/income">{{template "icon-reports"}}Profit &amp; loss</a>{{end}}
 {{if may "open" "balance"}}<a href="/balance">{{template "icon-board"}}Balance sheet</a>{{end}}
+{{if may "open" "deferrals"}}<a href="/deferrals">{{template "icon-calendar"}}Costs over months</a>{{end}}
 {{if may "open" "tax_returns"}}<a href="/tax_returns">{{template "icon-check"}}Tax returns</a>{{end}}
 {{if may "open" "periods"}}<a href="/periods">{{template "icon-calendar"}}Closing</a>{{end}}
 {{if may "open" "tax_codes"}}<a href="/tax_codes">{{template "icon-list"}}Tax codes</a>{{end}}

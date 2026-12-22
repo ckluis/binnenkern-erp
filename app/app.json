@@ -447,6 +447,28 @@
       "": "-tim_date",
       "week": "-tim_date",
       "to_invoice": "tim_date"
+    },
+    "asset_entries": {
+      "": "-ase_date,-ase_id"
+    },
+    "asset_moves": {
+      "": "-asm_date,-asm_id"
+    },
+    "asset_parts": {
+      "": "asp_date"
+    },
+    "deferral_parts": {
+      "": "dfp_date"
+    },
+    "disposals": {
+      "": "-dsp_date"
+    },
+    "asset_jobs": {
+      "": "job_due",
+      "done": "-job_done"
+    },
+    "asset_plans": {
+      "": "apl_next"
     }
   },
   "FeedbackWorkflows": {
@@ -1146,6 +1168,23 @@
             "Void"
           ]
         }
+      ],
+      "spreadable": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "inv_unspread",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -1398,6 +1437,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "bil_spread",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "automatic": [
@@ -1438,6 +1484,23 @@
           "Values": [
             "Cancelled",
             "Void"
+          ]
+        }
+      ],
+      "spreadable": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "bil_unspread",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -4380,6 +4443,546 @@
           "Op": "gte",
           "Values": [
             "last365days"
+          ]
+        }
+      ]
+    },
+    "asset_categories": {
+      "active": [
+        {
+          "Field": "asc_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "locations": {
+      "active": [
+        {
+          "Field": "loc_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "assets": {
+      "in_use": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "In use"
+          ]
+        }
+      ],
+      "faulty": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_faults",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "gone": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Sold",
+            "Scrapped"
+          ]
+        }
+      ],
+      "warranty_ends": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_warranty",
+          "Op": "present"
+        },
+        {
+          "Field": "ast_warranty",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "ast_warranty",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "written_off": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_next",
+          "Op": "missing"
+        }
+      ],
+      "several": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_quantity",
+          "Op": "not",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "ast_quantity",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "nobody": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_usr_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "ast_loc_fk",
+          "Op": "missing"
+        }
+      ],
+      "documented": [
+        {
+          "Field": "ast_documented",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "entered": [
+        {
+          "Field": "ast_documented",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ]
+    },
+    "asset_entries": {
+      "bought": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Bought",
+            "Taken over"
+          ]
+        }
+      ],
+      "improved": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Improvement"
+          ]
+        }
+      ],
+      "changed": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Value change"
+          ]
+        }
+      ],
+      "left": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Sold",
+            "Scrapped"
+          ]
+        }
+      ],
+      "worn_off": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Depreciation"
+          ]
+        }
+      ]
+    },
+    "asset_parts": {
+      "booked": [
+        {
+          "Field": "asp_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "asp_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "next": [
+        {
+          "Field": "asp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "asp_state",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "due": [
+        {
+          "Field": "asp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "asp_state",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "asp_date",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "asset_plans": {
+      "active": [
+        {
+          "Field": "apl_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "apl_state",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "paused": [
+        {
+          "Field": "apl_active",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ]
+    },
+    "asset_jobs": {
+      "open": [
+        {
+          "Field": "job_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "In progress"
+          ]
+        }
+      ],
+      "new": [
+        {
+          "Field": "job_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "job_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "job_due",
+          "Op": "present"
+        },
+        {
+          "Field": "job_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "stands_still": [
+        {
+          "Field": "job_stops",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "job_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ],
+      "untaken": [
+        {
+          "Field": "job_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "job_usr_fk",
+          "Op": "missing"
+        }
+      ],
+      "repairs": [
+        {
+          "Field": "job_kind",
+          "Op": "eq",
+          "Values": [
+            "Repair"
+          ]
+        }
+      ]
+    },
+    "deferrals": {
+      "running": [
+        {
+          "Field": "dfr_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "dfr_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ],
+      "costs": [
+        {
+          "Field": "dfr_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "dfr_kind",
+          "Op": "eq",
+          "Values": [
+            "Cost"
+          ]
+        }
+      ],
+      "income": [
+        {
+          "Field": "dfr_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "dfr_kind",
+          "Op": "eq",
+          "Values": [
+            "Income"
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "Field": "dfr_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "dfr_left",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "deferral_parts": {
+      "booked": [
+        {
+          "Field": "dfp_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "dfp_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "next": [
+        {
+          "Field": "dfp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "due": [
+        {
+          "Field": "dfp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "dfp_date",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "ledger": {
+      "costs": [
+        {
+          "Field": "lac_type",
+          "Op": "eq",
+          "Values": [
+            "Expense"
+          ]
+        }
+      ],
+      "income": [
+        {
+          "Field": "lac_type",
+          "Op": "eq",
+          "Values": [
+            "Income"
           ]
         }
       ]
@@ -7671,6 +8274,307 @@
         "ins_share",
         "prb_cause"
       ]
+    },
+    {
+      "Title": "Start using an asset",
+      "Terms": [
+        "start_asset",
+        "put an asset in use",
+        "new fixed asset",
+        "capitalize an asset"
+      ],
+      "Tool": "act_start_asset",
+      "Answer": "Goods and bill lines with an asset category wait as drafts under Assets. Check the months of use and choose Put in use. Depreciation starts on that day.",
+      "Link": "/assets?scope=draft",
+      "Fields": [
+        "ast_start",
+        "ast_months"
+      ]
+    },
+    {
+      "Title": "Move an asset",
+      "Terms": [
+        "move_asset",
+        "hand over an asset",
+        "give an asset to another person",
+        "asset custody",
+        "move an asset"
+      ],
+      "Tool": "act_move_asset",
+      "Answer": "Open the asset and choose Move. The register keeps who had it, and when. You can print a receipt to sign.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "ast_loc_fk",
+        "ast_usr_fk"
+      ]
+    },
+    {
+      "Title": "Change the value of an asset",
+      "Terms": [
+        "revalue_asset",
+        "write down an asset",
+        "impairment",
+        "revalue an asset"
+      ],
+      "Tool": "act_revalue_asset",
+      "Answer": "Choose Change value and enter what it is worth now. The difference is booked, and the months to come are planned again.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "ast_value",
+        "asv_reason"
+      ]
+    },
+    {
+      "Title": "Split an asset by quantity",
+      "Terms": [
+        "split_asset",
+        "split an asset"
+      ],
+      "Tool": "act_split_asset",
+      "Answer": "An asset with a quantity can be split, such as one laptop out of four. Cost and depreciation are shared.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "ast_quantity"
+      ]
+    },
+    {
+      "Title": "Sell something you own",
+      "Terms": [
+        "sell_asset",
+        "sell a fixed asset",
+        "dispose of an asset",
+        "gain on sale of an asset"
+      ],
+      "Tool": "act_sell_asset",
+      "Answer": "Choose Sell on the asset. Depreciation is booked up to that day, and an invoice is drafted for you to post.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "dsp_price",
+        "dsp_result"
+      ]
+    },
+    {
+      "Title": "Take an asset out of the books",
+      "Terms": [
+        "scrap_asset",
+        "scrap an asset",
+        "write off an asset",
+        "lost asset"
+      ],
+      "Tool": "act_scrap_asset",
+      "Answer": "Choose Scrap. What the asset was still worth is booked as a loss.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "dsp_reason",
+        "dsp_value"
+      ]
+    },
+    {
+      "Title": "Drop a draft asset",
+      "Terms": [
+        "remove_asset",
+        "remove an asset draft",
+        "asset sent back"
+      ],
+      "Tool": "act_remove_asset",
+      "Answer": "A draft that was a mistake, or was sent back, can be removed. Nothing is booked.",
+      "Link": "/assets?scope=draft",
+      "Fields": [
+        "ast_status"
+      ]
+    },
+    {
+      "Title": "Book depreciation",
+      "Terms": [
+        "book_depreciation",
+        "book depreciation now",
+        "monthly depreciation",
+        "depreciation run"
+      ],
+      "Tool": "act_book_depreciation",
+      "Answer": "A schedule books depreciation on the last day of each period. You can book the next part yourself on the page of the asset.",
+      "Link": "/asset_register",
+      "Fields": [
+        "asp_date",
+        "asp_amount"
+      ]
+    },
+    {
+      "Title": "Report a fault on an asset",
+      "Terms": [
+        "report_job",
+        "report a broken machine",
+        "machine breakdown",
+        "asset repair"
+      ],
+      "Tool": "act_report_job",
+      "Answer": "Open the asset, or scan its label, and choose Report a fault. Say if it cannot be used.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "job_text",
+        "job_stopped"
+      ]
+    },
+    {
+      "Title": "Maintenance of our own machines",
+      "Terms": [
+        "open_plan_job",
+        "open the next maintenance job",
+        "preventive maintenance plan",
+        "safety check of a machine"
+      ],
+      "Tool": "act_open_plan_job",
+      "Answer": "A maintenance plan opens a job on its day. Choose Open the job now to do it earlier.",
+      "Link": "/asset_plans",
+      "Fields": [
+        "apl_every",
+        "apl_next"
+      ]
+    },
+    {
+      "Title": "Take over a repair or maintenance job",
+      "Terms": [
+        "take_job",
+        "take over a repair"
+      ],
+      "Tool": "act_take_job",
+      "Answer": "Choose Take over on a job nobody has. It moves to your inbox.",
+      "Link": "/asset_jobs?scope=open",
+      "Fields": [
+        "job_usr_fk"
+      ]
+    },
+    {
+      "Title": "Take spare parts from stock",
+      "Terms": [
+        "use_part",
+        "use a spare part for a repair",
+        "spare parts"
+      ],
+      "Tool": "act_use_part",
+      "Answer": "Choose Use a part on the job. The part leaves the stock, and its cost is booked to repairs.",
+      "Link": "/asset_jobs?scope=open",
+      "Fields": [
+        "jpa_prd_fk",
+        "jpa_quantity"
+      ]
+    },
+    {
+      "Title": "Finish a repair or maintenance job",
+      "Terms": [
+        "finish_job",
+        "finish a repair",
+        "capitalize a repair"
+      ],
+      "Tool": "act_finish_job",
+      "Answer": "Choose Finish and write down what was done. If the work adds to the value, its cost moves from the expense to the asset.",
+      "Link": "/asset_jobs?scope=open",
+      "Fields": [
+        "job_work",
+        "job_adds"
+      ]
+    },
+    {
+      "Title": "Cancel a repair or maintenance job",
+      "Terms": [
+        "cancel_job",
+        "cancel a repair"
+      ],
+      "Tool": "act_cancel_job",
+      "Answer": "Choose Cancel when nothing has to be done.",
+      "Link": "/asset_jobs?scope=open",
+      "Fields": [
+        "job_status"
+      ]
+    },
+    {
+      "Title": "Costs paid ahead",
+      "Terms": [
+        "spread_bill",
+        "spread a prepaid bill over months",
+        "prepaid expense",
+        "prepaid insurance"
+      ],
+      "Tool": "act_spread_bill",
+      "Answer": "On a posted bill, choose Spread over months. The cost waits on the balance sheet, and a part of it is booked each month.",
+      "Link": "/bills?scope=open",
+      "Fields": [
+        "dfr_amount",
+        "dfr_months"
+      ]
+    },
+    {
+      "Title": "Income received early",
+      "Terms": [
+        "spread_invoice",
+        "spread an invoice over months",
+        "deferred revenue",
+        "deferred income"
+      ],
+      "Tool": "act_spread_invoice",
+      "Answer": "On a posted invoice, choose Spread over months. The income waits on the balance sheet until its month comes.",
+      "Link": "/invoices?scope=open",
+      "Fields": [
+        "dfr_amount",
+        "dfr_months"
+      ]
+    },
+    {
+      "Title": "Book a prepaid part early",
+      "Terms": [
+        "book_deferral",
+        "book this part of a prepaid cost"
+      ],
+      "Tool": "act_book_deferral",
+      "Answer": "A schedule books each part on its day. You can book the next one yourself on the page of the amount.",
+      "Link": "/deferrals",
+      "Fields": [
+        "dfp_date",
+        "dfp_amount"
+      ]
+    },
+    {
+      "Title": "Stop spreading an amount",
+      "Terms": [
+        "end_deferral",
+        "end a spread amount"
+      ],
+      "Tool": "act_end_deferral",
+      "Answer": "When a contract ends early, choose Book the rest now. Everything that is left is booked today.",
+      "Link": "/deferrals",
+      "Fields": [
+        "dfr_left"
+      ]
+    },
+    {
+      "Title": "What our assets are worth",
+      "Terms": [
+        "asset register",
+        "value of fixed assets",
+        "what are our fixed assets worth"
+      ],
+      "Tool": "report_assets_on",
+      "Answer": "The register lists cost, depreciation and value of every asset on any day, and compares them with the ledger.",
+      "Link": "/asset_register",
+      "Fields": [
+        "ast_cost",
+        "ast_value"
+      ]
+    },
+    {
+      "Title": "What changed for each asset category",
+      "Terms": [
+        "asset movements by category",
+        "what changed the value of our assets",
+        "fixed asset schedule"
+      ],
+      "Tool": "report_asset_flow",
+      "Answer": "The register shows for each category what was bought, improved, depreciated, sold and scrapped in a period.",
+      "Link": "/asset_register",
+      "Fields": [
+        "ase_cost",
+        "ase_worn"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -8129,6 +9033,163 @@
           "Description": "Leads received in the period that became a deal, divided by all leads received in it."
         }
       }
+    },
+    "assets_on": {
+      "Description": "Cost, depreciation and value of every asset at the end of a day.",
+      "Collections": {
+        "value": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Until": true,
+          "Sum": "ase_cost",
+          "Less": "ase_worn",
+          "Groups": [
+            "ase_ast_fk"
+          ],
+          "NetBy": [
+            "ase_ast_fk"
+          ]
+        },
+        "worn": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Until": true,
+          "Sum": "ase_worn",
+          "Groups": [
+            "ase_ast_fk"
+          ]
+        },
+        "ledger": {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Until": true,
+          "Sum": "jln_debit",
+          "Less": "jln_credit",
+          "Groups": [
+            "jln_lac_fk"
+          ],
+          "NetBy": [
+            "jln_lac_fk"
+          ]
+        }
+      },
+      "Metrics": {}
+    },
+    "asset_flow": {
+      "Description": "What changed the value of the assets in a period, by category: bought, improved, depreciated, revalued, sold and scrapped.",
+      "Collections": {
+        "end": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Until": true,
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "cost": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [],
+          "Until": true,
+          "Sum": "ase_cost"
+        },
+        "worn": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [],
+          "Until": true,
+          "Sum": "ase_worn"
+        },
+        "all": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "bought": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Scope": "bought",
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "improved": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Scope": "improved",
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "worn_off": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Scope": "worn_off",
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "changed": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Scope": "changed",
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        },
+        "left": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Groups": [
+            "ase_asc_fk"
+          ],
+          "NetBy": [
+            "ase_asc_fk"
+          ],
+          "Scope": "left",
+          "Sum": "ase_cost",
+          "Less": "ase_worn"
+        }
+      },
+      "Metrics": {}
     }
   },
   "Actions": {
@@ -11426,6 +12487,414 @@
         "prd_sup_work_fk": "$prd_sup_work_fk",
         "prd_fee": "$prd_fee"
       }
+    },
+    "start_asset": {
+      "Label": "Put in use",
+      "Description": "Add it to the register from this day, and hand it to a person or a place. Depreciation starts.",
+      "Resource": "assets",
+      "Scope": "draft",
+      "Inputs": [
+        "asm_date",
+        "asm_loc_fk",
+        "asm_usr_fk",
+        "asm_reason"
+      ],
+      "Optional": [
+        "asm_loc_fk",
+        "asm_usr_fk",
+        "asm_reason"
+      ],
+      "Suggest": {
+        "asm_date": "$ast_start",
+        "asm_loc_fk": "$ast_loc_fk",
+        "asm_usr_fk": "$ast_usr_fk"
+      },
+      "Creates": {
+        "Create": "asset_moves",
+        "Values": {
+          "asm_ast_fk": "$ast_id",
+          "asm_status": "Posted",
+          "asm_usr_by_fk": "$me"
+        }
+      },
+      "Batch": true
+    },
+    "move_asset": {
+      "Label": "Move",
+      "Description": "Give it to another person or take it to another place. The register keeps who had it, and when.",
+      "Resource": "assets",
+      "Scope": "in_use",
+      "Inputs": [
+        "asm_date",
+        "asm_loc_fk",
+        "asm_usr_fk",
+        "asm_reason"
+      ],
+      "Optional": [
+        "asm_loc_fk",
+        "asm_usr_fk",
+        "asm_reason"
+      ],
+      "Suggest": {
+        "asm_loc_fk": "$ast_loc_fk"
+      },
+      "Creates": {
+        "Create": "asset_moves",
+        "Values": {
+          "asm_ast_fk": "$ast_id",
+          "asm_status": "Posted",
+          "asm_loc_from_fk": "$ast_loc_fk",
+          "asm_usr_from_fk": "$ast_usr_fk",
+          "asm_usr_by_fk": "$me"
+        }
+      },
+      "Batch": true
+    },
+    "revalue_asset": {
+      "Label": "Change value",
+      "Description": "Set what it is worth now. The difference is booked as depreciation, and the plan for the months to come follows.",
+      "Resource": "assets",
+      "Scope": "in_use",
+      "Inputs": [
+        "asv_date",
+        "asv_value",
+        "asv_reason"
+      ],
+      "Suggest": {
+        "asv_value": "$ast_value"
+      },
+      "Creates": {
+        "Create": "asset_changes",
+        "Values": {
+          "asv_ast_fk": "$ast_id",
+          "asv_status": "Posted",
+          "asv_before": "$ast_value"
+        }
+      }
+    },
+    "split_asset": {
+      "Label": "Split",
+      "Description": "Make a part of it an asset of its own, such as one laptop out of four. Cost and depreciation are shared by quantity.",
+      "Resource": "assets",
+      "Scope": "several",
+      "Inputs": [
+        "ast_quantity",
+        "ast_name",
+        "ast_serial"
+      ],
+      "Optional": [
+        "ast_serial"
+      ],
+      "Suggest": {
+        "ast_quantity": 1,
+        "ast_name": "$ast_name"
+      },
+      "Creates": {
+        "Create": "assets",
+        "Values": {
+          "ast_status": "In use",
+          "ast_ast_fk": "$ast_id",
+          "ast_asc_fk": "$ast_asc_fk",
+          "ast_loc_fk": "$ast_loc_fk",
+          "ast_usr_fk": "$ast_usr_fk",
+          "ast_bought": "$ast_bought",
+          "ast_warranty": "$ast_warranty",
+          "ast_sup_fk": "$ast_sup_fk",
+          "ast_prd_fk": "$ast_prd_fk",
+          "ast_rcp_fk": "$ast_rcp_fk",
+          "ast_bil_fk": "$ast_bil_fk",
+          "ast_through": "$ast_through",
+          "ast_start": "$ast_start",
+          "ast_method": "$ast_method",
+          "ast_every": "$ast_every",
+          "ast_rate": "$ast_rate",
+          "ast_months": "$ast_life",
+          "ast_note": "$ast_note",
+          "ast_before_quantity": "$ast_quantity",
+          "ast_before_cost": "$ast_cost",
+          "ast_before_worn": "$ast_depreciated",
+          "ast_before_rest": "$ast_rest"
+        }
+      }
+    },
+    "sell_asset": {
+      "Label": "Sell",
+      "Description": "Book the sale of this asset. Depreciation is booked up to that day, the asset leaves the books, and an invoice is drafted.",
+      "Resource": "assets",
+      "Scope": "in_use",
+      "Inputs": [
+        "dsp_date",
+        "dsp_acc_fk",
+        "dsp_price",
+        "dsp_txc_fk",
+        "dsp_reason"
+      ],
+      "Optional": [
+        "dsp_reason"
+      ],
+      "Creates": {
+        "Create": "disposals",
+        "Values": {
+          "dsp_name": "$ast_name",
+          "dsp_status": "Posted",
+          "dsp_ast_fk": "$ast_id",
+          "dsp_kind": "Sold"
+        }
+      }
+    },
+    "scrap_asset": {
+      "Label": "Scrap",
+      "Description": "Take it out of the books for good. What it was still worth is booked as a loss.",
+      "Resource": "assets",
+      "Scope": "in_use",
+      "Inputs": [
+        "dsp_date",
+        "dsp_reason"
+      ],
+      "Creates": {
+        "Create": "disposals",
+        "Values": {
+          "dsp_name": "$ast_name",
+          "dsp_status": "Posted",
+          "dsp_ast_fk": "$ast_id",
+          "dsp_kind": "Scrapped"
+        }
+      },
+      "Batch": true
+    },
+    "remove_asset": {
+      "Label": "Remove draft",
+      "Description": "It was entered by mistake or sent back. Nothing is booked.",
+      "Resource": "assets",
+      "Scope": "draft",
+      "Set": {
+        "ast_status": "Removed"
+      },
+      "Batch": true
+    },
+    "book_depreciation": {
+      "Label": "Book",
+      "Description": "Book this part of the depreciation now. The schedule does it on its day.",
+      "Resource": "asset_parts",
+      "Scope": "next",
+      "Set": {
+        "asp_status": "Booked"
+      },
+      "Batch": true
+    },
+    "report_job": {
+      "Label": "Report a fault",
+      "Description": "Tell the people who look after it that something is wrong, or plan work on it.",
+      "Resource": "assets",
+      "Scope": "in_use",
+      "Inputs": [
+        "job_name",
+        "job_text",
+        "job_kind",
+        "job_stopped",
+        "job_due"
+      ],
+      "Optional": [
+        "job_text",
+        "job_due"
+      ],
+      "Suggest": {
+        "job_kind": "Repair"
+      },
+      "Creates": {
+        "Create": "asset_jobs",
+        "Values": {
+          "job_status": "Open",
+          "job_ast_fk": "$ast_id",
+          "job_usr_by_fk": "$me"
+        }
+      }
+    },
+    "open_plan_job": {
+      "Label": "Open the job now",
+      "Description": "Open the next job of this plan today. The date moves on, so it is not opened twice.",
+      "Resource": "asset_plans",
+      "Scope": "active",
+      "Batch": true,
+      "Creates": {
+        "Create": "asset_jobs",
+        "Values": {
+          "job_name": "$apl_name",
+          "job_status": "Open",
+          "job_kind": "$apl_kind",
+          "job_ast_fk": "$apl_ast_fk",
+          "job_apl_fk": "$apl_id",
+          "job_text": "$apl_text",
+          "job_usr_fk": "$apl_usr_fk",
+          "job_sup_fk": "$apl_sup_fk",
+          "job_due": "$in14days"
+        }
+      }
+    },
+    "take_job": {
+      "Label": "Take over",
+      "Description": "You take care of it.",
+      "Resource": "asset_jobs",
+      "Scope": "new",
+      "Set": {
+        "job_status": "In progress",
+        "job_usr_fk": "$me"
+      },
+      "Batch": true
+    },
+    "use_part": {
+      "Label": "Use a part",
+      "Description": "Take a part out of stock for this job. Its cost is booked to repairs and maintenance.",
+      "Resource": "asset_jobs",
+      "Scope": "open",
+      "Inputs": [
+        "jpa_prd_fk",
+        "jpa_quantity",
+        "jpa_whs_fk",
+        "jpa_numbers",
+        "jpa_date"
+      ],
+      "Optional": [
+        "jpa_numbers"
+      ],
+      "Creates": {
+        "Create": "asset_job_parts",
+        "Values": {
+          "jpa_job_fk": "$job_id",
+          "jpa_status": "Posted"
+        }
+      },
+      "Choices": {
+        "jpa_prd_fk": {
+          "Scope": "stocked"
+        },
+        "jpa_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      }
+    },
+    "finish_job": {
+      "Label": "Finish",
+      "Description": "The work is done and the asset can be used again.",
+      "Resource": "asset_jobs",
+      "Scope": "open",
+      "Inputs": [
+        "job_done",
+        "job_work",
+        "job_cost",
+        "job_bil_fk",
+        "job_adds",
+        "job_months"
+      ],
+      "Optional": [
+        "job_work",
+        "job_bil_fk"
+      ],
+      "Suggest": {
+        "job_done": "$today",
+        "job_cost": "$job_cost",
+        "job_work": "$job_work",
+        "job_bil_fk": "$job_bil_fk",
+        "job_adds": "$job_adds",
+        "job_months": "$job_months"
+      },
+      "Set": {
+        "job_status": "Done"
+      },
+      "Choices": {
+        "job_bil_fk": {
+          "Scope": "posted"
+        }
+      }
+    },
+    "cancel_job": {
+      "Label": "Cancel",
+      "Description": "Nothing needs to be done.",
+      "Resource": "asset_jobs",
+      "Scope": "open",
+      "Set": {
+        "job_status": "Cancelled"
+      },
+      "Batch": true
+    },
+    "spread_bill": {
+      "Label": "Spread over months",
+      "Description": "This cost covers several months. Take it out of the profit and loss statement now, and book a part of it each month.",
+      "Resource": "bills",
+      "Scope": "spreadable",
+      "Inputs": [
+        "dfr_amount",
+        "dfr_lac_fk",
+        "dfr_start",
+        "dfr_months"
+      ],
+      "Suggest": {
+        "dfr_amount": "$bil_unspread",
+        "dfr_lac_fk": 6000
+      },
+      "Creates": {
+        "Create": "deferrals",
+        "Values": {
+          "dfr_name": "$bil_name",
+          "dfr_status": "Running",
+          "dfr_kind": "Cost",
+          "dfr_bil_fk": "$bil_id",
+          "dfr_most": "$bil_unspread"
+        }
+      },
+      "Choices": {
+        "dfr_lac_fk": {
+          "Scope": "costs"
+        }
+      }
+    },
+    "spread_invoice": {
+      "Label": "Spread over months",
+      "Description": "This income covers several months. Take it out of the profit and loss statement now, and book a part of it each month.",
+      "Resource": "invoices",
+      "Scope": "spreadable",
+      "Inputs": [
+        "dfr_amount",
+        "dfr_lac_fk",
+        "dfr_start",
+        "dfr_months"
+      ],
+      "Suggest": {
+        "dfr_amount": "$inv_unspread",
+        "dfr_lac_fk": 4100
+      },
+      "Creates": {
+        "Create": "deferrals",
+        "Values": {
+          "dfr_name": "$inv_name",
+          "dfr_status": "Running",
+          "dfr_kind": "Income",
+          "dfr_inv_fk": "$inv_id",
+          "dfr_most": "$inv_unspread"
+        }
+      },
+      "Choices": {
+        "dfr_lac_fk": {
+          "Scope": "income"
+        }
+      }
+    },
+    "book_deferral": {
+      "Label": "Book",
+      "Description": "Book this part now. The schedule does it on its day.",
+      "Resource": "deferral_parts",
+      "Scope": "next",
+      "Set": {
+        "dfp_status": "Booked"
+      },
+      "Batch": true
+    },
+    "end_deferral": {
+      "Label": "Book the rest now",
+      "Description": "It no longer covers the months to come, such as after a cancelled contract. Everything that is left is booked today.",
+      "Resource": "deferrals",
+      "Scope": "running"
     }
   },
   "Policies": {
@@ -11567,7 +13036,14 @@
         "check_plans",
         "recalls",
         "recall_notices",
-        "problems"
+        "problems",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_moves",
+        "asset_plans",
+        "asset_jobs",
+        "asset_job_parts"
       ],
       "Actions": [
         "book_order",
@@ -11595,7 +13071,9 @@
         "block_lot",
         "release_lot",
         "expire_lot",
-        "inspect_order"
+        "inspect_order",
+        "move_asset",
+        "report_job"
       ],
       "Reports": [
         "stock",
@@ -11626,13 +13104,19 @@
         "inspections",
         "recalls",
         "scan",
-        "problems"
+        "problems",
+        "assets",
+        "asset_jobs",
+        "asset_plans",
+        "locations",
+        "asset_moves"
       ],
       "Create": [
         "orders",
         "transfers",
         "warehouses",
-        "problems"
+        "problems",
+        "asset_jobs"
       ],
       "Edit": [
         "orders",
@@ -11678,7 +13162,51 @@
           "wol_price"
         ],
         "products": [
-          "prd_fee"
+          "prd_fee",
+          "prd_asc_fk"
+        ],
+        "assets": [
+          "ast_price",
+          "ast_worn",
+          "ast_lac_from_fk",
+          "ast_rest",
+          "ast_lac_fk",
+          "ast_lac_worn_fk",
+          "ast_lac_expense_fk",
+          "ast_before_cost",
+          "ast_before_worn",
+          "ast_before_rest",
+          "ast_part_cost",
+          "ast_part_worn",
+          "ast_part_rest",
+          "ast_kept_rest",
+          "ast_cost",
+          "ast_depreciated",
+          "ast_value",
+          "ast_opening",
+          "ast_basis",
+          "ast_part",
+          "ast_waiting",
+          "ast_rate",
+          "ast_upkeep"
+        ],
+        "asset_categories": [
+          "asc_lac_cost_fk",
+          "asc_lac_worn_fk",
+          "asc_lac_expense_fk",
+          "asc_rate",
+          "asc_value"
+        ],
+        "asset_jobs": [
+          "job_bil_fk",
+          "job_cost",
+          "job_parts",
+          "job_total",
+          "job_added"
+        ],
+        "asset_job_parts": [
+          "jpa_average",
+          "jpa_cost"
         ]
       }
     },
@@ -11743,7 +13271,20 @@
         "check_plans",
         "problems",
         "recalls",
-        "recall_notices"
+        "recall_notices",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_entries",
+        "asset_parts",
+        "asset_moves",
+        "asset_changes",
+        "disposals",
+        "asset_plans",
+        "asset_jobs",
+        "asset_job_parts",
+        "deferrals",
+        "deferral_parts"
       ],
       "Actions": [
         "collect_invoice",
@@ -11796,7 +13337,25 @@
         "reopen_project",
         "start_order_project",
         "bill_issue",
-        "close_work"
+        "close_work",
+        "start_asset",
+        "move_asset",
+        "revalue_asset",
+        "split_asset",
+        "sell_asset",
+        "scrap_asset",
+        "remove_asset",
+        "book_depreciation",
+        "spread_bill",
+        "spread_invoice",
+        "book_deferral",
+        "end_deferral",
+        "report_job",
+        "take_job",
+        "finish_job",
+        "cancel_job",
+        "use_part",
+        "open_plan_job"
       ],
       "Reports": [
         "working_capital",
@@ -11805,7 +13364,9 @@
         "income",
         "balance",
         "aging",
-        "stock_on"
+        "stock_on",
+        "assets_on",
+        "asset_flow"
       ],
       "Pages": [
         "home",
@@ -11860,7 +13421,17 @@
         "lots",
         "inspections",
         "quality",
-        "recalls"
+        "recalls",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_register",
+        "disposals",
+        "asset_jobs",
+        "asset_plans",
+        "deferrals",
+        "scan",
+        "asset_moves"
       ],
       "Create": [
         "postings",
@@ -11876,7 +13447,12 @@
         "email_templates",
         "invoices",
         "recurring_bills",
-        "recurring_invoices"
+        "recurring_invoices",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_jobs",
+        "asset_plans"
       ],
       "Edit": [
         "ledger",
@@ -11889,7 +13465,12 @@
         "email_templates",
         "invoices",
         "recurring_bills",
-        "recurring_invoices"
+        "recurring_invoices",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_jobs",
+        "asset_plans"
       ],
       "Email": [
         "invoices",
@@ -11929,7 +13510,14 @@
         "check_plans",
         "problems",
         "outputs",
-        "material_issues"
+        "material_issues",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_moves",
+        "asset_plans",
+        "asset_jobs",
+        "asset_job_parts"
       ],
       "Actions": [
         "approve_purchase",
@@ -11951,7 +13539,8 @@
         "finish_work",
         "close_work",
         "close_problem",
-        "take_problem"
+        "take_problem",
+        "report_job"
       ],
       "Reports": [
         "stock",
@@ -11980,7 +13569,8 @@
         "problems",
         "quality",
         "scan",
-        "works"
+        "works",
+        "assets"
       ],
       "Create": [
         "purchases",
@@ -12165,7 +13755,8 @@
         ],
         "products": [
           "prd_fee",
-          "prd_sup_work_fk"
+          "prd_sup_work_fk",
+          "prd_asc_fk"
         ]
       }
     },
@@ -12233,7 +13824,8 @@
           "prd_lac_buy_fk",
           "prd_sup_fk",
           "prd_fee",
-          "prd_sup_work_fk"
+          "prd_sup_work_fk",
+          "prd_asc_fk"
         ],
         "accounts": [
           "acc_taxid",
@@ -12346,6 +13938,23 @@
       ],
       "Only": {
         "tasks": "project_work"
+      },
+      "Hidden": {
+        "products": [
+          "prd_asc_fk"
+        ],
+        "invoices": [
+          "inv_dsp_fk",
+          "inv_spread",
+          "inv_unspread"
+        ],
+        "bills": [
+          "bil_spread",
+          "bil_unspread"
+        ],
+        "bill_lines": [
+          "bll_registered"
+        ]
       }
     },
     "support": {
@@ -12411,7 +14020,8 @@
           "prd_lac_buy_fk",
           "prd_sup_fk",
           "prd_fee",
-          "prd_sup_work_fk"
+          "prd_sup_work_fk",
+          "prd_asc_fk"
         ],
         "time": [
           "tim_rate",
@@ -12565,7 +14175,14 @@
         "inspection_decisions",
         "check_plans",
         "problems",
-        "recalls"
+        "recalls",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_moves",
+        "asset_plans",
+        "asset_jobs",
+        "asset_job_parts"
       ],
       "Hidden": {
         "products": [
@@ -12575,7 +14192,8 @@
           "prd_lac_fk",
           "prd_lac_buy_fk",
           "prd_txc_buy_fk",
-          "prd_tax_buy"
+          "prd_tax_buy",
+          "prd_asc_fk"
         ],
         "orders": [
           "sor_subtotal",
@@ -12626,6 +14244,40 @@
           "pul_lac_fk",
           "pul_amount",
           "pul_tax"
+        ],
+        "assets": [
+          "ast_price",
+          "ast_worn",
+          "ast_lac_from_fk",
+          "ast_rest",
+          "ast_lac_fk",
+          "ast_lac_worn_fk",
+          "ast_lac_expense_fk",
+          "ast_before_cost",
+          "ast_before_worn",
+          "ast_before_rest",
+          "ast_part_cost",
+          "ast_part_worn",
+          "ast_part_rest",
+          "ast_kept_rest",
+          "ast_cost",
+          "ast_depreciated",
+          "ast_value",
+          "ast_opening",
+          "ast_basis",
+          "ast_part",
+          "ast_waiting",
+          "ast_rate"
+        ],
+        "asset_categories": [
+          "asc_lac_cost_fk",
+          "asc_lac_worn_fk",
+          "asc_lac_expense_fk",
+          "asc_rate",
+          "asc_value"
+        ],
+        "asset_jobs": [
+          "job_bil_fk"
         ]
       },
       "Actions": [
@@ -12662,7 +14314,14 @@
         "take_problem",
         "close_problem",
         "reopen_problem",
-        "outsource_product"
+        "outsource_product",
+        "move_asset",
+        "report_job",
+        "take_job",
+        "finish_job",
+        "cancel_job",
+        "use_part",
+        "open_plan_job"
       ],
       "Pages": [
         "home",
@@ -12688,7 +14347,12 @@
         "check_plans",
         "problems",
         "quality",
-        "scan"
+        "scan",
+        "assets",
+        "asset_jobs",
+        "asset_plans",
+        "locations",
+        "asset_moves"
       ],
       "Reports": [
         "stock",
@@ -12700,7 +14364,10 @@
         "workstations",
         "calendars",
         "problems",
-        "check_plans"
+        "check_plans",
+        "asset_jobs",
+        "asset_plans",
+        "locations"
       ],
       "Edit": [
         "works",
@@ -12710,7 +14377,10 @@
         "lots",
         "problems",
         "inspections",
-        "check_plans"
+        "check_plans",
+        "asset_jobs",
+        "asset_plans",
+        "locations"
       ],
       "Email": [
         "works"
@@ -12731,7 +14401,12 @@
         "lots",
         "inspections",
         "check_plans",
-        "problems"
+        "problems",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_jobs",
+        "asset_plans"
       ],
       "Owner": {
         "work_times": "wtm_usr_fk"
@@ -12752,7 +14427,8 @@
           "prd_outlay",
           "prd_sup_fk",
           "prd_fee",
-          "prd_sup_work_fk"
+          "prd_sup_work_fk",
+          "prd_asc_fk"
         ],
         "workstations": [
           "wks_rate"
@@ -12795,6 +14471,52 @@
         ],
         "bom_leftovers": [
           "bmb_price"
+        ],
+        "assets": [
+          "ast_price",
+          "ast_worn",
+          "ast_lac_from_fk",
+          "ast_rest",
+          "ast_lac_fk",
+          "ast_lac_worn_fk",
+          "ast_lac_expense_fk",
+          "ast_before_cost",
+          "ast_before_worn",
+          "ast_before_rest",
+          "ast_part_cost",
+          "ast_part_worn",
+          "ast_part_rest",
+          "ast_kept_rest",
+          "ast_cost",
+          "ast_depreciated",
+          "ast_value",
+          "ast_opening",
+          "ast_basis",
+          "ast_part",
+          "ast_waiting",
+          "ast_rate",
+          "ast_upkeep",
+          "ast_sup_fk",
+          "ast_bil_fk",
+          "ast_rcp_fk"
+        ],
+        "asset_categories": [
+          "asc_lac_cost_fk",
+          "asc_lac_worn_fk",
+          "asc_lac_expense_fk",
+          "asc_rate",
+          "asc_value"
+        ],
+        "asset_jobs": [
+          "job_bil_fk",
+          "job_cost",
+          "job_parts",
+          "job_total",
+          "job_added",
+          "job_sup_fk"
+        ],
+        "asset_plans": [
+          "apl_sup_fk"
         ]
       },
       "Actions": [
@@ -12804,7 +14526,9 @@
         "issue_materials",
         "finish_work",
         "accept_inspection",
-        "reject_inspection"
+        "reject_inspection",
+        "report_job",
+        "take_job"
       ],
       "Pages": [
         "shop",
@@ -12813,7 +14537,9 @@
         "search",
         "lots",
         "inspections",
-        "scan"
+        "scan",
+        "assets",
+        "asset_jobs"
       ],
       "Edit": [
         "inspections"
@@ -12860,7 +14586,8 @@
           "prd_lac_buy_fk",
           "prd_txc_buy_fk",
           "prd_tax_buy",
-          "prd_fee"
+          "prd_fee",
+          "prd_asc_fk"
         ],
         "orders": [
           "sor_subtotal",
@@ -13397,6 +15124,26 @@
           "When": "available",
           "Set": {
             "lot_status": "In inspection"
+          }
+        },
+        {
+          "Create": {
+            "Create": "assets",
+            "Each": "receipt_lines",
+            "If": "$rcl_asc_fk",
+            "Values": {
+              "ast_name": "$rcl_name",
+              "ast_status": "Draft",
+              "ast_asc_fk": "$rcl_asc_fk",
+              "ast_quantity": "$rcl_quantity",
+              "ast_bought": "$new.receipts.rcp_date",
+              "ast_start": "$new.receipts.rcp_date",
+              "ast_price": "$rcl_expense",
+              "ast_sup_fk": "$pur_sup_fk",
+              "ast_prd_fk": "$rcl_prd_fk",
+              "ast_rcp_fk": "$new.receipts",
+              "ast_bil_fk": "$new.bills"
+            }
           }
         },
         {
@@ -14371,6 +16118,24 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "assets",
+            "Each": "bill_lines",
+            "If": "$bll_registered",
+            "Values": {
+              "ast_name": "$bll_name",
+              "ast_status": "Draft",
+              "ast_asc_fk": "$bll_asc_fk",
+              "ast_quantity": "$bll_quantity",
+              "ast_bought": "$bil_date",
+              "ast_start": "$bil_date",
+              "ast_price": "$bll_landed",
+              "ast_sup_fk": "$bil_sup_fk",
+              "ast_bil_fk": "$bil_id"
+            }
           }
         }
       ]
@@ -15863,6 +17628,808 @@
           }
         }
       ]
+    },
+    "start_asset_documents": {
+      "Resource": "assets",
+      "On": "start_asset",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$ast_documented",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Bought",
+              "ase_date": "$ast_bought",
+              "ase_cost": "$ast_price"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$ast_entered",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Taken over",
+              "ase_date": "$today",
+              "ase_cost": "$ast_price",
+              "ase_worn": "$ast_worn"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ast_entered",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_fk",
+                  "jln_debit": "$ast_price"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_credit": "$ast_worn"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_from_fk",
+                  "jln_credit": "$ast_opening"
+                }
+              }
+            ],
+            "Filled": true
+          }
+        },
+        {
+          "Set": {
+            "ast_status": "In use",
+            "ast_start": "$new.asset_moves.asm_date",
+            "ast_loc_fk": "$new.asset_moves.asm_loc_fk",
+            "ast_usr_fk": "$new.asset_moves.asm_usr_fk"
+          }
+        }
+      ]
+    },
+    "move_asset_documents": {
+      "Resource": "assets",
+      "On": "move_asset",
+      "Steps": [
+        {
+          "Set": {
+            "ast_loc_fk": "$new.asset_moves.asm_loc_fk",
+            "ast_usr_fk": "$new.asset_moves.asm_usr_fk"
+          }
+        }
+      ]
+    },
+    "revalue_asset_documents": {
+      "Resource": "assets",
+      "On": "revalue_asset",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_changes.asv_worn",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Value change",
+              "ase_date": "$new.asset_changes.asv_date",
+              "ase_worn": "$new.asset_changes.asv_worn",
+              "ase_asv_fk": "$new.asset_changes"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.asset_changes.asv_worn",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.asset_changes.asv_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_debit": "$new.asset_changes.asv_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_credit": "$new.asset_changes.asv_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_debit": "$new.asset_changes.asv_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_credit": "$new.asset_changes.asv_up"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "split_asset_documents": {
+      "Resource": "assets",
+      "On": "split_asset",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Split",
+              "ase_date": "$today",
+              "ase_cost": "-$new.assets.ast_part_cost",
+              "ase_worn": "-$new.assets.ast_part_worn"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$new.assets",
+              "ase_kind": "Split",
+              "ase_date": "$today",
+              "ase_cost": "$new.assets.ast_part_cost",
+              "ase_worn": "$new.assets.ast_part_worn"
+            }
+          }
+        },
+        {
+          "Set": {
+            "ast_quantity": "$new.assets.ast_kept",
+            "ast_rest": "$new.assets.ast_kept_rest"
+          }
+        },
+        {
+          "Of": "$new.assets",
+          "Set": {
+            "ast_rest": "$new.assets.ast_part_rest"
+          }
+        }
+      ]
+    },
+    "sell_asset_documents": {
+      "Resource": "assets",
+      "On": "sell_asset",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "asset_parts",
+            "Through": "$new.disposals.dsp_date"
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Depreciation",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_worn": "$new.asset_parts.asp_amount",
+              "ase_asp_fk": "$new.asset_parts"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.disposals.dsp_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_debit": "$new.asset_parts.asp_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_credit": "$new.asset_parts.asp_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ast_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.disposals.dsp_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_debit": "$ast_depreciated"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4800,
+                  "jln_debit": "$ast_value"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_fk",
+                  "jln_credit": "$ast_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Sold",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_cost": "-$ast_cost",
+              "ase_worn": "-$ast_depreciated",
+              "ase_dsp_fk": "$new.disposals"
+            }
+          }
+        },
+        {
+          "Set": {
+            "ast_status": "Sold",
+            "ast_usr_fk": null
+          }
+        },
+        {
+          "Create": {
+            "Create": "invoices",
+            "Values": {
+              "inv_name": "$ast_name",
+              "inv_status": "Draft",
+              "inv_acc_fk": "$new.disposals.dsp_acc_fk",
+              "inv_dsp_fk": "$new.disposals",
+              "inv_issued": "$new.disposals.dsp_date"
+            },
+            "Lines": [
+              {
+                "Into": "invoice_lines",
+                "Values": {
+                  "ivl_name": "$ast_name",
+                  "ivl_quantity": 1,
+                  "ivl_price": "$new.disposals.dsp_price",
+                  "ivl_txc_fk": "$new.disposals.dsp_txc_fk",
+                  "ivl_lac_fk": 4800
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "scrap_asset_documents": {
+      "Resource": "assets",
+      "On": "scrap_asset",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "asset_parts",
+            "Through": "$new.disposals.dsp_date"
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Depreciation",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_worn": "$new.asset_parts.asp_amount",
+              "ase_asp_fk": "$new.asset_parts"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.disposals.dsp_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_debit": "$new.asset_parts.asp_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_credit": "$new.asset_parts.asp_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ast_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.disposals.dsp_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_debit": "$ast_depreciated"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 6700,
+                  "jln_debit": "$ast_value"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_fk",
+                  "jln_credit": "$ast_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Scrapped",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_cost": "-$ast_cost",
+              "ase_worn": "-$ast_depreciated",
+              "ase_dsp_fk": "$new.disposals"
+            }
+          }
+        },
+        {
+          "Set": {
+            "ast_status": "Scrapped",
+            "ast_usr_fk": null
+          }
+        }
+      ]
+    },
+    "book_depreciation_documents": {
+      "Resource": "asset_parts",
+      "On": "book_depreciation",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$asp_ast_fk",
+              "ase_kind": "Depreciation",
+              "ase_date": "$asp_date",
+              "ase_worn": "$asp_amount",
+              "ase_asp_fk": "$asp_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$asp_date",
+              "jrn_name": "$asp_ast_fk.ast_name",
+              "jrn_ast_fk": "$asp_ast_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$asp_ast_fk.ast_lac_expense_fk",
+                  "jln_debit": "$asp_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$asp_ast_fk.ast_lac_worn_fk",
+                  "jln_credit": "$asp_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "use_part_documents": {
+      "Resource": "asset_jobs",
+      "On": "use_part",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Values": {
+              "mov_name": "$job_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$new.asset_job_parts.jpa_prd_fk",
+              "mov_whs_fk": "$new.asset_job_parts.jpa_whs_fk",
+              "mov_date": "$new.asset_job_parts.jpa_date",
+              "mov_out": "$new.asset_job_parts.jpa_quantity",
+              "mov_used": "$new.asset_job_parts.jpa_cost",
+              "mov_numbers": "$new.asset_job_parts.jpa_numbers",
+              "mov_jpa_fk": "$new.asset_job_parts"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.asset_job_parts.jpa_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.asset_job_parts.jpa_date",
+              "jrn_name": "$job_name",
+              "jrn_job_fk": "$job_id",
+              "jrn_ast_fk": "$job_ast_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 6500,
+                  "jln_debit": "$new.asset_job_parts.jpa_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.asset_job_parts.jpa_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "finish_job_documents": {
+      "Resource": "asset_jobs",
+      "On": "finish_job",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$job_added",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$job_ast_fk",
+              "ase_kind": "Improvement",
+              "ase_date": "$job_done",
+              "ase_cost": "$job_added",
+              "ase_job_fk": "$job_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$job_added",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$job_done",
+              "jrn_name": "$job_name",
+              "jrn_job_fk": "$job_id",
+              "jrn_ast_fk": "$job_ast_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$job_ast_fk.ast_lac_fk",
+                  "jln_debit": "$job_added"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 6500,
+                  "jln_credit": "$job_added"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "spread_bill_documents": {
+      "Resource": "bills",
+      "On": "spread_bill",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$bil_date",
+              "jrn_name": "$bil_name",
+              "jrn_dfr_fk": "$new.deferrals",
+              "jrn_bil_fk": "$bil_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1400,
+                  "jln_debit": "$new.deferrals.dfr_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.deferrals.dfr_lac_fk",
+                  "jln_credit": "$new.deferrals.dfr_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "spread_invoice_documents": {
+      "Resource": "invoices",
+      "On": "spread_invoice",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$inv_issued",
+              "jrn_name": "$inv_name",
+              "jrn_dfr_fk": "$new.deferrals",
+              "jrn_inv_fk": "$inv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.deferrals.dfr_lac_fk",
+                  "jln_debit": "$new.deferrals.dfr_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2400,
+                  "jln_credit": "$new.deferrals.dfr_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "book_deferral_documents": {
+      "Resource": "deferral_parts",
+      "On": "book_deferral",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$dfp_amount",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$dfp_date",
+              "jrn_name": "$dfp_dfr_fk.dfr_name",
+              "jrn_dfr_fk": "$dfp_dfr_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$dfp_dfr_fk.dfr_lac_fk",
+                  "jln_debit": "$dfp_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1400,
+                  "jln_credit": "$dfp_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2400,
+                  "jln_debit": "$dfp_income"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$dfp_dfr_fk.dfr_lac_fk",
+                  "jln_credit": "$dfp_income"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$dfp_dfr_fk",
+          "When": "empty",
+          "Set": {
+            "dfr_status": "Finished"
+          }
+        }
+      ]
+    },
+    "end_deferral_documents": {
+      "Resource": "deferrals",
+      "On": "end_deferral",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "deferral_parts",
+            "Through": "$today",
+            "All": true
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.deferral_parts.dfp_amount",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$dfr_name",
+              "jrn_dfr_fk": "$dfr_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$dfr_lac_fk",
+                  "jln_debit": "$new.deferral_parts.dfp_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1400,
+                  "jln_credit": "$new.deferral_parts.dfp_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2400,
+                  "jln_debit": "$new.deferral_parts.dfp_income"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$dfr_lac_fk",
+                  "jln_credit": "$new.deferral_parts.dfp_income"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "empty",
+          "Set": {
+            "dfr_status": "Finished"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -16890,6 +19457,126 @@
       "role": "buyer",
       "expect": "available",
       "tool": "act_outsource_product"
+    },
+    "start_asset": {
+      "question": "Put an asset in use",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_start_asset"
+    },
+    "move_asset": {
+      "question": "Give an asset to another person",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_move_asset"
+    },
+    "revalue_asset": {
+      "question": "Write down an asset",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_revalue_asset"
+    },
+    "split_asset": {
+      "question": "Split an asset",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_split_asset"
+    },
+    "sell_asset": {
+      "question": "Sell a fixed asset",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_sell_asset"
+    },
+    "scrap_asset": {
+      "question": "Scrap an asset",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_scrap_asset"
+    },
+    "remove_asset": {
+      "question": "Remove an asset draft",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_remove_asset"
+    },
+    "book_depreciation": {
+      "question": "Book depreciation now",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_depreciation"
+    },
+    "report_job": {
+      "question": "Report a broken machine",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_report_job"
+    },
+    "open_plan_job": {
+      "question": "Open the next maintenance job",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_open_plan_job"
+    },
+    "take_job": {
+      "question": "Take over a repair",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_take_job"
+    },
+    "use_part": {
+      "question": "Use a spare part for a repair",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_use_part"
+    },
+    "finish_job": {
+      "question": "Finish a repair",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_finish_job"
+    },
+    "cancel_job": {
+      "question": "Cancel a repair",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_cancel_job"
+    },
+    "spread_bill": {
+      "question": "Spread a prepaid bill over months",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_spread_bill"
+    },
+    "spread_invoice": {
+      "question": "Spread an invoice over months",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_spread_invoice"
+    },
+    "book_deferral": {
+      "question": "Book this part of a prepaid cost",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_deferral"
+    },
+    "end_deferral": {
+      "question": "End a spread amount",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_end_deferral"
+    },
+    "assets_on": {
+      "question": "What are our fixed assets worth",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_assets_on"
+    },
+    "asset_flow": {
+      "question": "What changed the value of our assets this year",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_asset_flow"
     }
   },
   "Stewards": {
@@ -17276,6 +19963,7 @@
     "bill_lines": {
       "Columns": [
         "bll_name",
+        "bll_asc_fk",
         "bll_lac_fk",
         "bll_quantity",
         "bll_price",
@@ -18421,6 +21109,282 @@
         "prb_iss_fk",
         "prb_usr_fk",
         "prb_text"
+      ]
+    },
+    "assets": {
+      "Title": "ast_name",
+      "State": "ast_status",
+      "Value": "ast_value",
+      "Views": [
+        "in_use",
+        "draft",
+        "faulty",
+        "warranty_ends",
+        "written_off",
+        "gone"
+      ],
+      "List": [
+        "ast_name",
+        "ast_asc_fk",
+        "ast_status",
+        "ast_loc_fk",
+        "ast_usr_fk",
+        "ast_serial",
+        "ast_next",
+        "ast_value"
+      ],
+      "Columns": [
+        "ast_name",
+        "ast_asc_fk",
+        "ast_quantity",
+        "ast_serial",
+        "ast_price",
+        "ast_bought",
+        "ast_warranty",
+        "ast_sup_fk",
+        "ast_loc_fk",
+        "ast_usr_fk",
+        "ast_start",
+        "ast_method",
+        "ast_months",
+        "ast_every",
+        "ast_rate",
+        "ast_rest",
+        "ast_worn",
+        "ast_through",
+        "ast_lac_from_fk",
+        "ast_note"
+      ]
+    },
+    "asset_categories": {
+      "Title": "asc_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "asc_name",
+        "asc_method",
+        "asc_months",
+        "asc_every",
+        "asc_lac_cost_fk",
+        "asc_lac_expense_fk",
+        "asc_count",
+        "asc_value"
+      ],
+      "Columns": [
+        "asc_name",
+        "asc_method",
+        "asc_months",
+        "asc_every",
+        "asc_rate",
+        "asc_lac_cost_fk",
+        "asc_lac_worn_fk",
+        "asc_lac_expense_fk",
+        "asc_active",
+        "asc_note"
+      ]
+    },
+    "locations": {
+      "Title": "loc_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "loc_name",
+        "loc_address",
+        "loc_count",
+        "loc_active"
+      ],
+      "Columns": [
+        "loc_name",
+        "loc_address",
+        "loc_active"
+      ]
+    },
+    "asset_entries": {
+      "Title": "ase_kind",
+      "State": "ase_status",
+      "Views": [
+        "bought",
+        "worn_off",
+        "improved",
+        "changed",
+        "left"
+      ],
+      "List": [
+        "ase_date",
+        "ase_ast_fk",
+        "ase_kind",
+        "ase_cost",
+        "ase_worn",
+        "ase_change"
+      ]
+    },
+    "asset_parts": {
+      "Title": "asp_name",
+      "State": "asp_status",
+      "Views": [
+        "due",
+        "next",
+        "booked",
+        "planned"
+      ],
+      "List": [
+        "asp_date",
+        "asp_ast_fk",
+        "asp_status",
+        "asp_amount",
+        "asp_left"
+      ]
+    },
+    "asset_moves": {
+      "Title": "asm_name",
+      "State": "asm_status",
+      "List": [
+        "asm_date",
+        "asm_ast_fk",
+        "asm_loc_from_fk",
+        "asm_usr_from_fk",
+        "asm_loc_fk",
+        "asm_usr_fk",
+        "asm_reason"
+      ]
+    },
+    "asset_changes": {
+      "Title": "asv_reason",
+      "State": "asv_status",
+      "List": [
+        "asv_date",
+        "asv_ast_fk",
+        "asv_before",
+        "asv_value",
+        "asv_reason"
+      ]
+    },
+    "disposals": {
+      "Title": "dsp_name",
+      "State": "dsp_status",
+      "Value": "dsp_result",
+      "List": [
+        "dsp_date",
+        "dsp_name",
+        "dsp_kind",
+        "dsp_acc_fk",
+        "dsp_value",
+        "dsp_price",
+        "dsp_result"
+      ]
+    },
+    "asset_plans": {
+      "Title": "apl_name",
+      "Views": [
+        "active",
+        "paused"
+      ],
+      "List": [
+        "apl_name",
+        "apl_ast_fk",
+        "apl_kind",
+        "apl_every",
+        "apl_next",
+        "apl_usr_fk",
+        "apl_sup_fk"
+      ],
+      "Columns": [
+        "apl_name",
+        "apl_ast_fk",
+        "apl_kind",
+        "apl_every",
+        "apl_next",
+        "apl_usr_fk",
+        "apl_sup_fk",
+        "apl_active",
+        "apl_text"
+      ]
+    },
+    "asset_jobs": {
+      "Title": "job_name",
+      "State": "job_status",
+      "Due": "job_due",
+      "Value": "job_total",
+      "Views": [
+        "open",
+        "late",
+        "stands_still",
+        "repairs",
+        "done"
+      ],
+      "List": [
+        "job_name",
+        "job_ast_fk",
+        "job_kind",
+        "job_status",
+        "job_usr_fk",
+        "job_sup_fk",
+        "job_date",
+        "job_due",
+        "job_total"
+      ],
+      "Columns": [
+        "job_name",
+        "job_ast_fk",
+        "job_kind",
+        "job_stopped",
+        "job_date",
+        "job_due",
+        "job_usr_fk",
+        "job_sup_fk",
+        "job_text"
+      ]
+    },
+    "asset_job_parts": {
+      "Title": "jpa_name",
+      "State": "jpa_status",
+      "List": [
+        "jpa_date",
+        "jpa_job_fk",
+        "jpa_prd_fk",
+        "jpa_quantity",
+        "jpa_cost"
+      ]
+    },
+    "deferrals": {
+      "Title": "dfr_name",
+      "State": "dfr_status",
+      "Value": "dfr_left",
+      "Views": [
+        "costs",
+        "income",
+        "finished"
+      ],
+      "List": [
+        "dfr_name",
+        "dfr_kind",
+        "dfr_status",
+        "dfr_lac_fk",
+        "dfr_start",
+        "dfr_end",
+        "dfr_amount",
+        "dfr_booked",
+        "dfr_left",
+        "dfr_next"
+      ]
+    },
+    "deferral_parts": {
+      "Title": "dfp_name",
+      "State": "dfp_status",
+      "Views": [
+        "due",
+        "next",
+        "booked",
+        "planned"
+      ],
+      "List": [
+        "dfp_date",
+        "dfp_dfr_fk",
+        "dfp_status",
+        "dfp_amount",
+        "dfp_left"
       ]
     }
   },
@@ -19569,6 +22533,195 @@
         "prb_numbers",
         "prb_text"
       ]
+    },
+    "ase_status": {
+      "Resource": "asset_entries",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "asp_status": {
+      "Resource": "asset_parts",
+      "Allowed": {
+        "": [
+          "Planned",
+          "Booked"
+        ],
+        "Planned": [
+          "Booked"
+        ]
+      },
+      "Via": {
+        "Booked": "book_depreciation"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "asm_status": {
+      "Resource": "asset_moves",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "asv_status": {
+      "Resource": "asset_changes",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "dsp_status": {
+      "Resource": "disposals",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "job_status": {
+      "Resource": "asset_jobs",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "In progress",
+          "Done",
+          "Cancelled"
+        ],
+        "In progress": [
+          "Done",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "In progress": "take_job",
+        "Done": "finish_job",
+        "Cancelled": "cancel_job"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open",
+        "In progress"
+      ],
+      "Frozen": [
+        "job_name",
+        "job_kind",
+        "job_ast_fk",
+        "job_date",
+        "job_due",
+        "job_text",
+        "job_stopped",
+        "job_usr_fk",
+        "job_sup_fk",
+        "job_cost",
+        "job_bil_fk",
+        "job_adds",
+        "job_months",
+        "job_done",
+        "job_work"
+      ]
+    },
+    "jpa_status": {
+      "Resource": "asset_job_parts",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "dfr_status": {
+      "Resource": "deferrals",
+      "Allowed": {
+        "": [
+          "Running"
+        ],
+        "Running": [
+          "Finished"
+        ]
+      },
+      "Via": {
+        "Finished": [
+          "book_deferral",
+          "end_deferral"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "dfp_status": {
+      "Resource": "deferral_parts",
+      "Allowed": {
+        "": [
+          "Planned",
+          "Booked"
+        ],
+        "Planned": [
+          "Booked"
+        ]
+      },
+      "Via": {
+        "Booked": "book_deferral"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "ast_status": {
+      "Resource": "assets",
+      "Allowed": {
+        "": [
+          "Draft",
+          "In use"
+        ],
+        "Draft": [
+          "In use",
+          "Removed"
+        ],
+        "In use": [
+          "Sold",
+          "Scrapped"
+        ]
+      },
+      "Via": {
+        "In use": "start_asset",
+        "Removed": "remove_asset",
+        "Sold": "sell_asset",
+        "Scrapped": "scrap_asset"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Partly": [
+        "In use"
+      ],
+      "Frozen": [
+        "ast_asc_fk",
+        "ast_quantity",
+        "ast_loc_fk",
+        "ast_usr_fk",
+        "ast_bought",
+        "ast_price",
+        "ast_worn",
+        "ast_through",
+        "ast_lac_from_fk",
+        "ast_start"
+      ]
     }
   },
   "Lines": {
@@ -19862,6 +23015,54 @@
         "lac_name": "Work of suppliers to be billed",
         "lac_type": "Liability",
         "lac_direct": false
+      },
+      {
+        "lac_id": 1500,
+        "lac_name": "Equipment",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1590,
+        "lac_name": "Accumulated depreciation",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1400,
+        "lac_name": "Prepaid costs",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 2400,
+        "lac_name": "Income received early",
+        "lac_type": "Liability",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 4800,
+        "lac_name": "Result on assets sold",
+        "lac_type": "Income",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6500,
+        "lac_name": "Repairs and maintenance",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6600,
+        "lac_name": "Depreciation",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6700,
+        "lac_name": "Assets scrapped",
+        "lac_type": "Expense",
+        "lac_direct": false
       }
     ],
     "tax_codes": [
@@ -20059,6 +23260,12 @@
         "svt_answer": 16,
         "svt_solve": 80
       }
+    ],
+    "asset_categories": [
+      {
+        "asc_id": 1,
+        "asc_name": "Equipment"
+      }
     ]
   },
   "Locks": {
@@ -20074,7 +23281,10 @@
         "wtm_date",
         "out_date",
         "tka_date",
-        "ind_date"
+        "ind_date",
+        "dsp_date",
+        "asv_date",
+        "jpa_date"
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
@@ -20162,6 +23372,21 @@
       "Component": "print-label",
       "Paper": "Letter",
       "Name": "lot_name"
+    },
+    "assets": {
+      "Component": "print-asset",
+      "Paper": "Letter",
+      "Name": "ast_name"
+    },
+    "asset_moves": {
+      "Component": "print-handover",
+      "Paper": "Letter",
+      "Name": "asm_name"
+    },
+    "asset_jobs": {
+      "Component": "print-job",
+      "Paper": "Letter",
+      "Name": "job_name"
     }
   },
   "Statements": {
@@ -20749,6 +23974,88 @@
         "eqp_place": [
           "Location",
           "Site"
+        ]
+      }
+    },
+    "assets": {
+      "Label": "Import assets",
+      "Fields": [
+        "ast_name",
+        "ast_asc_fk",
+        "ast_serial",
+        "ast_quantity",
+        "ast_loc_fk",
+        "ast_usr_fk",
+        "ast_bought",
+        "ast_price",
+        "ast_worn",
+        "ast_through",
+        "ast_start",
+        "ast_method",
+        "ast_months",
+        "ast_rest",
+        "ast_warranty",
+        "ast_sup_fk"
+      ],
+      "Key": [
+        "ast_name",
+        "ast_serial",
+        "ast_bought"
+      ],
+      "Names": {
+        "ast_name": [
+          "Asset",
+          "Asset name",
+          "Description"
+        ],
+        "ast_asc_fk": [
+          "Category",
+          "Class",
+          "Asset class"
+        ],
+        "ast_serial": [
+          "Serial",
+          "Serial no"
+        ],
+        "ast_loc_fk": [
+          "Location",
+          "Place"
+        ],
+        "ast_usr_fk": [
+          "Custodian",
+          "Holder",
+          "Employee"
+        ],
+        "ast_bought": [
+          "Purchase date",
+          "Acquired"
+        ],
+        "ast_price": [
+          "Purchase price",
+          "Acquisition cost",
+          "Gross amount"
+        ],
+        "ast_worn": [
+          "Accumulated depreciation",
+          "Opening depreciation"
+        ],
+        "ast_through": [
+          "Depreciated until"
+        ],
+        "ast_start": [
+          "Available for use",
+          "In service"
+        ],
+        "ast_months": [
+          "Life in months",
+          "Useful life"
+        ],
+        "ast_rest": [
+          "Salvage value",
+          "Residual value"
+        ],
+        "ast_method": [
+          "Method"
         ]
       }
     }
@@ -21439,6 +24746,82 @@
           "collect_return"
         ],
         "Value": "txr_balance"
+      },
+      {
+        "Name": "my_jobs",
+        "Label": "Repairs and maintenance",
+        "Resource": "asset_jobs",
+        "Scope": "open",
+        "Actions": [
+          "take_job",
+          "finish_job"
+        ],
+        "Owner": "job_usr_fk",
+        "Due": "job_due",
+        "Detail": "job_ast_fk job_kind",
+        "Ahead": 7
+      },
+      {
+        "Name": "jobs_to_take",
+        "Label": "Repairs nobody has taken",
+        "Resource": "asset_jobs",
+        "Scope": "untaken",
+        "Actions": [
+          "take_job"
+        ],
+        "Roles": [
+          "production",
+          "admin"
+        ],
+        "Due": "job_due",
+        "Detail": "job_ast_fk job_kind"
+      },
+      {
+        "Name": "assets_to_start",
+        "Label": "Assets to put in use",
+        "Resource": "assets",
+        "Scope": "draft",
+        "Actions": [
+          "start_asset",
+          "remove_asset"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "ast_start",
+        "Detail": "ast_asc_fk ast_sup_fk"
+      },
+      {
+        "Name": "depreciation_due",
+        "Label": "Depreciation that is not booked",
+        "Resource": "asset_parts",
+        "Scope": "due",
+        "Actions": [
+          "book_depreciation"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "asp_date",
+        "Detail": "asp_ast_fk asp_amount"
+      },
+      {
+        "Name": "warranties_ending",
+        "Label": "Warranties that end soon",
+        "Resource": "assets",
+        "Scope": "warranty_ends",
+        "Actions": [
+          "report_job"
+        ],
+        "Roles": [
+          "production",
+          "finance",
+          "admin"
+        ],
+        "Due": "ast_warranty",
+        "Detail": "ast_sup_fk ast_serial"
       }
     ]
   },
@@ -21519,6 +24902,24 @@
         "Label": "Bank lines to match",
         "Resource": "bank_lines",
         "Scope": "open"
+      },
+      {
+        "Label": "Assets, value in the books",
+        "Resource": "assets",
+        "Scope": "in_use",
+        "Sum": "ast_value"
+      },
+      {
+        "Label": "Assets to put in use",
+        "Resource": "assets",
+        "Scope": "draft",
+        "Alert": true
+      },
+      {
+        "Label": "Costs paid ahead",
+        "Resource": "deferrals",
+        "Scope": "costs",
+        "Sum": "dfr_left"
       }
     ],
     "sales": [
@@ -21763,6 +25164,17 @@
         "Resource": "products",
         "Scope": "to_make",
         "Alert": true
+      },
+      {
+        "Label": "Machines that stand still",
+        "Resource": "asset_jobs",
+        "Scope": "stands_still",
+        "Alert": true
+      },
+      {
+        "Label": "Repairs and maintenance",
+        "Resource": "asset_jobs",
+        "Scope": "open"
       }
     ],
     "quality": [
@@ -21836,7 +25248,9 @@
       "works": "wor_usr_fk",
       "problems": "prb_usr_fk",
       "inspections": "ins_usr_fk",
-      "recalls": "rca_usr_fk"
+      "recalls": "rca_usr_fk",
+      "asset_jobs": "job_usr_fk",
+      "assets": "ast_usr_fk"
     }
   },
   "Files": {
@@ -22287,6 +25701,55 @@
           "production"
         ],
         "Result": "/lots?scope=expired"
+      },
+      "depreciation": {
+        "Label": "Depreciation",
+        "Description": "Books the depreciation of every asset in use on the last day of each month, quarter or year.",
+        "Resource": "asset_parts",
+        "Scope": "next",
+        "Do": "book_depreciation",
+        "Date": "asp_date",
+        "Past": true,
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/asset_register"
+      },
+      "spread_amounts": {
+        "Label": "Costs and income over months",
+        "Description": "Books the part of each month for costs that were paid ahead and income that came early.",
+        "Resource": "deferral_parts",
+        "Scope": "next",
+        "Do": "book_deferral",
+        "Date": "dfp_date",
+        "Past": true,
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/deferrals"
+      },
+      "asset_maintenance": {
+        "Label": "Maintenance of our assets",
+        "Description": "Opens a job on the day an asset is due for maintenance or a safety check.",
+        "Resource": "asset_plans",
+        "Scope": "active",
+        "Do": "open_plan_job",
+        "Date": "apl_next",
+        "Repeat": {
+          "Every": "apl_every",
+          "Steps": {
+            "Month": "1m",
+            "Quarter": "3m",
+            "Half year": "6m",
+            "Year": "12m"
+          },
+          "Day": "apl_day"
+        },
+        "Roles": [
+          "production",
+          "finance"
+        ],
+        "Result": "/asset_jobs?scope=open"
       }
     }
   },
@@ -22566,6 +26029,69 @@
       "Resource": "equipment",
       "Field": "eqp_serial",
       "About": "eqp_acc_fk"
+    },
+    {
+      "Resource": "assets",
+      "Field": "ast_serial",
+      "About": "ast_asc_fk"
     }
-  ]
+  ],
+  "Spreads": {
+    "asset_parts": {
+      "Link": "asp_ast_fk",
+      "Position": "asp_position",
+      "Status": "asp_status",
+      "From": "asp_from",
+      "Date": "asp_date",
+      "Amount": "asp_amount",
+      "Left": "asp_left",
+      "First": "asp_first",
+      "Lock": "books",
+      "Document": {
+        "Value": "ast_basis",
+        "Rest": "ast_rest",
+        "Start": "ast_start",
+        "Months": "ast_life",
+        "Every": "ast_every",
+        "Steps": {
+          "Month": 1,
+          "Quarter": 3,
+          "Half year": 6,
+          "Year": 12
+        },
+        "Method": "ast_method",
+        "Methods": {
+          "Straight line": "even",
+          "Declining balance": "declining"
+        },
+        "Rate": "ast_rate",
+        "Through": "ast_through",
+        "Next": "ast_next",
+        "Amount": "ast_part",
+        "End": "ast_end",
+        "Scope": "planned"
+      }
+    },
+    "deferral_parts": {
+      "Link": "dfp_dfr_fk",
+      "Position": "dfp_position",
+      "Status": "dfp_status",
+      "From": "dfp_from",
+      "Date": "dfp_date",
+      "Amount": "dfp_amount",
+      "Left": "dfp_left",
+      "First": "dfp_first",
+      "Lock": "books",
+      "Document": {
+        "Value": "dfr_left",
+        "Start": "dfr_start",
+        "Months": "dfr_months",
+        "Through": "dfr_through",
+        "Next": "dfr_next",
+        "Amount": "dfr_part",
+        "End": "dfr_end",
+        "Scope": "running"
+      }
+    }
+  }
 }

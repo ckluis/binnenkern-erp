@@ -1,0 +1,4 @@
+{{$a := record "assets" .asm_ast_fk}}{{template "print-head" (dict "name" "Receipt for an asset" "number" .number "mark" "")}}
+<section data-columns="1 1" class="parties"><div><h2>Asset</h2><strong>{{if $a}}{{if not (same $a.ast_quantity 1)}}{{plain $a.ast_quantity}} × {{end}}{{end}}{{asm_name}}</strong>{{with $a}}<p>AST-{{ast_id}}{{with .ast_serial}}, serial number {{.}}{{end}}</p>{{end}}{{with .asm_reason}}<p class="address">{{.}}</p>{{end}}</div><dl><dt>Date</dt><dd>{{fullDate .asm_date}}</dd><dt>From</dt><dd>{{template "holder" (dict "who" .asm_usr_from_fk "where" .asm_loc_from_fk)}}</dd><dt>To</dt><dd>{{template "holder" (dict "who" .asm_usr_fk "where" .asm_loc_fk)}}</dd></dl></section>
+<section class="words"><p>I have received this asset in good condition. I take care of it, report damage at once, and give it back when I am asked to.</p></section>
+<section data-columns="1 1" class="signs bk-keep"><p>Handed over by</p><p>Received by</p></section>

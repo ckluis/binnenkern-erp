@@ -90,6 +90,7 @@ func TestScale(t *testing.T) {
 	measure("planning", "admin", 3, get("/app/planning"))
 	measure("capacity", "admin", 3, get("/app/capacity"))
 	measure("work order", "admin", 3, get("/app/works/2"))
+	measure("asset register", "admin", 3, get("/app/asset_register"))
 	measure("inbox", "admin", 3, get("/app/inbox"))
 	measure("find a record", "admin", 5, get("/api/commands?q=inv-9"))
 	measure("find a name", "admin", 5, get("/api/commands?q=support"))
@@ -175,7 +176,7 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 				y := map[string]any{}
 				for k, v := range x {
 					if id, ok := v.(float64); ok && links[k] {
-						v = id + float64(i*100)
+						v = id + float64(i*1000)
 					}
 					y[k] = v
 				}

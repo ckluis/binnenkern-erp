@@ -1237,6 +1237,14 @@
         "default": 6000
       },
       {
+        "name": "prd_asc_fk",
+        "label": "Becomes an asset",
+        "type": "integer",
+        "description": "Category of the asset that is made when you receive this product. Leave it empty for goods you use up or sell.",
+        "fits": "active",
+        "optional": true
+      },
+      {
         "name": "prd_txc_buy_fk",
         "label": "Purchase tax",
         "type": "integer",
@@ -2753,6 +2761,14 @@
         }
       },
       {
+        "name": "inv_dsp_fk",
+        "label": "Asset sold",
+        "type": "integer",
+        "description": "Sale of an asset it is for.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "inv_until",
         "label": "Work until",
         "type": "date",
@@ -2842,6 +2858,24 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "inv_subtotal + inv_tax"
+      },
+      {
+        "name": "inv_spread",
+        "label": "Spread over months",
+        "type": "number",
+        "description": "Income of this invoice that is spread.",
+        "formula": "sum(dfr_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "inv_unspread",
+        "label": "Can be spread",
+        "type": "number",
+        "description": "Income that counts at once.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "max(0, inv_subtotal - inv_spread)"
       },
       {
         "name": "inv_paid",
@@ -4374,6 +4408,15 @@
         "from": "rcl_prd_fk.prd_stocked"
       },
       {
+        "name": "rcl_asc_fk",
+        "label": "Asset category",
+        "type": "integer",
+        "description": "The goods become an asset of this kind.",
+        "optional": true,
+        "derived": true,
+        "from": "rcl_prd_fk.prd_asc_fk"
+      },
+      {
         "name": "rcl_cpl_fk",
         "label": "Checklist",
         "type": "integer",
@@ -5258,6 +5301,24 @@
         "formula": "bil_subtotal + bil_tax"
       },
       {
+        "name": "bil_spread",
+        "label": "Spread over months",
+        "type": "number",
+        "description": "Costs of this bill that are spread.",
+        "formula": "sum(dfr_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bil_unspread",
+        "label": "Can be spread",
+        "type": "number",
+        "description": "Costs that count at once.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "max(0, bil_subtotal - bil_spread)"
+      },
+      {
         "name": "bil_paid",
         "label": "Paid",
         "type": "number",
@@ -5340,6 +5401,14 @@
         "limit": 160
       },
       {
+        "name": "bll_asc_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Choose a category to add this line to the assets when the bill is posted.",
+        "fits": "active",
+        "optional": true
+      },
+      {
         "name": "bll_quantity",
         "label": "Quantity",
         "type": "number",
@@ -5386,7 +5455,8 @@
         "label": "Account",
         "type": "integer",
         "description": "Ledger account debited on receipt.",
-        "default": 6000
+        "default": 6000,
+        "from": "bll_asc_fk.asc_lac_cost_fk"
       },
       {
         "name": "bll_amount",
@@ -5441,6 +5511,14 @@
         "formula": "bll_amount + bll_tax - bll_reclaimed",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "bll_registered",
+        "label": "To the assets",
+        "type": "number",
+        "description": "1 when posting this line adds an asset.",
+        "minimum": 0,
+        "formula": "given(bll_asc_fk) * bll_quantity"
       },
       {
         "name": "bll_prj_fk",
@@ -6695,6 +6773,14 @@
         "type": "integer",
         "description": "Decision that scrapped the goods.",
         "optional": true
+      },
+      {
+        "name": "mov_jpa_fk",
+        "label": "Repair",
+        "type": "integer",
+        "description": "Repair the units were used for.",
+        "optional": true,
+        "derived": true
       }
     ]
   },
@@ -7465,6 +7551,27 @@
         "label": "Inspection",
         "type": "integer",
         "description": "Inspection behind this entry.",
+        "optional": true
+      },
+      {
+        "name": "jrn_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Asset it is about.",
+        "optional": true
+      },
+      {
+        "name": "jrn_job_fk",
+        "label": "Repair",
+        "type": "integer",
+        "description": "Repair or maintenance it is about.",
+        "optional": true
+      },
+      {
+        "name": "jrn_dfr_fk",
+        "label": "Spread amount",
+        "type": "integer",
+        "description": "Amount that is spread over months.",
         "optional": true
       },
       {
@@ -13337,6 +13444,1936 @@
         "description": "Counts a problem that is not closed.",
         "minimum": 0,
         "formula": "1 - is(prb_status, Closed)"
+      }
+    ]
+  },
+  {
+    "route": "asset_categories",
+    "table": "asset_category_asc",
+    "fields": [
+      {
+        "name": "asc_id",
+        "label": "Asset category ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Machines or Vehicles.",
+        "limit": 120
+      },
+      {
+        "name": "asc_lac_cost_fk",
+        "label": "Account for the cost",
+        "type": "integer",
+        "description": "What assets of this kind cost is booked here.",
+        "default": 1500
+      },
+      {
+        "name": "asc_lac_worn_fk",
+        "label": "Account for the depreciation so far",
+        "type": "integer",
+        "description": "Taken off the cost on the balance sheet.",
+        "default": 1590
+      },
+      {
+        "name": "asc_lac_expense_fk",
+        "label": "Account for the expense",
+        "type": "integer",
+        "description": "Each month of depreciation is an expense here.",
+        "default": 6600
+      },
+      {
+        "name": "asc_method",
+        "label": "Depreciation",
+        "type": "string",
+        "description": "Straight line takes the same amount each month. Declining balance takes more at the start. By hand plans nothing.",
+        "enum": [
+          "Straight line",
+          "Declining balance",
+          "By hand"
+        ],
+        "default": "Straight line"
+      },
+      {
+        "name": "asc_months",
+        "label": "Months of use",
+        "type": "integer",
+        "description": "How long you expect to use it.",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 1200
+      },
+      {
+        "name": "asc_every",
+        "label": "Booked every",
+        "type": "string",
+        "description": "How often depreciation is booked.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month"
+      },
+      {
+        "name": "asc_rate",
+        "label": "Declining rate %",
+        "type": "number",
+        "description": "Part of the value that is lost in a year, for the declining balance.",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "asc_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for new assets.",
+        "default": true
+      },
+      {
+        "name": "asc_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Such as the rule behind it.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "asc_count",
+        "label": "Assets",
+        "type": "number",
+        "description": "Assets in use.",
+        "minimum": 0,
+        "formula": "sum(ast_using)"
+      },
+      {
+        "name": "asc_value",
+        "label": "Value",
+        "type": "number",
+        "description": "What these assets are worth in the books now.",
+        "formula": "sum(ast_value)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "locations",
+    "table": "location_loc",
+    "fields": [
+      {
+        "name": "loc_id",
+        "label": "Place ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "loc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "loc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Room, hall, site or vehicle.",
+        "limit": 120
+      },
+      {
+        "name": "loc_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where it is.",
+        "limit": 500,
+        "optional": true
+      },
+      {
+        "name": "loc_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for assets.",
+        "default": true
+      },
+      {
+        "name": "loc_count",
+        "label": "Assets",
+        "type": "number",
+        "description": "Assets in use at this place.",
+        "minimum": 0,
+        "formula": "sum(ast_using)"
+      }
+    ]
+  },
+  {
+    "route": "assets",
+    "table": "asset_ast",
+    "fields": [
+      {
+        "name": "ast_id",
+        "label": "Asset ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ast_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ast_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What it is.",
+        "limit": 160
+      },
+      {
+        "name": "ast_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A draft is bought or entered, and not in use yet.",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Removed"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "ast_asc_fk",
+        "label": "Category",
+        "type": "integer",
+        "description": "Says how it is depreciated and which accounts it uses.",
+        "default": 1,
+        "fits": "active"
+      },
+      {
+        "name": "ast_serial",
+        "label": "Serial number",
+        "type": "string",
+        "description": "Number the maker gave it.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "ast_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Several of the same can be one asset.",
+        "minimum": 0.001,
+        "default": 1
+      },
+      {
+        "name": "ast_loc_fk",
+        "label": "Place",
+        "type": "integer",
+        "description": "Where it is now.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "ast_usr_fk",
+        "label": "Held by",
+        "type": "integer",
+        "description": "Who has it now.",
+        "optional": true
+      },
+      {
+        "name": "ast_bought",
+        "label": "Bought on",
+        "type": "date",
+        "description": "Day you got it.",
+        "default": "$today"
+      },
+      {
+        "name": "ast_warranty",
+        "label": "Warranty until",
+        "type": "date",
+        "description": "Last day the maker repairs it for free.",
+        "optional": true
+      },
+      {
+        "name": "ast_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who sold it.",
+        "optional": true
+      },
+      {
+        "name": "ast_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product it was ordered as.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ast_rcp_fk",
+        "label": "Goods receipt",
+        "type": "integer",
+        "description": "Receipt it came with.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ast_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Bill it was bought with.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ast_ast_fk",
+        "label": "Split from",
+        "type": "integer",
+        "description": "Asset it was a part of.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ast_price",
+        "label": "Cost",
+        "type": "number",
+        "description": "What it cost when you bought it, with tax you cannot reclaim.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_start",
+        "label": "In use since",
+        "type": "date",
+        "description": "Depreciation starts on this day.",
+        "default": "$today"
+      },
+      {
+        "name": "ast_method",
+        "label": "Depreciation",
+        "type": "string",
+        "description": "Straight line, declining balance, or amounts you book by hand.",
+        "enum": [
+          "Straight line",
+          "Declining balance",
+          "By hand"
+        ],
+        "default": "Straight line",
+        "from": "ast_asc_fk.asc_method"
+      },
+      {
+        "name": "ast_months",
+        "label": "Months of use",
+        "type": "integer",
+        "description": "From the first day of use.",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 1200,
+        "from": "ast_asc_fk.asc_months"
+      },
+      {
+        "name": "ast_every",
+        "label": "Booked every",
+        "type": "string",
+        "description": "How often depreciation is booked.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month",
+        "from": "ast_asc_fk.asc_every"
+      },
+      {
+        "name": "ast_rate",
+        "label": "Declining rate %",
+        "type": "number",
+        "description": "Part of the value that is lost in a year, for the declining balance.",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100,
+        "from": "ast_asc_fk.asc_rate"
+      },
+      {
+        "name": "ast_rest",
+        "label": "Value at the end",
+        "type": "number",
+        "description": "What it is still worth after its time. It is not depreciated.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_worn",
+        "label": "Depreciated before",
+        "type": "number",
+        "description": "For an asset you already use: the depreciation until now.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_through",
+        "label": "Depreciated through",
+        "type": "date",
+        "description": "Last day depreciation is booked for. For an asset you already use, enter the last day of your earlier books.",
+        "optional": true
+      },
+      {
+        "name": "ast_lac_from_fk",
+        "label": "Booked against",
+        "type": "integer",
+        "description": "For an asset that did not come with a bill: the account that pays for it.",
+        "default": 3000
+      },
+      {
+        "name": "ast_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Anything worth knowing.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "ast_lac_fk",
+        "label": "Account for the cost",
+        "type": "integer",
+        "description": "From the category.",
+        "default": 1500,
+        "derived": true,
+        "from": "ast_asc_fk.asc_lac_cost_fk"
+      },
+      {
+        "name": "ast_lac_worn_fk",
+        "label": "Account for the depreciation so far",
+        "type": "integer",
+        "description": "From the category.",
+        "default": 1590,
+        "derived": true,
+        "from": "ast_asc_fk.asc_lac_worn_fk"
+      },
+      {
+        "name": "ast_lac_expense_fk",
+        "label": "Account for the expense",
+        "type": "integer",
+        "description": "From the category.",
+        "default": 6600,
+        "derived": true,
+        "from": "ast_asc_fk.asc_lac_expense_fk"
+      },
+      {
+        "name": "ast_before_quantity",
+        "label": "Quantity before the split",
+        "type": "number",
+        "description": "Of the asset it was split from.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "ast_before_cost",
+        "label": "Cost before the split",
+        "type": "number",
+        "description": "Of the asset it was split from.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_before_worn",
+        "label": "Depreciation before the split",
+        "type": "number",
+        "description": "Of the asset it was split from.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_before_rest",
+        "label": "Value at the end before the split",
+        "type": "number",
+        "description": "Of the asset it was split from.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_kept",
+        "label": "Quantity that stays",
+        "type": "number",
+        "description": "What the other asset keeps.",
+        "minimum": 0,
+        "formula": "ast_before_quantity - ast_quantity * min(1, ast_before_quantity)"
+      },
+      {
+        "name": "ast_share",
+        "label": "Part that was split off",
+        "type": "number",
+        "description": "Of the quantity before the split.",
+        "minimum": 0,
+        "maximum": 0.9999,
+        "formula": "ratio(ast_quantity, ast_before_quantity)",
+        "refusal": "Split off fewer than there are. To give all of them to somebody, move the asset."
+      },
+      {
+        "name": "ast_part_cost",
+        "label": "Share of the cost",
+        "type": "number",
+        "description": "Goes to the part that is split off.",
+        "formula": "ratio(ast_before_cost * ast_quantity, ast_before_quantity)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_part_worn",
+        "label": "Share of the depreciation",
+        "type": "number",
+        "description": "Goes to the part that is split off.",
+        "formula": "ratio(ast_before_worn * ast_quantity, ast_before_quantity)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_part_rest",
+        "label": "Share of the value at the end",
+        "type": "number",
+        "description": "Goes to the part that is split off.",
+        "formula": "ratio(ast_before_rest * ast_quantity, ast_before_quantity)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_kept_rest",
+        "label": "Value at the end that stays",
+        "type": "number",
+        "description": "What the other asset keeps.",
+        "formula": "ast_before_rest - ast_part_rest",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_cost",
+        "label": "Cost in the books",
+        "type": "number",
+        "description": "Cost with improvements.",
+        "formula": "sum(ase_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_depreciated",
+        "label": "Depreciation so far",
+        "type": "number",
+        "description": "All depreciation that is booked.",
+        "formula": "sum(ase_worn)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_value",
+        "label": "Value",
+        "type": "number",
+        "description": "Cost less depreciation.",
+        "formula": "ast_cost - ast_depreciated",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_opening",
+        "label": "Value to take over",
+        "type": "number",
+        "description": "Cost less the depreciation before.",
+        "formula": "ast_price - ast_worn",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_entered",
+        "label": "Entered by hand",
+        "type": "number",
+        "description": "1 when no bill has booked the cost.",
+        "minimum": 0,
+        "formula": "1 - min(1, given(ast_rcp_fk) + given(ast_bil_fk))"
+      },
+      {
+        "name": "ast_documented",
+        "label": "Came with a bill",
+        "type": "number",
+        "description": "1 when a purchase or a bill has booked the cost.",
+        "minimum": 0,
+        "formula": "min(1, given(ast_rcp_fk) + given(ast_bil_fk))"
+      },
+      {
+        "name": "ast_basis",
+        "label": "Value to depreciate",
+        "type": "number",
+        "description": "The value in the books, or of a draft what it will be.",
+        "formula": "ast_value + ast_opening * is(ast_status, Draft)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_life",
+        "label": "Months with extensions",
+        "type": "integer",
+        "description": "Months of use, and what repairs added.",
+        "minimum": 0,
+        "maximum": 1200,
+        "formula": "min(1200, ast_months + sum(job_longer))"
+      },
+      {
+        "name": "ast_next",
+        "label": "Next depreciation",
+        "type": "date",
+        "description": "Day of the next booking.",
+        "optional": true
+      },
+      {
+        "name": "ast_part",
+        "label": "Next amount",
+        "type": "number",
+        "description": "What is booked next.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_end",
+        "label": "Depreciated by",
+        "type": "date",
+        "description": "Day of the last booking.",
+        "optional": true
+      },
+      {
+        "name": "ast_using",
+        "label": "In use now",
+        "type": "number",
+        "description": "1 while it is in use.",
+        "minimum": 0,
+        "formula": "is(ast_status, In use)"
+      },
+      {
+        "name": "ast_waiting",
+        "label": "Bought, not in use yet",
+        "type": "number",
+        "description": "Cost of a draft that a bill has booked.",
+        "formula": "ast_price * ast_documented * is(ast_status, Draft)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_faults",
+        "label": "Open jobs",
+        "type": "number",
+        "description": "Repairs and maintenance that are not done.",
+        "minimum": 0,
+        "formula": "sum(job_open)"
+      },
+      {
+        "name": "ast_down",
+        "label": "Cannot be used",
+        "type": "number",
+        "description": "Open faults that stop it.",
+        "minimum": 0,
+        "formula": "sum(job_stops)"
+      },
+      {
+        "name": "ast_upkeep",
+        "label": "Spent on upkeep",
+        "type": "number",
+        "description": "Repairs and maintenance so far.",
+        "formula": "sum(job_total)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "asset_entries",
+    "table": "asset_entry_ase",
+    "fields": [
+      {
+        "name": "ase_id",
+        "label": "Asset entry ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ase_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ase_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Asset it belongs to."
+      },
+      {
+        "name": "ase_status",
+        "label": "Status",
+        "type": "string",
+        "description": "An entry stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "ase_asc_fk",
+        "label": "Category",
+        "type": "integer",
+        "description": "From the asset.",
+        "default": 1,
+        "from": "ase_ast_fk.ast_asc_fk"
+      },
+      {
+        "name": "ase_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it counts from.",
+        "default": "$today"
+      },
+      {
+        "name": "ase_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What happened.",
+        "enum": [
+          "Bought",
+          "Taken over",
+          "Depreciation",
+          "Improvement",
+          "Value change",
+          "Split",
+          "Sold",
+          "Scrapped"
+        ],
+        "default": "Bought"
+      },
+      {
+        "name": "ase_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Change of the cost.",
+        "default": 0,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "ase_worn",
+        "label": "Depreciation",
+        "type": "number",
+        "description": "Change of the depreciation so far.",
+        "default": 0,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "ase_change",
+        "label": "Value",
+        "type": "number",
+        "description": "Change of the value.",
+        "formula": "ase_cost - ase_worn",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "ase_asp_fk",
+        "label": "Planned part",
+        "type": "integer",
+        "description": "Part of the plan it books.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ase_job_fk",
+        "label": "Job",
+        "type": "integer",
+        "description": "Repair that added to the value.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ase_dsp_fk",
+        "label": "Sale or scrapping",
+        "type": "integer",
+        "description": "How the asset left.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ase_asv_fk",
+        "label": "Value change",
+        "type": "integer",
+        "description": "Change of the value.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "asset_parts",
+    "table": "asset_part_asp",
+    "fields": [
+      {
+        "name": "asp_id",
+        "label": "Depreciation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asp_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What it belongs to."
+      },
+      {
+        "name": "asp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the record it belongs to.",
+        "limit": 160,
+        "from": "asp_ast_fk.ast_name"
+      },
+      {
+        "name": "asp_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "asp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A booked part stays as it is.",
+        "enum": [
+          "Planned",
+          "Booked"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "asp_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day it covers."
+      },
+      {
+        "name": "asp_date",
+        "label": "Booked on",
+        "type": "date",
+        "description": "Last day it covers. It is booked on this day."
+      },
+      {
+        "name": "asp_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What is booked as an expense.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asp_left",
+        "label": "Value after it",
+        "type": "number",
+        "description": "What is left after this part.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asp_first",
+        "label": "Next",
+        "type": "boolean",
+        "description": "The next part to book.",
+        "default": false
+      },
+      {
+        "name": "asp_state",
+        "label": "Asset status",
+        "type": "string",
+        "description": "From the asset.",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Removed"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "asp_ast_fk.ast_status"
+      }
+    ]
+  },
+  {
+    "route": "asset_moves",
+    "table": "asset_move_asm",
+    "fields": [
+      {
+        "name": "asm_id",
+        "label": "Move ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asm_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What was moved."
+      },
+      {
+        "name": "asm_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the asset.",
+        "limit": 160,
+        "from": "asm_ast_fk.ast_name"
+      },
+      {
+        "name": "asm_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A move stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "asm_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it changed hands.",
+        "default": "$today"
+      },
+      {
+        "name": "asm_loc_from_fk",
+        "label": "From place",
+        "type": "integer",
+        "description": "Where it was.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "asm_usr_from_fk",
+        "label": "From",
+        "type": "integer",
+        "description": "Who had it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "asm_loc_fk",
+        "label": "To place",
+        "type": "integer",
+        "description": "Where it is now.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "asm_usr_fk",
+        "label": "To",
+        "type": "integer",
+        "description": "Who has it now. Leave it empty if nobody does.",
+        "optional": true
+      },
+      {
+        "name": "asm_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Such as a new colleague.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "asm_usr_by_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Who wrote it down.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "asset_changes",
+    "table": "asset_change_asv",
+    "fields": [
+      {
+        "name": "asv_id",
+        "label": "Value change ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asv_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Whose value changed."
+      },
+      {
+        "name": "asv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A change stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "asv_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it counts from.",
+        "default": "$today"
+      },
+      {
+        "name": "asv_before",
+        "label": "Value before",
+        "type": "number",
+        "description": "In the books.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asv_value",
+        "label": "New value",
+        "type": "number",
+        "description": "What it is worth now.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asv_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the value changed.",
+        "limit": 400
+      },
+      {
+        "name": "asv_down",
+        "label": "Written down",
+        "type": "number",
+        "description": "Loss of value.",
+        "formula": "max(0, asv_before - asv_value)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asv_up",
+        "label": "Written up",
+        "type": "number",
+        "description": "Gain in value.",
+        "formula": "max(0, asv_value - asv_before)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "asv_worn",
+        "label": "Change of the depreciation",
+        "type": "number",
+        "description": "More depreciation when the value falls.",
+        "formula": "asv_before - asv_value",
+        "unit": "USD",
+        "signed": true
+      }
+    ]
+  },
+  {
+    "route": "disposals",
+    "table": "asset_disposal_dsp",
+    "fields": [
+      {
+        "name": "dsp_id",
+        "label": "Asset sold or scrapped ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dsp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dsp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the asset.",
+        "limit": 160
+      },
+      {
+        "name": "dsp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "It stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "dsp_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What left the company."
+      },
+      {
+        "name": "dsp_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Sold or scrapped.",
+        "enum": [
+          "Sold",
+          "Scrapped"
+        ],
+        "default": "Sold"
+      },
+      {
+        "name": "dsp_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it left. Depreciation is booked up to this day.",
+        "default": "$today"
+      },
+      {
+        "name": "dsp_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who bought it.",
+        "optional": true
+      },
+      {
+        "name": "dsp_price",
+        "label": "Price",
+        "type": "number",
+        "description": "Without tax.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax on the invoice.",
+        "default": 1
+      },
+      {
+        "name": "dsp_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why it left.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "dsp_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What it had cost.",
+        "formula": "0 - sum(ase_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_worn",
+        "label": "Depreciation",
+        "type": "number",
+        "description": "What was booked before.",
+        "formula": "0 - sum(ase_worn)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_value",
+        "label": "Value in the books",
+        "type": "number",
+        "description": "Cost less depreciation.",
+        "formula": "dsp_cost - dsp_worn",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_result",
+        "label": "Gain or loss",
+        "type": "number",
+        "description": "Price less value in the books.",
+        "formula": "dsp_price - dsp_value",
+        "unit": "USD",
+        "signed": true
+      }
+    ]
+  },
+  {
+    "route": "asset_plans",
+    "table": "asset_plan_apl",
+    "fields": [
+      {
+        "name": "apl_id",
+        "label": "Maintenance plan ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "apl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "apl_name",
+        "label": "What to do",
+        "type": "string",
+        "description": "Such as Oil change.",
+        "limit": 160
+      },
+      {
+        "name": "apl_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What is looked after."
+      },
+      {
+        "name": "apl_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Maintenance or a safety check.",
+        "enum": [
+          "Maintenance",
+          "Safety check"
+        ],
+        "default": "Maintenance"
+      },
+      {
+        "name": "apl_active",
+        "label": "Active",
+        "type": "boolean",
+        "description": "Open jobs by itself.",
+        "default": true
+      },
+      {
+        "name": "apl_every",
+        "label": "Repeats every",
+        "type": "string",
+        "description": "How often it is due.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Year"
+      },
+      {
+        "name": "apl_next",
+        "label": "Next time",
+        "type": "date",
+        "description": "A job is opened on this day, and the date moves on.",
+        "default": "$today",
+        "optional": true
+      },
+      {
+        "name": "apl_day",
+        "label": "Day of the month",
+        "type": "integer",
+        "description": "Keeps the date at the end of the month after a shorter month.",
+        "minimum": 1,
+        "maximum": 31,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "apl_usr_fk",
+        "label": "Done by",
+        "type": "integer",
+        "description": "Colleague who does it.",
+        "optional": true
+      },
+      {
+        "name": "apl_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Company that does it.",
+        "optional": true
+      },
+      {
+        "name": "apl_text",
+        "label": "Instructions",
+        "type": "string",
+        "description": "What to look at.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "apl_state",
+        "label": "Asset status",
+        "type": "string",
+        "description": "From the asset.",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Removed"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "apl_ast_fk.ast_status"
+      }
+    ]
+  },
+  {
+    "route": "asset_jobs",
+    "table": "asset_job_job",
+    "fields": [
+      {
+        "name": "job_id",
+        "label": "Job ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "job_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "job_name",
+        "label": "What is it",
+        "type": "string",
+        "description": "In a few words.",
+        "limit": 160
+      },
+      {
+        "name": "job_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Open until somebody finishes it.",
+        "enum": [
+          "Open",
+          "In progress",
+          "Done",
+          "Cancelled"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "job_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "A repair, planned maintenance or a safety check.",
+        "enum": [
+          "Repair",
+          "Maintenance",
+          "Safety check"
+        ],
+        "default": "Repair"
+      },
+      {
+        "name": "job_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What it is about."
+      },
+      {
+        "name": "job_date",
+        "label": "Reported on",
+        "type": "date",
+        "description": "Day the fault was seen, or the job was due.",
+        "default": "$today"
+      },
+      {
+        "name": "job_due",
+        "label": "Due",
+        "type": "date",
+        "description": "When it should be done.",
+        "optional": true
+      },
+      {
+        "name": "job_text",
+        "label": "What happened",
+        "type": "string",
+        "description": "What is wrong, or what to do.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "job_stopped",
+        "label": "Cannot be used",
+        "type": "boolean",
+        "description": "The asset stands still until this is done.",
+        "default": false
+      },
+      {
+        "name": "job_usr_fk",
+        "label": "Done by",
+        "type": "integer",
+        "description": "Colleague who takes care of it.",
+        "optional": true
+      },
+      {
+        "name": "job_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Company that does it.",
+        "optional": true
+      },
+      {
+        "name": "job_apl_fk",
+        "label": "Maintenance plan",
+        "type": "integer",
+        "description": "Plan that opened it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "job_usr_by_fk",
+        "label": "Reported by",
+        "type": "integer",
+        "description": "Who wrote it down.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "job_done",
+        "label": "Done on",
+        "type": "date",
+        "description": "Day the asset could be used again.",
+        "optional": true
+      },
+      {
+        "name": "job_work",
+        "label": "What was done",
+        "type": "string",
+        "description": "Work and findings.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "job_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Bill with the cost.",
+        "fits": "posted",
+        "optional": true
+      },
+      {
+        "name": "job_cost",
+        "label": "Cost on bills",
+        "type": "number",
+        "description": "What suppliers charge for it. Their bill books it, usually to Repairs and maintenance.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "job_adds",
+        "label": "Adds to the value",
+        "type": "boolean",
+        "description": "The work makes the asset better or longer lasting. Its cost moves from the expense to the asset.",
+        "default": false
+      },
+      {
+        "name": "job_months",
+        "label": "More months of use",
+        "type": "integer",
+        "description": "How much longer it lasts.",
+        "minimum": 0,
+        "maximum": 600,
+        "default": 0
+      },
+      {
+        "name": "job_parts",
+        "label": "Parts from stock",
+        "type": "number",
+        "description": "Cost of the parts that were used.",
+        "formula": "sum(jpa_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "job_total",
+        "label": "Cost",
+        "type": "number",
+        "description": "Bills and parts.",
+        "formula": "job_cost + job_parts",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "job_added",
+        "label": "Added to the value",
+        "type": "number",
+        "description": "Moves from the expense to the asset.",
+        "formula": "job_total * job_adds * is(job_status, Done)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "job_longer",
+        "label": "Months added",
+        "type": "number",
+        "description": "Counts once the job is done.",
+        "minimum": 0,
+        "formula": "job_months * is(job_status, Done)"
+      },
+      {
+        "name": "job_open",
+        "label": "Not done",
+        "type": "number",
+        "description": "1 while it is open.",
+        "minimum": 0,
+        "formula": "is(job_status, Open) + is(job_status, In progress)"
+      },
+      {
+        "name": "job_stops",
+        "label": "Stands still",
+        "type": "number",
+        "description": "1 while the asset cannot be used.",
+        "minimum": 0,
+        "formula": "job_open * job_stopped"
+      }
+    ]
+  },
+  {
+    "route": "asset_job_parts",
+    "table": "asset_job_part_jpa",
+    "fields": [
+      {
+        "name": "jpa_id",
+        "label": "Part used ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "jpa_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "jpa_job_fk",
+        "label": "Job",
+        "type": "integer",
+        "description": "Job it was used for."
+      },
+      {
+        "name": "jpa_status",
+        "label": "Status",
+        "type": "string",
+        "description": "It stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "jpa_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was taken from stock.",
+        "fits": "stocked"
+      },
+      {
+        "name": "jpa_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the product.",
+        "limit": 160,
+        "from": "jpa_prd_fk.prd_name"
+      },
+      {
+        "name": "jpa_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where it was taken from.",
+        "fits": "places",
+        "default": 1
+      },
+      {
+        "name": "jpa_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "jpa_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "jpa_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was taken.",
+        "default": "$today"
+      },
+      {
+        "name": "jpa_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Copied from the product.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "jpa_prd_fk.prd_average"
+      },
+      {
+        "name": "jpa_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Value of the units.",
+        "formula": "jpa_quantity * jpa_average",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "deferrals",
+    "table": "deferral_dfr",
+    "fields": [
+      {
+        "name": "dfr_id",
+        "label": "Spread amount ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dfr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dfr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What it is for.",
+        "limit": 160
+      },
+      {
+        "name": "dfr_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Running until everything is booked.",
+        "enum": [
+          "Running",
+          "Finished"
+        ],
+        "default": "Running"
+      },
+      {
+        "name": "dfr_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "A cost you paid ahead, or income you received early.",
+        "enum": [
+          "Cost",
+          "Income"
+        ],
+        "default": "Cost"
+      },
+      {
+        "name": "dfr_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Bill with the cost.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "dfr_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice with the income.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "dfr_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Cost or income account that gets a part each month.",
+        "default": 6000
+      },
+      {
+        "name": "dfr_most",
+        "label": "Can be spread",
+        "type": "number",
+        "description": "What the document has left.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Without tax.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_room",
+        "label": "Stays as it is",
+        "type": "number",
+        "description": "Part of the document that is not spread.",
+        "formula": "dfr_most - dfr_amount",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_start",
+        "label": "From",
+        "type": "date",
+        "description": "First day it covers.",
+        "default": "$today"
+      },
+      {
+        "name": "dfr_months",
+        "label": "Months",
+        "type": "integer",
+        "description": "How many months it covers.",
+        "default": 12,
+        "minimum": 1,
+        "maximum": 600
+      },
+      {
+        "name": "dfr_through",
+        "label": "Booked through",
+        "type": "date",
+        "description": "Last day that is booked.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "dfr_next",
+        "label": "Next part",
+        "type": "date",
+        "description": "Day of the next booking.",
+        "optional": true
+      },
+      {
+        "name": "dfr_part",
+        "label": "Next amount",
+        "type": "number",
+        "description": "What is booked next.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_end",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day it covers.",
+        "optional": true
+      },
+      {
+        "name": "dfr_booked",
+        "label": "Booked",
+        "type": "number",
+        "description": "Parts that are in the profit and loss statement.",
+        "formula": "sum(dfp_amount, booked)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_left",
+        "label": "Still to come",
+        "type": "number",
+        "description": "Waits on the balance sheet.",
+        "formula": "dfr_amount - dfr_booked",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_cost",
+        "label": "Prepaid cost",
+        "type": "number",
+        "description": "Amount of a cost.",
+        "formula": "dfr_amount * is(dfr_kind, Cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfr_income",
+        "label": "Income received early",
+        "type": "number",
+        "description": "Amount of an income.",
+        "formula": "dfr_amount * is(dfr_kind, Income)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "deferral_parts",
+    "table": "deferral_part_dfp",
+    "fields": [
+      {
+        "name": "dfp_id",
+        "label": "Part ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dfp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dfp_dfr_fk",
+        "label": "Spread amount",
+        "type": "integer",
+        "description": "What it belongs to."
+      },
+      {
+        "name": "dfp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the record it belongs to.",
+        "limit": 160,
+        "from": "dfp_dfr_fk.dfr_name"
+      },
+      {
+        "name": "dfp_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "dfp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A booked part stays as it is.",
+        "enum": [
+          "Planned",
+          "Booked"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "dfp_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day it covers."
+      },
+      {
+        "name": "dfp_date",
+        "label": "Booked on",
+        "type": "date",
+        "description": "Last day it covers. It is booked on this day."
+      },
+      {
+        "name": "dfp_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What is booked for these days.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfp_left",
+        "label": "Value after it",
+        "type": "number",
+        "description": "What is left after this part.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfp_first",
+        "label": "Next",
+        "type": "boolean",
+        "description": "The next part to book.",
+        "default": false
+      },
+      {
+        "name": "dfp_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "From the amount it belongs to.",
+        "enum": [
+          "Cost",
+          "Income"
+        ],
+        "default": "Cost",
+        "derived": true,
+        "from": "dfp_dfr_fk.dfr_kind"
+      },
+      {
+        "name": "dfp_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Amount of a cost.",
+        "formula": "dfp_amount * is(dfp_kind, Cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dfp_income",
+        "label": "Income",
+        "type": "number",
+        "description": "Amount of an income.",
+        "formula": "dfp_amount * is(dfp_kind, Income)",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   }

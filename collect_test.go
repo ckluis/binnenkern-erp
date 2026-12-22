@@ -112,7 +112,7 @@ func TestCollecting(t *testing.T) {
 	has(t, a.get("/payments/6"), "Covers", "INV-7", "INV-3")
 	has(t, a.get("/invoices/3"), "ACH-1", "part of $10,000.00")
 	has(t, a.get("/payments"), "Arcwell", "INV-7, INV-3")
-	has(t, a.get("/api/postings/30"), `"jrn_amount":10000`, `"jrn_pay_fk":6`)
+	has(t, a.get("/api/postings/46"), `"jrn_amount":10000`, `"jrn_pay_fk":6`)
 	a.balancesAgree()
 	a.statementsAgree()
 
