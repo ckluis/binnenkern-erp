@@ -53,6 +53,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
 - **Requests for quotation:** ask several suppliers for the same items, and print or email each request. Compare their prices, other costs, delivery and terms side by side, then order all of it from one or split it. The purchase copies the prices.
 - **Approval limits:** set how much each role or person may approve for purchases and expenses. A purchase or claim shows who is next, and a refusal says what your limit is.
+- **Budgets:** set an amount per account and period, for a department, a project or the whole company. A purchase, bill or expense claim shows what it does to the budget before anyone approves it. Each budget warns, or refuses what goes over. Copy one to the next year.
+- **Freight and duty:** spread the bill of the carrier or customs over the goods it belongs to, by value, quantity or weight. Goods that are still in stock become worth more, and the part for goods that are gone is a cost at once.
 - **Using a credit:** what is left on a credit note or a supplier return can pay another open invoice or bill of the same party. The screen lists only the documents that fit and uses as much as fits. Receivables and payables stay equal to the open documents.
 - **Tax codes and returns:** each line has a tax code, taken from the product or the customer. A tax return adds up sales and purchases per code through the last day of a period, lists the entries behind them, and moves the total to *Tax to pay* when you file it. An entry added later goes on the next return.
 - **Tax on purchases:** each line has its own code. Set *Reclaim tax* on a supplier when you get the tax back, and it goes to its own account. Otherwise the tax is part of the cost, in stock as well as in expenses.
@@ -90,6 +92,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Closing the till:** put cash in, bring it to the safe or pay a small purchase, each with its journal entry. Count the drawer at the end, by notes and coins if you like, and see the difference. *Till figures* compares tills, cashiers, ways to pay and products for a day or a month.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
+- **Sales figures:** sales, units, cost and margin by customer, product, product group, customer group or account owner, next to the period before or a year earlier. Open one line to look inside it, or download the table. *Spending* does the same for suppliers, accounts, departments and projects.
+- **Expected cash:** the balance per week or month from open invoices, orders, bills, purchases, recurring documents, wages and tax. See what happens when customers pay late, and add plans of your own.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes, purchase orders, customer statements and payment reminders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
@@ -144,6 +148,7 @@ The main gaps:
 - Editing a cell inside a document list.
 - A form on your website that adds leads or issues.
 - More than one currency or company.
+- Undoing freight and duty that is part of the value of goods, a formal cash flow statement, and departments on wages and depreciation.
 - Many people saving at once. Changes are saved one at a time, at 2 to 7 ms each. Reading is not the limit: with PostgreSQL, long lists stay in the database and totals per day are kept with every save. On a laptop with 10.8 million records, the server started in 0.4 seconds and screens and reports took 0.03 to 0.2 seconds, the same as with one million. The account of a customer with 50,000 invoices took 0.3 seconds, and a tax return over 800,000 lines 4. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
 
 ## Update it
