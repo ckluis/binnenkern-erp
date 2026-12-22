@@ -132,7 +132,7 @@ The main gaps:
 - Editing a cell inside a document list.
 - A form on your website that adds leads or issues.
 - More than one currency or company.
-- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.3 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.3 seconds, a trial balance 0.5 and the asset register 0.6 seconds. The first start, which works out every total, took 23 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
+- Fast reports at any size. With PostgreSQL, long lists stay in the database, so the server starts in under a second and uses little memory whatever the number of records. On a laptop with a million records, screens took 0.02 to 0.2 seconds and saving an order 7 ms. With ten million, most screens still took 0.03 to 0.2 seconds, but a trial balance took 2 seconds, the asset register 4, and the account of a customer with 50,000 invoices 12. Changes are saved one at a time. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
 
 ## Update it
 

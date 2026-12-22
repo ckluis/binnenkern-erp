@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -19,7 +20,9 @@ import (
 )
 
 // TestScale times real requests against BK_SCALE extra paid orders, each with
-// its invoice, payment, journal entries and lines. See scaleSeed.
+// its invoice, payment, journal entries and lines. See scaleSeed. On PostgreSQL
+// everything past the first 40,000 is copied inside the database, without the
+// change log that real saves would leave.
 func TestScale(t *testing.T) {
 	n, _ := strconv.Atoi(os.Getenv("BK_SCALE"))
 	if n == 0 {
@@ -29,13 +32,21 @@ func TestScale(t *testing.T) {
 	if out, e := exec.Command("rsync", "-a", "--exclude=.data", "app/", dir+"/").CombinedOutput(); e != nil {
 		t.Fatal(string(out))
 	}
-	records := grow(t, filepath.Join(dir, "seed.json"), n)
+	seeded := n
+	if os.Getenv("BK_COMMERCE_DB") != "" {
+		seeded = min(n, 40000)
+	}
+	records := n * 26
+	if os.Getenv("BK_SCALE_READY") == "" {
+		records = grow(t, filepath.Join(dir, "seed.json"), seeded, n)
+	}
 	o := bk.Options{HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
 	}}
 	at := time.Now()
-	if o.DatabaseURL != "" {
+	// BK_SCALE_READY=1 measures again on a database that an earlier run filled.
+	if o.DatabaseURL != "" && os.Getenv("BK_SCALE_READY") == "" {
 		o.InitDatabase, o.CheckOnly = true, true
 		x, e := bk.Open(o)
 		if e != nil {
@@ -44,6 +55,19 @@ func TestScale(t *testing.T) {
 		x.Close()
 		o.InitDatabase, o.CheckOnly = false, false
 		t.Logf("install   %v", time.Since(at).Round(time.Millisecond))
+		at = time.Now()
+		if n > seeded {
+			records += multiply(t, o.DatabaseURL, seeded, n/seeded)
+			t.Logf("copies    %v", time.Since(at).Round(time.Millisecond))
+			at = time.Now()
+		}
+		// The first start builds the indexes.
+		first, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		first.Close()
+		t.Logf("indexes   %v", time.Since(at).Round(time.Millisecond))
 		at = time.Now()
 	}
 	a := open(t, o)
@@ -94,19 +118,33 @@ func TestScale(t *testing.T) {
 	measure("inbox", "admin", 3, get("/app/inbox"))
 	measure("find a record", "admin", 5, get("/api/commands?q=inv-9"))
 	measure("find a name", "admin", 5, get("/api/commands?q=support"))
+	measure("search the orders", "admin", 3, get("/app/orders?q=tablets"))
+	measure("search for nothing", "admin", 3, get("/app/orders?q=qqzx"))
+	measure("page 500 of the orders", "admin", 3, get("/app/orders?page=500"))
+	measure("customer account", "admin", 3, get("/app/aging/4"))
+	a.token = "admin"
+	var account struct {
+		Version int `json:"acc_version"`
+	}
+	if e := json.Unmarshal([]byte(a.get("/api/accounts/1")), &account); e != nil {
+		t.Fatal(e)
+	}
 	measure("edit a contact field", "admin", 5, func(i int) (string, string, string) {
-		return "PATCH", "/api/accounts/1", fmt.Sprintf(`{"acc_city":"City %d","acc_version":%d}`, i, i+1)
+		return "PATCH", "/api/accounts/1", fmt.Sprintf(`{"acc_city":"City %d","acc_version":%d}`, i, i+account.Version)
 	})
 	measure("create an order", "admin", 5, func(i int) (string, string, string) {
 		return "POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New %d","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":1,"sol_quantity":2},{"sol_prd_fk":3,"sol_quantity":4}]}`, i)
 	})
+	if os.Getenv("BK_SCALE_READY") != "" {
+		return
+	}
 	measure("deliver an order", "admin", 1, func(int) (string, string, string) {
 		return "POST", "/api/actions/deliver_order", `{"id":6,"version":1,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":16,"dll_quantity":25}]}`
 	})
 }
 
 // grow appends copies of the seeded paid order with fresh ids and links.
-func grow(t *testing.T, file string, n int) int {
+func grow(t *testing.T, file string, n, all int) int {
 	t.Helper()
 	raw, e := os.ReadFile(file)
 	if e != nil {
@@ -117,7 +155,7 @@ func grow(t *testing.T, file string, n int) int {
 		t.Fatal(e)
 	}
 	records := 0
-	out := scaleSeed(t, seed, n)
+	out := scaleSeed(t, seed, n, all)
 	for _, rows := range out {
 		records += len(rows)
 	}
@@ -131,7 +169,8 @@ func grow(t *testing.T, file string, n int) int {
 	return records
 }
 
-func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string][]map[string]any {
+// The opening stock is enough for all of them.
+func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n, all int) map[string][]map[string]any {
 	t.Helper()
 	out := map[string][]map[string]any{}
 	for _, route := range []string{"orders", "order_lines", "invoices", "invoice_lines", "deliveries", "delivery_lines", "movements", "payments", "postings", "posting_lines"} {
@@ -159,8 +198,8 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 	for _, x := range copies["movements"] {
 		for _, y := range out["movements"] {
 			if y["product"] == x["product"] && y["date"] == "2026-10-01" {
-				y["in"] = y["in"].(float64) + x["out"].(float64)*float64(n)
-				y["added"] = y["added"].(float64) + x["used"].(float64)*float64(n)
+				y["in"] = y["in"].(float64) + x["out"].(float64)*float64(all)
+				y["added"] = y["added"].(float64) + x["used"].(float64)*float64(all)
 			}
 		}
 	}
@@ -191,4 +230,89 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 		}
 	}
 	return out
+}
+
+// multiply copies the grown records inside the database, times in all, with
+// their links to each other.
+func multiply(t *testing.T, url string, n, times int) int {
+	t.Helper()
+	db, e := sql.Open("pgx", url)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	text := func(query string, args ...any) (out []string) {
+		t.Helper()
+		rows, e := db.Query(query, args...)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer rows.Close()
+		for rows.Next() {
+			var x string
+			if e = rows.Scan(&x); e != nil {
+				t.Fatal(e)
+			}
+			out = append(out, x)
+		}
+		if e = rows.Err(); e != nil {
+			t.Fatal(e)
+		}
+		return
+	}
+	names := []string{"sales_order_sor", "sales_order_line_sol", "sales_invoice_inv", "sales_invoice_line_ivl", "sales_invoice_part_ivp", "delivery_dlv", "delivery_line_dll", "stock_movement_mov", "payment_pay", "journal_entry_jrn", "journal_line_jln"}
+	grown := "'" + strings.Join(names, "','") + "'"
+	shift, total := strconv.Itoa(n*1000+1000), 0
+	for _, name := range names {
+		schema := text("SELECT quote_ident(schemaname) FROM pg_tables WHERE tablename=$1", name)[0]
+		id := name[strings.LastIndex(name, "_")+1:] + "_id"
+		// Grown ids lie between 1000 and shift, and links to them move along.
+		moved := map[string]bool{id: true}
+		for _, x := range text(`SELECT a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=c.conkey[1]
+			WHERE c.contype='f' AND c.conrelid=($1)::regclass AND (SELECT relname FROM pg_class WHERE oid=c.confrelid) IN (`+grown+`)`, schema+"."+name) {
+			moved[x] = true
+		}
+		var into, from []string
+		unique := map[string]bool{}
+		for _, x := range text(`SELECT a.attname FROM pg_constraint c JOIN pg_attribute a ON a.attrelid=c.conrelid AND a.attnum=c.conkey[1]
+			WHERE c.contype='u' AND a.atttypid IN ('text'::regtype,'varchar'::regtype) AND c.conrelid=($1)::regclass`, schema+"."+name) {
+			unique[x] = true
+		}
+		for _, x := range text("SELECT attname FROM pg_attribute WHERE attrelid=($1)::regclass AND attnum>0 AND NOT attisdropped ORDER BY attnum", schema+"."+name) {
+			into = append(into, x)
+			switch {
+			case moved[x]:
+				from = append(from, x+"+k*"+shift)
+			case unique[x]:
+				from = append(from, x+"||'-'||k")
+			default:
+				from = append(from, x)
+			}
+		}
+		// The server numbers the parts of an invoice itself.
+		grownRows := id + ">=1000"
+		if name == "sales_invoice_part_ivp" {
+			grownRows = "ivp_inv_fk>=1000"
+		}
+		conn, e := db.Conn(t.Context())
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, q := range []string{"SET synchronous_commit=off", "SET session_replication_role=replica"} {
+			if _, e = conn.ExecContext(t.Context(), q); e != nil {
+				t.Fatal(e)
+			}
+		}
+		out, e := conn.ExecContext(t.Context(), "INSERT INTO "+schema+"."+name+" ("+strings.Join(into, ",")+") SELECT "+strings.Join(from, ",")+" FROM "+schema+"."+name+", generate_series(1,"+strconv.Itoa(times-1)+") k WHERE "+grownRows+" ORDER BY k,"+id)
+		if e != nil {
+			t.Fatal(e)
+		}
+		if _, e = conn.ExecContext(t.Context(), "ANALYZE "+schema+"."+name); e != nil {
+			t.Fatal(e)
+		}
+		added, _ := out.RowsAffected()
+		total += int(added)
+		conn.Close()
+	}
+	return total
 }
