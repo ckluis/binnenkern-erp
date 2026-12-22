@@ -79,14 +79,14 @@ func TestInventory(t *testing.T) {
 	a.stockAgrees()
 	a.receivablesAgree()
 	has(t, a.get("/orders/6"), "Partly delivered", "20 of 45", "DLV-4", `name="delivery_lines[0][dll_quantity]"`, `max="25"`)
-	has(t, a.get("/products/8"), "Short by 20", "Tablet restock", "Count stock")
+	has(t, a.get("/products/8"), "5 once all is done", "Tablet restock", "Count stock")
 	has(t, a.get("/products"), "Average cost")
 
 	// Five tablets are in stock and 25 are still owed.
 	deliver := func(version, lines string, status int) string {
 		return a.do("POST", "/api/actions/deliver_order", `{"id":6,"version":`+version+`,"dlv_date":"2026-12-20"`+lines+`}`, status)
 	}
-	has(t, deliver("1", "", 422), "Rugged tablet: On hand cannot go below zero")
+	has(t, deliver("1", `,"delivery_lines":[{"dll_sol_fk":15,"dll_quantity":25}]`, 422), "cannot go below zero")
 	has(t, deliver("1", `,"delivery_lines":[{"dll_sol_fk":17,"dll_quantity":13}]`, 422), "Onboarding: To deliver cannot go below zero")
 	has(t, deliver("1", `,"delivery_lines":[{"dll_sol_fk":15,"dll_quantity":5},{"dll_sol_fk":17,"dll_quantity":2.5}]`, 200), `"sor_remaining":54.5`, `"sor_status":"Released"`)
 	// 5 x 1120 less 8% is 5152, plus 425.04 tax and 500 of untaxed work.
@@ -140,7 +140,7 @@ func TestInventory(t *testing.T) {
 	// Documents and movements are only written by the actions.
 	a.do("POST", "/api/movements", `{"mov_name":"Gift","mov_prd_fk":1,"mov_date":"2026-12-20","mov_in":5}`, 422)
 	a.do("PATCH", "/api/deliveries/1", `{"dlv_version":1,"dlv_date":"2026-12-20"}`, 422)
-	a.do("PATCH", "/api/products/1", `{"prd_version":2,"prd_onhand":900}`, 422)
+	a.do("PATCH", "/api/products/1", `{"prd_version":3,"prd_onhand":900}`, 422)
 	has(t, a.get("/api/reports/stock"), "Vehicle dock")
 	has(t, a.get("/ledger"), "In balance")
 }

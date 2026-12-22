@@ -37,6 +37,10 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Tax on purchases:** each line has its own code. Set *Reclaim tax* on a supplier when you get the tax back, and it goes to its own account. Otherwise the tax is part of the cost, in stock as well as in expenses.
 - **Returns to a supplier:** credit a receipt in full or line by line, and choose how many units leave the shelf. The credit first lowers the bill. What you had already paid becomes a refund to receive. Goods leave stock at their average cost, and any difference with the credit goes to Stock adjustments.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
+- **Warehouses:** see each product per warehouse, today or at the end of any day. Orders and purchases name the warehouse they use. A transfer moves goods, which count as in transit until they arrive.
+- **Reserving stock:** keep free units for an order, so that no other order can take them. A delivery starts with what is reserved, and cancelling or closing the order frees the rest.
+- **Reordering:** set a level, an order size and a supplier per product. The app compares the level with stock, open orders and goods on the way, and drafts one purchase per supplier for what falls short.
+- **Stock movements:** one list of every unit in or out, with its warehouse, value and source. Filter it by product, warehouse or date.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
@@ -66,14 +70,15 @@ The main gaps:
 
 - Undoing a credit note, a return or the use of a credit. All three are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
-- Warehouses, serial numbers and batches. Each product has one quantity.
+- Serial numbers and batches.
+- A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
 - A discount for paying early.
 - Sending email. You print or save a document, a statement or a reminder and send it yourself, and mark the quotation as sent.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
 - More than one currency or company.
-- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1 GB in memory and saved an order in less than 1 ms on a laptop. Lists took up to 0.3 seconds and totals over a whole ledger 1.7 seconds. The first start, which works out every total, took 34 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
+- Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Lists took up to 0.3 seconds, a trial balance 0.5 seconds and the finance home page 1.1 seconds. The first start, which works out every total, took 48 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 
 ## Update it
 

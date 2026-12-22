@@ -80,9 +80,11 @@ func TestScale(t *testing.T) {
 	measure("open invoices", "admin", 3, get("/app/invoices?scope=open"))
 	measure("trial balance", "admin", 3, get("/app/ledger"))
 	measure("product page", "admin", 3, get("/app/products/6"))
+	measure("stock on a day", "admin", 3, get("/app/stock?on=2026-11-20"))
+	measure("movements", "admin", 3, get("/app/movements"))
 	measure("journal", "admin", 3, get("/app/postings"))
 	measure("api record", "admin", 5, get("/api/orders/1"))
-	measure("finance home", "finance", 3, get("/work"))
+	measure("finance home", "finance", 9, get("/work"))
 	measure("edit a contact field", "admin", 5, func(i int) (string, string, string) {
 		return "PATCH", "/api/accounts/1", fmt.Sprintf(`{"acc_city":"City %d","acc_version":%d}`, i, i+1)
 	})

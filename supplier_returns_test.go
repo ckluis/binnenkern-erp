@@ -119,7 +119,7 @@ func TestSupplierReturns(t *testing.T) {
 	send := func(id, version, lines string, status int) string {
 		return a.do("POST", "/api/actions/return_receipt", `{"id":`+id+`,"version":`+version+`,"ret_date":"2026-12-21","ret_reason":"Screens flicker"`+lines+`}`, status)
 	}
-	has(t, a.get("/receipts/5"), "return_lines", "15 in stock")
+	has(t, a.get("/receipts/5"), "return_lines", "15 free in stock")
 	has(t, a.do("POST", "/api/actions/return_receipt/preview", `{"id":5,"version":1,"return_lines":[{"rtl_rcl_fk":8,"rtl_quantity":3,"rtl_returned":2}]}`, 200), `"ret_amount":{"input":"2310.00","text":"$2,310.00"}`, `"problem":""`)
 	has(t, send("5", "1", `,"return_lines":[{"rtl_rcl_fk":8,"rtl_quantity":11,"rtl_returned":0}]`, 422), "Left to return cannot go below zero")
 	has(t, send("5", "1", `,"return_lines":[{"rtl_rcl_fk":8,"rtl_quantity":1,"rtl_returned":2}]`, 422), "Credited but not sent back cannot go below zero")

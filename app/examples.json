@@ -308,7 +308,13 @@
     "Input": {
       "id": 6,
       "version": 1,
-      "dlv_date": "2026-12-20"
+      "dlv_date": "2026-12-20",
+      "delivery_lines": [
+        {
+          "dll_sol_fk": 15,
+          "dll_quantity": 25
+        }
+      ]
     },
     "Resource": "orders",
     "ID": 6,
@@ -926,6 +932,103 @@
         "Expect": {
           "bil_status": "Draft",
           "bil_amount": 4360
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Reserve stock and give it back": {
+    "Role": "buyer",
+    "User": 3,
+    "Action": "reserve_order",
+    "Input": {
+      "id": 6,
+      "version": 1
+    },
+    "Resource": "orders",
+    "ID": 6,
+    "Expect": {
+      "sor_reserved": 0
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "fulfillment",
+        "User": 3,
+        "Action": "reserve_order",
+        "Input": {
+          "id": 6,
+          "version": 1
+        },
+        "Resource": "orders",
+        "ID": 6,
+        "Expect": {
+          "sor_reserved": 30
+        },
+        "Reject": false
+      },
+      {
+        "Role": "fulfillment",
+        "User": 3,
+        "Action": "unreserve_order",
+        "Input": {
+          "id": 6,
+          "version": 2
+        },
+        "Resource": "orders",
+        "ID": 6,
+        "Expect": {
+          "sor_reserved": 0
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Move goods between warehouses": {
+    "Role": "buyer",
+    "User": 3,
+    "Action": "send_transfer",
+    "Input": {
+      "id": 3,
+      "version": 1,
+      "trf_date": "2026-12-21"
+    },
+    "Resource": "transfers",
+    "ID": 3,
+    "Expect": {
+      "trf_status": "Draft"
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "fulfillment",
+        "User": 3,
+        "Action": "send_transfer",
+        "Input": {
+          "id": 3,
+          "version": 1,
+          "trf_date": "2026-12-21"
+        },
+        "Resource": "transfers",
+        "ID": 3,
+        "Expect": {
+          "trf_status": "In transit"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "fulfillment",
+        "User": 3,
+        "Action": "receive_transfer",
+        "Input": {
+          "id": 3,
+          "version": 2,
+          "trf_arrived": "2026-12-21"
+        },
+        "Resource": "transfers",
+        "ID": 3,
+        "Expect": {
+          "trf_status": "Received"
         },
         "Reject": false
       }

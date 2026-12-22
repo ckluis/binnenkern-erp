@@ -931,9 +931,33 @@
         "name": "prd_reorder",
         "label": "Reorder at",
         "type": "number",
-        "description": "Stock level at which to buy more. Zero means never.",
+        "description": "Buy more when the stock you will have falls below this.",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "prd_lot",
+        "label": "Order quantity",
+        "type": "number",
+        "description": "Smallest number of units to buy at once.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "prd_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who you usually buy this from.",
+        "optional": true
+      },
+      {
+        "name": "prd_cost",
+        "label": "Purchase price",
+        "type": "number",
+        "description": "What the supplier charges for one unit. Empty means the average cost.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "prd_onhand",
@@ -960,12 +984,85 @@
         "formula": "sum(mov_added) - sum(mov_used)"
       },
       {
+        "name": "prd_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Units kept for orders in all warehouses.",
+        "formula": "sum(bin_reserved)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_free",
+        "label": "Free stock",
+        "type": "number",
+        "description": "Units that no order has reserved.",
+        "formula": "prd_onhand - prd_reserved",
+        "minimum": 0
+      },
+      {
+        "name": "prd_needed",
+        "label": "Needed for orders",
+        "type": "number",
+        "description": "Units on booked and released orders that are not delivered yet.",
+        "formula": "sum(sol_remaining, needed)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_coming",
+        "label": "On the way",
+        "type": "number",
+        "description": "Units on open purchases that have not arrived.",
+        "formula": "sum(pul_remaining, coming)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_projected",
+        "label": "Stock you will have",
+        "type": "number",
+        "description": "On hand and on the way, less what orders need. Negative when orders need more.",
+        "formula": "prd_onhand + prd_coming - prd_needed"
+      },
+      {
         "name": "prd_short",
         "label": "Below reorder level",
         "type": "number",
-        "description": "Units needed to get back to the reorder level.",
+        "description": "Units missing to reach the reorder level, after open orders and purchases.",
         "minimum": 0,
-        "formula": "max(prd_reorder - prd_onhand, 0)"
+        "formula": "max(prd_reorder - prd_projected, 0) * prd_stocked"
+      },
+      {
+        "name": "prd_low",
+        "label": "Below the level",
+        "type": "integer",
+        "description": "1 when the product has to be ordered.",
+        "formula": "ratio(prd_short, prd_short)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_suggest",
+        "label": "Buy",
+        "type": "number",
+        "description": "Units to buy. At least what is missing, and at least the order quantity.",
+        "formula": "max(prd_short, prd_lot * prd_low)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_estimate",
+        "label": "Expected price",
+        "type": "number",
+        "description": "Purchase price of one unit, or the average cost without one.",
+        "formula": "prd_cost + prd_average * (1 - ratio(prd_cost, prd_cost))",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "prd_outlay",
+        "label": "Expected cost",
+        "type": "number",
+        "description": "What buying the suggested units costs.",
+        "formula": "prd_suggest * prd_estimate",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -1029,6 +1126,14 @@
         "type": "boolean",
         "description": "Whether you get the tax this supplier charges back from the tax office, such as VAT. Tax you cannot reclaim is part of the cost.",
         "default": false
+      },
+      {
+        "name": "sup_low",
+        "label": "Products to order",
+        "type": "integer",
+        "description": "Products of this supplier that are below their reorder level.",
+        "formula": "sum(prd_low)",
+        "minimum": 0
       }
     ]
   },
@@ -1380,6 +1485,105 @@
     ]
   },
   {
+    "route": "warehouses",
+    "table": "warehouse_whs",
+    "fields": [
+      {
+        "name": "whs_id",
+        "label": "Warehouse ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "whs_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "whs_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call this place.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "whs_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where goods arrive and leave.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "whs_transit",
+        "label": "On the way",
+        "type": "boolean",
+        "description": "Yes for the one place that holds goods between two warehouses. Orders, purchases and counts cannot use it.",
+        "default": false,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "bins",
+    "table": "stock_place_bin",
+    "fields": [
+      {
+        "name": "bin_id",
+        "label": "Stock record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bin_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bin_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that is kept."
+      },
+      {
+        "name": "bin_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where it is kept.",
+        "within": [
+          "bin_prd_fk"
+        ]
+      },
+      {
+        "name": "bin_onhand",
+        "label": "On hand",
+        "type": "number",
+        "description": "Units in this warehouse. Everything that moved in, less everything that moved out.",
+        "formula": "sum(mov_in) - sum(mov_out)",
+        "minimum": 0
+      },
+      {
+        "name": "bin_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Units kept here for orders.",
+        "formula": "sum(sol_reserved)",
+        "minimum": 0
+      },
+      {
+        "name": "bin_free",
+        "label": "Free stock",
+        "type": "number",
+        "description": "Units here that no order has reserved.",
+        "formula": "bin_onhand - bin_reserved",
+        "minimum": 0
+      }
+    ]
+  },
+  {
     "route": "orders",
     "table": "sales_order_sor",
     "fields": [
@@ -1447,6 +1651,14 @@
         "type": "date",
         "description": "Date the customer agreed to the order.",
         "default": "$today"
+      },
+      {
+        "name": "sor_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods of this order leave from.",
+        "default": 1,
+        "fits": "places"
       },
       {
         "name": "sor_reference",
@@ -1523,6 +1735,22 @@
         "description": "Units still to deliver on all lines.",
         "minimum": 0,
         "formula": "sum(sol_remaining)"
+      },
+      {
+        "name": "sor_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Units kept for this order.",
+        "formula": "sum(sol_reserved)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_unreserved",
+        "label": "Not reserved",
+        "type": "number",
+        "description": "Units of goods still to deliver that nothing is kept for.",
+        "formula": "sum(sol_unreserved)",
+        "minimum": 0
       }
     ]
   },
@@ -1559,6 +1787,57 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for a one-off line.",
+        "optional": true
+      },
+      {
+        "name": "sol_state",
+        "label": "Order status",
+        "type": "string",
+        "description": "Status of the order.",
+        "enum": [
+          "Draft",
+          "Booked",
+          "Released",
+          "Delivered",
+          "Cancelled",
+          "Closed"
+        ],
+        "default": "Draft",
+        "derived": true,
+        "from": "sol_sor_fk.sor_status"
+      },
+      {
+        "name": "sol_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods leave from. Copied from the order.",
+        "default": 1,
+        "derived": true,
+        "from": "sol_sor_fk.sor_whs_fk"
+      },
+      {
+        "name": "sol_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Whether delivering this takes goods out of stock.",
+        "default": false,
+        "derived": true,
+        "from": "sol_prd_fk.prd_stocked"
+      },
+      {
+        "name": "sol_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product in this warehouse. It is found or added when the record is saved.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "sol_prd_fk",
+            "bin_whs_fk": "sol_whs_fk"
+          },
+          "always": true,
+          "if": "sol_stocked"
+        },
+        "derived": true,
         "optional": true
       },
       {
@@ -1663,6 +1942,22 @@
         "description": "Units still to deliver.",
         "minimum": 0,
         "formula": "sol_quantity - sol_delivered"
+      },
+      {
+        "name": "sol_reserved",
+        "label": "Reserved",
+        "type": "number",
+        "description": "Units kept for this line. A delivery uses them first.",
+        "formula": "sum(rsl_quantity) - sum(dll_held)",
+        "minimum": 0
+      },
+      {
+        "name": "sol_unreserved",
+        "label": "Not reserved",
+        "type": "number",
+        "description": "Units still to deliver that nothing is kept for.",
+        "formula": "(sol_remaining - sol_reserved) * sol_stocked",
+        "minimum": 0
       }
     ]
   },
@@ -1712,6 +2007,13 @@
         "type": "integer",
         "description": "Account that received the delivery.",
         "key": "account"
+      },
+      {
+        "name": "dlv_whs_from_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods left from.",
+        "default": 1
       },
       {
         "name": "dlv_date",
@@ -1784,6 +2086,24 @@
         "label": "Quantity",
         "type": "number",
         "description": "Units delivered.",
+        "minimum": 0
+      },
+      {
+        "name": "dll_ready",
+        "label": "Reserved before",
+        "type": "number",
+        "description": "Units that were kept for the order line.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "dll_sol_fk.sol_reserved"
+      },
+      {
+        "name": "dll_held",
+        "label": "Taken from reserved",
+        "type": "number",
+        "description": "Part of this delivery that was reserved.",
+        "formula": "min(dll_quantity, dll_ready)",
         "minimum": 0
       },
       {
@@ -2747,6 +3067,14 @@
         "key": "supplier"
       },
       {
+        "name": "pur_whs_fk",
+        "label": "Deliver to",
+        "type": "integer",
+        "description": "Warehouse the goods should arrive at.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
         "name": "pur_address",
         "label": "Address",
         "type": "string",
@@ -2860,6 +3188,22 @@
         "optional": true
       },
       {
+        "name": "pul_state",
+        "label": "Purchase status",
+        "type": "string",
+        "description": "Status of the purchase.",
+        "enum": [
+          "Requested",
+          "Approved",
+          "Received",
+          "Cancelled",
+          "Closed"
+        ],
+        "default": "Requested",
+        "derived": true,
+        "from": "pul_pur_fk.pur_status"
+      },
+      {
         "name": "pul_name",
         "label": "Description",
         "type": "string",
@@ -2881,7 +3225,8 @@
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "from": "pul_prd_fk.prd_cost"
       },
       {
         "name": "pul_txc_fk",
@@ -3000,6 +3345,13 @@
         "type": "integer",
         "description": "Company that delivered.",
         "key": "supplier"
+      },
+      {
+        "name": "rcp_whs_into_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods arrived.",
+        "default": 1
       },
       {
         "name": "rcp_date",
@@ -4708,6 +5060,28 @@
         "key": "product"
       },
       {
+        "name": "cnt_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where you counted.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
+        "name": "cnt_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product in this warehouse. It is found or added when the record is saved.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "cnt_prd_fk",
+            "bin_whs_fk": "cnt_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true
+      },
+      {
         "name": "cnt_status",
         "label": "Status",
         "type": "string",
@@ -4729,7 +5103,10 @@
         "label": "Expected",
         "type": "number",
         "description": "Units on hand according to the records.",
-        "minimum": 0
+        "minimum": 0,
+        "from": "cnt_bin_fk.bin_onhand",
+        "default": 0,
+        "derived": true
       },
       {
         "name": "cnt_quantity",
@@ -4853,6 +5230,27 @@
         "key": "product"
       },
       {
+        "name": "mov_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods moved in or out.",
+        "default": 1
+      },
+      {
+        "name": "mov_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product in this warehouse. It is found or added when the record is saved.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "mov_prd_fk",
+            "bin_whs_fk": "mov_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true
+      },
+      {
         "name": "mov_date",
         "label": "Date",
         "type": "date",
@@ -4932,6 +5330,250 @@
         "description": "The return that took these goods out of stock.",
         "key": "return",
         "optional": true
+      },
+      {
+        "name": "mov_trf_fk",
+        "label": "Transfer",
+        "type": "integer",
+        "description": "Transfer that moved the goods.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "transfers",
+    "table": "stock_transfer_trf",
+    "fields": [
+      {
+        "name": "trf_id",
+        "label": "Stock transfer ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "trf_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "trf_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Why the goods move.",
+        "limit": 160,
+        "default": "Stock transfer"
+      },
+      {
+        "name": "trf_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Goods in transit have left one warehouse and are not in the other yet.",
+        "enum": [
+          "Draft",
+          "In transit",
+          "Received",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "trf_whs_from_fk",
+        "label": "From",
+        "type": "integer",
+        "description": "Warehouse the goods leave.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
+        "name": "trf_whs_to_fk",
+        "label": "To",
+        "type": "integer",
+        "description": "Warehouse the goods go to.",
+        "fits": "places",
+        "differs": "trf_whs_from_fk"
+      },
+      {
+        "name": "trf_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the goods leave.",
+        "default": "$today"
+      },
+      {
+        "name": "trf_arrived",
+        "label": "Arrived",
+        "type": "date",
+        "description": "Day the goods arrived.",
+        "optional": true
+      },
+      {
+        "name": "trf_quantity",
+        "label": "Units",
+        "type": "number",
+        "description": "Units on all lines.",
+        "formula": "sum(tfl_quantity)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "transfer_lines",
+    "table": "stock_transfer_line_tfl",
+    "fields": [
+      {
+        "name": "tfl_id",
+        "label": "Transfer line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tfl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tfl_trf_fk",
+        "label": "Transfer",
+        "type": "integer",
+        "description": "Transfer this line belongs to."
+      },
+      {
+        "name": "tfl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "tfl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What moves. It has to be a product that is kept in stock.",
+        "fits": "stocked"
+      },
+      {
+        "name": "tfl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What moves.",
+        "limit": 160,
+        "from": "tfl_prd_fk.prd_name"
+      },
+      {
+        "name": "tfl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units that move.",
+        "default": 1,
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "reservations",
+    "table": "stock_reservation_rsv",
+    "fields": [
+      {
+        "name": "rsv_id",
+        "label": "Reservation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rsv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rsv_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the goods are for.",
+        "limit": 256
+      },
+      {
+        "name": "rsv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Reserved keeps goods for an order. Released gives them back.",
+        "enum": [
+          "Reserved",
+          "Released"
+        ],
+        "default": "Reserved"
+      },
+      {
+        "name": "rsv_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order the goods are kept for."
+      },
+      {
+        "name": "rsv_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was recorded.",
+        "default": "$today"
+      },
+      {
+        "name": "rsv_quantity",
+        "label": "Units",
+        "type": "number",
+        "description": "Units added to what is reserved. Negative when they are given back.",
+        "formula": "sum(rsl_quantity)"
+      }
+    ]
+  },
+  {
+    "route": "reservation_lines",
+    "table": "stock_reservation_line_rsl",
+    "fields": [
+      {
+        "name": "rsl_id",
+        "label": "Reservation line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rsl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rsl_rsv_fk",
+        "label": "Reservation",
+        "type": "integer",
+        "description": "Reservation this line belongs to."
+      },
+      {
+        "name": "rsl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "rsl_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "Order line the goods are kept for. Empty once that line was removed.",
+        "optional": true,
+        "cleared": true
+      },
+      {
+        "name": "rsl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What is reserved.",
+        "limit": 160
+      },
+      {
+        "name": "rsl_quantity",
+        "label": "Units",
+        "type": "number",
+        "description": "Units added to what is reserved. Negative when they are given back."
       }
     ]
   },

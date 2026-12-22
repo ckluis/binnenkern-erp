@@ -1,0 +1,14 @@
+{{$day := query "on"}}{{if not $day}}{{$day = today 0}}{{end}}{{$now := eq $day (today 0)}}
+{{$sets := (report "stock_on" (printf "%s..%s" $day $day)).collections}}{{$units := $sets.units}}{{$value := $sets.value}}{{$places := orderBy (rows "warehouses") "whs_id"}}
+{{$list := window (search (orderBy (scope (rows "products") "products" "stocked") "prd_name"))}}
+<div class="ledgerhead"><div class="ledgername"><h1>Stock on hand</h1><div class="spacer"></div>
+<form method="get" class="dayform"><label>At the end of <input type="date" name="on" value="{{$day}}" max="{{today 0}}" data-submit></label><noscript><button class="outline">Show</button></noscript>{{with query "q"}}<input type="hidden" name="q" value="{{.}}">{{end}}</form>
+<form method="get">{{if not $now}}<input type="hidden" name="on" value="{{$day}}">{{end}}<label class="input">{{template "icon-search"}}<input type="search" name="q" value="{{query "q"}}" placeholder="Search" aria-label="Search products"></label></form></div></div>
+<div class="scroll" data-scroll data-collection><table class="register">
+<thead><tr><th>Product</th>{{range $places}}<th class="num wideonly">{{whs_name}}</th>{{end}}<th class="num">Total</th><th class="num">Value</th></tr></thead>
+<tbody>{{range $p := $list.items}}{{$sum := 0.0}}<tr data-key="{{prd_id}}"><td><a class="rowtitle" href="/products/{{prd_id}}">{{prd_name}}</a></td>
+{{$bins := related "bin_prd_fk" .prd_id}}{{range $w := $places}}{{$n := 0.0}}{{range $bins}}{{if same .bin_whs_fk $w.whs_id}}{{$n = $units.Of .bin_id}}{{end}}{{end}}{{$sum = sum $sum $n}}<td class="num wideonly {{if eq $n 0.0}}nil{{end}}">{{if eq $n 0.0}}–{{else}}{{plain $n}}{{end}}</td>{{end}}
+<td class="num strong">{{plain $sum}}</td><td class="num">{{exact "prd_worth" ($value.Of .prd_id)}}</td></tr>
+{{else}}<tr><td colspan="30"><p class="docempty">{{if query "q"}}Nothing matches. <a href="/stock">Show all</a>{{else}}No product is kept in stock yet.{{end}}</p></td></tr>{{end}}</tbody>
+{{if and $list.items (not (query "q"))}}<tfoot><tr><td>{{$list.count}} products</td>{{range $places}}<td class="wideonly"></td>{{end}}<td></td><td class="num">{{exact "prd_worth" (difference $value.Total (decimal $value.Less))}}</td></tr></tfoot>{{end}}</table></div>
+{{if or $list.prev $list.next}}<nav class="tabs">{{with $list.prev}}<a href="{{.}}">Previous</a>{{end}}{{with $list.next}}<a href="{{.}}">Next</a>{{end}}</nav>{{end}}

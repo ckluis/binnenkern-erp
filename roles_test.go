@@ -33,16 +33,16 @@ func TestRoleScreens(t *testing.T) {
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
-		"buyer":   "purchases suppliers receipts returns products search import",
-		"sales":   "quotes orders products deliveries search",
-		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts import search",
+		"ops":     "orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
+		"buyer":   "purchases suppliers receipts returns products stock reorder movements warehouses search import",
+		"sales":   "quotes orders products deliveries reservations search",
+		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses import search",
 	}
 	closed := map[string]string{
-		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes",
-		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes",
-		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes",
-		"finance": "accounts opportunities contacts forecast today",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses",
+		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder",
+		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations",
+		"finance": "accounts opportunities contacts forecast today reorder",
 	}
 	for token, list := range pages {
 		a.token = token
