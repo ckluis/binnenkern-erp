@@ -11,6 +11,7 @@ activate_project, projects Completed: refused
 activate_project, projects Planned: offered
 add_cash, shifts Closed: refused
 add_cash, shifts Open: offered
+add_freight, receipts Received: offered to some
 add_payslip, pay_runs Draft: offered
 add_payslip, pay_runs Paid: refused
 allow_order, orders Booked: offered to some
@@ -81,6 +82,7 @@ cancel_invoice, invoices Paid: refused
 cancel_job, asset_jobs Done: refused
 cancel_job, asset_jobs In progress: offered
 cancel_job, asset_jobs Open: offered
+cancel_landed, landed_costs Draft: offered
 cancel_order, orders Booked: offered
 cancel_order, orders Delivered: refused
 cancel_order, orders Draft: offered
@@ -102,6 +104,8 @@ cancel_work, works Planned: offered
 cancel_work, works Released: offered
 check_product, products any: offered to some
 close_again, periods Closed: refused
+close_budget, budgets Active: offered
+close_budget, budgets Draft: refused
 close_employment, employees Active: refused
 close_employment, employees Joining: refused
 close_employment, employees Leaving: refused
@@ -144,6 +148,8 @@ convert_lead, leads Contacted: offered
 convert_lead, leads Dropped: refused
 convert_lead, leads New: offered
 convert_lead, leads Qualified: offered
+copy_budget, budgets Active: offered
+copy_budget, budgets Draft: offered
 count_stock, products any: offered to some
 cover_claim, expense_claims Approved: refused
 cover_claim, expense_claims Draft: refused
@@ -203,6 +209,9 @@ finish_work, works Finished: refused
 finish_work, works In progress: offered
 finish_work, works Planned: refused
 finish_work, works Released: offered
+freight_bill, bills Draft: refused
+freight_bill, bills Open: refused
+freight_bill, bills Paid: refused
 give_notice, employees Active: offered
 give_notice, employees Joining: refused
 give_notice, employees Leaving: refused
@@ -308,6 +317,7 @@ post_bill, bills Open: refused
 post_bill, bills Paid: refused
 post_invoice, invoices Open: refused
 post_invoice, invoices Paid: refused
+post_landed, landed_costs Draft: offered
 prepare_run, pay_runs Draft: refused
 prepare_run, pay_runs Paid: refused
 propose_reminder, accounts any: offered
@@ -325,7 +335,7 @@ receive_transfer, transfers Draft: refused
 receive_transfer, transfers In transit: offered
 receive_transfer, transfers Received: refused
 recur_bill, bills Draft: offered
-recur_bill, bills Open: refused
+recur_bill, bills Open: offered to some
 recur_bill, bills Paid: refused
 recur_invoice, invoices Open: refused
 recur_invoice, invoices Paid: refused
@@ -353,6 +363,8 @@ remit_return, tax_returns Draft: refused
 remove_asset, assets Draft: offered
 remove_asset, assets In use: refused
 remove_asset, assets Scrapped: refused
+reopen_budget, budgets Active: refused
+reopen_budget, budgets Draft: refused
 reopen_deal, opportunities any: refused
 reopen_issue, issues Closed: offered
 reopen_issue, issues Open: refused
@@ -378,7 +390,7 @@ reopen_request, quote_requests Sent: refused
 reopen_run, pay_runs Draft: refused
 reopen_run, pay_runs Paid: refused
 repeat_bill, bills Draft: refused
-repeat_bill, bills Open: refused
+repeat_bill, bills Open: offered to some
 repeat_bill, bills Paid: refused
 repeat_invoice, invoices Open: refused
 repeat_invoice, invoices Paid: refused
@@ -485,6 +497,8 @@ spread_invoice, invoices Paid: offered
 start_asset, assets Draft: offered
 start_asset, assets In use: refused
 start_asset, assets Scrapped: refused
+start_budget, budgets Active: refused
+start_budget, budgets Draft: offered
 start_checklist, employees Active: offered
 start_checklist, employees Joining: offered
 start_checklist, employees Leaving: offered
@@ -540,7 +554,7 @@ use_part, asset_jobs Open: offered
 use_rejected, inspections Rejected: offered to some
 use_return, returns Posted: offered
 void_bill, bills Draft: refused
-void_bill, bills Open: refused
+void_bill, bills Open: offered to some
 void_bill, bills Paid: refused
 void_invoice, invoices Open: offered to some
 void_invoice, invoices Paid: refused

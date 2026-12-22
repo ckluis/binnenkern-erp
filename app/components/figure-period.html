@@ -1,0 +1,3 @@
+{{$at := .at}}{{$known := false}}<form method="get" class="periodpick">{{range keep "period"}}<input type="hidden" name="{{.name}}" value="{{.value}}">{{end}}<a class="square" href="{{url "period" (prior $at)}}" aria-label="Previous period">{{template "icon-left"}}</a>
+<select name="period" data-submit aria-label="Period">{{range $kind, $n := dict "month" 13 "quarter" 8 "year" 4}}<optgroup label="{{title $kind}}s">{{range periods $kind $n}}<option value="{{.}}" {{if eq . $at}}{{$known = true}}selected{{end}}>{{periodName .}}</option>{{end}}</optgroup>{{end}}
+{{if not $known}}<option value="{{$at}}" selected>{{periodName $at}}</option>{{end}}</select><noscript><button class="outline">Show</button></noscript></form>

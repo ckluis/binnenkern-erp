@@ -1197,6 +1197,14 @@
         "default": "each"
       },
       {
+        "name": "prd_weight",
+        "label": "Weight",
+        "type": "number",
+        "description": "Kilograms for one unit. Freight can be spread by it.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
         "name": "prd_warranty",
         "label": "Warranty in months",
         "type": "integer",
@@ -3399,6 +3407,23 @@
         "optional": true
       },
       {
+        "name": "ivl_state",
+        "label": "Status of the invoice",
+        "type": "string",
+        "description": "Whether the invoice counts as a sale.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Void",
+          "Credited",
+          "Cancelled"
+        ],
+        "follows": "ivl_inv_fk.inv_status",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "ivl_dll_fk",
         "label": "Delivery line",
         "type": "integer",
@@ -3531,6 +3556,25 @@
         "description": "Whether these units can go back into stock.",
         "default": false,
         "from": "ivl_dll_fk.dll_stocked"
+      },
+      {
+        "name": "ivl_average",
+        "label": "Cost of one",
+        "type": "number",
+        "description": "What one unit from stock had cost when it left.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "ivl_dll_fk.dll_average"
+      },
+      {
+        "name": "ivl_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What the goods from stock had cost.",
+        "formula": "ivl_quantity * ivl_average * ivl_stocked",
+        "minimum": 0,
+        "unit": "USD"
       },
       {
         "name": "ivl_credited",
@@ -4434,6 +4478,14 @@
         "optional": true
       },
       {
+        "name": "pur_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department that this is for. It counts towards its budget.",
+        "fits": "active",
+        "optional": true
+      },
+      {
         "name": "pur_sqo_fk",
         "label": "Supplier quotation",
         "type": "integer",
@@ -4531,6 +4583,15 @@
         "description": "Units still to receive on all lines.",
         "minimum": 0,
         "formula": "sum(pul_remaining)"
+      },
+      {
+        "name": "pur_open",
+        "label": "Not received",
+        "type": "number",
+        "description": "What still has to come, with tax.",
+        "formula": "sum(pul_open)",
+        "minimum": 0,
+        "unit": "USD"
       }
     ]
   },
@@ -4696,6 +4757,24 @@
         "from": "pul_prd_fk.prd_lac_buy_fk"
       },
       {
+        "name": "pul_stocked",
+        "label": "For stock",
+        "type": "boolean",
+        "description": "Whether the goods go to stock. They are a cost when they leave it.",
+        "derived": true,
+        "default": false,
+        "from": "pul_prd_fk.prd_stocked"
+      },
+      {
+        "name": "pul_reclaim",
+        "label": "Tax back",
+        "type": "boolean",
+        "description": "Whether we get the tax back.",
+        "derived": true,
+        "default": false,
+        "from": "pul_pur_fk.pur_reclaim"
+      },
+      {
         "name": "pul_amount",
         "label": "Amount",
         "type": "number",
@@ -4728,6 +4807,24 @@
         "description": "Units still to receive.",
         "minimum": 0,
         "formula": "pul_quantity - pul_received"
+      },
+      {
+        "name": "pul_open",
+        "label": "Not received",
+        "type": "number",
+        "description": "What still has to come, with tax.",
+        "formula": "(pul_amount + pul_tax) * ratio(pul_remaining, pul_quantity)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "pul_ahead",
+        "label": "Cost to come",
+        "type": "number",
+        "description": "What will be booked as a cost when the rest arrives.",
+        "formula": "(pul_amount + pul_tax * (1 - pul_reclaim)) * ratio(pul_remaining, pul_quantity) * (1 - pul_stocked)",
+        "minimum": 0,
+        "unit": "USD"
       }
     ]
   },
@@ -5382,6 +5479,15 @@
         "formula": "sum(rcl_cost)"
       },
       {
+        "name": "rcp_freight",
+        "label": "Freight and duty",
+        "type": "number",
+        "description": "What was added to these goods for freight and duty.",
+        "formula": "sum(rcl_freight)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
         "name": "rcp_reclaimed",
         "label": "Tax to reclaim",
         "type": "number",
@@ -5397,6 +5503,14 @@
         "description": "Units that have not been credited by the supplier.",
         "minimum": 0,
         "formula": "sum(rcl_left)"
+      },
+      {
+        "name": "rcp_goods",
+        "label": "Goods for stock",
+        "type": "number",
+        "description": "How many units went to stock and were not sent back.",
+        "formula": "sum(rcl_returnable)",
+        "minimum": 0
       }
     ]
   },
@@ -5632,6 +5746,15 @@
         "formula": "rcl_left * rcl_stocked"
       },
       {
+        "name": "rcl_freight",
+        "label": "Freight and duty",
+        "type": "number",
+        "description": "What was added to these goods for freight and duty.",
+        "formula": "sum(lcl_share, posted)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
         "name": "rcl_credited_net",
         "label": "Amount credited",
         "type": "number",
@@ -5648,6 +5771,327 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(rtl_tax)"
+      }
+    ]
+  },
+  {
+    "route": "landed_costs",
+    "table": "landed_cost_lco",
+    "fields": [
+      {
+        "name": "lco_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lco_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lco_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What was paid for, such as Sea freight from Rotterdam.",
+        "limit": 280
+      },
+      {
+        "name": "lco_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether the amount is part of the value of the goods.",
+        "enum": [
+          "Draft",
+          "Posted",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "lco_date",
+        "label": "Date",
+        "type": "date",
+        "description": "The day the value of the goods goes up.",
+        "default": "$today"
+      },
+      {
+        "name": "lco_bil_fk",
+        "label": "Bill",
+        "type": "integer",
+        "description": "The bill that this amount comes from.",
+        "fits": "freight",
+        "optional": true
+      },
+      {
+        "name": "lco_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "The receipt that the goods came with, when they were taken from one.",
+        "optional": true
+      },
+      {
+        "name": "lco_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Freight, duty, insurance or handling to add to the goods, without tax that you get back.",
+        "minimum": 0,
+        "from": "lco_bil_fk.bil_unshared",
+        "unit": "USD"
+      },
+      {
+        "name": "lco_by",
+        "label": "Spread by",
+        "type": "string",
+        "description": "How the amount is divided over the goods.",
+        "enum": [
+          "Value",
+          "Quantity",
+          "Weight"
+        ],
+        "default": "Value"
+      },
+      {
+        "name": "lco_shared",
+        "label": "On the goods",
+        "type": "number",
+        "description": "What the lines take of the amount.",
+        "formula": "sum(lcl_share)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lco_rest",
+        "label": "Not spread",
+        "type": "number",
+        "description": "What no line takes, because the goods have no value or no weight.",
+        "formula": "lco_amount - lco_shared",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lco_stock",
+        "label": "Added to stock",
+        "type": "number",
+        "description": "The part for goods that are still here.",
+        "formula": "sum(lcl_stock)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lco_gone",
+        "label": "Cost of goods already gone",
+        "type": "number",
+        "description": "The part for goods that were sold or used. It is a cost at once.",
+        "formula": "sum(lcl_gone)",
+        "minimum": 0,
+        "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "landed_cost_lines",
+    "table": "landed_cost_line_lcl",
+    "fields": [
+      {
+        "name": "lcl_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lcl_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lcl_lco_fk",
+        "label": "Freight or duty",
+        "type": "integer",
+        "description": "The amount this line takes a part of."
+      },
+      {
+        "name": "lcl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "lcl_rcl_fk",
+        "label": "Received goods",
+        "type": "integer",
+        "description": "What came in.",
+        "fits": "landable",
+        "within": [
+          "lcl_lco_fk"
+        ]
+      },
+      {
+        "name": "lcl_state",
+        "label": "Status of the document",
+        "type": "string",
+        "description": "Whether the amount is part of the value of the goods.",
+        "enum": [
+          "Draft",
+          "Posted",
+          "Cancelled"
+        ],
+        "follows": "lcl_lco_fk.lco_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lcl_rcp_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "The receipt these goods came with.",
+        "from": "lcl_rcl_fk.rcl_rcp_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lcl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "The product.",
+        "from": "lcl_rcl_fk.rcl_prd_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lcl_name",
+        "label": "Item",
+        "type": "string",
+        "description": "What came in.",
+        "limit": 160,
+        "derived": true,
+        "from": "lcl_rcl_fk.rcl_name"
+      },
+      {
+        "name": "lcl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much was received and not sent back.",
+        "follows": "lcl_rcl_fk.rcl_left",
+        "derived": true,
+        "optional": true,
+        "keep": true,
+        "while": "draft"
+      },
+      {
+        "name": "lcl_price",
+        "label": "Price",
+        "type": "number",
+        "description": "What one unit cost without freight.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "lcl_rcl_fk.rcl_price",
+        "unit": "USD"
+      },
+      {
+        "name": "lcl_each",
+        "label": "Weight of one",
+        "type": "number",
+        "description": "Kilograms for one unit.",
+        "follows": "lcl_prd_fk.prd_weight",
+        "derived": true,
+        "optional": true,
+        "keep": true,
+        "while": "draft"
+      },
+      {
+        "name": "lcl_value",
+        "label": "Value",
+        "type": "number",
+        "description": "Quantity times price.",
+        "formula": "lcl_quantity * lcl_price",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lcl_weight",
+        "label": "Weight",
+        "type": "number",
+        "description": "Quantity times weight.",
+        "formula": "lcl_quantity * lcl_each",
+        "minimum": 0
+      },
+      {
+        "name": "lcl_share",
+        "label": "Freight and duty",
+        "type": "number",
+        "description": "The part of the amount for these goods.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "share": {
+          "of": "lco_amount",
+          "choose": "lco_by",
+          "from": {
+            "Value": "lcl_value",
+            "Quantity": "lcl_quantity",
+            "Weight": "lcl_weight"
+          }
+        },
+        "unit": "USD"
+      },
+      {
+        "name": "lcl_onhand",
+        "label": "In stock",
+        "type": "number",
+        "description": "How many units of this product are here.",
+        "follows": "lcl_prd_fk.prd_onhand",
+        "derived": true,
+        "optional": true,
+        "keep": true,
+        "while": "draft"
+      },
+      {
+        "name": "lcl_here",
+        "label": "Still here",
+        "type": "number",
+        "description": "How many of the received units can still be in stock.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "share": {
+          "of": "lcl_onhand",
+          "by": "lcl_quantity",
+          "within": [
+            "lcl_prd_fk"
+          ],
+          "most": "lcl_quantity"
+        }
+      },
+      {
+        "name": "lcl_stock",
+        "label": "Added to stock",
+        "type": "number",
+        "description": "The part for goods that are still here.",
+        "formula": "lcl_share * ratio(lcl_here, lcl_quantity)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lcl_gone",
+        "label": "Cost now",
+        "type": "number",
+        "description": "The part for goods that were sold or used.",
+        "formula": "lcl_share - lcl_stock",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "lcl_extra",
+        "label": "Extra for one",
+        "type": "number",
+        "description": "How much one unit costs more.",
+        "formula": "lcl_share * ratio(1, lcl_quantity)",
+        "minimum": 0,
+        "unit": "USD"
       }
     ]
   },
@@ -6261,6 +6705,14 @@
         "optional": true
       },
       {
+        "name": "bil_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department that this cost belongs to.",
+        "fits": "active",
+        "optional": true
+      },
+      {
         "name": "bil_rebill",
         "label": "Bill it to the customer",
         "type": "boolean",
@@ -6381,6 +6833,52 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "max(0, bil_subtotal - bil_spread)"
+      },
+      {
+        "name": "bil_freight",
+        "label": "Freight and duty to spread",
+        "type": "number",
+        "description": "What this bill has for freight and duty on goods.",
+        "formula": "sum(bll_landed, freight)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "bil_shared",
+        "label": "Spread over goods",
+        "type": "number",
+        "description": "What was added to goods.",
+        "formula": "sum(lco_shared, posted)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "bil_unshared",
+        "label": "Still to spread",
+        "type": "number",
+        "description": "What still has to be added to goods.",
+        "formula": "bil_freight - bil_shared",
+        "minimum": 0,
+        "refusal": "More freight and duty would be on the goods than this bill has.",
+        "unit": "USD"
+      },
+      {
+        "name": "bil_drafted",
+        "label": "In drafts",
+        "type": "number",
+        "description": "What drafts are going to add to goods.",
+        "formula": "sum(lco_amount, draft)",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "bil_loose",
+        "label": "Without goods",
+        "type": "number",
+        "description": "What still needs goods to go to.",
+        "formula": "max(bil_unshared - bil_drafted, 0)",
+        "minimum": 0,
+        "unit": "USD"
       },
       {
         "name": "bil_paid",
@@ -6716,6 +7214,14 @@
         "type": "integer",
         "description": "Who sends the bills.",
         "key": "supplier"
+      },
+      {
+        "name": "rbl_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department that these costs belong to.",
+        "fits": "active",
+        "optional": true
       },
       {
         "name": "rbl_every",
@@ -7799,6 +8305,13 @@
         "optional": true
       },
       {
+        "name": "mov_lco_fk",
+        "label": "Freight or duty",
+        "type": "integer",
+        "description": "The freight or duty that raised the value.",
+        "optional": true
+      },
+      {
         "name": "mov_cnt_fk",
         "label": "Stock count",
         "type": "integer",
@@ -8503,6 +9016,92 @@
     ]
   },
   {
+    "route": "cash_plans",
+    "table": "cash_plan_csp",
+    "fields": [
+      {
+        "name": "csp_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "csp_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "csp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the money is for, such as a loan, a tax payment or a new van.",
+        "limit": 120
+      },
+      {
+        "name": "csp_way",
+        "label": "Way",
+        "type": "string",
+        "description": "Whether money comes in or goes out.",
+        "enum": [
+          "Out",
+          "In"
+        ],
+        "default": "Out"
+      },
+      {
+        "name": "csp_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "How much it is each time.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "csp_next",
+        "label": "On",
+        "type": "date",
+        "description": "The day it is expected, or the first day when it comes back."
+      },
+      {
+        "name": "csp_every",
+        "label": "Comes back",
+        "type": "string",
+        "description": "How often it is expected.",
+        "enum": [
+          "Once",
+          "Week",
+          "Month",
+          "Quarter",
+          "Year"
+        ],
+        "default": "Once"
+      },
+      {
+        "name": "csp_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day it can come back. Leave it empty while there is no end.",
+        "optional": true
+      },
+      {
+        "name": "csp_active",
+        "label": "Counts",
+        "type": "boolean",
+        "description": "Turn this off when it was paid or will not happen.",
+        "default": true
+      },
+      {
+        "name": "csp_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Anything to remember about it.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "postings",
     "table": "journal_entry_jrn",
     "fields": [
@@ -8613,6 +9212,13 @@
         "type": "integer",
         "description": "The supplier return this entry belongs to.",
         "key": "return",
+        "optional": true
+      },
+      {
+        "name": "jrn_lco_fk",
+        "label": "Freight or duty",
+        "type": "integer",
+        "description": "The freight or duty that was added to goods.",
         "optional": true
       },
       {
@@ -8773,6 +9379,21 @@
         "type": "string",
         "description": "Note for this line.",
         "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "jln_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department that this amount belongs to.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "jln_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "The project that this amount belongs to.",
         "optional": true
       },
       {
@@ -16385,6 +17006,24 @@
         "default": 6000
       },
       {
+        "name": "dfr_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department that this cost belongs to.",
+        "from": "dfr_bil_fk.bil_dep_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dfr_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "The project that this cost belongs to.",
+        "from": "dfr_bil_fk.bil_prj_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "dfr_most",
         "label": "Can be spread",
         "type": "number",
@@ -16660,6 +17299,201 @@
         "description": "People who work there now.",
         "minimum": 0,
         "formula": "sum(emp_here)"
+      }
+    ]
+  },
+  {
+    "route": "budgets",
+    "table": "budget_bdg",
+    "fields": [
+      {
+        "name": "bdg_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bdg_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bdg_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What this budget is called, such as Workshop 2027.",
+        "limit": 120
+      },
+      {
+        "name": "bdg_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether purchases and bills are checked against it.",
+        "enum": [
+          "Draft",
+          "Active",
+          "Closed"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "bdg_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "Only costs of this department count. Leave it empty for all of them.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "bdg_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Only costs of this project count. Leave it empty for all of them.",
+        "optional": true
+      },
+      {
+        "name": "bdg_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day that counts."
+      },
+      {
+        "name": "bdg_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day that counts."
+      },
+      {
+        "name": "bdg_stop",
+        "label": "Refuse what goes over",
+        "type": "boolean",
+        "description": "With yes, nobody can approve a purchase, or post a bill or expenses, that goes over. With no, people see a warning.",
+        "default": false
+      },
+      {
+        "name": "bdg_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What was agreed about this budget.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "bdg_amount",
+        "label": "Budget",
+        "type": "number",
+        "description": "All accounts together.",
+        "formula": "sum(bdl_amount)",
+        "minimum": 0,
+        "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "budget_lines",
+    "table": "budget_line_bdl",
+    "fields": [
+      {
+        "name": "bdl_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bdl_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bdl_bdg_fk",
+        "label": "Budget",
+        "type": "integer",
+        "description": "The budget this line belongs to."
+      },
+      {
+        "name": "bdl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "bdl_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "What the money is for.",
+        "fits": "costs",
+        "within": [
+          "bdl_bdg_fk"
+        ]
+      },
+      {
+        "name": "bdl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "How much can be spent on it.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "bdl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether the budget counts.",
+        "follows": "bdl_bdg_fk.bdg_status",
+        "derived": true,
+        "optional": true,
+        "enum": [
+          "Draft",
+          "Active",
+          "Closed"
+        ]
+      },
+      {
+        "name": "bdl_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department of the budget.",
+        "follows": "bdl_bdg_fk.bdg_dep_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bdl_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "The project of the budget.",
+        "follows": "bdl_bdg_fk.bdg_prj_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bdl_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day that counts.",
+        "follows": "bdl_bdg_fk.bdg_from",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bdl_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day that counts.",
+        "follows": "bdl_bdg_fk.bdg_until",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bdl_stop",
+        "label": "Refuse what goes over",
+        "type": "boolean",
+        "description": "Whether anything over it is refused.",
+        "follows": "bdl_bdg_fk.bdg_stop",
+        "derived": true,
+        "optional": true
       }
     ]
   },
@@ -18120,6 +18954,15 @@
         "follows": "exc_emp_fk.emp_usr_fk",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "exc_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "The department of the employee.",
+        "from": "exc_emp_fk.emp_dep_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "exc_date",
@@ -20383,6 +21226,20 @@
         "type": "date",
         "description": "The day whose prices count.",
         "from": "tsn_tsl_fk.tsl_date",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tsn_state",
+        "label": "Status of the sale",
+        "type": "string",
+        "description": "Whether the sale is paid.",
+        "enum": [
+          "Parked",
+          "Paid",
+          "Dropped"
+        ],
+        "follows": "tsn_tsl_fk.tsl_status",
         "derived": true,
         "optional": true
       },

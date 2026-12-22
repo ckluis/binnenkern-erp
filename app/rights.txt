@@ -107,6 +107,7 @@ role buyer opens advances
 role buyer opens approval_limits
 role buyer opens assets
 role buyer opens away
+role buyer opens budgets
 role buyer opens create
 role buyer opens email
 role buyer opens email_templates
@@ -117,6 +118,7 @@ role buyer opens home
 role buyer opens import
 role buyer opens inbox
 role buyer opens inspections
+role buyer opens landed_costs
 role buyer opens leave
 role buyer opens lots
 role buyer opens me
@@ -133,6 +135,7 @@ role buyer opens reorder
 role buyer opens returns
 role buyer opens scan
 role buyer opens search
+role buyer opens spending
 role buyer opens stock
 role buyer opens supplier_prices
 role buyer opens supplier_quotes
@@ -172,6 +175,10 @@ role buyer emails about supplier_quotes
 role buyer reads supplier_quote_lines with supplier_quotes
 role buyer reads receipts
 role buyer reads receipt_lines with receipts
+role buyer reads landed_costs
+role buyer creates landed_costs
+role buyer changes landed_costs
+role buyer reads landed_cost_lines with landed_costs
 role buyer reads returns
 role buyer reads return_lines with returns
 role buyer reads movements
@@ -221,6 +228,8 @@ role buyer reads asset_plans
 role buyer reads asset_jobs
 role buyer reads asset_job_parts
 role buyer reads departments
+role buyer reads budgets
+role buyer reads budget_lines with budgets
 role buyer reads approval_limits
 role buyer reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role buyer never sees emp_status
@@ -262,6 +271,7 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer runs add_freight
 role buyer runs answer_request
 role buyer runs approve_advance
 role buyer runs approve_claim
@@ -272,6 +282,7 @@ role buyer runs ask_again
 role buyer runs ask_supplier
 role buyer runs buy_planned
 role buyer runs cancel_claim
+role buyer runs cancel_landed
 role buyer runs cancel_purchase
 role buyer runs close_problem
 role buyer runs close_purchase
@@ -310,6 +321,7 @@ role buyer runs update_personal
 role buyer runs withdraw_leave
 role buyer reads the report stock
 role buyer reads the report stock_on
+role buyer reads the figures of spending
 role cashier starts at till
 role cashier opens accounts
 role cashier opens advances
@@ -623,7 +635,10 @@ role finance opens banks
 role finance opens bill_parts
 role finance opens bills
 role finance opens boms
+role finance opens budgets
+role finance opens cash
 role finance opens cash_moves
+role finance opens cash_plans
 role finance opens company
 role finance opens create
 role finance opens credits
@@ -645,6 +660,7 @@ role finance opens inspections
 role finance opens invoice_parts
 role finance opens invoices
 role finance opens issues
+role finance opens landed_costs
 role finance opens leave
 role finance opens ledger
 role finance opens locations
@@ -677,10 +693,12 @@ role finance opens reservations
 role finance opens returns
 role finance opens sale_returns
 role finance opens sales
+role finance opens sales_figures
 role finance opens scan
 role finance opens schedules
 role finance opens search
 role finance opens shifts
+role finance opens spending
 role finance opens stock
 role finance opens supplier_quotes
 role finance opens suppliers
@@ -749,6 +767,10 @@ role finance reads supplier_quotes
 role finance reads supplier_quote_lines with supplier_quotes
 role finance reads receipts
 role finance reads receipt_lines with receipts
+role finance reads landed_costs
+role finance creates landed_costs
+role finance changes landed_costs
+role finance reads landed_cost_lines with landed_costs
 role finance reads returns
 role finance reads return_lines with returns
 role finance reads return_uses
@@ -783,6 +805,9 @@ role finance creates bank_lines
 role finance reads tax_returns
 role finance creates tax_returns
 role finance changes tax_returns
+role finance reads cash_plans
+role finance creates cash_plans
+role finance changes cash_plans
 role finance reads postings
 role finance creates postings
 role finance reads posting_lines with postings
@@ -848,6 +873,10 @@ role finance reads asset_job_parts
 role finance reads deferrals
 role finance reads deferral_parts
 role finance reads departments
+role finance reads budgets
+role finance creates budgets
+role finance changes budgets
+role finance reads budget_lines with budgets
 role finance reads approval_limits
 role finance reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role finance never sees emp_status
@@ -921,6 +950,7 @@ role finance reads sale_lines with sales
 role finance reads sale_payments with sales
 role finance reads sale_returns
 role finance reads sale_return_lines with sale_returns
+role finance runs add_freight
 role finance runs allow_order
 role finance runs approve_advance
 role finance runs approve_claim
@@ -937,12 +967,15 @@ role finance runs cancel_bill
 role finance runs cancel_claim
 role finance runs cancel_invoice
 role finance runs cancel_job
+role finance runs cancel_landed
 role finance runs close_again
+role finance runs close_budget
 role finance runs close_work
 role finance runs collect_account
 role finance runs collect_invoice
 role finance runs collect_return
 role finance runs complete_project
+role finance runs copy_budget
 role finance runs cover_claim
 role finance runs credit_invoice
 role finance runs decline_advance
@@ -953,6 +986,7 @@ role finance runs end_invoices
 role finance runs file_return
 role finance runs finish_job
 role finance runs finish_task
+role finance runs freight_bill
 role finance runs hand_in_claim
 role finance runs hand_in_hours
 role finance runs make_bill
@@ -968,6 +1002,7 @@ role finance runs pay_claim
 role finance runs pay_run
 role finance runs post_bill
 role finance runs post_invoice
+role finance runs post_landed
 role finance runs receive_line
 role finance runs recur_bill
 role finance runs recur_invoice
@@ -979,6 +1014,7 @@ role finance runs remind_account
 role finance runs remind_hours
 role finance runs remit_return
 role finance runs remove_asset
+role finance runs reopen_budget
 role finance runs reopen_project
 role finance runs repeat_bill
 role finance runs repeat_invoice
@@ -1003,6 +1039,7 @@ role finance runs split_asset
 role finance runs spread_bill
 role finance runs spread_invoice
 role finance runs start_asset
+role finance runs start_budget
 role finance runs start_order_project
 role finance runs take_job
 role finance runs unmatch_line
@@ -1025,6 +1062,9 @@ role finance reads the report stock_on
 role finance reads the report till_sales
 role finance reads the report trial_balance
 role finance reads the report working_capital
+role finance reads the figures of cash
+role finance reads the figures of sales
+role finance reads the figures of spending
 role fulfillment starts at home
 role fulfillment opens advances
 role fulfillment opens asset_jobs
@@ -2759,6 +2799,7 @@ role sales opens quotes
 role sales opens recall_notices
 role sales opens recalls
 role sales opens reservations
+role sales opens sales_figures
 role sales opens scan
 role sales opens search
 role sales opens tasks
@@ -2986,6 +3027,7 @@ role sales runs win_deal
 role sales runs withdraw_leave
 role sales reads the report outcomes
 role sales reads the report pipeline
+role sales reads its own sales
 role store_manager starts at home
 role store_manager opens accounts
 role store_manager opens advances
@@ -3760,6 +3802,10 @@ action accept_quote needs quo_until gte today
 action activate_bom needs bom_status eq Draft Retired
 action activate_project needs prj_status eq Planned On hold
 action add_cash needs shf_status eq Open
+action add_freight needs rcp_goods not 0
+action add_freight can go without lco_bil_fk
+action add_freight can go without lco_amount
+action add_freight chooses lco_bil_fk from {"Scope":"freight"}
 action add_payslip needs pyr_status eq Draft
 action add_payslip needs pyr_slips not 0
 action add_payslip chooses psl_emp_fk from {"Scope":"active"}
@@ -3807,6 +3853,7 @@ action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
 action cancel_invoice needs inv_status to be "Draft"
 action cancel_job needs job_status eq Open In progress
+action cancel_landed needs lco_status to be "Draft"
 action cancel_order needs sor_status eq Draft Booked
 action cancel_project needs prj_status eq Planned Active On hold
 action cancel_purchase needs pur_status eq Requested Approved
@@ -3825,6 +3872,7 @@ action check_product chooses prd_cpl_delivery_fk from {"Scope":"active"}
 action check_product chooses prd_cpl_receipt_fk from {"Scope":"active"}
 action check_product chooses prd_cpl_work_fk from {"Scope":"active"}
 action close_again needs per_status to be "Open"
+action close_budget needs bdg_status to be "Active"
 action close_employment needs emp_status eq Leaving
 action close_employment needs emp_assets eq 0
 action close_employment needs emp_end lte today
@@ -3901,6 +3949,9 @@ action finish_task needs etk_status eq Open
 action finish_task can go without etk_note
 action finish_work needs wor_status eq Released In progress
 action finish_work can go without out_numbers
+action freight_bill needs bil_status eq Open Paid Credited
+action freight_bill needs bil_loose not 0
+action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
 action give_notice needs emp_status eq Active
 action give_notice can go without emp_reason
 action grant_leave needs emp_here not 0
@@ -3985,6 +4036,9 @@ action post_bill needs bil_status eq Draft
 action post_bill needs bil_amount not 0
 action post_invoice needs inv_status eq Draft
 action post_invoice needs inv_amount not 0
+action post_landed needs lco_status eq Draft
+action post_landed needs lco_rest eq 0
+action post_landed needs lco_shared not 0
 action prepare_run needs pyr_status eq Draft
 action prepare_run needs pyr_slips eq 0
 action propose_reminder needs acc_remind missing
@@ -4037,6 +4091,7 @@ action remit_return needs txr_balance not 0
 action remit_return can go without pay_bnk_fk
 action remit_return chooses pay_bnk_fk from {"First":true}
 action remove_asset needs ast_status eq Draft
+action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
 action reopen_issue needs iss_status eq Waiting Solved Closed
 action reopen_lead needs led_status eq Dropped
@@ -4145,6 +4200,7 @@ action start_asset needs ast_status eq Draft
 action start_asset can go without asm_loc_fk
 action start_asset can go without asm_usr_fk
 action start_asset can go without asm_reason
+action start_budget needs bdg_status to be "Draft"
 action start_checklist needs emp_here not 0
 action start_checklist chooses clr_chl_fk from {"Scope":"active"}
 action start_deal_project needs opp_stage eq closedWon
@@ -4265,6 +4321,15 @@ state ast_status changes only through actions
 state asv_status goes from  to Posted
 state asv_status changes only through actions
 state asv_status starts only through a workflow
+state bdg_status goes from  to Draft
+state bdg_status goes from Active to Closed
+state bdg_status goes from Closed to Active
+state bdg_status goes from Draft to Active
+state bdg_status can be edited in Draft
+state bdg_status can be edited in Active
+state bdg_status reaches Active through ["start_budget","reopen_budget"]
+state bdg_status reaches Closed through "close_budget"
+state bdg_status changes only through actions
 state bil_status goes from  to Draft
 state bil_status goes from  to Open
 state bil_status goes from Draft to Open
@@ -4283,6 +4348,7 @@ state bil_status freezes bil_date
 state bil_status freezes bil_ter_fk
 state bil_status freezes bil_prj_fk
 state bil_status freezes bil_rebill
+state bil_status freezes bil_dep_fk
 state bil_status reaches Cancelled through "cancel_bill"
 state bil_status reaches Credited through "return_receipt"
 state bil_status reaches Open through "post_bill"
@@ -4496,6 +4562,18 @@ state jpa_status changes only through actions
 state jpa_status starts only through a workflow
 state jrn_status goes from  to Posted
 state jrn_status changes only through actions
+state lco_status goes from  to Draft
+state lco_status goes from Draft to Posted
+state lco_status goes from Draft to Cancelled
+state lco_status can be edited in Draft
+state lco_status freezes lco_name
+state lco_status freezes lco_date
+state lco_status freezes lco_bil_fk
+state lco_status freezes lco_amount
+state lco_status freezes lco_by
+state lco_status reaches Cancelled through "cancel_landed"
+state lco_status reaches Posted through "post_landed"
+state lco_status changes only through actions
 state lea_status goes from  to Asked
 state lea_status goes from Approved to Withdrawn
 state lea_status goes from Asked to Approved
@@ -4657,6 +4735,7 @@ state pur_status freezes pur_reclaim
 state pur_status freezes pur_address
 state pur_status freezes pur_ter_fk
 state pur_status freezes pur_prj_fk
+state pur_status freezes pur_dep_fk
 state pur_status reaches Approved through "approve_purchase"
 state pur_status reaches Cancelled through "cancel_purchase"
 state pur_status reaches Closed through "close_purchase"

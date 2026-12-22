@@ -54,9 +54,9 @@ func TestRoleScreens(t *testing.T) {
 		"till":    "till" + shop,
 		"store":   "till home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots email_templates" + shop,
 		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search lots inspections recalls scan problems assets locations asset_jobs asset_plans asset_moves",
-		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works assets",
-		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search lots recalls recall_notices scan",
-		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search lots inspections quality recalls assets asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves scan",
+		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works assets landed_costs budgets spending",
+		"sales":   "sales_figures home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search lots recalls recall_notices scan",
+		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search lots inspections quality recalls assets asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves scan landed_costs budgets cash cash_plans sales_figures spending",
 		"plan":    "home inbox projects time timesheet tasks schedules invoices bills issues import search",
 		"team":    "home inbox projects time timesheet tasks search",
 		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
@@ -195,7 +195,7 @@ func TestRoleScreens(t *testing.T) {
 
 	// Finance posts entries but does not write orders.
 	a.token = "finance"
-	has(t, a.get("/bills/7"), "Spare tablets")
+	has(t, a.get("/bills/8"), "Spare tablets")
 	a.do("POST", "/api/postings", `{"jrn_name":"Bank fee","posting_lines":[{"jln_lac_fk":6100,"jln_debit":12},{"jln_lac_fk":1000,"jln_credit":12}]}`, 200)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 403)
 	has(t, a.get("/ledger"), "In balance")

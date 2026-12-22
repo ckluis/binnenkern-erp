@@ -1,0 +1,1 @@
+{{if not (same .n nil)}}<span class="grew" data-way="{{if .cost}}same{{else if gt .n 0.0}}up{{else if lt .n 0.0}}down{{else}}same{{end}}">{{if gt .n 0.0}}+{{end}}{{if lt .n 0.0}}−{{printf "%.0f" (difference 0.0 .n)}}{{else}}{{printf "%.0f" .n}}{{end}}%</span>{{else}}<span class="grew" data-way="same">New</span>{{end}}

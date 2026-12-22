@@ -1159,7 +1159,8 @@
       "supplier": 1,
       "requester": 1,
       "status": "Requested",
-      "address": "88 Larimer Street\nDenver, CO 80202"
+      "address": "88 Larimer Street\nDenver, CO 80202",
+      "dep_fk": 2
     },
     {
       "id": 2,
@@ -1168,7 +1169,9 @@
       "supplier": 2,
       "requester": 1,
       "status": "Approved",
-      "address": "2100 East 6th Street\nAustin, TX 78702"
+      "address": "2100 East 6th Street\nAustin, TX 78702",
+      "dep_fk": 2,
+      "due": "2027-01-12"
     },
     {
       "id": 3,
@@ -1177,7 +1180,8 @@
       "supplier": 3,
       "requester": 1,
       "status": "Received",
-      "address": "700 Fifth Avenue\nSeattle, WA 98104"
+      "address": "700 Fifth Avenue\nSeattle, WA 98104",
+      "dep_fk": 1
     },
     {
       "id": 4,
@@ -1186,7 +1190,8 @@
       "supplier": 6,
       "requester": 1,
       "status": "Received",
-      "address": "19 Mill Road\nAlbany, NY 12207"
+      "address": "19 Mill Road\nAlbany, NY 12207",
+      "dep_fk": 2
     },
     {
       "id": 5,
@@ -1195,7 +1200,8 @@
       "supplier": 5,
       "requester": 1,
       "status": "Received",
-      "address": "240 Canal Street\nChicago, IL 60606"
+      "address": "240 Canal Street\nChicago, IL 60606",
+      "dep_fk": 4
     },
     {
       "id": 6,
@@ -1204,7 +1210,9 @@
       "supplier": 6,
       "requester": 1,
       "status": "Approved",
-      "address": "19 Mill Road\nAlbany, NY 12207"
+      "address": "19 Mill Road\nAlbany, NY 12207",
+      "dep_fk": 2,
+      "due": "2027-01-05"
     },
     {
       "id": 7,
@@ -1213,7 +1221,9 @@
       "supplier": 7,
       "requester": 1,
       "status": "Requested",
-      "address": "505 Commerce Drive\nColumbus, OH 43215"
+      "address": "505 Commerce Drive\nColumbus, OH 43215",
+      "dep_fk": 2,
+      "due": "2027-01-25"
     },
     {
       "id": 8,
@@ -1222,7 +1232,8 @@
       "supplier": 3,
       "requester": 1,
       "status": "Received",
-      "address": "700 Fifth Avenue\nSeattle, WA 98104"
+      "address": "700 Fifth Avenue\nSeattle, WA 98104",
+      "dep_fk": 1
     }
   ],
   "bills": [
@@ -1235,7 +1246,8 @@
       "status": "Open",
       "due": "2026-12-30",
       "receipt": 3,
-      "ter_fk": 1
+      "ter_fk": 1,
+      "dep_fk": 1
     },
     {
       "id": 2,
@@ -1245,7 +1257,8 @@
       "purchase": 4,
       "status": "Paid",
       "due": "2026-11-25",
-      "receipt": 1
+      "receipt": 1,
+      "dep_fk": 2
     },
     {
       "id": 3,
@@ -1258,7 +1271,8 @@
       "receipt": 2,
       "ter_fk": 1,
       "project": 2,
-      "rebill": true
+      "rebill": true,
+      "dep_fk": 4
     },
     {
       "id": 4,
@@ -1268,7 +1282,8 @@
       "purchase": 6,
       "receipt": 4,
       "status": "Open",
-      "due": "2027-01-13"
+      "due": "2027-01-13",
+      "dep_fk": 2
     },
     {
       "id": 5,
@@ -1279,7 +1294,8 @@
       "status": "Open",
       "due": "2026-11-30",
       "receipt": 5,
-      "ter_fk": 1
+      "ter_fk": 1,
+      "dep_fk": 1
     },
     {
       "id": 6,
@@ -1290,7 +1306,19 @@
       "reference": "MSP-2701",
       "date": "2026-12-20",
       "ter_fk": 3,
-      "due": "2027-01-03"
+      "due": "2027-01-03",
+      "dep_fk": 5
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "name": "Air freight and duty, tablets",
+      "supplier": 4,
+      "status": "Open",
+      "date": "2026-12-17",
+      "due": "2027-01-16",
+      "reference": "HL-33018",
+      "ter_fk": 1
     }
   ],
   "postings": [
@@ -1696,6 +1724,14 @@
       "date": "2026-11-30",
       "pyr_fk": 1,
       "payment": 6
+    },
+    {
+      "id": 48,
+      "version": 1,
+      "name": "Air freight and duty, tablets",
+      "status": "Posted",
+      "date": "2026-12-17",
+      "bill": 7
     }
   ],
   "ledger": [
@@ -1824,7 +1860,8 @@
       "warranty": 120,
       "pgr_fk": 4,
       "counter": true,
-      "barcode": "0850012340014"
+      "barcode": "0850012340014",
+      "weight": 64
     },
     {
       "id": 2,
@@ -1903,7 +1940,8 @@
       "shelf": 365,
       "pgr_fk": 1,
       "counter": true,
-      "barcode": "0850012340069"
+      "barcode": "0850012340069",
+      "weight": 0.12
     },
     {
       "id": 7,
@@ -1925,7 +1963,8 @@
       "prefix": "GW-",
       "pgr_fk": 1,
       "counter": true,
-      "barcode": "0850012340076"
+      "barcode": "0850012340076",
+      "weight": 1.4
     },
     {
       "id": 8,
@@ -1945,7 +1984,8 @@
       "warranty": 24,
       "pgr_fk": 1,
       "counter": true,
-      "barcode": "0850012340083"
+      "barcode": "0850012340083",
+      "weight": 1.1
     },
     {
       "id": 9,
@@ -1964,7 +2004,8 @@
       "warranty": 24,
       "pgr_fk": 1,
       "counter": true,
-      "barcode": "0850012340090"
+      "barcode": "0850012340090",
+      "weight": 0.35
     },
     {
       "id": 10,
@@ -2053,7 +2094,8 @@
       "cost": 38,
       "sup_fk": 7,
       "days": 7,
-      "lot": 25
+      "lot": 25,
+      "weight": 6.5
     },
     {
       "id": 15,
@@ -3020,6 +3062,26 @@
       "price": 320.0,
       "lac_fk": 6300,
       "txc_fk": 1
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "bil_fk": 7,
+      "position": 1,
+      "name": "Air freight, 18 kg",
+      "quantity": 1,
+      "price": 360.0,
+      "lac_fk": 1270
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "bil_fk": 7,
+      "position": 2,
+      "name": "Import duty",
+      "quantity": 1,
+      "price": 540.0,
+      "lac_fk": 1270
     }
   ],
   "payments": [
@@ -3258,7 +3320,8 @@
       "position": 1,
       "lac_fk": 6200,
       "debit": 3200.0,
-      "credit": 0.0
+      "credit": 0.0,
+      "dep_fk": 1
     },
     {
       "id": 19,
@@ -3276,7 +3339,8 @@
       "position": 1,
       "lac_fk": 6000,
       "debit": 2100.0,
-      "credit": 0.0
+      "credit": 0.0,
+      "dep_fk": 2
     },
     {
       "id": 21,
@@ -3313,7 +3377,9 @@
       "position": 1,
       "lac_fk": 6100,
       "debit": 5780.0,
-      "credit": 0.0
+      "credit": 0.0,
+      "dep_fk": 4,
+      "prj_fk": 2
     },
     {
       "id": 25,
@@ -3553,7 +3619,8 @@
       "position": 2,
       "lac_fk": 6000,
       "debit": 0.0,
-      "credit": 180.0
+      "credit": 180.0,
+      "dep_fk": 2
     },
     {
       "id": 51,
@@ -3653,7 +3720,8 @@
       "position": 1,
       "lac_fk": 6200,
       "debit": 2480.0,
-      "credit": 0.0
+      "credit": 0.0,
+      "dep_fk": 1
     },
     {
       "id": 62,
@@ -4268,6 +4336,24 @@
       "net": 0.0,
       "settles": false,
       "bkl_cleared_fk": 11
+    },
+    {
+      "id": 127,
+      "version": 1,
+      "jrn_fk": 48,
+      "position": 1,
+      "lac_fk": 1270,
+      "debit": 900.0,
+      "credit": 0.0
+    },
+    {
+      "id": 128,
+      "version": 1,
+      "jrn_fk": 48,
+      "position": 2,
+      "lac_fk": 2000,
+      "debit": 0.0,
+      "credit": 900.0
     }
   ],
   "movements": [
@@ -6226,7 +6312,8 @@
       "ter_fk": 3,
       "auto": false,
       "day": 20,
-      "supplier": 8
+      "supplier": 8,
+      "dep_fk": 5
     },
     {
       "id": 2,
@@ -6238,7 +6325,8 @@
       "ter_fk": 1,
       "auto": true,
       "day": 31,
-      "supplier": 3
+      "supplier": 3,
+      "dep_fk": 1
     },
     {
       "id": 3,
@@ -6250,7 +6338,8 @@
       "ter_fk": 1,
       "auto": false,
       "day": 4,
-      "supplier": 5
+      "supplier": 5,
+      "dep_fk": 4
     }
   ],
   "recurring_bill_lines": [
@@ -14675,6 +14764,193 @@
       "rql_fk": 3,
       "name": "Calibration certificate",
       "quantity": 150
+    }
+  ],
+  "landed_costs": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Air freight and duty, tablets",
+      "status": "Draft",
+      "date": "2026-12-22",
+      "bil_fk": 7,
+      "amount": 900.0,
+      "by": "Value"
+    }
+  ],
+  "landed_cost_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "lco_fk": 1,
+      "position": 1,
+      "rcl_fk": 7,
+      "rcp_fk": 4,
+      "prd_fk": 8,
+      "name": "Rugged tablet",
+      "price": 795.0
+    }
+  ],
+  "budgets": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Operations, last quarter",
+      "status": "Active",
+      "from": "2026-10-01",
+      "until": "2026-12-31",
+      "dep_fk": 2,
+      "note": "Agreed with Maya in September. The site survey was not planned."
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Legal advice",
+      "status": "Active",
+      "from": "2026-07-01",
+      "until": "2026-12-31",
+      "dep_fk": 4,
+      "stop": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Office and software, 2026",
+      "status": "Active",
+      "from": "2026-01-01",
+      "until": "2026-12-31"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Operations, first half of 2027",
+      "status": "Active",
+      "from": "2027-01-01",
+      "until": "2027-06-30",
+      "dep_fk": 2
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Office and software, 2027",
+      "status": "Draft",
+      "from": "2027-01-01",
+      "until": "2027-12-31"
+    }
+  ],
+  "budget_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "bdg_fk": 1,
+      "position": 1,
+      "lac_fk": 6000,
+      "amount": 2500.0
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "bdg_fk": 1,
+      "position": 2,
+      "lac_fk": 6100,
+      "amount": 11000.0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "bdg_fk": 2,
+      "position": 1,
+      "lac_fk": 6100,
+      "amount": 6500.0
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "bdg_fk": 3,
+      "position": 1,
+      "lac_fk": 6200,
+      "amount": 12000.0
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "bdg_fk": 3,
+      "position": 2,
+      "lac_fk": 6300,
+      "amount": 16500.0
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "bdg_fk": 4,
+      "position": 1,
+      "lac_fk": 6000,
+      "amount": 6000.0
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "bdg_fk": 4,
+      "position": 2,
+      "lac_fk": 6100,
+      "amount": 15000.0
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "bdg_fk": 5,
+      "position": 1,
+      "lac_fk": 6200,
+      "amount": 42000.0
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "bdg_fk": 5,
+      "position": 2,
+      "lac_fk": 6300,
+      "amount": 51000.0
+    }
+  ],
+  "cash_plans": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Loan repayment, workshop",
+      "way": "Out",
+      "amount": 2400.0,
+      "next": "2027-01-05",
+      "every": "Month",
+      "until": "2028-12-31"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Delivery van",
+      "way": "Out",
+      "amount": 38500.0,
+      "next": "2027-02-10",
+      "every": "Once",
+      "note": "Offer of the dealer runs until the end of January."
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Training grant",
+      "way": "In",
+      "amount": 6000.0,
+      "next": "2027-01-28",
+      "every": "Once",
+      "note": "Second half, after the report."
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Liability insurance",
+      "way": "Out",
+      "amount": 1860.0,
+      "next": "2027-01-15",
+      "every": "Quarter"
     }
   ]
 }

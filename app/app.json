@@ -523,6 +523,15 @@
     },
     "approval_limits": {
       "": "apv_most"
+    },
+    "landed_costs": {
+      "": "-lco_id"
+    },
+    "budgets": {
+      "": "-bdg_from,bdg_name"
+    },
+    "cash_plans": {
+      "": "csp_next"
     }
   },
   "FeedbackWorkflows": {
@@ -1043,6 +1052,23 @@
         {
           "Field": "sor_held",
           "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_open",
+          "Op": "not",
           "Values": [
             "0"
           ]
@@ -1611,6 +1637,42 @@
             "0"
           ]
         }
+      ],
+      "freight": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "bil_unshared",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "loose": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "bil_loose",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -1903,6 +1965,15 @@
             "0"
           ]
         }
+      ],
+      "landable": [
+        {
+          "Field": "rcp_goods",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "returns": {
@@ -2149,6 +2220,15 @@
             "1"
           ]
         }
+      ],
+      "to_pay": [
+        {
+          "Field": "ivp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "bill_parts": {
@@ -2190,6 +2270,15 @@
           "Op": "gt",
           "Values": [
             "1"
+          ]
+        }
+      ],
+      "to_pay": [
+        {
+          "Field": "blp_open",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -2427,6 +2516,24 @@
             "Requested",
             "Approved",
             "Received"
+          ]
+        }
+      ],
+      "requested": [
+        {
+          "Field": "pul_state",
+          "Op": "eq",
+          "Values": [
+            "Requested"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "pul_state",
+          "Op": "eq",
+          "Values": [
+            "Approved"
           ]
         }
       ]
@@ -2937,6 +3044,44 @@
           "Op": "not",
           "Values": [
             "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "freight": [
+        {
+          "Field": "bll_lac_fk",
+          "Op": "eq",
+          "Values": [
+            "1270"
+          ]
+        },
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "counted": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
             "Open",
             "Paid",
             "Credited"
@@ -5702,6 +5847,16 @@
             "Paid"
           ]
         }
+      ],
+      "waiting": [
+        {
+          "Field": "exl_state",
+          "Op": "eq",
+          "Values": [
+            "Handed in",
+            "Approved"
+          ]
+        }
       ]
     },
     "advances": {
@@ -6509,6 +6664,171 @@
         {
           "Field": "sql_price",
           "Op": "present"
+        }
+      ]
+    },
+    "receipt_lines": {
+      "landable": [
+        {
+          "Field": "rcl_stocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "rcl_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "landed_cost_lines": {
+      "draft": [
+        {
+          "Field": "lcl_state",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "posted": [
+        {
+          "Field": "lcl_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
+    "landed_costs": {
+      "draft": [
+        {
+          "Field": "lco_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "posted": [
+        {
+          "Field": "lco_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "lco_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "lco_rest",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "lco_shared",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "budgets": {
+      "draft": [
+        {
+          "Field": "bdg_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "bdg_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "bdg_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ]
+    },
+    "budget_lines": {
+      "active": [
+        {
+          "Field": "bdl_state",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ]
+    },
+    "invoice_lines": {
+      "sold": [
+        {
+          "Field": "ivl_state",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ]
+    },
+    "sale_lines": {
+      "sold": [
+        {
+          "Field": "tsn_state",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ]
+    },
+    "cash_plans": {
+      "active": [
+        {
+          "Field": "csp_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "csp_active",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
         }
       ]
     }
@@ -10992,6 +11312,143 @@
       "Fields": [
         "apv_most"
       ]
+    },
+    {
+      "Title": "Add freight or duty to received goods",
+      "Terms": [
+        "add freight to received goods",
+        "add_freight",
+        "landed cost of a receipt"
+      ],
+      "Answer": "Open the receipt and choose Add freight or duty. The amount is spread over the goods by value, quantity or weight, and you see every part before you add it. Pick the bill if it was booked on Freight and duty to spread.",
+      "Link": "/receipts?scope=landable",
+      "Fields": [
+        "lco_amount"
+      ],
+      "Tool": "act_add_freight"
+    },
+    {
+      "Title": "Add a freight bill to goods",
+      "Terms": [
+        "add freight bill to goods",
+        "freight_bill",
+        "spread a freight bill"
+      ],
+      "Answer": "Open the bill of the carrier and choose Add to goods. Pick the receipt, and you see the part of every product before you book it. Book the bill on Freight and duty to spread to have this choice.",
+      "Link": "/bills?scope=freight",
+      "Fields": [
+        "bil_unshared"
+      ],
+      "Tool": "act_freight_bill"
+    },
+    {
+      "Title": "Post freight or duty",
+      "Terms": [
+        "post landed cost",
+        "post_landed",
+        "post freight"
+      ],
+      "Answer": "Open the freight or duty and choose Add to the goods. Goods that are still here become worth more. The part for goods that are gone is a cost at once.",
+      "Link": "/landed_costs?scope=draft",
+      "Fields": [
+        "lco_stock",
+        "lco_gone"
+      ],
+      "Tool": "act_post_landed"
+    },
+    {
+      "Title": "Cancel freight or duty",
+      "Terms": [
+        "cancel a landed cost",
+        "cancel_landed"
+      ],
+      "Answer": "Open the draft and choose Cancel. Nothing was booked.",
+      "Link": "/landed_costs?scope=draft",
+      "Fields": [
+        "lco_status"
+      ],
+      "Tool": "act_cancel_landed"
+    },
+    {
+      "Title": "Start a budget",
+      "Terms": [
+        "start a budget",
+        "start_budget",
+        "make a budget"
+      ],
+      "Answer": "Make a budget with accounts and amounts for a period, for a department, a project or everything, then choose Start this budget. Say whether people get a warning or are stopped when something goes over.",
+      "Link": "/budgets",
+      "Fields": [
+        "bdg_amount"
+      ],
+      "Tool": "act_start_budget"
+    },
+    {
+      "Title": "Close a budget",
+      "Terms": [
+        "close a budget",
+        "close_budget"
+      ],
+      "Answer": "Open the budget and choose Close.",
+      "Link": "/budgets?scope=active",
+      "Fields": [
+        "bdg_status"
+      ],
+      "Tool": "act_close_budget"
+    },
+    {
+      "Title": "Open a budget again",
+      "Terms": [
+        "open a budget again",
+        "reopen_budget"
+      ],
+      "Answer": "Open the closed budget and choose Open again.",
+      "Link": "/budgets?scope=closed",
+      "Fields": [
+        "bdg_status"
+      ],
+      "Tool": "act_reopen_budget"
+    },
+    {
+      "Title": "Copy a budget to another period",
+      "Terms": [
+        "copy a budget",
+        "copy_budget",
+        "budget for next year"
+      ],
+      "Answer": "Open the budget and choose Copy to another period. You get a draft with the same amounts.",
+      "Link": "/budgets",
+      "Fields": [
+        "bdg_from",
+        "bdg_until"
+      ],
+      "Tool": "act_copy_budget"
+    },
+    {
+      "Title": "See how much cash to expect",
+      "Terms": [
+        "expected cash",
+        "cash flow",
+        "cash next month"
+      ],
+      "Answer": "Expected cash shows per week or month what the banks and tills will hold, from open invoices and bills, orders, purchases, agreements, wages and tax. Add anything else under Planned by hand.",
+      "Link": "/cash",
+      "Fields": [
+        "csp_amount"
+      ]
+    },
+    {
+      "Title": "See sales by customer or product",
+      "Terms": [
+        "sales by customer",
+        "sales by product",
+        "margin by product"
+      ],
+      "Answer": "The sales figures compare a period with the one before, by customer, product, group or person. Choose a line to look closer.",
+      "Link": "/sales_figures",
+      "Fields": [
+        "ivl_amount"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -12044,7 +12501,9 @@
               "jln_debit": "$jln_credit",
               "jln_credit": "$jln_debit",
               "jln_txc_fk": "$jln_txc_fk",
-              "jln_net": "-$jln_net"
+              "jln_net": "-$jln_net",
+              "jln_dep_fk": "$jln_dep_fk",
+              "jln_prj_fk": "$jln_prj_fk"
             }
           }
         ]
@@ -12859,7 +13318,8 @@
           "bil_status": "Draft",
           "bil_sup_fk": "$bil_sup_fk",
           "bil_ter_fk": "$bil_ter_fk",
-          "bil_date": "$today"
+          "bil_date": "$today",
+          "bil_dep_fk": "$bil_dep_fk"
         },
         "Lines": [
           {
@@ -13437,7 +13897,8 @@
           "bil_sup_fk": "$rbl_sup_fk",
           "bil_rbl_fk": "$rbl_id",
           "bil_ter_fk": "$rbl_ter_fk",
-          "bil_date": "$rbl_next"
+          "bil_date": "$rbl_next",
+          "bil_dep_fk": "$rbl_dep_fk"
         },
         "Lines": [
           {
@@ -13508,7 +13969,8 @@
           "rbl_name": "$bil_name",
           "rbl_status": "Active",
           "rbl_sup_fk": "$bil_sup_fk",
-          "rbl_ter_fk": "$bil_ter_fk"
+          "rbl_ter_fk": "$bil_ter_fk",
+          "rbl_dep_fk": "$bil_dep_fk"
         },
         "Lines": [
           {
@@ -16459,6 +16921,177 @@
       "Set": {
         "sqo_kept": "$today"
       }
+    },
+    "post_landed": {
+      "Label": "Add to the goods",
+      "Description": "Raise the value of these goods by the freight or duty. The part for goods that are already gone becomes a cost now.",
+      "Resource": "landed_costs",
+      "Scope": "ready",
+      "Refusal": "Part of the amount is not spread. Give the goods a weight, or spread it another way.",
+      "Set": {
+        "lco_status": "Posted"
+      }
+    },
+    "cancel_landed": {
+      "Label": "Cancel",
+      "Description": "Drop this draft. Nothing was booked.",
+      "Resource": "landed_costs",
+      "Require": {
+        "lco_status": "Draft"
+      },
+      "Set": {
+        "lco_status": "Cancelled"
+      }
+    },
+    "add_freight": {
+      "Label": "Add freight or duty",
+      "Description": "Raise the value of these goods by what it took to get them here. You see the parts before anything is booked, and can add goods of other receipts.",
+      "Resource": "receipts",
+      "Scope": "landable",
+      "Refusal": "There are no goods for stock on this receipt.",
+      "Inputs": [
+        "lco_name",
+        "lco_bil_fk",
+        "lco_amount",
+        "lco_by"
+      ],
+      "Optional": [
+        "lco_bil_fk",
+        "lco_amount"
+      ],
+      "Suggest": {
+        "lco_name": "Freight for {rcp_name}",
+        "lco_by": "Value"
+      },
+      "Choices": {
+        "lco_bil_fk": {
+          "Scope": "freight"
+        }
+      },
+      "Creates": {
+        "Create": "landed_costs",
+        "Values": {
+          "lco_status": "Draft",
+          "lco_rcp_fk": "$rcp_id"
+        },
+        "Lines": [
+          {
+            "Into": "landed_cost_lines",
+            "Each": "receipt_lines",
+            "Link": "rcl_rcp_fk",
+            "Values": {
+              "lcl_rcl_fk": "$rcl_id"
+            },
+            "Scope": "landable"
+          }
+        ]
+      }
+    },
+    "freight_bill": {
+      "Label": "Add to goods",
+      "Description": "Raise the value of received goods by the freight and duty of this bill. You see the parts before anything is booked.",
+      "Resource": "bills",
+      "Scope": "loose",
+      "Refusal": "All freight and duty of this bill is on goods or in a draft.",
+      "Inputs": [
+        "lco_rcp_fk",
+        "lco_amount",
+        "lco_by"
+      ],
+      "Suggest": {
+        "lco_amount": "$bil_loose",
+        "lco_by": "Value"
+      },
+      "Choices": {
+        "lco_rcp_fk": {
+          "Scope": "landable"
+        }
+      },
+      "Creates": {
+        "Create": "landed_costs",
+        "Values": {
+          "lco_name": "$bil_name",
+          "lco_status": "Draft",
+          "lco_bil_fk": "$bil_id"
+        },
+        "Lines": [
+          {
+            "Into": "landed_cost_lines",
+            "Each": "receipt_lines",
+            "Match": {
+              "rcl_rcp_fk": "$lco_rcp_fk"
+            },
+            "Scope": "landable",
+            "Values": {
+              "lcl_rcl_fk": "$rcl_id"
+            }
+          }
+        ]
+      }
+    },
+    "start_budget": {
+      "Label": "Start this budget",
+      "Description": "Check purchases, bills and expenses against this budget from now on. What was already spent in its period counts too.",
+      "Resource": "budgets",
+      "Require": {
+        "bdg_status": "Draft"
+      },
+      "Set": {
+        "bdg_status": "Active"
+      }
+    },
+    "close_budget": {
+      "Label": "Close",
+      "Description": "Stop checking against this budget. It stays here to look back at.",
+      "Resource": "budgets",
+      "Require": {
+        "bdg_status": "Active"
+      },
+      "Set": {
+        "bdg_status": "Closed"
+      }
+    },
+    "reopen_budget": {
+      "Label": "Open again",
+      "Description": "Check against this budget again.",
+      "Resource": "budgets",
+      "Require": {
+        "bdg_status": "Closed"
+      },
+      "Set": {
+        "bdg_status": "Active"
+      }
+    },
+    "copy_budget": {
+      "Label": "Copy to another period",
+      "Description": "Make a new draft with the same accounts and amounts.",
+      "Resource": "budgets",
+      "Inputs": [
+        "bdg_name",
+        "bdg_from",
+        "bdg_until"
+      ],
+      "Suggest": {
+        "bdg_name": "$bdg_name"
+      },
+      "Creates": {
+        "Create": "budgets",
+        "Values": {
+          "bdg_dep_fk": "$bdg_dep_fk",
+          "bdg_prj_fk": "$bdg_prj_fk",
+          "bdg_stop": "$bdg_stop"
+        },
+        "Lines": [
+          {
+            "Into": "budget_lines",
+            "Each": "budget_lines",
+            "Values": {
+              "bdl_lac_fk": "$bdl_lac_fk",
+              "bdl_amount": "$bdl_amount"
+            }
+          }
+        ]
+      }
     }
   },
   "Policies": {
@@ -16869,7 +17502,11 @@
         "supplier_prices",
         "approval_limits",
         "quote_requests",
-        "supplier_quotes"
+        "supplier_quotes",
+        "landed_costs",
+        "budgets",
+        "cash_plans",
+        "departments"
       ],
       "Actions": [
         "collect_invoice",
@@ -16949,7 +17586,15 @@
         "pay_run",
         "allow_order",
         "set_limit",
-        "approve_purchase"
+        "approve_purchase",
+        "add_freight",
+        "freight_bill",
+        "post_landed",
+        "cancel_landed",
+        "start_budget",
+        "close_budget",
+        "reopen_budget",
+        "copy_budget"
       ],
       "Reports": [
         "working_capital",
@@ -17043,7 +17688,13 @@
         "customer_groups",
         "approval_limits",
         "quote_requests",
-        "supplier_quotes"
+        "supplier_quotes",
+        "landed_costs",
+        "budgets",
+        "cash",
+        "cash_plans",
+        "sales_figures",
+        "spending"
       ],
       "Create": [
         "postings",
@@ -17072,7 +17723,10 @@
         "product_groups",
         "price_lists",
         "prices",
-        "customer_groups"
+        "customer_groups",
+        "landed_costs",
+        "budgets",
+        "cash_plans"
       ],
       "Edit": [
         "ledger",
@@ -17098,7 +17752,10 @@
         "product_groups",
         "price_lists",
         "prices",
-        "customer_groups"
+        "customer_groups",
+        "landed_costs",
+        "budgets",
+        "cash_plans"
       ],
       "Email": [
         "invoices",
@@ -17111,6 +17768,11 @@
       ],
       "Only": {
         "tasks": "project_work"
+      },
+      "Figures": {
+        "sales": "",
+        "spending": "",
+        "cash": ""
       }
     },
     "buyer": {
@@ -17150,7 +17812,10 @@
         "supplier_prices",
         "quote_requests",
         "supplier_quotes",
-        "approval_limits"
+        "approval_limits",
+        "landed_costs",
+        "budgets",
+        "departments"
       ],
       "Actions": [
         "approve_purchase",
@@ -17182,7 +17847,9 @@
         "decline_request",
         "ask_again",
         "order_offer",
-        "keep_prices"
+        "keep_prices",
+        "add_freight",
+        "cancel_landed"
       ],
       "Reports": [
         "stock",
@@ -17216,7 +17883,10 @@
         "quote_requests",
         "supplier_quotes",
         "supplier_prices",
-        "approval_limits"
+        "approval_limits",
+        "landed_costs",
+        "budgets",
+        "spending"
       ],
       "Create": [
         "purchases",
@@ -17225,7 +17895,8 @@
         "problems",
         "works",
         "quote_requests",
-        "supplier_prices"
+        "supplier_prices",
+        "landed_costs"
       ],
       "Edit": [
         "purchases",
@@ -17235,7 +17906,8 @@
         "works",
         "quote_requests",
         "supplier_quotes",
-        "supplier_prices"
+        "supplier_prices",
+        "landed_costs"
       ],
       "Email": [
         "purchases",
@@ -17247,6 +17919,9 @@
         "assets": [
           "ast_emp_fk"
         ]
+      },
+      "Figures": {
+        "spending": ""
       }
     },
     "sales": {
@@ -17342,7 +18017,8 @@
         "recall_notices",
         "scan",
         "price_lists",
-        "customer_groups"
+        "customer_groups",
+        "sales_figures"
       ],
       "Create": [
         "quotes",
@@ -17421,6 +18097,9 @@
           "prd_sup_work_fk",
           "prd_asc_fk"
         ]
+      },
+      "Figures": {
+        "sales": "person"
       }
     },
     "team": {
@@ -19256,7 +19935,8 @@
               "bil_due": "$in30days",
               "bil_ter_fk": "$pur_ter_fk",
               "bil_reclaim": "$pur_reclaim",
-              "bil_prj_fk": "$pur_prj_fk"
+              "bil_prj_fk": "$pur_prj_fk",
+              "bil_dep_fk": "$pur_dep_fk"
             },
             "Lines": [
               {
@@ -19376,7 +20056,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$rcl_pul_fk.pul_lac_fk",
-                  "jln_debit": "$rcl_expense"
+                  "jln_debit": "$rcl_expense",
+                  "jln_dep_fk": "$pur_dep_fk",
+                  "jln_prj_fk": "$pur_prj_fk"
                 }
               },
               {
@@ -19777,7 +20459,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$rtl_lac_buy_fk",
-                  "jln_credit": "$rtl_expense"
+                  "jln_credit": "$rtl_expense",
+                  "jln_dep_fk": "$rcp_pur_fk.pur_dep_fk",
+                  "jln_prj_fk": "$rcp_pur_fk.pur_prj_fk"
                 }
               },
               {
@@ -20300,7 +20984,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$bll_lac_fk",
-                  "jln_debit": "$bll_landed"
+                  "jln_debit": "$bll_landed",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
                 }
               },
               {
@@ -20367,7 +21053,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$bll_lac_fk",
-                  "jln_credit": "$bll_landed"
+                  "jln_credit": "$bll_landed",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
                 }
               },
               {
@@ -22468,7 +23156,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$new.deferrals.dfr_lac_fk",
-                  "jln_credit": "$new.deferrals.dfr_amount"
+                  "jln_credit": "$new.deferrals.dfr_amount",
+                  "jln_dep_fk": "$new.deferrals.dfr_dep_fk",
+                  "jln_prj_fk": "$new.deferrals.dfr_prj_fk"
                 }
               }
             ]
@@ -22532,7 +23222,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$dfp_dfr_fk.dfr_lac_fk",
-                  "jln_debit": "$dfp_cost"
+                  "jln_debit": "$dfp_cost",
+                  "jln_dep_fk": "$dfp_dfr_fk.dfr_dep_fk",
+                  "jln_prj_fk": "$dfp_dfr_fk.dfr_prj_fk"
                 }
               },
               {
@@ -22556,7 +23248,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$dfp_dfr_fk.dfr_lac_fk",
-                  "jln_credit": "$dfp_income"
+                  "jln_credit": "$dfp_income",
+                  "jln_dep_fk": "$dfp_dfr_fk.dfr_dep_fk",
+                  "jln_prj_fk": "$dfp_dfr_fk.dfr_prj_fk"
                 }
               }
             ]
@@ -22598,7 +23292,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$dfr_lac_fk",
-                  "jln_debit": "$new.deferral_parts.dfp_cost"
+                  "jln_debit": "$new.deferral_parts.dfp_cost",
+                  "jln_dep_fk": "$dfr_dep_fk",
+                  "jln_prj_fk": "$dfr_prj_fk"
                 }
               },
               {
@@ -22622,7 +23318,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$dfr_lac_fk",
-                  "jln_credit": "$new.deferral_parts.dfp_income"
+                  "jln_credit": "$new.deferral_parts.dfp_income",
+                  "jln_dep_fk": "$dfr_dep_fk",
+                  "jln_prj_fk": "$dfr_prj_fk"
                 }
               }
             ]
@@ -22733,7 +23431,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$exl_lac_fk",
-                  "jln_debit": "$exl_net"
+                  "jln_debit": "$exl_net",
+                  "jln_dep_fk": "$exc_dep_fk",
+                  "jln_prj_fk": "$exl_prj_fk"
                 },
                 "Each": "expense_lines",
                 "Merge": true
@@ -23694,6 +24394,66 @@
               "spr_price": "$sql_price",
               "spr_until": "$sqo_valid"
             }
+          }
+        }
+      ]
+    },
+    "post_landed_documents": {
+      "Resource": "landed_costs",
+      "On": "post_landed",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "landed_cost_lines",
+            "If": "$lcl_stock",
+            "Values": {
+              "mov_name": "$lco_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$lcl_prd_fk",
+              "mov_date": "$lco_date",
+              "mov_added": "$lcl_stock",
+              "mov_lco_fk": "$lco_id",
+              "mov_whs_fk": "$lcl_rcp_fk.rcp_whs_into_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lco_date",
+              "jrn_name": "$lco_name",
+              "jrn_lco_fk": "$lco_id",
+              "jrn_bil_fk": "$lco_bil_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$lco_stock"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$lco_gone"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1270,
+                  "jln_credit": "$lco_shared"
+                }
+              }
+            ]
           }
         }
       ]
@@ -25186,6 +25946,54 @@
       "role": "buyer",
       "expect": "available",
       "tool": "act_keep_prices"
+    },
+    "freight_bill": {
+      "question": "How do I add a freight bill to goods?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_freight_bill"
+    },
+    "add_freight": {
+      "question": "How do I add freight to received goods?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_add_freight"
+    },
+    "post_landed": {
+      "question": "How do I post landed cost?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_post_landed"
+    },
+    "cancel_landed": {
+      "question": "How do I cancel a landed cost?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_cancel_landed"
+    },
+    "start_budget": {
+      "question": "How do I start a budget?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_start_budget"
+    },
+    "close_budget": {
+      "question": "How do I close a budget?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_close_budget"
+    },
+    "reopen_budget": {
+      "question": "How do I open a budget again?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reopen_budget"
+    },
+    "copy_budget": {
+      "question": "How do I copy a budget?",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_copy_budget"
     }
   },
   "Stewards": {
@@ -25417,6 +26225,7 @@
         "pur_name",
         "pur_sup_fk",
         "pur_prj_fk",
+        "pur_dep_fk",
         "pur_whs_fk",
         "pur_due",
         "pur_ter_fk",
@@ -25467,6 +26276,7 @@
         "bil_name",
         "bil_sup_fk",
         "bil_prj_fk",
+        "bil_dep_fk",
         "bil_rebill",
         "bil_reference",
         "bil_date",
@@ -25589,6 +26399,7 @@
       "Columns": [
         "jln_lac_fk",
         "jln_memo",
+        "jln_dep_fk",
         "jln_debit",
         "jln_credit"
       ]
@@ -25655,7 +26466,8 @@
         "rcl_price",
         "rcl_rate",
         "rcl_amount"
-      ]
+      ],
+      "Title": "rcl_name"
     },
     "counts": {
       "Title": "cnt_reason",
@@ -26135,6 +26947,7 @@
       "Columns": [
         "rbl_name",
         "rbl_sup_fk",
+        "rbl_dep_fk",
         "rbl_every",
         "rbl_next",
         "rbl_until",
@@ -27812,6 +28625,108 @@
         "apv_usr_fk",
         "apv_most"
       ]
+    },
+    "landed_costs": {
+      "Title": "lco_name",
+      "State": "lco_status",
+      "Value": "lco_amount",
+      "Views": [
+        "draft",
+        "posted"
+      ],
+      "List": [
+        "lco_name",
+        "lco_status",
+        "lco_date",
+        "lco_bil_fk",
+        "lco_by",
+        "lco_amount"
+      ],
+      "Columns": [
+        "lco_name",
+        "lco_date",
+        "lco_bil_fk",
+        "lco_amount",
+        "lco_by"
+      ],
+      "Totals": [
+        "lco_shared",
+        "lco_rest",
+        "lco_stock",
+        "lco_gone"
+      ]
+    },
+    "landed_cost_lines": {
+      "Title": "lcl_name",
+      "Columns": [
+        "lcl_rcl_fk",
+        "lcl_quantity",
+        "lcl_value",
+        "lcl_share",
+        "lcl_extra"
+      ]
+    },
+    "budgets": {
+      "Title": "bdg_name",
+      "State": "bdg_status",
+      "Value": "bdg_amount",
+      "Views": [
+        "active",
+        "draft",
+        "closed"
+      ],
+      "List": [
+        "bdg_name",
+        "bdg_status",
+        "bdg_dep_fk",
+        "bdg_from",
+        "bdg_until",
+        "bdg_amount"
+      ],
+      "Columns": [
+        "bdg_name",
+        "bdg_from",
+        "bdg_until",
+        "bdg_dep_fk",
+        "bdg_prj_fk",
+        "bdg_stop",
+        "bdg_note"
+      ],
+      "Totals": [
+        "bdg_amount"
+      ]
+    },
+    "budget_lines": {
+      "Columns": [
+        "bdl_lac_fk",
+        "bdl_amount"
+      ]
+    },
+    "cash_plans": {
+      "Title": "csp_name",
+      "Value": "csp_amount",
+      "Views": [
+        "active",
+        "done"
+      ],
+      "List": [
+        "csp_name",
+        "csp_way",
+        "csp_next",
+        "csp_every",
+        "csp_amount",
+        "csp_active"
+      ],
+      "Columns": [
+        "csp_name",
+        "csp_way",
+        "csp_amount",
+        "csp_next",
+        "csp_every",
+        "csp_until",
+        "csp_active",
+        "csp_note"
+      ]
     }
   },
   "Quality": {
@@ -28017,7 +28932,8 @@
         "pur_reclaim",
         "pur_address",
         "pur_ter_fk",
-        "pur_prj_fk"
+        "pur_prj_fk",
+        "pur_dep_fk"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -28066,7 +28982,8 @@
         "bil_date",
         "bil_ter_fk",
         "bil_prj_fk",
-        "bil_rebill"
+        "bil_rebill",
+        "bil_dep_fk"
       ]
     },
     "pay_status": {
@@ -29581,6 +30498,62 @@
         "sqo_extra",
         "sqo_notes"
       ]
+    },
+    "lco_status": {
+      "Resource": "landed_costs",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Posted",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Posted": "post_landed",
+        "Cancelled": "cancel_landed"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "lco_name",
+        "lco_date",
+        "lco_bil_fk",
+        "lco_amount",
+        "lco_by"
+      ]
+    },
+    "bdg_status": {
+      "Resource": "budgets",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Active"
+        ],
+        "Active": [
+          "Closed"
+        ],
+        "Closed": [
+          "Active"
+        ]
+      },
+      "Via": {
+        "Active": [
+          "start_budget",
+          "reopen_budget"
+        ],
+        "Closed": "close_budget"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft",
+        "Active"
+      ]
     }
   },
   "Lines": {
@@ -29882,6 +30855,20 @@
       "Link": "sql_sqo_fk",
       "Position": "sql_position",
       "Minimum": 1
+    },
+    "landed_cost_lines": {
+      "Parent": "landed_costs",
+      "Link": "lcl_lco_fk",
+      "Position": "lcl_position",
+      "Minimum": 1,
+      "Maximum": 200
+    },
+    "budget_lines": {
+      "Parent": "budgets",
+      "Link": "bdl_bdg_fk",
+      "Position": "bdl_position",
+      "Minimum": 1,
+      "Maximum": 100
     }
   },
   "Records": {
@@ -30058,6 +31045,12 @@
         "lac_id": 6900,
         "lac_name": "Cash differences",
         "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1270,
+        "lac_name": "Freight and duty to spread",
+        "lac_type": "Asset",
         "lac_direct": false
       }
     ],
@@ -31969,6 +32962,34 @@
         "Value": "bil_balance",
         "Detail": "bil_sup_fk",
         "Ahead": 7
+      },
+      {
+        "Name": "freight_to_spread",
+        "Label": "Freight still to spread",
+        "Resource": "bills",
+        "Scope": "loose",
+        "Actions": [
+          "freight_bill"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Detail": "bil_sup_fk bil_unshared"
+      },
+      {
+        "Name": "landed_to_post",
+        "Label": "Freight ready to add to goods",
+        "Resource": "landed_costs",
+        "Scope": "ready",
+        "Actions": [
+          "post_landed"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Detail": "lco_amount"
       },
       {
         "Name": "refunds_to_send",
@@ -34013,5 +35034,469 @@
       "approve_advance",
       "decline_advance"
     ]
+  },
+  "Envelopes": {
+    "budget": {
+      "Label": "Budget",
+      "Resource": "budget_lines",
+      "Scope": "active",
+      "Amount": "bdl_amount",
+      "From": "bdl_from",
+      "Until": "bdl_until",
+      "Stop": "bdl_stop",
+      "Holds": [
+        "purchases",
+        "bills",
+        "expense_claims"
+      ],
+      "By": {
+        "account": "bdl_lac_fk",
+        "department": "bdl_dep_fk",
+        "project": "bdl_prj_fk"
+      },
+      "Sources": [
+        {
+          "Name": "spent",
+          "Label": "Spent",
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Sums": {
+            "amount": "jln_change"
+          },
+          "By": {
+            "account": "jln_lac_fk",
+            "department": "jln_dep_fk",
+            "project": "jln_prj_fk"
+          }
+        },
+        {
+          "Name": "ordered",
+          "Label": "Ordered",
+          "Resource": "purchase_lines",
+          "Scope": "approved",
+          "Date": "pul_pur_fk.pur_due",
+          "Sums": {
+            "amount": "pul_ahead"
+          },
+          "By": {
+            "account": "pul_lac_fk",
+            "department": "pul_pur_fk.pur_dep_fk",
+            "project": "pul_pur_fk.pur_prj_fk"
+          }
+        },
+        {
+          "Name": "requested",
+          "Label": "Requested",
+          "Resource": "purchase_lines",
+          "Scope": "requested",
+          "Date": "pul_pur_fk.pur_due",
+          "Sums": {
+            "amount": "pul_ahead"
+          },
+          "By": {
+            "account": "pul_lac_fk",
+            "department": "pul_pur_fk.pur_dep_fk",
+            "project": "pul_pur_fk.pur_prj_fk"
+          },
+          "Planned": true
+        },
+        {
+          "Name": "drafts",
+          "Label": "Draft bills",
+          "Resource": "bill_lines",
+          "Scope": "draft",
+          "Date": "bll_bil_fk.bil_date",
+          "Sums": {
+            "amount": "bll_landed"
+          },
+          "By": {
+            "account": "bll_lac_fk",
+            "department": "bll_bil_fk.bil_dep_fk",
+            "project": "bll_bil_fk.bil_prj_fk"
+          },
+          "Planned": true
+        },
+        {
+          "Name": "claims",
+          "Label": "Expenses handed in",
+          "Resource": "expense_lines",
+          "Scope": "waiting",
+          "Date": "exl_exc_fk.exc_date",
+          "Sums": {
+            "amount": "exl_net"
+          },
+          "By": {
+            "account": "exl_lac_fk",
+            "department": "exl_exc_fk.exc_dep_fk",
+            "project": "exl_prj_fk"
+          },
+          "Planned": true
+        }
+      ]
+    }
+  },
+  "Analyses": {
+    "sales": {
+      "Label": "Sales",
+      "Description": "What was invoiced and sold in the shop, less what customers sent back. Amounts are without tax. The cost is that of goods from stock.",
+      "Sources": [
+        {
+          "Resource": "invoice_lines",
+          "Date": "ivl_inv_fk.inv_issued",
+          "Sums": {
+            "net": "ivl_amount",
+            "quantity": "ivl_quantity",
+            "cost": "ivl_cost"
+          },
+          "By": {
+            "customer": "ivl_inv_fk.inv_acc_fk",
+            "group": "ivl_inv_fk.inv_acc_fk.acc_cgr_fk",
+            "product": "ivl_dll_fk.dll_prd_fk, ivl_prd_fk",
+            "kind": "ivl_dll_fk.dll_prd_fk.prd_pgr_fk, ivl_prd_fk.prd_pgr_fk",
+            "person": "ivl_inv_fk.inv_acc_fk.acc_usr_owner_fk"
+          },
+          "Scope": "sold"
+        },
+        {
+          "Resource": "credit_lines",
+          "Date": "crl_crd_fk.crd_date",
+          "Sums": {
+            "net": "-crl_amount",
+            "quantity": "-crl_quantity",
+            "cost": "-crl_cost"
+          },
+          "By": {
+            "customer": "crl_crd_fk.crd_acc_fk",
+            "group": "crl_crd_fk.crd_acc_fk.acc_cgr_fk",
+            "product": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk, crl_ivl_fk.ivl_prd_fk",
+            "kind": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk.prd_pgr_fk, crl_ivl_fk.ivl_prd_fk.prd_pgr_fk",
+            "person": "crl_crd_fk.crd_acc_fk.acc_usr_owner_fk"
+          }
+        },
+        {
+          "Resource": "sale_lines",
+          "Date": "tsn_tsl_fk.tsl_date",
+          "Sums": {
+            "net": "tsn_amount",
+            "quantity": "tsn_quantity",
+            "cost": "tsn_cost"
+          },
+          "By": {
+            "customer": "tsn_tsl_fk.tsl_acc_fk",
+            "group": "tsn_tsl_fk.tsl_acc_fk.acc_cgr_fk",
+            "product": "tsn_prd_fk",
+            "kind": "tsn_prd_fk.prd_pgr_fk",
+            "person": "tsn_tsl_fk.tsl_acc_fk.acc_usr_owner_fk"
+          },
+          "Scope": "sold"
+        },
+        {
+          "Resource": "sale_return_lines",
+          "Date": "trl_trt_fk.trt_date",
+          "Sums": {
+            "net": "-trl_amount",
+            "quantity": "-trl_quantity",
+            "cost": "-trl_cost"
+          },
+          "By": {
+            "customer": "trl_trt_fk.trt_acc_fk",
+            "group": "trl_trt_fk.trt_acc_fk.acc_cgr_fk",
+            "product": "trl_prd_fk",
+            "kind": "trl_prd_fk.prd_pgr_fk",
+            "person": "trl_trt_fk.trt_acc_fk.acc_usr_owner_fk"
+          }
+        }
+      ],
+      "Measures": [
+        {
+          "Name": "net",
+          "Label": "Sales"
+        },
+        {
+          "Name": "quantity",
+          "Label": "Units"
+        },
+        {
+          "Name": "cost",
+          "Label": "Cost of goods"
+        },
+        {
+          "Name": "margin",
+          "Label": "Margin",
+          "Left": "net",
+          "Right": "cost",
+          "Op": "difference"
+        },
+        {
+          "Name": "rate",
+          "Label": "Margin %",
+          "Left": "margin",
+          "Right": "net",
+          "Op": "percent"
+        }
+      ],
+      "Subjects": [
+        {
+          "Name": "customer",
+          "Label": "Customer",
+          "None": "Customers in the shop"
+        },
+        {
+          "Name": "product",
+          "Label": "Product",
+          "None": "Work and other lines"
+        },
+        {
+          "Name": "kind",
+          "Label": "Product group",
+          "None": "Without a group"
+        },
+        {
+          "Name": "group",
+          "Label": "Customer group",
+          "None": "Without a group"
+        },
+        {
+          "Name": "person",
+          "Label": "Account owner",
+          "None": "Nobody"
+        }
+      ]
+    },
+    "spending": {
+      "Label": "Spending",
+      "Description": "What suppliers billed, less what went back. Amounts are without tax that you get back.",
+      "Sources": [
+        {
+          "Resource": "bill_lines",
+          "Scope": "counted",
+          "Date": "bll_bil_fk.bil_date",
+          "Sums": {
+            "net": "bll_landed"
+          },
+          "By": {
+            "supplier": "bll_bil_fk.bil_sup_fk",
+            "account": "bll_lac_fk",
+            "department": "bll_bil_fk.bil_dep_fk",
+            "project": "bll_bil_fk.bil_prj_fk"
+          }
+        },
+        {
+          "Resource": "return_lines",
+          "Date": "rtl_ret_fk.ret_date",
+          "Sums": {
+            "net": "-rtl_landed"
+          },
+          "By": {
+            "supplier": "rtl_ret_fk.ret_sup_fk",
+            "account": "rtl_lac_buy_fk",
+            "department": "rtl_ret_fk.ret_bil_fk.bil_dep_fk",
+            "project": "rtl_ret_fk.ret_bil_fk.bil_prj_fk"
+          }
+        }
+      ],
+      "Measures": [
+        {
+          "Name": "net",
+          "Label": "Spent"
+        }
+      ],
+      "Subjects": [
+        {
+          "Name": "supplier",
+          "Label": "Supplier"
+        },
+        {
+          "Name": "account",
+          "Label": "Account"
+        },
+        {
+          "Name": "department",
+          "Label": "Department",
+          "None": "Without a department"
+        },
+        {
+          "Name": "project",
+          "Label": "Project",
+          "None": "Without a project"
+        }
+      ]
+    }
+  },
+  "Outlooks": {
+    "cash": {
+      "Label": "Expected cash",
+      "Description": "What the banks and tills hold today, with everything that is expected to come in and go out.",
+      "Account": "account",
+      "Opening": {
+        "Resource": "posting_lines",
+        "Date": "jln_jrn_fk.jrn_date",
+        "Sums": {
+          "amount": "jln_change"
+        },
+        "By": {
+          "account": "jln_lac_fk"
+        }
+      },
+      "Accounts": [
+        "banks.bnk_lac_fk",
+        "tills.til_lac_fk",
+        "tills.til_lac_safe_fk"
+      ],
+      "Sources": [
+        {
+          "Name": "invoices",
+          "Label": "Open invoices",
+          "Resource": "invoice_parts",
+          "Scope": "to_pay",
+          "Amount": "ivp_open",
+          "Date": "ivp_due",
+          "Late": true,
+          "Party": "ivp_acc_fk"
+        },
+        {
+          "Name": "orders",
+          "Label": "Orders to deliver",
+          "Resource": "orders",
+          "Scope": "to_invoice",
+          "Amount": "sor_open",
+          "Date": "sor_due",
+          "Terms": "sor_ter_fk",
+          "Plan": "invoice_parts",
+          "Late": true,
+          "Party": "sor_acc_fk"
+        },
+        {
+          "Name": "agreements",
+          "Label": "Recurring invoices",
+          "Resource": "recurring_invoices",
+          "Scope": "active",
+          "Amount": "rin_amount",
+          "Date": "rin_next",
+          "Terms": "rin_ter_fk",
+          "Plan": "invoice_parts",
+          "Late": true,
+          "Repeat": {
+            "Every": "rin_every",
+            "Steps": {
+              "Week": "7d",
+              "Two weeks": "14d",
+              "Month": "1m",
+              "Quarter": "3m",
+              "Half year": "6m",
+              "Year": "12m"
+            },
+            "Day": "rin_day",
+            "Until": "rin_until"
+          },
+          "Party": "rin_acc_fk"
+        },
+        {
+          "Name": "tax_back",
+          "Label": "Tax to get back",
+          "Resource": "tax_returns",
+          "Scope": "to_collect",
+          "Amount": "txr_balance",
+          "Date": "txr_filed"
+        },
+        {
+          "Name": "bills",
+          "Label": "Open bills",
+          "Resource": "bill_parts",
+          "Scope": "to_pay",
+          "Amount": "blp_open",
+          "Date": "blp_due",
+          "Out": true,
+          "Party": "blp_sup_fk"
+        },
+        {
+          "Name": "purchases",
+          "Label": "Approved purchases",
+          "Resource": "purchases",
+          "Scope": "approved",
+          "Amount": "pur_open",
+          "Date": "pur_due",
+          "Terms": "pur_ter_fk",
+          "Plan": "bill_parts",
+          "Out": true,
+          "Party": "pur_sup_fk"
+        },
+        {
+          "Name": "contracts",
+          "Label": "Recurring bills",
+          "Resource": "recurring_bills",
+          "Scope": "active",
+          "Amount": "rbl_amount",
+          "Date": "rbl_next",
+          "Terms": "rbl_ter_fk",
+          "Plan": "bill_parts",
+          "Out": true,
+          "Repeat": {
+            "Every": "rbl_every",
+            "Steps": {
+              "Week": "7d",
+              "Two weeks": "14d",
+              "Month": "1m",
+              "Quarter": "3m",
+              "Half year": "6m",
+              "Year": "12m"
+            },
+            "Day": "rbl_day",
+            "Until": "rbl_until"
+          },
+          "Party": "rbl_sup_fk"
+        },
+        {
+          "Name": "wages",
+          "Label": "Wages",
+          "Resource": "pay_runs",
+          "Scope": "approved",
+          "Amount": "pyr_net",
+          "Date": "pyr_date",
+          "Out": true
+        },
+        {
+          "Name": "expenses",
+          "Label": "Expenses to pay back",
+          "Resource": "expense_claims",
+          "Scope": "booked",
+          "Amount": "exc_due",
+          "Date": "exc_date",
+          "Out": true,
+          "Party": "exc_emp_fk"
+        },
+        {
+          "Name": "tax",
+          "Label": "Sales tax",
+          "Resource": "tax_returns",
+          "Scope": "to_pay",
+          "Amount": "txr_balance",
+          "Date": "txr_filed",
+          "Out": true
+        },
+        {
+          "Name": "plans",
+          "Label": "Planned by hand",
+          "Resource": "cash_plans",
+          "Scope": "active",
+          "Amount": "csp_amount",
+          "Date": "csp_next",
+          "Direction": "csp_way",
+          "Outward": [
+            "Out"
+          ],
+          "Repeat": {
+            "Every": "csp_every",
+            "Steps": {
+              "Week": "7d",
+              "Month": "1m",
+              "Quarter": "3m",
+              "Year": "12m"
+            },
+            "Until": "csp_until"
+          }
+        }
+      ]
+    }
   }
 }
