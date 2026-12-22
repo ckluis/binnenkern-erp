@@ -161,4 +161,9 @@ go test ./...
 bash postgres.sh
 ```
 
-The second command needs a local PostgreSQL server that lets you create databases. It removes its test database when it finishes.
+The second command needs a local PostgreSQL server that lets you create databases. It removes its test database when it finishes. Both also run on GitHub after every push.
+
+Two saved lists show what a change does to the rules. When a difference is meant, save the list again and commit it with the change.
+
+- `app/rights.txt` says what each role may open, read, change and run, and what holds every action back: `go run ../binnenkern/cmd/binnenkern rights -app app -save app/rights.txt`
+- `testdata/offers.txt` says in which states of the example each action is offered: `BK_SAVE=1 go test -run TestOffers .`
