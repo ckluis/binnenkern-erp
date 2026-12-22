@@ -12,9 +12,11 @@
   <workspace-nav></workspace-nav>
   <section id="center">
     <workspace-bar></workspace-bar>
-    <div id="content" data-region="collection">
+    <div id="content" data-region="collection" data-watch="tasks projects time users opportunities accounts">
       <collection-toolbar></collection-toolbar>
-      <div class="scroll" data-scroll><task-table select="selected"></task-table></div>
+      {{if eq (query "mode") "board"}}<task-board></task-board>
+      {{else if eq (query "mode") "plan"}}<div class="scroll planpage">{{template "plan-view" (dict "route" "tasks" "rows" .allRows)}}</div>
+      {{else}}<div class="scroll" data-scroll><task-table select="selected"></task-table></div>{{end}}
     </div>
   </section>
   <record-panel record="selected"></record-panel>

@@ -1,0 +1,19 @@
+{{$rows := .allRows}}{{$here := index . "project"}}<div class="board" data-scroll>
+  {{range $index,$code := list "To do" "In progress" "Review" "Done"}}
+    {{$tasks := list}}{{if eq $code "Done"}}{{$tasks = orderBy (where $rows "tsk_done" "eq" true) "-tsk_dueDate"}}{{else}}{{$tasks = orderBy (where (where $rows "tsk_done" "eq" false) "tsk_stage" "eq" $code) "tsk_dueDate"}}{{end}}
+    <section aria-label="{{$code}}" {{if eq $code "Done"}}data-lane="true" data-field="tsk_done"{{else}}data-lane="{{$code}}" data-field="tsk_stage" data-with="tsk_done=false"{{end}}>
+      <header><span class="stage"><i class="s{{if eq $code "Done"}}4{{else}}{{$index}}{{end}}"></i>{{$code}}</span><b>{{len $tasks}}</b>
+        <div class="spacer"></div>{{if and (ne $code "Done") (may "create" "tasks")}}<a data-open href="/create?resource=tasks&amp;tsk_stage={{$code}}{{with $here}}&amp;tsk_prj_fk={{.}}{{end}}" title="New task" aria-label="New task: {{$code}}">{{template "icon-add"}}</a>{{end}}</header>
+      {{range $i, $t := $tasks}}{{if lt $i 60}}{{template "task-card" (dict "task" $t "code" $code "project" $here)}}{{end}}{{else}}<p class="nil">Nothing here</p>{{end}}
+      {{if gt (len $tasks) 60}}<p class="nil">Newest 60 shown</p>{{end}}
+    </section>
+  {{end}}
+</div>
+{{define "task-card"}}{{$t := .task}}{{$code := .code}}<div class="card taskcard" {{if not $t.onHold}}draggable="true"{{end}} data-key="{{$t.tsk_id}}" data-action="/actions/tasks/{{$t.tsk_id}}" data-version="tsk_version" data-revision="{{$t.tsk_version}}">
+  {{if and $t.tsk_prj_fk (not .project)}}<small>{{recordTitle "projects" $t.tsk_prj_fk}}</small>{{else if $t.tsk_opp_fk}}{{if resource "opportunities"}}<small>{{recordTitle "opportunities" $t.tsk_opp_fk}}</small>{{end}}{{end}}
+  <a data-open href="/tasks/{{$t.tsk_id}}"><strong>{{$t.tsk_name}}</strong></a>
+  {{if $t.tsk_estimate}}<div class="taskhours"><progress max="{{plain $t.tsk_estimate}}" value="{{plain $t.tsk_hours}}" {{if gt $t.tsk_hours $t.tsk_estimate}}data-over{{end}} aria-hidden="true"></progress><span>{{plain $t.tsk_hours}} of {{plain $t.tsk_estimate}} h</span></div>{{else if gt $t.tsk_hours 0.0}}<div class="taskhours"><span>{{plain $t.tsk_hours}} h</span></div>{{end}}
+  <footer>{{template "icon-calendar"}}<span {{if and (ne $code "Done") (lt $t.tsk_dueDate (today 0))}}class="late"{{end}}>{{date $t.tsk_dueDate}}</span>{{if eq $t.tsk_priority "High"}}<span class="high">High</span>{{end}}<div class="spacer"></div>
+  {{if not $t.onHold}}<form method="post" action="/actions/tasks/{{$t.tsk_id}}" class="movecard"><input type="hidden" name="tsk_version" value="{{$t.tsk_version}}">{{if eq $code "Done"}}<button name="tsk_done" value="false" class="square" title="Open again" aria-label="Open again: {{$t.tsk_name}}">{{template "icon-back"}}</button>{{else if eq $code "Review"}}<button name="tsk_done" value="true" class="square" title="Done" aria-label="Done: {{$t.tsk_name}}">{{template "icon-check"}}</button>{{else}}<button name="tsk_stage" value="{{if eq $code "To do"}}In progress{{else}}Review{{end}}" class="square" title="Move on" aria-label="Move on: {{$t.tsk_name}}">{{template "icon-right"}}</button>{{end}}</form>{{end}}
+  <i class="avatar" title="{{recordTitle "users" $t.tsk_usr_owner_fk}}">{{initials (recordTitle "users" $t.tsk_usr_owner_fk)}}</i></footer>
+</div>{{end}}

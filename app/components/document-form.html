@@ -6,7 +6,7 @@
 <label {{if or (eq . (presentation $route).Title) (gt $f.Limit 400)}}class="lead"{{end}}>{{$f.Label}}
 {{if $f.Ref}}{{template "reference" (reference $route $f $value (not $f.Optional))}}
 {{else if $f.Enum}}<select name="{{.}}" {{if not $f.Optional}}required{{end}}>{{range $f.Enum}}<option {{if same . $value}}selected{{end}}>{{.}}</option>{{end}}</select>
-{{else if eq $f.Type "boolean"}}<select name="{{.}}"><option value="false">No, keep a draft</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
+{{else if eq $f.Type "boolean"}}<select name="{{.}}">{{if and (eq . "bil_rebill") (not $.id)}}<option value="">As the project says</option>{{end}}<option value="false">No{{if ne . "bil_rebill"}}, keep a draft{{end}}</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
 {{else if ge $f.Limit 400}}<textarea name="{{.}}" rows="{{if gt $f.Limit 400}}2{{else}}3{{end}}" maxlength="{{$f.Limit}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}}>{{plain $value}}</textarea>
 {{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} {{if eq . "bil_due" "inv_due"}}data-live{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
 {{if .id}}{{template "line-editor" (dict "lines" $lines "rows" (lines $lines .id) "blanks" (spares 1 (len (lines $lines .id))))}}

@@ -438,6 +438,15 @@
       "new": "-led_id",
       "due": "led_next",
       "qualified": "led_next"
+    },
+    "projects": {
+      "": "prj_end",
+      "completed": "-prj_end"
+    },
+    "time": {
+      "": "-tim_date",
+      "week": "-tim_date",
+      "to_invoice": "tim_date"
     }
   },
   "FeedbackWorkflows": {
@@ -454,7 +463,11 @@
     "record-panel": "Record side panel",
     "collection-toolbar": "List filters and views",
     "workspace-nav": "Sidebar",
-    "today-view": "My day overview"
+    "today-view": "My day overview",
+    "task-board": "Task board",
+    "plan-view": "Timeline",
+    "week-sheet": "Timesheet for a week",
+    "project-detail": "Project overview"
   },
   "Aliases": {
     "/app/": "/opportunities",
@@ -626,6 +639,58 @@
             "pending"
           ]
         }
+      ],
+      "project_work": [
+        {
+          "Field": "tsk_prj_fk",
+          "Op": "present"
+        }
+      ],
+      "late": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_dueDate",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tsk_amount",
+          "Op": "present"
+        },
+        {
+          "Field": "tsk_amount",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tsk_invoiced",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
       ]
     },
     "accounts": {
@@ -791,6 +856,28 @@
         {
           "Field": "sor_reserved",
           "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "plannable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_prj_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "sor_delivered",
+          "Op": "eq",
           "Values": [
             "0"
           ]
@@ -1451,6 +1538,22 @@
           "Op": "eq",
           "Values": [
             "false"
+          ]
+        }
+      ],
+      "hourly": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "prd_unit",
+          "Op": "eq",
+          "Values": [
+            "hour"
           ]
         }
       ]
@@ -2178,6 +2281,311 @@
           "Op": "gte",
           "Values": [
             "last13days"
+          ]
+        }
+      ]
+    },
+    "projects": {
+      "open": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active",
+            "On hold"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "on_hold": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "On hold"
+          ]
+        }
+      ],
+      "completed": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Completed"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Completed",
+            "Cancelled"
+          ]
+        }
+      ],
+      "workable": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active",
+            "On hold"
+          ]
+        },
+        {
+          "Field": "prj_end",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "over_budget": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active",
+            "On hold"
+          ]
+        },
+        {
+          "Field": "prj_over",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "prj_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
+          "Field": "prj_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "prj_ready",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_bill": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Completed"
+          ]
+        },
+        {
+          "Field": "prj_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "prj_ready",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "monthly": [
+        {
+          "Field": "prj_rhythm",
+          "Op": "eq",
+          "Values": [
+            "Every month"
+          ]
+        },
+        {
+          "Field": "prj_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
+          "Field": "prj_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "prj_ready",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "startable": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "On hold"
+          ]
+        }
+      ],
+      "finishable": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "On hold"
+          ]
+        }
+      ]
+    },
+    "time": {
+      "week": [
+        {
+          "Field": "tim_date",
+          "Op": "gte",
+          "Values": [
+            "weekStart"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "tim_billable",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tim_value",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tim_invoiced",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "invoiced": [
+        {
+          "Field": "tim_invoiced",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "not_billed": [
+        {
+          "Field": "tim_billable",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ]
+    },
+    "bill_lines": {
+      "project_cost": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "bll_stock",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "bll_stock",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "bll_rebill",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "bll_invoiced",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
           ]
         }
       ]
@@ -4291,6 +4699,196 @@
       "Fields": [
         "eml_to",
         "eml_status"
+      ]
+    },
+    {
+      "Title": "Plan a project for a deal",
+      "Terms": [
+        "start_deal_project",
+        "project from a won deal",
+        "plan the work of a deal"
+      ],
+      "Tool": "act_start_deal_project",
+      "Answer": "Open the won deal and choose Start project. The customer comes along. A quotation gets there too: accepting it wins the deal and drafts the order, and you can start the project from either.",
+      "Link": "/opportunities?scope=won",
+      "Fields": [
+        "prj_opp_fk"
+      ]
+    },
+    {
+      "Title": "Plan a project for an order",
+      "Terms": [
+        "start_order_project",
+        "project from an order",
+        "project for a sales order"
+      ],
+      "Tool": "act_start_order_project",
+      "Answer": "Open an order that has no deliveries yet and choose Start project. The order bills what it lists. Deliveries count as cost of the project.",
+      "Link": "/orders",
+      "Fields": [
+        "prj_sor_fk"
+      ]
+    },
+    {
+      "Title": "Start work on a project",
+      "Terms": [
+        "activate_project",
+        "begin the project",
+        "resume a project on hold"
+      ],
+      "Tool": "act_activate_project",
+      "Answer": "Open the project and choose Start work. It also continues one that was on hold.",
+      "Link": "/projects?scope=planned",
+      "Fields": [
+        "prj_status"
+      ]
+    },
+    {
+      "Title": "Put a project on hold",
+      "Terms": [
+        "hold_project",
+        "project on hold",
+        "pause the project"
+      ],
+      "Tool": "act_hold_project",
+      "Answer": "Choose Put on hold on an active project. Nobody can write hours until you start it again.",
+      "Link": "/projects?scope=active",
+      "Fields": [
+        "prj_status"
+      ]
+    },
+    {
+      "Title": "Complete a project",
+      "Terms": [
+        "complete_project",
+        "finish the project",
+        "project is done"
+      ],
+      "Tool": "act_complete_project",
+      "Answer": "Choose Complete. Hours stop. What was not invoiced yet stays ready to invoice.",
+      "Link": "/projects?scope=active",
+      "Fields": [
+        "prj_status"
+      ]
+    },
+    {
+      "Title": "Cancel a project",
+      "Terms": [
+        "cancel_project",
+        "stop the project for good",
+        "drop a project"
+      ],
+      "Tool": "act_cancel_project",
+      "Answer": "Choose Cancel project. Its hours and costs stay on record.",
+      "Link": "/projects",
+      "Fields": [
+        "prj_status"
+      ]
+    },
+    {
+      "Title": "Reopen a project",
+      "Terms": [
+        "reopen_project",
+        "continue a completed project",
+        "open a closed project again"
+      ],
+      "Tool": "act_reopen_project",
+      "Answer": "Open the closed project and choose Reopen.",
+      "Link": "/projects?scope=completed",
+      "Fields": [
+        "prj_status"
+      ]
+    },
+    {
+      "Title": "Invoice a project",
+      "Terms": [
+        "bill_project",
+        "invoice hours",
+        "bill the time worked",
+        "invoice project costs"
+      ],
+      "Tool": "act_bill_project",
+      "Answer": "Open the project and choose Draft invoice. It takes hours up to the day you pick, purchases to pass on, and finished tasks with an amount. Each is billed once. Cancel the draft and they are free again.",
+      "Link": "/projects?scope=to_invoice",
+      "Fields": [
+        "prj_ready",
+        "tim_invoiced"
+      ]
+    },
+    {
+      "Title": "Log time on a task",
+      "Terms": [
+        "log_time",
+        "log time on a task",
+        "time for a task"
+      ],
+      "Tool": "act_log_time",
+      "Answer": "Open the task and choose Log time.",
+      "Link": "/tasks",
+      "Fields": [
+        "tim_hours"
+      ]
+    },
+    {
+      "Title": "Enter a week of hours",
+      "Terms": [
+        "timesheet",
+        "week of hours",
+        "enter my hours",
+        "copy last week"
+      ],
+      "Answer": "Open Timesheet. Each line is a project or task, each column a day. Write 1.5 or 1:30, move with the arrow keys, and save once. Copy last week brings back the same lines.",
+      "Link": "/timesheet",
+      "Fields": [
+        "tim_hours",
+        "tim_date"
+      ]
+    },
+    {
+      "Title": "Tasks that wait for another task",
+      "Terms": [
+        "dependencies",
+        "task depends on",
+        "starts after",
+        "critical path",
+        "gantt"
+      ],
+      "Answer": "Set Starts after on a task. If the first one is moved later, the next ones move along and keep their length, without weekends. Moving it earlier leaves them where they are.",
+      "Link": "/tasks?mode=plan",
+      "Fields": [
+        "tsk_tsk_after_fk",
+        "tsk_start"
+      ]
+    },
+    {
+      "Title": "What a project costs and earns",
+      "Terms": [
+        "project margin",
+        "project budget",
+        "budget against actual",
+        "project profit"
+      ],
+      "Answer": "The project page compares hours, purchases and delivered goods with the plan. Goods bought into stock count when they are delivered. The margin is what was invoiced or can be, less what was spent.",
+      "Link": "/projects",
+      "Fields": [
+        "prj_spent",
+        "prj_margin",
+        "prj_forecast"
+      ]
+    },
+    {
+      "Title": "Bill a fixed price in steps",
+      "Terms": [
+        "milestone",
+        "fixed price project",
+        "bill by milestones",
+        "progress billing"
+      ],
+      "Answer": "Turn off Bill hours, then give tasks an amount in Invoice when done. A finished task puts its amount on the next draft.",
+      "Link": "/projects",
+      "Fields": [
+        "tsk_amount",
+        "prj_price"
       ]
     }
   ],
@@ -6672,6 +7270,195 @@
         "rmd_sent": "$today"
       },
       "Batch": true
+    },
+    "start_deal_project": {
+      "Label": "Start project",
+      "Description": "Plan the work of this won deal. The customer comes along, and you can fill in the budget and the tasks next.",
+      "Resource": "opportunities",
+      "Scope": "won",
+      "Inputs": [
+        "prj_name",
+        "prj_prd_fk",
+        "prj_end"
+      ],
+      "Suggest": {
+        "prj_name": "$opp_name",
+        "prj_end": "$in30days"
+      },
+      "Creates": {
+        "Create": "projects",
+        "Values": {
+          "prj_status": "Planned",
+          "prj_acc_fk": "$opp_acc_fk",
+          "prj_opp_fk": "$opp_id"
+        }
+      }
+    },
+    "start_order_project": {
+      "Label": "Start project",
+      "Description": "Plan the work of this order. The order keeps billing what it lists, and what you deliver counts as cost of the project.",
+      "Resource": "orders",
+      "Scope": "plannable",
+      "Inputs": [
+        "prj_name",
+        "prj_prd_fk",
+        "prj_end"
+      ],
+      "Suggest": {
+        "prj_name": "$sor_name",
+        "prj_end": "$in30days"
+      },
+      "Creates": {
+        "Create": "projects",
+        "Marks": "sor_prj_fk",
+        "Values": {
+          "prj_status": "Planned",
+          "prj_acc_fk": "$sor_acc_fk",
+          "prj_sor_fk": "$sor_id",
+          "prj_price": "$sor_subtotal",
+          "prj_hourly": false,
+          "prj_rebill": false
+        }
+      }
+    },
+    "activate_project": {
+      "Label": "Start work",
+      "Description": "Begin the project.",
+      "Resource": "projects",
+      "Scope": "startable",
+      "Set": {
+        "prj_status": "Active"
+      },
+      "Batch": true
+    },
+    "hold_project": {
+      "Label": "Put on hold",
+      "Description": "Stop the work for now. Nobody can write hours until you start it again.",
+      "Resource": "projects",
+      "Scope": "active",
+      "Set": {
+        "prj_status": "On hold"
+      }
+    },
+    "complete_project": {
+      "Label": "Complete",
+      "Description": "The work is done. Hours stop, and what is left can still be invoiced.",
+      "Resource": "projects",
+      "Scope": "finishable",
+      "Set": {
+        "prj_status": "Completed"
+      }
+    },
+    "cancel_project": {
+      "Label": "Cancel project",
+      "Description": "Stop this project for good. Its hours and costs stay on record.",
+      "Resource": "projects",
+      "Scope": "open",
+      "Set": {
+        "prj_status": "Cancelled"
+      }
+    },
+    "reopen_project": {
+      "Label": "Reopen",
+      "Description": "Go on with a project that was closed.",
+      "Resource": "projects",
+      "Scope": "closed",
+      "Set": {
+        "prj_status": "Active"
+      }
+    },
+    "bill_project": {
+      "Label": "Draft invoice",
+      "Description": "Draft an invoice for hours up to a day, purchases to pass on and finished tasks with an amount. Each is billed once. Cancel the draft to take them back.",
+      "Resource": "projects",
+      "Scope": "to_invoice",
+      "Inputs": [
+        "inv_until"
+      ],
+      "Suggest": {
+        "inv_until": "$today"
+      },
+      "Batch": true,
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$prj_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$prj_acc_fk",
+          "inv_prj_fk": "$prj_id"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "time",
+            "Link": "tim_prj_fk",
+            "Scope": "to_invoice",
+            "Until": {
+              "tim_date": "inv_until"
+            },
+            "Marks": "tim_inv_fk",
+            "Merge": true,
+            "Adds": [
+              "ivl_quantity"
+            ],
+            "Values": {
+              "ivl_prd_fk": "$tim_prd_fk",
+              "ivl_name": "$tim_prd_fk.prd_name",
+              "ivl_quantity": "$tim_hours",
+              "ivl_price": "$tim_price"
+            }
+          },
+          {
+            "Into": "invoice_lines",
+            "Each": "tasks",
+            "Link": "tsk_prj_fk",
+            "Scope": "to_invoice",
+            "Marks": "tsk_inv_fk",
+            "Values": {
+              "ivl_prd_fk": "$prj_prd_fk",
+              "ivl_name": "$tsk_name",
+              "ivl_quantity": 1,
+              "ivl_price": "$tsk_amount"
+            }
+          },
+          {
+            "Into": "invoice_lines",
+            "Each": "bill_lines",
+            "Link": "bll_prj_fk",
+            "Scope": "to_invoice",
+            "Marks": "bll_inv_fk",
+            "Values": {
+              "ivl_name": "$bll_name",
+              "ivl_quantity": 1,
+              "ivl_price": "$bll_charge"
+            }
+          }
+        ]
+      }
+    },
+    "log_time": {
+      "Label": "Log time",
+      "Description": "Write hours on this task.",
+      "Resource": "tasks",
+      "Scope": "project_work",
+      "Inputs": [
+        "tim_date",
+        "tim_hours",
+        "tim_note"
+      ],
+      "Optional": [
+        "tim_note"
+      ],
+      "Suggest": {
+        "tim_date": "$today"
+      },
+      "Creates": {
+        "Create": "time",
+        "Values": {
+          "tim_prj_fk": "$tsk_prj_fk",
+          "tim_tsk_fk": "$tsk_id"
+        }
+      }
     }
   },
   "Policies": {
@@ -6906,7 +7693,10 @@
         "reservations",
         "email_templates",
         "recurring_bills",
-        "recurring_invoices"
+        "recurring_invoices",
+        "projects",
+        "time",
+        "tasks"
       ],
       "Actions": [
         "collect_invoice",
@@ -6953,7 +7743,11 @@
         "resume_invoices",
         "end_invoices",
         "skip_reminder",
-        "mark_reminder_sent"
+        "mark_reminder_sent",
+        "bill_project",
+        "complete_project",
+        "reopen_project",
+        "start_order_project"
       ],
       "Reports": [
         "working_capital",
@@ -7006,7 +7800,9 @@
         "email_templates",
         "recurring_bills",
         "recurring_invoices",
-        "schedules"
+        "schedules",
+        "projects",
+        "time"
       ],
       "Create": [
         "postings",
@@ -7044,7 +7840,10 @@
         "accounts",
         "suppliers",
         "orders"
-      ]
+      ],
+      "Only": {
+        "tasks": "project_work"
+      }
     },
     "buyer": {
       "Home": "home",
@@ -7130,7 +7929,8 @@
         "leads",
         "contacts",
         "tasks",
-        "email_templates"
+        "email_templates",
+        "projects"
       ],
       "Actions": [
         "send_quote",
@@ -7152,7 +7952,9 @@
         "qualify_lead",
         "convert_lead",
         "drop_lead",
-        "reopen_lead"
+        "reopen_lead",
+        "start_deal_project",
+        "start_order_project"
       ],
       "Reports": [
         "pipeline",
@@ -7176,7 +7978,8 @@
         "outcomes",
         "import",
         "email",
-        "email_templates"
+        "email_templates",
+        "projects"
       ],
       "Create": [
         "quotes",
@@ -7206,7 +8009,189 @@
         "contacts",
         "leads",
         "opportunities"
+      ],
+      "Hidden": {
+        "projects": [
+          "prj_budget",
+          "prj_labor",
+          "prj_purchased",
+          "prj_goods",
+          "prj_spent",
+          "prj_margin",
+          "prj_forecast",
+          "prj_over"
+        ]
+      }
+    },
+    "team": {
+      "Home": "home",
+      "Shared": [
+        "users",
+        "projects",
+        "tasks",
+        "products",
+        "accounts"
+      ],
+      "Owner": {
+        "time": "tim_usr_fk"
+      },
+      "Only": {
+        "tasks": "project_work"
+      },
+      "Hidden": {
+        "projects": [
+          "prj_rate",
+          "prj_markup",
+          "prj_rebill",
+          "prj_rhythm",
+          "prj_price",
+          "prj_budget",
+          "prj_labor",
+          "prj_purchased",
+          "prj_goods",
+          "prj_spent",
+          "prj_billed",
+          "prj_drafted",
+          "prj_ready",
+          "prj_margin",
+          "prj_income",
+          "prj_forecast",
+          "prj_over",
+          "prj_opp_fk",
+          "prj_sor_fk"
+        ],
+        "tasks": [
+          "tsk_amount",
+          "tsk_inv_fk",
+          "tsk_invoiced",
+          "tsk_opp_fk",
+          "tsk_handoff",
+          "tsk_usr_success_fk",
+          "tsk_acceptedAt"
+        ],
+        "time": [
+          "tim_price",
+          "tim_rate",
+          "tim_cost",
+          "tim_value",
+          "tim_inv_fk"
+        ],
+        "products": [
+          "prd_price",
+          "prd_cost",
+          "prd_average",
+          "prd_worth",
+          "prd_estimate",
+          "prd_outlay",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_sup_fk"
+        ],
+        "accounts": [
+          "acc_taxid",
+          "acc_txc_own_fk",
+          "acc_ter_usual_fk",
+          "acc_remind",
+          "acc_segment",
+          "acc_renewalDate",
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate"
+        ]
+      },
+      "Actions": [
+        "log_time",
+        "complete_task"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "projects",
+        "tasks",
+        "timesheet",
+        "time",
+        "search",
+        "create"
+      ],
+      "Create": [
+        "time",
+        "tasks"
+      ],
+      "Edit": [
+        "time",
+        "tasks"
       ]
+    },
+    "project_manager": {
+      "Home": "home",
+      "Shared": [
+        "users",
+        "projects",
+        "tasks",
+        "time",
+        "products",
+        "accounts",
+        "ledger",
+        "company",
+        "terms",
+        "tax_codes",
+        "suppliers",
+        "bills",
+        "invoices",
+        "orders",
+        "deliveries",
+        "credits",
+        "payments",
+        "credit_uses",
+        "return_uses",
+        "deposit_uses",
+        "returns",
+        "receipts",
+        "purchases",
+        "reminders",
+        "postings",
+        "invoice_parts",
+        "bill_parts"
+      ],
+      "Actions": [
+        "activate_project",
+        "hold_project",
+        "complete_project",
+        "cancel_project",
+        "reopen_project",
+        "bill_project",
+        "start_order_project",
+        "log_time",
+        "complete_task"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "projects",
+        "tasks",
+        "timesheet",
+        "time",
+        "invoices",
+        "bills",
+        "search",
+        "create",
+        "import",
+        "schedules"
+      ],
+      "Create": [
+        "projects",
+        "time",
+        "tasks"
+      ],
+      "Edit": [
+        "projects",
+        "time",
+        "tasks"
+      ],
+      "Only": {
+        "tasks": "project_work"
+      }
     }
   },
   "FieldTerms": {
@@ -7303,7 +8288,8 @@
               "inv_issued": "$new.deliveries.dlv_date",
               "inv_due": "$in30days",
               "inv_address": "$sor_address",
-              "inv_ter_fk": "$sor_ter_fk"
+              "inv_ter_fk": "$sor_ter_fk",
+              "inv_prj_fk": "$sor_prj_fk"
             },
             "Lines": [
               {
@@ -7463,7 +8449,8 @@
               "bil_sup_fk": "$pur_sup_fk",
               "bil_due": "$in30days",
               "bil_ter_fk": "$pur_ter_fk",
-              "bil_reclaim": "$pur_reclaim"
+              "bil_reclaim": "$pur_reclaim",
+              "bil_prj_fk": "$pur_prj_fk"
             },
             "Lines": [
               {
@@ -7475,7 +8462,8 @@
                   "bll_price": "$rcl_price",
                   "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk",
                   "bll_rate": "$rcl_rate",
-                  "bll_txc_fk": "$rcl_txc_fk"
+                  "bll_txc_fk": "$rcl_txc_fk",
+                  "bll_stock": "$rcl_stocked"
                 }
               }
             ]
@@ -9635,6 +10623,60 @@
       "role": "admin",
       "expect": "available",
       "tool": "act_propose_reminder"
+    },
+    "start_deal_project": {
+      "question": "Plan a project for a deal",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_start_deal_project"
+    },
+    "start_order_project": {
+      "question": "Plan a project for an order",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_start_order_project"
+    },
+    "activate_project": {
+      "question": "Start work on a project",
+      "role": "project_manager",
+      "expect": "available",
+      "tool": "act_activate_project"
+    },
+    "hold_project": {
+      "question": "Put a project on hold",
+      "role": "project_manager",
+      "expect": "available",
+      "tool": "act_hold_project"
+    },
+    "complete_project": {
+      "question": "Complete a project",
+      "role": "project_manager",
+      "expect": "available",
+      "tool": "act_complete_project"
+    },
+    "cancel_project": {
+      "question": "Cancel a project",
+      "role": "project_manager",
+      "expect": "available",
+      "tool": "act_cancel_project"
+    },
+    "reopen_project": {
+      "question": "Reopen a project",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reopen_project"
+    },
+    "bill_project": {
+      "question": "Invoice a project",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_bill_project"
+    },
+    "log_time": {
+      "question": "Log time on a task",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_log_time"
     }
   },
   "Stewards": {
@@ -9744,11 +10786,14 @@
       "Views": [
         "open",
         "today",
+        "late",
         "done"
       ],
       "List": [
         "tsk_name",
+        "tsk_prj_fk",
         "tsk_opp_fk",
+        "tsk_stage",
         "tsk_dueDate",
         "tsk_priority",
         "tsk_done",
@@ -9786,6 +10831,7 @@
       "Columns": [
         "sor_name",
         "sor_acc_fk",
+        "sor_prj_fk",
         "sor_booked",
         "sor_whs_fk",
         "sor_reference",
@@ -9836,6 +10882,7 @@
       "Columns": [
         "inv_name",
         "inv_acc_fk",
+        "inv_prj_fk",
         "inv_issued",
         "inv_ter_fk",
         "inv_due",
@@ -9855,6 +10902,7 @@
       "Columns": [
         "pur_name",
         "pur_sup_fk",
+        "pur_prj_fk",
         "pur_whs_fk",
         "pur_ter_fk",
         "pur_address"
@@ -9903,6 +10951,8 @@
       "Columns": [
         "bil_name",
         "bil_sup_fk",
+        "bil_prj_fk",
+        "bil_rebill",
         "bil_reference",
         "bil_date",
         "bil_ter_fk",
@@ -10628,6 +11678,63 @@
         "rnl_lac_fk",
         "rnl_amount"
       ]
+    },
+    "projects": {
+      "Title": "prj_name",
+      "State": "prj_status",
+      "Value": "prj_ready",
+      "Due": "prj_end",
+      "Views": [
+        "open",
+        "active",
+        "late",
+        "over_budget",
+        "to_invoice",
+        "completed"
+      ],
+      "List": [
+        "prj_name",
+        "prj_acc_fk",
+        "prj_status",
+        "prj_usr_owner_fk",
+        "prj_end",
+        "prj_progress",
+        "prj_hours",
+        "prj_spent",
+        "prj_billed",
+        "prj_ready",
+        "prj_margin"
+      ],
+      "Totals": [
+        "prj_spent",
+        "prj_billed",
+        "prj_ready",
+        "prj_margin"
+      ]
+    },
+    "time": {
+      "Value": "tim_hours",
+      "Views": [
+        "week",
+        "to_invoice",
+        "invoiced",
+        "not_billed"
+      ],
+      "List": [
+        "tim_date",
+        "tim_usr_fk",
+        "tim_prj_fk",
+        "tim_tsk_fk",
+        "tim_prd_fk",
+        "tim_note",
+        "tim_hours",
+        "tim_value",
+        "tim_inv_fk"
+      ],
+      "Totals": [
+        "tim_hours",
+        "tim_value"
+      ]
     }
   },
   "Quality": {
@@ -10694,6 +11801,14 @@
       "Owner": "manager",
       "Severity": "warning",
       "Remedy": "Contact the lead, or drop it with a reason."
+    },
+    "projects_over": {
+      "Resource": "projects",
+      "Scope": "over_budget",
+      "Label": "Projects over budget",
+      "Owner": "project_manager",
+      "Severity": "warning",
+      "Remedy": "Agree on more budget with the customer, or cut the work that is left."
     }
   },
   "Lifecycles": {
@@ -10737,7 +11852,8 @@
         "sor_quo_fk",
         "sor_address",
         "sor_ter_fk",
-        "sor_txc_fk"
+        "sor_txc_fk",
+        "sor_prj_fk"
       ]
     },
     "inv_status": {
@@ -10781,7 +11897,9 @@
         "inv_dlv_fk",
         "inv_address",
         "inv_ter_fk",
-        "inv_txc_fk"
+        "inv_txc_fk",
+        "inv_prj_fk",
+        "inv_until"
       ],
       "Editable": [
         "Draft"
@@ -10819,7 +11937,8 @@
         "pur_usr_fk",
         "pur_reclaim",
         "pur_address",
-        "pur_ter_fk"
+        "pur_ter_fk",
+        "pur_prj_fk"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -10866,7 +11985,9 @@
         "bil_rcp_fk",
         "bil_reference",
         "bil_date",
-        "bil_ter_fk"
+        "bil_ter_fk",
+        "bil_prj_fk",
+        "bil_rebill"
       ]
     },
     "pay_status": {
@@ -11281,6 +12402,88 @@
         "rin_until",
         "rin_ter_fk",
         "rin_auto"
+      ]
+    },
+    "prj_status": {
+      "Resource": "projects",
+      "Allowed": {
+        "": [
+          "Planned",
+          "Active"
+        ],
+        "Planned": [
+          "Active",
+          "Cancelled"
+        ],
+        "Active": [
+          "On hold",
+          "Completed",
+          "Cancelled"
+        ],
+        "On hold": [
+          "Active",
+          "Completed",
+          "Cancelled"
+        ],
+        "Completed": [
+          "Active"
+        ],
+        "Cancelled": [
+          "Active"
+        ]
+      },
+      "Via": {
+        "Active": [
+          "activate_project",
+          "reopen_project"
+        ],
+        "On hold": "hold_project",
+        "Completed": "complete_project",
+        "Cancelled": "cancel_project"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Planned",
+        "Active",
+        "On hold"
+      ],
+      "Frozen": [
+        "prj_acc_fk",
+        "prj_rate",
+        "prj_price",
+        "prj_hourly",
+        "prj_rebill",
+        "prj_markup"
+      ]
+    },
+    "tim_invoiced": {
+      "Resource": "time",
+      "Editable": [
+        "Cancelled",
+        "Void"
+      ],
+      "Frozen": [
+        "tim_date",
+        "tim_prj_fk",
+        "tim_tsk_fk",
+        "tim_prd_fk",
+        "tim_hours",
+        "tim_note",
+        "tim_billable",
+        "tim_price",
+        "tim_usr_fk"
+      ]
+    },
+    "tsk_invoiced": {
+      "Resource": "tasks",
+      "Editable": [
+        "Cancelled",
+        "Void"
+      ],
+      "Frozen": [
+        "tsk_amount",
+        "tsk_prj_fk",
+        "tsk_done"
       ]
     }
   },
@@ -12211,7 +13414,7 @@
           "complete_task"
         ],
         "Owner": "tsk_usr_owner_fk",
-        "Detail": "tsk_opp_fk",
+        "Detail": "tsk_prj_fk tsk_opp_fk",
         "Ahead": 2
       },
       {
@@ -12225,7 +13428,47 @@
         "Roles": [
           "admin"
         ],
-        "Detail": "tsk_opp_fk"
+        "Detail": "tsk_prj_fk tsk_opp_fk"
+      },
+      {
+        "Name": "projects_late",
+        "Label": "Projects past their end",
+        "Resource": "projects",
+        "Scope": "late",
+        "Actions": [
+          "complete_project",
+          "hold_project"
+        ],
+        "Owner": "prj_usr_owner_fk",
+        "Detail": "prj_acc_fk"
+      },
+      {
+        "Name": "projects_over",
+        "Label": "Projects over budget",
+        "Resource": "projects",
+        "Scope": "over_budget",
+        "Actions": [
+          "hold_project"
+        ],
+        "Owner": "prj_usr_owner_fk",
+        "Value": "prj_over",
+        "Detail": "prj_acc_fk"
+      },
+      {
+        "Name": "projects_to_bill",
+        "Label": "Finished projects to invoice",
+        "Resource": "projects",
+        "Scope": "to_bill",
+        "Actions": [
+          "bill_project"
+        ],
+        "Roles": [
+          "finance",
+          "project_manager",
+          "admin"
+        ],
+        "Value": "prj_ready",
+        "Detail": "prj_acc_fk"
       },
       {
         "Name": "leads_new",
@@ -12574,6 +13817,12 @@
         "Sum": "bil_balance"
       },
       {
+        "Label": "Projects to invoice",
+        "Resource": "projects",
+        "Scope": "to_invoice",
+        "Sum": "prj_ready"
+      },
+      {
         "Label": "Overdue to suppliers",
         "Resource": "bills",
         "Scope": "overdue",
@@ -12678,6 +13927,71 @@
         "Scope": "to_receive",
         "Sum": "ret_balance"
       }
+    ],
+    "team": [
+      {
+        "Label": "My open tasks",
+        "Resource": "tasks",
+        "Scope": "open",
+        "Owner": "tsk_usr_owner_fk"
+      },
+      {
+        "Label": "Late",
+        "Resource": "tasks",
+        "Scope": "late",
+        "Owner": "tsk_usr_owner_fk",
+        "Alert": true
+      },
+      {
+        "Label": "My hours this week",
+        "Resource": "time",
+        "Scope": "week",
+        "Sum": "tim_hours",
+        "Owner": "tim_usr_fk"
+      },
+      {
+        "Label": "Active projects",
+        "Resource": "projects",
+        "Scope": "active"
+      }
+    ],
+    "project_manager": [
+      {
+        "Label": "Active projects",
+        "Resource": "projects",
+        "Scope": "active"
+      },
+      {
+        "Label": "Past their end",
+        "Resource": "projects",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Over budget",
+        "Resource": "projects",
+        "Scope": "over_budget",
+        "Sum": "prj_over",
+        "Alert": true
+      },
+      {
+        "Label": "Ready to invoice",
+        "Resource": "projects",
+        "Scope": "to_invoice",
+        "Sum": "prj_ready"
+      },
+      {
+        "Label": "Late tasks",
+        "Resource": "tasks",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Hours this week",
+        "Resource": "time",
+        "Scope": "week",
+        "Sum": "tim_hours"
+      }
     ]
   },
   "Discussions": {
@@ -12709,7 +14023,8 @@
       "tasks": "tsk_usr_owner_fk",
       "leads": "led_usr_owner_fk",
       "quotes": "quo_usr_owner_fk",
-      "purchases": "pur_usr_fk"
+      "purchases": "pur_usr_fk",
+      "projects": "prj_usr_owner_fk"
     }
   },
   "Files": {
@@ -12982,7 +14297,50 @@
           "finance"
         ],
         "Result": "/aging?scope=to_remind"
+      },
+      "project_invoices": {
+        "Label": "Monthly project invoices",
+        "Description": "Drafts an invoice on the first of the month for projects that bill every month, with the work up to the last day of the month before. Drafts wait until someone posts them.",
+        "Resource": "projects",
+        "Scope": "monthly",
+        "Do": "bill_project",
+        "With": {
+          "inv_until": "$lastMonthEnd"
+        },
+        "Every": "month",
+        "On": "1",
+        "Roles": [
+          "finance",
+          "project_manager"
+        ],
+        "Result": "/invoices?scope=draft"
       }
+    }
+  },
+  "Plans": {
+    "tasks": {
+      "Start": "tsk_start",
+      "End": "tsk_dueDate",
+      "After": "tsk_tsk_after_fk",
+      "Done": "done",
+      "Weekdays": true
+    },
+    "projects": {
+      "Start": "prj_start",
+      "End": "prj_end",
+      "Done": "closed"
+    }
+  },
+  "Weeks": {
+    "time": {
+      "Day": "tim_date",
+      "Value": "tim_hours",
+      "Person": "tim_usr_fk",
+      "Rows": [
+        "tim_prj_fk",
+        "tim_tsk_fk",
+        "tim_prd_fk"
+      ]
     }
   }
 }

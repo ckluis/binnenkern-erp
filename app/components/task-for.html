@@ -1,0 +1,1 @@
+{{$deal := false}}{{if hasField "tasks" "tsk_opp_fk"}}{{$deal = .tsk_opp_fk}}{{end}}{{if .tsk_prj_fk}}{{recordTitle "projects" .tsk_prj_fk}}{{else if $deal}}{{recordTitle "opportunities" $deal}}{{else}}<span class="nil">–</span>{{end}}

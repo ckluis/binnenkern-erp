@@ -1,5 +1,5 @@
 <button type="button" class="square" data-sidebar aria-label="Toggle sidebar">{{template "icon-sidebar"}}</button>
-{{if not (eq (pageName) "/search" "/home" "/inbox")}}<span>{{if eq (pageName) "/success"}}Success{{else}}Sales{{end}}</span>{{template "icon-right"}}{{end}}
+{{if not (eq (pageName) "/search" "/home" "/inbox")}}<span>{{if eq (pageName) "/success"}}Success{{else if eq (pageName) "/tasks"}}Workspace{{else}}Sales{{end}}</span>{{template "icon-right"}}{{end}}
 <strong>{{if eq (pageName) "/search"}}Search{{else if eq (pageName) "/home"}}Home{{else if eq (pageName) "/inbox"}}Inbox{{else if .route}}{{title .route}}{{else}}Workspace{{end}}</strong>
 <div class="spacer"></div>
 {{$new := "opportunities"}}{{if eq (pageName) "/success"}}{{$new = "accounts"}}{{else if .route}}{{$new = .route}}{{end}}{{if and (may "create" $new) (not (eq (pageName) "/home" "/inbox"))}}<a class="primary" data-open href="/create?resource={{if eq (pageName) "/success"}}accounts{{else if .route}}{{.route}}{{else}}opportunities{{end}}">{{template "icon-add"}}New {{if or (eq .route "accounts") (eq (pageName) "/success")}}account{{else if eq .route "tasks"}}task{{else if eq .route "contacts"}}contact{{else}}opportunity{{end}}</a>{{end}}

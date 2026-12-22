@@ -37,6 +37,9 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Invoices without an order:** charge for training or a licence without a sales order. Write a draft, post it, and it gets the same due dates, tax and journal entry as any other. Goods still leave with a delivery.
 - **Recurring bills and invoices:** agree on the lines, the rhythm and the first day. The app makes each document on its day, as a draft or already posted, and shows the next six dates. Pause it, end it or make the next one early. A month without a 31st uses its last day.
 - **Schedules:** see what runs by itself, when it runs next and what it did. Pause it or run it now. What was missed while the server was off is made up for, and what could not be done waits in the inbox with the reason.
+- **Projects:** start one from a won deal or an order, or on its own. Plan its tasks in a list, on a board or on a timeline, where a task that runs late moves the ones behind it. See the hours, the costs and the margin against the plan while the work goes on.
+- **Timesheets:** write a week of hours in one sheet, copy the lines of last week, or log time from a task. Each hour takes its price and its cost from the project and the kind of work.
+- **Billing a project:** draft an invoice for the hours up to a day, purchases to pass on with a markup, and finished tasks with a fixed amount. Each is billed once, and cancelling the draft gives them back. The app can draft it every month. A project from an order leaves the billing to the order.
 - **Bank:** import a statement as CSV and match it with the books. Each line shows what it probably is and why. Accept the sure matches together, record a missing payment or book a fee or a transfer from the line itself. Every bank account shows how the books and the bank agree, and prints that per month.
 - **Deposits:** money without an invoice, or more than was due, stays as a deposit. Use it on a later invoice or bill, or record a refund.
 - **Importing files:** bring in bank statements, suppliers, products, accounts and contacts from CSV. You see what happens to every row first, rows that are there already are left out, and you can undo an import until its rows are used.
@@ -55,7 +58,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes, purchase orders, customer statements and payment reminders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
-- **Roles:** sales, fulfillment, finance and buyers work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, and finance writes journal entries. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
+- **Roles:** sales, fulfillment, finance, buyers, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. The team sees its projects and tasks and writes hours, without any amounts. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -67,7 +70,9 @@ Save this as `identities.json` outside the project, with your own secrets. Each 
   {"login": "riley", "user": 1, "role": "sales", "purposes": ["sales"], "secret": "REPLACE_SALES"},
   {"login": "maya", "user": 2, "role": "fulfillment", "secret": "REPLACE_FULFILLMENT"},
   {"login": "sam", "user": 3, "role": "buyer", "secret": "REPLACE_BUYER"},
-  {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"}
+  {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"},
+  {"login": "pat", "user": 2, "role": "project_manager", "secret": "REPLACE_PROJECTS"},
+  {"login": "kim", "user": 3, "role": "team", "secret": "REPLACE_TEAM"}
 ]
 ```
 
@@ -85,9 +90,10 @@ The main gaps:
 - A discount for paying early.
 - Receiving email, and sending the statements of many customers at once.
 - An agreement that charges for what was used, or raises its price each year.
+- A plan for how busy each person is, approval of hours, and a reminder for a missing timesheet.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
-- Tasks on anything other than a deal, and a form on your website that adds leads.
+- Tasks on anything other than a deal or a project, and a form on your website that adds leads.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.2 seconds, and a trial balance 0.5 seconds. The first start, which works out every total, took 20 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 

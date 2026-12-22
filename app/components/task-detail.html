@@ -1,14 +1,23 @@
 {{if and .tsk_handoff (not .onHold)}}<accept-task></accept-task>{{end}}<dl>
  <dt>Status</dt><dd><task-toggle></task-toggle>{{if not .onHold}}{{if .tsk_done}}Completed{{else if not (eq .tsk_handoff "pending")}}Open{{end}}{{end}}</dd>
- <dt>Due</dt><dd><time>{{tsk_dueDate}}</time></dd>
+ {{if not .tsk_done}}<dt>Stage</dt><dd>{{tsk_stage}}</dd>{{end}}
+ <dt>Due</dt><dd {{if and (not .onHold) (not .tsk_done) (lt .tsk_dueDate (today 0))}}class="late"{{end}}>{{date .tsk_dueDate}}</dd>
  <dt>Priority</dt><dd>{{tsk_priority}}</dd>
  <dt>Owner</dt><dd><owner-name via="tsk_usr_owner_fk"></owner-name></dd>
- <dt>Opportunity</dt><dd><a data-open href="/opportunities/{{tsk_opp_fk}}">{{.links.tsk_opp_fk.opp_name}}</a></dd>
+ {{if and (hasField "tasks" "tsk_opp_fk") (resource "opportunities")}}{{with .tsk_opp_fk}}<dt>Opportunity</dt><dd><a data-open href="/opportunities/{{.}}">{{recordTitle "opportunities" .}}</a></dd>{{end}}{{end}}
+ {{if resource "projects"}}{{with .tsk_prj_fk}}<dt>Project</dt><dd>{{if may "open" "projects"}}<a data-open href="/projects/{{.}}">{{recordTitle "projects" .}}</a>{{else}}{{recordTitle "projects" .}}{{end}}</dd>{{end}}{{end}}
+ {{if .tsk_start}}<dt>Start</dt><dd>{{date .tsk_start}}</dd>{{end}}
+ {{with .tsk_tsk_after_fk}}<dt>Starts after</dt><dd><a data-open href="/tasks/{{.}}">{{recordTitle "tasks" .}}</a></dd>{{end}}
+ {{with related "tsk_tsk_after_fk" .tsk_id}}<dt>Then</dt><dd>{{range $i, $t := .}}{{if $i}}, {{end}}<a data-open href="/tasks/{{tsk_id}}">{{tsk_name}}</a>{{end}}</dd>{{end}}
+ {{if or .tsk_estimate (gt .tsk_hours 0.0)}}<dt>Hours</dt><dd>{{plain .tsk_hours}}{{if .tsk_estimate}} of {{plain .tsk_estimate}} planned{{end}}</dd>{{end}}
+ {{if hasField "tasks" "tsk_amount"}}{{if .tsk_amount}}<dt>Invoice when done</dt><dd>{{exact "tsk_amount" .tsk_amount}}{{if and .tsk_inv_fk (resource "invoices")}} on <a class="docnum" data-open href="/invoices/{{tsk_inv_fk}}">INV-{{tsk_inv_fk}}</a>{{end}}</dd>{{end}}{{end}}
 </dl>
-{{if not .onHold}}<form method="post" action="/actions/tasks/{{tsk_id}}">
+{{with .tsk_note}}<p class="notes">{{.}}</p>{{end}}
+{{if not .onHold}}<form class="nextdays" method="post" action="/actions/tasks/{{tsk_id}}">
  <input type="hidden" name="tsk_version" value="{{tsk_version}}">
  <input type="hidden" name="tsk_done" value="false">
  <button class="outline" name="tsk_dueDate" value="{{today 1}}">{{if .tsk_done}}Reopen for tomorrow{{else}}Tomorrow{{end}}</button>
  <button class="outline" name="tsk_dueDate" value="{{today 7}}">{{if .tsk_done}}Reopen for next week{{else}}In a week{{end}}</button>
 </form>
 {{end}}
+{{if resource "time"}}{{with orderBy (related "tim_tsk_fk" .tsk_id) "-tim_date"}}<section class="block"><h4>Hours</h4>{{range $i, $t := .}}{{if lt $i 6}}<a class="related" data-open href="/time/{{tim_id}}">{{date .tim_date}} · {{recordTitle "users" .tim_usr_fk}}<small>{{plain .tim_hours}} h{{with .tim_note}} · {{.}}{{end}}</small></a>{{end}}{{end}}</section>{{end}}{{end}}

@@ -4,7 +4,7 @@
   {{$open := scope .allRows .route "open"}}
   <span class="summary">{{show "opp_amount" (total $open "opp_amount")}} open <em>·</em> {{show "opp_amount" (total $open "opp_amount" "opp_stage")}} weighted</span>
 {{end}}</div>
-{{if or .prev .next}}<nav class="tabs" aria-label="Pages">{{if .prev}}<a href="{{.prev}}">← Previous</a>{{end}}<span>Showing {{len .rows}} of {{len .allRows}}</span>{{if .next}}<a href="{{.next}}">Next →</a>{{end}}</nav>{{end}}
+{{if and (or .prev .next) (not (eq (query "mode") "board" "plan"))}}<nav class="tabs" aria-label="Pages">{{if .prev}}<a href="{{.prev}}">← Previous</a>{{end}}<span>Showing {{len .rows}} of {{len .allRows}}</span>{{if .next}}<a href="{{.next}}">Next →</a>{{end}}</nav>{{end}}
 <div class="tabs">
   <a href="{{url "scope" ""}}" data-active="{{eq (query "scope") ""}}">All</a>
   {{if or (eq .route "opportunities") (eq .route "tasks")}}
@@ -22,7 +22,14 @@
   </div>
   {{else if eq .route "tasks"}}
     <a href="{{url "scope" "today"}}" data-active="{{eq (query "scope") "today"}}">Due by today</a>
+    <a href="{{url "scope" "late"}}" data-active="{{eq (query "scope") "late"}}">Late</a>
     <a href="{{url "scope" "done"}}" data-active="{{eq (query "scope") "done"}}">Completed</a>
+  <div class="spacer"></div>
+  <div class="seg">
+    <a href="{{url "mode" ""}}" data-active="{{not (eq (query "mode") "board" "plan")}}">{{template "icon-list"}}List</a>
+    <a href="{{url "mode" "board"}}" data-active="{{eq (query "mode") "board"}}">{{template "icon-board"}}Board</a>
+    <a href="{{url "mode" "plan"}}" data-active="{{eq (query "mode") "plan"}}">{{template "icon-calendar"}}Timeline</a>
+  </div>
   {{end}}
 </div>
 <div class="toolrow"><form class="tools" method="get">
@@ -42,14 +49,19 @@
     {{range (field "opp_stage").Enum}}<option value="{{.}}" {{if eq . (query "opp_stage")}}selected{{end}}>{{label .}}</option>{{end}}
   </select>
   {{end}}
-  <button class="outline">Apply</button><a href="{{url "scope" "" "q" "" $owner "" "opp_stage" "" "sort" "" "period" "" "fromToday" "" "dateField" "" "opp_forecast" "" "opp_acc_fk" ""}}">Reset</a>
+  {{if and (eq .route "tasks") (resource "projects")}}
+  <select name="tsk_prj_fk" aria-label="Project" data-submit><option value="">All projects</option>
+    {{range orderBy (scope (rows "projects") "projects" "open") "prj_name"}}<option value="{{prj_id}}" {{if same .prj_id (query "tsk_prj_fk")}}selected{{end}}>{{prj_name}}</option>{{end}}
+  </select>
+  {{end}}
+  <button class="outline">Apply</button><a href="{{url "scope" "" "q" "" $owner "" "opp_stage" "" "sort" "" "period" "" "fromToday" "" "dateField" "" "opp_forecast" "" "opp_acc_fk" "" "tsk_prj_fk" ""}}">Reset</a>
   </form>
 {{template "list-tools" (dict "route" .route "columns" false)}}</div>{{template "list-filters" .}}
-<form id="bulk" class="bulk" action="/actions/{{.route}}" method="post">
+{{if not (and (eq .route "tasks") (or (eq (query "mode") "board" "plan") (not (may "edit" .route))))}}<form id="bulk" class="bulk" action="/actions/{{.route}}" method="post">
   <input type="hidden" name="_action" value="bulk">
   <span>Assign selected to</span>
   <select aria-label="New owner" name="{{$owner}}">{{range rows "users"}}<option value="{{usr_id}}">{{usr_name}}</option>{{end}}</select>
   <button class="outline">Assign</button>
-</form>
+</form>{{end}}
 {{if and (eq .route "opportunities") (or (query "period") (query "opp_forecast") (query "fromToday") (eq (query "scope") "won"))}}<div class="slice"><a href="/forecast{{if and (query "period") (ne (query "period") "unknown")}}?period={{query "period"}}{{end}}">← Forecast</a> · {{if eq (query "period") "unknown"}}Undated wins{{else}}{{query "period"}}{{end}} {{if eq (query "opp_forecast") "missing"}}Unclassified{{else}}{{label (query "opp_forecast")}}{{end}} · {{len .allRows}} deals · {{show "opp_amount" (total .allRows "opp_amount")}} <a href="/opportunities">Clear forecast filters</a></div>{{end}}
 {{if not .rows}}<div class="empty">No records match this view.</div>{{end}}

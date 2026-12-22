@@ -1,0 +1,11 @@
+{{$x := .}}{{$free := editable "time" .tim_id}}<div class="doc narrow"><header class="dochead"><div class="docid"><span class="docnum">TIM-{{tim_id}}</span>{{if .tim_invoiced}}<span class="docstate" data-state="{{tim_invoiced}}">{{if eq .tim_invoiced "Cancelled" "Void"}}Free again{{else if eq .tim_invoiced "Draft"}}On a draft{{else}}Invoiced{{end}}</span>{{else if .tim_billable}}<span class="docstate">To invoice</span>{{else}}<span class="docstate" data-state="Draft">Not billed</span>{{end}}</div>
+<div class="doctitle"><div><h1>{{plain .tim_hours}} {{if same .tim_hours 1}}hour{{else}}hours{{end}} on {{fullDate .tim_date}}</h1><p>{{recordTitle "users" .tim_usr_fk}} · <a data-open href="/projects/{{tim_prj_fk}}">{{recordTitle "projects" .tim_prj_fk}}</a>{{with .tim_tsk_fk}} · <a data-open href="/tasks/{{.}}">{{recordTitle "tasks" .}}</a>{{end}}</p></div>
+<div class="docactions">{{if and $free (may "edit" "time") (ne (query "tab") "edit")}}<a class="outline" data-open href="/time/{{tim_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}<a class="outline" href="/timesheet?start={{tim_date}}&amp;person={{tim_usr_fk}}">{{template "icon-calendar"}}Week</a></div></div></header>
+{{if and (eq (query "tab") "edit") $free (may "edit" "time")}}<record-form></record-form>{{else}}
+{{with .tim_note}}<p class="notes">{{.}}</p>{{end}}
+<dl><dt>Work</dt><dd>{{recordTitle "products" .tim_prd_fk}}</dd>
+{{if hasField "time" "tim_value"}}<dt>To the customer</dt><dd>{{if .tim_billable}}{{exact "tim_value" .tim_value}} <span class="quiet">at {{exact "tim_price" .tim_price}} an hour</span>{{else}}Not billed{{end}}</dd>{{end}}
+{{if hasField "time" "tim_cost"}}<dt>Our cost</dt><dd>{{exact "tim_cost" .tim_cost}}</dd>{{end}}
+{{if hasField "time" "tim_inv_fk"}}{{with .tim_inv_fk}}<dt>Invoice</dt><dd><a class="docnum" data-open href="/invoices/{{.}}">INV-{{.}}</a></dd>{{end}}{{end}}</dl>
+{{if not $free}}<p class="quiet">An invoice covers these hours, so they are fixed. Cancel the draft or void the invoice to change them.</p>{{end}}
+<talk-view></talk-view><activity-timeline></activity-timeline>{{end}}</div>

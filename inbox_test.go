@@ -85,7 +85,7 @@ func TestInbox(t *testing.T) {
 	for token, want := range map[string]string{
 		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive",
 		"buyer":   "purchases_to_approve reorder",
-		"finance": "invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
+		"finance": "projects_to_bill invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book",
 	} {
 		a.token = token

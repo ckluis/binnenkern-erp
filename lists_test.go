@@ -64,6 +64,10 @@ func TestDocumentLists(t *testing.T) {
 				t.Fatalf("%s exports %s: %v %v", token, route, e, rows)
 			}
 		}
+		// Finance reads the tasks of projects, which can carry an amount.
+		if token == "finance" {
+			routes += " tasks"
+		}
 		for _, closed := range strings.Fields(lists["admin"]) {
 			if !strings.Contains(" "+routes+" customers accounts ", " "+closed+" ") {
 				a.do("GET", "/export/"+closed, "", 404)

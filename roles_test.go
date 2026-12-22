@@ -15,7 +15,7 @@ var href = regexp.MustCompile(`href="/app/([a-z_]+)([/?][^"]*)?"`)
 // Every role works in the same screens. It never meets a link, a button or a
 // name it has no access to, and it can create what its job needs.
 func TestRoleScreens(t *testing.T) {
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -30,19 +30,25 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "lead", User: 3, Role: "buyer", Secret: "lead"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
 		{Login: "seller", User: 1, Role: "sales", Secret: "sales"},
+		{Login: "planner", User: 2, Role: "project_manager", Secret: "plan"},
+		{Login: "crew", User: 3, Role: "team", Secret: "team"},
 	}
 	a := open(t, o)
 	pages := map[string]string{
 		"ops":     "home inbox email orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
 		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder movements warehouses search import",
-		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations import search",
-		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules import search",
+		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects import search",
+		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects time import search",
+		"plan":    "home inbox projects time timesheet tasks schedules invoices bills import search",
+		"team":    "home inbox projects time timesheet tasks search",
 	}
 	closed := map[string]string{
-		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses",
-		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder",
-		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations",
-		"finance": "leads outcomes accounts opportunities contacts forecast today reorder",
+		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet",
+		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks",
+		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks",
+		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet",
+		"plan":    "email accounts opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes",
+		"team":    "email accounts opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes",
 	}
 	for token, list := range pages {
 		a.token = token

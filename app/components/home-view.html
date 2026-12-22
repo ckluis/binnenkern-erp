@@ -8,6 +8,8 @@
 {{$left := difference .all $n}}{{if gt $left 0.0}}<a class="waitmore" href="/inbox?source={{.name}}">{{plain $left}} more</a>{{end}}</div>
 {{else}}<p class="docempty">Nothing waits for you. New work shows up here by itself.</p>{{end}}</section>
 <aside class="homecards">
+{{if and (may "open" "projects") (may "open" "timesheet")}}{{$all := orderBy (scope (rows "projects") "projects" "active") "prj_end"}}<section class="homecard"><div class="homehead"><h2>Projects under way</h2><a href="/projects?scope=active">All {{len $all}}</a></div>
+{{range $i, $p := $all}}{{if lt $i 6}}<a class="barline" href="/projects/{{prj_id}}"><span>{{prj_name}}{{if lt .prj_end (today 0)}} <em class="late">late</em>{{end}}</span><progress max="100" value="{{printf "%.0f" .prj_progress}}" aria-hidden="true"></progress><b>{{printf "%.0f" .prj_progress}}%</b></a>{{end}}{{else}}<p class="nil">Nothing is under way.</p>{{end}}</section>{{end}}
 {{if canReport "aging"}}{{$all := (report "aging" "all").collections}}{{template "home-ages" (dict "title" "What customers owe" "href" "/aging" "of" $all.receivable "field" "ivp_open")}}{{if resource "bills"}}{{template "home-ages" (dict "title" "What you owe" "href" "/aging?side=suppliers" "of" $all.payable "field" "blp_open")}}{{end}}{{end}}
 {{if and (may "open" "leads") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Leads" "route" "leads" "field" "led_amount" "scopes" (words "new due qualified"))}}{{end}}
 {{if may "open" "quotes"}}{{template "home-steps" (dict "title" "Quotations" "route" "quotes" "field" "quo_amount" "scopes" (words "draft open expired accepted"))}}{{end}}

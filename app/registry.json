@@ -616,14 +616,31 @@
         "name": "tsk_opp_fk",
         "type": "integer",
         "label": "Deal",
-        "description": "Opportunity this action advances."
+        "description": "Opportunity this action advances. Empty for work on a project.",
+        "optional": true
+      },
+      {
+        "name": "tsk_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the task belongs to. Hours can be written on it.",
+        "key": "project",
+        "optional": true
       },
       {
         "key": "owner",
         "name": "tsk_usr_owner_fk",
         "type": "integer",
         "label": "Owner",
-        "description": "Sales team member responsible for follow-up."
+        "description": "Person who does the work.",
+        "default": "$me"
+      },
+      {
+        "name": "tsk_start",
+        "label": "Start",
+        "type": "date",
+        "description": "First day of work. Empty for a task of a single day.",
+        "optional": true
       },
       {
         "key": "due",
@@ -631,6 +648,17 @@
         "type": "date",
         "label": "Due",
         "description": "Calendar date the owner should complete this action."
+      },
+      {
+        "name": "tsk_tsk_after_fk",
+        "label": "Starts after",
+        "type": "integer",
+        "description": "Task that has to end first. If that one is moved later, this one moves along.",
+        "key": "after",
+        "optional": true,
+        "agrees": {
+          "tsk_prj_fk": "tsk_prj_fk"
+        }
       },
       {
         "key": "priority",
@@ -643,14 +671,103 @@
           "High",
           "Normal",
           "Low"
-        ]
+        ],
+        "default": "Normal"
       },
       {
         "key": "done",
         "name": "tsk_done",
         "type": "boolean",
         "label": "Done",
-        "description": "True when the follow-up is complete."
+        "description": "True when the task is complete.",
+        "default": false
+      },
+      {
+        "name": "tsk_stage",
+        "label": "Stage",
+        "type": "string",
+        "description": "Where the work stands. Finished tasks count as done.",
+        "enum": [
+          "To do",
+          "In progress",
+          "Review"
+        ],
+        "default": "To do"
+      },
+      {
+        "name": "tsk_estimate",
+        "label": "Hours planned",
+        "type": "number",
+        "description": "How long the task should take.",
+        "optional": true,
+        "minimum": 0
+      },
+      {
+        "name": "tsk_amount",
+        "label": "Invoice when done",
+        "type": "number",
+        "description": "Fixed amount to bill when the task is finished. Use it for a project with an agreed price.",
+        "optional": true,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "tsk_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What has to be done.",
+        "optional": true,
+        "limit": 1000
+      },
+      {
+        "name": "tsk_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours written on the task.",
+        "minimum": 0,
+        "formula": "sum(tim_hours)"
+      },
+      {
+        "name": "tsk_open",
+        "label": "Not finished",
+        "type": "number",
+        "description": "1 while the task is open.",
+        "minimum": 0,
+        "formula": "1 - tsk_done"
+      },
+      {
+        "name": "tsk_finished",
+        "label": "Finished",
+        "type": "number",
+        "description": "1 once the task is done.",
+        "minimum": 0,
+        "formula": "tsk_done * 1"
+      },
+      {
+        "name": "tsk_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that covers the amount.",
+        "key": "invoice",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsk_invoiced",
+        "label": "Invoice status",
+        "type": "string",
+        "description": "State of that invoice.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Void",
+          "Credited",
+          "Cancelled"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "tsk_inv_fk.inv_status"
       },
       {
         "name": "tsk_handoff",
@@ -1049,9 +1166,9 @@
       },
       {
         "name": "prd_cost",
-        "label": "Purchase price",
+        "label": "Cost",
         "type": "number",
-        "description": "What the supplier charges for one unit. Empty means the average cost.",
+        "description": "What one unit costs to buy. For an hourly service, what an hour costs us.",
         "optional": true,
         "unit": "USD",
         "minimum": 0
@@ -1751,6 +1868,17 @@
         "unique": true
       },
       {
+        "name": "sor_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the order belongs to. Its deliveries and invoices count there.",
+        "key": "project",
+        "optional": true,
+        "agrees": {
+          "sor_acc_fk": "prj_acc_fk"
+        }
+      },
+      {
         "name": "sor_booked",
         "label": "Order date",
         "type": "date",
@@ -2114,6 +2242,16 @@
         "key": "account"
       },
       {
+        "name": "dlv_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project of the order.",
+        "key": "project",
+        "optional": true,
+        "derived": true,
+        "from": "dlv_sor_fk.sor_prj_fk"
+      },
+      {
         "name": "dlv_whs_from_fk",
         "label": "Warehouse",
         "type": "integer",
@@ -2328,6 +2466,24 @@
         "derived": true
       },
       {
+        "name": "inv_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the invoice bills.",
+        "key": "project",
+        "optional": true,
+        "agrees": {
+          "inv_acc_fk": "prj_acc_fk"
+        }
+      },
+      {
+        "name": "inv_until",
+        "label": "Work until",
+        "type": "date",
+        "description": "Last day of work on the invoice.",
+        "optional": true
+      },
+      {
         "name": "inv_auto",
         "label": "Posts itself",
         "type": "boolean",
@@ -2384,6 +2540,14 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(ivl_amount)"
+      },
+      {
+        "name": "inv_net",
+        "label": "Income",
+        "type": "number",
+        "description": "Subtotal less credit notes, before tax.",
+        "formula": "sum(ivl_net)",
+        "unit": "USD"
       },
       {
         "name": "inv_tax",
@@ -2637,6 +2801,14 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "sum(crl_amount)"
+      },
+      {
+        "name": "ivl_net",
+        "label": "Left after credit",
+        "type": "number",
+        "description": "Amount less what was credited.",
+        "formula": "ivl_amount - ivl_credited_net",
+        "unit": "USD"
       },
       {
         "name": "ivl_credited_tax",
@@ -3481,6 +3653,14 @@
         "type": "integer",
         "description": "Company that delivers the purchase.",
         "key": "supplier"
+      },
+      {
+        "name": "pur_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project this is bought for.",
+        "key": "project",
+        "optional": true
       },
       {
         "name": "pur_whs_fk",
@@ -4627,6 +4807,22 @@
         "key": "supplier"
       },
       {
+        "name": "bil_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project this was bought for.",
+        "key": "project",
+        "optional": true
+      },
+      {
+        "name": "bil_rebill",
+        "label": "Bill it to the customer",
+        "type": "boolean",
+        "description": "Whether the cost goes on the next invoice of the project.",
+        "default": false,
+        "from": "bil_prj_fk.prj_rebill"
+      },
+      {
         "name": "bil_rbl_fk",
         "label": "Recurring bill",
         "type": "integer",
@@ -4898,6 +5094,95 @@
         "formula": "bll_amount + bll_tax - bll_reclaimed",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "bll_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project of the bill.",
+        "key": "project",
+        "optional": true,
+        "derived": true,
+        "from": "bll_bil_fk.bil_prj_fk"
+      },
+      {
+        "name": "bll_state",
+        "label": "Bill status",
+        "type": "string",
+        "description": "State of the bill.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Credited",
+          "Cancelled",
+          "Void"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "bll_bil_fk.bil_status"
+      },
+      {
+        "name": "bll_stock",
+        "label": "Went into stock",
+        "type": "boolean",
+        "description": "Goods in stock count for a project when they are delivered.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "bll_rebill",
+        "label": "Bill it to the customer",
+        "type": "boolean",
+        "description": "Copied from the bill.",
+        "default": false,
+        "derived": true,
+        "from": "bll_bil_fk.bil_rebill"
+      },
+      {
+        "name": "bll_markup",
+        "label": "Markup %",
+        "type": "number",
+        "description": "Copied from the project.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "bll_prj_fk.prj_markup"
+      },
+      {
+        "name": "bll_charge",
+        "label": "To the customer",
+        "type": "number",
+        "description": "Cost with the markup, if it is billed.",
+        "minimum": 0,
+        "formula": "bll_landed * (100 + bll_markup) / 100 * bll_rebill",
+        "unit": "USD"
+      },
+      {
+        "name": "bll_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that covers this cost.",
+        "key": "invoice",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bll_invoiced",
+        "label": "Invoice status",
+        "type": "string",
+        "description": "State of that invoice.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Void",
+          "Credited",
+          "Cancelled"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "bll_inv_fk.inv_status"
       }
     ]
   },
@@ -7671,6 +7956,457 @@
         "description": "Why records were not done.",
         "limit": 4000,
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "projects",
+    "table": "project_prj",
+    "fields": [
+      {
+        "name": "prj_id",
+        "label": "Project ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prj_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prj_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the project is about.",
+        "limit": 160
+      },
+      {
+        "name": "prj_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Planned until work starts. Hours can be written while it is planned or active.",
+        "enum": [
+          "Planned",
+          "Active",
+          "On hold",
+          "Completed",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "prj_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Account that pays for the work. Empty for work of our own.",
+        "key": "account",
+        "optional": true
+      },
+      {
+        "name": "prj_usr_owner_fk",
+        "label": "Manager",
+        "type": "integer",
+        "description": "Person responsible for the plan and the budget.",
+        "key": "owner",
+        "default": "$me"
+      },
+      {
+        "name": "prj_start",
+        "label": "Start",
+        "type": "date",
+        "description": "First day of the work.",
+        "default": "$today"
+      },
+      {
+        "name": "prj_end",
+        "label": "End",
+        "type": "date",
+        "description": "Day the work should be done.",
+        "default": "$in30days"
+      },
+      {
+        "name": "prj_prd_fk",
+        "label": "Usual work",
+        "type": "integer",
+        "description": "Hourly service used for hours on this project, unless someone picks another.",
+        "fits": "hourly"
+      },
+      {
+        "name": "prj_hourly",
+        "label": "Bill hours",
+        "type": "boolean",
+        "description": "Whether hours go on the invoice. Turn this off for a fixed price or work of our own.",
+        "default": true
+      },
+      {
+        "name": "prj_rate",
+        "label": "Price per hour",
+        "type": "number",
+        "description": "Agreed for this project. Empty uses the list price of the work.",
+        "optional": true,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "prj_rebill",
+        "label": "Bill purchases",
+        "type": "boolean",
+        "description": "Whether supplier bills for this project go on to the customer.",
+        "default": false
+      },
+      {
+        "name": "prj_markup",
+        "label": "Markup on purchases %",
+        "type": "number",
+        "description": "Added to supplier bills that go on to the customer.",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 0
+      },
+      {
+        "name": "prj_rhythm",
+        "label": "Invoices",
+        "type": "string",
+        "description": "Every month drafts an invoice on the first day for the month before.",
+        "enum": [
+          "When I choose",
+          "Every month"
+        ],
+        "default": "When I choose"
+      },
+      {
+        "name": "prj_price",
+        "label": "Agreed price",
+        "type": "number",
+        "description": "What the customer pays for all of it. Empty when hours and purchases are billed as they come.",
+        "optional": true,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "prj_budget_hours",
+        "label": "Hours planned",
+        "type": "number",
+        "description": "Hours the work should take.",
+        "optional": true,
+        "minimum": 0
+      },
+      {
+        "name": "prj_budget",
+        "label": "Cost planned",
+        "type": "number",
+        "description": "What the project may cost us: hours, purchases and goods.",
+        "optional": true,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "prj_note",
+        "label": "Goal and notes",
+        "type": "string",
+        "description": "What the customer gets, and what everyone should know.",
+        "optional": true,
+        "limit": 1000
+      },
+      {
+        "name": "prj_opp_fk",
+        "label": "Deal",
+        "type": "integer",
+        "description": "Won deal the project came from.",
+        "key": "deal",
+        "optional": true,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "prj_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order the project came from. The order bills what it lists.",
+        "key": "order",
+        "optional": true,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "prj_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours written on the project.",
+        "minimum": 0,
+        "formula": "sum(tim_hours)"
+      },
+      {
+        "name": "prj_labor",
+        "label": "Cost of hours",
+        "type": "number",
+        "description": "Hours times what an hour of that work costs us.",
+        "minimum": 0,
+        "formula": "sum(tim_cost)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_purchased",
+        "label": "Purchases",
+        "type": "number",
+        "description": "Posted supplier bills for the project, without goods that went into stock.",
+        "minimum": 0,
+        "formula": "sum(bll_landed, project_cost)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_goods",
+        "label": "Goods delivered",
+        "type": "number",
+        "description": "Cost of stock delivered for the project.",
+        "minimum": 0,
+        "formula": "sum(dlv_cost)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_spent",
+        "label": "Spent",
+        "type": "number",
+        "description": "Hours, purchases and goods together.",
+        "minimum": 0,
+        "formula": "prj_labor + prj_purchased + prj_goods",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_billed",
+        "label": "Invoiced",
+        "type": "number",
+        "description": "Posted invoices for the project before tax, less credit notes.",
+        "formula": "sum(inv_net, issued)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_drafted",
+        "label": "On drafts",
+        "type": "number",
+        "description": "Invoices for the project that are not posted yet, before tax.",
+        "formula": "sum(inv_net, draft)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_ready",
+        "label": "Ready to invoice",
+        "type": "number",
+        "description": "Hours, purchases and finished tasks that no invoice has yet.",
+        "minimum": 0,
+        "formula": "sum(tim_value, to_invoice) + sum(bll_charge, to_invoice) + sum(tsk_amount, to_invoice)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_margin",
+        "label": "Margin so far",
+        "type": "number",
+        "description": "Invoiced, on drafts and ready to invoice, less what was spent.",
+        "signed": true,
+        "formula": "prj_billed + prj_drafted + prj_ready - prj_spent",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_income",
+        "label": "Expected income",
+        "type": "number",
+        "description": "The agreed price, or what was earned so far if that is more.",
+        "formula": "max(prj_price, prj_billed + prj_drafted + prj_ready)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_forecast",
+        "label": "Expected margin",
+        "type": "number",
+        "description": "Expected income less the planned cost, or less the cost so far if that is more.",
+        "signed": true,
+        "formula": "prj_income - max(prj_budget, prj_spent)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_over",
+        "label": "Over budget",
+        "type": "number",
+        "description": "Cost above the plan.",
+        "minimum": 0,
+        "formula": "max(prj_spent - prj_budget, 0) * ratio(prj_budget, prj_budget)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_finished",
+        "label": "Tasks done",
+        "type": "number",
+        "description": "Finished tasks of the project.",
+        "minimum": 0,
+        "formula": "sum(tsk_finished)"
+      },
+      {
+        "name": "prj_left",
+        "label": "Tasks left",
+        "type": "number",
+        "description": "Tasks that are not finished yet.",
+        "minimum": 0,
+        "formula": "sum(tsk_open)"
+      },
+      {
+        "name": "prj_progress",
+        "label": "Progress %",
+        "type": "number",
+        "description": "Share of the tasks that is done.",
+        "minimum": 0,
+        "formula": "ratio(prj_finished, prj_finished + prj_left) * 100"
+      }
+    ]
+  },
+  {
+    "route": "time",
+    "table": "time_entry_tim",
+    "fields": [
+      {
+        "name": "tim_id",
+        "label": "Time entry ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tim_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tim_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who did the work.",
+        "key": "person",
+        "default": "$me"
+      },
+      {
+        "name": "tim_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day the work was done.",
+        "default": "$today"
+      },
+      {
+        "name": "tim_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the hours belong to.",
+        "key": "project",
+        "fits": "workable"
+      },
+      {
+        "name": "tim_tsk_fk",
+        "label": "Task",
+        "type": "integer",
+        "description": "Task of that project, if any.",
+        "key": "task",
+        "optional": true,
+        "agrees": {
+          "tim_prj_fk": "tsk_prj_fk"
+        }
+      },
+      {
+        "name": "tim_prd_fk",
+        "label": "Work",
+        "type": "integer",
+        "description": "Hourly service that was done. It sets the price and the cost.",
+        "key": "work",
+        "fits": "hourly",
+        "from": "tim_prj_fk.prj_prd_fk"
+      },
+      {
+        "name": "tim_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours worked, such as 1.5.",
+        "minimum": 0.01,
+        "maximum": 24
+      },
+      {
+        "name": "tim_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What was done. It is printed with the invoice.",
+        "optional": true,
+        "limit": 240
+      },
+      {
+        "name": "tim_billable",
+        "label": "Bill it",
+        "type": "boolean",
+        "description": "Whether these hours go on an invoice.",
+        "default": true,
+        "from": "tim_prj_fk.prj_hourly"
+      },
+      {
+        "name": "tim_price",
+        "label": "Price per hour",
+        "type": "number",
+        "description": "From the project, or else the list price of the work.",
+        "default": 0,
+        "minimum": 0,
+        "from": "tim_prj_fk.prj_rate, tim_prd_fk.prd_price",
+        "unit": "USD"
+      },
+      {
+        "name": "tim_rate",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "What an hour of this work costs us.",
+        "derived": true,
+        "minimum": 0,
+        "from": "tim_prd_fk.prd_cost",
+        "unit": "USD",
+        "default": 0
+      },
+      {
+        "name": "tim_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Hours times the cost of an hour.",
+        "minimum": 0,
+        "formula": "tim_hours * tim_rate",
+        "unit": "USD"
+      },
+      {
+        "name": "tim_value",
+        "label": "To the customer",
+        "type": "number",
+        "description": "Hours times the price, if they are billed.",
+        "minimum": 0,
+        "formula": "tim_hours * tim_price * tim_billable",
+        "unit": "USD"
+      },
+      {
+        "name": "tim_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that covers these hours.",
+        "key": "invoice",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tim_invoiced",
+        "label": "Invoice status",
+        "type": "string",
+        "description": "State of that invoice. Hours on a cancelled or void invoice can be billed again.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Void",
+          "Credited",
+          "Cancelled"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "tim_inv_fk.inv_status"
       }
     ]
   }

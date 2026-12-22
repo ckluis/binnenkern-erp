@@ -13,7 +13,7 @@ button.primary:hover{background:#4e49be}
 .outline,select,.input,label input,textarea{background:white;border:1px solid #dfe1e7;border-radius:7px;box-shadow:0 1px 2px #17244208}
 .outline:hover,select:hover{background:#fafafa;border-color:#cecfd7}
 select{padding:5px 8px;cursor:pointer}
-svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
+svg:where(:not(.plandraw)){width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .square{padding:6px;color:var(--dim);flex:none}
 .spacer{flex:1}
 h1,h2{font-weight:650;line-height:1.25;letter-spacing:-.035em;font-size:23px}
@@ -698,3 +698,35 @@ a:not([href]){color:inherit;text-decoration:none;cursor:default}
 @container schedule (max-width:640px){.schedule .figures.three{grid-template-columns:1fr}.schedule .figures.three div+div{border-left:0;border-top:1px solid var(--rule)}.schedule header{flex-direction:column;gap:12px}.scheduledo{flex-wrap:wrap}}
 @media(max-width:640px){.schedules{padding:0 14px 30px}.schedule{padding:15px}}
 .madesum{margin-left:8px;font-weight:400}
+/* Projects: board, timeline, timesheet and money */
+.docstate[data-state=Planned]{--dot:#8d8fa0;background:#f0f1f4;color:#5b5f6c}.docstate[data-state=Active]{--dot:#4b8fd6;background:#e8f1fc;color:#285f9a}.docstate[data-state="On hold"]{--dot:#d98a2b;background:#fdf1e0;color:#8f5511}.docstate[data-state=Completed]{--dot:#41a885;background:#e6f6ef;color:#20765a}
+.taskcard{padding:12px 14px}.taskcard>small{display:block;margin:0 0 3px;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.taskcard>a{color:inherit}.taskcard strong{margin:0;font-weight:560}.taskcard footer{margin-top:10px;gap:6px}.taskcard .high{color:#a93525;font-weight:560}.taskcard .square{width:26px;height:26px;border:0;opacity:0}.taskcard:is(:hover,:focus-within) .square{opacity:1}@media(hover:none){.taskcard .square{opacity:.8}}
+.taskhours{display:flex;align-items:center;gap:8px;margin-top:9px;font-size:12px;color:var(--dim)}.taskhours progress{flex:1;min-width:0;margin:0}
+:is(.taskhours,.projectfigures,.share) progress{height:4px;appearance:none;border:0;border-radius:3px;overflow:hidden;background:#ececf1}:is(.taskhours,.projectfigures,.share) progress::-webkit-progress-bar{background:#ececf1}:is(.taskhours,.projectfigures,.share) progress::-webkit-progress-value{background:#7c7cda}:is(.taskhours,.projectfigures,.share) progress::-moz-progress-bar{background:#7c7cda}progress[data-over]::-webkit-progress-value{background:#cf603c!important}progress[data-over]::-moz-progress-bar{background:#cf603c!important}
+.register .share{white-space:nowrap}.share progress{display:inline-block;width:54px;margin:0 8px 0 0;vertical-align:middle}
+.projectfigures progress{width:100%;margin-top:3px}.projectfigures em{font-style:normal;font-weight:400;font-size:13px;letter-spacing:0;color:var(--dim)}.projectfigures{margin:18px 0 24px}
+.doctabs{padding:0;margin-bottom:18px}.doc .board{padding:0 0 18px;min-height:320px}
+.projecttasks .tick{margin-right:9px}.projecttasks form.inline{display:inline}.projecttasks .finished td{color:var(--dim)}.projecttasks .finished a{color:inherit}
+.moneycols{display:grid;grid-template-columns:1fr 1fr;gap:28px}.moneycols>section{min-width:0}.moneynote{margin-top:10px}@container doc (max-width:640px){.moneycols{grid-template-columns:minmax(0,1fr)}}
+.formpart{margin:12px 0 0;padding-top:16px;border-top:1px solid var(--rule);font-size:13px}.editor label>small.quiet{font-weight:400;margin-top:-1px}
+.planpage{padding:14px var(--edge) 30px}.planbar{display:flex;align-items:center;gap:12px;min-height:32px;margin-bottom:10px;font-size:12px}.planbar p{color:var(--dim)}
+.planbody{display:flex;border:1px solid var(--rule);border-radius:10px;overflow-x:auto;background:white;position:relative}
+.plannames{list-style:none;margin:0;padding:46px 0 0;position:sticky;left:0;z-index:2;flex:0 0 230px;width:230px;background:white;box-shadow:1px 0 var(--rule)}.plannames li{height:36px;display:flex;flex-direction:column;justify-content:center;padding:0 12px;line-height:1.3;overflow:hidden}.plannames :is(a,small){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:inherit;font-size:13px}.plannames small{color:var(--dim);font-size:11px}
+.plandraw{flex:none;display:block;touch-action:pan-x pan-y}.plandraw .weekend{fill:#f7f7fa}.plandraw .rule{stroke:#e6e7ec;fill:none}.plandraw text{font-size:11px;fill:#777b88}.plandraw .month{font-weight:560;fill:#3d404b}.plandraw .now{stroke:#cf603c;stroke-width:1.4;fill:none}.plandraw .follow{stroke:#aeb1bf;fill:none;stroke-width:1.3}
+.plandraw [data-bar]{fill:#a9a8ec}.plandraw .done [data-bar]{fill:#a8d8c4}.plandraw .overdue [data-bar]{fill:#eda58f}.plandraw [data-free]{cursor:grab}.plandraw [data-free]:active{cursor:grabbing}.plandraw .edge{fill:transparent;cursor:ew-resize}.plandraw g:hover .edge{fill:#26263d2b}.plandraw g:focus{outline:0}.plandraw g:focus-visible [data-bar]{stroke:#4f4db5;stroke-width:2}
+.plannote,.planadd{margin-top:12px}
+.weekpage{padding:22px var(--edge) 40px;max-width:1120px}.weekhead{display:flex;align-items:flex-end;gap:10px;margin-bottom:18px;flex-wrap:wrap}.weekhead h1{font-size:22px}.weekhead p{color:var(--dim);margin-top:4px}.weeknav{display:flex;gap:4px}.weeknav [aria-current]{background:var(--soft)}.weekhead select{height:32px}
+.weekgrid th[scope=row]{text-align:left;font-weight:500;color:inherit;white-space:normal;min-width:190px}.weekgrid th[scope=row] small{display:block;color:var(--dim);font-weight:400}.weekgrid thead small{display:block;font-size:14px;color:#22242a;font-weight:560}.weekgrid thead [aria-current]{color:var(--brand)}.weekgrid thead [aria-current] small{color:var(--brand)}
+.weekgrid .rest{background:#fafafb}.weekgrid td.num:not(:last-child,:first-child){padding-inline:4px}.weekgrid td input{width:58px;height:34px;text-align:right;border:1px solid var(--rule);border-radius:6px;padding:0 8px;background:white;font:inherit;font-variant-numeric:tabular-nums}.weekgrid td input:focus{border-color:var(--brand);outline:2px solid #dcdcf8}.weekgrid [data-wrong]{border-color:#cf603c;background:#fdf0ed}.fixedhours{display:inline-block;min-width:58px;padding:0 9px;color:var(--dim)}
+.weeksave{display:flex;align-items:center;gap:12px;margin-top:12px}.weekmore{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-top:22px;padding-top:18px;border-top:1px solid var(--rule)}.weekmore form{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.weekmore label{display:grid;gap:5px;font-size:12px;color:var(--dim)}.weekmore select{height:34px;max-width:300px}
+@media(max-width:640px){.plannames{flex-basis:128px;width:128px}.plannames li{padding:0 8px}.weekpage{padding:16px 14px 90px}.weekgrid th[scope=row]{min-width:132px;position:sticky;left:0;background:white;z-index:1}.weekgrid td input{font-size:16px;width:52px}.weekmore,.weekmore form{align-items:stretch;flex-direction:column;width:100%}.weekmore select{max-width:none;width:100%;font-size:16px}.weeksave{position:sticky;bottom:0;background:white;padding:10px 0}.taskcard .square{width:34px;height:34px}}
+.lines .wide>small{display:block;margin:2px 0 0;font:400 12px/1.35 inherit;font-family:inherit;color:var(--dim)}
+.board:has(.taskcard) section,.doc .board section{flex:1 0 214px}
+.listbar .seg{flex:none;margin-left:12px}
+@media(min-width:760px){.editor.paired{grid-template-columns:1fr 1fr;gap:16px 24px;align-items:start}.editor.paired>:is(.across,h3,h4,button){grid-column:1/-1}.editor.paired>button{justify-self:start}}
+.nextdays{display:flex;gap:6px;margin:14px 0}
+.projectfigures em{display:block;margin-top:1px;font-size:12px}
+.doc .subhead{align-items:baseline}.doc .subhead>a{display:inline-flex;align-items:center;gap:5px;font-size:13px}.doc .subhead>a svg{width:13px;height:13px}
+.projectfigures em{padding:0;margin-left:0}.taskcard footer span{white-space:nowrap}
+@media(max-width:640px){.listbar .seg{align-self:flex-start;margin:0 var(--edge) 8px}.weekpage .weekmore select{max-width:none!important;width:100%;height:42px}.weekhead form{margin-left:0}}
+.board section[data-lane]>header{min-height:34px;align-items:center}

@@ -1,0 +1,15 @@
+{{$r := .route}}{{$items := .rows}}{{with timeline $r $items (query "zoom")}}{{$p := .}}
+<div class="plan" data-plan="{{$r}}" data-day="{{.Day}}" data-start="{{.Start}}" data-end="{{.End}}">
+<div class="planbar"><p data-spanning role="status">{{if .Bars}}{{if may "edit" $r}}Drag a bar to move it, or its end to change how long it takes.{{else}}{{len .Bars}} on the timeline{{end}}{{end}}</p><div class="spacer"></div>
+<div class="seg" role="group" aria-label="Scale"><a href="{{url "zoom" "days"}}" data-active="{{eq .Scale "days"}}">Days</a><a href="{{url "zoom" "weeks"}}" data-active="{{eq .Scale "weeks"}}">Weeks</a><a href="{{url "zoom" "months"}}" data-active="{{eq .Scale "months"}}">Months</a></div></div>
+{{if .Bars}}<div class="planbody" data-scroll data-plan-scroll="{{.Today}}">
+<ol class="plannames">{{range .Bars}}{{$x := .Record}}<li><a data-open data-key="{{.ID}}" href="/{{$r}}/{{.ID}}" title="{{.Title}}">{{.Title}}</a><small>{{if eq $r "tasks"}}{{recordTitle "users" $x.tsk_usr_owner_fk}}{{if and $x.tsk_prj_fk (not (index $ "project"))}} · {{recordTitle "projects" $x.tsk_prj_fk}}{{end}}{{else}}{{if $x.prj_acc_fk}}{{recordTitle "accounts" $x.prj_acc_fk}}{{else}}Our own work{{end}}{{end}}</small></li>{{end}}</ol>
+<svg class="plandraw" width="{{.Width}}" height="{{.Height}}" viewBox="0 0 {{.Width}} {{.Height}}" role="group" aria-label="Timeline">
+{{range .Breaks}}<rect class="weekend" x="{{.X}}" y="24" width="{{.Width}}" height="{{$p.Height}}"/>{{end}}
+{{range .Months}}<path class="rule" d="M{{.X}} 0V{{$p.Height}}"/><text class="month" x="{{.X}}" dx="7" y="16">{{.Label}}</text>{{end}}
+{{range .Ticks}}<text class="tickday" x="{{.X}}" dx="5" y="38">{{.Label}}</text>{{end}}
+<path class="now" d="M{{.Today}} 24V{{.Height}}"/>
+{{range .Paths}}<path class="follow" d="{{.}}"/>{{end}}
+{{range .Bars}}<g data-span data-key="{{.ID}}" {{if .Free}}data-free="yes"{{end}} data-title="{{.Title}}" data-from="{{.From}}" data-until="{{.Until}}" data-length="{{.Length}}" data-x="{{.X}}" data-width="{{.Width}}" data-action="/actions/{{$r}}/{{.ID}}" data-version="{{fieldname $r "version"}}" data-revision="{{.Version}}" tabindex="0" role="button" aria-label="{{.Title}}, {{date .From}} to {{date .Until}}{{if .Done}}, done{{else if .Late}}, late{{end}}{{if .Free}}. Move with the arrow keys, change the end with Shift{{end}}" class="{{if .Done}}done{{else if .Late}}overdue{{end}}"><title>{{.Title}}: {{date .From}} to {{date .Until}}</title><rect data-bar x="{{.X}}" y="{{.Y}}" width="{{.Width}}" height="{{.Height}}" rx="5"/>{{if .Free}}<rect class="edge" data-edge="from" x="{{.X}}" y="{{.Y}}" width="8" height="{{.Height}}"/><rect class="edge" data-edge="until" x="{{.Edge}}" y="{{.Y}}" width="8" height="{{.Height}}"/>{{end}}</g>{{end}}
+</svg></div>{{else}}<p class="docempty">Nothing to show on a timeline yet.</p>{{end}}
+{{with .Undated}}<p class="nil plannote">{{len .}} without a date {{if eq (len .) 1}}is{{else}}are{{end}} not shown.</p>{{end}}</div>{{end}}

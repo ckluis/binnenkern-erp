@@ -12,6 +12,10 @@
 {{if may "open" "success"}}<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>{{end}}
 {{if may "open" "forecast"}}<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>{{end}}
 {{if may "open" "outcomes"}}<a href="/outcomes">{{template "icon-board"}}Wins &amp; losses</a>{{end}}
+{{if or (may "open" "projects") (may "open" "timesheet") (may "open" "time")}}<h5>Projects</h5>{{end}}
+{{if may "open" "projects"}}<a href="/projects">{{template "icon-board"}}Projects<b data-region="projects-late" title="Past their end">{{with tally "projects" "late"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "timesheet"}}<a href="/timesheet">{{template "icon-calendar"}}Timesheet</a>{{end}}
+{{if may "open" "time"}}<a href="/time">{{template "icon-clock"}}Hours</a>{{end}}
 {{if or (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
 {{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
 {{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}
