@@ -1,0 +1,57 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      days:
+        description: Move the clock this many days ahead
+        default: "0"
+
+permissions:
+  contents: read
+
+# A newer push contains everything of an older one.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [files, postgres]
+    defaults:
+      run:
+        working-directory: binnenkern-erp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: binnenkern-erp
+      # go.mod expects the framework next to this repository.
+      - uses: actions/checkout@v7
+        with:
+          repository: ckluis/binnenkern
+          path: binnenkern
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: binnenkern-erp/go.mod
+          cache-dependency-path: binnenkern-erp/go.sum
+      - run: go mod download
+      - run: bash ../binnenkern/tests/runner.sh "$DAYS"
+        env:
+          DAYS: ${{ inputs.days || '0' }}
+      - if: matrix.part == 'files'
+        run: |
+          test -z "$(gofmt -l .)"
+          go vet ./...
+          go run ../binnenkern/cmd/binnenkern verify -app app
+          go run ../binnenkern/cmd/binnenkern rights -app app -compare app/rights.txt
+          go test -race -timeout 40m ./...
+      - if: matrix.part == 'postgres'
+        run: bash postgres.sh
