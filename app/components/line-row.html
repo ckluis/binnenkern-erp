@@ -8,6 +8,9 @@
   {{else if eq $f.Type "number"}}<td class="num"><input type="number" inputmode="decimal" name="{{lineName $route $at .}}" value="{{if not (and $f.Unit (same $value 0))}}{{inputAmount $f $value}}{{end}}" min="0" {{with $f.Maximum}}max="{{.}}"{{end}} step="{{$f.Step}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" {{if $f.Unit}}placeholder="0.00"{{end}}></td>
   {{else if eq $f.Type "integer"}}<td class="num"><input type="number" inputmode="numeric" name="{{lineName $route $at .}}" value="{{plain $value}}" min="0" step="1" aria-label="{{$f.Label}}"></td>
   {{else if eq $f.Type "boolean"}}<td><select name="{{lineName $route $at .}}" aria-label="{{$f.Label}}"><option value="false">No</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select></td>
+  {{else if $f.Enum}}<td><select name="{{lineName $route $at .}}" aria-label="{{$f.Label}}">{{range $f.Enum}}<option {{if same . $value}}selected{{end}}>{{.}}</option>{{end}}</select></td>
+  {{else if eq $f.Type "date"}}<td><input type="date" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
+  {{else if eq . "cdy_from" "cdy_to"}}<td><input type="time" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
   {{else}}<td class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" placeholder="{{$f.Label}}"></td>{{end}}{{end}}
   <td class="drop"><button type="button" data-remove-line aria-label="Remove line">{{template "icon-close"}}</button></td>
 </tr>

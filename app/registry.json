@@ -110,6 +110,13 @@
         "optional": true
       },
       {
+        "name": "acc_svl_fk",
+        "label": "Service level",
+        "type": "integer",
+        "description": "How fast this customer gets answers. Empty means Standard.",
+        "optional": true
+      },
+      {
         "name": "acc_remind",
         "label": "Reminder proposed",
         "type": "date",
@@ -628,6 +635,14 @@
         "optional": true
       },
       {
+        "name": "tsk_about",
+        "label": "About",
+        "type": "string",
+        "description": "Any other record the task belongs to, such as issues/12.",
+        "any": true,
+        "optional": true
+      },
+      {
         "key": "owner",
         "name": "tsk_usr_owner_fk",
         "type": "integer",
@@ -1059,6 +1074,15 @@
           "year"
         ],
         "default": "each"
+      },
+      {
+        "name": "prd_warranty",
+        "label": "Warranty in months",
+        "type": "integer",
+        "description": "How long the warranty lasts. Delivered goods with a warranty are added to the equipment of the customer.",
+        "minimum": 0,
+        "maximum": 600,
+        "optional": true
       },
       {
         "name": "prd_price",
@@ -7620,7 +7644,8 @@
         "name": "fil_usr_fk",
         "label": "Added by",
         "type": "integer",
-        "description": "Employee who added it."
+        "description": "Employee who added it. Empty for files that came by email.",
+        "optional": true
       },
       {
         "name": "fil_at",
@@ -7710,13 +7735,35 @@
         "name": "eml_usr_fk",
         "label": "Written by",
         "type": "integer",
-        "description": "Employee who wrote it."
+        "description": "Employee who wrote it. Empty for emails that came in.",
+        "optional": true
       },
       {
         "name": "eml_at",
         "label": "Written at",
         "type": "string",
         "description": "UTC time it was written."
+      },
+      {
+        "name": "eml_from",
+        "label": "From",
+        "type": "string",
+        "description": "Address an incoming email came from.",
+        "limit": 254,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_key",
+        "label": "Message ID",
+        "type": "string",
+        "description": "Name of the message in the mail system. Answers refer to it.",
+        "limit": 400,
+        "optional": true
       },
       {
         "name": "eml_to",
@@ -7779,14 +7826,16 @@
         "name": "eml_status",
         "label": "Status",
         "type": "string",
-        "description": "Queued emails leave after a few seconds. Kept means that no mail server was set up.",
+        "description": "Queued emails leave after a few seconds. Kept means that no mail server was set up. Received emails wait until someone reads them.",
         "enum": [
           "queued",
           "sending",
           "sent",
           "kept",
           "failed",
-          "canceled"
+          "canceled",
+          "received",
+          "read"
         ],
         "default": "queued"
       },
@@ -7859,7 +7908,9 @@
           "contacts",
           "leads",
           "opportunities",
-          "suppliers"
+          "suppliers",
+          "issues",
+          "equipment"
         ]
       },
       {
@@ -8295,9 +8346,11 @@
         "name": "tim_prj_fk",
         "label": "Project",
         "type": "integer",
-        "description": "Project the hours belong to.",
+        "description": "Project the hours belong to. Empty for hours on an issue.",
         "key": "project",
-        "fits": "workable"
+        "fits": "workable",
+        "optional": true,
+        "unless": "tim_iss_fk"
       },
       {
         "name": "tim_tsk_fk",
@@ -8311,13 +8364,21 @@
         }
       },
       {
+        "name": "tim_iss_fk",
+        "label": "Issue",
+        "type": "integer",
+        "description": "Support issue the hours belong to.",
+        "key": "issue",
+        "optional": true
+      },
+      {
         "name": "tim_prd_fk",
         "label": "Work",
         "type": "integer",
         "description": "Hourly service that was done. It sets the price and the cost.",
         "key": "work",
         "fits": "hourly",
-        "from": "tim_prj_fk.prj_prd_fk"
+        "from": "tim_prj_fk.prj_prd_fk, tim_iss_fk.iss_prd_work_fk"
       },
       {
         "name": "tim_hours",
@@ -8341,7 +8402,7 @@
         "type": "boolean",
         "description": "Whether these hours go on an invoice.",
         "default": true,
-        "from": "tim_prj_fk.prj_hourly"
+        "from": "tim_prj_fk.prj_hourly, tim_iss_fk.iss_billable"
       },
       {
         "name": "tim_price",
@@ -8407,6 +8468,847 @@
         "optional": true,
         "derived": true,
         "follows": "tim_inv_fk.inv_status"
+      }
+    ]
+  },
+  {
+    "route": "calendars",
+    "table": "support_hours_cal",
+    "fields": [
+      {
+        "name": "cal_id",
+        "label": "Opening hours ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cal_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cal_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What you call these hours, such as Office hours.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "cal_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Anything colleagues should know.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "calendar_days",
+    "table": "support_hours_day_cdy",
+    "fields": [
+      {
+        "name": "cdy_id",
+        "label": "Opening hours day ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cdy_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cdy_cal_fk",
+        "label": "Opening hours",
+        "type": "integer",
+        "description": "Hours this day belongs to."
+      },
+      {
+        "name": "cdy_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the days."
+      },
+      {
+        "name": "cdy_day",
+        "label": "Day",
+        "type": "string",
+        "description": "Day of the week. Add a day twice for a break in between.",
+        "enum": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday"
+        ],
+        "default": "Monday"
+      },
+      {
+        "name": "cdy_from",
+        "label": "From",
+        "type": "string",
+        "description": "Start, such as 08:00.",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "default": "08:00",
+        "limit": 5
+      },
+      {
+        "name": "cdy_to",
+        "label": "To",
+        "type": "string",
+        "description": "End, such as 18:00. Write 24:00 for midnight.",
+        "pattern": "^(([01][0-9]|2[0-3]):[0-5][0-9]|24:00)$",
+        "default": "18:00",
+        "limit": 5
+      }
+    ]
+  },
+  {
+    "route": "calendar_closings",
+    "table": "support_hours_closing_ccl",
+    "fields": [
+      {
+        "name": "ccl_id",
+        "label": "Closed day ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ccl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ccl_cal_fk",
+        "label": "Opening hours",
+        "type": "integer",
+        "description": "Hours this closed day belongs to."
+      },
+      {
+        "name": "ccl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the closed days."
+      },
+      {
+        "name": "ccl_date",
+        "label": "Closed on",
+        "type": "date",
+        "description": "Day on which nobody works."
+      },
+      {
+        "name": "ccl_name",
+        "label": "Why",
+        "type": "string",
+        "description": "Such as New Year.",
+        "limit": 80,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "service_levels",
+    "table": "service_level_svl",
+    "fields": [
+      {
+        "name": "svl_id",
+        "label": "Service level ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "svl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "svl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What you call it, such as Standard or Premium.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "svl_cal_fk",
+        "label": "Counts during",
+        "type": "integer",
+        "description": "Opening hours in which time counts. Empty means day and night.",
+        "optional": true
+      },
+      {
+        "name": "svl_prd_work_fk",
+        "label": "Usual work",
+        "type": "integer",
+        "description": "Hourly service that hours on an issue are written on. It sets the price if they are billed.",
+        "fits": "hourly",
+        "optional": true
+      },
+      {
+        "name": "svl_note",
+        "label": "What is agreed",
+        "type": "string",
+        "description": "What customers with this level can expect.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "service_targets",
+    "table": "service_target_svt",
+    "fields": [
+      {
+        "name": "svt_id",
+        "label": "Service target ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "svt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "svt_svl_fk",
+        "label": "Service level",
+        "type": "integer",
+        "description": "Level this target belongs to."
+      },
+      {
+        "name": "svt_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the targets."
+      },
+      {
+        "name": "svt_priority",
+        "label": "Priority",
+        "type": "string",
+        "description": "Issues this target is for.",
+        "enum": [
+          "Urgent",
+          "High",
+          "Normal",
+          "Low"
+        ],
+        "default": "Normal"
+      },
+      {
+        "name": "svt_answer",
+        "label": "First answer in hours",
+        "type": "number",
+        "description": "Hours until somebody answers. Empty means no promise.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "svt_solve",
+        "label": "Solution in hours",
+        "type": "number",
+        "description": "Hours until it is solved. Time spent waiting for the customer does not count.",
+        "minimum": 0,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "equipment",
+    "table": "equipment_eqp",
+    "fields": [
+      {
+        "name": "eqp_id",
+        "label": "Equipment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "eqp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "eqp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the customer has.",
+        "limit": 160,
+        "from": "eqp_prd_fk.prd_name"
+      },
+      {
+        "name": "eqp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether it is still in use.",
+        "enum": [
+          "In use",
+          "Retired"
+        ],
+        "default": "In use"
+      },
+      {
+        "name": "eqp_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who has it."
+      },
+      {
+        "name": "eqp_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was sold.",
+        "optional": true
+      },
+      {
+        "name": "eqp_serial",
+        "label": "Serial number",
+        "type": "string",
+        "description": "Number on the device, if it has one.",
+        "limit": 80,
+        "unique": true,
+        "optional": true
+      },
+      {
+        "name": "eqp_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many of them.",
+        "minimum": 0.01,
+        "default": 1
+      },
+      {
+        "name": "eqp_place",
+        "label": "Where it is",
+        "type": "string",
+        "description": "Site, room or vehicle.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "eqp_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Delivery it came with.",
+        "agrees": {
+          "eqp_acc_fk": "dlv_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "eqp_sold",
+        "label": "Sold on",
+        "type": "date",
+        "description": "The warranty starts on this day.",
+        "default": "$today",
+        "from": "eqp_dlv_fk.dlv_date"
+      },
+      {
+        "name": "eqp_months",
+        "label": "Warranty in months",
+        "type": "integer",
+        "description": "Copied from the product.",
+        "minimum": 0,
+        "maximum": 600,
+        "optional": true,
+        "from": "eqp_prd_fk.prd_warranty"
+      },
+      {
+        "name": "eqp_until",
+        "label": "Warranty until",
+        "type": "date",
+        "description": "Last day of the warranty.",
+        "ends": {
+          "from": "eqp_sold",
+          "months": "eqp_months"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "eqp_svl_fk",
+        "label": "Service agreement",
+        "type": "integer",
+        "description": "Service level agreed for this equipment. It comes before the level of the customer.",
+        "optional": true
+      },
+      {
+        "name": "eqp_covered",
+        "label": "Agreement until",
+        "type": "date",
+        "description": "Last day of the agreement. Empty means until you end it.",
+        "optional": true
+      },
+      {
+        "name": "eqp_every",
+        "label": "Maintenance every",
+        "type": "string",
+        "description": "How often you look after it.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "optional": true
+      },
+      {
+        "name": "eqp_next",
+        "label": "Next maintenance",
+        "type": "date",
+        "description": "An issue is opened on this day, and the date moves on.",
+        "optional": true
+      },
+      {
+        "name": "eqp_day",
+        "label": "Day of the month",
+        "type": "integer",
+        "description": "Keeps the date at the end of the month after a shorter month.",
+        "minimum": 1,
+        "maximum": 31,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "eqp_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Setup, access, and what was changed.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "eqp_open",
+        "label": "Open issues",
+        "type": "number",
+        "description": "Issues about it that are not solved.",
+        "minimum": 0,
+        "formula": "sum(iss_active)"
+      }
+    ]
+  },
+  {
+    "route": "issues",
+    "table": "issue_iss",
+    "fields": [
+      {
+        "name": "iss_id",
+        "label": "Issue ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "iss_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "iss_name",
+        "label": "Subject",
+        "type": "string",
+        "description": "What it is about, in a few words.",
+        "limit": 250
+      },
+      {
+        "name": "iss_text",
+        "label": "What happened",
+        "type": "string",
+        "description": "What the customer asks or reports.",
+        "limit": 10000,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "iss_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Waiting means that the customer has to answer. The clock stops meanwhile.",
+        "enum": [
+          "Open",
+          "Waiting",
+          "Solved",
+          "Closed"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "iss_priority",
+        "label": "Priority",
+        "type": "string",
+        "description": "Sets how fast somebody has to answer.",
+        "enum": [
+          "Urgent",
+          "High",
+          "Normal",
+          "Low"
+        ],
+        "default": "Normal"
+      },
+      {
+        "name": "iss_type",
+        "label": "Kind",
+        "type": "string",
+        "description": "What sort of issue it is.",
+        "enum": [
+          "Question",
+          "Problem",
+          "Request",
+          "Warranty",
+          "Maintenance"
+        ],
+        "default": "Question"
+      },
+      {
+        "name": "iss_source",
+        "label": "Came by",
+        "type": "string",
+        "description": "How it reached you.",
+        "enum": [
+          "Email",
+          "Phone",
+          "Visit",
+          "Website",
+          "Planned"
+        ],
+        "default": "Phone"
+      },
+      {
+        "name": "iss_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who has the issue.",
+        "optional": true
+      },
+      {
+        "name": "iss_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "Person who reported it.",
+        "agrees": {
+          "iss_acc_fk": "con_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "iss_address",
+        "label": "Email address",
+        "type": "string",
+        "description": "Address the issue came from.",
+        "limit": 254,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "iss_usr_fk",
+        "label": "Assigned to",
+        "type": "integer",
+        "description": "Colleague who takes care of it.",
+        "optional": true
+      },
+      {
+        "name": "iss_date",
+        "label": "Reported",
+        "type": "date",
+        "description": "Day it reached you.",
+        "default": "$today"
+      },
+      {
+        "name": "iss_eqp_fk",
+        "label": "Equipment",
+        "type": "integer",
+        "description": "What it is about, if the customer has it on record.",
+        "agrees": {
+          "iss_acc_fk": "eqp_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "iss_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product it is about.",
+        "optional": true,
+        "from": "iss_eqp_fk.eqp_prd_fk"
+      },
+      {
+        "name": "iss_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order it is about.",
+        "agrees": {
+          "iss_acc_fk": "sor_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "iss_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Delivery it is about.",
+        "agrees": {
+          "iss_acc_fk": "dlv_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "iss_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project it is about.",
+        "agrees": {
+          "iss_acc_fk": "prj_acc_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "iss_billable",
+        "label": "Bill hours",
+        "type": "boolean",
+        "description": "Whether time on this issue goes on an invoice. Leave it off for warranty and service agreements.",
+        "default": false
+      },
+      {
+        "name": "iss_svl_fk",
+        "label": "Service level",
+        "type": "integer",
+        "description": "From the agreement for the equipment, or else from the customer.",
+        "default": 1,
+        "from": "iss_eqp_fk.eqp_svl_fk, iss_acc_fk.acc_svl_fk"
+      },
+      {
+        "name": "iss_prd_work_fk",
+        "label": "Usual work",
+        "type": "integer",
+        "description": "Hourly service from the service level.",
+        "optional": true,
+        "derived": true,
+        "from": "iss_svl_fk.svl_prd_work_fk"
+      },
+      {
+        "name": "iss_svt_fk",
+        "label": "Target",
+        "type": "integer",
+        "description": "What the service level promises for this priority.",
+        "infer": {
+          "match": {
+            "svt_svl_fk": "iss_svl_fk",
+            "svt_priority": "iss_priority"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_cal_fk",
+        "label": "Counts during",
+        "type": "integer",
+        "description": "Opening hours in which time counts.",
+        "optional": true,
+        "derived": true,
+        "from": "iss_svl_fk.svl_cal_fk"
+      },
+      {
+        "name": "iss_answer_hours",
+        "label": "First answer in hours",
+        "type": "number",
+        "description": "Promised time to a first answer.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true,
+        "from": "iss_svt_fk.svt_answer"
+      },
+      {
+        "name": "iss_solve_hours",
+        "label": "Solution in hours",
+        "type": "number",
+        "description": "Promised time to a solution.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true,
+        "from": "iss_svt_fk.svt_solve"
+      },
+      {
+        "name": "iss_answered",
+        "label": "Answered",
+        "type": "boolean",
+        "description": "Somebody answered the customer.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "iss_escalated",
+        "label": "Escalated",
+        "type": "boolean",
+        "description": "A promised time has passed, or a colleague asked for help.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "iss_answer_since",
+        "label": "First answer: clock started",
+        "type": "string",
+        "description": "UTC time the clock for the first answer started.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_answer_spent",
+        "label": "First answer: hours used",
+        "type": "number",
+        "description": "Working hours used for the first answer.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_answer_due",
+        "label": "First answer due",
+        "type": "string",
+        "description": "UTC time by which the first answer is promised.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_answer_stopped",
+        "label": "First answer: clock stopped",
+        "type": "string",
+        "description": "UTC time the clock for the first answer stopped.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_answer_state",
+        "label": "First answer target",
+        "type": "string",
+        "description": "Whether the first answer came in time.",
+        "enum": [
+          "Running",
+          "Paused",
+          "Met",
+          "Missed",
+          "Done"
+        ],
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solve_since",
+        "label": "Solution: clock started",
+        "type": "string",
+        "description": "UTC time the clock for the solution started.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solve_spent",
+        "label": "Solution: hours used",
+        "type": "number",
+        "description": "Working hours used for the solution.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solve_due",
+        "label": "Solution due",
+        "type": "string",
+        "description": "UTC time by which the solution is promised.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solve_stopped",
+        "label": "Solution: clock stopped",
+        "type": "string",
+        "description": "UTC time the clock for the solution stopped.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solve_state",
+        "label": "Solution target",
+        "type": "string",
+        "description": "Whether the solution came in time.",
+        "enum": [
+          "Running",
+          "Paused",
+          "Met",
+          "Missed",
+          "Done"
+        ],
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_solution",
+        "label": "Solution",
+        "type": "string",
+        "description": "What solved it. Others find it when it happens again.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "iss_solved",
+        "label": "Solved on",
+        "type": "date",
+        "description": "Day it was solved.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "iss_iss_duplicate_fk",
+        "label": "Same as",
+        "type": "integer",
+        "description": "Issue that covers this one too.",
+        "differs": "iss_id",
+        "optional": true
+      },
+      {
+        "name": "iss_active",
+        "label": "Not solved",
+        "type": "number",
+        "description": "1 while somebody has to do something.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true,
+        "default": 1
+      },
+      {
+        "name": "iss_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Time written on the issue.",
+        "minimum": 0,
+        "formula": "sum(tim_hours)"
+      },
+      {
+        "name": "iss_ready",
+        "label": "Ready to invoice",
+        "type": "number",
+        "description": "Hours that no invoice has yet.",
+        "minimum": 0,
+        "formula": "sum(tim_value, to_invoice)",
+        "unit": "USD"
       }
     ]
   }

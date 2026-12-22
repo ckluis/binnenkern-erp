@@ -7,7 +7,7 @@
 {{if importable $r}}<a class="outline" href="/import?resource={{$r}}" aria-label="Import" title="Add records from a CSV file">{{template "icon-in"}}<span>Import</span></a>{{end}}
 <a class="outline" href="{{address (printf "/export/%s" $r)}}" download aria-label="Export" title="Download these rows and columns as a spreadsheet">{{template "icon-out"}}<span>Export</span></a>
 
-<div popover id="list-filter" class="actionbox listbox"><strong>Filter {{$r}}</strong>
+<div popover id="list-filter" class="actionbox listbox"><strong>Filter {{lower (title $r)}}</strong>
 {{range listFields $r}}{{$f := .field}}<details name="list-filter"><summary>{{.label}}</summary>
 <form method="get" action="/{{$r}}">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}">
 {{if eq .kind "yesno"}}<input type="hidden" name="op" value="eq"><div class="choices"><button class="outline" name="value" value="true">Yes</button><button class="outline" name="value" value="false">No</button></div>

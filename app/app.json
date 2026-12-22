@@ -2589,6 +2589,458 @@
           ]
         }
       ]
+    },
+    "issues": {
+      "open": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting"
+          ]
+        }
+      ],
+      "solved": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Solved"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Solved",
+            "Closed"
+          ]
+        }
+      ],
+      "resting": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting",
+            "Solved",
+            "Closed"
+          ]
+        }
+      ],
+      "workable": [
+        {
+          "Field": "iss_status",
+          "Op": "not",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "unassigned": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_usr_fk",
+          "Op": "missing"
+        }
+      ],
+      "answered": [
+        {
+          "Field": "iss_answered",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "to_answer": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "iss_answered",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "to_solve": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "iss_answered",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "answer_soon": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_answered",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "iss_answer_due",
+          "Op": "lt",
+          "Values": [
+            "in4hours"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_solve_due",
+          "Op": "lt",
+          "Values": [
+            "now"
+          ]
+        }
+      ],
+      "escalated": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_escalated",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "calm": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_escalated",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Solved"
+          ]
+        },
+        {
+          "Field": "iss_solved",
+          "Op": "lte",
+          "Values": [
+            "last7days"
+          ]
+        }
+      ],
+      "to_invoice": [
+        {
+          "Field": "iss_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "iss_ready",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "recent": [
+        {
+          "Field": "iss_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "iss_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "iss_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ],
+      "solved_lately": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Solved",
+            "Closed"
+          ]
+        },
+        {
+          "Field": "iss_solved",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "answer_met": [
+        {
+          "Field": "iss_answer_state",
+          "Op": "eq",
+          "Values": [
+            "Met"
+          ]
+        }
+      ],
+      "answer_over": [
+        {
+          "Field": "iss_answer_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "iss_answer_due",
+          "Op": "lt",
+          "Values": [
+            "now"
+          ]
+        }
+      ],
+      "solve_over": [
+        {
+          "Field": "iss_solve_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "iss_solve_due",
+          "Op": "lt",
+          "Values": [
+            "now"
+          ]
+        }
+      ],
+      "answer_missed": [
+        {
+          "Field": "iss_answer_state",
+          "Op": "eq",
+          "Values": [
+            "Missed"
+          ]
+        }
+      ],
+      "solve_met": [
+        {
+          "Field": "iss_solve_state",
+          "Op": "eq",
+          "Values": [
+            "Met"
+          ]
+        }
+      ],
+      "solve_missed": [
+        {
+          "Field": "iss_solve_state",
+          "Op": "eq",
+          "Values": [
+            "Missed"
+          ]
+        }
+      ]
+    },
+    "equipment": {
+      "in_use": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "retired": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "Retired"
+          ]
+        }
+      ],
+      "under_warranty": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "eqp_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "maintained": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "eqp_every",
+          "Op": "present"
+        }
+      ],
+      "agreement": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "eqp_svl_fk",
+          "Op": "present"
+        }
+      ],
+      "agreement_ends": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "eqp_svl_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "eqp_covered",
+          "Op": "present"
+        },
+        {
+          "Field": "eqp_covered",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "agreement_over": [
+        {
+          "Field": "eqp_svl_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "eqp_covered",
+          "Op": "present"
+        },
+        {
+          "Field": "eqp_covered",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -4889,6 +5341,265 @@
       "Fields": [
         "tsk_amount",
         "prj_price"
+      ]
+    },
+    {
+      "Title": "Take an issue",
+      "Terms": [
+        "take_issue",
+        "take an issue",
+        "pick up a ticket"
+      ],
+      "Tool": "act_take_issue",
+      "Answer": "Open the issue and choose Take it. It then waits in your inbox, and nobody else starts on it.",
+      "Link": "/issues?scope=unassigned",
+      "Fields": [
+        "iss_usr_fk"
+      ]
+    },
+    {
+      "Title": "Assign an issue to a colleague",
+      "Terms": [
+        "assign_issue",
+        "assign an issue",
+        "hand a ticket to a colleague"
+      ],
+      "Tool": "act_assign_issue",
+      "Answer": "Open the issue and choose Assign. In the list you can select several and assign them together.",
+      "Link": "/issues",
+      "Fields": [
+        "iss_usr_fk"
+      ]
+    },
+    {
+      "Title": "Answer a customer",
+      "Terms": [
+        "answer_issue",
+        "answer an issue",
+        "reply to a ticket"
+      ],
+      "Tool": "act_answer_issue",
+      "Answer": "Choose Answer on the issue to write an email. It keeps the number in the subject, so the reply of the customer lands on the same issue. After a call, choose Mark as answered. Either way the clock stops until they come back.",
+      "Link": "/issues",
+      "Fields": [
+        "iss_status",
+        "iss_answered"
+      ]
+    },
+    {
+      "Title": "Solve an issue",
+      "Terms": [
+        "solve_issue",
+        "solve an issue",
+        "resolve a ticket"
+      ],
+      "Tool": "act_solve_issue",
+      "Answer": "Choose Solve and write what helped. It closes by itself after a week. If the customer writes again, it opens again.",
+      "Link": "/issues",
+      "Fields": [
+        "iss_solution",
+        "iss_solved"
+      ]
+    },
+    {
+      "Title": "Open an issue again",
+      "Terms": [
+        "reopen_issue",
+        "open an issue again",
+        "reopen a ticket"
+      ],
+      "Tool": "act_reopen_issue",
+      "Answer": "Choose Open again on a waiting, solved or closed issue. An email from the customer does the same.",
+      "Link": "/issues?scope=solved",
+      "Fields": [
+        "iss_status"
+      ]
+    },
+    {
+      "Title": "Close an issue",
+      "Terms": [
+        "close_issue",
+        "close an issue",
+        "close a ticket"
+      ],
+      "Tool": "act_close_issue",
+      "Answer": "A solved issue closes after a week. Choose Close to do it now.",
+      "Link": "/issues?scope=solved",
+      "Fields": [
+        "iss_status"
+      ]
+    },
+    {
+      "Title": "Escalate an issue",
+      "Terms": [
+        "escalate_issue",
+        "escalate an issue",
+        "ticket is late"
+      ],
+      "Tool": "act_escalate_issue",
+      "Answer": "Choose Escalate to ask for help. An issue escalates by itself when a promised time passes. Escalated issues are on top of the inbox of everyone in support.",
+      "Link": "/issues?scope=escalated",
+      "Fields": [
+        "iss_escalated"
+      ]
+    },
+    {
+      "Title": "Two issues about the same thing",
+      "Terms": [
+        "merge_issue",
+        "duplicate issue",
+        "same as another ticket"
+      ],
+      "Tool": "act_merge_issue",
+      "Answer": "Choose Same as another on the one you do not need, and pick the one that stays. It closes and points there.",
+      "Link": "/issues",
+      "Fields": [
+        "iss_iss_duplicate_fk"
+      ]
+    },
+    {
+      "Title": "Log time on an issue",
+      "Terms": [
+        "log_issue_time",
+        "time on an issue",
+        "support hours"
+      ],
+      "Tool": "act_log_issue_time",
+      "Answer": "Open the issue and choose Log time. The hours show on your timesheet too. They can be invoiced if Bill hours is on.",
+      "Link": "/issues",
+      "Fields": [
+        "iss_hours",
+        "iss_billable"
+      ]
+    },
+    {
+      "Title": "Invoice support hours",
+      "Terms": [
+        "bill_issue",
+        "invoice an issue",
+        "bill support work"
+      ],
+      "Tool": "act_bill_issue",
+      "Answer": "Turn on Bill hours on the issue. Then choose Draft invoice. Each hour is billed once.",
+      "Link": "/issues?scope=to_invoice",
+      "Fields": [
+        "iss_ready"
+      ]
+    },
+    {
+      "Title": "Planned maintenance",
+      "Terms": [
+        "open_maintenance",
+        "planned maintenance",
+        "maintenance visit",
+        "service visit"
+      ],
+      "Tool": "act_open_maintenance",
+      "Answer": "Set Maintenance every and Next maintenance on the equipment. An issue opens on that day and the date moves on. Choose Open maintenance now to do it earlier.",
+      "Link": "/equipment?scope=maintained",
+      "Fields": [
+        "eqp_every",
+        "eqp_next"
+      ]
+    },
+    {
+      "Title": "End a service agreement",
+      "Terms": [
+        "end_agreement",
+        "service agreement",
+        "maintenance contract"
+      ],
+      "Tool": "act_end_agreement",
+      "Answer": "Set Service agreement and Agreement until on the equipment. It ends by itself after that day. Choose End agreement to stop it now.",
+      "Link": "/equipment?scope=agreement",
+      "Fields": [
+        "eqp_svl_fk",
+        "eqp_covered"
+      ]
+    },
+    {
+      "Title": "Retire equipment",
+      "Terms": [
+        "retire_equipment",
+        "take equipment out of service"
+      ],
+      "Tool": "act_retire_equipment",
+      "Answer": "Choose Take out of service. Its history stays.",
+      "Link": "/equipment",
+      "Fields": [
+        "eqp_status"
+      ]
+    },
+    {
+      "Title": "Put equipment back in service",
+      "Terms": [
+        "restore_equipment",
+        "equipment back in service"
+      ],
+      "Tool": "act_restore_equipment",
+      "Answer": "Choose Back in service on retired equipment.",
+      "Link": "/equipment?scope=retired",
+      "Fields": [
+        "eqp_status"
+      ]
+    },
+    {
+      "Title": "How fast customers get an answer",
+      "Terms": [
+        "service level",
+        "sla",
+        "response time",
+        "first response target"
+      ],
+      "Answer": "A service level says for each priority how many hours you have to answer and to solve. Give it to a customer, or to one piece of equipment. Only opening hours count, and the clock stops while you wait for the customer.",
+      "Link": "/service_levels",
+      "Fields": [
+        "svt_answer",
+        "svt_solve",
+        "acc_svl_fk"
+      ]
+    },
+    {
+      "Title": "Opening hours and holidays for support",
+      "Terms": [
+        "opening hours",
+        "support holidays",
+        "closed days"
+      ],
+      "Answer": "Open Opening hours and set the hours of each day and the days you are closed. Open issues get new due times when you save.",
+      "Link": "/calendars",
+      "Fields": [
+        "cdy_from",
+        "ccl_date"
+      ]
+    },
+    {
+      "Title": "Emails that open issues",
+      "Terms": [
+        "incoming email",
+        "support inbox address",
+        "email to ticket"
+      ],
+      "Answer": "Emails to your support address open an issue with the text and the files. The customer is found by the address. An answer lands on the same issue.",
+      "Link": "/issues?where=iss_source:eq:Email",
+      "Fields": [
+        "iss_address",
+        "iss_source"
+      ]
+    },
+    {
+      "Title": "Warranty of what was sold",
+      "Terms": [
+        "warranty",
+        "equipment of a customer",
+        "serial number"
+      ],
+      "Answer": "Give the product a warranty in months. Goods you deliver are then added to the equipment of the customer, with the last day of the warranty. Add serial numbers there.",
+      "Link": "/equipment?scope=under_warranty",
+      "Fields": [
+        "prd_warranty",
+        "eqp_until",
+        "eqp_serial"
       ]
     }
   ],
@@ -7459,6 +8170,231 @@
           "tim_tsk_fk": "$tsk_id"
         }
       }
+    },
+    "take_issue": {
+      "Label": "Take it",
+      "Description": "Put your name on this issue, so that colleagues know you look after it.",
+      "Resource": "issues",
+      "Scope": "unassigned",
+      "Set": {
+        "iss_usr_fk": "$me"
+      },
+      "Batch": true
+    },
+    "assign_issue": {
+      "Label": "Assign",
+      "Description": "Hand this issue to a colleague. It appears in their inbox.",
+      "Resource": "issues",
+      "Scope": "active",
+      "Inputs": [
+        "iss_usr_fk"
+      ],
+      "Suggest": {
+        "iss_usr_fk": "$iss_usr_fk"
+      },
+      "Batch": true
+    },
+    "answer_issue": {
+      "Label": "Mark as answered",
+      "Description": "The customer has your answer and it is their turn. The clock stops until they write or call back. An email from here does this by itself.",
+      "Resource": "issues",
+      "Scope": "open",
+      "Set": {
+        "iss_status": "Waiting",
+        "iss_answered": true
+      }
+    },
+    "solve_issue": {
+      "Label": "Solve",
+      "Description": "Write down what solved it. The issue closes after a week if the customer does not come back.",
+      "Resource": "issues",
+      "Scope": "active",
+      "Inputs": [
+        "iss_solution"
+      ],
+      "Suggest": {
+        "iss_solution": "$iss_solution"
+      },
+      "Set": {
+        "iss_status": "Solved",
+        "iss_answered": true,
+        "iss_escalated": false,
+        "iss_solved": "$today",
+        "iss_active": 0
+      }
+    },
+    "reopen_issue": {
+      "Label": "Open again",
+      "Description": "The customer came back, so it is your turn again. An email from them does this by itself.",
+      "Resource": "issues",
+      "Scope": "resting",
+      "Set": {
+        "iss_status": "Open",
+        "iss_solved": null,
+        "iss_iss_duplicate_fk": null,
+        "iss_active": 1
+      }
+    },
+    "close_issue": {
+      "Label": "Close",
+      "Description": "Nothing more to do. A closed issue can no longer be changed, but you can open it again.",
+      "Resource": "issues",
+      "Scope": "solved",
+      "Set": {
+        "iss_status": "Closed",
+        "iss_active": 0
+      },
+      "Batch": true
+    },
+    "escalate_issue": {
+      "Label": "Escalate",
+      "Description": "Ask for help. The issue moves to the top for everyone in support. This happens by itself when a promised time passes.",
+      "Resource": "issues",
+      "Scope": "calm",
+      "Set": {
+        "iss_escalated": true
+      }
+    },
+    "merge_issue": {
+      "Label": "Same as another",
+      "Description": "Close this one because another issue covers it.",
+      "Resource": "issues",
+      "Scope": "active",
+      "Inputs": [
+        "iss_iss_duplicate_fk"
+      ],
+      "Choices": {
+        "iss_iss_duplicate_fk": {
+          "Scope": "active"
+        }
+      },
+      "Set": {
+        "iss_status": "Closed",
+        "iss_answered": true,
+        "iss_escalated": false,
+        "iss_solved": "$today",
+        "iss_active": 0
+      }
+    },
+    "log_issue_time": {
+      "Label": "Log time",
+      "Description": "Write hours on this issue.",
+      "Resource": "issues",
+      "Scope": "workable",
+      "Inputs": [
+        "tim_date",
+        "tim_hours",
+        "tim_prd_fk",
+        "tim_note"
+      ],
+      "Optional": [
+        "tim_note"
+      ],
+      "Choices": {
+        "tim_prd_fk": {
+          "Scope": "hourly"
+        }
+      },
+      "Suggest": {
+        "tim_date": "$today",
+        "tim_prd_fk": "$iss_prd_work_fk"
+      },
+      "Creates": {
+        "Create": "time",
+        "Values": {
+          "tim_iss_fk": "$iss_id"
+        }
+      }
+    },
+    "bill_issue": {
+      "Label": "Draft invoice",
+      "Description": "Draft an invoice for the hours up to a day. Each hour is billed once. Cancel the draft to take them back.",
+      "Resource": "issues",
+      "Scope": "to_invoice",
+      "Inputs": [
+        "inv_until"
+      ],
+      "Suggest": {
+        "inv_until": "$today"
+      },
+      "Batch": true,
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$iss_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$iss_acc_fk"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "time",
+            "Link": "tim_iss_fk",
+            "Scope": "to_invoice",
+            "Until": {
+              "tim_date": "inv_until"
+            },
+            "Marks": "tim_inv_fk",
+            "Merge": true,
+            "Adds": [
+              "ivl_quantity"
+            ],
+            "Values": {
+              "ivl_prd_fk": "$tim_prd_fk",
+              "ivl_name": "$tim_prd_fk.prd_name",
+              "ivl_quantity": "$tim_hours",
+              "ivl_price": "$tim_price"
+            }
+          }
+        ]
+      }
+    },
+    "open_maintenance": {
+      "Label": "Open maintenance now",
+      "Description": "Open the issue for the next maintenance today. The date moves on, so it is not opened twice.",
+      "Resource": "equipment",
+      "Scope": "maintained",
+      "Batch": true,
+      "Creates": {
+        "Create": "issues",
+        "Values": {
+          "iss_name": "Maintenance of {eqp_name}",
+          "iss_type": "Maintenance",
+          "iss_source": "Planned",
+          "iss_acc_fk": "$eqp_acc_fk",
+          "iss_eqp_fk": "$eqp_id",
+          "iss_text": "$eqp_note"
+        }
+      }
+    },
+    "end_agreement": {
+      "Label": "End agreement",
+      "Description": "Take the service agreement off this equipment. New issues follow the level of the customer again.",
+      "Resource": "equipment",
+      "Scope": "agreement",
+      "Set": {
+        "eqp_svl_fk": null,
+        "eqp_covered": null
+      }
+    },
+    "retire_equipment": {
+      "Label": "Take out of service",
+      "Description": "The customer no longer uses it. Maintenance stops.",
+      "Resource": "equipment",
+      "Scope": "in_use",
+      "Set": {
+        "eqp_status": "Retired"
+      },
+      "Batch": true
+    },
+    "restore_equipment": {
+      "Label": "Back in service",
+      "Description": "The customer uses it again.",
+      "Resource": "equipment",
+      "Scope": "retired",
+      "Set": {
+        "eqp_status": "In use"
+      }
     }
   },
   "Policies": {
@@ -7591,7 +8527,9 @@
         "bins",
         "transfers",
         "reservations",
-        "email_templates"
+        "email_templates",
+        "equipment",
+        "service_levels"
       ],
       "Actions": [
         "book_order",
@@ -7635,7 +8573,8 @@
         "warehouses",
         "reservations",
         "stock",
-        "email"
+        "email",
+        "equipment"
       ],
       "Create": [
         "orders",
@@ -7696,7 +8635,10 @@
         "recurring_invoices",
         "projects",
         "time",
-        "tasks"
+        "tasks",
+        "issues",
+        "equipment",
+        "service_levels"
       ],
       "Actions": [
         "collect_invoice",
@@ -7747,7 +8689,8 @@
         "bill_project",
         "complete_project",
         "reopen_project",
-        "start_order_project"
+        "start_order_project",
+        "bill_issue"
       ],
       "Reports": [
         "working_capital",
@@ -7802,7 +8745,8 @@
         "recurring_invoices",
         "schedules",
         "projects",
-        "time"
+        "time",
+        "issues"
       ],
       "Create": [
         "postings",
@@ -7930,7 +8874,10 @@
         "contacts",
         "tasks",
         "email_templates",
-        "projects"
+        "projects",
+        "issues",
+        "equipment",
+        "service_levels"
       ],
       "Actions": [
         "send_quote",
@@ -7954,7 +8901,8 @@
         "drop_lead",
         "reopen_lead",
         "start_deal_project",
-        "start_order_project"
+        "start_order_project",
+        "reopen_issue"
       ],
       "Reports": [
         "pipeline",
@@ -7979,7 +8927,9 @@
         "import",
         "email",
         "email_templates",
-        "projects"
+        "projects",
+        "issues",
+        "equipment"
       ],
       "Create": [
         "quotes",
@@ -7989,7 +8939,8 @@
         "accounts",
         "contacts",
         "tasks",
-        "email_templates"
+        "email_templates",
+        "issues"
       ],
       "Edit": [
         "quotes",
@@ -8152,7 +9103,10 @@
         "reminders",
         "postings",
         "invoice_parts",
-        "bill_parts"
+        "bill_parts",
+        "issues",
+        "equipment",
+        "service_levels"
       ],
       "Actions": [
         "activate_project",
@@ -8163,7 +9117,9 @@
         "bill_project",
         "start_order_project",
         "log_time",
-        "complete_task"
+        "complete_task",
+        "log_issue_time",
+        "bill_issue"
       ],
       "Pages": [
         "home",
@@ -8177,12 +9133,14 @@
         "search",
         "create",
         "import",
-        "schedules"
+        "schedules",
+        "issues"
       ],
       "Create": [
         "projects",
         "time",
-        "tasks"
+        "tasks",
+        "issues"
       ],
       "Edit": [
         "projects",
@@ -8192,6 +9150,154 @@
       "Only": {
         "tasks": "project_work"
       }
+    },
+    "support": {
+      "Home": "home",
+      "Shared": [
+        "users",
+        "accounts",
+        "contacts",
+        "issues",
+        "equipment",
+        "calendars",
+        "service_levels",
+        "products",
+        "orders",
+        "deliveries",
+        "projects",
+        "company",
+        "email_templates"
+      ],
+      "Owner": {
+        "time": "tim_usr_fk",
+        "tasks": "tsk_usr_owner_fk"
+      },
+      "Hidden": {
+        "delivery_lines": [
+          "dll_average",
+          "dll_cost"
+        ],
+        "projects": [
+          "prj_rate",
+          "prj_markup",
+          "prj_rebill",
+          "prj_rhythm",
+          "prj_price",
+          "prj_budget",
+          "prj_labor",
+          "prj_purchased",
+          "prj_goods",
+          "prj_spent",
+          "prj_billed",
+          "prj_drafted",
+          "prj_ready",
+          "prj_margin",
+          "prj_income",
+          "prj_forecast",
+          "prj_over",
+          "prj_opp_fk",
+          "prj_sor_fk"
+        ],
+        "products": [
+          "prd_cost",
+          "prd_average",
+          "prd_worth",
+          "prd_estimate",
+          "prd_outlay",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_sup_fk"
+        ],
+        "time": [
+          "tim_rate",
+          "tim_cost"
+        ],
+        "accounts": [
+          "acc_taxid",
+          "acc_txc_own_fk",
+          "acc_ter_usual_fk",
+          "acc_remind",
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate"
+        ],
+        "tasks": [
+          "tsk_amount",
+          "tsk_inv_fk",
+          "tsk_invoiced",
+          "tsk_opp_fk",
+          "tsk_handoff",
+          "tsk_usr_success_fk",
+          "tsk_acceptedAt"
+        ],
+        "deliveries": [
+          "dlv_cost"
+        ]
+      },
+      "Actions": [
+        "take_issue",
+        "assign_issue",
+        "answer_issue",
+        "solve_issue",
+        "reopen_issue",
+        "close_issue",
+        "escalate_issue",
+        "merge_issue",
+        "log_issue_time",
+        "open_maintenance",
+        "end_agreement",
+        "retire_equipment",
+        "restore_equipment",
+        "complete_task"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "issues",
+        "equipment",
+        "service",
+        "accounts",
+        "contacts",
+        "tasks",
+        "timesheet",
+        "time",
+        "deliveries",
+        "calendars",
+        "service_levels",
+        "search",
+        "create",
+        "email",
+        "email_templates",
+        "import",
+        "schedules"
+      ],
+      "Create": [
+        "issues",
+        "equipment",
+        "contacts",
+        "time",
+        "tasks",
+        "calendars",
+        "service_levels",
+        "email_templates"
+      ],
+      "Edit": [
+        "issues",
+        "equipment",
+        "contacts",
+        "time",
+        "tasks",
+        "calendars",
+        "service_levels",
+        "email_templates"
+      ],
+      "Email": [
+        "issues",
+        "equipment",
+        "accounts",
+        "contacts"
+      ]
     }
   },
   "FieldTerms": {
@@ -8389,6 +9495,22 @@
           "When": "fulfilled",
           "Set": {
             "sor_status": "Delivered"
+          }
+        },
+        {
+          "Create": {
+            "Create": "equipment",
+            "Each": "delivery_lines",
+            "If": "$dll_prd_fk.prd_warranty",
+            "Values": {
+              "eqp_name": "$dll_name",
+              "eqp_status": "In use",
+              "eqp_acc_fk": "$sor_acc_fk",
+              "eqp_prd_fk": "$dll_prd_fk",
+              "eqp_quantity": "$dll_quantity",
+              "eqp_dlv_fk": "$new.deliveries",
+              "eqp_sold": "$new.deliveries.dlv_date"
+            }
           }
         }
       ]
@@ -10677,6 +11799,90 @@
       "role": "team",
       "expect": "available",
       "tool": "act_log_time"
+    },
+    "take_issue": {
+      "question": "Take an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_take_issue"
+    },
+    "assign_issue": {
+      "question": "Assign an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_assign_issue"
+    },
+    "answer_issue": {
+      "question": "Answer an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_answer_issue"
+    },
+    "solve_issue": {
+      "question": "Solve an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_solve_issue"
+    },
+    "reopen_issue": {
+      "question": "Open an issue again",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_reopen_issue"
+    },
+    "close_issue": {
+      "question": "Close an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_close_issue"
+    },
+    "escalate_issue": {
+      "question": "Escalate an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_escalate_issue"
+    },
+    "merge_issue": {
+      "question": "Duplicate issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_merge_issue"
+    },
+    "log_issue_time": {
+      "question": "Log time on an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_log_issue_time"
+    },
+    "bill_issue": {
+      "question": "Invoice an issue",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_bill_issue"
+    },
+    "open_maintenance": {
+      "question": "Open maintenance for equipment",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_open_maintenance"
+    },
+    "end_agreement": {
+      "question": "End a service agreement",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_end_agreement"
+    },
+    "retire_equipment": {
+      "question": "Retire equipment",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_retire_equipment"
+    },
+    "restore_equipment": {
+      "question": "Put equipment back in service",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_restore_equipment"
     }
   },
   "Stewards": {
@@ -11725,6 +12931,7 @@
         "tim_usr_fk",
         "tim_prj_fk",
         "tim_tsk_fk",
+        "tim_iss_fk",
         "tim_prd_fk",
         "tim_note",
         "tim_hours",
@@ -11734,6 +12941,94 @@
       "Totals": [
         "tim_hours",
         "tim_value"
+      ]
+    },
+    "issues": {
+      "Title": "iss_name",
+      "State": "iss_status",
+      "Views": [
+        "open",
+        "unassigned",
+        "escalated",
+        "waiting",
+        "solved",
+        "to_invoice"
+      ],
+      "List": [
+        "iss_name",
+        "iss_acc_fk",
+        "iss_priority",
+        "iss_type",
+        "iss_status",
+        "iss_usr_fk",
+        "iss_date"
+      ]
+    },
+    "equipment": {
+      "Title": "eqp_name",
+      "State": "eqp_status",
+      "Views": [
+        "under_warranty",
+        "agreement",
+        "agreement_ends",
+        "maintained",
+        "retired"
+      ],
+      "List": [
+        "eqp_name",
+        "eqp_serial",
+        "eqp_acc_fk",
+        "eqp_quantity",
+        "eqp_status",
+        "eqp_until",
+        "eqp_svl_fk",
+        "eqp_next",
+        "eqp_open"
+      ]
+    },
+    "calendars": {
+      "Title": "cal_name",
+      "List": [
+        "cal_name",
+        "cal_note"
+      ],
+      "Columns": [
+        "cal_name",
+        "cal_note"
+      ]
+    },
+    "calendar_days": {
+      "Columns": [
+        "cdy_day",
+        "cdy_from",
+        "cdy_to"
+      ]
+    },
+    "calendar_closings": {
+      "Columns": [
+        "ccl_date",
+        "ccl_name"
+      ]
+    },
+    "service_levels": {
+      "Title": "svl_name",
+      "List": [
+        "svl_name",
+        "svl_cal_fk",
+        "svl_note"
+      ],
+      "Columns": [
+        "svl_name",
+        "svl_cal_fk",
+        "svl_prd_work_fk",
+        "svl_note"
+      ]
+    },
+    "service_targets": {
+      "Columns": [
+        "svt_priority",
+        "svt_answer",
+        "svt_solve"
       ]
     }
   },
@@ -12471,7 +13766,8 @@
         "tim_note",
         "tim_billable",
         "tim_price",
-        "tim_usr_fk"
+        "tim_usr_fk",
+        "tim_iss_fk"
       ]
     },
     "tsk_invoiced": {
@@ -12484,6 +13780,87 @@
         "tsk_amount",
         "tsk_prj_fk",
         "tsk_done"
+      ]
+    },
+    "iss_status": {
+      "Resource": "issues",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Waiting",
+          "Solved",
+          "Closed"
+        ],
+        "Waiting": [
+          "Open",
+          "Solved",
+          "Closed"
+        ],
+        "Solved": [
+          "Open",
+          "Closed"
+        ],
+        "Closed": [
+          "Open"
+        ]
+      },
+      "Via": {
+        "Open": "reopen_issue",
+        "Waiting": "answer_issue",
+        "Solved": "solve_issue",
+        "Closed": [
+          "close_issue",
+          "merge_issue"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open",
+        "Waiting",
+        "Solved"
+      ],
+      "Frozen": [
+        "iss_name",
+        "iss_text",
+        "iss_priority",
+        "iss_type",
+        "iss_source",
+        "iss_acc_fk",
+        "iss_con_fk",
+        "iss_address",
+        "iss_date",
+        "iss_eqp_fk",
+        "iss_prd_fk",
+        "iss_sor_fk",
+        "iss_dlv_fk",
+        "iss_prj_fk",
+        "iss_svl_fk",
+        "iss_solution"
+      ]
+    },
+    "eqp_status": {
+      "Resource": "equipment",
+      "Allowed": {
+        "": [
+          "In use"
+        ],
+        "In use": [
+          "Retired"
+        ],
+        "Retired": [
+          "In use"
+        ]
+      },
+      "Via": {
+        "In use": "restore_equipment",
+        "Retired": "retire_equipment"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "In use",
+        "Retired"
       ]
     }
   },
@@ -12591,6 +13968,23 @@
       "Parent": "recurring_invoices",
       "Link": "rnl_rin_fk",
       "Position": "rnl_position",
+      "Minimum": 1
+    },
+    "calendar_days": {
+      "Parent": "calendars",
+      "Link": "cdy_cal_fk",
+      "Position": "cdy_position",
+      "Minimum": 1
+    },
+    "calendar_closings": {
+      "Parent": "calendars",
+      "Link": "ccl_cal_fk",
+      "Position": "ccl_position"
+    },
+    "service_targets": {
+      "Parent": "service_levels",
+      "Link": "svt_svl_fk",
+      "Position": "svt_position",
       "Minimum": 1
     }
   },
@@ -12732,6 +14126,95 @@
         "whs_id": 2,
         "whs_name": "In transit",
         "whs_transit": true
+      }
+    ],
+    "calendars": [
+      {
+        "cal_id": 1,
+        "cal_name": "Office hours"
+      }
+    ],
+    "calendar_days": [
+      {
+        "cdy_id": 1,
+        "cdy_cal_fk": 1,
+        "cdy_position": 1,
+        "cdy_day": "Monday",
+        "cdy_from": "08:00",
+        "cdy_to": "18:00"
+      },
+      {
+        "cdy_id": 2,
+        "cdy_cal_fk": 1,
+        "cdy_position": 2,
+        "cdy_day": "Tuesday",
+        "cdy_from": "08:00",
+        "cdy_to": "18:00"
+      },
+      {
+        "cdy_id": 3,
+        "cdy_cal_fk": 1,
+        "cdy_position": 3,
+        "cdy_day": "Wednesday",
+        "cdy_from": "08:00",
+        "cdy_to": "18:00"
+      },
+      {
+        "cdy_id": 4,
+        "cdy_cal_fk": 1,
+        "cdy_position": 4,
+        "cdy_day": "Thursday",
+        "cdy_from": "08:00",
+        "cdy_to": "18:00"
+      },
+      {
+        "cdy_id": 5,
+        "cdy_cal_fk": 1,
+        "cdy_position": 5,
+        "cdy_day": "Friday",
+        "cdy_from": "08:00",
+        "cdy_to": "18:00"
+      }
+    ],
+    "service_levels": [
+      {
+        "svl_id": 1,
+        "svl_name": "Standard",
+        "svl_cal_fk": 1
+      }
+    ],
+    "service_targets": [
+      {
+        "svt_id": 1,
+        "svt_svl_fk": 1,
+        "svt_position": 1,
+        "svt_priority": "Urgent",
+        "svt_answer": 1,
+        "svt_solve": 8
+      },
+      {
+        "svt_id": 2,
+        "svt_svl_fk": 1,
+        "svt_position": 2,
+        "svt_priority": "High",
+        "svt_answer": 4,
+        "svt_solve": 16
+      },
+      {
+        "svt_id": 3,
+        "svt_svl_fk": 1,
+        "svt_position": 3,
+        "svt_priority": "Normal",
+        "svt_answer": 8,
+        "svt_solve": 40
+      },
+      {
+        "svt_id": 4,
+        "svt_svl_fk": 1,
+        "svt_position": 4,
+        "svt_priority": "Low",
+        "svt_answer": 16,
+        "svt_solve": 80
       }
     ]
   },
@@ -13346,6 +14829,54 @@
           "Submitted"
         ]
       }
+    },
+    "equipment": {
+      "Label": "Import equipment",
+      "Fields": [
+        "eqp_name",
+        "eqp_acc_fk",
+        "eqp_prd_fk",
+        "eqp_serial",
+        "eqp_quantity",
+        "eqp_place",
+        "eqp_sold",
+        "eqp_months",
+        "eqp_every",
+        "eqp_next",
+        "eqp_note"
+      ],
+      "Key": [
+        "eqp_serial"
+      ],
+      "Names": {
+        "eqp_name": [
+          "Device",
+          "Asset",
+          "Description",
+          "Item"
+        ],
+        "eqp_acc_fk": [
+          "Account",
+          "Company"
+        ],
+        "eqp_serial": [
+          "Serial",
+          "Serial no",
+          "S/N"
+        ],
+        "eqp_sold": [
+          "Purchase date",
+          "Delivered",
+          "Install date"
+        ],
+        "eqp_months": [
+          "Warranty"
+        ],
+        "eqp_place": [
+          "Location",
+          "Site"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -13429,6 +14960,75 @@
           "admin"
         ],
         "Detail": "tsk_prj_fk tsk_opp_fk"
+      },
+      {
+        "Name": "issues_escalated",
+        "Label": "Escalated issues",
+        "Resource": "issues",
+        "Scope": "escalated",
+        "Actions": [
+          "take_issue",
+          "solve_issue"
+        ],
+        "Roles": [
+          "support",
+          "admin"
+        ],
+        "Due": "iss_solve_due",
+        "Detail": "iss_acc_fk iss_usr_fk"
+      },
+      {
+        "Name": "issues_to_answer",
+        "Label": "Issues to answer",
+        "Resource": "issues",
+        "Scope": "to_answer",
+        "Actions": [
+          "answer_issue"
+        ],
+        "Owner": "iss_usr_fk",
+        "Due": "iss_answer_due",
+        "Detail": "iss_acc_fk iss_priority"
+      },
+      {
+        "Name": "issues_to_solve",
+        "Label": "Issues to solve",
+        "Resource": "issues",
+        "Scope": "to_solve",
+        "Actions": [
+          "solve_issue"
+        ],
+        "Owner": "iss_usr_fk",
+        "Due": "iss_solve_due",
+        "Detail": "iss_acc_fk iss_priority"
+      },
+      {
+        "Name": "issues_unassigned",
+        "Label": "Issues nobody has taken",
+        "Resource": "issues",
+        "Scope": "unassigned",
+        "Actions": [
+          "take_issue"
+        ],
+        "Roles": [
+          "support",
+          "admin"
+        ],
+        "Due": "iss_answer_due",
+        "Detail": "iss_acc_fk iss_priority"
+      },
+      {
+        "Name": "agreements_ending",
+        "Label": "Service agreements that end soon",
+        "Resource": "equipment",
+        "Scope": "agreement_ends",
+        "Actions": [
+          "end_agreement"
+        ],
+        "Roles": [
+          "support"
+        ],
+        "Due": "eqp_covered",
+        "Detail": "eqp_acc_fk"
       },
       {
         "Name": "projects_late",
@@ -13992,6 +15592,41 @@
         "Scope": "week",
         "Sum": "tim_hours"
       }
+    ],
+    "support": [
+      {
+        "Label": "My open issues",
+        "Resource": "issues",
+        "Scope": "active",
+        "Owner": "iss_usr_fk"
+      },
+      {
+        "Label": "Nobody has taken",
+        "Resource": "issues",
+        "Scope": "unassigned"
+      },
+      {
+        "Label": "Answer within 4 hours",
+        "Resource": "issues",
+        "Scope": "answer_soon",
+        "Alert": true
+      },
+      {
+        "Label": "Escalated",
+        "Resource": "issues",
+        "Scope": "escalated",
+        "Alert": true
+      },
+      {
+        "Label": "Waiting for the customer",
+        "Resource": "issues",
+        "Scope": "waiting"
+      },
+      {
+        "Label": "Solved in 30 days",
+        "Resource": "issues",
+        "Scope": "solved_lately"
+      }
     ]
   },
   "Discussions": {
@@ -14024,7 +15659,8 @@
       "leads": "led_usr_owner_fk",
       "quotes": "quo_usr_owner_fk",
       "purchases": "pur_usr_fk",
-      "projects": "prj_usr_owner_fk"
+      "projects": "prj_usr_owner_fk",
+      "issues": "iss_usr_fk"
     }
   },
   "Files": {
@@ -14053,7 +15689,9 @@
       "Status": "eml_status",
       "Detail": "eml_detail",
       "Tries": "eml_tries",
-      "Next": "eml_next"
+      "Next": "eml_next",
+      "From": "eml_from",
+      "Key": "eml_key"
     },
     "Templates": {
       "Resource": "email_templates",
@@ -14191,7 +15829,46 @@
       "suppliers": {
         "Subject": "Question from {company}",
         "Body": "Hello,\n\nKind regards,\n{me}\n{company}"
+      },
+      "issues": {
+        "Party": "iss_acc_fk",
+        "Person": "iss_con_fk",
+        "Words": {
+          "customer": "iss_acc_fk",
+          "priority": "iss_priority",
+          "solution": "iss_solution"
+        },
+        "Then": "answer_issue",
+        "Subject": "Re: {title} [{number}]",
+        "Body": "Hello {first name},\n\n\n\nKind regards,\n{me}\n{company}"
+      },
+      "equipment": {
+        "Party": "eqp_acc_fk",
+        "Words": {
+          "customer": "eqp_acc_fk",
+          "serial number": "eqp_serial",
+          "warranty until": "eqp_until",
+          "agreement until": "eqp_covered"
+        },
+        "Subject": "Your {title}",
+        "Body": "Hello {first name},\n\nThis is about your {title}.\n\nKind regards,\n{me}\n{company}"
       }
+    },
+    "Incoming": {
+      "Opens": "issues",
+      "Values": {
+        "iss_name": "{subject}",
+        "iss_text": "{text}",
+        "iss_address": "{address}",
+        "iss_source": "Email"
+      },
+      "Party": "iss_acc_fk",
+      "Person": "iss_con_fk",
+      "Then": {
+        "issues": "reopen_issue"
+      },
+      "Subject": "We have your message [{number}]",
+      "Body": "Hello,\n\nThank you for your message. We look into it and get back to you. Your number is {number}.\n\nJust answer this email if you want to add something.\n\n{company}"
     }
   },
   "Schedules": {
@@ -14314,6 +15991,76 @@
           "project_manager"
         ],
         "Result": "/invoices?scope=draft"
+      },
+      "answers_late": {
+        "Label": "Answers that are late",
+        "Description": "Escalates an issue when the promised time for a first answer passes.",
+        "Resource": "issues",
+        "Scope": "calm",
+        "Do": "escalate_issue",
+        "Date": "iss_answer_due",
+        "Roles": [
+          "support"
+        ],
+        "Result": "/issues?scope=escalated"
+      },
+      "solutions_late": {
+        "Label": "Solutions that are late",
+        "Description": "Escalates an issue when the promised time for a solution passes.",
+        "Resource": "issues",
+        "Scope": "calm",
+        "Do": "escalate_issue",
+        "Date": "iss_solve_due",
+        "Roles": [
+          "support"
+        ],
+        "Result": "/issues?scope=escalated"
+      },
+      "close_solved": {
+        "Label": "Close solved issues",
+        "Description": "Closes issues that were solved a week ago, if the customer did not come back.",
+        "Resource": "issues",
+        "Scope": "settled",
+        "Do": "close_issue",
+        "Every": "day",
+        "Roles": [
+          "support"
+        ],
+        "Result": "/issues?scope=closed"
+      },
+      "maintenance": {
+        "Label": "Planned maintenance",
+        "Description": "Opens an issue on the day a customer’s equipment is due for maintenance.",
+        "Resource": "equipment",
+        "Scope": "maintained",
+        "Do": "open_maintenance",
+        "Date": "eqp_next",
+        "Repeat": {
+          "Every": "eqp_every",
+          "Steps": {
+            "Month": "1m",
+            "Quarter": "3m",
+            "Half year": "6m",
+            "Year": "12m"
+          },
+          "Day": "eqp_day"
+        },
+        "Roles": [
+          "support"
+        ],
+        "Result": "/issues?where=iss_type:eq:Maintenance"
+      },
+      "agreements_over": {
+        "Label": "Service agreements that ended",
+        "Description": "Takes an agreement off the equipment after its last day.",
+        "Resource": "equipment",
+        "Scope": "agreement_over",
+        "Do": "end_agreement",
+        "Every": "day",
+        "Roles": [
+          "support"
+        ],
+        "Result": "/equipment"
       }
     }
   },
@@ -14339,8 +16086,51 @@
       "Rows": [
         "tim_prj_fk",
         "tim_tsk_fk",
-        "tim_prd_fk"
+        "tim_prd_fk",
+        "tim_iss_fk"
       ]
+    }
+  },
+  "Clocks": {
+    "Hours": {
+      "Resource": "calendars",
+      "Days": {
+        "Resource": "calendar_days",
+        "Day": "cdy_day",
+        "From": "cdy_from",
+        "To": "cdy_to"
+      },
+      "Closed": {
+        "Resource": "calendar_closings",
+        "Date": "ccl_date"
+      }
+    },
+    "Items": {
+      "answer": {
+        "Label": "First answer",
+        "Resource": "issues",
+        "Done": "answered",
+        "Target": "iss_answer_hours",
+        "Calendar": "iss_cal_fk",
+        "Since": "iss_answer_since",
+        "Spent": "iss_answer_spent",
+        "Due": "iss_answer_due",
+        "Stopped": "iss_answer_stopped",
+        "State": "iss_answer_state"
+      },
+      "solve": {
+        "Label": "Solution",
+        "Resource": "issues",
+        "Done": "finished",
+        "Paused": "waiting",
+        "Target": "iss_solve_hours",
+        "Calendar": "iss_cal_fk",
+        "Since": "iss_solve_since",
+        "Spent": "iss_solve_spent",
+        "Due": "iss_solve_due",
+        "Stopped": "iss_solve_stopped",
+        "State": "iss_solve_state"
+      }
     }
   }
 }

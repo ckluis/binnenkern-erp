@@ -2,3 +2,4 @@
 <dt>Account</dt><dd><a data-open href="/accounts/{{con_acc_fk}}"><company-name via="con_acc_fk"></company-name></a></dd>
 <dt>Email</dt><dd>{{with .con_email}}{{if eq . "[masked]"}}Only for sales{{else}}<a href="mailto:{{.}}">{{.}}</a>{{end}}{{else}}—{{end}}</dd><dt>Phone</dt><dd>{{if eq (coalesce .con_phone) "[masked]"}}Only for sales{{else}}{{or .con_phone "—"}}{{end}}</dd>
 <dt>Owner</dt><dd><owner-name via="con_usr_owner_fk"></owner-name></dd></dl>
+{{if resource "issues"}}{{template "issue-list" (dict "rows" (related "iss_con_fk" .con_id) "add" (printf "&iss_acc_fk=%v&iss_con_fk=%v" .con_acc_fk .con_id))}}{{end}}

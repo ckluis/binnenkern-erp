@@ -1,0 +1,4 @@
+<div class="clocks">{{range clocks "issues" .}}<section class="clock" data-tone="{{.tone}}"><h4>{{.label}}</h4>
+<strong>{{if eq .state "Met"}}In time{{else if eq .state "Missed"}}{{.left}} late{{else if eq .state "Done"}}After {{.spent}}{{else if not .target}}No promise{{else if .late}}{{.left}} late{{else}}{{.left}} left{{end}}</strong>
+{{if .target}}<progress max="100" value="{{.share}}" aria-hidden="true"></progress>{{end}}
+<small>{{if eq .state "Paused"}}Stopped while the customer answers{{else if eq .state "Met" "Missed"}}{{.spent}} of {{.target}}{{else if .due}}Due {{moment .due}}{{else if .target}}{{.spent}} of {{.target}}{{else}}{{.spent}} so far{{end}}</small></section>{{end}}</div>

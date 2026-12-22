@@ -94,9 +94,9 @@ func TestProjects(t *testing.T) {
 		monday = monday.AddDate(0, 0, -1)
 	}
 	start := monday.AddDate(0, 0, -7).Format(time.DateOnly)
-	key := deal + "-" + second + "-0"
+	key := deal + "-" + second + "-0-0"
 	has(t, a.get("/timesheet?start="+start+"&add="+key), "Install", "Rollout")
-	row := deal + "-" + second + "-3"
+	row := deal + "-" + second + "-3-0"
 	week := url.Values{"start": {start}, "row": {row}, "cell." + row + ".0": {"7:30"}, "was." + row + ".0": {""}, "cell." + row + ".1": {"1,5"}, "was." + row + ".1": {""}}
 	a.form("/api/week/time", "application/x-www-form-urlencoded", strings.NewReader(week.Encode()), 200)
 	has(t, a.get("/timesheet?start="+start), "7.5", "1.5", `data-adds="all">`)

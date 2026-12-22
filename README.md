@@ -27,7 +27,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast. A deal is lost only with a reason. *Wins & losses* shows the reasons, the competitors and which sources bring in deals.
 - **Discussions:** talk about any record on the record itself. Mention a colleague and it reaches their inbox. Mention a record and it shows where it was named. Only people who can open the record can read along.
 - **Files:** drop a signed quotation, a photo of a delivery or a scanned bill on its record. Everyone who can open the record can open the file.
-- **Email:** send a quotation, an order confirmation, an invoice, a reminder, a statement or a purchase order from its page, with the PDF attached. The text comes from a template, and you see the result while you write. You can take an email back for ten seconds, and one that fails shows up in your inbox. Set up a [mail server](https://github.com/ckluis/binnenkern/blob/main/docs/GUIDE.md#send-emails-about-a-record) first. Without one nothing leaves, and you can open the email in your own mail program. Tick several invoices or reminders to email each customer their own.
+- **Email:** send a quotation, an order confirmation, an invoice, a reminder, a statement or a purchase order from its page, with the PDF attached. The text comes from a template, and you see the result while you write. You can take an email back for ten seconds, and one that fails shows up in your inbox. Set up a [mail server](https://github.com/ckluis/binnenkern/blob/main/docs/GUIDE.md#send-emails-about-a-record) first. Without one nothing leaves, and you can open the email in your own mail program. To [receive email](https://github.com/ckluis/binnenkern/blob/main/docs/GUIDE.md#take-in-email), let your mail server hand it to the app. Tick several invoices or reminders to email each customer their own.
 - **Quotations:** write an offer for a customer or a deal, print it and mark it as sent. It expires after its last day. When the customer accepts, the app drafts the sales order with the same lines and wins the deal at that amount. A declined or expired quotation can be revised.
 - **Order to cash:** a won deal without a quotation drafts a sales order too. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
 - **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
@@ -40,6 +40,11 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Projects:** start one from a won deal or an order, or on its own. Plan its tasks in a list, on a board or on a timeline, where a task that runs late moves the ones behind it. See the hours, the costs and the margin against the plan while the work goes on.
 - **Timesheets:** write a week of hours in one sheet, copy the lines of last week, or log time from a task. Each hour takes its price and its cost from the project and the kind of work.
 - **Billing a project:** draft an invoice for the hours up to a day, purchases to pass on with a markup, and finished tasks with a fixed amount. Each is billed once, and cancelling the draft gives them back. The app can draft it every month. A project from an order leaves the billing to the order.
+- **Support:** an email from a customer opens an issue, and every answer joins the same conversation. Take it, answer from a template on the page and write down what solved it. Work from a list or a board, close one that another issue covers, and see how the same product was fixed before.
+- **Service levels:** promise a first answer and a solution by priority. The clocks count your opening hours, skip your closed days and stand still while you wait for the customer. An issue that runs late is escalated by itself. *Response times* shows how often you keep the promise, by priority, kind, colleague, customer and product.
+- **Equipment:** keep what each customer has, with its serial number, warranty and service agreement. Delivering a product with a warranty adds it to the list. Planned maintenance opens an issue on its day.
+- **Support hours:** log time on an issue or in the timesheet. Bill it, or leave it free of charge.
+- **Tasks on any record:** add a task to an issue, an order, a customer or a product. It shows on the record and in the inbox of whoever does it.
 - **Bank:** import a statement as CSV and match it with the books. Each line shows what it probably is and why. Accept the sure matches together, record a missing payment or book a fee or a transfer from the line itself. Every bank account shows how the books and the bank agree, and prints that per month.
 - **Deposits:** money without an invoice, or more than was due, stays as a deposit. Use it on a later invoice or bill, or record a refund.
 - **Importing files:** bring in bank statements, suppliers, products, accounts and contacts from CSV. You see what happens to every row first, rows that are there already are left out, and you can undo an import until its rows are used.
@@ -58,7 +63,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes, purchase orders, customer statements and payment reminders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
-- **Roles:** sales, fulfillment, finance, buyers, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. The team sees its projects and tasks and writes hours, without any amounts. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
+- **Roles:** sales, fulfillment, finance, buyers, support, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. Support works on issues and equipment, sets the service levels and never sees a cost. The team sees its projects and tasks and writes hours, without any amounts. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -72,7 +77,8 @@ Save this as `identities.json` outside the project, with your own secrets. Each 
   {"login": "sam", "user": 3, "role": "buyer", "secret": "REPLACE_BUYER"},
   {"login": "noah", "user": 4, "role": "finance", "secret": "REPLACE_FINANCE"},
   {"login": "pat", "user": 2, "role": "project_manager", "secret": "REPLACE_PROJECTS"},
-  {"login": "kim", "user": 3, "role": "team", "secret": "REPLACE_TEAM"}
+  {"login": "kim", "user": 3, "role": "team", "secret": "REPLACE_TEAM"},
+  {"login": "robin", "user": 3, "role": "support", "purposes": ["sales"], "secret": "REPLACE_SUPPORT"}
 ]
 ```
 
@@ -88,12 +94,13 @@ The main gaps:
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
 - A discount for paying early.
-- Receiving email, and sending the statements of many customers at once.
+- Sending the statements of many customers at once.
+- A portal where customers follow their issues, a question about how satisfied they are, and a return or credit note straight from a warranty issue.
 - An agreement that charges for what was used, or raises its price each year.
 - A plan for how busy each person is, approval of hours, and a reminder for a missing timesheet.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
-- Tasks on anything other than a deal or a project, and a form on your website that adds leads.
+- A form on your website that adds leads or issues.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.2 seconds, and a trial balance 0.5 seconds. The first start, which works out every total, took 20 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 

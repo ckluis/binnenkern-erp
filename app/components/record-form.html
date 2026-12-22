@@ -1,18 +1,20 @@
 {{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}
 {{with resource $route}}
-<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
+<form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{range .Fields}}
     {{if or .Managed .Derived .Formula}}{{continue}}{{end}}
     {{if or (eq .Name "prj_status") (and (eq .Name "tsk_done") (not $.id))}}{{continue}}{{end}}{{if and (eq .Name "tsk_opp_fk") (or (query "tsk_prj_fk") (and $.id (index $ "tsk_prj_fk")))}}{{continue}}{{end}}{{if and (eq .Name "tsk_prj_fk" "tsk_tsk_after_fk" "tsk_estimate" "tsk_amount") (or (query "tsk_opp_fk") (and $.id (hasField "tasks" "tsk_opp_fk") (index $ "tsk_opp_fk")))}}{{continue}}{{end}}
     {{if and (eq $route "leads") (eq .Name "led_status" "led_contacted" "led_closed" "led_reason" "led_remark")}}{{continue}}{{end}}
     {{if and (eq .Name "opp_lossReason" "opp_lostTo" "opp_lossNote") (not (and $.id (eq (coalesce (index $ "opp_stage")) "closedLost")))}}{{continue}}{{end}}
+    {{if or (eq .Name "iss_status" "iss_iss_duplicate_fk" "eqp_status") (and (eq .Name "iss_address" "iss_solution") (not (and $.id (index $ .Name))))}}{{continue}}{{end}}
+    {{if eq .Name "tsk_about"}}{{with query "tsk_about"}}{{with linked .}}<input type="hidden" name="tsk_about" value="{{.route}}/{{.id}}"><p class="across forabout">{{template "icon-note"}}<span>For {{.number}}, {{.title}}</span></p>{{end}}{{end}}{{continue}}{{end}}{{if and (query "tsk_about") (eq .Name "tsk_opp_fk" "tsk_prj_fk" "tsk_tsk_after_fk" "tsk_estimate" "tsk_amount" "tsk_start")}}{{continue}}{{end}}
     {{$field := .}}{{$value := defaultValue .}}{{if and .From (not (query .Name)) (not $.id)}}{{$value = ""}}{{end}}{{if $.id}}{{$value = index $ .Name}}{{end}}
     {{if eq .Key "version"}}
       {{if $.id}}<input type="hidden" name="{{.Name}}" value="{{$value}}">{{end}}
     {{else if ne .Key "id"}}
-    {{if eq .Name "prj_prd_fk"}}<h4 class="formpart">What the customer pays</h4>{{else if eq .Name "prj_budget_hours"}}<h4 class="formpart">What we plan to spend</h4>{{end}}
-    {{$usual := ""}}{{if and .From (not $.id)}}{{$usual = "As on the project"}}{{end}}{{$near := 0}}{{if eq .Name "tsk_tsk_after_fk"}}{{$near = query "tsk_prj_fk"}}{{if $.id}}{{$near = index $ "tsk_prj_fk"}}{{end}}{{else if and (eq .Name "tim_tsk_fk") $.id}}{{$near = index $ "tim_prj_fk"}}{{end}}
+    {{if eq .Name "iss_eqp_fk"}}<h4 class="formpart">What it is about</h4>{{else if eq .Name "eqp_dlv_fk"}}<h4 class="formpart">Sale and warranty</h4>{{else if eq .Name "eqp_svl_fk"}}<h4 class="formpart">Service agreement and maintenance</h4>{{else if eq .Name "prj_prd_fk"}}<h4 class="formpart">What the customer pays</h4>{{else if eq .Name "prj_budget_hours"}}<h4 class="formpart">What we plan to spend</h4>{{end}}
+    {{$usual := ""}}{{if and .From (not $.id)}}{{$usual = "As on the project"}}{{if eq .Name "iss_svl_fk"}}{{$usual = "As agreed with the customer"}}{{else if eq .Name "iss_prd_fk"}}{{$usual = "As on the equipment"}}{{else if eq .Name "eqp_sold"}}{{$usual = "Day of the delivery, or today"}}{{else if eq $route "equipment"}}{{$usual = "As on the product"}}{{end}}{{end}}{{$near := 0}}{{if eq .Name "tsk_tsk_after_fk"}}{{$near = query "tsk_prj_fk"}}{{if $.id}}{{$near = index $ "tsk_prj_fk"}}{{end}}{{else if and (eq .Name "tim_tsk_fk") $.id}}{{$near = index $ "tim_prj_fk"}}{{end}}
     <label {{if or (eq .Key "name" "note") (ge .Limit 200)}}class="across"{{end}} title="{{.Description}}">{{.Label}}
     {{if and $near .Ref}}
       <select name="{{.Name}}"><option value="">{{if eq .Name "tim_tsk_fk"}}None{{else}}Nothing, it can start any time{{end}}</option>{{range orderBy (related "tsk_prj_fk" $near) "tsk_dueDate"}}{{if not (and (eq $field.Name "tsk_tsk_after_fk") (same .tsk_id $.id))}}<option value="{{tsk_id}}" {{if same .tsk_id $value}}selected{{end}}>{{tsk_name}}</option>{{end}}{{end}}</select>
@@ -23,13 +25,13 @@
     {{else if eq .Type "boolean"}}
       <select name="{{.Name}}">{{if $usual}}<option value="">{{$usual}}</option>{{end}}<option value="false">No</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
     {{else if ge .Limit 400}}
-      <textarea name="{{.Name}}" rows="3" maxlength="{{.Limit}}" {{if not .Optional}}required{{end}}>{{coalesce $value}}</textarea>
+      <textarea name="{{.Name}}" rows="{{if eq .Name "iss_text"}}6{{else}}3{{end}}" maxlength="{{.Limit}}" {{if not .Optional}}required{{end}}>{{coalesce $value}}</textarea>
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if or (eq .Key "email") (eq .Name "led_email")}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{$usual}}"{{else if not .Optional}}required{{end}}
         {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
     {{end}}
-    {{if eq $route "projects" "time" "tasks"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
+    {{if eq $route "projects" "time" "tasks" "equipment"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
     {{end}}
   {{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}

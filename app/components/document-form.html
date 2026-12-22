@@ -1,4 +1,4 @@
-{{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}{{$lines := index (lineRoutes $route) 0}}
+{{$route := .route}}{{if not $route}}{{$route = query "resource"}}{{end}}{{$all := lineRoutes $route}}
 <form id="document-{{$route}}" class="docform" action="/actions/{{$route}}{{if .id}}/{{.id}}{{end}}" method="post" data-calculate="{{$route}}" {{if .id}}data-record="{{.id}}" data-create="no"{{else}}data-create="yes" data-then{{end}}>
 {{if .id}}{{$version := fieldname $route "version"}}<input type="hidden" name="{{$version}}" value="{{index . $version}}">{{end}}
 {{if not .id}}{{with query "sor_opp_fk"}}{{if eq $route "orders"}}<input type="hidden" name="sor_opp_fk" value="{{.}}">{{end}}{{end}}{{end}}
@@ -9,8 +9,8 @@
 {{else if eq $f.Type "boolean"}}<select name="{{.}}">{{if and (eq . "bil_rebill") (not $.id)}}<option value="">As the project says</option>{{end}}<option value="false">No{{if ne . "bil_rebill"}}, keep a draft{{end}}</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
 {{else if ge $f.Limit 400}}<textarea name="{{.}}" rows="{{if gt $f.Limit 400}}2{{else}}3{{end}}" maxlength="{{$f.Limit}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}}>{{plain $value}}</textarea>
 {{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} {{if eq . "bil_due" "inv_due"}}data-live{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
-{{if .id}}{{template "line-editor" (dict "lines" $lines "rows" (lines $lines .id) "blanks" (spares 1 (len (lines $lines .id))))}}
-{{else}}{{template "line-editor" (dict "lines" $lines "rows" nil "blanks" (spares 4 0))}}{{end}}
+{{range $lines := $all}}{{if gt (len $all) 1}}<h4 class="sub">{{if eq $lines "calendar_days"}}Open on{{else}}Closed on{{end}}</h4>{{end}}{{if $.id}}{{$rows := lines $lines $.id}}{{template "line-editor" (dict "lines" $lines "rows" $rows "blanks" (spares 1 (len $rows)))}}
+{{else}}{{template "line-editor" (dict "lines" $lines "rows" nil "blanks" (spares 4 0))}}{{end}}{{end}}
 <div class="docfoot"><p data-problem role="status" hidden></p>{{template "document-totals" (dict "route" $route "row" . "live" true "new" (not .id))}}</div>
-<div class="savebar"><span>{{if .id}}Unsaved changes{{else}}Nothing is saved yet{{end}}</span><div class="spacer"></div>{{if .id}}<button type="reset" class="outline" data-discard>Discard</button>{{end}}<button class="primary">{{if .id}}Save changes{{else if eq $route "postings"}}Post entry{{else if eq $route "purchases"}}Request purchase{{else if eq $route "terms"}}Save terms{{else if eq $route "recurring_bills" "recurring_invoices"}}Start{{else}}Create draft{{end}}</button></div>
+<div class="savebar"><span>{{if .id}}Unsaved changes{{else}}Nothing is saved yet{{end}}</span><div class="spacer"></div>{{if .id}}<button type="reset" class="outline" data-discard>Discard</button>{{end}}<button class="primary">{{if .id}}Save changes{{else if eq $route "postings"}}Post entry{{else if eq $route "purchases"}}Request purchase{{else if eq $route "terms"}}Save terms{{else if eq $route "calendars" "service_levels"}}Save{{else if eq $route "recurring_bills" "recurring_invoices"}}Start{{else}}Create draft{{end}}</button></div>
 </form>

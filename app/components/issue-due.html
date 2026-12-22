@@ -1,0 +1,1 @@
+{{$done := false}}{{range clocks "issues" .}}{{if and (not $done) (eq .state "Running" "Paused") .target}}{{$done = true}}<span class="due" data-tone="{{.tone}}" title="{{.label}}{{with .due}}, due {{moment .}}{{end}}">{{if eq .state "Paused"}}Paused{{else if .late}}{{.left}} late{{else}}{{.left}}{{end}}</span>{{end}}{{end}}{{if not $done}}<span class="nil">–</span>{{end}}

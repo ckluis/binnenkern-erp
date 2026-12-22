@@ -6,8 +6,9 @@
  <dt>Owner</dt><dd><owner-name via="tsk_usr_owner_fk"></owner-name></dd>
  {{if and (hasField "tasks" "tsk_opp_fk") (resource "opportunities")}}{{with .tsk_opp_fk}}<dt>Opportunity</dt><dd><a data-open href="/opportunities/{{.}}">{{recordTitle "opportunities" .}}</a></dd>{{end}}{{end}}
  {{if resource "projects"}}{{with .tsk_prj_fk}}<dt>Project</dt><dd>{{if may "open" "projects"}}<a data-open href="/projects/{{.}}">{{recordTitle "projects" .}}</a>{{else}}{{recordTitle "projects" .}}{{end}}</dd>{{end}}{{end}}
+ {{with linked .tsk_about}}<dt>For</dt><dd>{{if .href}}<a data-open href="{{.href}}">{{.title}}</a>{{else}}{{.title}}{{end}} <small class="docnum">{{.number}}</small></dd>{{end}}
  {{if .tsk_start}}<dt>Start</dt><dd>{{date .tsk_start}}</dd>{{end}}
- {{with .tsk_tsk_after_fk}}<dt>Starts after</dt><dd><a data-open href="/tasks/{{.}}">{{recordTitle "tasks" .}}</a></dd>{{end}}
+ {{with .tsk_tsk_after_fk}}{{with linked (printf "tasks/%v" .)}}<dt>Starts after</dt><dd><a data-open href="{{.href}}">{{.title}}</a></dd>{{end}}{{end}}
  {{with related "tsk_tsk_after_fk" .tsk_id}}<dt>Then</dt><dd>{{range $i, $t := .}}{{if $i}}, {{end}}<a data-open href="/tasks/{{tsk_id}}">{{tsk_name}}</a>{{end}}</dd>{{end}}
  {{if or .tsk_estimate (gt .tsk_hours 0.0)}}<dt>Hours</dt><dd>{{plain .tsk_hours}}{{if .tsk_estimate}} of {{plain .tsk_estimate}} planned{{end}}</dd>{{end}}
  {{if hasField "tasks" "tsk_amount"}}{{if .tsk_amount}}<dt>Invoice when done</dt><dd>{{exact "tsk_amount" .tsk_amount}}{{if and .tsk_inv_fk (resource "invoices")}} on <a class="docnum" data-open href="/invoices/{{tsk_inv_fk}}">INV-{{tsk_inv_fk}}</a>{{end}}</dd>{{end}}{{end}}

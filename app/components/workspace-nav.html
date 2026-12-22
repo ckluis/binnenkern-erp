@@ -16,6 +16,12 @@
 {{if may "open" "projects"}}<a href="/projects">{{template "icon-board"}}Projects<b data-region="projects-late" title="Past their end">{{with tally "projects" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheet"}}<a href="/timesheet">{{template "icon-calendar"}}Timesheet</a>{{end}}
 {{if may "open" "time"}}<a href="/time">{{template "icon-clock"}}Hours</a>{{end}}
+{{if or (may "open" "issues") (may "open" "equipment") (may "open" "service")}}<h5>Support</h5>{{end}}
+{{if may "open" "issues"}}<a href="/issues">{{template "icon-support"}}Issues<b data-region="issues-new" title="Nobody has taken">{{with tally "issues" "unassigned"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "equipment"}}<a href="/equipment">{{template "icon-stock"}}Equipment</a>{{end}}
+{{if may "open" "service"}}<a href="/service">{{template "icon-reports"}}Response times</a>{{end}}
+{{if may "open" "service_levels"}}<a href="/service_levels">{{template "icon-check"}}Service levels</a>{{end}}
+{{if may "open" "calendars"}}<a href="/calendars">{{template "icon-calendar"}}Opening hours</a>{{end}}
 {{if or (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
 {{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
 {{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}
