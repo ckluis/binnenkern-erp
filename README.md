@@ -81,12 +81,15 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Timesheets:** hand in a week, and the manager approves it or sends it back. A reminder goes to people with missing hours. A cost and a price per person count for the projects from a day.
 - **Expenses:** claim costs with receipts, or a distance by own car. The manager approves, finance books and pays. An advance covers a claim, and what is left comes back.
 - **Payroll:** a salary per person from a day, a pay run per month, and payslips to print or email. You write the rules for deductions and employer costs yourself and try them first. Finance gets the totals and the journal entry, but no names.
+- **Till:** open a till with its change money, then scan, type or touch products on a desktop, a tablet or a phone. The total is always in view. Give a discount within the limit of the till, take cash and card for the same sale, and see the change. Park a sale and go on with the next one. A serial number sells exactly that unit.
+- **Receipts and returns:** print a receipt on a roll of 80 or 58 mm, or email it. Scan it when goods come back, choose what can be sold again and give the money back the way it was paid.
+- **Closing the till:** put cash in, bring it to the safe or pay a small purchase, each with its journal entry. Count the drawer at the end, by notes and coins if you like, and see the difference. *Till figures* compares tills, cashiers, ways to pay and products for a day or a month.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.
 - **Closing a period:** finance closes a month after a short checklist. Nothing can then be posted on those days, by a person, an action or the API. An administrator can reopen the latest one.
 - **Documents on paper:** print quotations, order confirmations, delivery notes, invoices, credit notes, purchase orders, customer statements and payment reminders, or save them as PDF. Tick several in a list to print them in one go. The *Company* page holds your address, tax number and payment details.
 - **Lists for daily work:** filter any list by any field, choose and order its columns, and save the result for yourself or the team. Tick several rows to approve, release, deliver, receive or settle them together, and download what you see as CSV. Each role gets only its own rows, fields and actions.
-- **Roles:** sales, fulfillment, finance, buyers, production, operators, support, personnel, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. Support works on issues and equipment, sets the service levels and never sees a cost. The team sees its projects and tasks and writes hours, without any amounts. Production plans and releases work, and operators book their materials and hours without seeing what anything costs. Personnel looks after employees, leave and pay, and everyone else sees only their own pay. Fulfillment and buyers can return goods, and finance records the refund. A buyer cannot approve a purchase they requested.
+- **Roles:** sales, fulfillment, finance, buyers, production, operators, support, personnel, cashiers, store managers, project managers and the team work in the same screens, each limited to their own pages, records and actions. Sales works on leads and deals and writes quotations, fulfillment writes orders, buyers write purchases and suppliers, finance writes journal entries, and project managers plan the work and draft its invoices. Support works on issues and equipment, sets the service levels and never sees a cost. The team sees its projects and tasks and writes hours, without any amounts. Production plans and releases work, and operators book their materials and hours without seeing what anything costs. Personnel looks after employees, leave and pay, and everyone else sees only their own pay. Fulfillment and buyers can return goods, and finance records the refund. A cashier sees their own sessions and no costs, and a store manager sees every till. A buyer cannot approve a purchase they requested.
 
 ## Sign in as a role
 
@@ -104,7 +107,9 @@ Save this as `identities.json` outside the project, with your own secrets. Each 
   {"login": "robin", "user": 3, "role": "support", "purposes": ["sales"], "secret": "REPLACE_SUPPORT"},
   {"login": "jo", "user": 4, "role": "production", "secret": "REPLACE_PRODUCTION"},
   {"login": "lee", "user": 3, "role": "operator", "secret": "REPLACE_OPERATOR"},
-  {"login": "priya", "user": 5, "role": "people", "secret": "REPLACE_PEOPLE"}
+  {"login": "priya", "user": 5, "role": "people", "secret": "REPLACE_PEOPLE"},
+  {"login": "till", "user": 2, "role": "cashier", "secret": "REPLACE_CASHIER"},
+  {"login": "shop", "user": 5, "role": "store_manager", "secret": "REPLACE_STORE"}
 ]
 ```
 
@@ -128,6 +133,8 @@ The main gaps:
 - Correcting a pay run after the wages are paid, and a yearly statement per employee.
 - Applicants and interviews, appraisals, training, shifts and a clock to start and stop the working day.
 - A plan for how busy each person is.
+- A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
+- Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
 - A form on your website that adds leads or issues.

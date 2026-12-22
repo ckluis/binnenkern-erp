@@ -1,0 +1,39 @@
+{{$shift := .shift}}{{$sale := .sale}}{{$group := query "group"}}{{$ways := orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{$who := ""}}{{if $sale}}{{with $sale.tsl_acc_fk}}{{$who = .}}{{end}}{{end}}
+<form id="tillform" class="sell" action="/actions/sales{{if $sale}}/{{$sale.tsl_id}}{{end}}" method="post" data-calculate="sales" data-once data-sounds
+ data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount"
+ {{if $sale}}data-record="{{$sale.tsl_id}}"{{else}}data-keep="till" data-create="yes"{{end}}>
+{{if $sale}}<input type="hidden" name="tsl_version" value="{{$sale.tsl_version}}">{{end}}<input type="hidden" name="tsl_til_fk" value="{{$shift.shf_til_fk}}">
+<input type="checkbox" id="showticket" class="tillswitch" aria-label="Show the ticket">
+<section class="wares" aria-label="Products">
+ <div class="enter"><label class="input">{{template "icon-search"}}<input data-enter type="search" enterkeyhint="done" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Scan or type a product" aria-label="Scan or type a product" aria-describedby="tillkeys" value=""></label><button type="button" class="outline" data-scan="enter" aria-label="Scan with the camera">{{template "icon-scan"}}</button></div>
+ <nav class="groups" data-groups aria-label="Groups"><a data-group href="/till{{if $sale}}?sale={{$sale.tsl_id}}{{end}}" data-active="{{not $group}}">All</a>{{range orderBy (rows "product_groups") "pgr_position"}}<a data-group href="/till?{{if $sale}}sale={{$sale.tsl_id}}&amp;{{end}}group={{pgr_id}}" data-active="{{same $group .pgr_id}}">{{pgr_name}}</a>{{end}}</nav>
+ {{$all := scope (search (rows "products")) "products" "counter"}}{{if $group}}{{$all = where $all "prd_pgr_fk" "eq" $group}}{{end}}{{$place := (record "tills" $shift.shf_til_fk).til_whs_fk}}
+ <div class="tiles" data-results>{{range top 60 (orderBy $all "prd_name")}}{{$here := 0.0}}{{if .prd_stocked}}{{range related "bin_prd_fk" .prd_id}}{{if same .bin_whs_fk $place}}{{$here = .bin_free}}{{end}}{{end}}{{end}}
+  <button type="button" class="tile" data-take="{{prd_id}}" data-title="{{prd_name}}" {{if and .prd_stocked (not (gt $here 0.0))}}data-out{{end}}><strong>{{prd_name}}</strong><span>{{exact "prd_price" .prd_price}}</span><small>{{if .prd_stocked}}{{if gt $here 0.0}}{{plain $here}} here{{else}}None here{{end}}{{else}}Service{{end}}</small></button>{{else}}<p class="docempty">{{if query "q"}}Nothing fits “{{query "q"}}”.{{else}}No product is sold at the till yet. Turn on “Sold at the till” on a product.{{end}}</p>{{end}}</div>
+ <p class="tillkeys" id="tillkeys"><kbd>Enter</kbd> pay <kbd>+</kbd><kbd>−</kbd> last line <kbd>3*code</kbd> several at once</p>
+</section>
+<section class="ticket" aria-label="Ticket">
+ <div class="tickethead"><label class="customer">Customer{{template "reference" (reference "sales" (field "tsl_acc_fk") $who false "Passer-by")}}</label></div>
+ <div class="ticketlines"><table data-lines="sale_lines" data-start="0"><tbody>{{if $sale}}{{range $i, $l := lines "sale_lines" $sale.tsl_id}}{{template "till-line" (dict "i" $i "line" $l "percent" $sale.tsl_percent)}}{{end}}{{end}}</tbody><template>{{template "till-line" (dict "i" 0 "line" false "percent" 0.0)}}</template></table><input type="hidden" name="sale_lines" value="">
+ <p class="nothing">Scan a product or touch one to start.</p></div>
+ <div class="ticketfoot"><p class="refusal" data-problem role="status" hidden></p>
+ <dl><div><dt>Subtotal</dt><dd data-show="tsl_subtotal">{{if $sale}}{{exact "tsl_subtotal" $sale.tsl_subtotal}}{{end}}</dd></div>
+ <div class="off"><dt><label for="percent">Discount %</label></dt><dd><output data-show="tsl_saved">{{if $sale}}{{exact "tsl_saved" $sale.tsl_saved}}{{end}}</output><input id="percent" name="tsl_percent" type="number" inputmode="decimal" min="0" max="{{plain (record "tills" $shift.shf_til_fk).til_most}}" step="0.01" placeholder="0" value="{{if $sale}}{{if gt $sale.tsl_percent 0.0}}{{plain $sale.tsl_percent}}{{end}}{{end}}"></dd></div>
+ <div><dt>Tax</dt><dd data-show="tsl_tax">{{if $sale}}{{exact "tsl_tax" $sale.tsl_tax}}{{end}}</dd></div></dl>
+ <div class="ticketdo"><button type="button" class="outline" data-needs="lines" data-show-dialog="parkbox" disabled>Park</button>{{if $sale}}<button type="button" class="outline" data-show-dialog="dropbox">Drop</button>{{else}}<button type="button" class="outline" data-needs="lines" data-empty="/till" disabled>Clear</button>{{end}}
+ <button type="button" class="primary pay" data-pay data-needs="lines" data-show-dialog="paybox" disabled><span>Pay</span><strong data-show="tsl_amount" data-total>{{if $sale}}{{exact "tsl_amount" $sale.tsl_amount}}{{end}}</strong></button></div></div>
+</section>
+<div class="tillphone"><label for="showticket" class="toticket"><span>Items <b data-units>0</b></span><strong data-mirror="tsl_amount"></strong><span class="go">Ticket</span></label><label for="showticket" class="toproducts">{{template "icon-left"}}Products</label></div>
+<dialog id="paybox" class="paybox" aria-label="Payment">
+ <header><div><small>To pay</small><strong data-mirror="tsl_amount"></strong></div><button type="button" class="square" data-close aria-label="Back to the ticket">{{template "icon-close"}}</button></header>
+ <div class="ways">{{range $i, $w := $ways}}<button type="button" class="outline" data-tender="{{tnd_id}}" data-title="{{tnd_name}}" {{if not $i}}data-first{{end}}>{{tnd_name}}</button>{{end}}</div>
+ <table data-lines="sale_payments" data-start="0"><tbody></tbody><template>{{template "till-paid" .}}</template></table><input type="hidden" name="sale_payments" value="">
+ {{range $ways}}{{if .tnd_drawer}}<div class="notes" data-notes="{{tnd_id}}" data-title="{{tnd_name}}" data-unit="USD" aria-label="Cash the customer hands over"></div>{{break}}{{end}}{{end}}
+ <dl class="paysums"><div class="left"><dt>Still to pay</dt><dd data-due data-show="tsl_due"></dd></div><div class="change"><dt>Change</dt><dd data-show="tsl_change"></dd></div></dl>
+ <p class="refusal" data-problem role="alert" hidden></p>
+ <button class="primary big" name="_then" value="pay_sale" data-finish data-needs="paid" data-next="/till?sale={id}" disabled>Complete the sale</button>
+</dialog>
+<dialog id="parkbox" class="paybox" aria-label="Park the sale"><header><div><strong>Park this sale</strong></div><button type="button" class="square" data-close aria-label="Back to the ticket">{{template "icon-close"}}</button></header>
+ <label>Name to find it by<input name="tsl_label" maxlength="60" autocomplete="off" placeholder="e.g. Red coat" value="{{if $sale}}{{coalesce $sale.tsl_label ""}}{{end}}"></label><p>It waits under Parked. Nothing is booked, and the goods are not set aside.</p><button class="primary big" data-next="/till">Park</button></dialog>
+</form>
+{{if $sale}}<dialog id="dropbox" class="paybox" aria-label="Drop the sale"><form action="/api/actions/drop_sale" method="post" data-next="/till"><input type="hidden" name="id" value="{{$sale.tsl_id}}"><input type="hidden" name="version" value="{{$sale.tsl_version}}"><header><div><strong>Drop this sale?</strong></div></header><p>Nothing was booked. You cannot open it again.</p><div class="boxfoot"><button type="button" class="outline" data-close>Keep it</button><button class="danger">Drop</button></div></form></dialog>{{end}}

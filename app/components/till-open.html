@@ -1,0 +1,6 @@
+<div class="tillstart"><h1>Open a till</h1><p>Count the change money first. The till is yours until you count it again and close.</p>
+<div class="tillcards">{{range $t := scope (rows "tills") "tills" "active"}}{{if gt .til_live 0.0}}<section class="tillcard" data-busy><h2>{{til_name}}</h2><p>{{recordTitle "warehouses" .til_whs_fk}}</p><p class="busy">Someone works at this till.</p></section>
+{{else if available "open_till" .til_id}}<form class="tillcard" action="/api/actions/open_till" method="post" data-next="/till"><h2>{{til_name}}</h2><p>{{recordTitle "warehouses" .til_whs_fk}}{{if gt .til_drawer 0.0}} · {{exact "til_drawer" .til_drawer}} was left in the drawer{{end}}</p>
+<input type="hidden" name="id" value="{{.til_id}}"><input type="hidden" name="version" value="{{.til_version}}">
+<label>Cash in the drawer<input name="shf_float" type="number" inputmode="decimal" min="0" step="0.01" value="{{inputAmount (field "til_float") .til_float}}" required></label>
+{{template "till-pieces" "shf_float"}}<button class="primary big">Open this till</button></form>{{end}}{{else}}<p class="docempty">There is no till yet.{{if may "create" "tills"}} <a href="/create?resource=tills">Add one</a>{{else}} Ask your manager to add one.{{end}}</p>{{end}}</div></div>

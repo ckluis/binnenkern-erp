@@ -41,6 +41,16 @@
 {{if may "open" "service_levels"}}<a href="/service_levels">{{template "icon-check"}}Service levels</a>{{end}}
 {{if and (may "open" "pay_runs") (not (may "open" "issues"))}}<h5>Settings</h5>{{end}}
 {{if may "open" "calendars"}}<a href="/calendars">{{template "icon-calendar"}}Opening hours</a>{{end}}
+{{if or (may "open" "till") (may "open" "sales") (may "open" "shifts")}}<h5>Shop</h5>{{end}}
+{{if may "open" "till"}}<a href="/till">{{template "icon-pay"}}Till</a>{{end}}
+{{if may "open" "sales"}}<a href="/sales">{{template "icon-receipt"}}Till sales<b data-region="parked" title="Parked">{{with tally "sales" "parked"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "sale_returns"}}<a href="/sale_returns">{{template "icon-back"}}Till returns</a>{{end}}
+{{if may "open" "shifts"}}<a href="/shifts">{{template "icon-clock"}}Till sessions<b data-region="shifts-open" title="Open">{{with tally "shifts" "open"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "cash_moves"}}<a href="/cash_moves">{{template "icon-move"}}Cash in and out</a>{{end}}
+{{if may "open" "till_report"}}<a href="/till_report">{{template "icon-reports"}}Till figures</a>{{end}}
+{{if may "open" "tills"}}<a href="/tills">{{template "icon-home"}}Tills</a>{{end}}
+{{if may "open" "tenders"}}<a href="/tenders">{{template "icon-credit"}}Ways to pay</a>{{end}}
+{{if may "open" "product_groups"}}<a href="/product_groups">{{template "icon-list"}}Product groups</a>{{end}}
 {{if or (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
 {{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
 {{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders</a>{{end}}

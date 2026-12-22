@@ -37,9 +37,21 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
 		{Login: "inspector", User: 4, Role: "quality", Secret: "check"},
 		{Login: "personnel", User: 5, Role: "people", Secret: "people"},
+		{Login: "counter", User: 2, Role: "cashier", Secret: "till"},
+		{Login: "shopkeeper", User: 5, Role: "store_manager", Secret: "store"},
 	}
 	a := open(t, o)
+	// The shop has something to show: a sale, a return, a parked one and cash moves.
+	a.token = "till"
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
+	a.do("POST", "/api/sales?then=pay_sale", `{"tsl_til_fk":1,"tsl_acc_fk":1,"sale_lines":[{"tsn_prd_fk":13,"tsn_quantity":2}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":20}]}`, 200)
+	a.do("POST", "/api/sales", `{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":15}]}`, 200)
+	a.do("POST", "/api/actions/return_sale", `{"id":1,"version":`+a.version("sales", 1, "tsl")+`,"trt_name":"Wrong size","trt_shf_fk":1,"trt_tnd_fk":1,"sale_return_lines":[{"trl_tsn_fk":1,"trl_quantity":1,"trl_shelf":1}]}`, 200)
+	a.do("POST", "/api/actions/drop_cash", `{"id":1,"version":`+a.version("shifts", 1, "shf")+`,"csh_out":50,"csh_name":"Lunch"}`, 200)
+	shop := " sales sale_returns shifts products accounts search inbox scan email"
 	pages := map[string]string{
+		"till":    "till" + shop,
+		"store":   "till home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots email_templates" + shop,
 		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search lots inspections recalls scan problems assets locations asset_jobs asset_plans asset_moves",
 		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works assets",
 		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search lots recalls recall_notices scan",
@@ -56,8 +68,10 @@ func TestRoleScreens(t *testing.T) {
 	for token := range pages {
 		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips"
 	}
-	pages["finance"] += " expense_categories pay_runs person_rates"
+	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	closed := map[string]string{
+		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
+		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
 		"people":  "leads quotes orders invoices bills purchases suppliers payments postings ledger income company banks stock works projects issues",
 		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
 		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices asset_categories asset_register disposals deferrals",
@@ -94,7 +108,7 @@ func TestRoleScreens(t *testing.T) {
 			}
 			seen[path] = true
 			page := a.get(path)
-			if !strings.Contains(page, "<workspace-nav>") || strings.Contains(page, "no value") {
+			if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") || strings.Contains(page, "no value") {
 				t.Fatalf("%s sees a plain or broken %s", token, path)
 			}
 			for _, m := range href.FindAllStringSubmatch(page, -1) {

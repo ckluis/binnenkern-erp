@@ -1,0 +1,13 @@
+{{$me := (principal).User}}{{$shift := false}}{{range top 1 (where (scope (rows "shifts") "shifts" "open") "shf_usr_fk" "eq" $me)}}{{$shift = .}}{{end}}
+{{$sale := false}}{{with query "sale"}}{{with record "sales" .}}{{$sale = .}}{{end}}{{end}}
+{{$parked := 0}}{{if $shift}}{{$parked = where (scope (rows "sales") "sales" "parked") "tsl_til_fk" "eq" $shift.shf_til_fk}}{{end}}
+<header class="tillbar"><a class="square" href="/{{if may "open" "home"}}home{{else}}sales{{end}}" aria-label="Leave the till" title="Leave the till">{{template "icon-left"}}</a>
+{{if $shift}}<div class="tillname"><strong>{{$shift.shf_name}}</strong><span>{{recordTitle "users" $me}}, since {{moment $shift.shf_opened}}</span></div><div class="spacer"></div>
+{{with top 30 (orderBy $parked "tsl_id")}}<button type="button" class="outline" popovertarget="parked">Parked <b>{{len .}}</b></button><div popover id="parked" class="tillmenu">{{range .}}<a href="/till?sale={{tsl_id}}"><strong>{{if .tsl_label}}{{tsl_label}}{{else if .tsl_acc_fk}}{{recordTitle "accounts" .tsl_acc_fk}}{{else}}Sale {{tsl_id}}{{end}}</strong><span>{{plain .tsl_units}} items · {{exact "tsl_amount" .tsl_amount}}</span></a>{{end}}</div>{{end}}
+<a class="outline" href="/sales?scope=paid">{{template "icon-receipt"}}<span>Receipts</span></a>
+<a class="outline" href="/shifts/{{$shift.shf_id}}">{{template "icon-pay"}}<span>Cash &amp; close</span></a>{{else}}<div class="tillname"><strong>Till</strong></div>{{end}}</header>
+{{if and $sale (eq $sale.tsl_status "Paid")}}{{template "till-done" (dict "sale" $sale)}}
+{{else if not $shift}}{{template "till-open" .}}
+{{else if and $sale (ne $sale.tsl_status "Parked")}}<div class="tillstart"><p class="docempty">Sale {{$sale.tsl_id}} was dropped. <a href="/till">Start a new one</a>.</p></div>
+{{else if and $sale (not (same $sale.tsl_til_fk $shift.shf_til_fk))}}<div class="tillstart"><p class="docempty">This sale is parked at {{recordTitle "tills" $sale.tsl_til_fk}}. <a href="/till">Go to your till</a>.</p></div>
+{{else}}{{template "till-sell" (dict "shift" $shift "sale" $sale)}}{{end}}

@@ -1063,6 +1063,30 @@
         "pattern": "^[A-Z0-9][A-Z0-9\\-]{1,23}$"
       },
       {
+        "name": "prd_barcode",
+        "label": "Barcode",
+        "type": "string",
+        "description": "The number under the bar code on the package, such as an EAN or UPC. A scanner finds the product by it.",
+        "limit": 48,
+        "optional": true,
+        "unique": true,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9\\-]{3,47}$"
+      },
+      {
+        "name": "prd_pgr_fk",
+        "label": "Group",
+        "type": "integer",
+        "description": "Where people find it on the till screen.",
+        "optional": true
+      },
+      {
+        "name": "prd_counter",
+        "label": "Sold at the till",
+        "type": "boolean",
+        "description": "Shown on the till screen. Other products cannot be sold there.",
+        "default": false
+      },
+      {
         "name": "prd_unit",
         "label": "Sold by",
         "type": "string",
@@ -6786,7 +6810,7 @@
         "description": "Who got the goods, or sent them back.",
         "optional": true,
         "derived": true,
-        "from": "mov_dlv_fk.dlv_acc_fk, mov_crd_fk.crd_acc_fk"
+        "from": "mov_dlv_fk.dlv_acc_fk, mov_crd_fk.crd_acc_fk, mov_tsl_fk.tsl_acc_fk, mov_trt_fk.trt_acc_fk"
       },
       {
         "name": "mov_ind_fk",
@@ -6802,6 +6826,20 @@
         "description": "Repair the units were used for.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "mov_tsl_fk",
+        "label": "Till sale",
+        "type": "integer",
+        "description": "Sale the goods left with.",
+        "optional": true
+      },
+      {
+        "name": "mov_trt_fk",
+        "label": "Till return",
+        "type": "integer",
+        "description": "Return the goods came back with.",
+        "optional": true
       }
     ]
   },
@@ -7614,6 +7652,34 @@
         "label": "Pay run",
         "type": "integer",
         "description": "Wages of the month.",
+        "optional": true
+      },
+      {
+        "name": "jrn_tsl_fk",
+        "label": "Till sale",
+        "type": "integer",
+        "description": "Sale the entry records.",
+        "optional": true
+      },
+      {
+        "name": "jrn_trt_fk",
+        "label": "Till return",
+        "type": "integer",
+        "description": "Return the entry records.",
+        "optional": true
+      },
+      {
+        "name": "jrn_shf_fk",
+        "label": "Till session",
+        "type": "integer",
+        "description": "Opening or closing the entry records.",
+        "optional": true
+      },
+      {
+        "name": "jrn_csh_fk",
+        "label": "Cash movement",
+        "type": "integer",
+        "description": "Movement the entry records.",
         "optional": true
       },
       {
@@ -18085,6 +18151,1633 @@
         "follows": "pyl_psl_fk.psl_status",
         "optional": true,
         "derived": true
+      }
+    ]
+  },
+  {
+    "route": "product_groups",
+    "table": "product_group_pgr",
+    "fields": [
+      {
+        "name": "pgr_id",
+        "label": "Product group ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pgr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pgr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the group.",
+        "limit": 60,
+        "unique": true
+      },
+      {
+        "name": "pgr_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "Groups with a lower number come first.",
+        "minimum": 0,
+        "default": 10
+      }
+    ]
+  },
+  {
+    "route": "tenders",
+    "table": "tender_tnd",
+    "fields": [
+      {
+        "name": "tnd_id",
+        "label": "Way to pay ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tnd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tnd_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the cashier sees, such as Cash or Card.",
+        "limit": 40,
+        "unique": true
+      },
+      {
+        "name": "tnd_drawer",
+        "label": "Goes in the drawer",
+        "type": "boolean",
+        "description": "Cash. It is counted when the till closes, and only this gives change.",
+        "default": false
+      },
+      {
+        "name": "tnd_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Where the money waits until the bank has it. Cash uses the account of the till instead.",
+        "default": 1050
+      },
+      {
+        "name": "tnd_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "The lowest number comes first, and is suggested.",
+        "minimum": 0,
+        "default": 10
+      },
+      {
+        "name": "tnd_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offered at the till.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "tills",
+    "table": "till_til",
+    "fields": [
+      {
+        "name": "til_id",
+        "label": "Till ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "til_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "til_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the till, such as Front counter.",
+        "limit": 60,
+        "unique": true
+      },
+      {
+        "name": "til_whs_fk",
+        "label": "Sells from",
+        "type": "integer",
+        "description": "Warehouse the goods leave from.",
+        "default": 1
+      },
+      {
+        "name": "til_float",
+        "label": "Usual change money",
+        "type": "number",
+        "description": "Suggested when the till opens, and to leave in the drawer when it closes.",
+        "default": 200,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "til_most",
+        "label": "Highest discount %",
+        "type": "number",
+        "description": "A cashier cannot give more than this.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 10
+      },
+      {
+        "name": "til_text",
+        "label": "Text under the receipt",
+        "type": "string",
+        "description": "Opening hours, how to return something, or a thank you.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "til_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Can be opened.",
+        "default": true
+      },
+      {
+        "name": "til_lac_fk",
+        "label": "Cash account",
+        "type": "integer",
+        "description": "Money in the drawer.",
+        "default": 1030
+      },
+      {
+        "name": "til_lac_safe_fk",
+        "label": "Safe account",
+        "type": "integer",
+        "description": "Where cash comes from and goes to.",
+        "default": 1040
+      },
+      {
+        "name": "til_lac_diff_fk",
+        "label": "Differences account",
+        "type": "integer",
+        "description": "What was missing or too much after a count.",
+        "default": 6900
+      },
+      {
+        "name": "til_lac_spend_fk",
+        "label": "Small purchases account",
+        "type": "integer",
+        "description": "What was paid out of the drawer.",
+        "default": 6000
+      },
+      {
+        "name": "til_live",
+        "label": "Open",
+        "type": "integer",
+        "description": "1 while someone works at it.",
+        "minimum": 0,
+        "formula": "sum(shf_live)"
+      },
+      {
+        "name": "til_drawer",
+        "label": "Left in the drawer",
+        "type": "number",
+        "description": "Cash that stayed after the last closing.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "sum(shf_stays)"
+      }
+    ]
+  },
+  {
+    "route": "shifts",
+    "table": "till_shift_shf",
+    "fields": [
+      {
+        "name": "shf_id",
+        "label": "Till session ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "shf_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "shf_name",
+        "label": "Till",
+        "type": "string",
+        "description": "Copied from the till.",
+        "limit": 60,
+        "from": "shf_til_fk.til_name"
+      },
+      {
+        "name": "shf_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Open until the cash is counted.",
+        "enum": [
+          "Open",
+          "Closed"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "shf_til_fk",
+        "label": "Till",
+        "type": "integer",
+        "description": "Where the person works."
+      },
+      {
+        "name": "shf_usr_fk",
+        "label": "Cashier",
+        "type": "integer",
+        "description": "Who opened the till and answers for the cash.",
+        "default": "$me"
+      },
+      {
+        "name": "shf_usr_live_fk",
+        "label": "Busy cashier",
+        "type": "integer",
+        "description": "Keeps one person from opening two tills.",
+        "optional": true,
+        "derived": true,
+        "unique": true
+      },
+      {
+        "name": "shf_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day the session started.",
+        "default": "$today"
+      },
+      {
+        "name": "shf_opened",
+        "label": "Opened",
+        "type": "string",
+        "description": "UTC time.",
+        "optional": true
+      },
+      {
+        "name": "shf_closed",
+        "label": "Closed",
+        "type": "string",
+        "description": "UTC time.",
+        "optional": true
+      },
+      {
+        "name": "shf_live",
+        "label": "Running",
+        "type": "integer",
+        "description": "1 until it is closed.",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 1,
+        "derived": true
+      },
+      {
+        "name": "shf_found",
+        "label": "In the drawer before",
+        "type": "number",
+        "description": "What the last closing left there.",
+        "unit": "USD",
+        "default": 0,
+        "signed": true,
+        "derived": true,
+        "from": "shf_til_fk.til_drawer"
+      },
+      {
+        "name": "shf_float",
+        "label": "Counted at the start",
+        "type": "number",
+        "description": "Cash in the drawer when the session started.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_brought",
+        "label": "Brought from the safe",
+        "type": "number",
+        "description": "Change money that was added at the start.",
+        "formula": "max(shf_float - shf_found, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_sent",
+        "label": "Put back in the safe",
+        "type": "number",
+        "description": "Cash that was taken out at the start.",
+        "formula": "max(shf_found - shf_float, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_count",
+        "label": "Sales",
+        "type": "integer",
+        "description": "Receipts.",
+        "minimum": 0,
+        "formula": "sum(tsl_done)"
+      },
+      {
+        "name": "shf_units",
+        "label": "Units",
+        "type": "number",
+        "description": "Items sold.",
+        "minimum": 0,
+        "formula": "sum(tsl_units, paid)"
+      },
+      {
+        "name": "shf_sold",
+        "label": "Sold",
+        "type": "number",
+        "description": "Total of all receipts, with tax.",
+        "formula": "sum(tsl_amount, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_net",
+        "label": "Sold before tax",
+        "type": "number",
+        "description": "Total of all receipts, without tax.",
+        "formula": "sum(tsl_subtotal, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the receipts.",
+        "formula": "sum(tsl_tax, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_discounts",
+        "label": "Discounts",
+        "type": "number",
+        "description": "What customers saved.",
+        "formula": "sum(tsl_saved, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_refunds",
+        "label": "Given back",
+        "type": "number",
+        "description": "Total of the returns, with tax.",
+        "formula": "sum(trt_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_cash",
+        "label": "Cash from sales",
+        "type": "number",
+        "description": "Cash received, less change.",
+        "formula": "sum(tsl_kept, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_other",
+        "label": "Paid in other ways",
+        "type": "number",
+        "description": "Card and other ways to pay.",
+        "formula": "sum(tsl_other, paid)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_cash_back",
+        "label": "Cash given back",
+        "type": "number",
+        "description": "Returns paid from the drawer.",
+        "formula": "sum(trt_cash)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_added",
+        "label": "Added",
+        "type": "number",
+        "description": "Cash brought from the safe later.",
+        "formula": "sum(csh_in)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_taken",
+        "label": "Taken out",
+        "type": "number",
+        "description": "Cash brought to the safe, and small purchases.",
+        "formula": "sum(csh_out)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_expected",
+        "label": "Should be in the drawer",
+        "type": "number",
+        "description": "The start, plus cash from sales and additions, less everything that left.",
+        "formula": "shf_float + shf_cash - shf_cash_back + shf_added - shf_taken",
+        "refusal": "There is not that much cash in the drawer.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_counted",
+        "label": "Counted at the end",
+        "type": "number",
+        "description": "Cash in the drawer when the session closed.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_left",
+        "label": "Stays in the drawer",
+        "type": "number",
+        "description": "Change money for the next session. The rest goes to the safe.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_banked",
+        "label": "To the safe",
+        "type": "number",
+        "description": "Counted, less what stays.",
+        "formula": "shf_counted - shf_left",
+        "refusal": "You cannot leave more in the drawer than you counted.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_done",
+        "label": "Finished",
+        "type": "integer",
+        "description": "1 after the count.",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "shf_short",
+        "label": "Missing",
+        "type": "number",
+        "description": "Counted less than there should be.",
+        "formula": "max(shf_expected - shf_counted, 0) * shf_done",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_over",
+        "label": "Too much",
+        "type": "number",
+        "description": "Counted more than there should be.",
+        "formula": "max(shf_counted - shf_expected, 0) * shf_done",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "shf_difference",
+        "label": "Difference",
+        "type": "number",
+        "description": "Counted, less what should be there.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "shf_over - shf_short"
+      },
+      {
+        "name": "shf_stays",
+        "label": "Change in the drawer",
+        "type": "number",
+        "description": "What this session left behind, less what it found.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "shf_left - shf_found"
+      },
+      {
+        "name": "shf_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What explains a difference, or what the next person should know.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "cash_moves",
+    "table": "till_cash_csh",
+    "fields": [
+      {
+        "name": "csh_id",
+        "label": "Cash movement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "csh_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "csh_name",
+        "label": "Reason",
+        "type": "string",
+        "description": "What it was for.",
+        "limit": 160
+      },
+      {
+        "name": "csh_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once saved.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "csh_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Where the cash went or came from.",
+        "enum": [
+          "From the safe",
+          "To the safe",
+          "Paid out"
+        ]
+      },
+      {
+        "name": "csh_shf_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Till session of the drawer."
+      },
+      {
+        "name": "csh_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who did it.",
+        "default": "$me"
+      },
+      {
+        "name": "csh_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the movement.",
+        "default": "$today"
+      },
+      {
+        "name": "csh_at",
+        "label": "Time",
+        "type": "string",
+        "description": "UTC time.",
+        "optional": true
+      },
+      {
+        "name": "csh_in",
+        "label": "Added",
+        "type": "number",
+        "description": "Cash into the drawer.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "csh_out",
+        "label": "Taken out",
+        "type": "number",
+        "description": "Cash out of the drawer.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "csh_lac_fk",
+        "label": "Other account",
+        "type": "integer",
+        "description": "Ledger account on the other side."
+      },
+      {
+        "name": "csh_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Added, less taken out.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "csh_in - csh_out"
+      }
+    ]
+  },
+  {
+    "route": "sales",
+    "table": "till_sale_tsl",
+    "fields": [
+      {
+        "name": "tsl_id",
+        "label": "Till sale ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tsl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tsl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Parked until it is paid.",
+        "enum": [
+          "Parked",
+          "Paid",
+          "Dropped"
+        ],
+        "default": "Parked"
+      },
+      {
+        "name": "tsl_label",
+        "label": "Name on the parked sale",
+        "type": "string",
+        "description": "Something to recognize the customer by.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "tsl_til_fk",
+        "label": "Till",
+        "type": "integer",
+        "description": "Where it is sold."
+      },
+      {
+        "name": "tsl_shf_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Till session the money belongs to.",
+        "optional": true,
+        "derived": true,
+        "agrees": {
+          "tsl_til_fk": "shf_til_fk"
+        }
+      },
+      {
+        "name": "tsl_usr_fk",
+        "label": "Cashier",
+        "type": "integer",
+        "description": "Who helped the customer.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "tsl_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Known customer. Leave it empty for a passer-by.",
+        "optional": true
+      },
+      {
+        "name": "tsl_whs_fk",
+        "label": "Sells from",
+        "type": "integer",
+        "description": "Warehouse the goods leave from.",
+        "derived": true,
+        "default": 1,
+        "from": "tsl_til_fk.til_whs_fk"
+      },
+      {
+        "name": "tsl_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the sale.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "tsl_at",
+        "label": "Paid at",
+        "type": "string",
+        "description": "UTC time.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsl_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "For every line without a discount of its own.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "tsl_most",
+        "label": "Highest discount %",
+        "type": "number",
+        "description": "Copied from the till.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "tsl_til_fk.til_most"
+      },
+      {
+        "name": "tsl_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Takes the place of the tax of each product.",
+        "optional": true,
+        "derived": true,
+        "from": "tsl_acc_fk.acc_txc_own_fk"
+      },
+      {
+        "name": "tsl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "Items on the receipt.",
+        "minimum": 0,
+        "formula": "sum(tsn_quantity)"
+      },
+      {
+        "name": "tsl_saved",
+        "label": "Discount",
+        "type": "number",
+        "description": "What the customer saved.",
+        "formula": "sum(tsn_saved)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Total before tax.",
+        "formula": "sum(tsn_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Tax of all lines.",
+        "formula": "sum(tsn_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "What the customer pays.",
+        "formula": "tsl_subtotal + tsl_tax",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What the goods cost.",
+        "formula": "sum(tsn_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_given",
+        "label": "Received",
+        "type": "number",
+        "description": "Everything the customer handed over.",
+        "formula": "sum(tsp_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_cash",
+        "label": "Cash received",
+        "type": "number",
+        "description": "The part in notes and coins.",
+        "formula": "sum(tsp_cash)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_other",
+        "label": "Paid in other ways",
+        "type": "number",
+        "description": "Card and other ways.",
+        "formula": "sum(tsp_other)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_due",
+        "label": "Still to pay",
+        "type": "number",
+        "description": "What is missing.",
+        "formula": "max(tsl_amount - tsl_given, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_change",
+        "label": "Change",
+        "type": "number",
+        "description": "Goes back to the customer in cash.",
+        "formula": "max(tsl_given - tsl_amount, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_kept",
+        "label": "Cash kept",
+        "type": "number",
+        "description": "Cash received, less change.",
+        "formula": "tsl_cash - tsl_change",
+        "refusal": "Only cash gives change. Lower the other payment.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsl_done",
+        "label": "Counts",
+        "type": "integer",
+        "description": "1 once it is paid.",
+        "minimum": 0,
+        "maximum": 1,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "tsl_left",
+        "label": "Units not returned",
+        "type": "number",
+        "description": "What the customer can still bring back.",
+        "minimum": 0,
+        "formula": "sum(tsn_left)"
+      },
+      {
+        "name": "tsl_returned",
+        "label": "Given back",
+        "type": "number",
+        "description": "Total of the returns.",
+        "formula": "sum(trt_amount)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "sale_lines",
+    "table": "till_sale_line_tsn",
+    "fields": [
+      {
+        "name": "tsn_id",
+        "label": "Till sale line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tsn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tsn_tsl_fk",
+        "label": "Sale",
+        "type": "integer",
+        "description": "Sale the line belongs to."
+      },
+      {
+        "name": "tsn_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order on the receipt."
+      },
+      {
+        "name": "tsn_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What is sold.",
+        "fits": "counter",
+        "refusal": "This product is not sold at the till."
+      },
+      {
+        "name": "tsn_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_name"
+      },
+      {
+        "name": "tsn_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "tsn_price",
+        "label": "Price",
+        "type": "number",
+        "description": "List price of the product, before tax.",
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "tsn_prd_fk.prd_price"
+      },
+      {
+        "name": "tsn_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Taken off the price.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "tsn_tsl_fk.tsl_percent"
+      },
+      {
+        "name": "tsn_most",
+        "label": "Highest discount %",
+        "type": "number",
+        "description": "Copied from the till.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "tsn_tsl_fk.tsl_most"
+      },
+      {
+        "name": "tsn_room",
+        "label": "Discount left",
+        "type": "number",
+        "description": "Keeps a discount within what the till allows.",
+        "minimum": 0,
+        "formula": "tsn_most - tsn_percent",
+        "refusal": "This till does not allow such a high discount."
+      },
+      {
+        "name": "tsn_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax code of the line.",
+        "default": 1,
+        "derived": true,
+        "from": "tsn_tsl_fk.tsl_txc_fk, tsn_prd_fk.prd_txc_sell_fk"
+      },
+      {
+        "name": "tsn_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Copied from the tax code.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "tsn_txc_fk.txc_rate"
+      },
+      {
+        "name": "tsn_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Copied from the product.",
+        "default": 4000,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_lac_fk"
+      },
+      {
+        "name": "tsn_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity at the price, less the discount.",
+        "formula": "tsn_quantity * tsn_price * (100 - tsn_percent) / 100",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsn_saved",
+        "label": "Discount",
+        "type": "number",
+        "description": "What the discount is worth.",
+        "formula": "tsn_quantity * tsn_price - tsn_amount",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsn_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax on the amount.",
+        "formula": "tsn_amount * tsn_rate / 100",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsn_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that leave. Empty takes the first to expire.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "tsn_track",
+        "label": "Counted by",
+        "type": "string",
+        "description": "Copied from the product.",
+        "default": "None",
+        "derived": true,
+        "from": "tsn_prd_fk.prd_track"
+      },
+      {
+        "name": "tsn_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Copied from the product.",
+        "default": false,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_stocked"
+      },
+      {
+        "name": "tsn_average",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Average cost when it was paid.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_average"
+      },
+      {
+        "name": "tsn_taken",
+        "label": "From stock",
+        "type": "number",
+        "description": "Units that leave the warehouse.",
+        "minimum": 0,
+        "formula": "tsn_quantity * tsn_stocked"
+      },
+      {
+        "name": "tsn_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Stock value that leaves.",
+        "formula": "tsn_taken * tsn_average",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsn_sold",
+        "label": "Sold on",
+        "type": "date",
+        "description": "Set when the sale is paid.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsn_back",
+        "label": "Returned",
+        "type": "number",
+        "description": "Units that came back.",
+        "minimum": 0,
+        "formula": "sum(trl_quantity)"
+      },
+      {
+        "name": "tsn_left",
+        "label": "Not returned",
+        "type": "number",
+        "description": "Units the customer kept.",
+        "minimum": 0,
+        "formula": "tsn_quantity - tsn_back"
+      },
+      {
+        "name": "tsn_back_net",
+        "label": "Returned amount",
+        "type": "number",
+        "description": "Credited before tax.",
+        "formula": "sum(trl_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsn_back_tax",
+        "label": "Returned tax",
+        "type": "number",
+        "description": "Tax that was credited.",
+        "formula": "sum(trl_tax)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "sale_payments",
+    "table": "till_payment_tsp",
+    "fields": [
+      {
+        "name": "tsp_id",
+        "label": "Till payment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tsp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tsp_tsl_fk",
+        "label": "Sale",
+        "type": "integer",
+        "description": "Sale it pays."
+      },
+      {
+        "name": "tsp_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the payments."
+      },
+      {
+        "name": "tsp_tnd_fk",
+        "label": "Way to pay",
+        "type": "integer",
+        "description": "How the customer paid.",
+        "fits": "active"
+      },
+      {
+        "name": "tsp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the way to pay.",
+        "limit": 40,
+        "derived": true,
+        "from": "tsp_tnd_fk.tnd_name"
+      },
+      {
+        "name": "tsp_drawer",
+        "label": "Cash",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "derived": true,
+        "from": "tsp_tnd_fk.tnd_drawer"
+      },
+      {
+        "name": "tsp_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Copied from the way to pay.",
+        "default": 1050,
+        "derived": true,
+        "from": "tsp_tnd_fk.tnd_lac_fk"
+      },
+      {
+        "name": "tsp_amount",
+        "label": "Received",
+        "type": "number",
+        "description": "What the customer handed over.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsp_reference",
+        "label": "Reference",
+        "type": "string",
+        "description": "Number on the slip of the card terminal.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "tsp_cash",
+        "label": "In cash",
+        "type": "number",
+        "description": "The amount, when it is cash.",
+        "formula": "tsp_amount * tsp_drawer",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsp_other",
+        "label": "Not in cash",
+        "type": "number",
+        "description": "The amount, when it is not cash.",
+        "formula": "tsp_amount - tsp_cash",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "tsp_paid",
+        "label": "Paid on",
+        "type": "date",
+        "description": "Set when the sale is paid.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "sale_returns",
+    "table": "till_return_trt",
+    "fields": [
+      {
+        "name": "trt_id",
+        "label": "Till return ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "trt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "trt_name",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why it came back.",
+        "limit": 160
+      },
+      {
+        "name": "trt_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once saved.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "trt_tsl_fk",
+        "label": "Receipt",
+        "type": "integer",
+        "description": "Sale the goods come from."
+      },
+      {
+        "name": "trt_shf_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Till session that gives the money back."
+      },
+      {
+        "name": "trt_til_fk",
+        "label": "Till",
+        "type": "integer",
+        "description": "Where it came back.",
+        "derived": true,
+        "from": "trt_shf_fk.shf_til_fk"
+      },
+      {
+        "name": "trt_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods go back into stock.",
+        "derived": true,
+        "default": 1,
+        "from": "trt_til_fk.til_whs_fk"
+      },
+      {
+        "name": "trt_lac_cash_fk",
+        "label": "Cash account",
+        "type": "integer",
+        "description": "Copied from the till.",
+        "derived": true,
+        "default": 1030,
+        "from": "trt_til_fk.til_lac_fk"
+      },
+      {
+        "name": "trt_usr_fk",
+        "label": "Cashier",
+        "type": "integer",
+        "description": "Who took it back.",
+        "default": "$me"
+      },
+      {
+        "name": "trt_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Copied from the sale.",
+        "optional": true
+      },
+      {
+        "name": "trt_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it came back.",
+        "default": "$today"
+      },
+      {
+        "name": "trt_at",
+        "label": "Time",
+        "type": "string",
+        "description": "UTC time.",
+        "optional": true
+      },
+      {
+        "name": "trt_tnd_fk",
+        "label": "Paid back by",
+        "type": "integer",
+        "description": "How the customer gets the money.",
+        "fits": "active"
+      },
+      {
+        "name": "trt_drawer",
+        "label": "Cash",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "derived": true,
+        "from": "trt_tnd_fk.tnd_drawer"
+      },
+      {
+        "name": "trt_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Copied from the way to pay.",
+        "default": 1050,
+        "derived": true,
+        "from": "trt_tnd_fk.tnd_lac_fk"
+      },
+      {
+        "name": "trt_units",
+        "label": "Units",
+        "type": "number",
+        "description": "Items that came back.",
+        "minimum": 0,
+        "formula": "sum(trl_quantity)"
+      },
+      {
+        "name": "trt_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Total before tax.",
+        "formula": "sum(trl_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trt_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Tax that goes back.",
+        "formula": "sum(trl_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trt_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "What the customer gets back.",
+        "formula": "trt_subtotal + trt_tax",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trt_cash",
+        "label": "In cash",
+        "type": "number",
+        "description": "Leaves the drawer.",
+        "formula": "trt_amount * trt_drawer",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trt_other",
+        "label": "Not in cash",
+        "type": "number",
+        "description": "Goes back another way.",
+        "formula": "trt_amount - trt_cash",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trt_cost",
+        "label": "Cost back in stock",
+        "type": "number",
+        "description": "Value of the goods that can be sold again.",
+        "formula": "sum(trl_cost)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "sale_return_lines",
+    "table": "till_return_line_trl",
+    "fields": [
+      {
+        "name": "trl_id",
+        "label": "Till return line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "trl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "trl_trt_fk",
+        "label": "Return",
+        "type": "integer",
+        "description": "Return the line belongs to."
+      },
+      {
+        "name": "trl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order on the receipt."
+      },
+      {
+        "name": "trl_tsn_fk",
+        "label": "Sale line",
+        "type": "integer",
+        "description": "Line of the receipt."
+      },
+      {
+        "name": "trl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What came back."
+      },
+      {
+        "name": "trl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Copied from the receipt.",
+        "limit": 160
+      },
+      {
+        "name": "trl_quantity",
+        "label": "Comes back",
+        "type": "number",
+        "description": "Units the customer returns.",
+        "minimum": 0
+      },
+      {
+        "name": "trl_shelf",
+        "label": "Back on the shelf",
+        "type": "number",
+        "description": "Units that can be sold again.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "trl_kept",
+        "label": "Not sold again",
+        "type": "number",
+        "description": "Damaged or used.",
+        "minimum": 0,
+        "formula": "trl_quantity - trl_shelf",
+        "refusal": "No more can go back on the shelf than comes back."
+      },
+      {
+        "name": "trl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that came back.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "trl_price",
+        "label": "Price",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trl_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "trl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Copied from the receipt.",
+        "default": 1
+      },
+      {
+        "name": "trl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "trl_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Copied from the receipt.",
+        "default": 4000
+      },
+      {
+        "name": "trl_before",
+        "label": "Returned before",
+        "type": "number",
+        "description": "Units that came back earlier.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "trl_net_before",
+        "label": "Amount before",
+        "type": "number",
+        "description": "What was given back earlier, before tax.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trl_tax_before",
+        "label": "Tax before",
+        "type": "number",
+        "description": "Tax that was given back earlier.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Worth of the units at the price that was paid.",
+        "formula": "(trl_before + trl_quantity) * trl_price * (100 - trl_percent) / 100 - trl_net_before",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax on the amount.",
+        "formula": "(trl_net_before + trl_amount) * trl_rate / 100 - trl_tax_before",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "trl_stocked",
+        "label": "Kept in stock",
+        "type": "boolean",
+        "description": "Copied from the receipt.",
+        "default": false
+      },
+      {
+        "name": "trl_average",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "What it cost when it was sold.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "trl_taken",
+        "label": "Into stock",
+        "type": "number",
+        "description": "Units that go back to the warehouse.",
+        "minimum": 0,
+        "formula": "trl_shelf * trl_stocked"
+      },
+      {
+        "name": "trl_cost",
+        "label": "Stock value",
+        "type": "number",
+        "description": "Value that goes back.",
+        "formula": "trl_taken * trl_average",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   }

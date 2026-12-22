@@ -530,7 +530,10 @@
     "week-sheet": "Timesheet for a week",
     "project-detail": "Project overview",
     "number-history": "History of a number",
-    "inspection-sheet": "Checklist"
+    "inspection-sheet": "Checklist",
+    "till-screen": "Till screen",
+    "shift-detail": "Till session",
+    "till-report": "Till figures"
   },
   "Aliases": {
     "/app/": "/opportunities",
@@ -1585,6 +1588,22 @@
         {
           "Field": "jrn_txr_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jrn_tsl_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_trt_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_shf_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_csh_fk",
+          "Op": "missing"
         }
       ],
       "booked": [
@@ -1785,6 +1804,15 @@
           "Op": "not",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "counter": [
+        {
+          "Field": "prd_counter",
+          "Op": "eq",
+          "Values": [
+            "true"
           ]
         }
       ]
@@ -5939,6 +5967,148 @@
         {
           "Field": "psl_gross",
           "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "tenders": {
+      "active": [
+        {
+          "Field": "tnd_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "tills": {
+      "free": [
+        {
+          "Field": "til_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "til_live",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "til_live",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "shifts": {
+      "open": [
+        {
+          "Field": "shf_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "shf_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "differences": [
+        {
+          "Field": "shf_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        },
+        {
+          "Field": "shf_difference",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "sales": {
+      "parked": [
+        {
+          "Field": "tsl_status",
+          "Op": "eq",
+          "Values": [
+            "Parked"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "tsl_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "payable": [
+        {
+          "Field": "tsl_status",
+          "Op": "eq",
+          "Values": [
+            "Parked"
+          ]
+        },
+        {
+          "Field": "tsl_due",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tsl_units",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "returnable": [
+        {
+          "Field": "tsl_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "tsl_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "returned": [
+        {
+          "Field": "tsl_returned",
+          "Op": "not",
           "Values": [
             "0"
           ]
@@ -10127,6 +10297,130 @@
       "Fields": [
         "pyr_net"
       ]
+    },
+    {
+      "Title": "Open a till",
+      "Terms": [
+        "open a till",
+        "start a till session",
+        "start my shift at the till"
+      ],
+      "Tool": "act_open_till",
+      "Answer": "Choose the till and count the change money in the drawer. The till screen opens and is yours until you count and close.",
+      "Link": "/till",
+      "Fields": [
+        "shf_float"
+      ]
+    },
+    {
+      "Title": "Sell at the till",
+      "Terms": [
+        "sell at the counter",
+        "complete a till sale",
+        "ring up a customer"
+      ],
+      "Tool": "act_pay_sale",
+      "Answer": "Scan or choose the products, then take the payment. Stock and the books follow in the same step.",
+      "Link": "/till",
+      "Fields": [
+        "tsl_amount",
+        "tsl_change"
+      ]
+    },
+    {
+      "Title": "Take a till sale back",
+      "Terms": [
+        "refund a receipt",
+        "return something bought at the till",
+        "take back a till sale"
+      ],
+      "Tool": "act_return_sale",
+      "Answer": "Find the receipt by its number, say what came back and how the customer gets the money. What can be sold again goes back into stock.",
+      "Link": "/sales",
+      "Fields": [
+        "tsn_left"
+      ]
+    },
+    {
+      "Title": "Close a till",
+      "Terms": [
+        "close the till",
+        "count the drawer",
+        "end my shift at the till"
+      ],
+      "Tool": "act_close_shift",
+      "Answer": "Count the drawer. The difference is posted, change money stays, and the rest goes to the safe.",
+      "Link": "/shifts",
+      "Fields": [
+        "shf_expected",
+        "shf_difference"
+      ]
+    },
+    {
+      "Title": "Drop a parked sale",
+      "Terms": [
+        "drop a parked sale",
+        "remove a parked sale"
+      ],
+      "Tool": "act_drop_sale",
+      "Answer": "Open the parked sale and choose Drop. Nothing was booked.",
+      "Link": "/sales?scope=parked",
+      "Fields": [
+        "tsl_status"
+      ]
+    },
+    {
+      "Title": "Add change money",
+      "Terms": [
+        "add change money",
+        "bring cash from the safe to the till"
+      ],
+      "Tool": "act_add_cash",
+      "Answer": "Open your session and choose Add change money.",
+      "Link": "/shifts?scope=open",
+      "Fields": [
+        "csh_in"
+      ]
+    },
+    {
+      "Title": "Bring cash to the safe",
+      "Terms": [
+        "bring cash to the safe",
+        "skim the till"
+      ],
+      "Tool": "act_drop_cash",
+      "Answer": "Open your session and choose Bring cash to the safe.",
+      "Link": "/shifts?scope=open",
+      "Fields": [
+        "csh_out"
+      ]
+    },
+    {
+      "Title": "Pay something from the drawer",
+      "Terms": [
+        "pay something from the drawer",
+        "petty cash from the till"
+      ],
+      "Tool": "act_pay_out",
+      "Answer": "Open your session and choose Pay something from the drawer. Say what it was for and keep the receipt.",
+      "Link": "/shifts?scope=open",
+      "Fields": [
+        "csh_out"
+      ]
+    },
+    {
+      "Title": "Till figures",
+      "Terms": [
+        "till figures",
+        "what did the tills sell",
+        "shop sales per day"
+      ],
+      "Tool": "report_till_sales",
+      "Answer": "Sales, returns, ways to pay and cash differences for a period, by till, cashier, day and product.",
+      "Link": "/till_report",
+      "Fields": [
+        "tsl_amount"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -10742,6 +11036,114 @@
         }
       },
       "Metrics": {}
+    },
+    "till_sales": {
+      "Description": "What the tills sold and took back in a period, by till, cashier, day, product and way to pay.",
+      "Metrics": {},
+      "Collections": {
+        "sales": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_amount",
+          "Groups": [
+            "tsl_til_fk",
+            "tsl_usr_fk",
+            "tsl_date"
+          ]
+        },
+        "before": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Offset": -1,
+          "Sum": "tsl_amount"
+        },
+        "net": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_subtotal"
+        },
+        "cost": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_cost"
+        },
+        "tax": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_tax"
+        },
+        "discounts": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_saved"
+        },
+        "products": {
+          "Resource": "sale_lines",
+          "Date": "tsn_sold",
+          "Sum": "tsn_amount",
+          "Groups": [
+            "tsn_prd_fk"
+          ]
+        },
+        "units": {
+          "Resource": "sale_lines",
+          "Date": "tsn_sold",
+          "Sum": "tsn_quantity",
+          "Groups": [
+            "tsn_prd_fk"
+          ]
+        },
+        "payments": {
+          "Resource": "sale_payments",
+          "Date": "tsp_paid",
+          "Sum": "tsp_amount",
+          "Groups": [
+            "tsp_tnd_fk"
+          ]
+        },
+        "change": {
+          "Resource": "sales",
+          "Scope": "paid",
+          "Date": "tsl_date",
+          "Sum": "tsl_change"
+        },
+        "returns": {
+          "Resource": "sale_returns",
+          "Date": "trt_date",
+          "Sum": "trt_amount",
+          "Groups": [
+            "trt_til_fk",
+            "trt_usr_fk",
+            "trt_tnd_fk"
+          ]
+        },
+        "over": {
+          "Resource": "shifts",
+          "Scope": "closed",
+          "Date": "shf_date",
+          "Sum": "shf_over",
+          "Groups": [
+            "shf_til_fk",
+            "shf_usr_fk"
+          ]
+        },
+        "short": {
+          "Resource": "shifts",
+          "Scope": "closed",
+          "Date": "shf_date",
+          "Sum": "shf_short",
+          "Groups": [
+            "shf_til_fk",
+            "shf_usr_fk"
+          ]
+        }
+      }
     }
   },
   "Actions": {
@@ -15054,6 +15456,220 @@
       "Set": {
         "psl_skipped": true
       }
+    },
+    "open_till": {
+      "Label": "Open the till",
+      "Description": "Start a session at this till. Count the change money in the drawer first.",
+      "Resource": "tills",
+      "Scope": "free",
+      "Refusal": "Someone works at this till already, or it is not in use.",
+      "Inputs": [
+        "shf_float"
+      ],
+      "Suggest": {
+        "shf_float": "$til_float"
+      },
+      "Creates": {
+        "Create": "shifts",
+        "Values": {
+          "shf_til_fk": "$til_id",
+          "shf_status": "Open",
+          "shf_opened": "$now",
+          "shf_usr_live_fk": "$me"
+        }
+      }
+    },
+    "pay_sale": {
+      "Label": "Complete the sale",
+      "Description": "Take the payment. This takes the goods out of stock and posts the sale, the tax, the cost and the money.",
+      "Resource": "sales",
+      "Scope": "payable",
+      "Refusal": "The payments do not cover the total yet.",
+      "Inputs": [
+        "tsl_shf_fk"
+      ],
+      "Choices": {
+        "tsl_shf_fk": {
+          "Scope": "open",
+          "Match": {
+            "shf_til_fk": "$tsl_til_fk"
+          },
+          "First": true
+        }
+      },
+      "Set": {
+        "tsl_status": "Paid",
+        "tsl_date": "$today",
+        "tsl_at": "$now",
+        "tsl_usr_fk": "$me",
+        "tsl_done": 1
+      }
+    },
+    "drop_sale": {
+      "Label": "Drop",
+      "Description": "Remove a parked sale. Nothing was booked.",
+      "Resource": "sales",
+      "Require": {
+        "tsl_status": "Parked"
+      },
+      "Set": {
+        "tsl_status": "Dropped"
+      }
+    },
+    "return_sale": {
+      "Label": "Return",
+      "Description": "Take goods back against the receipt and give the money back. What can be sold again goes back into stock at the cost it left with.",
+      "Resource": "sales",
+      "Scope": "returnable",
+      "Refusal": "Everything on this receipt came back already, or it is not paid.",
+      "Inputs": [
+        "trt_shf_fk",
+        "trt_tnd_fk",
+        "trt_name"
+      ],
+      "Choices": {
+        "trt_shf_fk": {
+          "Scope": "open",
+          "First": true
+        },
+        "trt_tnd_fk": {
+          "Scope": "active",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "sale_returns",
+        "Values": {
+          "trt_status": "Posted",
+          "trt_tsl_fk": "$tsl_id",
+          "trt_acc_fk": "$tsl_acc_fk",
+          "trt_at": "$now"
+        },
+        "Lines": [
+          {
+            "Into": "sale_return_lines",
+            "Each": "sale_lines",
+            "Inputs": [
+              "trl_quantity",
+              "trl_shelf",
+              "trl_numbers"
+            ],
+            "Nonzero": "trl_quantity",
+            "Values": {
+              "trl_tsn_fk": "$tsn_id",
+              "trl_prd_fk": "$tsn_prd_fk",
+              "trl_name": "$tsn_name",
+              "trl_quantity": "$tsn_left",
+              "trl_shelf": "$tsn_left",
+              "trl_numbers": null,
+              "trl_price": "$tsn_price",
+              "trl_percent": "$tsn_percent",
+              "trl_txc_fk": "$tsn_txc_fk",
+              "trl_rate": "$tsn_rate",
+              "trl_lac_fk": "$tsn_lac_fk",
+              "trl_before": "$tsn_back",
+              "trl_net_before": "$tsn_back_net",
+              "trl_tax_before": "$tsn_back_tax",
+              "trl_stocked": "$tsn_stocked",
+              "trl_average": "$tsn_average"
+            }
+          }
+        ]
+      }
+    },
+    "add_cash": {
+      "Label": "Add change money",
+      "Description": "Bring cash from the safe to the drawer.",
+      "Resource": "shifts",
+      "Scope": "open",
+      "Refusal": "This session is closed.",
+      "Inputs": [
+        "csh_in",
+        "csh_name"
+      ],
+      "Suggest": {
+        "csh_name": "Add change money"
+      },
+      "Creates": {
+        "Create": "cash_moves",
+        "Values": {
+          "csh_status": "Posted",
+          "csh_kind": "From the safe",
+          "csh_shf_fk": "$shf_id",
+          "csh_at": "$now",
+          "csh_lac_fk": "$shf_til_fk.til_lac_safe_fk"
+        }
+      }
+    },
+    "drop_cash": {
+      "Label": "Bring cash to the safe",
+      "Description": "Take cash out of the drawer, for example when there is a lot in it.",
+      "Resource": "shifts",
+      "Scope": "open",
+      "Refusal": "This session is closed.",
+      "Inputs": [
+        "csh_out",
+        "csh_name"
+      ],
+      "Suggest": {
+        "csh_name": "Bring cash to the safe"
+      },
+      "Creates": {
+        "Create": "cash_moves",
+        "Values": {
+          "csh_status": "Posted",
+          "csh_kind": "To the safe",
+          "csh_shf_fk": "$shf_id",
+          "csh_at": "$now",
+          "csh_lac_fk": "$shf_til_fk.til_lac_safe_fk"
+        }
+      }
+    },
+    "pay_out": {
+      "Label": "Pay something from the drawer",
+      "Description": "A small purchase, such as milk or postage. Keep the receipt.",
+      "Resource": "shifts",
+      "Scope": "open",
+      "Refusal": "This session is closed.",
+      "Inputs": [
+        "csh_out",
+        "csh_name"
+      ],
+      "Creates": {
+        "Create": "cash_moves",
+        "Values": {
+          "csh_status": "Posted",
+          "csh_kind": "Paid out",
+          "csh_shf_fk": "$shf_id",
+          "csh_at": "$now",
+          "csh_lac_fk": "$shf_til_fk.til_lac_spend_fk"
+        }
+      }
+    },
+    "close_shift": {
+      "Label": "Count and close",
+      "Description": "Count the drawer and end the session. A difference is posted, and what does not stay in the drawer goes to the safe.",
+      "Resource": "shifts",
+      "Scope": "open",
+      "Refusal": "This session is closed.",
+      "Inputs": [
+        "shf_counted",
+        "shf_left",
+        "shf_note"
+      ],
+      "Optional": [
+        "shf_note"
+      ],
+      "Suggest": {
+        "shf_left": "$shf_til_fk.til_float"
+      },
+      "Set": {
+        "shf_status": "Closed",
+        "shf_closed": "$now",
+        "shf_live": 0,
+        "shf_done": 1,
+        "shf_usr_live_fk": null
+      }
     }
   },
   "Policies": {
@@ -15450,7 +16066,14 @@
         "advances",
         "advance_uses",
         "pay_runs",
-        "person_rates"
+        "person_rates",
+        "product_groups",
+        "tenders",
+        "tills",
+        "shifts",
+        "cash_moves",
+        "sales",
+        "sale_returns"
       ],
       "Actions": [
         "collect_invoice",
@@ -15538,7 +16161,8 @@
         "aging",
         "stock_on",
         "assets_on",
-        "asset_flow"
+        "asset_flow",
+        "till_sales"
       ],
       "Pages": [
         "home",
@@ -15606,7 +16230,15 @@
         "asset_moves",
         "expense_categories",
         "pay_runs",
-        "person_rates"
+        "person_rates",
+        "till_report",
+        "sales",
+        "sale_returns",
+        "shifts",
+        "cash_moves",
+        "tills",
+        "tenders",
+        "product_groups"
       ],
       "Create": [
         "postings",
@@ -15629,7 +16261,10 @@
         "asset_jobs",
         "asset_plans",
         "expense_categories",
-        "person_rates"
+        "person_rates",
+        "tenders",
+        "tills",
+        "product_groups"
       ],
       "Edit": [
         "ledger",
@@ -15649,7 +16284,10 @@
         "asset_jobs",
         "asset_plans",
         "expense_categories",
-        "person_rates"
+        "person_rates",
+        "tenders",
+        "tills",
+        "product_groups"
       ],
       "Email": [
         "invoices",
@@ -15657,7 +16295,8 @@
         "reminders",
         "accounts",
         "suppliers",
-        "orders"
+        "orders",
+        "sales"
       ],
       "Only": {
         "tasks": "project_work"
@@ -17200,6 +17839,245 @@
           "asc_value"
         ]
       }
+    },
+    "cashier": {
+      "Home": "till",
+      "Shared": [
+        "products",
+        "product_groups",
+        "tenders",
+        "tills",
+        "sales",
+        "sale_returns",
+        "accounts",
+        "users",
+        "company",
+        "tax_codes",
+        "warehouses",
+        "bins",
+        "lots",
+        "email_templates"
+      ],
+      "Near": {
+        "shifts": {
+          "Field": "shf_usr_fk",
+          "Reach": "self"
+        },
+        "cash_moves": {
+          "Field": "csh_usr_fk",
+          "Reach": "self"
+        }
+      },
+      "Hidden": {
+        "products": [
+          "prd_cost",
+          "prd_average",
+          "prd_worth",
+          "prd_estimate",
+          "prd_outlay",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_sup_fk",
+          "prd_fee",
+          "prd_sup_work_fk",
+          "prd_asc_fk"
+        ],
+        "sales": [
+          "tsl_cost"
+        ],
+        "sale_lines": [
+          "tsn_average",
+          "tsn_cost",
+          "tsn_lac_fk"
+        ],
+        "sale_payments": [
+          "tsp_lac_fk"
+        ],
+        "sale_returns": [
+          "trt_cost",
+          "trt_lac_fk",
+          "trt_lac_cash_fk"
+        ],
+        "sale_return_lines": [
+          "trl_average",
+          "trl_cost",
+          "trl_lac_fk"
+        ],
+        "tenders": [
+          "tnd_lac_fk"
+        ],
+        "tills": [
+          "til_lac_fk",
+          "til_lac_safe_fk",
+          "til_lac_diff_fk",
+          "til_lac_spend_fk"
+        ],
+        "cash_moves": [
+          "csh_lac_fk"
+        ],
+        "accounts": [
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate",
+          "acc_remind"
+        ]
+      },
+      "Actions": [
+        "open_till",
+        "pay_sale",
+        "drop_sale",
+        "return_sale",
+        "add_cash",
+        "drop_cash",
+        "pay_out",
+        "close_shift"
+      ],
+      "Reports": [],
+      "Pages": [
+        "till",
+        "sales",
+        "sale_returns",
+        "shifts",
+        "products",
+        "accounts",
+        "search",
+        "inbox",
+        "scan",
+        "create",
+        "email"
+      ],
+      "Create": [
+        "sales",
+        "accounts"
+      ],
+      "Edit": [
+        "sales"
+      ],
+      "Email": [
+        "sales"
+      ]
+    },
+    "store_manager": {
+      "Home": "home",
+      "Shared": [
+        "products",
+        "product_groups",
+        "tenders",
+        "tills",
+        "sales",
+        "sale_returns",
+        "accounts",
+        "users",
+        "company",
+        "tax_codes",
+        "warehouses",
+        "bins",
+        "lots",
+        "email_templates",
+        "shifts",
+        "cash_moves",
+        "movements",
+        "transfers",
+        "counts",
+        "suppliers"
+      ],
+      "Hidden": {
+        "products": [
+          "prd_fee",
+          "prd_sup_work_fk",
+          "prd_asc_fk",
+          "prd_lac_buy_fk"
+        ],
+        "suppliers": [
+          "sup_ter_usual_fk",
+          "sup_reclaim",
+          "sup_low"
+        ],
+        "accounts": [
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate",
+          "acc_remind"
+        ],
+        "tenders": [
+          "tnd_lac_fk"
+        ],
+        "tills": [
+          "til_lac_fk",
+          "til_lac_safe_fk",
+          "til_lac_diff_fk",
+          "til_lac_spend_fk"
+        ],
+        "cash_moves": [
+          "csh_lac_fk"
+        ]
+      },
+      "Actions": [
+        "open_till",
+        "pay_sale",
+        "drop_sale",
+        "return_sale",
+        "add_cash",
+        "drop_cash",
+        "pay_out",
+        "close_shift",
+        "count_stock",
+        "send_transfer",
+        "receive_transfer",
+        "cancel_transfer"
+      ],
+      "Reports": [
+        "till_sales",
+        "stock",
+        "stock_on"
+      ],
+      "Pages": [
+        "home",
+        "till",
+        "till_report",
+        "sales",
+        "sale_returns",
+        "shifts",
+        "cash_moves",
+        "tills",
+        "tenders",
+        "product_groups",
+        "products",
+        "accounts",
+        "stock",
+        "movements",
+        "transfers",
+        "warehouses",
+        "lots",
+        "search",
+        "inbox",
+        "scan",
+        "create",
+        "email",
+        "email_templates"
+      ],
+      "Create": [
+        "sales",
+        "accounts",
+        "tills",
+        "product_groups",
+        "products",
+        "transfers",
+        "email_templates"
+      ],
+      "Edit": [
+        "sales",
+        "tills",
+        "product_groups",
+        "products",
+        "transfers",
+        "email_templates"
+      ],
+      "Email": [
+        "sales"
+      ]
     }
   },
   "FieldTerms": {
@@ -21384,6 +22262,479 @@
           }
         }
       ]
+    },
+    "pay_sale_documents": {
+      "Resource": "sales",
+      "On": "pay_sale",
+      "Steps": [
+        {
+          "Of": "sale_lines",
+          "Each": "sale_lines",
+          "Set": {
+            "tsn_average": "$tsn_prd_fk.prd_average",
+            "tsn_sold": "$tsl_date"
+          }
+        },
+        {
+          "Of": "sale_payments",
+          "Each": "sale_payments",
+          "Set": {
+            "tsp_paid": "$tsl_date"
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "sale_lines",
+            "If": "$tsn_taken",
+            "Values": {
+              "mov_name": "$tsl_til_fk.til_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$tsn_prd_fk",
+              "mov_date": "$tsl_date",
+              "mov_out": "$tsn_taken",
+              "mov_used": "$tsn_cost",
+              "mov_tsl_fk": "$tsl_id",
+              "mov_whs_fk": "$tsl_whs_fk",
+              "mov_numbers": "$tsn_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$tsl_date",
+              "jrn_name": "$tsl_til_fk.til_name",
+              "jrn_tsl_fk": "$tsl_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$tsl_til_fk.til_lac_fk",
+                  "jln_debit": "$tsl_kept"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$tsp_lac_fk",
+                  "jln_debit": "$tsp_other"
+                },
+                "Each": "sale_payments",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$tsn_lac_fk",
+                  "jln_credit": "$tsn_amount"
+                },
+                "Each": "sale_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$tsn_txc_fk",
+                  "jln_net": "$tsn_amount",
+                  "jln_credit": "$tsn_tax"
+                },
+                "Each": "sale_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_debit": "$tsl_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$tsl_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "return_sale_documents": {
+      "Resource": "sales",
+      "On": "return_sale",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "sale_return_lines",
+            "If": "$trl_taken",
+            "Values": {
+              "mov_name": "$tsl_til_fk.til_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$trl_prd_fk",
+              "mov_date": "$new.sale_returns.trt_date",
+              "mov_in": "$trl_taken",
+              "mov_added": "$trl_cost",
+              "mov_trt_fk": "$new.sale_returns",
+              "mov_whs_fk": "$new.sale_returns.trt_whs_fk",
+              "mov_numbers": "$trl_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.sale_returns.trt_date",
+              "jrn_name": "$tsl_til_fk.til_name",
+              "jrn_tsl_fk": "$tsl_id",
+              "jrn_trt_fk": "$new.sale_returns"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$trl_lac_fk",
+                  "jln_debit": "$trl_amount"
+                },
+                "Each": "sale_return_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$trl_txc_fk",
+                  "jln_net": "-$trl_amount",
+                  "jln_debit": "$trl_tax"
+                },
+                "Each": "sale_return_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.sale_returns.trt_lac_cash_fk",
+                  "jln_credit": "$new.sale_returns.trt_cash"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.sale_returns.trt_lac_fk",
+                  "jln_credit": "$new.sale_returns.trt_other"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$new.sale_returns.trt_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_credit": "$new.sale_returns.trt_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "open_till_documents": {
+      "Resource": "tills",
+      "On": "open_till",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.shifts.shf_brought",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.shifts.shf_date",
+              "jrn_name": "$til_name",
+              "jrn_shf_fk": "$new.shifts"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$til_lac_fk",
+                  "jln_debit": "$new.shifts.shf_brought"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$til_lac_safe_fk",
+                  "jln_credit": "$new.shifts.shf_brought"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.shifts.shf_sent",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.shifts.shf_date",
+              "jrn_name": "$til_name",
+              "jrn_shf_fk": "$new.shifts"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$til_lac_safe_fk",
+                  "jln_debit": "$new.shifts.shf_sent"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$til_lac_fk",
+                  "jln_credit": "$new.shifts.shf_sent"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "add_cash_documents": {
+      "Resource": "shifts",
+      "On": "add_cash",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.cash_moves.csh_in",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.cash_moves.csh_date",
+              "jrn_name": "$new.cash_moves.csh_name",
+              "jrn_shf_fk": "$shf_id",
+              "jrn_csh_fk": "$new.cash_moves"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_debit": "$new.cash_moves.csh_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.cash_moves.csh_lac_fk",
+                  "jln_credit": "$new.cash_moves.csh_in"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drop_cash_documents": {
+      "Resource": "shifts",
+      "On": "drop_cash",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.cash_moves.csh_out",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.cash_moves.csh_date",
+              "jrn_name": "$new.cash_moves.csh_name",
+              "jrn_shf_fk": "$shf_id",
+              "jrn_csh_fk": "$new.cash_moves"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.cash_moves.csh_lac_fk",
+                  "jln_debit": "$new.cash_moves.csh_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_credit": "$new.cash_moves.csh_out"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pay_out_documents": {
+      "Resource": "shifts",
+      "On": "pay_out",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.cash_moves.csh_out",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.cash_moves.csh_date",
+              "jrn_name": "$new.cash_moves.csh_name",
+              "jrn_shf_fk": "$shf_id",
+              "jrn_csh_fk": "$new.cash_moves"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.cash_moves.csh_lac_fk",
+                  "jln_debit": "$new.cash_moves.csh_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_credit": "$new.cash_moves.csh_out"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "close_shift_documents": {
+      "Resource": "shifts",
+      "On": "close_shift",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$shf_short",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$shf_name",
+              "jrn_shf_fk": "$shf_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_diff_fk",
+                  "jln_debit": "$shf_short"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_credit": "$shf_short"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$shf_over",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$shf_name",
+              "jrn_shf_fk": "$shf_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_debit": "$shf_over"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_diff_fk",
+                  "jln_credit": "$shf_over"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$shf_banked",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$shf_name",
+              "jrn_shf_fk": "$shf_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_safe_fk",
+                  "jln_debit": "$shf_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$shf_til_fk.til_lac_fk",
+                  "jln_credit": "$shf_banked"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -22753,6 +24104,60 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_pay_run"
+    },
+    "till_sales": {
+      "question": "Till figures",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "report_till_sales"
+    },
+    "open_till": {
+      "question": "Open a till",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_open_till"
+    },
+    "pay_sale": {
+      "question": "Complete a till sale",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_pay_sale"
+    },
+    "return_sale": {
+      "question": "Refund a receipt",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_return_sale"
+    },
+    "close_shift": {
+      "question": "Close the till",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_close_shift"
+    },
+    "drop_sale": {
+      "question": "Drop a parked sale",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_drop_sale"
+    },
+    "add_cash": {
+      "question": "Add change money",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_add_cash"
+    },
+    "drop_cash": {
+      "question": "Bring cash to the safe",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_drop_cash"
+    },
+    "pay_out": {
+      "question": "Pay something from the drawer",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_pay_out"
     }
   },
   "Stewards": {
@@ -25051,6 +26456,156 @@
         "pyl_pac_fk",
         "pyl_entered"
       ]
+    },
+    "product_groups": {
+      "Title": "pgr_name",
+      "List": [
+        "pgr_position",
+        "pgr_name"
+      ],
+      "Columns": [
+        "pgr_name",
+        "pgr_position"
+      ]
+    },
+    "tenders": {
+      "Title": "tnd_name",
+      "List": [
+        "tnd_position",
+        "tnd_name",
+        "tnd_drawer",
+        "tnd_lac_fk",
+        "tnd_active"
+      ],
+      "Columns": [
+        "tnd_name",
+        "tnd_position",
+        "tnd_drawer",
+        "tnd_lac_fk",
+        "tnd_active"
+      ]
+    },
+    "tills": {
+      "Title": "til_name",
+      "List": [
+        "til_name",
+        "til_whs_fk",
+        "til_drawer",
+        "til_most",
+        "til_active"
+      ],
+      "Columns": [
+        "til_name",
+        "til_whs_fk",
+        "til_float",
+        "til_most",
+        "til_active",
+        "til_lac_fk",
+        "til_lac_safe_fk",
+        "til_lac_diff_fk",
+        "til_lac_spend_fk",
+        "til_text"
+      ],
+      "Views": [
+        "open"
+      ]
+    },
+    "shifts": {
+      "Title": "shf_name",
+      "State": "shf_status",
+      "Value": "shf_sold",
+      "Views": [
+        "open",
+        "differences"
+      ],
+      "List": [
+        "shf_date",
+        "shf_name",
+        "shf_usr_fk",
+        "shf_status",
+        "shf_count",
+        "shf_sold",
+        "shf_difference"
+      ]
+    },
+    "cash_moves": {
+      "Title": "csh_name",
+      "State": "csh_kind",
+      "Value": "csh_amount",
+      "List": [
+        "csh_date",
+        "csh_name",
+        "csh_kind",
+        "csh_shf_fk",
+        "csh_usr_fk",
+        "csh_amount"
+      ]
+    },
+    "sales": {
+      "Named": "Receipt {tsl_id}",
+      "State": "tsl_status",
+      "Value": "tsl_amount",
+      "Views": [
+        "paid",
+        "parked",
+        "returned"
+      ],
+      "Columns": [
+        "tsl_label",
+        "tsl_acc_fk",
+        "tsl_percent"
+      ],
+      "Totals": [
+        "tsl_subtotal",
+        "tsl_saved",
+        "tsl_tax",
+        "tsl_amount"
+      ],
+      "List": [
+        "tsl_date",
+        "tsl_til_fk",
+        "tsl_usr_fk",
+        "tsl_acc_fk",
+        "tsl_status",
+        "tsl_units",
+        "tsl_returned",
+        "tsl_amount"
+      ]
+    },
+    "sale_lines": {
+      "Title": "tsn_name",
+      "Columns": [
+        "tsn_prd_fk",
+        "tsn_quantity",
+        "tsn_price",
+        "tsn_percent",
+        "tsn_amount"
+      ]
+    },
+    "sale_returns": {
+      "Title": "trt_name",
+      "State": "trt_status",
+      "Value": "trt_amount",
+      "Columns": [
+        "trt_name",
+        "trt_tsl_fk",
+        "trt_date",
+        "trt_tnd_fk"
+      ],
+      "Totals": [
+        "trt_subtotal",
+        "trt_tax",
+        "trt_amount"
+      ],
+      "List": [
+        "trt_date",
+        "trt_name",
+        "trt_tsl_fk",
+        "trt_til_fk",
+        "trt_tnd_fk",
+        "trt_units",
+        "trt_amount"
+      ]
     }
   },
   "Quality": {
@@ -26672,6 +28227,61 @@
         "psl_name",
         "psl_skipped"
       ]
+    },
+    "tsl_status": {
+      "Resource": "sales",
+      "Allowed": {
+        "": [
+          "Parked"
+        ],
+        "Parked": [
+          "Paid",
+          "Dropped"
+        ]
+      },
+      "Via": {
+        "Paid": "pay_sale",
+        "Dropped": "drop_sale"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Parked"
+      ]
+    },
+    "shf_status": {
+      "Resource": "shifts",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Closed"
+        ]
+      },
+      "Via": {
+        "Closed": "close_shift"
+      },
+      "ActionOnly": true
+    },
+    "csh_status": {
+      "Resource": "cash_moves",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "trt_status": {
+      "Resource": "sale_returns",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -26936,6 +28546,24 @@
           "pyl_entered": "$sai_amount"
         }
       }
+    },
+    "sale_lines": {
+      "Parent": "sales",
+      "Link": "tsn_tsl_fk",
+      "Position": "tsn_position",
+      "Minimum": 1
+    },
+    "sale_payments": {
+      "Parent": "sales",
+      "Link": "tsp_tsl_fk",
+      "Position": "tsp_position",
+      "Maximum": 12
+    },
+    "sale_return_lines": {
+      "Parent": "sale_returns",
+      "Link": "trl_trt_fk",
+      "Position": "trl_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -27087,6 +28715,30 @@
       {
         "lac_id": 6820,
         "lac_name": "Travel and staff expenses",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1030,
+        "lac_name": "Cash in the tills",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1040,
+        "lac_name": "Cash in the safe",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1050,
+        "lac_name": "Card payments on the way",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6900,
+        "lac_name": "Cash differences",
         "lac_type": "Expense",
         "lac_direct": false
       }
@@ -27301,6 +28953,20 @@
         "pac_rule": "salary * share",
         "pac_place": 10
       }
+    ],
+    "tenders": [
+      {
+        "tnd_id": 1,
+        "tnd_name": "Cash",
+        "tnd_drawer": true,
+        "tnd_lac_fk": 1030,
+        "tnd_position": 1
+      },
+      {
+        "tnd_id": 2,
+        "tnd_name": "Card",
+        "tnd_position": 2
+      }
     ]
   },
   "Locks": {
@@ -27320,7 +28986,10 @@
         "dsp_date",
         "asv_date",
         "jpa_date",
-        "adu_date"
+        "adu_date",
+        "tsl_date",
+        "trt_date",
+        "csh_date"
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
@@ -27433,6 +29102,21 @@
       "Component": "print-claim",
       "Paper": "Letter",
       "Name": "exc_name"
+    },
+    "sales": {
+      "Component": "print-receipt",
+      "Paper": "80mm",
+      "Name": "tsl_date"
+    },
+    "sale_returns": {
+      "Component": "print-return-receipt",
+      "Paper": "80mm",
+      "Name": "trt_date"
+    },
+    "shifts": {
+      "Component": "print-shift",
+      "Paper": "80mm",
+      "Name": "shf_date"
     }
   },
   "Statements": {
@@ -29672,6 +31356,38 @@
         "Scope": "contract_ends",
         "Alert": true
       }
+    ],
+    "store_manager": [
+      {
+        "Label": "Tills open",
+        "Resource": "shifts",
+        "Scope": "open",
+        "Sum": "shf_sold"
+      },
+      {
+        "Label": "Parked sales",
+        "Resource": "sales",
+        "Scope": "parked",
+        "Sum": "tsl_amount"
+      },
+      {
+        "Label": "Sessions with a difference",
+        "Resource": "shifts",
+        "Scope": "differences",
+        "Sum": "shf_difference",
+        "Alert": true
+      },
+      {
+        "Label": "Below reorder level",
+        "Resource": "products",
+        "Scope": "low",
+        "Alert": true
+      },
+      {
+        "Label": "On the way",
+        "Resource": "transfers",
+        "Scope": "in_transit"
+      }
     ]
   },
   "Discussions": {
@@ -29943,6 +31659,18 @@
         ],
         "Subject": "Payslip {month}",
         "Body": "Hello {first name},\n\nYour payslip for {month} is attached. The wages are paid on {pay day}.\n\nPlease tell me if something does not look right.\n\nKind regards,\n{me}\n{company}"
+      },
+      "sales": {
+        "Party": "tsl_acc_fk",
+        "Words": {
+          "amount": "tsl_amount",
+          "date": "tsl_date"
+        },
+        "Not": [
+          "parked"
+        ],
+        "Subject": "Your receipt {number}",
+        "Body": "Hello {first name},\n\nThank you for your visit on {date}. Your receipt {number} for {amount} is attached. Keep it in case you want to return something.\n\nKind regards,\n{company}"
       }
     },
     "Incoming": {
@@ -30501,6 +32229,12 @@
             "Path": "mov_ind_fk.ind_ins_fk.ins_wor_fk",
             "Link": "mov_wor_fk"
           }
+        ],
+        "mov_trt_fk": [
+          {
+            "Path": "mov_trt_fk.trt_tsl_fk",
+            "Link": "mov_tsl_fk"
+          }
         ]
       }
     }
@@ -30509,6 +32243,10 @@
     {
       "Resource": "products",
       "Field": "prd_code"
+    },
+    {
+      "Resource": "products",
+      "Field": "prd_barcode"
     },
     {
       "Resource": "lots",
