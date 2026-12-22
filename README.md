@@ -26,6 +26,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Leads:** note who asked, what they need and when to follow up. Log a contact, qualify the lead and turn it into a deal. The app makes the account and the contact with it, or uses the ones you have, and warns when you may know the company already. A dropped lead keeps its reason.
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast. A deal is lost only with a reason. *Wins & losses* shows the reasons, the competitors and which sources bring in deals.
 - **Discussions:** talk about any record on the record itself. Mention a colleague and it reaches their inbox. Mention a record and it shows where it was named. Only people who can open the record can read along.
+- **Files:** drop a signed quotation, a photo of a delivery or a scanned bill on its record. Everyone who can open the record can open the file.
+- **Email:** send a quotation, an order confirmation, an invoice, a reminder, a statement or a purchase order from its page, with the PDF attached. The text comes from a template, and you see the result while you write. You can take an email back for ten seconds, and one that fails shows up in your inbox. Set up a [mail server](https://github.com/ckluis/binnenkern/blob/main/docs/GUIDE.md#send-emails-about-a-record) first. Without one nothing leaves, and you can open the email in your own mail program.
 - **Quotations:** write an offer for a customer or a deal, print it and mark it as sent. It expires after its last day. When the customer accepts, the app drafts the sales order with the same lines and wins the deal at that amount. A declined or expired quotation can be revised.
 - **Order to cash:** a won deal without a quotation drafts a sales order too. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
 - **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
@@ -78,10 +80,10 @@ The main gaps:
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
 - A discount for paying early.
-- Sending email. You print or save a document, a statement or a reminder and send it yourself, and mark the quotation as sent.
+- Receiving email, and sending many reminders or statements at once.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Editing a cell inside a document list.
-- Files on records, tasks on anything other than a deal, and a form on your website that adds leads.
+- Tasks on anything other than a deal, and a form on your website that adds leads.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it kept about 1.2 GB in memory and saved an order in less than 1 ms on a laptop. Pages took up to 0.2 seconds, and a trial balance 0.5 seconds. The first start, which works out every total, took 20 seconds. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement.
 

@@ -80,6 +80,14 @@
         "optional": true
       },
       {
+        "name": "acc_email",
+        "label": "Email for documents",
+        "type": "string",
+        "description": "General address for quotations, invoices and statements, such as accounts@company.com. Not the address of a person.",
+        "limit": 254,
+        "optional": true
+      },
+      {
         "name": "acc_taxid",
         "label": "Tax number",
         "type": "string",
@@ -255,11 +263,10 @@
         "name": "con_email",
         "type": "string",
         "label": "Email",
-        "description": "Business email. Restricted to editors.",
+        "description": "Business email of this person.",
         "limit": 254,
-        "private": true,
         "privacy": {
-          "class": "restricted",
+          "class": "personal",
           "subject": "contact",
           "purpose": "sales"
         },
@@ -270,12 +277,11 @@
         "name": "con_phone",
         "type": "string",
         "label": "Phone",
-        "description": "Business telephone. Restricted to editors.",
+        "description": "Business telephone of this person.",
         "limit": 160,
-        "private": true,
         "optional": true,
         "privacy": {
-          "class": "restricted",
+          "class": "personal",
           "subject": "contact",
           "purpose": "sales"
         }
@@ -1194,6 +1200,14 @@
         "type": "string",
         "description": "Where purchase orders are addressed to.",
         "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "sup_email",
+        "label": "Email for orders",
+        "type": "string",
+        "description": "General address for purchase orders. Not the address of a person.",
+        "limit": 254,
         "optional": true
       },
       {
@@ -6716,6 +6730,291 @@
         "type": "boolean",
         "description": "Only a mention reaches this person.",
         "default": false
+      }
+    ]
+  },
+  {
+    "route": "files",
+    "table": "file_fil",
+    "fields": [
+      {
+        "name": "fil_id",
+        "label": "File ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "fil_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "fil_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record the file belongs to.",
+        "any": true
+      },
+      {
+        "name": "fil_usr_fk",
+        "label": "Added by",
+        "type": "integer",
+        "description": "Employee who added it."
+      },
+      {
+        "name": "fil_at",
+        "label": "Added at",
+        "type": "string",
+        "description": "UTC time it was added."
+      },
+      {
+        "name": "fil_title",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the file.",
+        "limit": 200,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "fil_type",
+        "label": "Type",
+        "type": "string",
+        "description": "Kind of contents.",
+        "limit": 100
+      },
+      {
+        "name": "fil_size",
+        "label": "Size",
+        "type": "integer",
+        "description": "Size in bytes."
+      },
+      {
+        "name": "fil_store",
+        "label": "Contents",
+        "type": "string",
+        "description": "Where the contents lie in the directory for files.",
+        "limit": 40,
+        "optional": true
+      },
+      {
+        "name": "fil_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Opens the contents. Without it they are gone.",
+        "limit": 60,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "fil_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "The contents were deleted.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "route": "emails",
+    "table": "email_eml",
+    "fields": [
+      {
+        "name": "eml_id",
+        "label": "Email ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "eml_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "eml_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record the email is about.",
+        "any": true
+      },
+      {
+        "name": "eml_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Employee who wrote it."
+      },
+      {
+        "name": "eml_at",
+        "label": "Written at",
+        "type": "string",
+        "description": "UTC time it was written."
+      },
+      {
+        "name": "eml_to",
+        "label": "To",
+        "type": "string",
+        "description": "Addresses the email goes to.",
+        "limit": 2000,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_copy",
+        "label": "Copy to",
+        "type": "string",
+        "description": "Addresses that get a copy.",
+        "limit": 2000,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_subject",
+        "label": "Subject",
+        "type": "string",
+        "description": "Subject line.",
+        "limit": 250,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_body",
+        "label": "Text",
+        "type": "string",
+        "description": "What was written.",
+        "limit": 10000,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_files",
+        "label": "Files",
+        "type": "string",
+        "description": "Files that go with it.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "eml_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Queued emails leave after a few seconds. Kept means that no mail server was set up.",
+        "enum": [
+          "queued",
+          "sending",
+          "sent",
+          "kept",
+          "failed",
+          "canceled"
+        ],
+        "default": "queued"
+      },
+      {
+        "name": "eml_detail",
+        "label": "Answer of the mail server",
+        "type": "string",
+        "description": "Why it did not go out.",
+        "limit": 300,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "eml_tries",
+        "label": "Tries",
+        "type": "integer",
+        "description": "How often it was handed to the mail server.",
+        "default": 0
+      },
+      {
+        "name": "eml_next",
+        "label": "Next try",
+        "type": "string",
+        "description": "UTC time of the next try.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "email_templates",
+    "table": "email_template_etm",
+    "fields": [
+      {
+        "name": "etm_id",
+        "label": "Email template ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "etm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "etm_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What you call this text.",
+        "limit": 100
+      },
+      {
+        "name": "etm_for",
+        "label": "Used for",
+        "type": "string",
+        "description": "Kind of record the text is about.",
+        "enum": [
+          "quotes",
+          "orders",
+          "deliveries",
+          "invoices",
+          "credits",
+          "reminders",
+          "purchases",
+          "accounts",
+          "contacts",
+          "leads",
+          "opportunities",
+          "suppliers"
+        ]
+      },
+      {
+        "name": "etm_subject",
+        "label": "Subject",
+        "type": "string",
+        "description": "Subject line. Words in braces, such as {number}, are filled in.",
+        "limit": 200
+      },
+      {
+        "name": "etm_body",
+        "label": "Text",
+        "type": "string",
+        "description": "The email. Words in braces, such as {first name}, are filled in.",
+        "limit": 8000
       }
     ]
   }

@@ -1,4 +1,4 @@
-{{$unpaid := scope (related "inv_acc_fk" .acc_id) "invoices" "open"}}
+{{with .acc_email}}<p class="related">{{template "icon-mail"}}{{.}}<small>For documents</small></p>{{end}}{{$unpaid := scope (related "inv_acc_fk" .acc_id) "invoices" "open"}}
 <a class="doclink" href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">Open invoices · {{len $unpaid}}<strong>{{show "inv_balance" (total $unpaid "inv_balance")}} ↗</strong></a>
 {{if and (may "open" "aging") (canState "receivable")}}<a class="related" href="/aging/{{acc_id}}">{{template "icon-clock"}}Statement, payments and reminders</a>{{end}}
 {{range related "sor_acc_fk" .acc_id}}<a class="related" data-open href="/orders/{{sor_id}}">SOR-{{sor_id}} · {{sor_name}}<small>{{sor_status}} ↗</small></a>{{end}}

@@ -4,6 +4,7 @@
 {{else if eq $c.name "ivp_position"}}<td class="num">{{plain $v}} of {{plain $row.ivp_of}}</td>
 {{else if eq $c.name "blp_position"}}<td class="num">{{plain $v}} of {{plain $row.blp_of}}</td>
 {{else if eq $c.name "ivp_due" "blp_due"}}<td {{if and (lt $v (today 0)) (gt (index $row $p.Value) 0.0)}}class="doclate"{{end}}>{{date $v}}</td>
+{{else if eq $c.name "etm_for"}}<td>{{template "mail-kind" $v}}</td>
 {{else if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
 {{else if eq $c.name "pay_direction"}}<td><span class="docstate" data-state="{{$v}}">{{$v}}</span></td>
 {{else if eq $c.name "bkl_status"}}<td><span class="docstate" data-state="{{$v}}">{{$v}}</span></td>

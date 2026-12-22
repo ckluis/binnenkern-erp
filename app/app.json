@@ -3707,6 +3707,59 @@
         "msg_text",
         "msg_about"
       ]
+    },
+    {
+      "Title": "Keep files with a record",
+      "Terms": [
+        "add a file",
+        "attach a document",
+        "upload a file",
+        "photo of a delivery",
+        "scan of a bill",
+        "where are the files"
+      ],
+      "Answer": "Drop a file on any record, or choose Add file under Files. Everyone who can open the record can open its files. Pictures and PDFs open in the browser. Only the person who added a file, or an administrator, can remove it.",
+      "Link": "/inbox",
+      "Fields": [
+        "fil_title",
+        "fil_about"
+      ]
+    },
+    {
+      "Title": "Email a document",
+      "Terms": [
+        "send an email",
+        "email a quotation",
+        "email an invoice",
+        "send a purchase order",
+        "email a statement",
+        "email to a customer",
+        "undo an email",
+        "email that failed"
+      ],
+      "Answer": "Open the record and choose Email. The text comes from a template, and the document goes with it as a PDF. After Send you have a few seconds to undo. Emails and their state are under Emails on the record. One that does not go out appears in your inbox.",
+      "Link": "/inbox",
+      "Fields": [
+        "eml_to",
+        "eml_subject",
+        "eml_status"
+      ]
+    },
+    {
+      "Title": "Write email templates",
+      "Terms": [
+        "email template",
+        "standard text for emails",
+        "change the text of emails",
+        "words in braces"
+      ],
+      "Answer": "Add a text under Email templates and choose what it is used for. Words in braces, such as {number} or {first name}, are filled in for each record.",
+      "Link": "/email_templates",
+      "Fields": [
+        "etm_name",
+        "etm_subject",
+        "etm_body"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -5923,7 +5976,8 @@
         "warehouses",
         "bins",
         "transfers",
-        "reservations"
+        "reservations",
+        "email_templates"
       ],
       "Actions": [
         "book_order",
@@ -5966,7 +6020,8 @@
         "transfers",
         "warehouses",
         "reservations",
-        "stock"
+        "stock",
+        "email"
       ],
       "Create": [
         "orders",
@@ -5977,6 +6032,11 @@
         "orders",
         "transfers",
         "warehouses"
+      ],
+      "Email": [
+        "deliveries",
+        "orders",
+        "purchases"
       ]
     },
     "finance": {
@@ -6016,7 +6076,8 @@
         "warehouses",
         "bins",
         "transfers",
-        "reservations"
+        "reservations",
+        "email_templates"
       ],
       "Actions": [
         "collect_invoice",
@@ -6096,7 +6157,9 @@
         "transfers",
         "warehouses",
         "reservations",
-        "stock"
+        "stock",
+        "email",
+        "email_templates"
       ],
       "Create": [
         "postings",
@@ -6108,7 +6171,8 @@
         "bills",
         "tax_returns",
         "tax_codes",
-        "terms"
+        "terms",
+        "email_templates"
       ],
       "Edit": [
         "ledger",
@@ -6117,7 +6181,16 @@
         "bills",
         "tax_returns",
         "tax_codes",
-        "terms"
+        "terms",
+        "email_templates"
+      ],
+      "Email": [
+        "invoices",
+        "credits",
+        "reminders",
+        "accounts",
+        "suppliers",
+        "orders"
       ]
     },
     "buyer": {
@@ -6135,7 +6208,8 @@
         "tax_codes",
         "warehouses",
         "bins",
-        "movements"
+        "movements",
+        "email_templates"
       ],
       "Actions": [
         "approve_purchase",
@@ -6164,13 +6238,21 @@
         "movements",
         "warehouses",
         "stock",
-        "reorder"
+        "reorder",
+        "email",
+        "email_templates"
       ],
       "Create": [
         "purchases",
-        "suppliers"
+        "suppliers",
+        "email_templates"
       ],
       "Edit": [
+        "purchases",
+        "suppliers",
+        "email_templates"
+      ],
+      "Email": [
         "purchases",
         "suppliers"
       ]
@@ -6194,7 +6276,8 @@
         "reservations",
         "leads",
         "contacts",
-        "tasks"
+        "tasks",
+        "email_templates"
       ],
       "Actions": [
         "send_quote",
@@ -6238,7 +6321,9 @@
         "contacts",
         "tasks",
         "outcomes",
-        "import"
+        "import",
+        "email",
+        "email_templates"
       ],
       "Create": [
         "quotes",
@@ -6247,7 +6332,8 @@
         "opportunities",
         "accounts",
         "contacts",
-        "tasks"
+        "tasks",
+        "email_templates"
       ],
       "Edit": [
         "quotes",
@@ -6256,7 +6342,17 @@
         "opportunities",
         "accounts",
         "contacts",
-        "tasks"
+        "tasks",
+        "email_templates"
+      ],
+      "Email": [
+        "quotes",
+        "orders",
+        "deliveries",
+        "accounts",
+        "contacts",
+        "leads",
+        "opportunities"
       ]
     }
   },
@@ -9393,6 +9489,19 @@
         "led_usr_owner_fk",
         "led_amount"
       ]
+    },
+    "email_templates": {
+      "Title": "etm_name",
+      "List": [
+        "etm_name",
+        "etm_for",
+        "etm_subject"
+      ],
+      "Columns": [
+        "etm_name",
+        "etm_for",
+        "etm_subject"
+      ]
     }
   },
   "Quality": {
@@ -11337,6 +11446,169 @@
       "leads": "led_usr_owner_fk",
       "quotes": "quo_usr_owner_fk",
       "purchases": "pur_usr_fk"
+    }
+  },
+  "Files": {
+    "Resource": "files",
+    "About": "fil_about",
+    "Author": "fil_usr_fk",
+    "At": "fil_at",
+    "Title": "fil_title",
+    "Type": "fil_type",
+    "Size": "fil_size",
+    "Store": "fil_store",
+    "Key": "fil_key",
+    "Removed": "fil_removed"
+  },
+  "Mail": {
+    "Emails": {
+      "Resource": "emails",
+      "About": "eml_about",
+      "Author": "eml_usr_fk",
+      "At": "eml_at",
+      "To": "eml_to",
+      "Copy": "eml_copy",
+      "Subject": "eml_subject",
+      "Body": "eml_body",
+      "Files": "eml_files",
+      "Status": "eml_status",
+      "Detail": "eml_detail",
+      "Tries": "eml_tries",
+      "Next": "eml_next"
+    },
+    "Templates": {
+      "Resource": "email_templates",
+      "Name": "etm_name",
+      "For": "etm_for",
+      "Subject": "etm_subject",
+      "Body": "etm_body"
+    },
+    "Company": "cpy_name",
+    "Addresses": {
+      "accounts": "acc_email",
+      "suppliers": "sup_email",
+      "leads": "led_email"
+    },
+    "People": {
+      "Resource": "contacts",
+      "Address": "con_email",
+      "Parties": {
+        "accounts": "con_acc_fk"
+      }
+    },
+    "Records": {
+      "quotes": {
+        "Party": "quo_acc_fk",
+        "Words": {
+          "customer": "quo_acc_fk",
+          "amount": "quo_amount",
+          "valid until": "quo_until"
+        },
+        "Then": "send_quote",
+        "Subject": "Quotation {number}: {title}",
+        "Body": "Hello {first name},\n\nThank you for your interest. Our quotation {number} for {amount} is attached. It is valid until {valid until}.\n\nPlease let me know if you have any questions, or if you would like to go ahead.\n\nKind regards,\n{me}\n{company}"
+      },
+      "orders": {
+        "Party": "sor_acc_fk",
+        "Words": {
+          "customer": "sor_acc_fk",
+          "amount": "sor_amount",
+          "reference": "sor_reference"
+        },
+        "Not": [
+          "draft"
+        ],
+        "Subject": "Order confirmation {number}: {title}",
+        "Body": "Hello {first name},\n\nThank you for your order. The confirmation {number} for {amount} is attached. Please check the items and the address, and tell me if anything should change.\n\nKind regards,\n{me}\n{company}"
+      },
+      "deliveries": {
+        "Party": "dlv_acc_fk",
+        "Words": {
+          "customer": "dlv_acc_fk",
+          "order": "dlv_sor_fk",
+          "delivered on": "dlv_date"
+        },
+        "Subject": "Your delivery {number}",
+        "Body": "Hello {first name},\n\nYour goods for {order} left us on {delivered on}. The delivery note {number} is attached.\n\nKind regards,\n{me}\n{company}"
+      },
+      "invoices": {
+        "Party": "inv_acc_fk",
+        "Words": {
+          "customer": "inv_acc_fk",
+          "amount": "inv_amount",
+          "due": "inv_due",
+          "still due": "inv_balance"
+        },
+        "Subject": "Invoice {number}: {title}",
+        "Body": "Hello {first name},\n\nOur invoice {number} for {amount} is attached. It is due on {due}.\n\nThank you for your business.\n\nKind regards,\n{me}\n{company}"
+      },
+      "credits": {
+        "Party": "crd_acc_fk",
+        "Words": {
+          "customer": "crd_acc_fk",
+          "amount": "crd_amount",
+          "invoice": "crd_inv_fk"
+        },
+        "Subject": "Credit note {number}",
+        "Body": "Hello {first name},\n\nOur credit note {number} for {amount} is attached. It corrects the invoice for {invoice}.\n\nKind regards,\n{me}\n{company}"
+      },
+      "reminders": {
+        "Party": "rmd_acc_fk",
+        "Words": {
+          "customer": "rmd_acc_fk",
+          "amount": "rmd_amount",
+          "pay by": "rmd_until"
+        },
+        "Subject": "Payment reminder {number}",
+        "Body": "Hello {first name},\n\nOur records show invoices for {amount} that are past their due date. The attached reminder {number} lists them.\n\nPlease pay by {pay by}. If you have paid in the meantime, please ignore this email.\n\nKind regards,\n{me}\n{company}"
+      },
+      "purchases": {
+        "Party": "pur_sup_fk",
+        "Words": {
+          "supplier": "pur_sup_fk",
+          "amount": "pur_amount"
+        },
+        "Not": [
+          "requested"
+        ],
+        "Subject": "Purchase order {number}: {title}",
+        "Body": "Hello {first name},\n\nPlease find our purchase order {number} for {amount} attached. Please confirm the order and the day of delivery.\n\nKind regards,\n{me}\n{company}"
+      },
+      "accounts": {
+        "Words": {
+          "city": "acc_city"
+        },
+        "Subject": "Your account with {company}",
+        "Body": "Hello {first name},\n\nYour current statement is attached. Please tell me if it does not match your books.\n\nKind regards,\n{me}\n{company}"
+      },
+      "contacts": {
+        "Party": "con_acc_fk",
+        "Words": {
+          "customer": "con_acc_fk"
+        },
+        "Subject": "",
+        "Body": "Hello {first name},\n\nKind regards,\n{me}\n{company}"
+      },
+      "leads": {
+        "Words": {
+          "customer": "led_company"
+        },
+        "Subject": "Your request to {company}",
+        "Body": "Hello,\n\nThank you for getting in touch. I would like to understand what you need. When would be a good time for a short call?\n\nKind regards,\n{me}\n{company}"
+      },
+      "opportunities": {
+        "Party": "opp_acc_fk",
+        "Words": {
+          "customer": "opp_acc_fk",
+          "amount": "opp_amount"
+        },
+        "Subject": "{title}",
+        "Body": "Hello {first name},\n\nI would like to follow up on {title}. Is there anything you need from us to take the next step?\n\nKind regards,\n{me}\n{company}"
+      },
+      "suppliers": {
+        "Subject": "Question from {company}",
+        "Body": "Hello,\n\nKind regards,\n{me}\n{company}"
+      }
     }
   }
 }

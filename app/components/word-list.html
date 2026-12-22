@@ -1,0 +1,1 @@
+{{$kind := or .etm_for "quotes"}}{{range mailWords}}<div class="wordlist" data-with="etm_for" data-value="{{.route}}" {{if ne .route $kind}}hidden{{end}}><p>These words are filled in for each {{.noun}}. Choose one to put it into the text.</p>{{range .words}}<button type="button" data-put="etm_body" value="{{printf "{%s}" .}}">{{.}}</button>{{end}}</div>{{end}}

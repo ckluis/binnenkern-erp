@@ -1,12 +1,12 @@
 {{$us := single "company"}}{{$rows := lines "reminder_lines" .rmd_id}}{{$n := .rmd_level}}{{$one := eq (len $rows) 1}}{{$name := "Payment reminder"}}{{if gt $n 2.0}}{{$name = "Final reminder"}}{{end}}
 {{template "print-head" (dict "name" $name "number" .number "mark" "")}}
-<section class="parties"><div><h2>For</h2><strong>{{rmd_name}}</strong>{{with .rmd_address}}<p class="address">{{.}}</p>{{end}}</div>
+<section data-columns="3 2" class="parties"><div><h2>For</h2><strong>{{rmd_name}}</strong>{{with .rmd_address}}<p class="address">{{.}}</p>{{end}}</div>
 <dl><dt>Date</dt><dd>{{fullDate .rmd_date}}</dd><dt>Reminder number</dt><dd>{{plain $n}}</dd><dt>Please pay by</dt><dd>{{fullDate .rmd_until}}</dd></dl></section>
 <div class="letter"><p>Dear customer,</p>
 {{if lt $n 2.0}}<p>Our records show that {{if $one}}the invoice below has{{else}}the invoices below have{{end}} passed {{if $one}}its{{else}}their{{end}} due date. This may have slipped your attention. Please pay {{exact "rmd_amount" .rmd_amount}} by {{fullDate .rmd_until}}.</p>
 {{else if lt $n 3.0}}<p>We wrote to you before about {{if $one}}the invoice below, which is{{else}}the invoices below, which are{{end}} still open. Please pay {{exact "rmd_amount" .rmd_amount}} by {{fullDate .rmd_until}}, or tell us why you cannot.</p>
 {{else}}<p>Despite our earlier reminders, {{if $one}}the invoice below is{{else}}the invoices below are{{end}} still not paid. This is our final reminder. We must receive {{exact "rmd_amount" .rmd_amount}} by {{fullDate .rmd_until}}.</p>{{end}}</div>
 <table class="items account"><thead><tr><th>Was due</th><th>Invoice</th><th class="num">Days late</th><th class="num">Still due</th></tr></thead><tbody>{{range $rows}}<tr><td>{{fullDate .rml_due}}</td><td>INV-{{rml_inv_fk}}{{with .links.rml_ivp_fk}}{{if gt .ivp_of 1.0}}, instalment {{plain .ivp_position}} of {{plain .ivp_of}}{{end}}{{end}}{{with .links.rml_inv_fk}} · {{inv_name}}{{end}}</td><td class="num">{{daysSince .rml_due $.rmd_date}}</td><td class="num">{{exact "rml_amount" .rml_amount}}</td></tr>{{end}}</tbody></table>
-<dl class="sums bk-keep"><div class="grand"><dt>Please pay</dt><dd>{{exact "rmd_amount" .rmd_amount}}</dd></div></dl>
-{{if $us}}{{with $us.cpy_bank}}<section class="words pay bk-keep"><h2>How to pay</h2><p>{{.}}</p></section>{{end}}{{end}}
+<dl data-sums class="sums bk-keep"><div data-total class="grand"><dt>Please pay</dt><dd>{{exact "rmd_amount" .rmd_amount}}</dd></div></dl>
+{{if $us}}{{with $us.cpy_bank}}<section data-tint class="words pay bk-keep"><h2>How to pay</h2><p>{{.}}</p></section>{{end}}{{end}}
 <section class="words bk-keep"><p>If you have paid in the meantime, please ignore this letter.</p></section>

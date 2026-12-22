@@ -20,6 +20,7 @@
 {{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables</a>{{end}}
 {{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with tally "credits" "to_refund"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "bills"}}<a href="/bills">{{template "icon-in"}}Payables</a>{{end}}
+{{if may "open" "email_templates"}}<a href="/email_templates">{{template "icon-mail"}}Email templates</a>{{end}}
 {{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}

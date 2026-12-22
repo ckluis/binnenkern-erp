@@ -1,4 +1,4 @@
 <dl><dt>Title</dt><dd>{{or .con_title "—"}}</dd><dt>Buying role</dt><dd>{{or .con_role "—"}}</dd>
 <dt>Account</dt><dd><a data-open href="/accounts/{{con_acc_fk}}"><company-name via="con_acc_fk"></company-name></a></dd>
-<dt>Email</dt><dd>{{with .con_email}}<a href="mailto:{{.}}">{{.}}</a>{{else}}—{{end}}</dd><dt>Phone</dt><dd>{{coalesce .con_phone}}</dd>
+<dt>Email</dt><dd>{{with .con_email}}{{if eq . "[masked]"}}Only for sales{{else}}<a href="mailto:{{.}}">{{.}}</a>{{end}}{{else}}—{{end}}</dd><dt>Phone</dt><dd>{{if eq (coalesce .con_phone) "[masked]"}}Only for sales{{else}}{{or .con_phone "—"}}{{end}}</dd>
 <dt>Owner</dt><dd><owner-name via="con_usr_owner_fk"></owner-name></dd></dl>
