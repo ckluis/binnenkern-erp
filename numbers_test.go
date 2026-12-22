@@ -199,6 +199,7 @@ func TestNumbers(t *testing.T) {
 	a.do("POST", "/api/actions/recall_lot", `{"id":`+lot+`,"version":1}`, 403)
 	as("check")
 	a.perform("recall_lot", "lots", lot, `,"rca_reason":"The seal can leak","rca_text":"Send it back."`, 200)
+	a.perform("recall_lot", "lots", lot, `,"rca_reason":"The seal can leak","rca_text":"Send it back."`, 409)
 	recall := a.newest("recalls", "rca_id")
 	as("admin")
 	letters := 0
