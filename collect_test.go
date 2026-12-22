@@ -78,7 +78,7 @@ func (a *suite) balancesAgree() {
 }
 
 func TestCollecting(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -181,14 +181,14 @@ func TestUpgradeToCollecting(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/payments/1"), `"pay_acc_fk":null`)
 	has(t, a.get("/payments"), "Orbit Labs", "INV-2")
 	a.balancesAgree()
 	a.statementsAgree()
 	a.do("POST", "/api/actions/collect_account", `{"id":4,"version":1,"pay_amount":51000,"pay_date":"2026-12-21","pay_reference":"NEW-1"}`, 200)
 	a.do("POST", "/api/actions/settle_supplier", `{"id":6,"version":2,"pay_amount":11825,"pay_date":"2026-12-21","pay_reference":"NEW-2"}`, 200)
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/invoices/1"), `"inv_status":"Paid"`, `"inv_paid":56000`)
 	a.balancesAgree()
 	a.statementsAgree()

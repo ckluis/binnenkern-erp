@@ -30,7 +30,7 @@ func TestScale(t *testing.T) {
 		t.Fatal(string(out))
 	}
 	records := grow(t, filepath.Join(dir, "seed.json"), n)
-	o := bk.Options{Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{
+	o := bk.Options{HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
 	}}
@@ -85,6 +85,7 @@ func TestScale(t *testing.T) {
 	measure("journal", "admin", 3, get("/app/postings"))
 	measure("api record", "admin", 5, get("/api/orders/1"))
 	measure("finance home", "finance", 9, get("/app/home"))
+	measure("schedules", "finance", 9, get("/app/schedules"))
 	measure("admin home", "admin", 3, get("/app/home"))
 	measure("inbox", "admin", 3, get("/app/inbox"))
 	measure("find a record", "admin", 5, get("/api/commands?q=inv-9"))

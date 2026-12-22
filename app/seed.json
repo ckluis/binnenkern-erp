@@ -83,7 +83,8 @@
       "address": "55 Water Street\nNew York, NY 10041",
       "taxid": "13-5200640",
       "ter_usual_fk": 3,
-      "email": "accounts@meridian.example"
+      "email": "accounts@meridian.example",
+      "remind": "2026-12-21"
     },
     {
       "id": 8,
@@ -4155,7 +4156,8 @@
       "account": 7,
       "date": "2026-11-10",
       "until": "2026-11-17",
-      "address": "55 Water Street\nNew York, NY 10041"
+      "address": "55 Water Street\nNew York, NY 10041",
+      "sent": "2026-11-10"
     },
     {
       "id": 2,
@@ -4165,7 +4167,8 @@
       "account": 7,
       "date": "2026-12-01",
       "until": "2026-12-08",
-      "address": "55 Water Street\nNew York, NY 10041"
+      "address": "55 Water Street\nNew York, NY 10041",
+      "sent": "2026-12-01"
     }
   ],
   "reminder_lines": [
@@ -4746,6 +4749,178 @@
       "for": "purchases",
       "subject": "When will {number} arrive?",
       "body": "Hello,\n\nWe are waiting for the goods on our order {number}. When can we expect them?\n\nKind regards,\n{me}\n{company}"
+    }
+  ],
+  "recurring_bills": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Office rent",
+      "status": "Active",
+      "every": "Month",
+      "next": "2027-01-20",
+      "ter_fk": 3,
+      "auto": false,
+      "day": 20,
+      "supplier": 8
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Cloud hosting",
+      "status": "Active",
+      "every": "Month",
+      "next": "2026-12-31",
+      "ter_fk": 1,
+      "auto": true,
+      "day": 31,
+      "supplier": 3
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Legal retainer",
+      "status": "Paused",
+      "every": "Quarter",
+      "next": "2027-01-04",
+      "ter_fk": 1,
+      "auto": false,
+      "day": 4,
+      "supplier": 5
+    }
+  ],
+  "recurring_bill_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "rbl_fk": 1,
+      "position": 1,
+      "name": "Office rent",
+      "quantity": 1,
+      "price": 5200.0,
+      "lac_fk": 6300,
+      "txc_fk": 1
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rbl_fk": 1,
+      "position": 2,
+      "name": "Cleaning",
+      "quantity": 1,
+      "price": 240.0,
+      "lac_fk": 6000,
+      "txc_fk": 1
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rbl_fk": 2,
+      "position": 1,
+      "name": "Compute",
+      "quantity": 1,
+      "price": 1840.0,
+      "lac_fk": 6100,
+      "txc_fk": 1
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rbl_fk": 2,
+      "position": 2,
+      "name": "Backups",
+      "quantity": 1,
+      "price": 210.0,
+      "lac_fk": 6100,
+      "txc_fk": 1
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "rbl_fk": 3,
+      "position": 1,
+      "name": "Contract advice",
+      "quantity": 6,
+      "price": 320.0,
+      "lac_fk": 6000,
+      "txc_fk": 1
+    }
+  ],
+  "recurring_invoices": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Monitoring subscription",
+      "status": "Active",
+      "every": "Month",
+      "next": "2026-12-31",
+      "ter_fk": 1,
+      "auto": true,
+      "day": 31,
+      "account": 5
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Support retainer",
+      "status": "Active",
+      "every": "Quarter",
+      "next": "2027-01-05",
+      "ter_fk": 3,
+      "auto": false,
+      "day": 5,
+      "account": 4
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Fleet health checks",
+      "status": "Active",
+      "every": "Half year",
+      "next": "2027-02-01",
+      "until": "2028-02-01",
+      "ter_fk": 1,
+      "auto": false,
+      "day": 1,
+      "account": 1
+    }
+  ],
+  "recurring_invoice_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "rin_fk": 1,
+      "position": 1,
+      "name": "Monitoring, 40 sensors",
+      "quantity": 40,
+      "price": 18.0,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4100
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rin_fk": 2,
+      "position": 1,
+      "name": "Support hours",
+      "quantity": 30,
+      "price": 185.0,
+      "discount": 10,
+      "txc_fk": 1,
+      "lac_fk": 4200
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rin_fk": 3,
+      "position": 1,
+      "name": "Inspection on site",
+      "quantity": 2,
+      "price": 950.0,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4200
     }
   ]
 }

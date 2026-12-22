@@ -10,7 +10,7 @@ import (
 )
 
 func TestReturns(t *testing.T) {
-	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
 	worth := a.stockAgrees()
@@ -93,7 +93,7 @@ func TestReturns(t *testing.T) {
 }
 
 func TestReturnRoles(t *testing.T) {
-	a := open(t, bk.Options{Dir: demo(t), Identities: []bk.Identity{
+	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
 	}})
@@ -118,7 +118,7 @@ func TestUpgradeCredits(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	worth := a.stockAgrees()
 	has(t, a.get("/ledger"), "In balance")
 	page := a.get("/invoices/5")

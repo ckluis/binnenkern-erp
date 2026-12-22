@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommerce(t *testing.T) {
-	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -31,7 +31,7 @@ func TestCommerce(t *testing.T) {
 	}
 	has(t, a.get("/accounts/4"), "Enterprise support", "Open invoices", "New order for this account")
 	has(t, a.get("/opportunities/103"), "Sales order #1")
-	if s := a.rpc("tools/list", "{}"); strings.Contains(s, "update_invoices") || strings.Contains(s, "create_payments") {
+	if s := a.rpc("tools/list", "{}"); strings.Contains(s, "update_payments") || strings.Contains(s, "create_payments") {
 		t.Fatal("direct financial writes advertised")
 	}
 
@@ -92,7 +92,7 @@ func TestCommerce(t *testing.T) {
 }
 
 func TestCommerceRoles(t *testing.T) {
-	a := open(t, bk.Options{Dir: demo(t), Identities: []bk.Identity{
+	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
@@ -117,7 +117,7 @@ func TestCommerceRoles(t *testing.T) {
 }
 
 func TestScenariosAndLocales(t *testing.T) {
-	a := open(t, bk.Options{Dir: "app"})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app"})
 	has(t, a.get("/api/evaluations?replay=1"), "Order to cash", "Purchase to payment")
 	for locale, want := range map[string]string{"en-US": "$392,500.00", "nl-NL": "392.500,00", "de-DE": "392.500,00"} {
 		r := httptest.NewRequest("GET", "http://localhost/app/ledger", nil)

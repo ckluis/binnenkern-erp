@@ -667,6 +667,18 @@
             "in90days"
           ]
         }
+      ],
+      "to_remind": [
+        {
+          "Field": "acc_remind",
+          "Op": "present"
+        }
+      ],
+      "unproposed": [
+        {
+          "Field": "acc_remind",
+          "Op": "missing"
+        }
       ]
     },
     "orders": {
@@ -923,6 +935,95 @@
             "Credited"
           ]
         }
+      ],
+      "draft": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "own_draft": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "inv_amount",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "unissued": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Cancelled"
+          ]
+        }
+      ],
+      "automatic": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "inv_auto",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "inv_amount",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "repeatable": [
+        {
+          "Field": "inv_sor_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "inv_status",
+          "Op": "not",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "single": [
+        {
+          "Field": "inv_sor_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "inv_rin_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "inv_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled",
+            "Void"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -1166,6 +1267,47 @@
             "0"
           ]
         }
+      ],
+      "automatic": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "bil_auto",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "bil_amount",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "single": [
+        {
+          "Field": "bil_pur_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "bil_rbl_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "bil_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled",
+            "Void"
+          ]
+        }
       ]
     },
     "postings": {
@@ -1300,6 +1442,15 @@
           "Op": "not",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "services": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "false"
           ]
         }
       ]
@@ -1925,6 +2076,108 @@
           "Values": [
             "Contacted",
             "Qualified"
+          ]
+        }
+      ]
+    },
+    "recurring_bills": {
+      "active": [
+        {
+          "Field": "rbl_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "paused": [
+        {
+          "Field": "rbl_status",
+          "Op": "eq",
+          "Values": [
+            "Paused"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "rbl_status",
+          "Op": "eq",
+          "Values": [
+            "Ended"
+          ]
+        }
+      ],
+      "going": [
+        {
+          "Field": "rbl_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        }
+      ]
+    },
+    "recurring_invoices": {
+      "active": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "paused": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Paused"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Ended"
+          ]
+        }
+      ],
+      "going": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        }
+      ]
+    },
+    "reminders": {
+      "lately": [
+        {
+          "Field": "rmd_date",
+          "Op": "gte",
+          "Values": [
+            "last13days"
+          ]
+        }
+      ],
+      "to_send": [
+        {
+          "Field": "rmd_sent",
+          "Op": "missing"
+        },
+        {
+          "Field": "rmd_date",
+          "Op": "gte",
+          "Values": [
+            "last13days"
           ]
         }
       ]
@@ -2974,7 +3227,7 @@
         "chase a late payment"
       ],
       "Tool": "act_remind_account",
-      "Answer": "Tick the customers with overdue invoices in Aging and choose Remind. Each gets one letter with all of its overdue invoices. The wording gets firmer with each reminder. Print the letters and send them yourself.",
+      "Answer": "Every Monday the customers with overdue invoices and no recent reminder come into the inbox. Choose Remind there, or tick customers in Aging. Each gets one letter with all of its overdue invoices, and the wording gets firmer each time. Then email the letters from Reminders, or print them.",
       "Link": "/aging",
       "Fields": [
         "rmd_until",
@@ -3247,7 +3500,6 @@
       "Title": "Repeat a bill",
       "Terms": [
         "repeat_bill",
-        "same bill every month",
         "copy a bill"
       ],
       "Tool": "act_repeat_bill",
@@ -3759,6 +4011,286 @@
         "etm_name",
         "etm_subject",
         "etm_body"
+      ]
+    },
+    {
+      "Title": "Write an invoice without an order",
+      "Terms": [
+        "invoice without an order",
+        "new invoice",
+        "write an invoice",
+        "invoice for services",
+        "invoice by hand"
+      ],
+      "Answer": "Choose New invoice under Receivables, pick the customer and add lines. Goods from stock are invoiced when you deliver their order. The draft counts once you post it.",
+      "Link": "/create?resource=invoices",
+      "Fields": [
+        "inv_acc_fk",
+        "inv_issued",
+        "inv_ter_fk"
+      ]
+    },
+    {
+      "Title": "Post an invoice",
+      "Terms": [
+        "post_invoice",
+        "post an invoice",
+        "book an invoice"
+      ],
+      "Tool": "act_post_invoice",
+      "Answer": "Open the draft and choose Post invoice. The total goes to receivables, dated on the invoice date.",
+      "Link": "/invoices?scope=draft",
+      "Fields": [
+        "inv_status",
+        "inv_issued"
+      ]
+    },
+    {
+      "Title": "Drop a draft invoice",
+      "Terms": [
+        "cancel_invoice",
+        "drop a draft invoice",
+        "discard an invoice"
+      ],
+      "Tool": "act_cancel_invoice",
+      "Answer": "Open the draft and choose Cancel invoice. Nothing was booked, so nothing is reversed.",
+      "Link": "/invoices?scope=draft",
+      "Fields": [
+        "inv_status"
+      ]
+    },
+    {
+      "Title": "Repeat an invoice",
+      "Terms": [
+        "repeat_invoice",
+        "same invoice once more",
+        "copy an invoice"
+      ],
+      "Tool": "act_repeat_invoice",
+      "Answer": "Open an invoice without an order and choose Repeat. A draft with the same lines is ready to change and post.",
+      "Link": "/invoices",
+      "Fields": [
+        "inv_issued"
+      ]
+    },
+    {
+      "Title": "Make a bill recurring",
+      "Terms": [
+        "recur_bill",
+        "recurring bill",
+        "standing bill",
+        "subscription from a supplier"
+      ],
+      "Tool": "act_recur_bill",
+      "Answer": "Open a bill without a purchase and choose Make recurring. Set how often it comes and whether it posts itself. Recurring bills lists them with their next dates.",
+      "Link": "/recurring_bills",
+      "Fields": [
+        "rbl_every",
+        "rbl_next",
+        "rbl_auto"
+      ]
+    },
+    {
+      "Title": "Make an invoice recurring",
+      "Terms": [
+        "recur_invoice",
+        "recurring invoice",
+        "subscription of a customer",
+        "retainer"
+      ],
+      "Tool": "act_recur_invoice",
+      "Answer": "Open an invoice without an order and choose Make recurring, or add one under Recurring invoices. Set how often it goes out and whether it posts itself.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_every",
+        "rin_next",
+        "rin_auto"
+      ]
+    },
+    {
+      "Title": "Make the next bill early",
+      "Terms": [
+        "make_bill",
+        "next bill early",
+        "make the next bill"
+      ],
+      "Tool": "act_make_bill",
+      "Answer": "Open the recurring bill and choose Make next bill. It gets the date it would have had, and the schedule goes on with the date after it.",
+      "Link": "/recurring_bills",
+      "Fields": [
+        "rbl_next"
+      ]
+    },
+    {
+      "Title": "Pause a recurring bill",
+      "Terms": [
+        "pause_bills",
+        "pause a recurring bill",
+        "hold a recurring bill"
+      ],
+      "Tool": "act_pause_bills",
+      "Answer": "Open it and choose Pause. No bills are made until you choose Start again.",
+      "Link": "/recurring_bills?scope=active",
+      "Fields": [
+        "rbl_status"
+      ]
+    },
+    {
+      "Title": "Start a paused recurring bill",
+      "Terms": [
+        "resume_bills",
+        "start a paused recurring bill",
+        "resume a recurring bill"
+      ],
+      "Tool": "act_resume_bills",
+      "Answer": "Open it, choose Start again and set the next date. Every date since then is made up for.",
+      "Link": "/recurring_bills?scope=paused",
+      "Fields": [
+        "rbl_next"
+      ]
+    },
+    {
+      "Title": "End a recurring bill",
+      "Terms": [
+        "end_bills",
+        "end a recurring bill",
+        "stop a recurring bill"
+      ],
+      "Tool": "act_end_bills",
+      "Answer": "Open it and choose End. The bills it made stay as they are. To end it on a day in the future, set Until instead.",
+      "Link": "/recurring_bills",
+      "Fields": [
+        "rbl_until"
+      ]
+    },
+    {
+      "Title": "Make the next invoice early",
+      "Terms": [
+        "make_invoice",
+        "next invoice early",
+        "make the next invoice"
+      ],
+      "Tool": "act_make_invoice",
+      "Answer": "Open the recurring invoice and choose Make next invoice. It gets the date it would have had, and the schedule goes on with the date after it.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_next"
+      ]
+    },
+    {
+      "Title": "Pause a recurring invoice",
+      "Terms": [
+        "pause_invoices",
+        "pause a recurring invoice",
+        "hold a recurring invoice"
+      ],
+      "Tool": "act_pause_invoices",
+      "Answer": "Open it and choose Pause. No invoices are made until you choose Start again.",
+      "Link": "/recurring_invoices?scope=active",
+      "Fields": [
+        "rin_status"
+      ]
+    },
+    {
+      "Title": "Start a paused recurring invoice",
+      "Terms": [
+        "resume_invoices",
+        "start a paused recurring invoice",
+        "resume a recurring invoice"
+      ],
+      "Tool": "act_resume_invoices",
+      "Answer": "Open it, choose Start again and set the next date. Every date since then is made up for.",
+      "Link": "/recurring_invoices?scope=paused",
+      "Fields": [
+        "rin_next"
+      ]
+    },
+    {
+      "Title": "End a recurring invoice",
+      "Terms": [
+        "end_invoices",
+        "end a recurring invoice",
+        "stop a recurring invoice"
+      ],
+      "Tool": "act_end_invoices",
+      "Answer": "Open it and choose End. The invoices it made stay as they are. To end it on a day in the future, set Until instead.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_until"
+      ]
+    },
+    {
+      "Title": "Put a customer on the reminder list",
+      "Terms": [
+        "propose_reminder",
+        "propose a reminder",
+        "put on the reminder list"
+      ],
+      "Tool": "act_propose_reminder",
+      "Answer": "The weekly check does this for every customer with an overdue invoice and no reminder in the last two weeks. An administrator can do it for one customer at any time.",
+      "Link": "/accounts?scope=to_remind",
+      "Fields": [
+        "acc_remind"
+      ]
+    },
+    {
+      "Title": "Skip a proposed reminder",
+      "Terms": [
+        "skip_reminder",
+        "leave out a reminder",
+        "no reminder this week"
+      ],
+      "Tool": "act_skip_reminder",
+      "Answer": "Choose Not this time next to the customer in the inbox. The next weekly check looks again.",
+      "Link": "/aging",
+      "Fields": [
+        "acc_remind"
+      ]
+    },
+    {
+      "Title": "Mark a reminder as sent",
+      "Terms": [
+        "mark_reminder_sent",
+        "reminder sent by post",
+        "reminder went out"
+      ],
+      "Tool": "act_mark_reminder_sent",
+      "Answer": "An email marks the reminder by itself. For a letter by post, open the reminder and choose Mark as sent.",
+      "Link": "/reminders?scope=to_send",
+      "Fields": [
+        "rmd_sent"
+      ]
+    },
+    {
+      "Title": "What runs by itself",
+      "Terms": [
+        "schedules",
+        "runs by itself",
+        "automatic jobs",
+        "what happened overnight",
+        "pause a schedule"
+      ],
+      "Answer": "Schedules lists what runs without a person, when it runs next and what it did. You can pause each one and run it now. After the server was off, missed bills and invoices are made up for.",
+      "Link": "/schedules",
+      "Fields": [
+        "scl_day",
+        "scl_done",
+        "scl_failed"
+      ]
+    },
+    {
+      "Title": "Email many customers at once",
+      "Terms": [
+        "email several invoices",
+        "email many at once",
+        "bulk email",
+        "email the selected"
+      ],
+      "Answer": "Tick records in a list and choose Email. Each customer gets an own email with the document. You see who has no address, and you can take them all back for a few seconds.",
+      "Link": "/invoices?scope=open",
+      "Fields": [
+        "eml_to",
+        "eml_status"
       ]
     }
   ],
@@ -4964,7 +5496,7 @@
     },
     "remind_account": {
       "Label": "Remind",
-      "Description": "Write one letter that lists every overdue invoice of this customer. Print it or save it as a PDF, and send it yourself.",
+      "Description": "Write one letter that lists every overdue invoice of this customer. You can email or print it next.",
       "Resource": "accounts",
       "Batch": true,
       "Inputs": [
@@ -4994,6 +5526,9 @@
             }
           }
         ]
+      },
+      "Set": {
+        "acc_remind": null
       }
     },
     "use_deposit": {
@@ -5845,6 +6380,298 @@
       "Set": {
         "opp_stage": "qualification"
       }
+    },
+    "post_invoice": {
+      "Label": "Post invoice",
+      "Description": "Book this invoice. The total goes to receivables and each line to its income account, on the invoice date. The invoice is fixed from then on.",
+      "Resource": "invoices",
+      "Scope": "own_draft",
+      "Set": {
+        "inv_status": "Open"
+      },
+      "Batch": true
+    },
+    "cancel_invoice": {
+      "Label": "Cancel invoice",
+      "Description": "Drop this draft. Nothing was booked.",
+      "Resource": "invoices",
+      "Require": {
+        "inv_status": "Draft"
+      },
+      "Set": {
+        "inv_status": "Cancelled"
+      }
+    },
+    "repeat_invoice": {
+      "Label": "Repeat",
+      "Description": "Draft the same invoice again, dated today.",
+      "Resource": "invoices",
+      "Scope": "repeatable",
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$inv_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$inv_acc_fk",
+          "inv_ter_fk": "$inv_ter_fk",
+          "inv_address": "$inv_address",
+          "inv_issued": "$today"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "invoice_lines",
+            "Values": {
+              "ivl_prd_fk": "$ivl_prd_fk",
+              "ivl_name": "$ivl_name",
+              "ivl_quantity": "$ivl_quantity",
+              "ivl_price": "$ivl_price",
+              "ivl_discount": "$ivl_discount",
+              "ivl_txc_fk": "$ivl_txc_fk",
+              "ivl_lac_fk": "$ivl_lac_fk"
+            }
+          }
+        ]
+      }
+    },
+    "make_bill": {
+      "Label": "Make next bill",
+      "Description": "Make the next bill of this agreement now, dated on its day. The date moves on, so the schedule does not make it again.",
+      "Resource": "recurring_bills",
+      "Scope": "active",
+      "Creates": {
+        "Create": "bills",
+        "Values": {
+          "bil_name": "$rbl_name",
+          "bil_status": "Draft",
+          "bil_sup_fk": "$rbl_sup_fk",
+          "bil_rbl_fk": "$rbl_id",
+          "bil_ter_fk": "$rbl_ter_fk",
+          "bil_date": "$rbl_next"
+        },
+        "Lines": [
+          {
+            "Into": "bill_lines",
+            "Each": "recurring_bill_lines",
+            "Values": {
+              "bll_name": "$rbn_name",
+              "bll_lac_fk": "$rbn_lac_fk",
+              "bll_quantity": "$rbn_quantity",
+              "bll_price": "$rbn_price",
+              "bll_txc_fk": "$rbn_txc_fk"
+            }
+          }
+        ]
+      },
+      "Batch": true
+    },
+    "make_invoice": {
+      "Label": "Make next invoice",
+      "Description": "Make the next invoice of this agreement now, dated on its day. The date moves on, so the schedule does not make it again.",
+      "Resource": "recurring_invoices",
+      "Scope": "active",
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$rin_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$rin_acc_fk",
+          "inv_rin_fk": "$rin_id",
+          "inv_ter_fk": "$rin_ter_fk",
+          "inv_issued": "$rin_next"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "recurring_invoice_lines",
+            "Values": {
+              "ivl_prd_fk": "$rnl_prd_fk",
+              "ivl_name": "$rnl_name",
+              "ivl_quantity": "$rnl_quantity",
+              "ivl_price": "$rnl_price",
+              "ivl_discount": "$rnl_discount",
+              "ivl_txc_fk": "$rnl_txc_fk",
+              "ivl_lac_fk": "$rnl_lac_fk"
+            }
+          }
+        ]
+      },
+      "Batch": true
+    },
+    "recur_bill": {
+      "Label": "Make recurring",
+      "Description": "Make a bill like this one again and again, until you pause or end it.",
+      "Resource": "bills",
+      "Scope": "single",
+      "Inputs": [
+        "rbl_every",
+        "rbl_next",
+        "rbl_auto"
+      ],
+      "Suggest": {
+        "rbl_every": "Month",
+        "rbl_next": "$in30days"
+      },
+      "Creates": {
+        "Create": "recurring_bills",
+        "Values": {
+          "rbl_name": "$bil_name",
+          "rbl_status": "Active",
+          "rbl_sup_fk": "$bil_sup_fk",
+          "rbl_ter_fk": "$bil_ter_fk"
+        },
+        "Lines": [
+          {
+            "Into": "recurring_bill_lines",
+            "Each": "bill_lines",
+            "Values": {
+              "rbn_name": "$bll_name",
+              "rbn_lac_fk": "$bll_lac_fk",
+              "rbn_quantity": "$bll_quantity",
+              "rbn_price": "$bll_price",
+              "rbn_txc_fk": "$bll_txc_fk"
+            }
+          }
+        ]
+      }
+    },
+    "recur_invoice": {
+      "Label": "Make recurring",
+      "Description": "Make an invoice like this one again and again, until you pause or end it.",
+      "Resource": "invoices",
+      "Scope": "single",
+      "Inputs": [
+        "rin_every",
+        "rin_next",
+        "rin_auto"
+      ],
+      "Suggest": {
+        "rin_every": "Month",
+        "rin_next": "$in30days"
+      },
+      "Creates": {
+        "Create": "recurring_invoices",
+        "Values": {
+          "rin_name": "$inv_name",
+          "rin_status": "Active",
+          "rin_acc_fk": "$inv_acc_fk",
+          "rin_ter_fk": "$inv_ter_fk"
+        },
+        "Lines": [
+          {
+            "Into": "recurring_invoice_lines",
+            "Each": "invoice_lines",
+            "Values": {
+              "rnl_prd_fk": "$ivl_prd_fk",
+              "rnl_name": "$ivl_name",
+              "rnl_quantity": "$ivl_quantity",
+              "rnl_price": "$ivl_price",
+              "rnl_discount": "$ivl_discount",
+              "rnl_txc_fk": "$ivl_txc_fk",
+              "rnl_lac_fk": "$ivl_lac_fk"
+            }
+          }
+        ]
+      }
+    },
+    "pause_bills": {
+      "Label": "Pause",
+      "Description": "Make no bills until someone starts this again.",
+      "Resource": "recurring_bills",
+      "Scope": "active",
+      "Set": {
+        "rbl_status": "Paused"
+      },
+      "Batch": true
+    },
+    "resume_bills": {
+      "Label": "Start again",
+      "Description": "Go on making bills. Every date since the next one is made up for, so choose a later date to leave some out.",
+      "Resource": "recurring_bills",
+      "Scope": "paused",
+      "Inputs": [
+        "rbl_next"
+      ],
+      "Suggest": {
+        "rbl_next": "$rbl_next"
+      },
+      "Set": {
+        "rbl_status": "Active"
+      }
+    },
+    "end_bills": {
+      "Label": "End",
+      "Description": "Stop for good. The bills it made stay as they are.",
+      "Resource": "recurring_bills",
+      "Scope": "going",
+      "Set": {
+        "rbl_status": "Ended",
+        "rbl_next": null
+      }
+    },
+    "pause_invoices": {
+      "Label": "Pause",
+      "Description": "Make no invoices until someone starts this again.",
+      "Resource": "recurring_invoices",
+      "Scope": "active",
+      "Set": {
+        "rin_status": "Paused"
+      },
+      "Batch": true
+    },
+    "resume_invoices": {
+      "Label": "Start again",
+      "Description": "Go on making invoices. Every date since the next one is made up for, so choose a later date to leave some out.",
+      "Resource": "recurring_invoices",
+      "Scope": "paused",
+      "Inputs": [
+        "rin_next"
+      ],
+      "Suggest": {
+        "rin_next": "$rin_next"
+      },
+      "Set": {
+        "rin_status": "Active"
+      }
+    },
+    "end_invoices": {
+      "Label": "End",
+      "Description": "Stop for good. The invoices it made stay as they are.",
+      "Resource": "recurring_invoices",
+      "Scope": "going",
+      "Set": {
+        "rin_status": "Ended",
+        "rin_next": null
+      }
+    },
+    "propose_reminder": {
+      "Label": "Propose a reminder",
+      "Description": "Put this customer on the list of reminders to write.",
+      "Resource": "accounts",
+      "Scope": "unproposed",
+      "Set": {
+        "acc_remind": "$today"
+      }
+    },
+    "skip_reminder": {
+      "Label": "Not this time",
+      "Description": "Take this customer off the list of reminders to write. The next weekly check looks again.",
+      "Resource": "accounts",
+      "Scope": "to_remind",
+      "Set": {
+        "acc_remind": null
+      },
+      "Batch": true
+    },
+    "mark_reminder_sent": {
+      "Label": "Mark as sent",
+      "Description": "Note that this letter went out today, such as by post.",
+      "Resource": "reminders",
+      "Scope": "to_send",
+      "Set": {
+        "rmd_sent": "$today"
+      },
+      "Batch": true
     }
   },
   "Policies": {
@@ -6077,7 +6904,9 @@
         "bins",
         "transfers",
         "reservations",
-        "email_templates"
+        "email_templates",
+        "recurring_bills",
+        "recurring_invoices"
       ],
       "Actions": [
         "collect_invoice",
@@ -6109,7 +6938,22 @@
         "repeat_bill",
         "file_return",
         "remit_return",
-        "collect_return"
+        "collect_return",
+        "post_invoice",
+        "cancel_invoice",
+        "repeat_invoice",
+        "make_bill",
+        "make_invoice",
+        "recur_bill",
+        "recur_invoice",
+        "pause_bills",
+        "resume_bills",
+        "end_bills",
+        "pause_invoices",
+        "resume_invoices",
+        "end_invoices",
+        "skip_reminder",
+        "mark_reminder_sent"
       ],
       "Reports": [
         "working_capital",
@@ -6159,7 +7003,10 @@
         "reservations",
         "stock",
         "email",
-        "email_templates"
+        "email_templates",
+        "recurring_bills",
+        "recurring_invoices",
+        "schedules"
       ],
       "Create": [
         "postings",
@@ -6172,7 +7019,10 @@
         "tax_returns",
         "tax_codes",
         "terms",
-        "email_templates"
+        "email_templates",
+        "invoices",
+        "recurring_bills",
+        "recurring_invoices"
       ],
       "Edit": [
         "ledger",
@@ -6182,7 +7032,10 @@
         "tax_returns",
         "tax_codes",
         "terms",
-        "email_templates"
+        "email_templates",
+        "invoices",
+        "recurring_bills",
+        "recurring_invoices"
       ],
       "Email": [
         "invoices",
@@ -8075,6 +8928,76 @@
           }
         }
       ]
+    },
+    "post_invoice_documents": {
+      "Resource": "invoices",
+      "On": "post_invoice",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$inv_issued",
+              "jrn_name": "$inv_name",
+              "jrn_inv_fk": "$inv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$inv_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "invoice_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ivl_lac_fk",
+                  "jln_credit": "$ivl_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "invoice_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$ivl_txc_fk",
+                  "jln_net": "$ivl_amount",
+                  "jln_credit": "$ivl_tax"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "make_bill_documents": {
+      "Resource": "recurring_bills",
+      "On": "make_bill",
+      "Steps": [
+        {
+          "Of": "$new.bills",
+          "When": "automatic",
+          "Do": "post_bill"
+        }
+      ]
+    },
+    "make_invoice_documents": {
+      "Resource": "recurring_invoices",
+      "On": "make_invoice",
+      "Steps": [
+        {
+          "Of": "$new.invoices",
+          "When": "automatic",
+          "Do": "post_invoice"
+        }
+      ]
     }
   },
   "Notices": [
@@ -8616,6 +9539,102 @@
       "role": "executive",
       "expect": "available",
       "tool": "report_outcomes"
+    },
+    "post_invoice": {
+      "question": "Post an invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_post_invoice"
+    },
+    "cancel_invoice": {
+      "question": "Drop a draft invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_cancel_invoice"
+    },
+    "repeat_invoice": {
+      "question": "Repeat an invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_repeat_invoice"
+    },
+    "recur_bill": {
+      "question": "Make a bill recurring",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_recur_bill"
+    },
+    "recur_invoice": {
+      "question": "Make an invoice recurring",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_recur_invoice"
+    },
+    "make_bill": {
+      "question": "Make the next bill early",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_make_bill"
+    },
+    "pause_bills": {
+      "question": "Pause a recurring bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_pause_bills"
+    },
+    "resume_bills": {
+      "question": "Start a paused recurring bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_resume_bills"
+    },
+    "end_bills": {
+      "question": "End a recurring bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_end_bills"
+    },
+    "make_invoice": {
+      "question": "Make the next invoice early",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_make_invoice"
+    },
+    "pause_invoices": {
+      "question": "Pause a recurring invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_pause_invoices"
+    },
+    "resume_invoices": {
+      "question": "Start a paused recurring invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_resume_invoices"
+    },
+    "end_invoices": {
+      "question": "End a recurring invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_end_invoices"
+    },
+    "skip_reminder": {
+      "question": "Skip a proposed reminder",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_skip_reminder"
+    },
+    "mark_reminder_sent": {
+      "question": "Mark a reminder as sent",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_mark_reminder_sent"
+    },
+    "propose_reminder": {
+      "question": "Put a customer on the reminder list",
+      "role": "admin",
+      "expect": "available",
+      "tool": "act_propose_reminder"
     }
   },
   "Stewards": {
@@ -8741,7 +9760,8 @@
       "Due": "acc_renewalDate",
       "Views": [
         "atRisk",
-        "renewals"
+        "renewals",
+        "to_remind"
       ],
       "List": [
         "acc_name",
@@ -8790,6 +9810,7 @@
       "State": "inv_status",
       "Value": "inv_amount",
       "Views": [
+        "draft",
         "open",
         "overdue",
         "paid"
@@ -8811,6 +9832,15 @@
         "inv_due",
         "inv_balance",
         "inv_amount"
+      ],
+      "Columns": [
+        "inv_name",
+        "inv_acc_fk",
+        "inv_issued",
+        "inv_ter_fk",
+        "inv_due",
+        "inv_txc_fk",
+        "inv_address"
       ]
     },
     "purchases": {
@@ -8953,11 +9983,12 @@
     },
     "invoice_lines": {
       "Columns": [
+        "ivl_prd_fk",
         "ivl_name",
         "ivl_quantity",
         "ivl_price",
         "ivl_discount",
-        "ivl_rate",
+        "ivl_txc_fk",
         "ivl_lac_fk",
         "ivl_amount"
       ],
@@ -9262,7 +10293,11 @@
         "rmd_acc_fk",
         "rmd_status",
         "rmd_until",
+        "rmd_sent",
         "rmd_amount"
+      ],
+      "Views": [
+        "to_send"
       ]
     },
     "reminder_lines": {
@@ -9502,6 +10537,97 @@
         "etm_for",
         "etm_subject"
       ]
+    },
+    "recurring_bills": {
+      "Title": "rbl_name",
+      "State": "rbl_status",
+      "Value": "rbl_amount",
+      "Views": [
+        "active",
+        "paused",
+        "ended"
+      ],
+      "Totals": [
+        "rbl_subtotal",
+        "rbl_tax",
+        "rbl_amount"
+      ],
+      "List": [
+        "rbl_sup_fk",
+        "rbl_name",
+        "rbl_status",
+        "rbl_every",
+        "rbl_next",
+        "rbl_auto",
+        "rbl_amount"
+      ],
+      "Columns": [
+        "rbl_name",
+        "rbl_sup_fk",
+        "rbl_every",
+        "rbl_next",
+        "rbl_until",
+        "rbl_ter_fk",
+        "rbl_auto"
+      ]
+    },
+    "recurring_invoices": {
+      "Title": "rin_name",
+      "State": "rin_status",
+      "Value": "rin_amount",
+      "Views": [
+        "active",
+        "paused",
+        "ended"
+      ],
+      "Totals": [
+        "rin_subtotal",
+        "rin_tax",
+        "rin_amount"
+      ],
+      "List": [
+        "rin_acc_fk",
+        "rin_name",
+        "rin_status",
+        "rin_every",
+        "rin_next",
+        "rin_auto",
+        "rin_amount"
+      ],
+      "Columns": [
+        "rin_name",
+        "rin_acc_fk",
+        "rin_every",
+        "rin_next",
+        "rin_until",
+        "rin_ter_fk",
+        "rin_auto",
+        "rin_txc_fk"
+      ]
+    },
+    "recurring_bill_lines": {
+      "Title": "rbn_name",
+      "Columns": [
+        "rbn_name",
+        "rbn_lac_fk",
+        "rbn_quantity",
+        "rbn_price",
+        "rbn_txc_fk",
+        "rbn_amount"
+      ]
+    },
+    "recurring_invoice_lines": {
+      "Title": "rnl_name",
+      "Columns": [
+        "rnl_prd_fk",
+        "rnl_name",
+        "rnl_quantity",
+        "rnl_price",
+        "rnl_discount",
+        "rnl_txc_fk",
+        "rnl_lac_fk",
+        "rnl_amount"
+      ]
     }
   },
   "Quality": {
@@ -9618,7 +10744,12 @@
       "Resource": "invoices",
       "Allowed": {
         "": [
+          "Draft",
           "Open"
+        ],
+        "Draft": [
+          "Open",
+          "Cancelled"
         ],
         "Open": [
           "Paid",
@@ -9636,9 +10767,10 @@
           "receive_line"
         ],
         "Void": "void_invoice",
-        "Credited": "credit_invoice"
+        "Credited": "credit_invoice",
+        "Open": "post_invoice",
+        "Cancelled": "cancel_invoice"
       },
-      "WorkflowOnly": true,
       "ActionOnly": true,
       "Frozen": [
         "inv_name",
@@ -9648,7 +10780,11 @@
         "inv_due",
         "inv_dlv_fk",
         "inv_address",
-        "inv_ter_fk"
+        "inv_ter_fk",
+        "inv_txc_fk"
+      ],
+      "Editable": [
+        "Draft"
       ]
     },
     "pur_status": {
@@ -10070,6 +11206,82 @@
         "led_city",
         "led_date"
       ]
+    },
+    "rbl_status": {
+      "Resource": "recurring_bills",
+      "Allowed": {
+        "": [
+          "Active"
+        ],
+        "Active": [
+          "Paused",
+          "Ended"
+        ],
+        "Paused": [
+          "Active",
+          "Ended"
+        ]
+      },
+      "Via": {
+        "Paused": "pause_bills",
+        "Active": "resume_bills",
+        "Ended": [
+          "end_bills",
+          "make_bill"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Active",
+        "Paused"
+      ],
+      "Frozen": [
+        "rbl_name",
+        "rbl_sup_fk",
+        "rbl_every",
+        "rbl_next",
+        "rbl_until",
+        "rbl_ter_fk",
+        "rbl_auto"
+      ]
+    },
+    "rin_status": {
+      "Resource": "recurring_invoices",
+      "Allowed": {
+        "": [
+          "Active"
+        ],
+        "Active": [
+          "Paused",
+          "Ended"
+        ],
+        "Paused": [
+          "Active",
+          "Ended"
+        ]
+      },
+      "Via": {
+        "Paused": "pause_invoices",
+        "Active": "resume_invoices",
+        "Ended": [
+          "end_invoices",
+          "make_invoice"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Active",
+        "Paused"
+      ],
+      "Frozen": [
+        "rin_name",
+        "rin_acc_fk",
+        "rin_every",
+        "rin_next",
+        "rin_until",
+        "rin_ter_fk",
+        "rin_auto"
+      ]
     }
   },
   "Lines": {
@@ -10164,6 +11376,18 @@
       "Parent": "reservations",
       "Link": "rsl_rsv_fk",
       "Position": "rsl_position",
+      "Minimum": 1
+    },
+    "recurring_bill_lines": {
+      "Parent": "recurring_bills",
+      "Link": "rbn_rbl_fk",
+      "Position": "rbn_position",
+      "Minimum": 1
+    },
+    "recurring_invoice_lines": {
+      "Parent": "recurring_invoices",
+      "Link": "rnl_rin_fk",
+      "Position": "rnl_position",
       "Minimum": 1
     }
   },
@@ -11152,6 +12376,16 @@
         ]
       },
       {
+        "Name": "invoices_to_post",
+        "Label": "Invoices to post",
+        "Resource": "invoices",
+        "Scope": "draft",
+        "Actions": [
+          "post_invoice"
+        ],
+        "Detail": "inv_acc_fk"
+      },
+      {
         "Name": "invoices_late",
         "Label": "Overdue invoices",
         "Resource": "invoices",
@@ -11161,6 +12395,31 @@
         ],
         "Value": "inv_balance",
         "Detail": "inv_acc_fk"
+      },
+      {
+        "Name": "reminders_to_write",
+        "Label": "Reminders to write",
+        "Resource": "accounts",
+        "Scope": "to_remind",
+        "Actions": [
+          "remind_account",
+          "skip_reminder"
+        ],
+        "Link": "/aging/{acc_id}",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
+        "Name": "reminders_to_send",
+        "Label": "Reminders to send",
+        "Resource": "reminders",
+        "Scope": "to_send",
+        "Actions": [
+          "mark_reminder_sent"
+        ],
+        "Value": "rmd_amount"
       },
       {
         "Name": "bills_to_post",
@@ -11302,6 +12561,11 @@
         "Scope": "overdue",
         "Sum": "inv_balance",
         "Alert": true
+      },
+      {
+        "Label": "Reminders to write",
+        "Resource": "accounts",
+        "Scope": "to_remind"
       },
       {
         "Label": "To pay",
@@ -11540,7 +12804,10 @@
           "still due": "inv_balance"
         },
         "Subject": "Invoice {number}: {title}",
-        "Body": "Hello {first name},\n\nOur invoice {number} for {amount} is attached. It is due on {due}.\n\nThank you for your business.\n\nKind regards,\n{me}\n{company}"
+        "Body": "Hello {first name},\n\nOur invoice {number} for {amount} is attached. It is due on {due}.\n\nThank you for your business.\n\nKind regards,\n{me}\n{company}",
+        "Not": [
+          "unissued"
+        ]
       },
       "credits": {
         "Party": "crd_acc_fk",
@@ -11560,7 +12827,8 @@
           "pay by": "rmd_until"
         },
         "Subject": "Payment reminder {number}",
-        "Body": "Hello {first name},\n\nOur records show invoices for {amount} that are past their due date. The attached reminder {number} lists them.\n\nPlease pay by {pay by}. If you have paid in the meantime, please ignore this email.\n\nKind regards,\n{me}\n{company}"
+        "Body": "Hello {first name},\n\nOur records show invoices for {amount} that are past their due date. The attached reminder {number} lists them.\n\nPlease pay by {pay by}. If you have paid in the meantime, please ignore this email.\n\nKind regards,\n{me}\n{company}",
+        "Then": "mark_reminder_sent"
       },
       "purchases": {
         "Party": "pur_sup_fk",
@@ -11608,6 +12876,112 @@
       "suppliers": {
         "Subject": "Question from {company}",
         "Body": "Hello,\n\nKind regards,\n{me}\n{company}"
+      }
+    }
+  },
+  "Schedules": {
+    "Log": {
+      "Resource": "schedule_log",
+      "Schedule": "scl_schedule",
+      "Status": "scl_status",
+      "Day": "scl_day",
+      "At": "scl_at",
+      "Person": "scl_usr_fk",
+      "Done": "scl_done",
+      "Failed": "scl_failed",
+      "Detail": "scl_detail"
+    },
+    "Page": "schedules",
+    "Items": {
+      "recurring_bills": {
+        "Label": "Recurring bills",
+        "Description": "Makes a bill on the day of each agreement with a supplier. It waits as a draft, or posts itself if the agreement says so.",
+        "Resource": "recurring_bills",
+        "Scope": "active",
+        "Do": "make_bill",
+        "Date": "rbl_next",
+        "Repeat": {
+          "Every": "rbl_every",
+          "Steps": {
+            "Week": "7d",
+            "Two weeks": "14d",
+            "Month": "1m",
+            "Quarter": "3m",
+            "Half year": "6m",
+            "Year": "12m"
+          },
+          "Day": "rbl_day",
+          "Until": "rbl_until",
+          "Last": {
+            "rbl_status": "Ended"
+          }
+        },
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/bills"
+      },
+      "recurring_invoices": {
+        "Label": "Recurring invoices",
+        "Description": "Makes an invoice on the day of each agreement with a customer. It waits as a draft, or posts itself if the agreement says so.",
+        "Resource": "recurring_invoices",
+        "Scope": "active",
+        "Do": "make_invoice",
+        "Date": "rin_next",
+        "Repeat": {
+          "Every": "rin_every",
+          "Steps": {
+            "Week": "7d",
+            "Two weeks": "14d",
+            "Month": "1m",
+            "Quarter": "3m",
+            "Half year": "6m",
+            "Year": "12m"
+          },
+          "Day": "rin_day",
+          "Until": "rin_until",
+          "Last": {
+            "rin_status": "Ended"
+          }
+        },
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/invoices"
+      },
+      "payment_reminders": {
+        "Label": "Payment reminders",
+        "Description": "Looks for customers with overdue invoices who got no reminder in the last two weeks, and puts them in the inbox. Nothing is written or sent until someone chooses Remind.",
+        "Resource": "accounts",
+        "Scope": "unproposed",
+        "Having": {
+          "invoice_parts": "overdue"
+        },
+        "Without": {
+          "reminders": "lately"
+        },
+        "Do": "propose_reminder",
+        "Every": "week",
+        "On": "monday",
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/aging?scope=to_remind"
+      },
+      "reminders_paid": {
+        "Label": "Reminders no longer needed",
+        "Description": "Takes customers who paid off the list of reminders to write.",
+        "Resource": "accounts",
+        "Scope": "to_remind",
+        "Without": {
+          "invoice_parts": "overdue"
+        },
+        "Do": "skip_reminder",
+        "Every": "day",
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/aging?scope=to_remind"
       }
     }
   }

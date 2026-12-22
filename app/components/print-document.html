@@ -3,7 +3,7 @@
 {{if eq $r "quotes"}}{{$name = "Quotation"}}{{$who = .quo_acc_fk}}{{$address = .quo_address}}{{if eq $state "Draft"}}{{$mark = "Draft"}}{{else if eq $state "Declined"}}{{$mark = "Declined"}}{{else if and (eq $state "Sent") (lt .quo_until (today 0))}}{{$mark = "Expired"}}{{end}}
 {{else if eq $r "orders"}}{{$name = "Order confirmation"}}{{$who = .sor_acc_fk}}{{$address = .sor_address}}{{if eq $state "Draft" "Cancelled"}}{{$mark = $state}}{{end}}
 {{else if eq $r "deliveries"}}{{$name = "Delivery note"}}{{$who = .dlv_acc_fk}}{{with record "orders" .dlv_sor_fk}}{{$address = .sor_address}}{{end}}
-{{else if eq $r "invoices"}}{{$who = .inv_acc_fk}}{{$address = .inv_address}}{{if eq $state "Void" "Paid" "Credited"}}{{$mark = $state}}{{end}}
+{{else if eq $r "invoices"}}{{$who = .inv_acc_fk}}{{$address = .inv_address}}{{if eq $state "Draft" "Cancelled" "Void" "Paid" "Credited"}}{{$mark = $state}}{{end}}
 {{else if eq $r "credits"}}{{$name = "Credit note"}}{{$who = .crd_acc_fk}}{{$address = .crd_address}}
 {{else}}{{$name = "Purchase order"}}{{$to = "suppliers"}}{{$who = .pur_sup_fk}}{{$address = .pur_address}}{{if eq $state "Requested"}}{{$mark = "Not approved"}}{{else if eq $state "Cancelled"}}{{$mark = $state}}{{end}}{{end}}
 {{$taxid := ""}}{{with record $to $who}}{{if eq $to "accounts"}}{{if not $address}}{{$address = .acc_address}}{{end}}{{$taxid = .acc_taxid}}{{else if not $address}}{{$address = .sup_address}}{{end}}{{end}}

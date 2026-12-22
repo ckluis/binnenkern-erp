@@ -64,7 +64,7 @@ func (a *suite) bin(product, warehouse int) float64 {
 }
 
 func TestWarehouses(t *testing.T) {
-	o := bk.Options{Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.DatabaseURL != "" {
 		o.File = ""
@@ -155,7 +155,7 @@ func TestWarehouses(t *testing.T) {
 }
 
 func TestTransfers(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
 	send := func(from, to int, product int, quantity string, status int) string {
@@ -192,7 +192,7 @@ func TestTransfers(t *testing.T) {
 }
 
 func TestReordering(t *testing.T) {
-	a := open(t, bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != "", Identities: []bk.Identity{
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != "", Identities: []bk.Identity{
 		{Login: "purchasing", User: 3, Role: "buyer", Secret: "buyer"},
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 	}})
@@ -237,7 +237,7 @@ func TestUpgradeToWarehouses(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	a.placesAgree()
 	has(t, a.get("/warehouses"), "Main warehouse", "In transit")
 	has(t, a.get("/api/products/8"), `"prd_onhand":10`, `"prd_needed":20`, `"prd_coming":15`)
@@ -246,6 +246,6 @@ func TestUpgradeToWarehouses(t *testing.T) {
 	has(t, a.act("reserve_order", 6, "", 200), `"sor_reserved":35`)
 	has(t, a.act("deliver_order", 6, `,"dlv_date":"2026-12-21"`, 200), `"sor_remaining":10`, `"sor_reserved":0`)
 	a.placesAgree()
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	a.placesAgree()
 }

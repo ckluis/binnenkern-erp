@@ -110,6 +110,14 @@
         "optional": true
       },
       {
+        "name": "acc_remind",
+        "label": "Reminder proposed",
+        "type": "date",
+        "description": "Day the weekly check found overdue invoices without a recent reminder.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "key": "segment",
         "name": "acc_segment",
         "type": "string",
@@ -2267,27 +2275,32 @@
         "name": "inv_name",
         "label": "Description",
         "type": "string",
-        "description": "Short title copied from the order.",
+        "description": "What the invoice is for. Copied from the order.",
         "limit": 256
       },
       {
         "name": "inv_status",
         "label": "Status",
         "type": "string",
-        "description": "Open until the balance is zero. An invoice that was credited before any payment ends as Credited.",
+        "description": "A draft counts once it is posted. Open until the balance is zero. An invoice that was credited before any payment ends as Credited.",
         "enum": [
+          "Draft",
           "Open",
           "Paid",
           "Void",
-          "Credited"
-        ]
+          "Credited",
+          "Cancelled"
+        ],
+        "default": "Draft"
       },
       {
         "name": "inv_sor_fk",
         "label": "Sales order",
         "type": "integer",
-        "description": "Order the invoice bills. An order delivered in parts has several invoices.",
-        "key": "order"
+        "description": "Order the invoice bills. Empty for an invoice without an order. An order delivered in parts has several invoices.",
+        "key": "order",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "inv_dlv_fk",
@@ -2296,7 +2309,8 @@
         "description": "Delivery this invoice bills. Empty for invoices from before deliveries were recorded.",
         "key": "delivery",
         "unique": true,
-        "optional": true
+        "optional": true,
+        "derived": true
       },
       {
         "name": "inv_acc_fk",
@@ -2306,16 +2320,35 @@
         "key": "account"
       },
       {
+        "name": "inv_rin_fk",
+        "label": "Recurring invoice",
+        "type": "integer",
+        "description": "Agreement that made this invoice.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "inv_auto",
+        "label": "Posts itself",
+        "type": "boolean",
+        "description": "Whether the agreement posts it without a review.",
+        "default": false,
+        "derived": true,
+        "from": "inv_rin_fk.rin_auto"
+      },
+      {
         "name": "inv_issued",
         "label": "Issued on",
         "type": "date",
-        "description": "Invoice date."
+        "description": "Invoice date. It is also the accounting date.",
+        "default": "$today"
       },
       {
         "name": "inv_due",
         "label": "Payment due",
         "type": "date",
-        "description": "Last day to pay without being late."
+        "description": "Last day to pay without being late.",
+        "default": "$in30days"
       },
       {
         "name": "inv_address",
@@ -2323,14 +2356,25 @@
         "type": "string",
         "description": "Address on the invoice when it was issued.",
         "limit": 400,
-        "optional": true
+        "optional": true,
+        "from": "inv_acc_fk.acc_address"
       },
       {
         "name": "inv_ter_fk",
         "label": "Payment terms",
         "type": "integer",
-        "description": "Terms that set the due dates. Copied from the order.",
-        "optional": true
+        "description": "Terms that set the due dates. Copied from the order or the customer.",
+        "optional": true,
+        "default": 1,
+        "from": "inv_acc_fk.acc_ter_usual_fk"
+      },
+      {
+        "name": "inv_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Used on every line instead of the tax of the product. Copied from the customer.",
+        "optional": true,
+        "from": "inv_acc_fk.acc_txc_own_fk"
       },
       {
         "name": "inv_subtotal",
@@ -2451,18 +2495,28 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "ivl_prd_fk",
+        "label": "Service",
+        "type": "integer",
+        "description": "Service from the catalog. Goods from stock are invoiced when they are delivered.",
+        "optional": true,
+        "fits": "services"
+      },
+      {
         "name": "ivl_dll_fk",
         "label": "Delivery line",
         "type": "integer",
         "description": "Delivery line this line bills. Empty for invoices from before deliveries were recorded.",
-        "optional": true
+        "optional": true,
+        "derived": true
       },
       {
         "name": "ivl_name",
         "label": "Description",
         "type": "string",
         "description": "What the customer receives. Copied from the product, then free to edit.",
-        "limit": 160
+        "limit": 160,
+        "from": "ivl_prd_fk.prd_name"
       },
       {
         "name": "ivl_quantity",
@@ -2478,7 +2532,8 @@
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "from": "ivl_prd_fk.prd_price"
       },
       {
         "name": "ivl_discount",
@@ -2502,7 +2557,8 @@
           "add": {
             "txc_name": "{txc_rate}% tax"
           }
-        }
+        },
+        "from": "ivl_inv_fk.inv_txc_fk, ivl_prd_fk.prd_txc_sell_fk"
       },
       {
         "name": "ivl_rate",
@@ -2511,14 +2567,17 @@
         "description": "Sales tax rate charged on this line.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "from": "ivl_txc_fk.txc_rate",
+        "derived": true
       },
       {
         "name": "ivl_lac_fk",
         "label": "Income account",
         "type": "integer",
         "description": "Ledger account credited for this line.",
-        "default": 4000
+        "default": 4000,
+        "from": "ivl_prd_fk.prd_lac_fk"
       },
       {
         "name": "ivl_amount",
@@ -2587,6 +2646,266 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "sum(crl_tax)"
+      }
+    ]
+  },
+  {
+    "route": "recurring_invoices",
+    "table": "recurring_invoice_rin",
+    "fields": [
+      {
+        "name": "rin_id",
+        "label": "Recurring invoice ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rin_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rin_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What each invoice is for.",
+        "limit": 256
+      },
+      {
+        "name": "rin_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Only an active agreement makes invoices.",
+        "enum": [
+          "Active",
+          "Paused",
+          "Ended"
+        ],
+        "default": "Active"
+      },
+      {
+        "name": "rin_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who gets the invoices.",
+        "key": "account"
+      },
+      {
+        "name": "rin_every",
+        "label": "Repeats every",
+        "type": "string",
+        "description": "Time from one date to the next.",
+        "enum": [
+          "Week",
+          "Two weeks",
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month"
+      },
+      {
+        "name": "rin_next",
+        "label": "Next invoice",
+        "type": "date",
+        "description": "Date of the next invoice. It moves on when that invoice is made.",
+        "optional": true,
+        "default": "$today"
+      },
+      {
+        "name": "rin_until",
+        "label": "Until",
+        "type": "date",
+        "description": "No invoice is made after this day. Leave it empty to go on until you end it.",
+        "optional": true
+      },
+      {
+        "name": "rin_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms that set the due dates. Copied from the customer.",
+        "default": 1,
+        "from": "rin_acc_fk.acc_ter_usual_fk"
+      },
+      {
+        "name": "rin_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Used on every line instead of the tax of the service. Copied from the customer.",
+        "optional": true,
+        "from": "rin_acc_fk.acc_txc_own_fk"
+      },
+      {
+        "name": "rin_auto",
+        "label": "Post without review",
+        "type": "boolean",
+        "description": "Posts each invoice as soon as it is made. Otherwise it waits as a draft.",
+        "default": false
+      },
+      {
+        "name": "rin_day",
+        "label": "Day of the month",
+        "type": "integer",
+        "description": "Keeps the date at the end of the month after a shorter month.",
+        "optional": true,
+        "derived": true,
+        "minimum": 1,
+        "maximum": 31
+      },
+      {
+        "name": "rin_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the lines before tax.",
+        "formula": "sum(rnl_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rin_tax",
+        "label": "Sales tax",
+        "type": "number",
+        "description": "Sum of the tax on every line.",
+        "formula": "sum(rnl_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rin_amount",
+        "label": "Each time",
+        "type": "number",
+        "description": "Subtotal plus sales tax of one invoice.",
+        "formula": "rin_subtotal + rin_tax",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rin_made",
+        "label": "Invoiced so far",
+        "type": "number",
+        "description": "Total of the issued invoices of this agreement.",
+        "formula": "sum(inv_amount, issued)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "recurring_invoice_lines",
+    "table": "recurring_invoice_line_rnl",
+    "fields": [
+      {
+        "name": "rnl_id",
+        "label": "Recurring invoice line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rnl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rnl_rin_fk",
+        "label": "Recurring invoice",
+        "type": "integer",
+        "description": "The recurring invoice this line belongs to."
+      },
+      {
+        "name": "rnl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "rnl_prd_fk",
+        "label": "Service",
+        "type": "integer",
+        "description": "Service from the catalog. Goods from stock are invoiced when they are delivered.",
+        "optional": true,
+        "fits": "services"
+      },
+      {
+        "name": "rnl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer receives. Copied from the product, then free to edit.",
+        "limit": 160,
+        "from": "rnl_prd_fk.prd_name"
+      },
+      {
+        "name": "rnl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "rnl_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price of one unit before discount and tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "from": "rnl_prd_fk.prd_price"
+      },
+      {
+        "name": "rnl_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage taken off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "rnl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on this line.",
+        "default": 1,
+        "from": "rnl_rin_fk.rin_txc_fk, rnl_prd_fk.prd_txc_sell_fk"
+      },
+      {
+        "name": "rnl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Rate of the tax code when the line was written.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "rnl_txc_fk.txc_rate",
+        "derived": true
+      },
+      {
+        "name": "rnl_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited for this line.",
+        "default": 4000,
+        "from": "rnl_prd_fk.prd_lac_fk"
+      },
+      {
+        "name": "rnl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price less discount, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rnl_quantity * rnl_price * (100 - rnl_discount) / 100"
+      },
+      {
+        "name": "rnl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sales tax on the line amount.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rnl_amount * rnl_rate / 100"
       }
     ]
   },
@@ -4308,6 +4627,23 @@
         "key": "supplier"
       },
       {
+        "name": "bil_rbl_fk",
+        "label": "Recurring bill",
+        "type": "integer",
+        "description": "Agreement that made this bill.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bil_auto",
+        "label": "Posts itself",
+        "type": "boolean",
+        "description": "Whether the agreement posts it without a review.",
+        "default": false,
+        "derived": true,
+        "from": "bil_rbl_fk.rbl_auto"
+      },
+      {
         "name": "bil_reference",
         "label": "Their invoice number",
         "type": "string",
@@ -4566,6 +4902,237 @@
     ]
   },
   {
+    "route": "recurring_bills",
+    "table": "recurring_bill_rbl",
+    "fields": [
+      {
+        "name": "rbl_id",
+        "label": "Recurring bill ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rbl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rbl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What each bill is for.",
+        "limit": 256
+      },
+      {
+        "name": "rbl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Only an active agreement makes bills.",
+        "enum": [
+          "Active",
+          "Paused",
+          "Ended"
+        ],
+        "default": "Active"
+      },
+      {
+        "name": "rbl_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who sends the bills.",
+        "key": "supplier"
+      },
+      {
+        "name": "rbl_every",
+        "label": "Repeats every",
+        "type": "string",
+        "description": "Time from one date to the next.",
+        "enum": [
+          "Week",
+          "Two weeks",
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month"
+      },
+      {
+        "name": "rbl_next",
+        "label": "Next bill",
+        "type": "date",
+        "description": "Date of the next bill. It moves on when that bill is made.",
+        "optional": true,
+        "default": "$today"
+      },
+      {
+        "name": "rbl_until",
+        "label": "Until",
+        "type": "date",
+        "description": "No bill is made after this day. Leave it empty to go on until you end it.",
+        "optional": true
+      },
+      {
+        "name": "rbl_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms that set the due dates. Copied from the supplier.",
+        "default": 1,
+        "from": "rbl_sup_fk.sup_ter_usual_fk"
+      },
+      {
+        "name": "rbl_auto",
+        "label": "Post without review",
+        "type": "boolean",
+        "description": "Posts each bill as soon as it is made. Otherwise it waits as a draft.",
+        "default": false
+      },
+      {
+        "name": "rbl_day",
+        "label": "Day of the month",
+        "type": "integer",
+        "description": "Keeps the date at the end of the month after a shorter month.",
+        "optional": true,
+        "derived": true,
+        "minimum": 1,
+        "maximum": 31
+      },
+      {
+        "name": "rbl_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Sum of the lines before tax.",
+        "formula": "sum(rbn_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rbl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Sum of the tax on every line.",
+        "formula": "sum(rbn_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rbl_amount",
+        "label": "Each time",
+        "type": "number",
+        "description": "Subtotal plus tax of one bill.",
+        "formula": "rbl_subtotal + rbl_tax",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rbl_made",
+        "label": "Billed so far",
+        "type": "number",
+        "description": "Total of the posted bills of this agreement.",
+        "formula": "sum(bil_amount, posted)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "recurring_bill_lines",
+    "table": "recurring_bill_line_rbn",
+    "fields": [
+      {
+        "name": "rbn_id",
+        "label": "Recurring bill line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rbn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rbn_rbl_fk",
+        "label": "Recurring bill",
+        "type": "integer",
+        "description": "The recurring bill this line belongs to."
+      },
+      {
+        "name": "rbn_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "rbn_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What is billed each time.",
+        "limit": 160
+      },
+      {
+        "name": "rbn_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "rbn_price",
+        "label": "Unit cost",
+        "type": "number",
+        "description": "Cost of one unit, including any tax the supplier charges.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rbn_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1
+      },
+      {
+        "name": "rbn_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Rate of the tax code when the line was written.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "rbn_txc_fk.txc_rate"
+      },
+      {
+        "name": "rbn_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Ledger account debited when the bill is posted.",
+        "default": 6000
+      },
+      {
+        "name": "rbn_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times unit cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rbn_quantity * rbn_price"
+      },
+      {
+        "name": "rbn_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Amount times the tax rate.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rbn_amount * rbn_rate / 100"
+      }
+    ]
+  },
+  {
     "route": "bill_parts",
     "table": "supplier_bill_part_blp",
     "fields": [
@@ -4693,6 +5260,14 @@
         "type": "date",
         "description": "New last day to pay, printed on the letter.",
         "default": "$in7days"
+      },
+      {
+        "name": "rmd_sent",
+        "label": "Sent on",
+        "type": "date",
+        "description": "Day the letter went out. Empty until someone sends it.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "rmd_address",
@@ -7015,6 +7590,87 @@
         "type": "string",
         "description": "The email. Words in braces, such as {first name}, are filled in.",
         "limit": 8000
+      }
+    ]
+  },
+  {
+    "route": "schedule_log",
+    "table": "schedule_log_scl",
+    "fields": [
+      {
+        "name": "scl_id",
+        "label": "Schedule entry ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "scl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "scl_schedule",
+        "label": "Schedule",
+        "type": "string",
+        "description": "Schedule this entry is about.",
+        "limit": 80
+      },
+      {
+        "name": "scl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What happened.",
+        "enum": [
+          "Running",
+          "Ran",
+          "Paused",
+          "Resumed"
+        ]
+      },
+      {
+        "name": "scl_day",
+        "label": "Day",
+        "type": "date",
+        "description": "Day the entry counts for."
+      },
+      {
+        "name": "scl_at",
+        "label": "At",
+        "type": "string",
+        "description": "UTC time of the last change.",
+        "limit": 40
+      },
+      {
+        "name": "scl_usr_fk",
+        "label": "By",
+        "type": "integer",
+        "description": "Person who ran, paused or started it. Empty when it ran by itself.",
+        "optional": true
+      },
+      {
+        "name": "scl_done",
+        "label": "Done",
+        "type": "integer",
+        "description": "Records it was done with.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "scl_failed",
+        "label": "Not done",
+        "type": "integer",
+        "description": "Records it could not be done with.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "scl_detail",
+        "label": "Reasons",
+        "type": "string",
+        "description": "Why records were not done.",
+        "limit": 4000,
+        "optional": true
       }
     ]
   }

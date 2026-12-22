@@ -19,7 +19,7 @@ func TestUpgrade(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/ledger"), "In balance", "Cost of sales", "Inventory")
 	has(t, a.get("/orders/3"), "Delivered")
 	has(t, a.get("/api/invoices/1"), `"inv_dlv_fk":null`)
@@ -29,7 +29,7 @@ func TestUpgrade(t *testing.T) {
 	has(t, a.do("POST", "/api/actions/deliver_order", `{"id":6,"version":2,"dlv_date":"2026-12-21"}`, 200), `"sor_status":"Delivered"`)
 	has(t, a.get("/orders/6"), "45 of 45", "DLV-1")
 	a.stockAgrees()
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/products/8"), `"prd_onhand":15`)
 	a.stockAgrees()
 }

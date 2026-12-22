@@ -10,7 +10,7 @@ import (
 )
 
 func TestQuotations(t *testing.T) {
-	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -95,7 +95,7 @@ func TestQuotations(t *testing.T) {
 }
 
 func TestPrintedDocuments(t *testing.T) {
-	a := open(t, bk.Options{Dir: demo(t), Password: "pass"})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Password: "pass"})
 	for path, words := range map[string][]string{
 		"quotes/3":     {"<title>QUO-3 Northwind</title>", "Quotation", "Jan 15, 2027", "Route data migration", "5%", "Terms", "Accepted for Northwind", "depots stay open"},
 		"quotes/2":     {`data-mark="Expired"`},
@@ -143,7 +143,7 @@ func TestUpgradeToQuotations(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/quotes"), "Nothing here yet")
 	has(t, a.get("/orders/1"), "Released")
 	has(t, a.get("/app/print/invoices/1"), "Your company", "Add your name and address", "Orbit Labs")
@@ -154,7 +154,7 @@ func TestUpgradeToQuotations(t *testing.T) {
 	a.do("POST", "/api/quotes", `{"quo_name":"First","quo_acc_fk":4,"quote_lines":[{"qul_prd_fk":1}]}`, 200)
 	a.do("POST", "/api/actions/send_quote", `{"id":1,"version":1}`, 200)
 	a.do("POST", "/api/actions/accept_quote", `{"id":1,"version":3}`, 200)
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/orders/7"), `"sor_quo_fk":1`, "5 Elm Street")
 	a.statementsAgree()
 }

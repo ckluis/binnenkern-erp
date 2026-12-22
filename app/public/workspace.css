@@ -391,7 +391,7 @@ document-actions,document-form,document-links{display:contents}
 .editing input::placeholder{color:#b4b7c2}
 .editing .num input{text-align:right;min-width:78px;font-variant-numeric:tabular-nums;appearance:textfield}
 .editing input::-webkit-inner-spin-button{display:none}
-.editing .pick{min-width:158px}.editing .wide{min-width:190px;width:34%}
+.editing .pick{min-width:132px}.editing .wide{min-width:150px;width:34%}
 .editing output{display:block;padding:0 10px;min-width:92px}
 .editing .grip button{padding:4px;cursor:grab;color:#a5a8b4;font-size:11px;min-width:24px}
 .editing tr:hover .grip button{font-size:0}.editing tr:hover .grip button:after{content:"⠿";font-size:14px}
@@ -416,7 +416,7 @@ document-actions,document-form,document-links{display:contents}
 .boxfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:2px}.boxfoot .outline{padding:5px 11px}
 .danger{background:#c2412f;color:white;font-weight:550;padding:5px 11px;border:1px solid #ab3626}.danger:hover{background:#a93525}
 .docstate{white-space:nowrap}
-.docstate:is([data-state=Draft],[data-state=Cancelled],[data-state=Void]){--dot:#9599a6;background:#f0f1f4;color:#5b5f6c}
+.docstate:is([data-state=Draft],[data-state=Cancelled],[data-state=Void],[data-state=Paused],[data-state=Ended]){--dot:#9599a6;background:#f0f1f4;color:#5b5f6c}
 .docstate:is([data-state=Received],[data-state=Approved]){--dot:#41a885;background:#e6f6ef;color:#20765a}
 .docstate[data-state="Partly paid"]{--dot:#4b8fd6;background:#e8f1fc;color:#285f9a}
 .docstate[data-state=Sent]{--dot:#8d8fa0;background:#f0f1f4;color:#5b5f6c}
@@ -690,3 +690,11 @@ a:not([href]){color:inherit;text-decoration:none;cursor:default}
 @media(max-width:640px){.lettermain :is(input:not([type=checkbox]),textarea){font-size:16px}.letterfoot{position:sticky;bottom:0;padding:10px 0;background:white}}
 .wordlist{display:flex;flex-wrap:wrap;gap:5px;align-items:center;font-size:12px;color:var(--dim);margin-top:-6px}.wordlist p{flex-basis:100%}.wordlist button{padding:2px 8px;border:1px solid var(--rule);border-radius:12px;background:white;color:#22242a}.wordlist button:hover{border-color:#aaa6e6;background:#fbfbff}.editor.texts textarea{min-height:240px;field-sizing:content}.prose{white-space:pre-line}
 .letterform>[data-error]{grid-column:1/-1}
+/* Recurring documents, schedules and several emails at once. */
+.nextdates{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.nextdates li{display:grid;gap:2px;border:1px solid var(--rule);border-radius:9px;padding:10px 12px;background:white}.nextdates b{display:block;padding:0;background:none;font-size:13px;font-weight:560}.nextdates small{color:var(--dim);font-size:12px}.nextdates li:first-child{border-color:#bfbff6;background:#f7f7ff}.nextdates[data-off]{opacity:.5}
+.schedules{padding:0 30px 40px}.schedule{border:1px solid var(--rule);border-radius:12px;padding:18px 20px;margin-bottom:14px;background:white;container:schedule/inline-size}.schedule header{display:flex;gap:20px;align-items:flex-start}.schedule header>div:first-child{flex:1;min-width:0}.schedule h2{font-size:15px;font-weight:600;letter-spacing:-.01em}.schedule header p{margin-top:4px;color:var(--dim);max-width:62ch;line-height:1.5}
+.scheduledo{display:flex;align-items:center;gap:8px;flex:none}.scheduledo .docstate{margin-right:6px}.schedule .figures{margin:16px 0 0}.schedule[data-off] :is(h2,.figures){opacity:.6}.schedule details{margin-top:14px}.schedule summary{cursor:pointer;color:var(--brand);font-size:13px;width:max-content}.schedule details .sheet{margin-top:10px}.schedule td small{display:block;margin-top:3px}
+.lower{text-transform:lowercase}.letterlist td small{display:block;margin-top:2px;font:12px/1.5 system-ui;overflow-wrap:anywhere}.letterlist td:last-child{text-align:right;white-space:nowrap}.letterlist td:last-child a{color:var(--brand)}.letterlist{max-height:460px;overflow:auto}
+@container schedule (max-width:640px){.schedule .figures.three{grid-template-columns:1fr}.schedule .figures.three div+div{border-left:0;border-top:1px solid var(--rule)}.schedule header{flex-direction:column;gap:12px}.scheduledo{flex-wrap:wrap}}
+@media(max-width:640px){.schedules{padding:0 14px 30px}.schedule{padding:15px}}
+.madesum{margin-left:8px;font-weight:400}

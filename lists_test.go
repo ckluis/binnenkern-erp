@@ -17,7 +17,7 @@ var filterName = regexp.MustCompile(`name="filter" value="([a-zA-Z_]+)"`)
 // Every list carries the same daily work: filters on any field, chosen
 // columns, saved views, a file, and actions on several rows.
 func TestDocumentLists(t *testing.T) {
-	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)
@@ -142,10 +142,10 @@ func TestUpgradeToLists(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/orders?where=sor_status:eq:Booked"), "Cold chain sensors")
 	a.do("POST", "/api/saved_views", `{"viw_name":"Mine","viw_page":"orders","viw_query":"scope=booked","viw_usr_fk":1,"viw_shared":false,"viw_removed":false}`, 200)
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/orders"), ">Mine</a>")
 	a.statementsAgree()
 }

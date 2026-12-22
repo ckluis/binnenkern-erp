@@ -65,7 +65,7 @@ func (a *suite) bankAgrees() {
 }
 
 func TestBank(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -239,7 +239,7 @@ func TestBankUpgrade(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/banks"), "Add your bank account")
 	has(t, a.get("/api/payments/6"), `"pay_advance":0`, `"pay_left":0`)
 	a.balancesAgree()
@@ -247,7 +247,7 @@ func TestBankUpgrade(t *testing.T) {
 	a.do("POST", "/import/bank_lines", `{"name":"d.csv","text":"Date,Description,Reference,Amount\n2026-12-19,SERVICE FEE,,-42.50\n2026-12-20,ARCWELL,ACH-9,9000\n","fixed":{"bkl_bnk_fk":1}}`, 200)
 	has(t, a.get("/banks/1"), "Select 2 sure matches")
 	a.do("POST", "/api/actions/match_line/each", `{"rows":[{"id":1,"version":1},{"id":2,"version":1}]}`, 200)
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/bank_lines/2"), `"bkl_status":"Matched"`)
 	a.bankAgrees()
 	a.balancesAgree()

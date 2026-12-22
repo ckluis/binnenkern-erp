@@ -63,7 +63,7 @@ func (a *suite) mark(do, item, until string) {
 }
 
 func TestInbox(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -85,7 +85,7 @@ func TestInbox(t *testing.T) {
 	for token, want := range map[string]string{
 		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive",
 		"buyer":   "purchases_to_approve reorder",
-		"finance": "invoices_late bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
+		"finance": "invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book",
 	} {
 		a.token = token
@@ -150,7 +150,7 @@ func TestUpgradeToInbox(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	a.placesAgree()
 	has(t, a.get("/invoices"), "Late ones")
 	box := a.inbox()
@@ -158,7 +158,7 @@ func TestUpgradeToInbox(t *testing.T) {
 		t.Fatalf("inbox %+v", box)
 	}
 	a.mark("snooze", "invoices_late/5", "2099-01-01")
-	a = open(t, bk.Options{Dir: "app", File: file})
+	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	if box = a.inbox(); box.has("invoices_late/5") || len(box.Snoozed) != 1 {
 		t.Fatal("the item did not stay put off")
 	}

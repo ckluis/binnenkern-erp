@@ -1,0 +1,9 @@
+{{$r := .route}}{{$p := prefix $r}}{{$state := index . (fieldname $r "status")}}{{$to := "bills"}}{{$q := "bil"}}{{if eq $r "recurring_invoices"}}{{$to = "invoices"}}{{$q = "inv"}}{{end}}{{$next := index . (fieldname $r "next")}}
+<h4 class="sub">Next dates</h4>
+{{if eq $state "Ended"}}<p class="nil">This has ended. Nothing more is made.</p>
+{{else if not $next}}<p class="nil">Set the next date to go on.</p>
+{{else}}{{if eq $state "Paused"}}<p class="reason warn">{{template "icon-clock"}}<span>Paused. Nothing is made until you start it again.</span></p>{{end}}
+<ol class="nextdates" {{if eq $state "Paused"}}data-off{{end}}>{{range $i, $day := upcoming $r .id 6}}<li><b>{{fullDate $day}}</b><small>{{if and (eq $i 0) (lt $day (today 1))}}Due now{{else}}In {{daysSince (today 0) $day}} days{{end}}</small></li>{{end}}</ol>{{end}}
+{{$made := orderBy (related (printf "%s_%s_fk" $q $p) .id) (printf "-%s_id" $q)}}<h4 class="sub">{{if eq $to "bills"}}Bills{{else}}Invoices{{end}} so far{{if index . (fieldname $r "made")}} <span class="quiet madesum">{{exact (fieldname $r "made") (index . (fieldname $r "made"))}} posted</span>{{end}}</h4>
+{{if $made}}<div class="sheet"><table class="lines"><tbody>{{range $i, $x := $made}}{{if lt $i 12}}{{$id := index $x (printf "%s_id" $q)}}<tr><td><a class="docnum" data-open href="/{{$to}}/{{$id}}">{{$q}}-{{$id}}</a></td><td>{{if eq $to "bills"}}{{date $x.bil_date}}{{else}}{{date $x.inv_issued}}{{end}}</td><td class="wide">{{template "document-state" (dict "route" $to "row" $x)}}</td><td class="num">{{exact (printf "%s_amount" $q) (index $x (printf "%s_amount" $q))}}</td></tr>{{end}}{{end}}</tbody></table></div>
+{{else}}<p class="nil">None yet. The first one is made on its day.</p>{{end}}

@@ -36,7 +36,7 @@ func (a *suite) receivablesHold() {
 }
 
 func TestCreditUse(t *testing.T) {
-	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)
@@ -176,7 +176,7 @@ func TestUpgradeCreditUse(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{Dir: "app", File: file})
+	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
 	a.receivablesHold()
 	a.payablesAgree()
 	has(t, a.get("/api/credits/2"), `"crd_used":0`, `"crd_balance":922.45`)
