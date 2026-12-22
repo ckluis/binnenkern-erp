@@ -36,12 +36,12 @@ func TestRoleScreens(t *testing.T) {
 		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
 		"buyer":   "purchases suppliers receipts returns products search",
 		"sales":   "quotes orders products deliveries search",
-		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods search",
+		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders search",
 	}
 	closed := map[string]string{
-		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities",
-		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today",
-		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders",
+		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders",
+		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders",
 		"finance": "accounts opportunities contacts forecast today",
 	}
 	for token, list := range pages {
@@ -74,7 +74,7 @@ func TestRoleScreens(t *testing.T) {
 					continue
 				}
 				if m[1] == "print" {
-					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.Contains(sheet, "Fieldwork Supply Co.") || strings.Contains(sheet, "no value") {
+					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.Contains(sheet, "Fieldwork Supply Co.") && !strings.Contains(sheet, "Nothing to print") || strings.Contains(sheet, "no value") {
 						t.Fatalf("%s gets a broken print from %s", token, path)
 					}
 					continue
@@ -105,32 +105,32 @@ func TestRoleScreens(t *testing.T) {
 	a.token = "buyer"
 	page := a.get("/create?resource=purchases")
 	has(t, page, "Request purchase", "Professional services")
-	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Spare tablets","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 200), `"pur_id":8`, `"pur_usr_fk":2`, `"pur_amount":2800`)
-	has(t, a.do("PATCH", "/api/purchases/8", `{"pur_version":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":5,"pul_price":700}]}`, 200), `"pur_amount":3500`)
-	has(t, a.get("/purchases/8"), "A colleague must approve this", "Save changes")
-	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":2}`, 403)
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Spare tablets","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 200), `"pur_id":9`, `"pur_usr_fk":2`, `"pur_amount":2800`)
+	has(t, a.do("PATCH", "/api/purchases/9", `{"pur_version":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":5,"pul_price":700}]}`, 200), `"pur_amount":3500`)
+	has(t, a.get("/purchases/9"), "A colleague must approve this", "Save changes")
+	a.do("POST", "/api/actions/approve_purchase", `{"id":9,"version":2}`, 403)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1}`, 403)
 	a.do("POST", "/api/postings", `{"jrn_name":"Mine"}`, 403)
 	a.do("PATCH", "/api/products/8", `{"prd_version":1,"prd_price":1}`, 403)
 	a.token = "lead"
-	a.do("PATCH", "/api/purchases/8", `{"pur_version":2,"pur_name":"Changed"}`, 422)
-	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":2}`, 200)
+	a.do("PATCH", "/api/purchases/9", `{"pur_version":2,"pur_name":"Changed"}`, 422)
+	a.do("POST", "/api/actions/approve_purchase", `{"id":9,"version":2}`, 200)
 
 	// Fulfillment drafts and receives, without a view of the bill.
 	a.token = "ops"
-	has(t, a.do("POST", "/api/actions/receive_purchase/preview", `{"id":8,"version":3}`, 200), `"problem":""`)
-	a.do("POST", "/api/actions/receive_purchase", `{"id":8,"version":3,"rcp_date":"2026-12-21"}`, 200)
-	page = a.get("/purchases/8")
+	has(t, a.do("POST", "/api/actions/receive_purchase/preview", `{"id":9,"version":3}`, 200), `"problem":""`)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":9,"version":3,"rcp_date":"2026-12-21"}`, 200)
+	page = a.get("/purchases/9")
 	if strings.Contains(page, "BIL-") || strings.Contains(page, "JRN-") {
 		t.Fatal("fulfillment sees the bill")
 	}
-	has(t, a.do("POST", "/api/orders", `{"sor_name":"Counter sale","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 200), `"sor_id":7`, `"sor_status":"Draft"`)
+	has(t, a.do("POST", "/api/orders", `{"sor_name":"Counter sale","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 200), `"sor_id":11`, `"sor_status":"Draft"`)
 	a.do("POST", "/api/purchases", `{"pur_name":"Mine","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 403)
 	a.do("PATCH", "/api/ledger/1000", `{"lac_version":1,"lac_name":"Mine"}`, 403)
 
 	// Finance posts entries but does not write orders.
 	a.token = "finance"
-	has(t, a.get("/bills/5"), "Spare tablets")
+	has(t, a.get("/bills/6"), "Spare tablets")
 	a.do("POST", "/api/postings", `{"jrn_name":"Bank fee","posting_lines":[{"jln_lac_fk":6100,"jln_debit":12},{"jln_lac_fk":1000,"jln_credit":12}]}`, 200)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 403)
 	has(t, a.get("/ledger"), "In balance")

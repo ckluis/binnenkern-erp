@@ -1,0 +1,13 @@
+{{$period := query "period"}}{{if not (periodName $period)}}{{$period = index (periods "year" 1) 0}}{{end}}{{$s := statement "receivable" .acc_id $period}}{{$us := single "company"}}{{$id := .acc_id}}
+{{$open := orderBy (scope (related "inv_acc_fk" $id) "invoices" "open") "inv_due"}}{{$credits := scope (related "crd_acc_fk" $id) "credits" "to_refund"}}{{$due := total $open "inv_balance"}}{{$has := total $credits "crd_balance"}}
+{{template "print-head" (dict "name" "Statement" "number" (periodName $period) "mark" "")}}
+<section class="parties"><div><h2>For</h2><strong>{{acc_name}}</strong>{{with .acc_address}}<p class="address">{{.}}</p>{{end}}</div>
+<dl><dt>Date</dt><dd>{{fullDate (today 0)}}</dd><dt>Customer</dt><dd>{{.number}}</dd><dt>Balance today</dt><dd>{{exact "inv_balance" (difference $due $has)}}</dd></dl></section>
+<h3>Your account</h3>
+<table class="items account"><thead><tr><th>Date</th><th>Document</th><th class="num">Charged</th><th class="num">Paid or credited</th><th class="num">Balance</th></tr></thead>
+<tbody><tr><td>{{if $s.from}}{{fullDate $s.from}}{{end}}</td><td>Opening balance</td><td class="num"></td><td class="num"></td><td class="num">{{exact "inv_amount" $s.opening}}</td></tr>
+{{range $s.rows}}<tr><td>{{fullDate .date}}</td><td>{{.label}} {{if eq .route "payments"}}{{.title}}{{else}}{{.number}}{{end}}</td><td class="num">{{if .plus}}{{exact "inv_amount" .plus}}{{end}}</td><td class="num">{{if .less}}{{exact "inv_amount" .less}}{{end}}</td><td class="num">{{exact "inv_amount" .balance}}</td></tr>{{end}}</tbody></table>
+<dl class="sums bk-keep"><div class="grand"><dt>Closing balance</dt><dd>{{exact "inv_amount" $s.closing}}</dd></div></dl>
+{{if $open}}<section class="bk-keep later"><h3>Still open today</h3><table class="items account"><thead><tr><th>Due</th><th>Invoice</th><th class="num">Total</th><th class="num">Days late</th><th class="num">Balance due</th></tr></thead><tbody>{{range $open}}{{$days := daysSince .inv_due}}<tr><td>{{fullDate .inv_due}}</td><td>INV-{{inv_id}}</td><td class="num">{{exact "inv_amount" .inv_amount}}</td><td class="num">{{if gt $days 0}}{{$days}}{{end}}</td><td class="num">{{exact "inv_balance" .inv_balance}}</td></tr>{{end}}{{range $credits}}<tr><td>{{fullDate .crd_date}}</td><td>Unused credit CRD-{{crd_id}}</td><td class="num">−{{exact "crd_amount" .crd_amount}}</td><td class="num"></td><td class="num">−{{exact "crd_balance" .crd_balance}}</td></tr>{{end}}</tbody></table>
+<dl class="sums"><div class="grand"><dt>Amount due</dt><dd>{{exact "inv_balance" (difference $due $has)}}</dd></div></dl></section>{{end}}
+{{if and $us $open}}{{with $us.cpy_bank}}<section class="words pay bk-keep"><h2>How to pay</h2><p>{{.}}</p></section>{{end}}{{end}}

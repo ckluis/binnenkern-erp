@@ -79,7 +79,7 @@ func (a *suite) statementsAgree() {
 }
 
 func TestStatementsAndClosing(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)

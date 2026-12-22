@@ -849,6 +849,17 @@
             "0"
           ]
         }
+      ],
+      "issued": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -2226,6 +2237,91 @@
         "cpy_bank",
         "cpy_terms"
       ]
+    },
+    {
+      "Title": "Split a customer payment",
+      "Terms": [
+        "split a customer payment",
+        "collect_account",
+        "customer paid several at once"
+      ],
+      "Tool": "act_collect_account",
+      "Answer": "Open the customer in Aging and record the payment. The amount covers the oldest invoice first. Change what each invoice gets if the customer said so. The parts have to add up to the amount.",
+      "Link": "/aging",
+      "Fields": [
+        "pay_amount",
+        "pml_amount",
+        "inv_balance"
+      ]
+    },
+    {
+      "Title": "Pay a supplier",
+      "Terms": [
+        "pay a supplier",
+        "settle_supplier",
+        "payment run"
+      ],
+      "Tool": "act_settle_supplier",
+      "Answer": "Open the supplier and record the payment, or tick several suppliers in Aging to settle each in full. Every supplier gets its own payment.",
+      "Link": "/aging?side=suppliers",
+      "Fields": [
+        "pay_amount",
+        "pml_amount",
+        "bil_balance"
+      ]
+    },
+    {
+      "Title": "Remind a customer to pay",
+      "Terms": [
+        "payment reminder",
+        "remind a customer",
+        "remind_account",
+        "dunning",
+        "chase a late payment"
+      ],
+      "Tool": "act_remind_account",
+      "Answer": "Tick the customers with overdue invoices in Aging and choose Remind. Each gets one letter with all of its overdue invoices. The wording gets firmer with each reminder. Print the letters and send them yourself.",
+      "Link": "/aging",
+      "Fields": [
+        "rmd_until",
+        "rmd_level",
+        "inv_reminders"
+      ]
+    },
+    {
+      "Title": "Overdue amounts by age",
+      "Terms": [
+        "aging",
+        "ageing",
+        "overdue by age",
+        "who owes us",
+        "aged receivables",
+        "aged payables"
+      ],
+      "Tool": "report_aging",
+      "Answer": "Aging shows what each customer owes by the days since each invoice was due, and the same for what you owe suppliers. Every amount opens the documents behind it.",
+      "Link": "/aging",
+      "Fields": [
+        "inv_balance",
+        "inv_due",
+        "bil_balance",
+        "bil_due"
+      ]
+    },
+    {
+      "Title": "Send a customer statement",
+      "Terms": [
+        "customer statement",
+        "statement of account",
+        "print a statement"
+      ],
+      "Answer": "Open the customer in Aging, choose a period and print the statement. It lists every invoice, payment and credit note with the balance after each. Tick several customers to print them together.",
+      "Link": "/aging",
+      "Fields": [
+        "inv_amount",
+        "pay_amount",
+        "crd_amount"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2500,6 +2596,64 @@
         }
       },
       "Metrics": {}
+    },
+    "aging": {
+      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each document was due. Credits that are not used yet are listed on their own.",
+      "Collections": {
+        "receivable": {
+          "Resource": "invoices",
+          "Scope": "open",
+          "Sum": "inv_balance",
+          "Groups": [
+            "inv_acc_fk"
+          ],
+          "Ages": {
+            "Date": "inv_due",
+            "Days": [
+              0,
+              30,
+              60,
+              90
+            ],
+            "First": "Not due"
+          }
+        },
+        "payable": {
+          "Resource": "bills",
+          "Scope": "open",
+          "Sum": "bil_balance",
+          "Groups": [
+            "bil_sup_fk"
+          ],
+          "Ages": {
+            "Date": "bil_due",
+            "Days": [
+              0,
+              30,
+              60,
+              90
+            ],
+            "First": "Not due"
+          }
+        },
+        "credits": {
+          "Resource": "credits",
+          "Scope": "to_refund",
+          "Sum": "crd_balance",
+          "Groups": [
+            "crd_acc_fk"
+          ]
+        },
+        "supplier_credits": {
+          "Resource": "returns",
+          "Scope": "to_receive",
+          "Sum": "ret_balance",
+          "Groups": [
+            "ret_sup_fk"
+          ]
+        }
+      },
+      "Metrics": {}
     }
   },
   "Actions": {
@@ -2710,7 +2864,8 @@
         "Values": {
           "pay_inv_fk": "$inv_id",
           "pay_direction": "Received",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_acc_fk": "$inv_acc_fk"
         }
       },
       "Batch": true
@@ -2754,7 +2909,8 @@
         "Values": {
           "pay_bil_fk": "$bil_id",
           "pay_direction": "Sent",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_sup_fk": "$bil_sup_fk"
         }
       },
       "Batch": true
@@ -2899,7 +3055,8 @@
         "Values": {
           "pay_crd_fk": "$crd_id",
           "pay_direction": "Sent",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_acc_fk": "$crd_acc_fk"
         }
       },
       "Batch": true
@@ -2969,7 +3126,8 @@
         "Values": {
           "pay_ret_fk": "$ret_id",
           "pay_direction": "Received",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_sup_fk": "$ret_sup_fk"
         }
       },
       "Batch": true
@@ -3086,6 +3244,115 @@
       "Scope": "revisable",
       "Set": {
         "quo_status": "Draft"
+      }
+    },
+    "collect_account": {
+      "Label": "Record payment",
+      "Description": "Record one confirmed payment for several invoices of this customer. It covers the oldest first, and you can change what each one gets. This posts cash against receivables. No funds move.",
+      "Resource": "accounts",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Batch": true,
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_acc_fk": "$acc_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        },
+        "Lines": [
+          {
+            "Into": "payment_lines",
+            "Each": "invoices",
+            "Link": "inv_acc_fk",
+            "Scope": "open",
+            "Sort": "inv_due",
+            "Spread": "pay_amount",
+            "Inputs": [
+              "pml_amount"
+            ],
+            "Nonzero": "pml_amount",
+            "Values": {
+              "pml_inv_paid_fk": "$inv_id",
+              "pml_open": "$inv_balance",
+              "pml_amount": "$inv_balance"
+            }
+          }
+        ]
+      }
+    },
+    "settle_supplier": {
+      "Label": "Record payment",
+      "Description": "Record one confirmed payment for several bills of this supplier. It covers the oldest first, and you can change what each one gets. This posts payables against cash. No funds move.",
+      "Resource": "suppliers",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Batch": true,
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_sup_fk": "$sup_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted"
+        },
+        "Lines": [
+          {
+            "Into": "payment_lines",
+            "Each": "bills",
+            "Link": "bil_sup_fk",
+            "Scope": "open",
+            "Sort": "bil_due",
+            "Spread": "pay_amount",
+            "Inputs": [
+              "pml_amount"
+            ],
+            "Nonzero": "pml_amount",
+            "Values": {
+              "pml_bil_paid_fk": "$bil_id",
+              "pml_open": "$bil_balance",
+              "pml_amount": "$bil_balance"
+            }
+          }
+        ]
+      }
+    },
+    "remind_account": {
+      "Label": "Remind",
+      "Description": "Write one letter that lists every overdue invoice of this customer. Print it or save it as a PDF, and send it yourself.",
+      "Resource": "accounts",
+      "Batch": true,
+      "Inputs": [
+        "rmd_until"
+      ],
+      "Creates": {
+        "Create": "reminders",
+        "Values": {
+          "rmd_acc_fk": "$acc_id",
+          "rmd_status": "Posted",
+          "rmd_name": "$acc_name",
+          "rmd_address": "$acc_address"
+        },
+        "Lines": [
+          {
+            "Into": "reminder_lines",
+            "Each": "invoices",
+            "Link": "inv_acc_fk",
+            "Scope": "overdue",
+            "Sort": "inv_due",
+            "Values": {
+              "rml_inv_fk": "$inv_id",
+              "rml_due": "$inv_due",
+              "rml_amount": "$inv_balance",
+              "rml_before": "$inv_reminders"
+            }
+          }
+        ]
       }
     }
   },
@@ -3252,7 +3519,8 @@
         "return_uses",
         "periods",
         "company",
-        "quotes"
+        "quotes",
+        "reminders"
       ],
       "Actions": [
         "collect_invoice",
@@ -3264,14 +3532,18 @@
         "refund_return",
         "use_credit",
         "use_return",
-        "close_again"
+        "close_again",
+        "collect_account",
+        "settle_supplier",
+        "remind_account"
       ],
       "Reports": [
         "working_capital",
         "trial_balance",
         "stock",
         "income",
-        "balance"
+        "balance",
+        "aging"
       ],
       "Pages": [
         "orders",
@@ -3293,7 +3565,9 @@
         "balance",
         "periods",
         "quotes",
-        "company"
+        "company",
+        "aging",
+        "reminders"
       ],
       "Create": [
         "postings",
@@ -4221,6 +4495,88 @@
           "Do": "win_deal"
         }
       ]
+    },
+    "collect_account_documents": {
+      "Resource": "accounts",
+      "On": "collect_account",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$acc_name",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_inv_paid_fk",
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "settle_supplier_documents": {
+      "Resource": "suppliers",
+      "On": "settle_supplier",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$sup_name",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1000,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_bil_paid_fk",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -4530,6 +4886,30 @@
       "role": "sales",
       "expect": "available",
       "tool": "act_revise_quote"
+    },
+    "collect_account": {
+      "question": "Split a customer payment",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_collect_account"
+    },
+    "settle_supplier": {
+      "question": "Pay a supplier",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_settle_supplier"
+    },
+    "remind_account": {
+      "question": "Remind a customer to pay",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_remind_account"
+    },
+    "aging": {
+      "question": "Overdue amounts by age",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_aging"
     }
   },
   "Stewards": {
@@ -5106,6 +5486,43 @@
     },
     "company": {
       "Title": "cpy_name"
+    },
+    "reminders": {
+      "Title": "rmd_name",
+      "State": "rmd_status",
+      "Value": "rmd_amount",
+      "Columns": [
+        "rmd_acc_fk",
+        "rmd_date",
+        "rmd_until",
+        "rmd_address"
+      ],
+      "Totals": [
+        "rmd_amount"
+      ],
+      "List": [
+        "rmd_date",
+        "rmd_acc_fk",
+        "rmd_status",
+        "rmd_until",
+        "rmd_amount"
+      ]
+    },
+    "reminder_lines": {
+      "Columns": [
+        "rml_inv_fk",
+        "rml_due",
+        "rml_before",
+        "rml_amount"
+      ]
+    },
+    "payment_lines": {
+      "Columns": [
+        "pml_inv_paid_fk",
+        "pml_bil_paid_fk",
+        "pml_open",
+        "pml_amount"
+      ]
     }
   },
   "Quality": {
@@ -5224,7 +5641,8 @@
         "Paid": [
           "collect_invoice",
           "credit_invoice",
-          "use_credit"
+          "use_credit",
+          "collect_account"
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice"
@@ -5291,7 +5709,8 @@
         "Paid": [
           "settle_bill",
           "return_receipt",
-          "use_return"
+          "use_return",
+          "settle_supplier"
         ],
         "Credited": "return_receipt"
       },
@@ -5460,6 +5879,16 @@
         "quo_notes"
       ],
       "Creator": "quo_usr_owner_fk"
+    },
+    "rmd_status": {
+      "Resource": "reminders",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -5525,6 +5954,17 @@
       "Parent": "quotes",
       "Link": "qul_quo_fk",
       "Position": "qul_position",
+      "Minimum": 1
+    },
+    "payment_lines": {
+      "Parent": "payments",
+      "Link": "pml_pay_fk",
+      "Position": "pml_position"
+    },
+    "reminder_lines": {
+      "Parent": "reminders",
+      "Link": "rml_rmd_fk",
+      "Position": "rml_position",
       "Minimum": 1
     }
   },
@@ -5611,6 +6051,116 @@
       "Component": "print-document",
       "Paper": "Letter",
       "Name": "pur_sup_fk"
+    },
+    "accounts": {
+      "Component": "print-statement",
+      "Paper": "Letter",
+      "Name": "acc_name",
+      "Page": "aging"
+    },
+    "reminders": {
+      "Component": "print-reminder",
+      "Paper": "Letter",
+      "Name": "rmd_name"
+    }
+  },
+  "Statements": {
+    "receivable": {
+      "Description": "Invoices, payments, credit notes and refunds of one customer.",
+      "Party": "accounts",
+      "Entries": [
+        {
+          "Resource": "invoices",
+          "Scope": "issued",
+          "Party": [
+            "inv_acc_fk"
+          ],
+          "Date": "inv_issued",
+          "Amount": "inv_amount",
+          "Label": "Invoice"
+        },
+        {
+          "Resource": "credits",
+          "Party": [
+            "crd_acc_fk"
+          ],
+          "Date": "crd_date",
+          "Amount": "crd_amount",
+          "Less": true,
+          "Label": "Credit note"
+        },
+        {
+          "Resource": "payments",
+          "Scope": "received",
+          "Party": [
+            "pay_acc_fk",
+            "pay_inv_fk.inv_acc_fk"
+          ],
+          "Date": "pay_date",
+          "Amount": "pay_amount",
+          "Less": true,
+          "Label": "Payment"
+        },
+        {
+          "Resource": "payments",
+          "Scope": "sent",
+          "Party": [
+            "pay_acc_fk",
+            "pay_crd_fk.crd_acc_fk"
+          ],
+          "Date": "pay_date",
+          "Amount": "pay_amount",
+          "Label": "Refund"
+        }
+      ]
+    },
+    "payable": {
+      "Description": "Bills, payments, returns and refunds of one supplier.",
+      "Party": "suppliers",
+      "Entries": [
+        {
+          "Resource": "bills",
+          "Party": [
+            "bil_sup_fk"
+          ],
+          "Date": "bil_rcp_fk.rcp_date",
+          "Amount": "bil_amount",
+          "Label": "Bill"
+        },
+        {
+          "Resource": "returns",
+          "Party": [
+            "ret_sup_fk"
+          ],
+          "Date": "ret_date",
+          "Amount": "ret_amount",
+          "Less": true,
+          "Label": "Return"
+        },
+        {
+          "Resource": "payments",
+          "Scope": "sent",
+          "Party": [
+            "pay_sup_fk",
+            "pay_bil_fk.bil_sup_fk"
+          ],
+          "Date": "pay_date",
+          "Amount": "pay_amount",
+          "Less": true,
+          "Label": "Payment"
+        },
+        {
+          "Resource": "payments",
+          "Scope": "received",
+          "Party": [
+            "pay_sup_fk",
+            "pay_ret_fk.ret_sup_fk"
+          ],
+          "Date": "pay_date",
+          "Amount": "pay_amount",
+          "Label": "Refund"
+        }
+      ]
     }
   }
 }

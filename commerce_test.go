@@ -10,7 +10,7 @@ import (
 )
 
 func TestCommerce(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -92,7 +92,7 @@ func TestCommerce(t *testing.T) {
 }
 
 func TestCommerceRoles(t *testing.T) {
-	a := open(t, bk.Options{Dir: "app", Identities: []bk.Identity{
+	a := open(t, bk.Options{Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},

@@ -10,7 +10,7 @@ import (
 )
 
 func TestQuotations(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -95,7 +95,7 @@ func TestQuotations(t *testing.T) {
 }
 
 func TestPrintedDocuments(t *testing.T) {
-	a := open(t, bk.Options{Dir: "app", Password: "pass"})
+	a := open(t, bk.Options{Dir: demo(t), Password: "pass"})
 	for path, words := range map[string][]string{
 		"quotes/3":     {"<title>QUO-3 Northwind</title>", "Quotation", "Jan 15, 2027", "Route data migration", "5%", "Terms", "Accepted for Northwind", "depots stay open"},
 		"quotes/2":     {`data-mark="Expired"`},

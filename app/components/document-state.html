@@ -1,5 +1,6 @@
 {{$r := .route}}{{$row := .row}}{{$state := index $row (presentation $r).State}}{{$shown := $state}}
 {{if eq $state "Open"}}{{if eq $r "invoices"}}{{if or (gt $row.inv_paid 0.0) (gt $row.inv_used 0.0)}}{{$shown = "Partly paid"}}{{end}}{{else if eq $r "bills"}}{{if or (gt $row.bil_paid 0.0) (gt $row.bil_used 0.0)}}{{$shown = "Partly paid"}}{{end}}{{end}}
+{{else if eq $r "reminders"}}{{$open := false}}{{range lines "reminder_lines" $row.rmd_id}}{{with .links.rml_inv_fk}}{{if eq .inv_status "Open"}}{{$open = true}}{{end}}{{end}}{{end}}{{if not $open}}{{$shown = "Settled"}}{{else if gt $row.rmd_level 2.0}}{{$shown = "Final reminder"}}{{else if gt $row.rmd_level 1.0}}{{$shown = "Second reminder"}}{{else}}{{$shown = "First reminder"}}{{end}}
 {{else if eq $r "quotes"}}{{if and (eq $state "Sent") (lt $row.quo_until (today 0))}}{{$shown = "Expired"}}{{end}}
 {{else if eq $r "credits"}}{{if gt $row.crd_balance 0.0}}{{$shown = "Refund due"}}{{else if gt $row.crd_used 0.0}}{{$shown = "Used"}}{{else if gt $row.crd_refunded 0.0}}{{$shown = "Refunded"}}{{else}}{{$shown = "Credited"}}{{end}}
 {{else if eq $r "returns"}}{{if gt $row.ret_balance 0.0}}{{$shown = "Refund due"}}{{else if gt $row.ret_used 0.0}}{{$shown = "Used"}}{{else if gt $row.ret_refunded 0.0}}{{$shown = "Refunded"}}{{else}}{{$shown = "Returned"}}{{end}}

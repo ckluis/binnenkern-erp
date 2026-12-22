@@ -17,7 +17,7 @@ var filterName = regexp.MustCompile(`name="filter" value="([a-zA-Z_]+)"`)
 // Every list carries the same daily work: filters on any field, chosen
 // columns, saved views, a file, and actions on several rows.
 func TestDocumentLists(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)

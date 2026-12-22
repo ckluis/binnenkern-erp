@@ -10,7 +10,7 @@ import (
 )
 
 func TestReturns(t *testing.T) {
-	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
 	worth := a.stockAgrees()
@@ -92,7 +92,7 @@ func TestReturns(t *testing.T) {
 }
 
 func TestReturnRoles(t *testing.T) {
-	a := open(t, bk.Options{Dir: "app", Identities: []bk.Identity{
+	a := open(t, bk.Options{Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
 	}})

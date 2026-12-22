@@ -139,7 +139,7 @@
       "version": 1
     },
     "Resource": "orders",
-    "ID": 7,
+    "ID": 11,
     "Expect": {
       "sor_amount": 185000,
       "sor_opp_fk": 100,
@@ -152,11 +152,11 @@
         "User": 2,
         "Action": "book_order",
         "Input": {
-          "id": 7,
+          "id": 11,
           "version": 1
         },
         "Resource": "orders",
-        "ID": 7,
+        "ID": 11,
         "Expect": {
           "sor_status": "Booked"
         },
@@ -167,11 +167,11 @@
         "User": 2,
         "Action": "release_order",
         "Input": {
-          "id": 7,
+          "id": 11,
           "version": 2
         },
         "Resource": "orders",
-        "ID": 7,
+        "ID": 11,
         "Expect": {
           "sor_status": "Released"
         },
@@ -182,12 +182,12 @@
         "User": 2,
         "Action": "deliver_order",
         "Input": {
-          "id": 7,
+          "id": 11,
           "version": 3,
           "dlv_date": "2026-12-20"
         },
         "Resource": "invoices",
-        "ID": 5,
+        "ID": 9,
         "Expect": {
           "inv_amount": 185000,
           "inv_balance": 185000
@@ -199,14 +199,14 @@
         "User": 2,
         "Action": "collect_invoice",
         "Input": {
-          "id": 5,
+          "id": 9,
           "version": 1,
           "pay_amount": 85000,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-100"
         },
         "Resource": "invoices",
-        "ID": 5,
+        "ID": 9,
         "Expect": {
           "inv_balance": 100000,
           "inv_status": "Open"
@@ -218,14 +218,14 @@
         "User": 2,
         "Action": "collect_invoice",
         "Input": {
-          "id": 5,
+          "id": 9,
           "version": 2,
           "pay_amount": 100000,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-102"
         },
         "Resource": "invoices",
-        "ID": 5,
+        "ID": 9,
         "Expect": {
           "inv_balance": 0,
           "inv_status": "Paid"
@@ -274,7 +274,7 @@
           "rcp_date": "2026-12-20"
         },
         "Resource": "bills",
-        "ID": 5,
+        "ID": 6,
         "Expect": {
           "bil_amount": 12500
         },
@@ -285,14 +285,14 @@
         "User": 2,
         "Action": "settle_bill",
         "Input": {
-          "id": 5,
+          "id": 6,
           "version": 1,
           "pay_amount": 12500,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-101"
         },
         "Resource": "bills",
-        "ID": 5,
+        "ID": 6,
         "Expect": {
           "bil_status": "Paid",
           "bil_balance": 0
@@ -638,6 +638,80 @@
         "Expect": {
           "bil_used": 180,
           "bil_balance": 11745
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Collect one payment for two invoices": {
+    "Role": "fulfillment",
+    "User": 2,
+    "Action": "collect_account",
+    "Input": {
+      "id": 5,
+      "version": 1,
+      "pay_amount": 9000,
+      "pay_date": "2026-12-21",
+      "pay_reference": "SET-200"
+    },
+    "Resource": "invoices",
+    "ID": 7,
+    "Expect": {
+      "inv_balance": 8000
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "collect_account",
+        "Input": {
+          "id": 5,
+          "version": 1,
+          "pay_amount": 900000,
+          "pay_date": "2026-12-21",
+          "pay_reference": "SET-200"
+        },
+        "Resource": "invoices",
+        "ID": 7,
+        "Expect": {
+          "inv_balance": 8000
+        },
+        "Reject": true
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "remind_account",
+        "Input": {
+          "id": 5,
+          "version": 1,
+          "rmd_until": "2027-01-05"
+        },
+        "Resource": "reminders",
+        "ID": 3,
+        "Expect": {
+          "rmd_level": 1
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "collect_account",
+        "Input": {
+          "id": 5,
+          "version": 2,
+          "pay_amount": 9000,
+          "pay_date": "2026-12-21",
+          "pay_reference": "SET-200"
+        },
+        "Resource": "invoices",
+        "ID": 7,
+        "Expect": {
+          "inv_balance": 0,
+          "inv_status": "Paid",
+          "inv_reminders": 1
         },
         "Reject": false
       }

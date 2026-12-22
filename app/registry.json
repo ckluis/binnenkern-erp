@@ -1696,7 +1696,7 @@
         "description": "Sum of recorded payments.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount)"
       },
       {
         "name": "inv_credited",
@@ -1732,6 +1732,14 @@
         "description": "Units on all lines that a credit note can still cover.",
         "minimum": 0,
         "formula": "sum(ivl_left)"
+      },
+      {
+        "name": "inv_reminders",
+        "label": "Reminders",
+        "type": "integer",
+        "description": "How many payment reminders named this invoice.",
+        "minimum": 0,
+        "formula": "sum(rml_count)"
       }
     ]
   },
@@ -3435,7 +3443,7 @@
         "description": "Sum of recorded payments.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount)"
       },
       {
         "name": "bil_credited",
@@ -3554,6 +3562,153 @@
     ]
   },
   {
+    "route": "reminders",
+    "table": "payment_reminder_rmd",
+    "fields": [
+      {
+        "name": "rmd_id",
+        "label": "Payment reminder ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rmd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rmd_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A reminder is a letter and does not change once written.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "rmd_name",
+        "label": "Customer name",
+        "type": "string",
+        "description": "Name of the customer when the letter was written.",
+        "limit": 160
+      },
+      {
+        "name": "rmd_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who is reminded.",
+        "key": "account"
+      },
+      {
+        "name": "rmd_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Date printed on the letter.",
+        "default": "$today"
+      },
+      {
+        "name": "rmd_until",
+        "label": "Pay by",
+        "type": "date",
+        "description": "New last day to pay, printed on the letter.",
+        "default": "$in7days"
+      },
+      {
+        "name": "rmd_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Address on the letter when it was written.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "rmd_level",
+        "label": "Reminder number",
+        "type": "integer",
+        "description": "One more than the most reminders any of its invoices had before. The wording gets firmer with it.",
+        "minimum": 1,
+        "formula": "highest(rml_before) + 1"
+      },
+      {
+        "name": "rmd_amount",
+        "label": "Total due",
+        "type": "number",
+        "description": "Balance of the overdue invoices on the day of the letter.",
+        "formula": "sum(rml_amount)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "reminder_lines",
+    "table": "payment_reminder_line_rml",
+    "fields": [
+      {
+        "name": "rml_id",
+        "label": "Reminder line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rml_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rml_rmd_fk",
+        "label": "Payment reminder",
+        "type": "integer",
+        "description": "The reminder this line belongs to."
+      },
+      {
+        "name": "rml_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the letter."
+      },
+      {
+        "name": "rml_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "The overdue invoice."
+      },
+      {
+        "name": "rml_due",
+        "label": "Was due",
+        "type": "date",
+        "description": "Day the invoice had to be paid."
+      },
+      {
+        "name": "rml_amount",
+        "label": "Still due",
+        "type": "number",
+        "description": "Balance on the day of the letter.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rml_before",
+        "label": "Earlier reminders",
+        "type": "integer",
+        "description": "Reminders that named this invoice before.",
+        "minimum": 0
+      },
+      {
+        "name": "rml_count",
+        "label": "Counts as",
+        "type": "integer",
+        "description": "Adds one to the reminders of the invoice.",
+        "minimum": 1,
+        "maximum": 1,
+        "default": 1
+      }
+    ]
+  },
+  {
     "route": "payments",
     "table": "payment_pay",
     "fields": [
@@ -3614,6 +3769,22 @@
         "minimum": 0
       },
       {
+        "name": "pay_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who paid, or who was refunded.",
+        "key": "account",
+        "optional": true
+      },
+      {
+        "name": "pay_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Supplier who was paid, or who refunded.",
+        "key": "supplier",
+        "optional": true
+      },
+      {
         "name": "pay_inv_fk",
         "label": "Invoice",
         "type": "integer",
@@ -3644,6 +3815,66 @@
         "description": "The return a supplier paid back.",
         "key": "return",
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "payment_lines",
+    "table": "payment_line_pml",
+    "fields": [
+      {
+        "name": "pml_id",
+        "label": "Payment line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pml_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pml_pay_fk",
+        "label": "Payment",
+        "type": "integer",
+        "description": "The payment this line belongs to."
+      },
+      {
+        "name": "pml_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the payment."
+      },
+      {
+        "name": "pml_inv_paid_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Customer invoice this part pays.",
+        "optional": true
+      },
+      {
+        "name": "pml_bil_paid_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Supplier bill this part pays.",
+        "optional": true
+      },
+      {
+        "name": "pml_open",
+        "label": "Was still due",
+        "type": "number",
+        "description": "Balance of the document before this payment.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pml_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Part of the payment for this document.",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
