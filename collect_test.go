@@ -33,6 +33,7 @@ func (a *suite) balancesAgree() {
 	if e := json.Unmarshal([]byte(a.get("/api/reports/aging")), &aging); e != nil {
 		a.t.Fatal(e)
 	}
+	deposits := list("payments")
 	for _, x := range []struct{ name, collection, parties, id, docs, party, status, balance, credits, creditor, left string }{
 		{"receivable", "receivable", "accounts", "acc_id", "invoices", "inv_acc_fk", "inv_status", "inv_balance", "credits", "crd_acc_fk", "crd_balance"},
 		{"payable", "payable", "suppliers", "sup_id", "bills", "bil_sup_fk", "bil_status", "bil_balance", "returns", "ret_sup_fk", "ret_balance"},
@@ -49,6 +50,11 @@ func (a *suite) balancesAgree() {
 			for _, c := range credits {
 				if c[x.creditor] == party[x.id] {
 					want -= c[x.left].(float64)
+				}
+			}
+			for _, p := range deposits {
+				if p["pay_"+x.party[4:]] == party[x.id] {
+					want -= p["pay_left"].(float64)
 				}
 			}
 			var s struct{ Closing float64 }
@@ -95,7 +101,7 @@ func TestCollecting(t *testing.T) {
 
 	// One payment covers the oldest invoice first and leaves the rest open.
 	has(t, a.get("/aging/5"), "Clinic onboarding", "Clinic tablet rollout", "Record payment", "Remind", "data-spread", "data-part")
-	has(t, a.do("POST", "/api/actions/collect_account", `{"id":5,"version":1,"pay_amount":27890.27,"pay_date":"`+today+`","pay_reference":"ACH-1"}`, 422), "the lines add up to 27890.26")
+	has(t, a.do("POST", "/api/actions/collect_account/preview", `{"id":5,"version":1,"pay_amount":27890.27,"pay_date":"`+today+`","pay_reference":"ACH-1"}`, 200), `"pay_advance"`, "$0.01")
 	a.do("POST", "/api/actions/collect_account", `{"id":5,"version":1,"pay_amount":100,"pay_date":"2026-10-15","pay_reference":"ACH-1"}`, 422)
 	a.do("POST", "/api/actions/collect_account", `{"id":5,"version":1,"pay_amount":10000,"pay_date":"`+today+`","pay_reference":"ACH-1"}`, 200)
 	has(t, a.get("/api/invoices/7"), `"inv_status":"Paid"`, `"inv_balance":0`)

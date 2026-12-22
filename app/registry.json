@@ -1696,7 +1696,7 @@
         "description": "Sum of recorded payments.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount) + sum(pml_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)"
       },
       {
         "name": "inv_credited",
@@ -3443,7 +3443,7 @@
         "description": "Sum of recorded payments.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount) + sum(pml_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)"
       },
       {
         "name": "bil_credited",
@@ -3769,6 +3769,24 @@
         "minimum": 0
       },
       {
+        "name": "pay_advance",
+        "label": "Kept as deposit",
+        "type": "number",
+        "description": "Part of the payment that no document takes yet.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pay_left",
+        "label": "Deposit left",
+        "type": "number",
+        "description": "Deposit that is still there to use or to pay back.",
+        "formula": "pay_advance - sum(dpu_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "pay_acc_fk",
         "label": "Customer",
         "type": "integer",
@@ -3814,6 +3832,14 @@
         "type": "integer",
         "description": "The return a supplier paid back.",
         "key": "return",
+        "optional": true
+      },
+      {
+        "name": "pay_pay_deposit_fk",
+        "label": "Pays back deposit of",
+        "type": "integer",
+        "description": "Earlier payment whose deposit this one pays back.",
+        "key": "deposit",
         "optional": true
       }
     ]
@@ -3873,6 +3899,121 @@
         "label": "Amount",
         "type": "number",
         "description": "Part of the payment for this document.",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "deposit_uses",
+    "table": "deposit_use_dpu",
+    "fields": [
+      {
+        "name": "dpu_id",
+        "label": "Deposit use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dpu_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dpu_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A use is final once posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "dpu_pay_fk",
+        "label": "Payment",
+        "type": "integer",
+        "description": "The payment this deposit comes from.",
+        "key": "payment"
+      },
+      {
+        "name": "dpu_inv_paid_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Customer invoice this deposit pays. It has to be open and belong to the same customer.",
+        "key": "invoice",
+        "optional": true
+      },
+      {
+        "name": "dpu_bil_paid_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Supplier bill this deposit pays. It has to be open and come from the same supplier.",
+        "key": "bill",
+        "optional": true
+      },
+      {
+        "name": "dpu_date",
+        "label": "Used on",
+        "type": "date",
+        "description": "Day the deposit was used.",
+        "default": "$today"
+      },
+      {
+        "name": "dpu_before",
+        "label": "Deposit before",
+        "type": "number",
+        "description": "Deposit that was left at that moment.",
+        "default": 0,
+        "from": "dpu_pay_fk.pay_left",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_due",
+        "label": "Invoice due before",
+        "type": "number",
+        "description": "What the invoice still had open at that moment.",
+        "default": 0,
+        "from": "dpu_inv_paid_fk.inv_balance",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_owed",
+        "label": "Bill due before",
+        "type": "number",
+        "description": "What the bill still had open at that moment.",
+        "default": 0,
+        "from": "dpu_bil_paid_fk.bil_balance",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_back",
+        "label": "Paid back",
+        "type": "number",
+        "description": "Part of the deposit that went back to where it came from.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_amount",
+        "label": "Deposit used",
+        "type": "number",
+        "description": "As much of the deposit as fits.",
+        "formula": "min(dpu_before, dpu_due + dpu_owed) + dpu_back",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_left",
+        "label": "Still due",
+        "type": "number",
+        "description": "What the document has open afterwards.",
+        "formula": "dpu_due + dpu_owed + dpu_back - dpu_amount",
         "unit": "USD",
         "minimum": 0
       }
@@ -4183,6 +4324,204 @@
     ]
   },
   {
+    "route": "banks",
+    "table": "bank_account_bnk",
+    "fields": [
+      {
+        "name": "bnk_id",
+        "label": "Bank account ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bnk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bnk_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What you call this account.",
+        "limit": 80
+      },
+      {
+        "name": "bnk_bank",
+        "label": "Bank",
+        "type": "string",
+        "description": "Name of the bank.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "bnk_number",
+        "label": "Account number",
+        "type": "string",
+        "description": "The last digits are enough to recognize it.",
+        "limit": 40,
+        "optional": true
+      },
+      {
+        "name": "bnk_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Account in your books that follows this bank account. Each bank account has its own.",
+        "key": "account",
+        "unique": true
+      },
+      {
+        "name": "bnk_start",
+        "label": "Balance date",
+        "type": "date",
+        "description": "Day of the opening balance. Import the statement from the day after.",
+        "default": "$today"
+      },
+      {
+        "name": "bnk_opening",
+        "label": "Opening balance",
+        "type": "number",
+        "description": "What the bank had at the end of that day.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0
+      },
+      {
+        "name": "bnk_balance",
+        "label": "Bank balance",
+        "type": "number",
+        "description": "Opening balance and every imported line.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bnk_opening + sum(bkl_amount)"
+      }
+    ]
+  },
+  {
+    "route": "bank_lines",
+    "table": "bank_line_bkl",
+    "fields": [
+      {
+        "name": "bkl_id",
+        "label": "Bank line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bkl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bkl_bnk_fk",
+        "label": "Bank account",
+        "type": "integer",
+        "description": "The account this line is from.",
+        "key": "bank"
+      },
+      {
+        "name": "bkl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A line is matched once the books explain it.",
+        "enum": [
+          "Open",
+          "Matched"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "bkl_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the bank booked it."
+      },
+      {
+        "name": "bkl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Money in is positive, money out is negative.",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "bkl_text",
+        "label": "Description",
+        "type": "string",
+        "description": "Text on the bank statement.",
+        "limit": 400
+      },
+      {
+        "name": "bkl_reference",
+        "label": "Reference",
+        "type": "string",
+        "description": "Reference that the bank gave.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "bkl_after",
+        "label": "Balance after",
+        "type": "number",
+        "description": "Balance that the bank printed next to this line.",
+        "unit": "USD",
+        "signed": true,
+        "optional": true
+      },
+      {
+        "name": "bkl_batch",
+        "label": "Import",
+        "type": "string",
+        "description": "File this line came from.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "bkl_lac_booked_fk",
+        "label": "Booked to",
+        "type": "integer",
+        "description": "Ledger account the line was booked to directly.",
+        "key": "ledger",
+        "optional": true
+      },
+      {
+        "name": "bkl_booked",
+        "label": "Booked on",
+        "type": "date",
+        "description": "Accounting date of that entry.",
+        "optional": true
+      },
+      {
+        "name": "bkl_in",
+        "label": "Money in",
+        "type": "number",
+        "description": "Amount if money came in.",
+        "formula": "max(bkl_amount, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bkl_out",
+        "label": "Money out",
+        "type": "number",
+        "description": "Amount if money went out.",
+        "formula": "max(0 - bkl_amount, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bkl_matched",
+        "label": "In the books",
+        "type": "number",
+        "description": "Journal lines that are tied to this line.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "sum(jln_change)"
+      }
+    ]
+  },
+  {
     "route": "postings",
     "table": "journal_entry_jrn",
     "fields": [
@@ -4296,6 +4635,14 @@
         "optional": true
       },
       {
+        "name": "jrn_bkl_fk",
+        "label": "Bank line",
+        "type": "integer",
+        "description": "Bank line that was booked with this entry.",
+        "key": "line",
+        "optional": true
+      },
+      {
         "name": "jrn_jrn_fk",
         "label": "Reverses entry",
         "type": "integer",
@@ -4365,6 +4712,22 @@
         "unit": "USD",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "jln_change",
+        "label": "Change",
+        "type": "number",
+        "description": "Debit less credit.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "jln_debit - jln_credit"
+      },
+      {
+        "name": "jln_bkl_cleared_fk",
+        "label": "On the bank",
+        "type": "integer",
+        "description": "Line of the bank statement that confirms this one.",
+        "optional": true
       }
     ]
   },

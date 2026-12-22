@@ -34,14 +34,14 @@ func TestRoleScreens(t *testing.T) {
 	a := open(t, o)
 	pages := map[string]string{
 		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
-		"buyer":   "purchases suppliers receipts returns products search",
+		"buyer":   "purchases suppliers receipts returns products search import",
 		"sales":   "quotes orders products deliveries search",
-		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders search",
+		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines import search",
 	}
 	closed := map[string]string{
-		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders",
-		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders",
-		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import",
+		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import",
+		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines",
 		"finance": "accounts opportunities contacts forecast today",
 	}
 	for token, list := range pages {
@@ -58,7 +58,7 @@ func TestRoleScreens(t *testing.T) {
 		for len(queue) > 0 {
 			path := queue[0]
 			queue = queue[1:]
-			if seen[path] || len(seen) > 400 {
+			if seen[path] || len(seen) > 400 || strings.Contains(path, "{") {
 				continue
 			}
 			seen[path] = true

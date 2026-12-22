@@ -92,4 +92,24 @@
   const top=here.offsetTop-sidebar.offsetTop
   if(top+here.offsetHeight>sidebar.clientHeight-(sidebar.querySelector('footer')?.offsetHeight||0))sidebar.scrollTop=top-sidebar.clientHeight/2
  }
+ // Entries chosen for one bank line have to add up to it.
+ function adds(form){
+  const boxes=[...form.querySelectorAll('[data-adds-amount]')],sum=boxes.reduce((n,b)=>n+(b.checked?Math.round(b.dataset.addsAmount*100):0),0)
+  const out=form.querySelector('[data-adds-sum]'),go=form.querySelector('[data-adds-go]')
+  if(!out)return
+  out.textContent=(sum/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
+  go.disabled=sum!==Math.round(form.dataset.adds*100)||!boxes.some(b=>b.checked)
+ }
+ document.querySelector('tr.opened')?.scrollIntoView({block:'start'})
+ function chosen(){document.querySelectorAll('form[data-adds]').forEach(adds)}
+ chosen()
+ document.addEventListener('bk-refresh',chosen)
+ document.addEventListener('change',e=>{const form=e.target.closest?.('form[data-adds]');if(form)adds(form)})
+ document.addEventListener('click',e=>{
+  const action=e.target.closest('[data-pick-sure]')?.dataset.pickSure
+  if(!action)return
+  const boxes=[...document.querySelectorAll('[data-pick]')]
+  for(const box of boxes)box.checked=box.dataset.runs.split(' ').includes(action)
+  boxes[0]?.dispatchEvent(new Event('change',{bubbles:true}))
+ })
 })()

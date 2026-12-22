@@ -26,6 +26,9 @@ Open [sales orders](http://127.0.0.1:8183/app/orders). The local demo gives ever
 - **Order to cash:** a won deal without a quotation drafts a sales order too. Its lines take price, tax and income account from the product, and totals update as you type. You can deliver all of an order or part of it. Each delivery creates its own invoice and journal entry, and payments can be partial.
 - **Returns and credit notes:** credit an invoice in full or line by line, whether it is open or paid. The credit first lowers the balance. What the customer had already paid becomes a refund to send. Goods that can be sold again go back into stock at the cost they left with, and one journal entry reverses the sale.
 - **Getting paid:** see what each customer owes and how late it is, next to what you owe each supplier. One payment can cover several invoices or bills. It starts with the oldest, and you can change what each one gets. A statement shows every invoice, payment and credit with the balance after it, on screen and on paper. Write reminders for one customer or for everyone who is late, and the wording gets firmer with the second and third.
+- **Bank:** import a statement as CSV and match it with the books. Each line shows what it probably is and why. Accept the sure matches together, record a missing payment or book a fee or a transfer from the line itself. Every bank account shows how the books and the bank agree, and prints that per month.
+- **Deposits:** money without an invoice, or more than was due, stays as a deposit. Use it on a later invoice or bill, or record a refund.
+- **Importing files:** bring in bank statements, suppliers, products, accounts and contacts from CSV. You see what happens to every row first, rows that are there already are left out, and you can undo an import until its rows are used.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry.
 - **Using a credit:** what is left on a credit note or a supplier return can pay another open invoice or bill of the same party. The screen lists only the documents that fit and uses as much as fits. Receivables and payables stay equal to the open documents.
 - **Tax on purchases:** each line has its own rate. Set *Reclaim tax* on a supplier when you get the tax back, and it goes to its own account. Otherwise the tax is part of the cost, in stock as well as in expenses.
@@ -63,8 +66,8 @@ The main gaps:
 - Warehouses, serial numbers and batches. Each product has one quantity.
 - More than one tax rate per line, and a tax return.
 - Sending email. You print or save a document, a statement or a reminder and send it yourself, and mark the quotation as sent.
-- Bank reconciliation. A payment that is more than the open invoices can’t be recorded as a deposit yet.
-- Importing CSV files, and editing a cell inside a document list.
+- Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines. A payment you record outside the bank page always goes to the main cash account.
+- Editing a cell inside a document list.
 - More than one currency or company.
 - Unlimited size. The server loads every record at startup and saves one change at a time. With a million records it started in 8 seconds, kept about 700 MB of live data in memory and saved an order in 3 ms on a laptop. Lists and totals over a whole ledger took up to 0.4 seconds. `BK_SCALE=5000 go test -run TestScale -v .` repeats the measurement.
 

@@ -1043,6 +1043,31 @@
         {
           "Field": "jrn_crd_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jrn_pay_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_ret_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_bkl_fk",
+          "Op": "missing"
+        }
+      ],
+      "booked": [
+        {
+          "Field": "jrn_bkl_fk",
+          "Op": "gte",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "jrn_jrn_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -1057,6 +1082,38 @@
         }
       ],
       "sent": [
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "deposits": [
+        {
+          "Field": "pay_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "supplier_deposits": [
+        {
+          "Field": "pay_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
         {
           "Field": "pay_direction",
           "Op": "eq",
@@ -1221,6 +1278,79 @@
             "Sent",
             "Declined"
           ]
+        }
+      ]
+    },
+    "posting_lines": {
+      "uncleared": [
+        {
+          "Field": "jln_bkl_cleared_fk",
+          "Op": "missing"
+        }
+      ]
+    },
+    "bank_lines": {
+      "open": [
+        {
+          "Field": "bkl_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "matched": [
+        {
+          "Field": "bkl_status",
+          "Op": "eq",
+          "Values": [
+            "Matched"
+          ]
+        }
+      ],
+      "money_in": [
+        {
+          "Field": "bkl_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bkl_in",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "money_out": [
+        {
+          "Field": "bkl_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bkl_out",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "tied": [
+        {
+          "Field": "bkl_status",
+          "Op": "eq",
+          "Values": [
+            "Matched"
+          ]
+        },
+        {
+          "Field": "bkl_lac_booked_fk",
+          "Op": "missing"
         }
       ]
     }
@@ -2322,6 +2452,174 @@
         "pay_amount",
         "crd_amount"
       ]
+    },
+    {
+      "Title": "Import a bank statement",
+      "Terms": [
+        "bank statement",
+        "import a csv file",
+        "upload bank transactions",
+        "statement file"
+      ],
+      "Answer": "Download the statement from your bank as a CSV file. Open Bank, choose Import and drop the file. You see which column fills which field and what happens to every row. Lines that are there already are left out, so files may overlap.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_date",
+        "bkl_amount",
+        "bkl_text"
+      ]
+    },
+    {
+      "Title": "Match a bank line",
+      "Terms": [
+        "reconcile the bank",
+        "bank reconciliation",
+        "match_line",
+        "tick off the statement"
+      ],
+      "Tool": "act_match_line",
+      "Answer": "Open the bank account. Each line shows what it probably belongs to and why. Accept it, or choose the entries yourself. Their amounts have to add up to the line.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_amount",
+        "bkl_matched",
+        "jln_bkl_cleared_fk"
+      ]
+    },
+    {
+      "Title": "Undo a bank match",
+      "Terms": [
+        "unmatch_line",
+        "wrong bank match",
+        "take a bank match apart"
+      ],
+      "Tool": "act_unmatch_line",
+      "Answer": "Open Matched on the bank account and choose Undo match. The line is open again. The payment stays in the books.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_status",
+        "jln_bkl_cleared_fk"
+      ]
+    },
+    {
+      "Title": "Record a receipt from the bank",
+      "Terms": [
+        "receive_line",
+        "customer paid by bank",
+        "receipt from the statement"
+      ],
+      "Tool": "act_receive_line",
+      "Answer": "Open the bank line and choose the customer. The amount covers the oldest invoice first, unless it equals one of them. What is left over stays as a deposit.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_in",
+        "pay_advance",
+        "pml_amount"
+      ]
+    },
+    {
+      "Title": "Record a supplier payment from the bank",
+      "Terms": [
+        "settle_line",
+        "supplier payment from the statement"
+      ],
+      "Tool": "act_settle_line",
+      "Answer": "Open the bank line and choose the supplier. The amount covers the oldest bill first, unless it equals one of them. What is left over stays as a deposit with the supplier.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_out",
+        "pay_advance",
+        "pml_amount"
+      ]
+    },
+    {
+      "Title": "Book bank fees or a transfer",
+      "Terms": [
+        "book_line",
+        "bank charges",
+        "interest received",
+        "transfer between bank accounts"
+      ],
+      "Tool": "act_book_line",
+      "Answer": "Open the bank line, choose Book to an account and pick one, such as Bank fees. For a transfer, pick the ledger account of the other bank account. The line on the other statement then matches the same entry.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_lac_booked_fk",
+        "bkl_booked"
+      ]
+    },
+    {
+      "Title": "Undo a booked bank line",
+      "Terms": [
+        "reverse_booking",
+        "bank line booked to the wrong account"
+      ],
+      "Tool": "act_reverse_booking",
+      "Answer": "Open Matched on the bank account and choose Undo booking. An opposite entry is posted today and the line is open again.",
+      "Link": "/banks",
+      "Fields": [
+        "jrn_bkl_fk",
+        "jrn_jrn_fk"
+      ]
+    },
+    {
+      "Title": "Use a customer deposit",
+      "Terms": [
+        "use_deposit",
+        "prepayment",
+        "down payment",
+        "customer paid too much"
+      ],
+      "Tool": "act_use_deposit",
+      "Answer": "Open the payment that holds the deposit and choose the invoice. As much of the deposit as fits is used. The rest stays.",
+      "Link": "/payments?scope=deposits",
+      "Fields": [
+        "pay_left",
+        "dpu_amount"
+      ]
+    },
+    {
+      "Title": "Use a deposit with a supplier",
+      "Terms": [
+        "use_advance",
+        "supplier prepayment",
+        "paid a supplier in advance"
+      ],
+      "Tool": "act_use_advance",
+      "Answer": "Open the payment that holds the deposit and choose the bill. As much of the deposit as fits is used. The rest stays.",
+      "Link": "/payments?scope=supplier_deposits",
+      "Fields": [
+        "pay_left",
+        "dpu_amount"
+      ]
+    },
+    {
+      "Title": "Return money a customer paid in advance",
+      "Terms": [
+        "refund_deposit",
+        "return a prepayment"
+      ],
+      "Tool": "act_refund_deposit",
+      "Answer": "Open the payment that holds the deposit and record what you sent back. It can be a part.",
+      "Link": "/payments?scope=deposits",
+      "Fields": [
+        "pay_left",
+        "pay_pay_deposit_fk"
+      ]
+    },
+    {
+      "Title": "Get a supplier deposit back",
+      "Terms": [
+        "refund_advance",
+        "supplier returned the deposit"
+      ],
+      "Tool": "act_refund_advance",
+      "Answer": "Open the payment that holds the deposit and record what the supplier paid back. It can be a part.",
+      "Link": "/payments?scope=supplier_deposits",
+      "Fields": [
+        "pay_left",
+        "pay_pay_deposit_fk"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2598,7 +2896,7 @@
       "Metrics": {}
     },
     "aging": {
-      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each document was due. Credits that are not used yet are listed on their own.",
+      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each document was due. Credits and deposits that are not used yet are listed on their own.",
       "Collections": {
         "receivable": {
           "Resource": "invoices",
@@ -2650,6 +2948,22 @@
           "Sum": "ret_balance",
           "Groups": [
             "ret_sup_fk"
+          ]
+        },
+        "deposits": {
+          "Resource": "payments",
+          "Scope": "deposits",
+          "Sum": "pay_left",
+          "Groups": [
+            "pay_acc_fk"
+          ]
+        },
+        "supplier_deposits": {
+          "Resource": "payments",
+          "Scope": "supplier_deposits",
+          "Sum": "pay_left",
+          "Groups": [
+            "pay_sup_fk"
           ]
         }
       },
@@ -3248,7 +3562,7 @@
     },
     "collect_account": {
       "Label": "Record payment",
-      "Description": "Record one confirmed payment for several invoices of this customer. It covers the oldest first, and you can change what each one gets. This posts cash against receivables. No funds move.",
+      "Description": "Record one confirmed payment for several invoices of this customer. It covers the oldest first, and you can change what each one gets. What no invoice takes stays as a deposit. This posts cash against receivables. No funds move.",
       "Resource": "accounts",
       "Inputs": [
         "pay_amount",
@@ -3279,14 +3593,15 @@
               "pml_inv_paid_fk": "$inv_id",
               "pml_open": "$inv_balance",
               "pml_amount": "$inv_balance"
-            }
+            },
+            "Rest": "pay_advance"
           }
         ]
       }
     },
     "settle_supplier": {
       "Label": "Record payment",
-      "Description": "Record one confirmed payment for several bills of this supplier. It covers the oldest first, and you can change what each one gets. This posts payables against cash. No funds move.",
+      "Description": "Record one confirmed payment for several bills of this supplier. It covers the oldest first, and you can change what each one gets. What no bill takes stays as a deposit with the supplier. This posts payables against cash. No funds move.",
       "Resource": "suppliers",
       "Inputs": [
         "pay_amount",
@@ -3317,7 +3632,8 @@
               "pml_bil_paid_fk": "$bil_id",
               "pml_open": "$bil_balance",
               "pml_amount": "$bil_balance"
-            }
+            },
+            "Rest": "pay_advance"
           }
         ]
       }
@@ -3350,6 +3666,282 @@
               "rml_due": "$inv_due",
               "rml_amount": "$inv_balance",
               "rml_before": "$inv_reminders"
+            }
+          }
+        ]
+      }
+    },
+    "use_deposit": {
+      "Label": "Use on an invoice",
+      "Description": "Pay an open invoice of this customer with the deposit that is left. Both sit in Receivables, so no journal entry is needed. This cannot be undone.",
+      "Resource": "payments",
+      "Scope": "deposits",
+      "Inputs": [
+        "dpu_inv_paid_fk",
+        "dpu_date"
+      ],
+      "Choices": {
+        "dpu_inv_paid_fk": {
+          "Scope": "open",
+          "Match": {
+            "inv_acc_fk": "$pay_acc_fk"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "deposit_uses",
+        "Values": {
+          "dpu_pay_fk": "$pay_id",
+          "dpu_status": "Posted"
+        }
+      }
+    },
+    "use_advance": {
+      "Label": "Use on a bill",
+      "Description": "Pay an open bill of this supplier with the deposit that is left. Both sit in Payables, so no journal entry is needed. This cannot be undone.",
+      "Resource": "payments",
+      "Scope": "supplier_deposits",
+      "Inputs": [
+        "dpu_bil_paid_fk",
+        "dpu_date"
+      ],
+      "Choices": {
+        "dpu_bil_paid_fk": {
+          "Scope": "open",
+          "Match": {
+            "bil_sup_fk": "$pay_sup_fk"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "deposit_uses",
+        "Values": {
+          "dpu_pay_fk": "$pay_id",
+          "dpu_status": "Posted"
+        }
+      }
+    },
+    "refund_deposit": {
+      "Label": "Record refund",
+      "Description": "Record a deposit that went back to the customer, in full or in part. This posts cash against receivables. No funds move.",
+      "Resource": "payments",
+      "Scope": "deposits",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_amount": "$pay_left"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_acc_fk": "$pay_acc_fk",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_pay_deposit_fk": "$pay_id"
+        }
+      }
+    },
+    "refund_advance": {
+      "Label": "Record refund",
+      "Description": "Record a deposit that the supplier paid back, in full or in part. This posts cash against payables. No funds move.",
+      "Resource": "payments",
+      "Scope": "supplier_deposits",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_amount": "$pay_left"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_sup_fk": "$pay_sup_fk",
+          "pay_direction": "Received",
+          "pay_status": "Posted",
+          "pay_pay_deposit_fk": "$pay_id"
+        }
+      }
+    },
+    "match_line": {
+      "Label": "Match",
+      "Description": "Tie this bank line to the entries in the books that explain it. Their amounts have to add up to the line.",
+      "Resource": "bank_lines",
+      "Require": {
+        "bkl_status": "Open"
+      },
+      "Batch": true,
+      "Set": {
+        "bkl_status": "Matched"
+      },
+      "Attach": {
+        "Each": "posting_lines",
+        "Link": "jln_bkl_cleared_fk",
+        "Scope": "uncleared",
+        "Match": {
+          "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk"
+        },
+        "Amount": "jln_change",
+        "Equals": "bkl_amount",
+        "Suggest": "bank"
+      }
+    },
+    "unmatch_line": {
+      "Label": "Undo match",
+      "Description": "Open this bank line again. The payments and entries stay in the books.",
+      "Resource": "bank_lines",
+      "Scope": "tied",
+      "Set": {
+        "bkl_status": "Open"
+      },
+      "Attach": {
+        "Each": "posting_lines",
+        "Link": "jln_bkl_cleared_fk",
+        "Detach": true
+      }
+    },
+    "receive_line": {
+      "Label": "Record payment",
+      "Description": "Record the customer payment behind this bank line. It covers the oldest invoice first, and you can change what each one gets. What no invoice takes stays as a deposit. This posts cash against receivables.",
+      "Resource": "bank_lines",
+      "Scope": "money_in",
+      "Set": {
+        "bkl_status": "Matched"
+      },
+      "Inputs": [
+        "pay_acc_fk",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_date": "$bkl_date",
+        "pay_reference": "$bkl_reference"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_amount": "$bkl_in",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        },
+        "Lines": [
+          {
+            "Into": "payment_lines",
+            "Each": "invoices",
+            "Match": {
+              "inv_acc_fk": "$pay_acc_fk"
+            },
+            "Scope": "open",
+            "Sort": "inv_due",
+            "Spread": "pay_amount",
+            "Rest": "pay_advance",
+            "Inputs": [
+              "pml_amount"
+            ],
+            "Nonzero": "pml_amount",
+            "Values": {
+              "pml_inv_paid_fk": "$inv_id",
+              "pml_open": "$inv_balance",
+              "pml_amount": "$inv_balance"
+            }
+          }
+        ]
+      }
+    },
+    "settle_line": {
+      "Label": "Record payment",
+      "Description": "Record the supplier payment behind this bank line. It covers the oldest bill first, and you can change what each one gets. What no bill takes stays as a deposit with the supplier. This posts payables against cash.",
+      "Resource": "bank_lines",
+      "Scope": "money_out",
+      "Set": {
+        "bkl_status": "Matched"
+      },
+      "Inputs": [
+        "pay_sup_fk",
+        "pay_date",
+        "pay_reference"
+      ],
+      "Suggest": {
+        "pay_date": "$bkl_date",
+        "pay_reference": "$bkl_reference"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_amount": "$bkl_out",
+          "pay_direction": "Sent",
+          "pay_status": "Posted"
+        },
+        "Lines": [
+          {
+            "Into": "payment_lines",
+            "Each": "bills",
+            "Match": {
+              "bil_sup_fk": "$pay_sup_fk"
+            },
+            "Scope": "open",
+            "Sort": "bil_due",
+            "Spread": "pay_amount",
+            "Rest": "pay_advance",
+            "Inputs": [
+              "pml_amount"
+            ],
+            "Nonzero": "pml_amount",
+            "Values": {
+              "pml_bil_paid_fk": "$bil_id",
+              "pml_open": "$bil_balance",
+              "pml_amount": "$bil_balance"
+            }
+          }
+        ]
+      }
+    },
+    "book_line": {
+      "Label": "Book to an account",
+      "Description": "Post this bank line against a ledger account, such as bank fees, interest or a transfer to another bank account.",
+      "Resource": "bank_lines",
+      "Require": {
+        "bkl_status": "Open"
+      },
+      "Inputs": [
+        "bkl_lac_booked_fk",
+        "bkl_booked"
+      ],
+      "Suggest": {
+        "bkl_booked": "$bkl_date"
+      },
+      "Set": {
+        "bkl_status": "Matched"
+      }
+    },
+    "reverse_booking": {
+      "Label": "Undo booking",
+      "Description": "Post an opposite entry dated today and open the bank line again. The original stays in the journal.",
+      "Resource": "postings",
+      "Scope": "booked",
+      "Creates": {
+        "Create": "postings",
+        "Values": {
+          "jrn_name": "$jrn_name",
+          "jrn_status": "Posted",
+          "jrn_date": "$today",
+          "jrn_jrn_fk": "$jrn_id",
+          "jrn_bkl_fk": "$jrn_bkl_fk"
+        },
+        "Lines": [
+          {
+            "Into": "posting_lines",
+            "Each": "posting_lines",
+            "Values": {
+              "jln_lac_fk": "$jln_lac_fk",
+              "jln_memo": "$jln_memo",
+              "jln_debit": "$jln_credit",
+              "jln_credit": "$jln_debit",
+              "jln_bkl_cleared_fk": "$jln_bkl_cleared_fk"
             }
           }
         ]
@@ -3520,7 +4112,10 @@
         "periods",
         "company",
         "quotes",
-        "reminders"
+        "reminders",
+        "deposit_uses",
+        "banks",
+        "bank_lines"
       ],
       "Actions": [
         "collect_invoice",
@@ -3535,7 +4130,17 @@
         "close_again",
         "collect_account",
         "settle_supplier",
-        "remind_account"
+        "remind_account",
+        "match_line",
+        "unmatch_line",
+        "receive_line",
+        "settle_line",
+        "book_line",
+        "reverse_booking",
+        "use_deposit",
+        "use_advance",
+        "refund_deposit",
+        "refund_advance"
       ],
       "Reports": [
         "working_capital",
@@ -3567,17 +4172,23 @@
         "quotes",
         "company",
         "aging",
-        "reminders"
+        "reminders",
+        "banks",
+        "bank_lines",
+        "import"
       ],
       "Create": [
         "postings",
         "ledger",
         "periods",
-        "company"
+        "company",
+        "banks",
+        "bank_lines"
       ],
       "Edit": [
         "ledger",
-        "company"
+        "company",
+        "banks"
       ]
     },
     "buyer": {
@@ -3608,7 +4219,8 @@
         "returns",
         "products",
         "search",
-        "create"
+        "create",
+        "import"
       ],
       "Create": [
         "purchases",
@@ -4577,6 +5189,254 @@
           }
         }
       ]
+    },
+    "use_deposit_documents": {
+      "Resource": "payments",
+      "On": "use_deposit",
+      "Steps": [
+        {
+          "Of": "$new.deposit_uses.dpu_inv_paid_fk",
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "use_advance_documents": {
+      "Resource": "payments",
+      "On": "use_advance",
+      "Steps": [
+        {
+          "Of": "$new.deposit_uses.dpu_bil_paid_fk",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "refund_deposit_documents": {
+      "Resource": "payments",
+      "On": "refund_deposit",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$pay_acc_fk.acc_name",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_debit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 1100
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_credit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 1000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "deposit_uses",
+            "Values": {
+              "dpu_pay_fk": "$pay_id",
+              "dpu_status": "Posted",
+              "dpu_date": "$new.payments.pay_date",
+              "dpu_back": "$new.payments.pay_amount"
+            }
+          }
+        }
+      ]
+    },
+    "refund_advance_documents": {
+      "Resource": "payments",
+      "On": "refund_advance",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$pay_sup_fk.sup_name",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_debit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 1000
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_credit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 2000
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "deposit_uses",
+            "Values": {
+              "dpu_pay_fk": "$pay_id",
+              "dpu_status": "Posted",
+              "dpu_date": "$new.payments.pay_date",
+              "dpu_back": "$new.payments.pay_amount"
+            }
+          }
+        }
+      ]
+    },
+    "receive_line_documents": {
+      "Resource": "bank_lines",
+      "On": "receive_line",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$bkl_text",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_debit": "$new.payments.pay_amount",
+                  "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
+                  "jln_bkl_cleared_fk": "$bkl_id"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_credit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 1100
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_inv_paid_fk",
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "settle_line_documents": {
+      "Resource": "bank_lines",
+      "On": "settle_line",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$bkl_text",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_debit": "$new.payments.pay_amount",
+                  "jln_lac_fk": 2000
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_credit": "$new.payments.pay_amount",
+                  "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
+                  "jln_bkl_cleared_fk": "$bkl_id"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_bil_paid_fk",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "book_line_documents": {
+      "Resource": "bank_lines",
+      "On": "book_line",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$bkl_booked",
+              "jrn_name": "$bkl_text",
+              "jrn_bkl_fk": "$bkl_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
+                  "jln_bkl_cleared_fk": "$bkl_id",
+                  "jln_debit": "$bkl_in",
+                  "jln_credit": "$bkl_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$bkl_lac_booked_fk",
+                  "jln_debit": "$bkl_out",
+                  "jln_credit": "$bkl_in"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "reverse_booking_documents": {
+      "Resource": "postings",
+      "On": "reverse_booking",
+      "Steps": [
+        {
+          "Of": "$jrn_bkl_fk",
+          "Set": {
+            "bkl_status": "Open",
+            "bkl_lac_booked_fk": null,
+            "bkl_booked": null
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -4910,6 +5770,66 @@
       "role": "finance",
       "expect": "available",
       "tool": "report_aging"
+    },
+    "match_line": {
+      "question": "Match a bank line",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_match_line"
+    },
+    "unmatch_line": {
+      "question": "Undo a bank match",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_unmatch_line"
+    },
+    "receive_line": {
+      "question": "Record a receipt from the bank",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_receive_line"
+    },
+    "settle_line": {
+      "question": "Record a supplier payment from the bank",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_settle_line"
+    },
+    "book_line": {
+      "question": "Book bank fees or a transfer",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_line"
+    },
+    "reverse_booking": {
+      "question": "Undo a booked bank line",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reverse_booking"
+    },
+    "use_deposit": {
+      "question": "Use a customer deposit",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_use_deposit"
+    },
+    "use_advance": {
+      "question": "Use a deposit with a supplier",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_use_advance"
+    },
+    "refund_deposit": {
+      "question": "Return money a customer paid in advance",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_refund_deposit"
+    },
+    "refund_advance": {
+      "question": "Get a supplier deposit back",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_refund_advance"
     }
   },
   "Stewards": {
@@ -5168,7 +6088,9 @@
       "Value": "pay_amount",
       "Views": [
         "received",
-        "sent"
+        "sent",
+        "deposits",
+        "supplier_deposits"
       ],
       "List": [
         "pay_date",
@@ -5523,6 +6445,38 @@
         "pml_open",
         "pml_amount"
       ]
+    },
+    "banks": {
+      "Title": "bnk_name",
+      "Value": "bnk_balance",
+      "List": [
+        "bnk_name",
+        "bnk_bank",
+        "bnk_number",
+        "bnk_lac_fk",
+        "bnk_start",
+        "bnk_balance"
+      ]
+    },
+    "bank_lines": {
+      "Title": "bkl_text",
+      "State": "bkl_status",
+      "Value": "bkl_amount",
+      "Views": [
+        "open",
+        "matched"
+      ],
+      "Totals": [
+        "bkl_amount"
+      ],
+      "List": [
+        "bkl_date",
+        "bkl_text",
+        "bkl_bnk_fk",
+        "bkl_status",
+        "bkl_reference",
+        "bkl_amount"
+      ]
     }
   },
   "Quality": {
@@ -5642,7 +6596,9 @@
           "collect_invoice",
           "credit_invoice",
           "use_credit",
-          "collect_account"
+          "collect_account",
+          "use_deposit",
+          "receive_line"
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice"
@@ -5710,7 +6666,9 @@
           "settle_bill",
           "return_receipt",
           "use_return",
-          "settle_supplier"
+          "settle_supplier",
+          "use_advance",
+          "settle_line"
         ],
         "Credited": "return_receipt"
       },
@@ -5889,6 +6847,43 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "dpu_status": {
+      "Resource": "deposit_uses",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "bkl_status": {
+      "Resource": "bank_lines",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Matched"
+        ],
+        "Matched": [
+          "Open"
+        ]
+      },
+      "Via": {
+        "Matched": [
+          "match_line",
+          "receive_line",
+          "settle_line",
+          "book_line"
+        ],
+        "Open": [
+          "unmatch_line",
+          "reverse_booking"
+        ]
+      },
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -6062,6 +7057,11 @@
       "Component": "print-reminder",
       "Paper": "Letter",
       "Name": "rmd_name"
+    },
+    "banks": {
+      "Component": "print-reconciliation",
+      "Paper": "Letter",
+      "Name": "bnk_name"
     }
   },
   "Statements": {
@@ -6161,6 +7161,287 @@
           "Label": "Refund"
         }
       ]
+    }
+  },
+  "Suggestions": {
+    "bank": {
+      "Description": "What probably belongs to a line of the bank statement: entries in the books, open invoices and bills, and refunds that are due.",
+      "Resource": "bank_lines",
+      "Scope": "open",
+      "Amount": "bkl_amount",
+      "Date": "bkl_date",
+      "Text": [
+        "bkl_text",
+        "bkl_reference"
+      ],
+      "Days": 10,
+      "From": [
+        {
+          "Resource": "posting_lines",
+          "Scope": "uncleared",
+          "Amount": "jln_change",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Names": [
+            "jln_jrn_fk.jrn_name",
+            "jln_jrn_fk.jrn_pay_fk.pay_acc_fk.acc_name",
+            "jln_jrn_fk.jrn_pay_fk.pay_sup_fk.sup_name"
+          ],
+          "Label": "In the books",
+          "Match": {
+            "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk"
+          },
+          "Codes": [
+            "jln_jrn_fk.jrn_pay_fk.pay_reference"
+          ],
+          "Action": "match_line"
+        },
+        {
+          "Resource": "invoices",
+          "Scope": "open",
+          "Amount": "inv_balance",
+          "Date": "inv_due",
+          "Names": [
+            "inv_acc_fk.acc_name"
+          ],
+          "Label": "Open invoice",
+          "Number": true,
+          "Action": "receive_line",
+          "Inputs": {
+            "pay_acc_fk": "$inv_acc_fk"
+          }
+        },
+        {
+          "Resource": "bills",
+          "Scope": "open",
+          "Amount": "bil_balance",
+          "Date": "bil_due",
+          "Names": [
+            "bil_sup_fk.sup_name"
+          ],
+          "Label": "Open bill",
+          "Less": true,
+          "Number": true,
+          "Action": "settle_line",
+          "Inputs": {
+            "pay_sup_fk": "$bil_sup_fk"
+          }
+        },
+        {
+          "Resource": "credits",
+          "Scope": "to_refund",
+          "Amount": "crd_balance",
+          "Date": "crd_date",
+          "Names": [
+            "crd_acc_fk.acc_name"
+          ],
+          "Label": "Refund to send",
+          "Less": true,
+          "Number": true
+        },
+        {
+          "Resource": "returns",
+          "Scope": "to_receive",
+          "Amount": "ret_balance",
+          "Date": "ret_date",
+          "Names": [
+            "ret_sup_fk.sup_name"
+          ],
+          "Label": "Refund to receive",
+          "Number": true
+        }
+      ]
+    }
+  },
+  "Imports": {
+    "bank_lines": {
+      "Label": "Import a bank statement",
+      "Fixed": [
+        "bkl_bnk_fk"
+      ],
+      "Fields": [
+        "bkl_date",
+        "bkl_text",
+        "bkl_amount",
+        "bkl_reference",
+        "bkl_after"
+      ],
+      "Split": [
+        "bkl_amount"
+      ],
+      "Key": [
+        "bkl_bnk_fk",
+        "bkl_date",
+        "bkl_amount",
+        "bkl_text"
+      ],
+      "Repeat": true,
+      "Batch": "bkl_batch",
+      "Names": {
+        "bkl_date": [
+          "Posting date",
+          "Posted",
+          "Booking date",
+          "Transaction date",
+          "Value date",
+          "Buchungstag",
+          "Datum"
+        ],
+        "bkl_text": [
+          "Details",
+          "Memo",
+          "Payee",
+          "Narrative",
+          "Transaction",
+          "Name",
+          "Verwendungszweck",
+          "Omschrijving"
+        ],
+        "bkl_amount": [
+          "Value",
+          "Sum",
+          "Betrag",
+          "Bedrag"
+        ],
+        "bkl_amount+": [
+          "Credit",
+          "Deposit",
+          "Deposits",
+          "Paid in",
+          "Money in"
+        ],
+        "bkl_amount-": [
+          "Debit",
+          "Withdrawal",
+          "Withdrawals",
+          "Paid out",
+          "Money out"
+        ],
+        "bkl_reference": [
+          "Ref",
+          "Check number",
+          "Transaction ID",
+          "Reference number"
+        ],
+        "bkl_after": [
+          "Balance",
+          "Running balance",
+          "Saldo"
+        ]
+      }
+    },
+    "suppliers": {
+      "Label": "Import suppliers",
+      "Fields": [
+        "sup_name",
+        "sup_category",
+        "sup_city",
+        "sup_address",
+        "sup_reclaim"
+      ],
+      "Key": [
+        "sup_name"
+      ],
+      "Names": {
+        "sup_name": [
+          "Supplier",
+          "Vendor",
+          "Company"
+        ],
+        "sup_category": [
+          "Type",
+          "Group"
+        ]
+      }
+    },
+    "products": {
+      "Label": "Import products",
+      "Fields": [
+        "prd_name",
+        "prd_code",
+        "prd_unit",
+        "prd_price",
+        "prd_tax",
+        "prd_lac_fk",
+        "prd_stocked",
+        "prd_lac_buy_fk",
+        "prd_tax_buy",
+        "prd_reorder"
+      ],
+      "Key": [
+        "prd_code"
+      ],
+      "Names": {
+        "prd_name": [
+          "Product",
+          "Item"
+        ],
+        "prd_code": [
+          "SKU",
+          "Item code",
+          "Article number"
+        ],
+        "prd_price": [
+          "Price",
+          "Unit price"
+        ],
+        "prd_unit": [
+          "Unit"
+        ]
+      }
+    },
+    "accounts": {
+      "Label": "Import customers",
+      "Fields": [
+        "acc_name",
+        "acc_industry",
+        "acc_city",
+        "acc_address",
+        "acc_taxid",
+        "acc_segment",
+        "acc_usr_owner_fk"
+      ],
+      "Key": [
+        "acc_name"
+      ],
+      "Names": {
+        "acc_name": [
+          "Customer",
+          "Company",
+          "Account"
+        ]
+      }
+    },
+    "contacts": {
+      "Label": "Import contacts",
+      "Fields": [
+        "con_name",
+        "con_acc_fk",
+        "con_title",
+        "con_role",
+        "con_email",
+        "con_phone",
+        "con_usr_owner_fk"
+      ],
+      "Key": [
+        "con_email"
+      ],
+      "Names": {
+        "con_name": [
+          "Contact",
+          "Full name"
+        ],
+        "con_acc_fk": [
+          "Company",
+          "Customer"
+        ],
+        "con_title": [
+          "Job title"
+        ],
+        "con_email": [
+          "E-mail",
+          "Mail"
+        ]
+      }
     }
   }
 }

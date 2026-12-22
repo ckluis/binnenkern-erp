@@ -1,6 +1,7 @@
 {{$c := .column}}{{$row := .row}}{{$r := .route}}{{$p := presentation $r}}{{$f := $c.field}}{{$v := index $row $c.name}}{{$key := index $row (fieldname $r "id")}}
 {{if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
 {{else if eq $c.name "pay_direction"}}<td><span class="docstate" data-state="{{$v}}">{{$v}}</span></td>
+{{else if eq $c.name "bkl_status"}}<td><span class="docstate" data-state="{{$v}}">{{$v}}</span></td>
 {{else if and (eq $c.name $p.State) (ne $r "payments")}}<td>{{template "document-state" (dict "route" $r "row" $row)}}</td>
 {{else if eq $v nil}}<td {{if eq $c.kind "number"}}class="num nil"{{else}}class="nil"{{end}}>–</td>
 {{else if eq $c.kind "link"}}{{if eq $f.Ref "accounts"}}<td><i class="mark m{{$v}}">{{first (recordTitle "accounts" $v)}}</i>{{recordTitle "accounts" $v}}</td>

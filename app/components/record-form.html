@@ -20,7 +20,7 @@
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if eq .Key "email"}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if not .Optional}}required{{end}}
-        {{if eq .Type "number"}}min="0" step="{{.Step}}"{{end}}>
+        {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
     {{end}}
     </label>
     {{end}}

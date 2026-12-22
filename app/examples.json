@@ -670,7 +670,13 @@
           "version": 1,
           "pay_amount": 900000,
           "pay_date": "2026-12-21",
-          "pay_reference": "SET-200"
+          "pay_reference": "SET-200",
+          "payment_lines": [
+            {
+              "pml_inv_paid_fk": 7,
+              "pml_amount": 900000
+            }
+          ]
         },
         "Resource": "invoices",
         "ID": 7,
@@ -712,6 +718,108 @@
           "inv_balance": 0,
           "inv_status": "Paid",
           "inv_reminders": 1
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Reconcile a month at the bank": {
+    "Role": "buyer",
+    "User": 2,
+    "Action": "match_line",
+    "Input": {
+      "id": 5,
+      "version": 1
+    },
+    "Resource": "bank_lines",
+    "ID": 5,
+    "Expect": {
+      "bkl_status": "Open"
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "match_line",
+        "Input": {
+          "id": 5,
+          "version": 1
+        },
+        "Resource": "bank_lines",
+        "ID": 5,
+        "Expect": {
+          "bkl_status": "Matched",
+          "bkl_matched": -2700
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "match_line",
+        "Input": {
+          "id": 4,
+          "version": 1
+        },
+        "Resource": "bank_lines",
+        "ID": 4,
+        "Expect": {
+          "bkl_status": "Open"
+        },
+        "Reject": true
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "book_line",
+        "Input": {
+          "id": 4,
+          "version": 1,
+          "bkl_lac_booked_fk": 6400,
+          "bkl_booked": "2026-11-30"
+        },
+        "Resource": "bank_lines",
+        "ID": 4,
+        "Expect": {
+          "bkl_status": "Matched",
+          "bkl_matched": -42.5
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "receive_line",
+        "Input": {
+          "id": 7,
+          "version": 1,
+          "pay_acc_fk": 7,
+          "pay_date": "2026-12-09",
+          "pay_reference": "WIRE-9014"
+        },
+        "Resource": "invoices",
+        "ID": 5,
+        "Expect": {
+          "inv_status": "Paid"
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "receive_line",
+        "Input": {
+          "id": 10,
+          "version": 1,
+          "pay_acc_fk": 8,
+          "pay_date": "2026-12-16",
+          "pay_reference": "WIRE-9033"
+        },
+        "Resource": "payments",
+        "ID": 7,
+        "Expect": {
+          "pay_left": 5000
         },
         "Reject": false
       }

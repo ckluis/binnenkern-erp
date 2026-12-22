@@ -23,6 +23,7 @@
 {{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with scope (rows "returns") "returns" "to_receive"}}{{len .}}{{end}}</b></a>{{end}}
 {{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
+{{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with scope (rows "bank_lines") "bank_lines" "open"}}{{len .}}{{end}}</b></a>{{end}}
 {{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with scope (rows "invoices") "invoices" "overdue"}}{{len .}}{{end}}</b></a>{{end}}
 {{if may "open" "reminders"}}<a href="/reminders">{{template "icon-note"}}Reminders</a>{{end}}
 {{if may "open" "postings"}}<a href="/postings">{{template "icon-list"}}Journal</a>{{end}}
