@@ -88,13 +88,22 @@ func TestProjects(t *testing.T) {
 	lacks(t, a.get("/api/products"), "prd_cost", "prd_price")
 	lacks(t, a.get("/tasks"), "Reconfirm close date")
 	a.do("GET", "/api/invoices", "", 404)
-	a.perform("log_time", "tasks", first, `,"tim_date":"`+day(-3)+`","tim_hours":2.5,"tim_note":"Cables"`, 200)
+	a.perform("log_time", "tasks", first, `,"tim_date":"`+day(0)+`","tim_hours":2.5,"tim_note":"Cables"`, 200)
 	monday := time.Now().UTC()
 	for monday.Weekday() != time.Monday {
 		monday = monday.AddDate(0, 0, -1)
 	}
 	start := monday.AddDate(0, 0, -7).Format(time.DateOnly)
 	key := deal + "-" + second + "-0-0"
+	// The hours of that week were handed in, so the manager opens them again.
+	crew := a.token
+	a.token = "admin"
+	for _, x := range a.rows("timesheets") {
+		if x["tms_usr_fk"] == 3.0 && x["tms_status"] == "Handed in" {
+			a.perform("return_hours", "timesheets", fmt.Sprint(x["tms_id"]), `,"tms_answer":"Add the install"`, 200)
+		}
+	}
+	a.token = crew
 	has(t, a.get("/timesheet?start="+start+"&add="+key), "Install", "Rollout")
 	row := deal + "-" + second + "-3-0"
 	week := url.Values{"start": {start}, "row": {row}, "cell." + row + ".0": {"7:30"}, "was." + row + ".0": {""}, "cell." + row + ".1": {"1,5"}, "was." + row + ".1": {""}}

@@ -286,8 +286,14 @@ func TestAssetRoles(t *testing.T) {
 			t.Fatalf("nothing to choose for %s", k)
 		}
 	}
+	// Others see what they hold themselves, without its value.
 	a.token = "sales"
-	a.do("GET", "/api/assets", "", 404)
+	for _, x := range a.rows("assets") {
+		if x["ast_usr_fk"] != 1.0 {
+			t.Fatalf("sales sees %v", x)
+		}
+	}
+	lacks(t, a.get("/api/assets"), "ast_cost", "ast_value")
 }
 
 // Fewer instalments than before leave nothing of the old ones behind.

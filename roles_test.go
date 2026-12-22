@@ -36,6 +36,7 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
 		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
 		{Login: "inspector", User: 4, Role: "quality", Secret: "check"},
+		{Login: "personnel", User: 5, Role: "people", Secret: "people"},
 	}
 	a := open(t, o)
 	pages := map[string]string{
@@ -48,9 +49,16 @@ func TestRoleScreens(t *testing.T) {
 		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
 		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan assets locations asset_jobs asset_plans asset_moves",
 		"check":   "home inbox inspections check_plans problems quality lots recalls recall_notices scan products suppliers receipts movements works email email_templates schedules search",
+		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs salaries pay_components calendars schedules email email_templates",
 		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",
 	}
+	// Everyone has a page of their own, and nobody else gets to the pay.
+	for token := range pages {
+		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips"
+	}
+	pages["finance"] += " expense_categories pay_runs person_rates"
 	closed := map[string]string{
+		"people":  "leads quotes orders invoices bills purchases suppliers payments postings ledger income company banks stock works projects issues",
 		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
 		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices asset_categories asset_register disposals deferrals",
 		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
@@ -61,6 +69,11 @@ func TestRoleScreens(t *testing.T) {
 		"make":    "orders purchases suppliers accounts invoices bills payments postings ledger income company forecast today aging banks reorder issues projects asset_categories asset_register disposals deferrals",
 		"check":   "orders purchases quotes invoices bills payments postings ledger income company accounts banks stock boms planning transfers leads import",
 		"shop":    "check_plans problems quality recalls recall_notices home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules asset_categories locations asset_register disposals asset_plans deferrals asset_moves",
+	}
+	for token := range pages {
+		if token != "people" {
+			closed[token] += " salaries pay_components checklists leave_types leave_rights departments"
+		}
 	}
 	for token, list := range pages {
 		a.token = token

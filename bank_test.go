@@ -166,7 +166,7 @@ func TestBank(t *testing.T) {
 	csv := `{"name":"savings.csv","text":"Date,Description,Amount\n2026-12-11,FROM CHECKING,25000\n","fixed":{"bkl_bnk_fk":2}}`
 	has(t, a.do("POST", "/import/bank_lines", csv, 200), `"new":1`)
 	a.do("POST", "/import/bank_lines", csv, 422)
-	act("match_line", `{"id":11,"version":1}`, 200)
+	act("match_line", `{"id":`+a.newest("bank_lines", "bkl_id")+`,"version":1}`, 200)
 	a.bankAgrees()
 
 	// Money without an invoice is a deposit. It pays a later invoice or goes back.

@@ -469,6 +469,45 @@
     },
     "asset_plans": {
       "": "apl_next"
+    },
+    "employees": {
+      "": "emp_name"
+    },
+    "employee_tasks": {
+      "": "etk_due"
+    },
+    "leave": {
+      "": "-lea_from"
+    },
+    "leave_rights": {
+      "": "-lvr_from"
+    },
+    "timesheets": {
+      "": "-tms_week"
+    },
+    "expense_claims": {
+      "": "-exc_date"
+    },
+    "advances": {
+      "": "-adv_date"
+    },
+    "pay_components": {
+      "": "pac_place"
+    },
+    "salaries": {
+      "": "-sal_from"
+    },
+    "pay_runs": {
+      "": "-pyr_from"
+    },
+    "payslips": {
+      "": "-psl_until"
+    },
+    "person_rates": {
+      "": "-pra_from"
+    },
+    "checklist_runs": {
+      "": "-clr_date"
     }
   },
   "FeedbackWorkflows": {
@@ -2734,6 +2773,15 @@
             "false"
           ]
         }
+      ],
+      "unapproved": [
+        {
+          "Field": "tim_sheet",
+          "Op": "not",
+          "Values": [
+            "Approved"
+          ]
+        }
       ]
     },
     "bill_lines": {
@@ -4983,6 +5031,916 @@
           "Op": "eq",
           "Values": [
             "Income"
+          ]
+        }
+      ],
+      "debts": [
+        {
+          "Field": "lac_type",
+          "Op": "eq",
+          "Values": [
+            "Liability"
+          ]
+        }
+      ]
+    },
+    "employees": {
+      "here": [
+        {
+          "Field": "emp_here",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Leaving"
+          ]
+        }
+      ],
+      "joining": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Joining"
+          ]
+        }
+      ],
+      "leaving": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Leaving"
+          ]
+        }
+      ],
+      "left": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Left"
+          ]
+        }
+      ],
+      "at_work": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "may_leave": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Leaving"
+          ]
+        },
+        {
+          "Field": "emp_assets",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "emp_end",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "payroll": [
+        {
+          "Field": "emp_paid",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "emp_status",
+          "Op": "not",
+          "Values": [
+            "Joining"
+          ]
+        }
+      ],
+      "writes": [
+        {
+          "Field": "emp_writes",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Leaving"
+          ]
+        },
+        {
+          "Field": "emp_usr_fk",
+          "Op": "present"
+        }
+      ],
+      "contract_ends": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        },
+        {
+          "Field": "emp_contract_end",
+          "Op": "present"
+        },
+        {
+          "Field": "emp_contract_end",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "trial_ends": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        },
+        {
+          "Field": "emp_trial",
+          "Op": "present"
+        },
+        {
+          "Field": "emp_trial",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "emp_trial",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "starts_soon": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Joining"
+          ]
+        },
+        {
+          "Field": "emp_start",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "no_manager": [
+        {
+          "Field": "emp_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        },
+        {
+          "Field": "emp_emp_manager_fk",
+          "Op": "missing"
+        }
+      ]
+    },
+    "departments": {
+      "active": [
+        {
+          "Field": "dep_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "checklists": {
+      "active": [
+        {
+          "Field": "chl_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "employee_tasks": {
+      "open": [
+        {
+          "Field": "etk_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "etk_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "etk_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "free": [
+        {
+          "Field": "etk_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "etk_usr_fk",
+          "Op": "missing"
+        }
+      ]
+    },
+    "checklist_runs": {
+      "open": [
+        {
+          "Field": "clr_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "leave_types": {
+      "active": [
+        {
+          "Field": "lvt_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "tracked": [
+        {
+          "Field": "lvt_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "lvt_tracked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "leave": {
+      "counted": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Asked",
+            "Approved"
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "coming": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "lea_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "now": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "lea_from",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "lea_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "lea_status",
+          "Op": "eq",
+          "Values": [
+            "Declined"
+          ]
+        }
+      ]
+    },
+    "timesheets": {
+      "open": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "handed_in": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Handed in"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "fixed": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Handed in",
+            "Approved"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "tms_emp_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "tms_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "tms_due",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tms_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "this_week": [
+        {
+          "Field": "tms_week",
+          "Op": "gte",
+          "Values": [
+            "weekStart"
+          ]
+        }
+      ]
+    },
+    "expense_categories": {
+      "active": [
+        {
+          "Field": "exk_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "expense_claims": {
+      "draft": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "handed_in": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Handed in"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "checked": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Handed in",
+            "Approved"
+          ]
+        }
+      ],
+      "booked": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "exc_due",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "returned": [
+        {
+          "Field": "exc_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "exc_answer",
+          "Op": "present"
+        }
+      ]
+    },
+    "expense_lines": {
+      "cost": [
+        {
+          "Field": "exl_state",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Paid"
+          ]
+        }
+      ]
+    },
+    "advances": {
+      "asked": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "adv_left",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "pay_components": {
+      "active": [
+        {
+          "Field": "pac_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "always": [
+        {
+          "Field": "pac_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "pac_all",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "chosen": [
+        {
+          "Field": "pac_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "pac_all",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "earnings": [
+        {
+          "Field": "pac_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        }
+      ],
+      "taxable": [
+        {
+          "Field": "pac_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        },
+        {
+          "Field": "pac_taxed",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "deductions": [
+        {
+          "Field": "pac_kind",
+          "Op": "eq",
+          "Values": [
+            "Deduction"
+          ]
+        }
+      ]
+    },
+    "pay_runs": {
+      "draft": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pyr_slips",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pyr_slips",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "approved": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ]
+    },
+    "payslip_lines": {
+      "earnings": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        }
+      ],
+      "deductions": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Deduction"
+          ]
+        }
+      ],
+      "employer": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Employer cost"
+          ]
+        }
+      ],
+      "paid_earnings": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        },
+        {
+          "Field": "pyl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "paid_deductions": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Deduction"
+          ]
+        },
+        {
+          "Field": "pyl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "paid_employer": [
+        {
+          "Field": "pyl_kind",
+          "Op": "eq",
+          "Values": [
+            "Employer cost"
+          ]
+        },
+        {
+          "Field": "pyl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "Field": "pyl_state",
+          "Op": "eq",
+          "Values": [
+            "Approved",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "pyl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ]
+    },
+    "payslips": {
+      "open": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "counted": [
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Approved",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "nothing": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "psl_gross",
+          "Op": "eq",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -8574,6 +9532,600 @@
       "Fields": [
         "ase_cost",
         "ase_worn"
+      ]
+    },
+    {
+      "Title": "Who sees pay and personal details",
+      "Terms": [
+        "who can see my salary",
+        "who can see personal data",
+        "privacy of employees"
+      ],
+      "Answer": "People in personnel and administrators see salaries, payslips and personal files. Everyone sees their own under My page. Finance sees the totals of a pay run, but no single payslip. Everyone in the company sees names, jobs and work phone numbers.",
+      "Link": "/me",
+      "Fields": [
+        "sal_amount",
+        "prs_address"
+      ]
+    },
+    {
+      "Title": "Add an employee",
+      "Terms": [
+        "new employee",
+        "hire somebody",
+        "add an employee"
+      ],
+      "Answer": "Choose New employee. Link the user who logs in as this person, and choose the manager who decides about leave, hours and expenses. Then start a checklist for the first days.",
+      "Link": "/employees",
+      "Fields": [
+        "emp_usr_fk",
+        "emp_emp_manager_fk"
+      ]
+    },
+    {
+      "Title": "Write your own payroll rules",
+      "Terms": [
+        "payroll formula",
+        "income tax on the payslip",
+        "social security",
+        "overtime rule",
+        "payroll rule"
+      ],
+      "Answer": "Fieldwork has no built-in tax tables for any country. You enter the rules yourself under Pay rules, such as min(gross, 5000) * 0.05, and try them out before they count. Ask your accountant which rules and rates apply to you, and check them when the law changes.",
+      "Link": "/pay_components",
+      "Fields": [
+        "pac_rule",
+        "pac_code"
+      ]
+    },
+    {
+      "Title": "How many leave days are left",
+      "Terms": [
+        "holiday balance",
+        "how many leave days are left",
+        "vacation days left"
+      ],
+      "Answer": "My page shows your days: what has built up until today, what you took, and what is planned. Personnel sees everyone under Leave days, on any date.",
+      "Link": "/me",
+      "Fields": [
+        "lvr_days",
+        "lvr_monthly"
+      ]
+    },
+    {
+      "Title": "Who is away",
+      "Terms": [
+        "who is on holiday",
+        "absence calendar",
+        "who is away"
+      ],
+      "Answer": "The calendar shows who is away in a month, with weekends and public holidays. Colleagues see that somebody is away, but not why.",
+      "Link": "/away",
+      "Fields": [
+        "lea_from",
+        "lea_until"
+      ]
+    },
+    {
+      "Title": "Public holidays",
+      "Terms": [
+        "bank holidays",
+        "public holiday calendar"
+      ],
+      "Answer": "Public holidays are closed days in the working hours. Leave does not count them. When you add one later, leave on that day is counted again.",
+      "Link": "/calendars",
+      "Fields": [
+        "ccl_date",
+        "ccl_name"
+      ]
+    },
+    {
+      "Title": "First day of an employee",
+      "Terms": [
+        "mark that a new employee has started",
+        "first day at work"
+      ],
+      "Tool": "act_start_employee",
+      "Answer": "Choose Start work on the first day. The person then counts for payroll and hours.",
+      "Link": "/employees?scope=joining",
+      "Fields": [
+        "emp_status",
+        "emp_start"
+      ]
+    },
+    {
+      "Title": "Somebody does not start after all",
+      "Terms": [
+        "drop an offer to a candidate",
+        "offer withdrawn"
+      ],
+      "Tool": "act_withdraw_offer",
+      "Answer": "Choose Did not start. The file is closed.",
+      "Link": "/employees?scope=joining",
+      "Fields": [
+        "emp_status"
+      ]
+    },
+    {
+      "Title": "Somebody leaves",
+      "Terms": [
+        "enter the end of an employment",
+        "resignation",
+        "give notice",
+        "terminate an employee"
+      ],
+      "Tool": "act_give_notice",
+      "Answer": "Choose Will leave and enter the last day. Payslips stop after that month. Start a checklist for leaving next.",
+      "Link": "/employees?scope=active",
+      "Fields": [
+        "emp_end",
+        "emp_reason"
+      ]
+    },
+    {
+      "Title": "Take back a notice",
+      "Terms": [
+        "an employee stays after all",
+        "take back a resignation"
+      ],
+      "Tool": "act_keep_employee",
+      "Answer": "Choose Stays after all. The last day is taken out.",
+      "Link": "/employees?scope=leaving",
+      "Fields": [
+        "emp_end"
+      ]
+    },
+    {
+      "Title": "Close a file after the last day",
+      "Terms": [
+        "close the file of an employee",
+        "offboarding",
+        "close an employee"
+      ],
+      "Tool": "act_close_employment",
+      "Answer": "Move everything the person holds to somebody else first. Then choose Close the file.",
+      "Link": "/employees?scope=leaving",
+      "Fields": [
+        "emp_assets",
+        "emp_status"
+      ]
+    },
+    {
+      "Title": "Change your own details",
+      "Terms": [
+        "change my home address",
+        "emergency contact",
+        "my private phone number"
+      ],
+      "Tool": "act_update_personal",
+      "Answer": "Open My page and choose Change details. Personnel changes the bank account.",
+      "Link": "/me",
+      "Fields": [
+        "prs_address",
+        "prs_help"
+      ]
+    },
+    {
+      "Title": "Checklists for joining and leaving",
+      "Terms": [
+        "start a checklist for an employee",
+        "onboarding tasks",
+        "offboarding checklist"
+      ],
+      "Tool": "act_start_checklist",
+      "Answer": "Choose Start a checklist on the employee. Each task goes to the inbox of whoever does it, with a day it is due.",
+      "Link": "/employees?scope=active",
+      "Fields": [
+        "clr_chl_fk",
+        "clr_date"
+      ]
+    },
+    {
+      "Title": "Tick off a task for joining or leaving",
+      "Terms": [
+        "finish an onboarding task",
+        "onboarding task done"
+      ],
+      "Tool": "act_finish_task",
+      "Answer": "Choose Done on the task, in your inbox or on the page of the employee.",
+      "Link": "/inbox",
+      "Fields": [
+        "etk_status"
+      ]
+    },
+    {
+      "Title": "Leave out a task",
+      "Terms": [
+        "skip an onboarding task",
+        "onboarding task not needed"
+      ],
+      "Tool": "act_skip_task",
+      "Answer": "Choose Not needed when a task does not apply to this person.",
+      "Link": "/inbox",
+      "Fields": [
+        "etk_status"
+      ]
+    },
+    {
+      "Title": "Leave days for a new year",
+      "Terms": [
+        "give employees their leave days",
+        "yearly holiday entitlement",
+        "allocate leave"
+      ],
+      "Tool": "act_grant_leave",
+      "Answer": "Choose people in the list and Give leave days. Days can be there at once or build up every month. What is left moves on as far as the kind of leave allows.",
+      "Link": "/employees?scope=active",
+      "Fields": [
+        "lvr_days",
+        "lvr_monthly",
+        "lvt_carry"
+      ]
+    },
+    {
+      "Title": "Say yes to leave",
+      "Terms": [
+        "approve a leave request",
+        "approve holiday",
+        "approve vacation"
+      ],
+      "Tool": "act_approve_leave",
+      "Answer": "The manager of the person decides, or somebody above them. Nobody decides about their own leave.",
+      "Link": "/leave?scope=asked",
+      "Fields": [
+        "lea_status"
+      ]
+    },
+    {
+      "Title": "Say no to leave",
+      "Terms": [
+        "decline a leave request",
+        "reject holiday"
+      ],
+      "Tool": "act_decline_leave",
+      "Answer": "Choose Decline and write why. The days are free again.",
+      "Link": "/leave?scope=asked",
+      "Fields": [
+        "lea_answer"
+      ]
+    },
+    {
+      "Title": "Take back leave",
+      "Terms": [
+        "cancel my leave",
+        "cancel holiday"
+      ],
+      "Tool": "act_withdraw_leave",
+      "Answer": "Choose Withdraw on the request. The days are free again.",
+      "Link": "/leave",
+      "Fields": [
+        "lea_status"
+      ]
+    },
+    {
+      "Title": "Timesheets for a new week",
+      "Terms": [
+        "open the timesheets of this week",
+        "create timesheets"
+      ],
+      "Tool": "act_open_week",
+      "Answer": "A schedule opens them every Monday. Choose Open this week to do it now.",
+      "Link": "/timesheets?scope=this_week",
+      "Fields": [
+        "tms_week",
+        "emp_writes"
+      ]
+    },
+    {
+      "Title": "Hand in a timesheet",
+      "Terms": [
+        "hand in my hours",
+        "submit timesheet"
+      ],
+      "Tool": "act_hand_in_hours",
+      "Answer": "Open the week under Hours to approve and choose Hand in. Your hours are fixed until your manager sends them back.",
+      "Link": "/timesheets?scope=open",
+      "Fields": [
+        "tms_status",
+        "tms_hours"
+      ]
+    },
+    {
+      "Title": "Approve timesheets",
+      "Terms": [
+        "approve hours of my team",
+        "approve timesheet"
+      ],
+      "Tool": "act_approve_hours",
+      "Answer": "The manager of the person approves the hours of a week. They cannot change after that.",
+      "Link": "/timesheets?scope=handed_in",
+      "Fields": [
+        "tms_status"
+      ]
+    },
+    {
+      "Title": "Correct hours that were handed in",
+      "Terms": [
+        "send a timesheet back",
+        "reopen a timesheet",
+        "reject timesheet"
+      ],
+      "Tool": "act_return_hours",
+      "Answer": "Choose Send back and say what to change. The person can edit the hours again.",
+      "Link": "/timesheets?scope=handed_in",
+      "Fields": [
+        "tms_answer"
+      ]
+    },
+    {
+      "Title": "Ask for missing hours",
+      "Terms": [
+        "remind people of missing hours",
+        "missing timesheets"
+      ],
+      "Tool": "act_remind_hours",
+      "Answer": "Choose the weeks and Remind. Everyone also finds a week that was not handed in in their inbox.",
+      "Link": "/timesheets?scope=late",
+      "Fields": [
+        "tms_missing",
+        "tms_reminded"
+      ]
+    },
+    {
+      "Title": "Claim expenses",
+      "Terms": [
+        "hand in my expenses",
+        "claim travel expenses",
+        "expense report",
+        "mileage claim"
+      ],
+      "Tool": "act_hand_in_claim",
+      "Answer": "Choose New expense claim, add a line for each receipt, and attach photos of the receipts. For travel by own car, enter the distance. Then choose Hand in.",
+      "Link": "/expense_claims",
+      "Fields": [
+        "exl_amount",
+        "exl_distance"
+      ]
+    },
+    {
+      "Title": "Approve expenses of your team",
+      "Terms": [
+        "approve an expense claim",
+        "approve expenses"
+      ],
+      "Tool": "act_approve_claim",
+      "Answer": "The manager of the person approves the claim. Finance books and pays it next.",
+      "Link": "/expense_claims?scope=handed_in",
+      "Fields": [
+        "exc_status"
+      ]
+    },
+    {
+      "Title": "Correct an expense claim",
+      "Terms": [
+        "send an expense claim back",
+        "reject expenses"
+      ],
+      "Tool": "act_return_claim",
+      "Answer": "Choose Send back and say what to change.",
+      "Link": "/expense_claims?scope=handed_in",
+      "Fields": [
+        "exc_answer"
+      ]
+    },
+    {
+      "Title": "Drop an expense claim",
+      "Terms": [
+        "cancel an expense claim",
+        "drop an expense claim"
+      ],
+      "Tool": "act_cancel_claim",
+      "Answer": "Choose Cancel on a draft. Nothing is paid.",
+      "Link": "/expense_claims?scope=draft",
+      "Fields": [
+        "exc_status"
+      ]
+    },
+    {
+      "Title": "Book expenses of employees",
+      "Terms": [
+        "book an expense claim",
+        "post an expense claim"
+      ],
+      "Tool": "act_book_claim",
+      "Answer": "Check the receipts and choose Book. The costs go to their accounts, and the claim is ready to pay.",
+      "Link": "/expense_claims?scope=approved",
+      "Fields": [
+        "exl_lac_fk",
+        "exc_tax"
+      ]
+    },
+    {
+      "Title": "Pay an expense claim",
+      "Terms": [
+        "pay back expenses",
+        "reimburse an employee"
+      ],
+      "Tool": "act_pay_claim",
+      "Answer": "Pay the money at your bank, then choose Record payment.",
+      "Link": "/expense_claims?scope=booked",
+      "Fields": [
+        "exc_due"
+      ]
+    },
+    {
+      "Title": "Settle an advance with a claim",
+      "Terms": [
+        "use an advance for expenses",
+        "clear an employee advance"
+      ],
+      "Tool": "act_cover_claim",
+      "Answer": "Choose Use an advance on a booked claim. What is left is paid.",
+      "Link": "/expense_claims?scope=booked",
+      "Fields": [
+        "adu_amount",
+        "adv_left"
+      ]
+    },
+    {
+      "Title": "Approve an advance",
+      "Terms": [
+        "approve an advance for an employee",
+        "approve travel advance"
+      ],
+      "Tool": "act_approve_advance",
+      "Answer": "The manager of the person approves it. Finance pays it next.",
+      "Link": "/advances?scope=asked",
+      "Fields": [
+        "adv_status"
+      ]
+    },
+    {
+      "Title": "Decline an advance",
+      "Terms": [
+        "decline an advance for an employee",
+        "reject travel advance"
+      ],
+      "Tool": "act_decline_advance",
+      "Answer": "Choose Decline and write why.",
+      "Link": "/advances?scope=asked",
+      "Fields": [
+        "adv_answer"
+      ]
+    },
+    {
+      "Title": "Pay an advance",
+      "Terms": [
+        "pay an advance to an employee",
+        "travel advance payment"
+      ],
+      "Tool": "act_pay_advance",
+      "Answer": "Pay the money at your bank, then choose Record payment. It stays on the balance sheet until it is used or paid back.",
+      "Link": "/advances?scope=approved",
+      "Fields": [
+        "adv_left"
+      ]
+    },
+    {
+      "Title": "An advance came back",
+      "Terms": [
+        "an employee paid an advance back",
+        "return of an advance"
+      ],
+      "Tool": "act_return_advance",
+      "Answer": "Choose Money came back and enter the amount.",
+      "Link": "/advances?scope=open",
+      "Fields": [
+        "adv_back"
+      ]
+    },
+    {
+      "Title": "Start a pay run",
+      "Terms": [
+        "make the payslips of a month",
+        "run payroll",
+        "monthly payroll"
+      ],
+      "Tool": "act_prepare_run",
+      "Answer": "Create a pay run for the month and choose Make the payslips. Everyone on the payroll gets one from their salary and the pay rules.",
+      "Link": "/pay_runs",
+      "Fields": [
+        "pyr_from",
+        "psl_net"
+      ]
+    },
+    {
+      "Title": "One more payslip",
+      "Terms": [
+        "add somebody to a pay run",
+        "missing payslip"
+      ],
+      "Tool": "act_add_payslip",
+      "Answer": "Choose Add somebody on the pay run.",
+      "Link": "/pay_runs?scope=draft",
+      "Fields": [
+        "psl_emp_fk"
+      ]
+    },
+    {
+      "Title": "Salary changed after the payslip was made",
+      "Terms": [
+        "make a payslip again",
+        "recalculate a payslip"
+      ],
+      "Tool": "act_redo_payslip",
+      "Answer": "Choose Make it again on the payslip. It uses the salary and rules as they are now.",
+      "Link": "/pay_runs?scope=draft",
+      "Fields": [
+        "psl_salary"
+      ]
+    },
+    {
+      "Title": "Do not pay somebody this month",
+      "Terms": [
+        "leave somebody out of a pay run",
+        "exclude from payroll"
+      ],
+      "Tool": "act_skip_payslip",
+      "Answer": "Choose Leave out on the payslip.",
+      "Link": "/pay_runs?scope=draft",
+      "Fields": [
+        "psl_skipped"
+      ]
+    },
+    {
+      "Title": "Approve a pay run",
+      "Terms": [
+        "approve the wages of a month",
+        "post payroll",
+        "book wages"
+      ],
+      "Tool": "act_approve_run",
+      "Answer": "Check the payslips and choose Approve and book. The totals go to the journal, and everyone sees their own payslip.",
+      "Link": "/pay_runs?scope=draft",
+      "Fields": [
+        "pyr_cost",
+        "pyr_net"
+      ]
+    },
+    {
+      "Title": "Open a pay run again",
+      "Terms": [
+        "correct an approved pay run",
+        "undo payroll"
+      ],
+      "Tool": "act_reopen_run",
+      "Answer": "Before the wages are paid, choose Open again. The booking is taken back.",
+      "Link": "/pay_runs?scope=approved",
+      "Fields": [
+        "pyr_status"
+      ]
+    },
+    {
+      "Title": "Drop a pay run",
+      "Terms": [
+        "cancel a pay run",
+        "delete payroll"
+      ],
+      "Tool": "act_cancel_run",
+      "Answer": "Choose Cancel on a draft. Nothing is booked.",
+      "Link": "/pay_runs?scope=draft",
+      "Fields": [
+        "pyr_status"
+      ]
+    },
+    {
+      "Title": "Pay a pay run",
+      "Terms": [
+        "pay the wages",
+        "pay salaries",
+        "salary payment"
+      ],
+      "Tool": "act_pay_run",
+      "Answer": "Pay the wages at your bank, then choose Record payment. Taxes and contributions stay open on their account until you pay them on.",
+      "Link": "/pay_runs?scope=approved",
+      "Fields": [
+        "pyr_net"
       ]
     }
   ],
@@ -12895,6 +14447,613 @@
       "Description": "It no longer covers the months to come, such as after a cancelled contract. Everything that is left is booked today.",
       "Resource": "deferrals",
       "Scope": "running"
+    },
+    "start_employee": {
+      "Label": "Start work",
+      "Description": "Mark that this person has begun.",
+      "Resource": "employees",
+      "Scope": "joining",
+      "Set": {
+        "emp_status": "Active"
+      }
+    },
+    "withdraw_offer": {
+      "Label": "Did not start",
+      "Description": "Close the file of somebody who will not start after all.",
+      "Resource": "employees",
+      "Scope": "joining",
+      "Set": {
+        "emp_status": "Left"
+      }
+    },
+    "give_notice": {
+      "Label": "Will leave",
+      "Description": "Enter the last day. Payslips end with that month, and you can start a checklist for leaving.",
+      "Resource": "employees",
+      "Scope": "at_work",
+      "Inputs": [
+        "emp_end",
+        "emp_reason"
+      ],
+      "Optional": [
+        "emp_reason"
+      ],
+      "Set": {
+        "emp_status": "Leaving"
+      }
+    },
+    "keep_employee": {
+      "Label": "Stays after all",
+      "Description": "Take back the end of the employment.",
+      "Resource": "employees",
+      "Scope": "leaving",
+      "Set": {
+        "emp_status": "Active",
+        "emp_end": null
+      }
+    },
+    "close_employment": {
+      "Label": "Close the file",
+      "Description": "Do this after the last day. Everything they held has to be handed in first.",
+      "Resource": "employees",
+      "Scope": "may_leave",
+      "Set": {
+        "emp_status": "Left"
+      }
+    },
+    "update_personal": {
+      "Label": "Change details",
+      "Description": "Change an address, a phone number or who to call in an emergency.",
+      "Resource": "personal",
+      "Inputs": [
+        "prs_address",
+        "prs_phone",
+        "prs_email",
+        "prs_help",
+        "prs_help_who",
+        "prs_help_phone"
+      ],
+      "Optional": [
+        "prs_address",
+        "prs_phone",
+        "prs_email",
+        "prs_help",
+        "prs_help_who",
+        "prs_help_phone"
+      ],
+      "Suggest": {
+        "prs_address": "$prs_address",
+        "prs_phone": "$prs_phone",
+        "prs_email": "$prs_email",
+        "prs_help": "$prs_help",
+        "prs_help_who": "$prs_help_who",
+        "prs_help_phone": "$prs_help_phone"
+      }
+    },
+    "start_checklist": {
+      "Label": "Start a checklist",
+      "Description": "Give out the tasks for joining or leaving. Each one goes to the inbox of whoever does it.",
+      "Resource": "employees",
+      "Scope": "here",
+      "Inputs": [
+        "clr_chl_fk",
+        "clr_date"
+      ],
+      "Choices": {
+        "clr_chl_fk": {
+          "Scope": "active"
+        }
+      },
+      "Suggest": {
+        "clr_date": "$emp_start"
+      },
+      "Creates": {
+        "Create": "checklist_runs",
+        "Values": {
+          "clr_emp_fk": "$emp_id",
+          "clr_usr_fk": "$me"
+        }
+      }
+    },
+    "finish_task": {
+      "Label": "Done",
+      "Description": "Tick off this task.",
+      "Resource": "employee_tasks",
+      "Scope": "open",
+      "Set": {
+        "etk_status": "Done",
+        "etk_done": "$today"
+      },
+      "Inputs": [
+        "etk_note"
+      ],
+      "Optional": [
+        "etk_note"
+      ]
+    },
+    "skip_task": {
+      "Label": "Not needed",
+      "Description": "Leave this task out for this person.",
+      "Resource": "employee_tasks",
+      "Scope": "open",
+      "Set": {
+        "etk_status": "Skipped",
+        "etk_done": "$today"
+      }
+    },
+    "approve_leave": {
+      "Label": "Approve",
+      "Description": "Let this person be away on these days.",
+      "Resource": "leave",
+      "Scope": "asked",
+      "Above": {
+        "Person": "lea_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "lea_status": "Approved",
+        "lea_usr_fk": "$me",
+        "lea_decided": "$today"
+      }
+    },
+    "decline_leave": {
+      "Label": "Decline",
+      "Description": "Say no, and why.",
+      "Resource": "leave",
+      "Scope": "asked",
+      "Above": {
+        "Person": "lea_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Inputs": [
+        "lea_answer"
+      ],
+      "Set": {
+        "lea_status": "Declined",
+        "lea_usr_fk": "$me",
+        "lea_decided": "$today"
+      }
+    },
+    "withdraw_leave": {
+      "Label": "Withdraw",
+      "Description": "Take the request back, or cancel leave that will not be taken. The days are free again.",
+      "Resource": "leave",
+      "Scope": "counted",
+      "Set": {
+        "lea_status": "Withdrawn"
+      }
+    },
+    "grant_leave": {
+      "Label": "Give leave days",
+      "Description": "Give the chosen people a right to days for a period, such as next year. What is left of the period before moves on by itself.",
+      "Resource": "employees",
+      "Scope": "here",
+      "Batch": true,
+      "Inputs": [
+        "lvr_lvt_fk",
+        "lvr_from",
+        "lvr_until",
+        "lvr_days",
+        "lvr_monthly"
+      ],
+      "Suggest": {
+        "lvr_monthly": true
+      },
+      "Creates": {
+        "Create": "leave_rights",
+        "Values": {
+          "lvr_emp_fk": "$emp_id"
+        }
+      }
+    },
+    "hand_in_hours": {
+      "Label": "Hand in",
+      "Description": "Give these hours to your manager. They cannot change while they are being checked.",
+      "Resource": "timesheets",
+      "Scope": "open",
+      "Set": {
+        "tms_status": "Handed in",
+        "tms_handed": "$today",
+        "tms_answer": null
+      }
+    },
+    "approve_hours": {
+      "Label": "Approve",
+      "Description": "Accept these hours as they are.",
+      "Resource": "timesheets",
+      "Scope": "handed_in",
+      "Above": {
+        "Person": "tms_usr_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "tms_status": "Approved",
+        "tms_usr_by_fk": "$me",
+        "tms_approved": "$today"
+      }
+    },
+    "return_hours": {
+      "Label": "Send back",
+      "Description": "Open the hours again, and say what to change.",
+      "Resource": "timesheets",
+      "Scope": "fixed",
+      "Above": {
+        "Person": "tms_usr_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Inputs": [
+        "tms_answer"
+      ],
+      "Set": {
+        "tms_status": "Open"
+      }
+    },
+    "remind_hours": {
+      "Label": "Remind",
+      "Description": "Ask for hours of a week that has ended. It shows in the inbox of the person.",
+      "Resource": "timesheets",
+      "Scope": "late",
+      "Above": {
+        "Person": "tms_usr_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Batch": true,
+      "Set": {
+        "tms_reminded": "$today"
+      }
+    },
+    "open_week": {
+      "Label": "Open this week",
+      "Description": "Open the timesheet of this week for somebody who hands in hours. A schedule does this every Monday.",
+      "Resource": "employees",
+      "Scope": "writes",
+      "Batch": true,
+      "Set": {
+        "emp_seen": "$today"
+      }
+    },
+    "hand_in_claim": {
+      "Label": "Hand in",
+      "Description": "Give this claim to your manager.",
+      "Resource": "expense_claims",
+      "Scope": "draft",
+      "Set": {
+        "exc_status": "Handed in",
+        "exc_answer": null
+      }
+    },
+    "approve_claim": {
+      "Label": "Approve",
+      "Description": "Agree that these costs are paid back. Finance books them next.",
+      "Resource": "expense_claims",
+      "Scope": "handed_in",
+      "Above": {
+        "Person": "exc_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "exc_status": "Approved",
+        "exc_usr_fk": "$me",
+        "exc_decided": "$today"
+      }
+    },
+    "return_claim": {
+      "Label": "Send back",
+      "Description": "Open the claim again, and say what to change.",
+      "Resource": "expense_claims",
+      "Scope": "checked",
+      "Above": {
+        "Person": "exc_emp_fk",
+        "Also": [
+          "people",
+          "finance"
+        ]
+      },
+      "Inputs": [
+        "exc_answer"
+      ],
+      "Set": {
+        "exc_status": "Draft"
+      }
+    },
+    "cancel_claim": {
+      "Label": "Cancel",
+      "Description": "Drop this claim. Nothing is paid.",
+      "Resource": "expense_claims",
+      "Scope": "draft",
+      "Set": {
+        "exc_status": "Cancelled"
+      }
+    },
+    "book_claim": {
+      "Label": "Book",
+      "Description": "Check the receipts and book the costs. The claim is then ready to pay.",
+      "Resource": "expense_claims",
+      "Scope": "approved",
+      "Set": {
+        "exc_status": "Booked"
+      }
+    },
+    "pay_claim": {
+      "Label": "Record payment",
+      "Description": "Record that the employee got the money. This posts cash against what you owe. No funds move.",
+      "Resource": "expense_claims",
+      "Scope": "booked",
+      "Inputs": [
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_exc_fk": "$exc_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_amount": "$exc_due"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "cover_claim": {
+      "Label": "Use an advance",
+      "Description": "Cover this claim with money the employee got before.",
+      "Resource": "expense_claims",
+      "Scope": "booked",
+      "Inputs": [
+        "adu_adv_fk",
+        "adu_amount",
+        "adu_date"
+      ],
+      "Suggest": {
+        "adu_amount": "$exc_due"
+      },
+      "Choices": {
+        "adu_adv_fk": {
+          "Scope": "open",
+          "Match": {
+            "adv_emp_fk": "$exc_emp_fk"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "advance_uses",
+        "Values": {
+          "adu_exc_fk": "$exc_id",
+          "adu_status": "Posted"
+        }
+      }
+    },
+    "approve_advance": {
+      "Label": "Approve",
+      "Description": "Agree to pay this advance. Finance pays it next.",
+      "Resource": "advances",
+      "Scope": "asked",
+      "Above": {
+        "Person": "adv_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "adv_status": "Approved",
+        "adv_usr_fk": "$me"
+      }
+    },
+    "decline_advance": {
+      "Label": "Decline",
+      "Description": "Say no, and why.",
+      "Resource": "advances",
+      "Scope": "asked",
+      "Above": {
+        "Person": "adv_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Inputs": [
+        "adv_answer"
+      ],
+      "Set": {
+        "adv_status": "Declined",
+        "adv_usr_fk": "$me"
+      }
+    },
+    "pay_advance": {
+      "Label": "Record payment",
+      "Description": "Record that the employee got the money. This posts cash against the advance. No funds move.",
+      "Resource": "advances",
+      "Scope": "approved",
+      "Set": {
+        "adv_status": "Paid"
+      },
+      "Inputs": [
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_adv_fk": "$adv_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_amount": "$adv_amount"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "return_advance": {
+      "Label": "Money came back",
+      "Description": "Record what the employee paid back. No funds move.",
+      "Resource": "advances",
+      "Scope": "open",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Suggest": {
+        "pay_amount": "$adv_left"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_adv_fk": "$adv_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "prepare_run": {
+      "Label": "Make the payslips",
+      "Description": "Make a payslip for everyone on the payroll in this month. Nothing is booked yet.",
+      "Resource": "pay_runs",
+      "Scope": "empty"
+    },
+    "approve_run": {
+      "Label": "Approve and book",
+      "Description": "Fix the payslips and book the wages. Everyone can then see their own payslip.",
+      "Resource": "pay_runs",
+      "Scope": "ready",
+      "Set": {
+        "pyr_status": "Approved",
+        "pyr_usr_fk": "$me"
+      }
+    },
+    "reopen_run": {
+      "Label": "Open again",
+      "Description": "Take the booking back to correct a payslip. Do this before the wages are paid.",
+      "Resource": "pay_runs",
+      "Scope": "approved",
+      "Set": {
+        "pyr_status": "Draft"
+      }
+    },
+    "cancel_run": {
+      "Label": "Cancel",
+      "Description": "Drop this pay run. Nothing is booked.",
+      "Resource": "pay_runs",
+      "Scope": "draft",
+      "Set": {
+        "pyr_status": "Cancelled"
+      }
+    },
+    "pay_run": {
+      "Label": "Record payment",
+      "Description": "Record that the wages were paid. This posts cash against wages to pay. No funds move.",
+      "Resource": "pay_runs",
+      "Scope": "approved",
+      "Set": {
+        "pyr_status": "Paid"
+      },
+      "Inputs": [
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Suggest": {
+        "pay_date": "$pyr_date"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_pyr_fk": "$pyr_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_amount": "$pyr_net"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "add_payslip": {
+      "Label": "Add somebody",
+      "Description": "Make a payslip for one more person.",
+      "Resource": "pay_runs",
+      "Scope": "ready",
+      "Inputs": [
+        "psl_emp_fk"
+      ],
+      "Choices": {
+        "psl_emp_fk": {
+          "Scope": "active"
+        }
+      },
+      "Creates": {
+        "Create": "payslips",
+        "Values": {
+          "psl_name": "Payslip {pyr_name}",
+          "psl_pyr_fk": "$pyr_id"
+        }
+      }
+    },
+    "redo_payslip": {
+      "Label": "Make it again",
+      "Description": "Start over with the salary and rules as they are now. This one is left out.",
+      "Resource": "payslips",
+      "Scope": "draft",
+      "Set": {
+        "psl_skipped": true
+      },
+      "Creates": {
+        "Create": "payslips",
+        "Values": {
+          "psl_name": "$psl_name",
+          "psl_pyr_fk": "$psl_pyr_fk",
+          "psl_emp_fk": "$psl_emp_fk"
+        }
+      }
+    },
+    "skip_payslip": {
+      "Label": "Leave out",
+      "Description": "Do not pay this person in this run.",
+      "Resource": "payslips",
+      "Scope": "draft",
+      "Set": {
+        "psl_skipped": true
+      }
     }
   },
   "Policies": {
@@ -13188,7 +15347,8 @@
           "ast_part",
           "ast_waiting",
           "ast_rate",
-          "ast_upkeep"
+          "ast_upkeep",
+          "ast_emp_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -13284,7 +15444,13 @@
         "asset_jobs",
         "asset_job_parts",
         "deferrals",
-        "deferral_parts"
+        "deferral_parts",
+        "expense_claims",
+        "expense_categories",
+        "advances",
+        "advance_uses",
+        "pay_runs",
+        "person_rates"
       ],
       "Actions": [
         "collect_invoice",
@@ -13355,7 +15521,13 @@
         "finish_job",
         "cancel_job",
         "use_part",
-        "open_plan_job"
+        "open_plan_job",
+        "book_claim",
+        "pay_claim",
+        "cover_claim",
+        "pay_advance",
+        "return_advance",
+        "pay_run"
       ],
       "Reports": [
         "working_capital",
@@ -13431,7 +15603,10 @@
         "asset_plans",
         "deferrals",
         "scan",
-        "asset_moves"
+        "asset_moves",
+        "expense_categories",
+        "pay_runs",
+        "person_rates"
       ],
       "Create": [
         "postings",
@@ -13452,7 +15627,9 @@
         "asset_categories",
         "locations",
         "asset_jobs",
-        "asset_plans"
+        "asset_plans",
+        "expense_categories",
+        "person_rates"
       ],
       "Edit": [
         "ledger",
@@ -13470,7 +15647,9 @@
         "asset_categories",
         "locations",
         "asset_jobs",
-        "asset_plans"
+        "asset_plans",
+        "expense_categories",
+        "person_rates"
       ],
       "Email": [
         "invoices",
@@ -13590,7 +15769,12 @@
         "purchases",
         "suppliers",
         "works"
-      ]
+      ],
+      "Hidden": {
+        "assets": [
+          "ast_emp_fk"
+        ]
+      }
     },
     "sales": {
       "Home": "home",
@@ -13721,7 +15905,8 @@
           "prj_spent",
           "prj_margin",
           "prj_forecast",
-          "prj_over"
+          "prj_over",
+          "prj_expenses"
         ],
         "works": [
           "wor_planned_material",
@@ -13769,9 +15954,6 @@
         "products",
         "accounts"
       ],
-      "Owner": {
-        "time": "tim_usr_fk"
-      },
       "Only": {
         "tasks": "project_work"
       },
@@ -13795,7 +15977,8 @@
           "prj_forecast",
           "prj_over",
           "prj_opp_fk",
-          "prj_sor_fk"
+          "prj_sor_fk",
+          "prj_expenses"
         ],
         "tasks": [
           "tsk_amount",
@@ -13811,7 +15994,8 @@
           "tim_rate",
           "tim_cost",
           "tim_value",
-          "tim_inv_fk"
+          "tim_inv_fk",
+          "tim_pra_fk"
         ],
         "products": [
           "prd_price",
@@ -13861,7 +16045,13 @@
       "Edit": [
         "time",
         "tasks"
-      ]
+      ],
+      "Near": {
+        "time": {
+          "Field": "tim_usr_fk",
+          "Reach": "team"
+        }
+      }
     },
     "project_manager": {
       "Home": "home",
@@ -13954,6 +16144,11 @@
         ],
         "bill_lines": [
           "bll_registered"
+        ],
+        "time": [
+          "tim_rate",
+          "tim_cost",
+          "tim_pra_fk"
         ]
       }
     },
@@ -13981,7 +16176,6 @@
         "works"
       ],
       "Owner": {
-        "time": "tim_usr_fk",
         "tasks": "tsk_usr_owner_fk"
       },
       "Hidden": {
@@ -14008,7 +16202,8 @@
           "prj_forecast",
           "prj_over",
           "prj_opp_fk",
-          "prj_sor_fk"
+          "prj_sor_fk",
+          "prj_expenses"
         ],
         "products": [
           "prd_cost",
@@ -14025,7 +16220,8 @@
         ],
         "time": [
           "tim_rate",
-          "tim_cost"
+          "tim_cost",
+          "tim_pra_fk"
         ],
         "accounts": [
           "acc_taxid",
@@ -14146,7 +16342,13 @@
         "accounts",
         "contacts",
         "recall_notices"
-      ]
+      ],
+      "Near": {
+        "time": {
+          "Field": "tim_usr_fk",
+          "Reach": "team"
+        }
+      }
     },
     "production": {
       "Home": "home",
@@ -14267,7 +16469,8 @@
           "ast_basis",
           "ast_part",
           "ast_waiting",
-          "ast_rate"
+          "ast_rate",
+          "ast_emp_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -14498,7 +16701,8 @@
           "ast_upkeep",
           "ast_sup_fk",
           "ast_bil_fk",
-          "ast_rcp_fk"
+          "ast_rcp_fk",
+          "ast_emp_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -14768,6 +16972,234 @@
         "recall_notices",
         "suppliers"
       ]
+    },
+    "people": {
+      "Home": "home",
+      "Shared": [
+        "users",
+        "company",
+        "ledger",
+        "tax_codes",
+        "projects",
+        "tasks",
+        "products",
+        "assets",
+        "asset_categories",
+        "locations",
+        "asset_moves",
+        "calendars",
+        "email_templates",
+        "employees",
+        "departments",
+        "personal",
+        "checklists",
+        "checklist_runs",
+        "employee_tasks",
+        "leave_types",
+        "leave_rights",
+        "leave",
+        "timesheets",
+        "time",
+        "person_rates",
+        "expense_categories",
+        "expense_claims",
+        "advances",
+        "advance_uses",
+        "pay_components",
+        "salaries",
+        "pay_runs",
+        "payslips"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "me",
+        "search",
+        "create",
+        "import",
+        "employees",
+        "departments",
+        "checklists",
+        "away",
+        "leave",
+        "leave_types",
+        "leave_rights",
+        "timesheets",
+        "time",
+        "person_rates",
+        "expense_claims",
+        "expense_categories",
+        "advances",
+        "pay_runs",
+        "payslips",
+        "salaries",
+        "pay_components",
+        "calendars",
+        "schedules",
+        "email",
+        "email_templates"
+      ],
+      "Only": {
+        "tasks": "project_work"
+      },
+      "Actions": [
+        "start_employee",
+        "withdraw_offer",
+        "give_notice",
+        "keep_employee",
+        "close_employment",
+        "update_personal",
+        "start_checklist",
+        "finish_task",
+        "skip_task",
+        "approve_leave",
+        "decline_leave",
+        "withdraw_leave",
+        "grant_leave",
+        "hand_in_hours",
+        "approve_hours",
+        "return_hours",
+        "remind_hours",
+        "open_week",
+        "hand_in_claim",
+        "approve_claim",
+        "return_claim",
+        "cancel_claim",
+        "approve_advance",
+        "decline_advance",
+        "prepare_run",
+        "approve_run",
+        "reopen_run",
+        "cancel_run",
+        "add_payslip",
+        "redo_payslip",
+        "skip_payslip"
+      ],
+      "Create": [
+        "employees",
+        "departments",
+        "personal",
+        "checklists",
+        "employee_tasks",
+        "leave_types",
+        "leave_rights",
+        "leave",
+        "person_rates",
+        "expense_categories",
+        "expense_claims",
+        "advances",
+        "pay_components",
+        "salaries",
+        "pay_runs",
+        "payslips",
+        "calendars"
+      ],
+      "Edit": [
+        "employees",
+        "departments",
+        "personal",
+        "checklists",
+        "employee_tasks",
+        "leave_types",
+        "leave_rights",
+        "leave",
+        "person_rates",
+        "expense_categories",
+        "expense_claims",
+        "advances",
+        "pay_components",
+        "salaries",
+        "pay_runs",
+        "payslips",
+        "calendars"
+      ],
+      "Email": [
+        "payslips"
+      ],
+      "Hidden": {
+        "projects": [
+          "prj_rate",
+          "prj_price",
+          "prj_budget",
+          "prj_opp_fk",
+          "prj_sor_fk",
+          "prj_labor",
+          "prj_purchased",
+          "prj_goods",
+          "prj_expenses",
+          "prj_spent",
+          "prj_billed",
+          "prj_drafted",
+          "prj_ready",
+          "prj_margin",
+          "prj_income",
+          "prj_forecast",
+          "prj_over"
+        ],
+        "products": [
+          "prd_sup_work_fk",
+          "prd_fee",
+          "prd_price",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_asc_fk",
+          "prd_sup_fk",
+          "prd_cost",
+          "prd_worth",
+          "prd_estimate",
+          "prd_outlay"
+        ],
+        "tasks": [
+          "tsk_amount",
+          "tsk_inv_fk",
+          "tsk_invoiced",
+          "tsk_opp_fk",
+          "tsk_handoff",
+          "tsk_usr_success_fk",
+          "tsk_acceptedAt"
+        ],
+        "time": [
+          "tim_price",
+          "tim_value",
+          "tim_inv_fk"
+        ],
+        "assets": [
+          "ast_price",
+          "ast_worn",
+          "ast_lac_from_fk",
+          "ast_rest",
+          "ast_lac_fk",
+          "ast_lac_worn_fk",
+          "ast_lac_expense_fk",
+          "ast_before_cost",
+          "ast_before_worn",
+          "ast_before_rest",
+          "ast_part_cost",
+          "ast_part_worn",
+          "ast_part_rest",
+          "ast_kept_rest",
+          "ast_cost",
+          "ast_depreciated",
+          "ast_value",
+          "ast_opening",
+          "ast_basis",
+          "ast_part",
+          "ast_waiting",
+          "ast_rate",
+          "ast_upkeep",
+          "ast_sup_fk",
+          "ast_bil_fk",
+          "ast_rcp_fk",
+          "ast_prd_fk"
+        ],
+        "asset_categories": [
+          "asc_lac_cost_fk",
+          "asc_lac_worn_fk",
+          "asc_lac_expense_fk",
+          "asc_rate",
+          "asc_value"
+        ]
+      }
     }
   },
   "FieldTerms": {
@@ -18430,6 +20862,528 @@
           }
         }
       ]
+    },
+    "checklist_tasks": {
+      "Resource": "employees",
+      "On": "start_checklist",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$new.checklist_runs.clr_chl_fk"
+            },
+            "If": "$cll_personnel",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$emp_id",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$new.checklist_runs.clr_chl_fk"
+            },
+            "If": "$cll_manager",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$emp_id",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_manager_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$new.checklist_runs.clr_chl_fk"
+            },
+            "If": "$cll_employee",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$emp_id",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_employee_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$new.checklist_runs.clr_chl_fk"
+            },
+            "If": "$cll_other",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$emp_id",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$cll_usr_fk"
+            }
+          }
+        }
+      ]
+    },
+    "book_claim_documents": {
+      "Resource": "expense_claims",
+      "On": "book_claim",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$exc_date",
+              "jrn_name": "$exc_name",
+              "jrn_exc_fk": "$exc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$exl_lac_fk",
+                  "jln_debit": "$exl_net"
+                },
+                "Each": "expense_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "expense_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$exl_txc_fk",
+                  "jln_net": "$exl_base",
+                  "jln_debit": "$exl_tax"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2500,
+                  "jln_credit": "$exc_total"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pay_claim_documents": {
+      "Resource": "expense_claims",
+      "On": "pay_claim",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$exc_name",
+              "jrn_exc_fk": "$exc_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2500,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "exc_status": "Paid"
+          }
+        }
+      ]
+    },
+    "cover_claim_documents": {
+      "Resource": "expense_claims",
+      "On": "cover_claim",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.advance_uses.adu_date",
+              "jrn_name": "$exc_name",
+              "jrn_exc_fk": "$exc_id",
+              "jrn_adv_fk": "$new.advance_uses.adu_adv_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2500,
+                  "jln_debit": "$new.advance_uses.adu_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1450,
+                  "jln_credit": "$new.advance_uses.adu_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "exc_status": "Paid"
+          }
+        },
+        {
+          "Of": "$new.advance_uses.adu_adv_fk",
+          "When": "settled",
+          "Set": {
+            "adv_status": "Settled"
+          }
+        }
+      ]
+    },
+    "pay_advance_documents": {
+      "Resource": "advances",
+      "On": "pay_advance",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$adv_name",
+              "jrn_adv_fk": "$adv_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1450,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "return_advance_documents": {
+      "Resource": "advances",
+      "On": "return_advance",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$adv_name",
+              "jrn_adv_fk": "$adv_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1450,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "adv_status": "Settled"
+          }
+        }
+      ]
+    },
+    "prepare_run_documents": {
+      "Resource": "pay_runs",
+      "On": "prepare_run",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "payslips",
+            "Each": "employees",
+            "Scope": "payroll",
+            "Until": {
+              "emp_start": "pyr_until"
+            },
+            "Since": {
+              "emp_end": "pyr_from"
+            },
+            "Values": {
+              "psl_name": "{emp_name}, {pyr_name}",
+              "psl_pyr_fk": "$pyr_id",
+              "psl_emp_fk": "$emp_id"
+            }
+          }
+        }
+      ]
+    },
+    "approve_run_documents": {
+      "Resource": "pay_runs",
+      "On": "approve_run",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$pyr_date",
+              "jrn_name": "Wages {pyr_name}",
+              "jrn_pyr_fk": "$pyr_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_debit": "$pyl_amount"
+                },
+                "Scope": "paid_earnings",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_debit": "$pyl_amount"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_credit": "$pyl_amount"
+                },
+                "Scope": "paid_deductions",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_credit": "$pyl_amount"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2510,
+                  "jln_credit": "$pyr_net"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "reopen_run_documents": {
+      "Resource": "pay_runs",
+      "On": "reopen_run",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "Wages {pyr_name}",
+              "jrn_pyr_fk": "$pyr_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_credit": "$pyl_amount"
+                },
+                "Scope": "paid_earnings",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_credit": "$pyl_amount"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_debit": "$pyl_amount"
+                },
+                "Scope": "paid_deductions",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_debit": "$pyl_amount"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2510,
+                  "jln_debit": "$pyr_net"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "pay_run_documents": {
+      "Resource": "pay_runs",
+      "On": "pay_run",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "Wages {pyr_name}",
+              "jrn_pyr_fk": "$pyr_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2510,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -19577,6 +22531,228 @@
       "role": "finance",
       "expect": "available",
       "tool": "report_asset_flow"
+    },
+    "start_employee": {
+      "question": "Mark that a new employee has started",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_start_employee"
+    },
+    "withdraw_offer": {
+      "question": "Drop an offer to a candidate",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_offer"
+    },
+    "give_notice": {
+      "question": "Enter the end of an employment",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_give_notice"
+    },
+    "keep_employee": {
+      "question": "An employee stays after all",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_keep_employee"
+    },
+    "close_employment": {
+      "question": "Close the file of an employee",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_close_employment"
+    },
+    "update_personal": {
+      "question": "Change my home address",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_update_personal"
+    },
+    "start_checklist": {
+      "question": "Start a checklist for an employee",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_start_checklist"
+    },
+    "finish_task": {
+      "question": "Finish an onboarding task",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_finish_task"
+    },
+    "skip_task": {
+      "question": "Skip an onboarding task",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_skip_task"
+    },
+    "grant_leave": {
+      "question": "Give employees their leave days",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_grant_leave"
+    },
+    "approve_leave": {
+      "question": "Approve a leave request",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_leave"
+    },
+    "decline_leave": {
+      "question": "Decline a leave request",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_leave"
+    },
+    "withdraw_leave": {
+      "question": "Cancel my leave",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_leave"
+    },
+    "open_week": {
+      "question": "Open the timesheets of this week",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_open_week"
+    },
+    "hand_in_hours": {
+      "question": "Hand in my hours",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_hand_in_hours"
+    },
+    "approve_hours": {
+      "question": "Approve hours of my team",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_hours"
+    },
+    "return_hours": {
+      "question": "Send a timesheet back",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_return_hours"
+    },
+    "remind_hours": {
+      "question": "Remind people of missing hours",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_remind_hours"
+    },
+    "hand_in_claim": {
+      "question": "Hand in my expenses",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_hand_in_claim"
+    },
+    "approve_claim": {
+      "question": "Approve an expense claim",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_claim"
+    },
+    "return_claim": {
+      "question": "Send an expense claim back",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_return_claim"
+    },
+    "cancel_claim": {
+      "question": "Cancel an expense claim",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_claim"
+    },
+    "book_claim": {
+      "question": "Book an expense claim",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_claim"
+    },
+    "pay_claim": {
+      "question": "Pay back expenses",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_pay_claim"
+    },
+    "cover_claim": {
+      "question": "Use an advance for expenses",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_cover_claim"
+    },
+    "approve_advance": {
+      "question": "Approve an advance for an employee",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_advance"
+    },
+    "decline_advance": {
+      "question": "Decline an advance for an employee",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_advance"
+    },
+    "pay_advance": {
+      "question": "Pay an advance to an employee",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_pay_advance"
+    },
+    "return_advance": {
+      "question": "An employee paid an advance back",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_return_advance"
+    },
+    "prepare_run": {
+      "question": "Make the payslips of a month",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_prepare_run"
+    },
+    "add_payslip": {
+      "question": "Add somebody to a pay run",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_add_payslip"
+    },
+    "redo_payslip": {
+      "question": "Make a payslip again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_redo_payslip"
+    },
+    "skip_payslip": {
+      "question": "Leave somebody out of a pay run",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_skip_payslip"
+    },
+    "approve_run": {
+      "question": "Approve the wages of a month",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_run"
+    },
+    "reopen_run": {
+      "question": "Correct an approved pay run",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reopen_run"
+    },
+    "cancel_run": {
+      "question": "Cancel a pay run",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_run"
+    },
+    "pay_run": {
+      "question": "Pay the wages",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_pay_run"
     }
   },
   "Stewards": {
@@ -21386,6 +24562,495 @@
         "dfp_amount",
         "dfp_left"
       ]
+    },
+    "employees": {
+      "Title": "emp_name",
+      "State": "emp_status",
+      "Views": [
+        "active",
+        "joining",
+        "leaving",
+        "contract_ends",
+        "trial_ends",
+        "no_manager",
+        "left"
+      ],
+      "List": [
+        "emp_name",
+        "emp_job",
+        "emp_dep_fk",
+        "emp_emp_manager_fk",
+        "emp_email",
+        "emp_phone",
+        "emp_start",
+        "emp_status"
+      ],
+      "Columns": [
+        "emp_name",
+        "emp_usr_fk",
+        "emp_job",
+        "emp_dep_fk",
+        "emp_emp_manager_fk",
+        "emp_email",
+        "emp_phone",
+        "emp_start",
+        "emp_contract",
+        "emp_contract_end",
+        "emp_trial",
+        "emp_hours",
+        "emp_cal_fk",
+        "emp_writes",
+        "emp_paid"
+      ]
+    },
+    "departments": {
+      "Title": "dep_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "dep_name",
+        "dep_count",
+        "dep_note",
+        "dep_active"
+      ],
+      "Columns": [
+        "dep_name",
+        "dep_note",
+        "dep_active"
+      ]
+    },
+    "personal": {
+      "Title": "prs_name",
+      "List": [
+        "prs_emp_fk",
+        "prs_phone",
+        "prs_help",
+        "prs_help_phone"
+      ],
+      "Columns": [
+        "prs_birth",
+        "prs_address",
+        "prs_phone",
+        "prs_email",
+        "prs_help",
+        "prs_help_who",
+        "prs_help_phone",
+        "prs_bank"
+      ]
+    },
+    "checklists": {
+      "Title": "chl_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "chl_name",
+        "chl_kind",
+        "chl_active"
+      ],
+      "Columns": [
+        "chl_name",
+        "chl_kind",
+        "chl_active"
+      ]
+    },
+    "checklist_lines": {
+      "Title": "cll_name",
+      "List": [
+        "cll_name",
+        "cll_who",
+        "cll_usr_fk",
+        "cll_days"
+      ],
+      "Columns": [
+        "cll_name",
+        "cll_who",
+        "cll_usr_fk",
+        "cll_days"
+      ]
+    },
+    "checklist_runs": {
+      "Title": "clr_name",
+      "Views": [
+        "open"
+      ],
+      "List": [
+        "clr_emp_fk",
+        "clr_name",
+        "clr_date",
+        "clr_open",
+        "clr_progress"
+      ]
+    },
+    "employee_tasks": {
+      "Title": "etk_name",
+      "State": "etk_status",
+      "Due": "etk_due",
+      "Views": [
+        "open",
+        "late",
+        "free"
+      ],
+      "List": [
+        "etk_name",
+        "etk_emp_fk",
+        "etk_usr_fk",
+        "etk_due",
+        "etk_status"
+      ],
+      "Columns": [
+        "etk_name",
+        "etk_usr_fk",
+        "etk_note"
+      ]
+    },
+    "leave_types": {
+      "Title": "lvt_name",
+      "Views": [
+        "active",
+        "tracked"
+      ],
+      "List": [
+        "lvt_name",
+        "lvt_tracked",
+        "lvt_paid",
+        "lvt_carry",
+        "lvt_months",
+        "lvt_below",
+        "lvt_active"
+      ],
+      "Columns": [
+        "lvt_name",
+        "lvt_tracked",
+        "lvt_paid",
+        "lvt_carry",
+        "lvt_months",
+        "lvt_below",
+        "lvt_active",
+        "lvt_note"
+      ]
+    },
+    "leave_rights": {
+      "Title": "lvr_name",
+      "List": [
+        "lvr_emp_fk",
+        "lvr_lvt_fk",
+        "lvr_from",
+        "lvr_until",
+        "lvr_days",
+        "lvr_monthly",
+        "lvr_carried",
+        "lvr_used"
+      ],
+      "Columns": [
+        "lvr_emp_fk",
+        "lvr_lvt_fk",
+        "lvr_from",
+        "lvr_until",
+        "lvr_days",
+        "lvr_monthly",
+        "lvr_carried",
+        "lvr_lapses",
+        "lvr_note"
+      ]
+    },
+    "leave": {
+      "Title": "lea_name",
+      "State": "lea_status",
+      "Views": [
+        "asked",
+        "now",
+        "coming",
+        "declined"
+      ],
+      "List": [
+        "lea_emp_fk",
+        "lea_lvt_fk",
+        "lea_from",
+        "lea_until",
+        "lea_days",
+        "lea_status",
+        "lea_note"
+      ],
+      "Columns": [
+        "lea_emp_fk",
+        "lea_lvt_fk",
+        "lea_from",
+        "lea_until",
+        "lea_late",
+        "lea_early",
+        "lea_note"
+      ]
+    },
+    "timesheets": {
+      "Title": "tms_name",
+      "State": "tms_status",
+      "Views": [
+        "this_week",
+        "open",
+        "handed_in",
+        "late",
+        "approved"
+      ],
+      "List": [
+        "tms_usr_fk",
+        "tms_week",
+        "tms_hours",
+        "tms_expected",
+        "tms_missing",
+        "tms_status",
+        "tms_handed"
+      ]
+    },
+    "person_rates": {
+      "Title": "pra_name",
+      "List": [
+        "pra_emp_fk",
+        "pra_from",
+        "pra_cost",
+        "pra_price"
+      ],
+      "Columns": [
+        "pra_emp_fk",
+        "pra_from",
+        "pra_cost",
+        "pra_price"
+      ]
+    },
+    "expense_categories": {
+      "Title": "exk_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "exk_name",
+        "exk_lac_fk",
+        "exk_rate",
+        "exk_txc_fk",
+        "exk_reclaim",
+        "exk_receipt",
+        "exk_active"
+      ],
+      "Columns": [
+        "exk_name",
+        "exk_lac_fk",
+        "exk_rate",
+        "exk_txc_fk",
+        "exk_reclaim",
+        "exk_receipt",
+        "exk_active"
+      ]
+    },
+    "expense_claims": {
+      "Title": "exc_name",
+      "State": "exc_status",
+      "Value": "exc_total",
+      "Views": [
+        "draft",
+        "handed_in",
+        "approved",
+        "booked"
+      ],
+      "List": [
+        "exc_name",
+        "exc_emp_fk",
+        "exc_date",
+        "exc_status",
+        "exc_total",
+        "exc_due"
+      ],
+      "Columns": [
+        "exc_name",
+        "exc_emp_fk",
+        "exc_date",
+        "exc_note"
+      ],
+      "Totals": [
+        "exc_total",
+        "exc_covered",
+        "exc_due"
+      ]
+    },
+    "expense_lines": {
+      "Title": "exl_name",
+      "List": [
+        "exl_date",
+        "exl_exk_fk",
+        "exl_name",
+        "exl_distance",
+        "exl_amount",
+        "exl_total"
+      ],
+      "Columns": [
+        "exl_date",
+        "exl_exk_fk",
+        "exl_name",
+        "exl_distance",
+        "exl_amount",
+        "exl_prj_fk"
+      ]
+    },
+    "advances": {
+      "Title": "adv_name",
+      "State": "adv_status",
+      "Value": "adv_amount",
+      "Views": [
+        "asked",
+        "approved",
+        "open"
+      ],
+      "List": [
+        "adv_name",
+        "adv_emp_fk",
+        "adv_date",
+        "adv_status",
+        "adv_amount",
+        "adv_left"
+      ],
+      "Columns": [
+        "adv_name",
+        "adv_emp_fk",
+        "adv_date",
+        "adv_amount"
+      ]
+    },
+    "advance_uses": {
+      "Title": "adu_name",
+      "State": "adu_status",
+      "List": [
+        "adu_date",
+        "adu_adv_fk",
+        "adu_exc_fk",
+        "adu_amount"
+      ]
+    },
+    "pay_components": {
+      "Title": "pac_name",
+      "Views": [
+        "active",
+        "always",
+        "chosen"
+      ],
+      "List": [
+        "pac_place",
+        "pac_name",
+        "pac_code",
+        "pac_kind",
+        "pac_rule",
+        "pac_all",
+        "pac_active"
+      ],
+      "Columns": [
+        "pac_name",
+        "pac_code",
+        "pac_kind",
+        "pac_rule",
+        "pac_all",
+        "pac_taxed",
+        "pac_place",
+        "pac_lac_fk",
+        "pac_lac_owed_fk",
+        "pac_active",
+        "pac_note"
+      ]
+    },
+    "salaries": {
+      "Title": "sal_name",
+      "Value": "sal_amount",
+      "List": [
+        "sal_emp_fk",
+        "sal_from",
+        "sal_amount",
+        "sal_hours",
+        "sal_note"
+      ],
+      "Columns": [
+        "sal_emp_fk",
+        "sal_from",
+        "sal_amount",
+        "sal_hours",
+        "sal_note"
+      ]
+    },
+    "salary_lines": {
+      "Title": "sai_name",
+      "List": [
+        "sai_pac_fk",
+        "sai_amount"
+      ],
+      "Columns": [
+        "sai_pac_fk",
+        "sai_amount"
+      ]
+    },
+    "pay_runs": {
+      "Title": "pyr_name",
+      "State": "pyr_status",
+      "Value": "pyr_net",
+      "Views": [
+        "draft",
+        "approved",
+        "paid"
+      ],
+      "List": [
+        "pyr_name",
+        "pyr_from",
+        "pyr_until",
+        "pyr_date",
+        "pyr_status",
+        "pyr_slips",
+        "pyr_gross",
+        "pyr_net",
+        "pyr_cost"
+      ],
+      "Columns": [
+        "pyr_name",
+        "pyr_from",
+        "pyr_until",
+        "pyr_date",
+        "pyr_note"
+      ]
+    },
+    "payslips": {
+      "Title": "psl_name",
+      "State": "psl_status",
+      "Value": "psl_net",
+      "Views": [
+        "draft",
+        "final",
+        "nothing"
+      ],
+      "List": [
+        "psl_name",
+        "psl_date",
+        "psl_status",
+        "psl_gross",
+        "psl_off",
+        "psl_net"
+      ],
+      "Columns": [
+        "psl_share",
+        "psl_note"
+      ],
+      "Totals": [
+        "psl_gross",
+        "psl_off",
+        "psl_net",
+        "psl_employer"
+      ]
+    },
+    "payslip_lines": {
+      "Title": "pyl_name",
+      "List": [
+        "pyl_pac_fk",
+        "pyl_entered",
+        "pyl_amount"
+      ],
+      "Columns": [
+        "pyl_pac_fk",
+        "pyl_entered"
+      ]
     }
   },
   "Quality": {
@@ -22722,6 +26387,291 @@
         "ast_lac_from_fk",
         "ast_start"
       ]
+    },
+    "emp_status": {
+      "Resource": "employees",
+      "Allowed": {
+        "": [
+          "Joining",
+          "Active"
+        ],
+        "Joining": [
+          "Active",
+          "Left"
+        ],
+        "Active": [
+          "Leaving"
+        ],
+        "Leaving": [
+          "Active",
+          "Left"
+        ]
+      },
+      "Via": {
+        "Active": [
+          "start_employee",
+          "keep_employee"
+        ],
+        "Leaving": [
+          "give_notice"
+        ],
+        "Left": [
+          "close_employment",
+          "withdraw_offer"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Joining",
+        "Active",
+        "Leaving"
+      ]
+    },
+    "etk_status": {
+      "Resource": "employee_tasks",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Done",
+          "Skipped"
+        ]
+      },
+      "Via": {
+        "Done": [
+          "finish_task"
+        ],
+        "Skipped": [
+          "skip_task"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open"
+      ]
+    },
+    "lea_status": {
+      "Resource": "leave",
+      "Allowed": {
+        "": [
+          "Asked"
+        ],
+        "Asked": [
+          "Approved",
+          "Declined",
+          "Withdrawn"
+        ],
+        "Approved": [
+          "Withdrawn"
+        ]
+      },
+      "Via": {
+        "Approved": [
+          "approve_leave"
+        ],
+        "Declined": [
+          "decline_leave"
+        ],
+        "Withdrawn": [
+          "withdraw_leave"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Asked"
+      ]
+    },
+    "tms_status": {
+      "Resource": "timesheets",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Handed in"
+        ],
+        "Handed in": [
+          "Approved",
+          "Open"
+        ],
+        "Approved": [
+          "Open"
+        ]
+      },
+      "Via": {
+        "Handed in": [
+          "hand_in_hours"
+        ],
+        "Approved": [
+          "approve_hours"
+        ],
+        "Open": [
+          "return_hours"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open"
+      ]
+    },
+    "tim_sheet": {
+      "Resource": "time",
+      "Editable": [
+        "Open"
+      ],
+      "Frozen": [
+        "tim_usr_fk",
+        "tim_date",
+        "tim_hours",
+        "tim_prj_fk",
+        "tim_tsk_fk",
+        "tim_iss_fk",
+        "tim_prd_fk"
+      ]
+    },
+    "exc_status": {
+      "Resource": "expense_claims",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Handed in",
+          "Cancelled"
+        ],
+        "Handed in": [
+          "Approved",
+          "Draft"
+        ],
+        "Approved": [
+          "Booked",
+          "Draft"
+        ],
+        "Booked": [
+          "Paid"
+        ]
+      },
+      "Via": {
+        "Handed in": [
+          "hand_in_claim"
+        ],
+        "Draft": [
+          "return_claim"
+        ],
+        "Approved": [
+          "approve_claim"
+        ],
+        "Booked": [
+          "book_claim"
+        ],
+        "Paid": [
+          "pay_claim",
+          "cover_claim"
+        ],
+        "Cancelled": [
+          "cancel_claim"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ]
+    },
+    "adv_status": {
+      "Resource": "advances",
+      "Allowed": {
+        "": [
+          "Asked"
+        ],
+        "Asked": [
+          "Approved",
+          "Declined"
+        ],
+        "Approved": [
+          "Paid"
+        ],
+        "Paid": [
+          "Settled"
+        ]
+      },
+      "Via": {
+        "Approved": [
+          "approve_advance"
+        ],
+        "Declined": [
+          "decline_advance"
+        ],
+        "Paid": [
+          "pay_advance"
+        ],
+        "Settled": [
+          "cover_claim",
+          "return_advance"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Asked"
+      ]
+    },
+    "adu_status": {
+      "Resource": "advance_uses",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "pyr_status": {
+      "Resource": "pay_runs",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Approved",
+          "Cancelled"
+        ],
+        "Approved": [
+          "Paid",
+          "Draft"
+        ]
+      },
+      "Via": {
+        "Approved": [
+          "approve_run"
+        ],
+        "Paid": [
+          "pay_run"
+        ],
+        "Draft": [
+          "reopen_run"
+        ],
+        "Cancelled": [
+          "cancel_run"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ]
+    },
+    "psl_status": {
+      "Resource": "payslips",
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "psl_share",
+        "psl_pyr_fk",
+        "psl_emp_fk",
+        "psl_note",
+        "psl_name",
+        "psl_skipped"
+      ]
     }
   },
   "Lines": {
@@ -22952,6 +26902,40 @@
           "inl_how": "$cpi_how"
         }
       }
+    },
+    "checklist_lines": {
+      "Parent": "checklists",
+      "Link": "cll_chl_fk",
+      "Position": "cll_position",
+      "Minimum": 1,
+      "Maximum": 60
+    },
+    "expense_lines": {
+      "Parent": "expense_claims",
+      "Link": "exl_exc_fk",
+      "Position": "exl_position",
+      "Minimum": 1,
+      "Maximum": 100
+    },
+    "salary_lines": {
+      "Parent": "salaries",
+      "Link": "sai_sal_fk",
+      "Position": "sai_position",
+      "Maximum": 30
+    },
+    "payslip_lines": {
+      "Parent": "payslips",
+      "Link": "pyl_psl_fk",
+      "Position": "pyl_position",
+      "Maximum": 60,
+      "Fill": {
+        "From": "psl_sal_fk",
+        "Each": "salary_lines",
+        "Values": {
+          "pyl_pac_fk": "$sai_pac_fk",
+          "pyl_entered": "$sai_amount"
+        }
+      }
     }
   },
   "Records": {
@@ -23061,6 +27045,48 @@
       {
         "lac_id": 6700,
         "lac_name": "Assets scrapped",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 1450,
+        "lac_name": "Advances to staff",
+        "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 2500,
+        "lac_name": "Expenses owed to staff",
+        "lac_type": "Liability",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 2510,
+        "lac_name": "Wages to pay",
+        "lac_type": "Liability",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 2520,
+        "lac_name": "Payroll taxes and contributions to pay",
+        "lac_type": "Liability",
+        "lac_direct": true
+      },
+      {
+        "lac_id": 6800,
+        "lac_name": "Wages and salaries",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6810,
+        "lac_name": "Employer contributions",
+        "lac_type": "Expense",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 6820,
+        "lac_name": "Travel and staff expenses",
         "lac_type": "Expense",
         "lac_direct": false
       }
@@ -23266,6 +27292,15 @@
         "asc_id": 1,
         "asc_name": "Equipment"
       }
+    ],
+    "pay_components": [
+      {
+        "pac_id": 1,
+        "pac_name": "Basic salary",
+        "pac_code": "base",
+        "pac_rule": "salary * share",
+        "pac_place": 10
+      }
     ]
   },
   "Locks": {
@@ -23284,7 +27319,8 @@
         "ind_date",
         "dsp_date",
         "asv_date",
-        "jpa_date"
+        "jpa_date",
+        "adu_date"
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
@@ -23387,6 +27423,16 @@
       "Component": "print-job",
       "Paper": "Letter",
       "Name": "job_name"
+    },
+    "payslips": {
+      "Component": "print-payslip",
+      "Paper": "Letter",
+      "Name": "psl_name"
+    },
+    "expense_claims": {
+      "Component": "print-claim",
+      "Paper": "Letter",
+      "Name": "exc_name"
     }
   },
   "Statements": {
@@ -24056,6 +28102,100 @@
         ],
         "ast_method": [
           "Method"
+        ]
+      }
+    },
+    "employees": {
+      "Label": "Import employees",
+      "Fields": [
+        "emp_name",
+        "emp_job",
+        "emp_dep_fk",
+        "emp_emp_manager_fk",
+        "emp_email",
+        "emp_phone",
+        "emp_start",
+        "emp_contract",
+        "emp_contract_end",
+        "emp_hours",
+        "emp_paid",
+        "emp_writes"
+      ],
+      "Key": [
+        "emp_name",
+        "emp_start"
+      ],
+      "Names": {
+        "emp_name": [
+          "Employee",
+          "Full name",
+          "Employee name"
+        ],
+        "emp_job": [
+          "Job title",
+          "Designation",
+          "Position"
+        ],
+        "emp_dep_fk": [
+          "Department",
+          "Team"
+        ],
+        "emp_emp_manager_fk": [
+          "Manager",
+          "Reports to",
+          "Supervisor"
+        ],
+        "emp_email": [
+          "Email",
+          "Company email",
+          "Work email"
+        ],
+        "emp_phone": [
+          "Phone",
+          "Cell"
+        ],
+        "emp_start": [
+          "Hired",
+          "Date of joining",
+          "Start date"
+        ],
+        "emp_contract": [
+          "Employment type"
+        ],
+        "emp_contract_end": [
+          "End of contract"
+        ],
+        "emp_hours": [
+          "Weekly hours"
+        ]
+      }
+    },
+    "salaries": {
+      "Label": "Import salaries",
+      "Fields": [
+        "sal_emp_fk",
+        "sal_from",
+        "sal_amount",
+        "sal_hours",
+        "sal_note"
+      ],
+      "Key": [
+        "sal_emp_fk",
+        "sal_from"
+      ],
+      "Names": {
+        "sal_emp_fk": [
+          "Employee",
+          "Name"
+        ],
+        "sal_from": [
+          "Valid from",
+          "Effective date"
+        ],
+        "sal_amount": [
+          "Monthly salary",
+          "Base",
+          "Gross salary"
         ]
       }
     }
@@ -24822,6 +28962,253 @@
         ],
         "Due": "ast_warranty",
         "Detail": "ast_sup_fk ast_serial"
+      },
+      {
+        "Name": "employee_tasks",
+        "Label": "Joining and leaving",
+        "Resource": "employee_tasks",
+        "Scope": "open",
+        "Actions": [
+          "finish_task",
+          "skip_task"
+        ],
+        "Owner": "etk_usr_fk",
+        "Due": "etk_due",
+        "Detail": "etk_emp_fk",
+        "Ahead": 7
+      },
+      {
+        "Name": "employee_tasks_free",
+        "Label": "Tasks nobody has",
+        "Resource": "employee_tasks",
+        "Scope": "free",
+        "Actions": [
+          "finish_task",
+          "skip_task"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "etk_due",
+        "Detail": "etk_emp_fk"
+      },
+      {
+        "Name": "leave_to_decide",
+        "Label": "Leave to decide",
+        "Resource": "leave",
+        "Scope": "asked",
+        "Actions": [
+          "approve_leave",
+          "decline_leave"
+        ],
+        "Due": "lea_from",
+        "Detail": "lea_emp_fk"
+      },
+      {
+        "Name": "hours_to_hand_in",
+        "Label": "Hours to hand in",
+        "Resource": "timesheets",
+        "Scope": "late",
+        "Actions": [
+          "hand_in_hours"
+        ],
+        "Owner": "tms_usr_fk",
+        "Due": "tms_until",
+        "Detail": "tms_hours"
+      },
+      {
+        "Name": "hours_to_approve",
+        "Label": "Hours to approve",
+        "Resource": "timesheets",
+        "Scope": "handed_in",
+        "Actions": [
+          "approve_hours",
+          "return_hours"
+        ],
+        "Due": "tms_until",
+        "Detail": "tms_hours"
+      },
+      {
+        "Name": "hours_missing",
+        "Label": "Hours that are missing",
+        "Resource": "timesheets",
+        "Scope": "late",
+        "Actions": [
+          "remind_hours"
+        ],
+        "Due": "tms_until",
+        "Detail": "tms_hours"
+      },
+      {
+        "Name": "claims_returned",
+        "Label": "Expenses to correct",
+        "Resource": "expense_claims",
+        "Scope": "returned",
+        "Actions": [
+          "hand_in_claim",
+          "cancel_claim"
+        ],
+        "Owner": "exc_usr_own_fk",
+        "Detail": "exc_answer"
+      },
+      {
+        "Name": "claims_to_approve",
+        "Label": "Expenses to approve",
+        "Resource": "expense_claims",
+        "Scope": "handed_in",
+        "Actions": [
+          "approve_claim",
+          "return_claim"
+        ],
+        "Due": "exc_date",
+        "Detail": "exc_emp_fk"
+      },
+      {
+        "Name": "advances_to_approve",
+        "Label": "Advances to approve",
+        "Resource": "advances",
+        "Scope": "asked",
+        "Actions": [
+          "approve_advance",
+          "decline_advance"
+        ],
+        "Due": "adv_date",
+        "Detail": "adv_emp_fk"
+      },
+      {
+        "Name": "claims_to_book",
+        "Label": "Expenses to book",
+        "Resource": "expense_claims",
+        "Scope": "approved",
+        "Actions": [
+          "book_claim",
+          "return_claim"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "exc_date",
+        "Detail": "exc_emp_fk"
+      },
+      {
+        "Name": "claims_to_pay",
+        "Label": "Expenses to pay back",
+        "Resource": "expense_claims",
+        "Scope": "booked",
+        "Actions": [
+          "pay_claim",
+          "cover_claim"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "exc_date",
+        "Detail": "exc_emp_fk"
+      },
+      {
+        "Name": "advances_to_pay",
+        "Label": "Advances to pay",
+        "Resource": "advances",
+        "Scope": "approved",
+        "Actions": [
+          "pay_advance"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "adv_date",
+        "Detail": "adv_emp_fk"
+      },
+      {
+        "Name": "wages_to_approve",
+        "Label": "Pay runs to finish",
+        "Resource": "pay_runs",
+        "Scope": "draft",
+        "Actions": [
+          "prepare_run",
+          "approve_run"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "pyr_date",
+        "Detail": "pyr_slips"
+      },
+      {
+        "Name": "wages_to_pay",
+        "Label": "Wages to pay",
+        "Resource": "pay_runs",
+        "Scope": "approved",
+        "Actions": [
+          "pay_run"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "pyr_date",
+        "Detail": "pyr_slips"
+      },
+      {
+        "Name": "people_starting",
+        "Label": "People who start soon",
+        "Resource": "employees",
+        "Scope": "starts_soon",
+        "Actions": [
+          "start_employee",
+          "start_checklist"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "emp_start",
+        "Detail": "emp_job"
+      },
+      {
+        "Name": "people_leaving",
+        "Label": "People who leave",
+        "Resource": "employees",
+        "Scope": "leaving",
+        "Actions": [
+          "close_employment",
+          "start_checklist"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "emp_end",
+        "Detail": "emp_job"
+      },
+      {
+        "Name": "contracts_ending",
+        "Label": "Contracts that end",
+        "Resource": "employees",
+        "Scope": "contract_ends",
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "emp_contract_end",
+        "Detail": "emp_job"
+      },
+      {
+        "Name": "trials_ending",
+        "Label": "Trial periods that end",
+        "Resource": "employees",
+        "Scope": "trial_ends",
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "emp_trial",
+        "Detail": "emp_job"
       }
     ]
   },
@@ -24920,6 +29307,18 @@
         "Resource": "deferrals",
         "Scope": "costs",
         "Sum": "dfr_left"
+      },
+      {
+        "Label": "Expenses to pay back",
+        "Resource": "expense_claims",
+        "Scope": "booked",
+        "Sum": "exc_due"
+      },
+      {
+        "Label": "Wages to pay",
+        "Resource": "pay_runs",
+        "Scope": "approved",
+        "Sum": "pyr_net"
       }
     ],
     "sales": [
@@ -25211,6 +29610,41 @@
         "Resource": "lots",
         "Scope": "blocked"
       }
+    ],
+    "people": [
+      {
+        "Label": "People who work here",
+        "Resource": "employees",
+        "Scope": "active"
+      },
+      {
+        "Label": "Joining",
+        "Resource": "employees",
+        "Scope": "joining"
+      },
+      {
+        "Label": "Away today",
+        "Resource": "leave",
+        "Scope": "now"
+      },
+      {
+        "Label": "Leave to decide",
+        "Resource": "leave",
+        "Scope": "asked",
+        "Alert": true
+      },
+      {
+        "Label": "Hours not handed in",
+        "Resource": "timesheets",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Contracts that end",
+        "Resource": "employees",
+        "Scope": "contract_ends",
+        "Alert": true
+      }
     ]
   },
   "Discussions": {
@@ -25250,7 +29684,10 @@
       "inspections": "ins_usr_fk",
       "recalls": "rca_usr_fk",
       "asset_jobs": "job_usr_fk",
-      "assets": "ast_usr_fk"
+      "assets": "ast_usr_fk",
+      "expense_claims": "exc_usr_own_fk",
+      "leave": "lea_usr_own_fk",
+      "timesheets": "tms_usr_fk"
     }
   },
   "Files": {
@@ -25294,7 +29731,8 @@
     "Addresses": {
       "accounts": "acc_email",
       "suppliers": "sup_email",
-      "leads": "led_email"
+      "leads": "led_email",
+      "employees": "emp_email"
     },
     "People": {
       "Resource": "contacts",
@@ -25466,6 +29904,18 @@
         ],
         "Subject": "Order {number}: {title}",
         "Body": "Hello {first name},\n\nPlease find our order {number} attached. It lists the materials we send you and what we expect back by {due}.\n\nPlease confirm the order and the day of delivery.\n\nKind regards,\n{me}\n{company}"
+      },
+      "payslips": {
+        "Party": "psl_emp_fk",
+        "Words": {
+          "month": "psl_pyr_fk",
+          "pay day": "psl_date"
+        },
+        "Not": [
+          "open"
+        ],
+        "Subject": "Payslip {month}",
+        "Body": "Hello {first name},\n\nYour payslip for {month} is attached. The wages are paid on {pay day}.\n\nPlease tell me if something does not look right.\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {
@@ -25750,6 +30200,19 @@
           "finance"
         ],
         "Result": "/asset_jobs?scope=open"
+      },
+      "open_timesheets": {
+        "Label": "Timesheets of the week",
+        "Description": "Opens the timesheet of the new week for everyone who hands in hours. Whoever has not handed one in by the end of the week finds it in the inbox, and so does their manager.",
+        "Resource": "employees",
+        "Scope": "writes",
+        "Do": "open_week",
+        "Every": "week",
+        "On": "monday",
+        "Roles": [
+          "people"
+        ],
+        "Result": "/timesheets?scope=this_week"
       }
     }
   },
@@ -26093,5 +30556,248 @@
         "Scope": "running"
       }
     }
+  },
+  "People": {
+    "Resource": "employees",
+    "User": "emp_usr_fk",
+    "Manager": "emp_emp_manager_fk"
+  },
+  "Ranges": {
+    "leave": {
+      "Label": "Who is away",
+      "Person": "lea_emp_fk",
+      "From": "lea_from",
+      "Until": "lea_until",
+      "Days": "lea_days",
+      "Calendar": "lea_cal_fk",
+      "HalfFirst": "lea_late",
+      "HalfLast": "lea_early",
+      "Open": "counted",
+      "Public": "approved",
+      "Present": "here"
+    }
+  },
+  "Allowances": {
+    "leave": {
+      "Kind": "lea_lvt_fk",
+      "Counts": "counted",
+      "Link": "lea_lvr_fk",
+      "Rights": {
+        "Resource": "leave_rights",
+        "Person": "lvr_emp_fk",
+        "Kind": "lvr_lvt_fk",
+        "From": "lvr_from",
+        "Until": "lvr_until",
+        "Days": "lvr_days",
+        "Monthly": "lvr_monthly",
+        "Carried": "lvr_carried",
+        "Lapses": "lvr_lapses"
+      },
+      "Kinds": {
+        "Tracked": "lvt_tracked",
+        "Carry": "lvt_carry",
+        "Months": "lvt_months",
+        "Below": "lvt_below"
+      }
+    }
+  },
+  "Rulebooks": {
+    "pay": {
+      "Label": "Payroll",
+      "Rules": {
+        "Resource": "pay_components",
+        "Code": "pac_code",
+        "Rule": "pac_rule",
+        "Scope": "active",
+        "Always": "always",
+        "Sort": "pac_place"
+      },
+      "Lines": {
+        "Resource": "payslip_lines",
+        "Link": "pyl_pac_fk",
+        "Amount": "pyl_amount",
+        "Entered": "pyl_entered",
+        "Shown": "pyl_shown"
+      },
+      "Open": "open",
+      "Names": {
+        "salary": "psl_salary",
+        "hours": "psl_hours",
+        "share": "psl_share"
+      },
+      "Totals": {
+        "gross": "earnings",
+        "taxable": "taxable",
+        "deductions": "deductions"
+      }
+    }
+  },
+  "Everyone": {
+    "Shared": [
+      "company",
+      "users",
+      "employees",
+      "departments",
+      "leave_types",
+      "expense_categories",
+      "tax_codes",
+      "calendars"
+    ],
+    "Only": {
+      "employees": "here"
+    },
+    "Owner": {
+      "employee_tasks": "etk_usr_fk",
+      "assets": "ast_usr_fk"
+    },
+    "Near": {
+      "personal": {
+        "Field": "prs_emp_fk",
+        "Reach": "self"
+      },
+      "leave": {
+        "Field": "lea_emp_fk",
+        "Reach": "team"
+      },
+      "leave_rights": {
+        "Field": "lvr_emp_fk",
+        "Reach": "team"
+      },
+      "timesheets": {
+        "Field": "tms_usr_fk",
+        "Reach": "team"
+      },
+      "time": {
+        "Field": "tim_usr_fk",
+        "Reach": "team"
+      },
+      "expense_claims": {
+        "Field": "exc_emp_fk",
+        "Reach": "team"
+      },
+      "advances": {
+        "Field": "adv_emp_fk",
+        "Reach": "team"
+      },
+      "salaries": {
+        "Field": "sal_emp_fk",
+        "Reach": "self"
+      },
+      "payslips": {
+        "Field": "psl_emp_fk",
+        "Reach": "self",
+        "Scope": "final"
+      }
+    },
+    "Hidden": {
+      "company": [
+        "cpy_bank",
+        "cpy_terms",
+        "cpy_note"
+      ],
+      "employees": [
+        "emp_contract",
+        "emp_contract_end",
+        "emp_trial",
+        "emp_hours",
+        "emp_writes",
+        "emp_paid",
+        "emp_end",
+        "emp_reason",
+        "emp_seen",
+        "emp_week",
+        "emp_tms_fk",
+        "emp_prs_fk",
+        "emp_open",
+        "emp_assets",
+        "emp_status"
+      ],
+      "expense_categories": [
+        "exk_lac_fk"
+      ],
+      "expense_lines": [
+        "exl_lac_fk"
+      ],
+      "payslip_lines": [
+        "pyl_lac_fk",
+        "pyl_lac_owed_fk"
+      ],
+      "time": [
+        "tim_price",
+        "tim_rate",
+        "tim_cost",
+        "tim_value",
+        "tim_inv_fk",
+        "tim_pra_fk"
+      ],
+      "assets": [
+        "ast_price",
+        "ast_worn",
+        "ast_lac_from_fk",
+        "ast_rest",
+        "ast_lac_fk",
+        "ast_lac_worn_fk",
+        "ast_lac_expense_fk",
+        "ast_before_cost",
+        "ast_before_worn",
+        "ast_before_rest",
+        "ast_part_cost",
+        "ast_part_worn",
+        "ast_part_rest",
+        "ast_kept_rest",
+        "ast_cost",
+        "ast_depreciated",
+        "ast_value",
+        "ast_opening",
+        "ast_basis",
+        "ast_part",
+        "ast_waiting",
+        "ast_rate",
+        "ast_upkeep",
+        "ast_sup_fk",
+        "ast_bil_fk",
+        "ast_rcp_fk",
+        "ast_prd_fk"
+      ]
+    },
+    "Pages": [
+      "me",
+      "employees",
+      "employee_tasks",
+      "away",
+      "leave",
+      "timesheets",
+      "expense_claims",
+      "advances",
+      "payslips"
+    ],
+    "Create": [
+      "leave",
+      "expense_claims",
+      "advances"
+    ],
+    "Edit": [
+      "leave",
+      "expense_claims",
+      "advances"
+    ],
+    "Actions": [
+      "finish_task",
+      "skip_task",
+      "update_personal",
+      "approve_leave",
+      "decline_leave",
+      "withdraw_leave",
+      "hand_in_hours",
+      "approve_hours",
+      "return_hours",
+      "remind_hours",
+      "hand_in_claim",
+      "approve_claim",
+      "return_claim",
+      "cancel_claim",
+      "approve_advance",
+      "decline_advance"
+    ]
   }
 }

@@ -6234,6 +6234,27 @@
         "optional": true
       },
       {
+        "name": "pay_exc_fk",
+        "label": "Expense claim",
+        "type": "integer",
+        "description": "Claim it pays back.",
+        "optional": true
+      },
+      {
+        "name": "pay_adv_fk",
+        "label": "Advance",
+        "type": "integer",
+        "description": "Advance that was paid or came back.",
+        "optional": true
+      },
+      {
+        "name": "pay_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "Wages it pays.",
+        "optional": true
+      },
+      {
         "name": "pay_pay_deposit_fk",
         "label": "Pays back deposit of",
         "type": "integer",
@@ -7575,6 +7596,27 @@
         "optional": true
       },
       {
+        "name": "jrn_exc_fk",
+        "label": "Expense claim",
+        "type": "integer",
+        "description": "Claim that was booked or paid.",
+        "optional": true
+      },
+      {
+        "name": "jrn_adv_fk",
+        "label": "Advance",
+        "type": "integer",
+        "description": "Advance that was paid, used or came back.",
+        "optional": true
+      },
+      {
+        "name": "jrn_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "Wages of the month.",
+        "optional": true
+      },
+      {
         "name": "jrn_jrn_fk",
         "label": "Reverses entry",
         "type": "integer",
@@ -8747,12 +8789,21 @@
         "unit": "USD"
       },
       {
+        "name": "prj_expenses",
+        "label": "Expenses of the team",
+        "type": "number",
+        "description": "Travel and other costs people claimed for this project.",
+        "minimum": 0,
+        "formula": "sum(exl_net, cost)",
+        "unit": "USD"
+      },
+      {
         "name": "prj_spent",
         "label": "Spent",
         "type": "number",
         "description": "Hours, purchases and goods together.",
         "minimum": 0,
-        "formula": "prj_labor + prj_purchased + prj_goods",
+        "formula": "prj_labor + prj_purchased + prj_goods + prj_expenses",
         "unit": "USD"
       },
       {
@@ -8873,6 +8924,70 @@
         "default": "$today"
       },
       {
+        "name": "tim_week",
+        "label": "Week",
+        "type": "date",
+        "description": "Monday of that week.",
+        "starts": {
+          "of": "tim_date",
+          "every": "week"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tim_tms_fk",
+        "label": "Timesheet",
+        "type": "integer",
+        "description": "Hours of the week.",
+        "fits": "open",
+        "refusal": "The hours of that week are handed in. Ask your manager to send them back first.",
+        "infer": {
+          "match": {
+            "tms_usr_fk": "tim_usr_fk",
+            "tms_week": "tim_week"
+          },
+          "always": true,
+          "past": {
+            "tms_status": "Approved"
+          }
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tim_sheet",
+        "label": "Hours are",
+        "type": "string",
+        "description": "State of the timesheet.",
+        "enum": [
+          "Open",
+          "Handed in",
+          "Approved"
+        ],
+        "follows": "tim_tms_fk.tms_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tim_pra_fk",
+        "label": "Rate",
+        "type": "integer",
+        "description": "Rate of the person on that day.",
+        "infer": {
+          "match": {
+            "pra_usr_fk": "tim_usr_fk"
+          },
+          "latest": {
+            "pra_from": "tim_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "tim_prj_fk",
         "label": "Project",
         "type": "integer",
@@ -8938,20 +9053,20 @@
         "name": "tim_price",
         "label": "Price per hour",
         "type": "number",
-        "description": "From the project, or else the list price of the work.",
+        "description": "From the project, or else from the person, or else the list price of the work.",
         "default": 0,
         "minimum": 0,
-        "from": "tim_prj_fk.prj_rate, tim_prd_fk.prd_price",
+        "from": "tim_prj_fk.prj_rate, tim_pra_fk.pra_price, tim_prd_fk.prd_price",
         "unit": "USD"
       },
       {
         "name": "tim_rate",
         "label": "Cost per hour",
         "type": "number",
-        "description": "What an hour of this work costs us.",
+        "description": "What an hour of this person costs us, or else an hour of this work.",
         "derived": true,
         "minimum": 0,
-        "from": "tim_prd_fk.prd_cost",
+        "from": "tim_pra_fk.pra_cost, tim_prd_fk.prd_cost",
         "unit": "USD",
         "default": 0
       },
@@ -13693,6 +13808,22 @@
         "optional": true
       },
       {
+        "name": "ast_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "The employee who has it.",
+        "infer": {
+          "match": {
+            "emp_usr_fk": "ast_usr_fk"
+          },
+          "always": true,
+          "look": true,
+          "live": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "ast_bought",
         "label": "Bought on",
         "type": "date",
@@ -15374,6 +15505,2586 @@
         "formula": "dfp_amount * is(dfp_kind, Income)",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "departments",
+    "table": "department_dep",
+    "fields": [
+      {
+        "name": "dep_id",
+        "label": "Department ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dep_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dep_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Sales or Workshop.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "dep_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for employees.",
+        "default": true
+      },
+      {
+        "name": "dep_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What it does.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "dep_count",
+        "label": "People",
+        "type": "number",
+        "description": "People who work there now.",
+        "minimum": 0,
+        "formula": "sum(emp_here)"
+      }
+    ]
+  },
+  {
+    "route": "employees",
+    "table": "employee_emp",
+    "fields": [
+      {
+        "name": "emp_id",
+        "label": "Employee ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "emp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "emp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Full name.",
+        "limit": 160
+      },
+      {
+        "name": "emp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Joining until the first day, and Leaving once an end is known.",
+        "enum": [
+          "Joining",
+          "Active",
+          "Leaving",
+          "Left"
+        ],
+        "default": "Joining"
+      },
+      {
+        "name": "emp_usr_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Who logs in as this person. It gives them their own page, hours and requests.",
+        "unique": true,
+        "optional": true
+      },
+      {
+        "name": "emp_job",
+        "label": "Job",
+        "type": "string",
+        "description": "What they do, such as Field engineer.",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "emp_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "Where they work.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "emp_emp_manager_fk",
+        "label": "Manager",
+        "type": "integer",
+        "description": "Decides about leave, hours and expenses of this person. Someone higher up can stand in.",
+        "key": "manager",
+        "optional": true
+      },
+      {
+        "name": "emp_email",
+        "label": "Work email",
+        "type": "string",
+        "description": "Address at work. Payslips can go there.",
+        "limit": 254,
+        "optional": true
+      },
+      {
+        "name": "emp_phone",
+        "label": "Work phone",
+        "type": "string",
+        "description": "Number at work.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "emp_start",
+        "label": "First day",
+        "type": "date",
+        "description": "Day the work begins.",
+        "default": "$today"
+      },
+      {
+        "name": "emp_contract",
+        "label": "Contract",
+        "type": "string",
+        "description": "Kind of contract.",
+        "enum": [
+          "Permanent",
+          "Fixed term",
+          "Hourly",
+          "Freelance",
+          "Intern"
+        ],
+        "default": "Permanent"
+      },
+      {
+        "name": "emp_contract_end",
+        "label": "Contract ends",
+        "type": "date",
+        "description": "Last day of a contract for a fixed term.",
+        "optional": true
+      },
+      {
+        "name": "emp_trial",
+        "label": "Trial period until",
+        "type": "date",
+        "description": "Day to decide about staying by.",
+        "optional": true
+      },
+      {
+        "name": "emp_hours",
+        "label": "Hours a week",
+        "type": "number",
+        "description": "Hours in the contract.",
+        "default": 40,
+        "minimum": 0,
+        "maximum": 80
+      },
+      {
+        "name": "emp_cal_fk",
+        "label": "Working days",
+        "type": "integer",
+        "description": "Opening hours that tell the working days and the public holidays of this person.",
+        "default": 1
+      },
+      {
+        "name": "emp_writes",
+        "label": "Hands in hours",
+        "type": "boolean",
+        "description": "Whether a timesheet is expected every week.",
+        "default": false
+      },
+      {
+        "name": "emp_paid",
+        "label": "On the payroll",
+        "type": "boolean",
+        "description": "Whether a payslip is made every month.",
+        "default": true
+      },
+      {
+        "name": "emp_end",
+        "label": "Last day",
+        "type": "date",
+        "description": "Last day of work.",
+        "optional": true
+      },
+      {
+        "name": "emp_reason",
+        "label": "Reason for leaving",
+        "type": "string",
+        "description": "For your own records.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "emp_seen",
+        "label": "Hours asked for",
+        "type": "date",
+        "description": "Day the timesheet of the week was opened.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "emp_week",
+        "label": "Week",
+        "type": "date",
+        "description": "First day of that week.",
+        "starts": {
+          "of": "emp_seen",
+          "every": "week"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "emp_tms_fk",
+        "label": "This week",
+        "type": "integer",
+        "description": "Timesheet of the week.",
+        "infer": {
+          "match": {
+            "tms_usr_fk": "emp_usr_fk",
+            "tms_week": "emp_week"
+          },
+          "always": true,
+          "if": "emp_writes"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "emp_prs_fk",
+        "label": "Personal file",
+        "type": "integer",
+        "description": "Address, emergency contact and documents.",
+        "infer": {
+          "match": {
+            "prs_emp_fk": "emp_id"
+          },
+          "always": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "emp_usr_manager_fk",
+        "label": "User of the manager",
+        "type": "integer",
+        "description": "Gets the tasks of the manager.",
+        "follows": "emp_emp_manager_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "emp_here",
+        "label": "Works here",
+        "type": "number",
+        "description": "1 until the last day has passed.",
+        "minimum": 0,
+        "formula": "1 - is(emp_status, Left)"
+      },
+      {
+        "name": "emp_open",
+        "label": "Open tasks",
+        "type": "number",
+        "description": "Tasks for joining or leaving.",
+        "minimum": 0,
+        "formula": "sum(etk_open)"
+      },
+      {
+        "name": "emp_assets",
+        "label": "Holds",
+        "type": "number",
+        "description": "Assets this person has.",
+        "minimum": 0,
+        "formula": "sum(ast_using)"
+      }
+    ]
+  },
+  {
+    "route": "personal",
+    "table": "personal_prs",
+    "fields": [
+      {
+        "name": "prs_id",
+        "label": "Personal file ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prs_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prs_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose file it is.",
+        "unique": true
+      },
+      {
+        "name": "prs_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the employee.",
+        "follows": "prs_emp_fk.emp_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "prs_birth",
+        "label": "Date of birth",
+        "type": "date",
+        "description": "For your own records.",
+        "optional": true
+      },
+      {
+        "name": "prs_address",
+        "label": "Home address",
+        "type": "string",
+        "description": "Where they live.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "prs_phone",
+        "label": "Private phone",
+        "type": "string",
+        "description": "Outside work.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "prs_email",
+        "label": "Private email",
+        "type": "string",
+        "description": "Outside work.",
+        "limit": 254,
+        "optional": true
+      },
+      {
+        "name": "prs_help",
+        "label": "In an emergency, call",
+        "type": "string",
+        "description": "Name of the person.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "prs_help_who",
+        "label": "Who that is",
+        "type": "string",
+        "description": "Such as partner or parent.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "prs_help_phone",
+        "label": "Their phone",
+        "type": "string",
+        "description": "Number to call.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "prs_bank",
+        "label": "Bank account",
+        "type": "string",
+        "description": "Wages and expenses go here.",
+        "limit": 200,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "checklists",
+    "table": "checklist_chl",
+    "fields": [
+      {
+        "name": "chl_id",
+        "label": "Checklist ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "chl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "chl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as First week in the office.",
+        "limit": 120
+      },
+      {
+        "name": "chl_kind",
+        "label": "For",
+        "type": "string",
+        "description": "When it is used.",
+        "enum": [
+          "Joining",
+          "Leaving"
+        ],
+        "default": "Joining"
+      },
+      {
+        "name": "chl_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for employees.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "checklist_lines",
+    "table": "checklist_line_cll",
+    "fields": [
+      {
+        "name": "cll_id",
+        "label": "Checklist item ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cll_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cll_chl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Checklist it belongs to."
+      },
+      {
+        "name": "cll_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "Place on the list."
+      },
+      {
+        "name": "cll_name",
+        "label": "Task",
+        "type": "string",
+        "description": "What has to be done.",
+        "limit": 200
+      },
+      {
+        "name": "cll_who",
+        "label": "Who does it",
+        "type": "string",
+        "description": "Personnel is whoever starts the list.",
+        "enum": [
+          "Personnel",
+          "Manager",
+          "Employee",
+          "Someone else"
+        ],
+        "default": "Personnel"
+      },
+      {
+        "name": "cll_usr_fk",
+        "label": "Someone else",
+        "type": "integer",
+        "description": "Person for this task.",
+        "optional": true
+      },
+      {
+        "name": "cll_days",
+        "label": "Days after the date",
+        "type": "integer",
+        "description": "Days from the first or last day. Use a minus for before.",
+        "default": 0,
+        "minimum": -365,
+        "maximum": 365
+      },
+      {
+        "name": "cll_personnel",
+        "label": "For personnel",
+        "type": "number",
+        "description": "1 if so.",
+        "minimum": 0,
+        "formula": "is(cll_who, Personnel)"
+      },
+      {
+        "name": "cll_manager",
+        "label": "For the manager",
+        "type": "number",
+        "description": "1 if so.",
+        "minimum": 0,
+        "formula": "is(cll_who, Manager)"
+      },
+      {
+        "name": "cll_employee",
+        "label": "For the employee",
+        "type": "number",
+        "description": "1 if so.",
+        "minimum": 0,
+        "formula": "is(cll_who, Employee)"
+      },
+      {
+        "name": "cll_other",
+        "label": "For someone else",
+        "type": "number",
+        "description": "1 if so.",
+        "minimum": 0,
+        "formula": "is(cll_who, Someone else)"
+      }
+    ]
+  },
+  {
+    "route": "checklist_runs",
+    "table": "checklist_run_clr",
+    "fields": [
+      {
+        "name": "clr_id",
+        "label": "Joining or leaving ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "clr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "clr_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who joins or leaves."
+      },
+      {
+        "name": "clr_chl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "List it was made from.",
+        "fits": "active"
+      },
+      {
+        "name": "clr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the checklist.",
+        "follows": "clr_chl_fk.chl_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clr_date",
+        "label": "First or last day",
+        "type": "date",
+        "description": "The days of the tasks count from here.",
+        "default": "$today"
+      },
+      {
+        "name": "clr_kind",
+        "label": "For",
+        "type": "string",
+        "description": "Joining or leaving.",
+        "enum": [
+          "Joining",
+          "Leaving"
+        ],
+        "optional": true,
+        "derived": true,
+        "from": "clr_chl_fk.chl_kind"
+      },
+      {
+        "name": "clr_usr_fk",
+        "label": "Started by",
+        "type": "integer",
+        "description": "Gets the tasks of personnel.",
+        "default": "$me"
+      },
+      {
+        "name": "clr_usr_manager_fk",
+        "label": "Manager",
+        "type": "integer",
+        "description": "User of the manager.",
+        "optional": true,
+        "derived": true,
+        "from": "clr_emp_fk.emp_usr_manager_fk"
+      },
+      {
+        "name": "clr_usr_employee_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "User of the employee.",
+        "optional": true,
+        "derived": true,
+        "from": "clr_emp_fk.emp_usr_fk"
+      },
+      {
+        "name": "clr_tasks",
+        "label": "Tasks",
+        "type": "number",
+        "description": "How many there are.",
+        "minimum": 0,
+        "formula": "sum(etk_one)"
+      },
+      {
+        "name": "clr_open",
+        "label": "Open",
+        "type": "number",
+        "description": "Tasks that are not done.",
+        "minimum": 0,
+        "formula": "sum(etk_open)"
+      },
+      {
+        "name": "clr_progress",
+        "label": "Progress %",
+        "type": "number",
+        "description": "Part that is done.",
+        "minimum": 0,
+        "formula": "ratio(clr_tasks - clr_open, clr_tasks) * 100"
+      }
+    ]
+  },
+  {
+    "route": "employee_tasks",
+    "table": "employee_task_etk",
+    "fields": [
+      {
+        "name": "etk_id",
+        "label": "Task for joining or leaving ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "etk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "etk_name",
+        "label": "Task",
+        "type": "string",
+        "description": "What has to be done.",
+        "limit": 200
+      },
+      {
+        "name": "etk_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Open",
+          "Done",
+          "Skipped"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "etk_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who it is about."
+      },
+      {
+        "name": "etk_clr_fk",
+        "label": "List",
+        "type": "integer",
+        "description": "List it is on."
+      },
+      {
+        "name": "etk_usr_fk",
+        "label": "Who does it",
+        "type": "integer",
+        "description": "Gets it in the inbox.",
+        "optional": true
+      },
+      {
+        "name": "etk_date",
+        "label": "Counts from",
+        "type": "date",
+        "description": "First or last day."
+      },
+      {
+        "name": "etk_days",
+        "label": "Days after",
+        "type": "integer",
+        "description": "Days from that day.",
+        "default": 0
+      },
+      {
+        "name": "etk_due",
+        "label": "Due",
+        "type": "date",
+        "description": "Day it has to be done.",
+        "ends": {
+          "from": "etk_date",
+          "days": "etk_days"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "etk_done",
+        "label": "Done on",
+        "type": "date",
+        "description": "Day it was finished.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "etk_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What came out of it.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "etk_one",
+        "label": "One",
+        "type": "number",
+        "description": "Counts the task.",
+        "minimum": 0,
+        "formula": "1 + 0"
+      },
+      {
+        "name": "etk_open",
+        "label": "Open",
+        "type": "number",
+        "description": "1 until it is done.",
+        "minimum": 0,
+        "formula": "is(etk_status, Open)"
+      }
+    ]
+  },
+  {
+    "route": "leave_types",
+    "table": "leave_type_lvt",
+    "fields": [
+      {
+        "name": "lvt_id",
+        "label": "Kind of leave ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lvt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lvt_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Holiday or Sick leave.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "lvt_tracked",
+        "label": "Needs a right to days",
+        "type": "boolean",
+        "description": "Holidays do, being ill does not.",
+        "default": true
+      },
+      {
+        "name": "lvt_paid",
+        "label": "Paid",
+        "type": "boolean",
+        "description": "Unpaid leave has to be taken off the salary on the payslip.",
+        "default": true
+      },
+      {
+        "name": "lvt_carry",
+        "label": "Days that move on",
+        "type": "number",
+        "description": "Days left at the end of a period that can be used in the next one, at most.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 366
+      },
+      {
+        "name": "lvt_months",
+        "label": "Months to use them",
+        "type": "integer",
+        "description": "Months after which those days lapse. 0 keeps them.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 120
+      },
+      {
+        "name": "lvt_below",
+        "label": "Days below zero",
+        "type": "number",
+        "description": "How many days somebody can take before they are built up.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 366
+      },
+      {
+        "name": "lvt_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for new requests.",
+        "default": true
+      },
+      {
+        "name": "lvt_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What people should know, such as when a doctor's note is needed.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "leave_rights",
+    "table": "leave_right_lvr",
+    "fields": [
+      {
+        "name": "lvr_id",
+        "label": "Right to leave ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lvr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lvr_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who can take these days."
+      },
+      {
+        "name": "lvr_lvt_fk",
+        "label": "Kind",
+        "type": "integer",
+        "description": "What the days are for.",
+        "fits": "tracked"
+      },
+      {
+        "name": "lvr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the kind.",
+        "follows": "lvr_lvt_fk.lvt_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lvr_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of the period, such as 1 January or the first day of work."
+      },
+      {
+        "name": "lvr_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day of the period."
+      },
+      {
+        "name": "lvr_days",
+        "label": "Days",
+        "type": "number",
+        "description": "Days for the whole period.",
+        "minimum": 0,
+        "maximum": 366
+      },
+      {
+        "name": "lvr_monthly",
+        "label": "Builds up every month",
+        "type": "boolean",
+        "description": "A part is added on the first day of each month. Otherwise all days are there at once.",
+        "default": false
+      },
+      {
+        "name": "lvr_carried",
+        "label": "From the period before",
+        "type": "number",
+        "description": "Moves on by itself when the period before ends the day before this one. Enter it for the first period.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 366
+      },
+      {
+        "name": "lvr_lapses",
+        "label": "Usable until",
+        "type": "date",
+        "description": "Last day for the days from the period before.",
+        "optional": true
+      },
+      {
+        "name": "lvr_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Such as why it differs.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "lvr_used",
+        "label": "Taken or asked for",
+        "type": "number",
+        "description": "Days in requests.",
+        "minimum": 0,
+        "formula": "sum(lea_days, counted)"
+      }
+    ]
+  },
+  {
+    "route": "leave",
+    "table": "leave_lea",
+    "fields": [
+      {
+        "name": "lea_id",
+        "label": "Leave ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lea_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lea_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who is away.",
+        "fits": "here",
+        "default": "$me"
+      },
+      {
+        "name": "lea_usr_own_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "follows": "lea_emp_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lea_lvt_fk",
+        "label": "Kind",
+        "type": "integer",
+        "description": "What the days are for.",
+        "fits": "active"
+      },
+      {
+        "name": "lea_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the kind.",
+        "follows": "lea_lvt_fk.lvt_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lea_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Asked",
+          "Approved",
+          "Declined",
+          "Withdrawn"
+        ],
+        "default": "Asked"
+      },
+      {
+        "name": "lea_from",
+        "label": "First day",
+        "type": "date",
+        "description": "First day away.",
+        "default": "$today"
+      },
+      {
+        "name": "lea_until",
+        "label": "Last day",
+        "type": "date",
+        "description": "Last day away.",
+        "default": "$today"
+      },
+      {
+        "name": "lea_late",
+        "label": "Works the first morning",
+        "type": "boolean",
+        "description": "The first day counts for half.",
+        "default": false
+      },
+      {
+        "name": "lea_early",
+        "label": "Works the last afternoon",
+        "type": "boolean",
+        "description": "The last day counts for half.",
+        "default": false
+      },
+      {
+        "name": "lea_cal_fk",
+        "label": "Working days",
+        "type": "integer",
+        "description": "From the employee.",
+        "optional": true,
+        "derived": true,
+        "from": "lea_emp_fk.emp_cal_fk"
+      },
+      {
+        "name": "lea_days",
+        "label": "Working days away",
+        "type": "number",
+        "description": "Without weekends and public holidays of this person.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lea_lvr_fk",
+        "label": "Right it uses",
+        "type": "integer",
+        "description": "Period the days are taken from.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lea_note",
+        "label": "Note",
+        "type": "string",
+        "description": "For whoever decides.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "lea_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "Why it was declined.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "lea_usr_fk",
+        "label": "Decided by",
+        "type": "integer",
+        "description": "Who approved or declined it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lea_decided",
+        "label": "Decided on",
+        "type": "date",
+        "description": "Day of the answer.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "timesheets",
+    "table": "timesheet_tms",
+    "fields": [
+      {
+        "name": "tms_id",
+        "label": "Timesheet ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tms_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tms_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Whose hours these are.",
+        "default": "$me"
+      },
+      {
+        "name": "tms_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the person.",
+        "follows": "tms_usr_fk.usr_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Open",
+          "Handed in",
+          "Approved"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "tms_week",
+        "label": "Week from",
+        "type": "date",
+        "description": "Monday of the week."
+      },
+      {
+        "name": "tms_six",
+        "label": "Days",
+        "type": "integer",
+        "description": "Days until Sunday.",
+        "default": 6,
+        "derived": true
+      },
+      {
+        "name": "tms_until",
+        "label": "Week to",
+        "type": "date",
+        "description": "Sunday of the week.",
+        "ends": {
+          "from": "tms_week",
+          "days": "tms_six"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "The employee this person is.",
+        "infer": {
+          "match": {
+            "emp_usr_fk": "tms_usr_fk"
+          },
+          "always": true,
+          "look": true,
+          "live": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_expected",
+        "label": "Hours in the contract",
+        "type": "number",
+        "description": "From the employee.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "tms_emp_fk.emp_hours"
+      },
+      {
+        "name": "tms_due",
+        "label": "Expected",
+        "type": "boolean",
+        "description": "Whether this person hands in hours.",
+        "default": false,
+        "derived": true,
+        "from": "tms_emp_fk.emp_writes"
+      },
+      {
+        "name": "tms_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours written in this week.",
+        "minimum": 0,
+        "formula": "sum(tim_hours)"
+      },
+      {
+        "name": "tms_missing",
+        "label": "Missing",
+        "type": "number",
+        "description": "Hours of the contract that are not written. Days away are not taken off.",
+        "minimum": 0,
+        "formula": "max(tms_expected - tms_hours, 0)"
+      },
+      {
+        "name": "tms_answer",
+        "label": "What to change",
+        "type": "string",
+        "description": "Why the hours came back.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "tms_reminded",
+        "label": "Reminded on",
+        "type": "date",
+        "description": "Day the person was asked for them.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_handed",
+        "label": "Handed in on",
+        "type": "date",
+        "description": "Day they were handed in.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_usr_by_fk",
+        "label": "Approved by",
+        "type": "integer",
+        "description": "Who approved the hours.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tms_approved",
+        "label": "Approved on",
+        "type": "date",
+        "description": "Day they were approved.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "person_rates",
+    "table": "person_rate_pra",
+    "fields": [
+      {
+        "name": "pra_id",
+        "label": "Hourly rate ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pra_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pra_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose hours these rates are for."
+      },
+      {
+        "name": "pra_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the employee.",
+        "follows": "pra_emp_fk.emp_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pra_usr_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Writes the hours.",
+        "follows": "pra_emp_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pra_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day it counts. Hours before keep the rate they had.",
+        "default": "$today"
+      },
+      {
+        "name": "pra_cost",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "What an hour of this person costs you, with everything.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pra_price",
+        "label": "Price per hour",
+        "type": "number",
+        "description": "What a customer pays. A price on the project comes first. Leave it empty to use the price of the work.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "expense_categories",
+    "table": "expense_category_exk",
+    "fields": [
+      {
+        "name": "exk_id",
+        "label": "Kind of expense ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "exk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "exk_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Train and taxi.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "exk_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Expense account it is booked to.",
+        "default": 6820,
+        "fits": "costs"
+      },
+      {
+        "name": "exk_rate",
+        "label": "Paid per mile or kilometre",
+        "type": "number",
+        "description": "Fill this in for travel by own car. People then enter the distance.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exk_txc_fk",
+        "label": "Tax in the price",
+        "type": "integer",
+        "description": "Tax that is usually on the receipt.",
+        "default": 1
+      },
+      {
+        "name": "exk_reclaim",
+        "label": "Tax is claimed back",
+        "type": "boolean",
+        "description": "Whether that tax comes back to you.",
+        "default": false
+      },
+      {
+        "name": "exk_receipt",
+        "label": "Needs a receipt",
+        "type": "boolean",
+        "description": "Reminds people to attach one.",
+        "default": true
+      },
+      {
+        "name": "exk_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it for new claims.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "expense_claims",
+    "table": "expense_claim_exc",
+    "fields": [
+      {
+        "name": "exc_id",
+        "label": "Expense claim ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "exc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "exc_name",
+        "label": "What for",
+        "type": "string",
+        "description": "Such as Visit to Hudson.",
+        "limit": 160
+      },
+      {
+        "name": "exc_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Draft",
+          "Handed in",
+          "Approved",
+          "Booked",
+          "Paid",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "exc_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who paid.",
+        "fits": "here",
+        "default": "$me"
+      },
+      {
+        "name": "exc_usr_own_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "follows": "exc_emp_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "exc_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the claim. It is booked on this day.",
+        "default": "$today"
+      },
+      {
+        "name": "exc_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "For whoever decides.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "exc_answer",
+        "label": "What to change",
+        "type": "string",
+        "description": "Why it came back.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "exc_usr_fk",
+        "label": "Approved by",
+        "type": "integer",
+        "description": "Who approved it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "exc_decided",
+        "label": "Approved on",
+        "type": "date",
+        "description": "Day it was approved.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "exc_total",
+        "label": "Total",
+        "type": "number",
+        "description": "All lines.",
+        "formula": "sum(exl_total)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exc_tax",
+        "label": "Tax to reclaim",
+        "type": "number",
+        "description": "Of all lines.",
+        "formula": "sum(exl_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exc_covered",
+        "label": "From an advance",
+        "type": "number",
+        "description": "Paid before with an advance.",
+        "formula": "sum(adu_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exc_paid",
+        "label": "Paid",
+        "type": "number",
+        "description": "Paid to the employee.",
+        "formula": "sum(pay_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exc_due",
+        "label": "To pay",
+        "type": "number",
+        "description": "Still owed to the employee.",
+        "formula": "exc_total - exc_covered - exc_paid",
+        "refusal": "This is more than is still owed.",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "expense_lines",
+    "table": "expense_line_exl",
+    "fields": [
+      {
+        "name": "exl_id",
+        "label": "Expense ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "exl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "exl_exc_fk",
+        "label": "Claim",
+        "type": "integer",
+        "description": "Claim it belongs to."
+      },
+      {
+        "name": "exl_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "Place in the claim."
+      },
+      {
+        "name": "exl_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day on the receipt.",
+        "default": "$today"
+      },
+      {
+        "name": "exl_exk_fk",
+        "label": "Kind",
+        "type": "integer",
+        "description": "What it was for.",
+        "fits": "active"
+      },
+      {
+        "name": "exl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What you paid for.",
+        "limit": 200
+      },
+      {
+        "name": "exl_distance",
+        "label": "Distance",
+        "type": "number",
+        "description": "Miles or kilometres by own car.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "exl_rate",
+        "label": "Per mile or kilometre",
+        "type": "number",
+        "description": "From the kind of expense.",
+        "optional": true,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "exl_exk_fk.exk_rate"
+      },
+      {
+        "name": "exl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What you paid, with tax. For travel by own car it follows from the distance.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exl_total",
+        "label": "Total",
+        "type": "number",
+        "description": "Amount, or distance times the rate.",
+        "unit": "USD",
+        "minimum": 0.01,
+        "formula": "exl_amount * (1 - given(exl_rate)) + exl_distance * exl_rate",
+        "refusal": "Enter an amount, or the distance for travel by own car."
+      },
+      {
+        "name": "exl_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Counts the cost for this project.",
+        "key": "project",
+        "optional": true
+      },
+      {
+        "name": "exl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax in the price.",
+        "default": 1,
+        "derived": true,
+        "from": "exl_exk_fk.exk_txc_fk"
+      },
+      {
+        "name": "exl_percent",
+        "label": "Tax rate",
+        "type": "number",
+        "description": "Rate of the tax code when the line was written.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100,
+        "derived": true,
+        "from": "exl_txc_fk.txc_rate"
+      },
+      {
+        "name": "exl_reclaim",
+        "label": "Claimed back",
+        "type": "boolean",
+        "description": "Whether the tax comes back.",
+        "default": false,
+        "derived": true,
+        "from": "exl_exk_fk.exk_reclaim"
+      },
+      {
+        "name": "exl_tax",
+        "label": "Tax to reclaim",
+        "type": "number",
+        "description": "Part of the total that comes back.",
+        "formula": "exl_total * exl_percent / (100 + exl_percent) * exl_reclaim",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exl_net",
+        "label": "Cost",
+        "type": "number",
+        "description": "Total without that tax.",
+        "formula": "exl_total - exl_tax",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exl_base",
+        "label": "Amount with tax to reclaim",
+        "type": "number",
+        "description": "For the tax return.",
+        "formula": "exl_net * exl_reclaim",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "exl_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "From the kind of expense.",
+        "default": 6820,
+        "derived": true,
+        "from": "exl_exk_fk.exk_lac_fk"
+      },
+      {
+        "name": "exl_state",
+        "label": "Claim is",
+        "type": "string",
+        "description": "State of the claim.",
+        "enum": [
+          "Draft",
+          "Handed in",
+          "Approved",
+          "Booked",
+          "Paid",
+          "Cancelled"
+        ],
+        "follows": "exl_exc_fk.exc_status",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "advances",
+    "table": "advance_adv",
+    "fields": [
+      {
+        "name": "adv_id",
+        "label": "Advance ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "adv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "adv_name",
+        "label": "What for",
+        "type": "string",
+        "description": "Such as Trade fair in Boston.",
+        "limit": 160
+      },
+      {
+        "name": "adv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Asked",
+          "Approved",
+          "Paid",
+          "Settled",
+          "Declined"
+        ],
+        "default": "Asked"
+      },
+      {
+        "name": "adv_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who gets it.",
+        "fits": "here",
+        "default": "$me"
+      },
+      {
+        "name": "adv_date",
+        "label": "Needed by",
+        "type": "date",
+        "description": "Day the money is needed.",
+        "default": "$today"
+      },
+      {
+        "name": "adv_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Money to pay before the costs are made.",
+        "unit": "USD",
+        "minimum": 0.01
+      },
+      {
+        "name": "adv_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "Why it was declined.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "adv_usr_fk",
+        "label": "Decided by",
+        "type": "integer",
+        "description": "Who approved or declined it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "adv_used",
+        "label": "Used",
+        "type": "number",
+        "description": "Covered by expense claims.",
+        "formula": "sum(adu_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "adv_back",
+        "label": "Paid back",
+        "type": "number",
+        "description": "Money that came back.",
+        "formula": "sum(pay_amount, received)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "adv_left",
+        "label": "Left",
+        "type": "number",
+        "description": "Not used and not paid back.",
+        "formula": "adv_amount - adv_used - adv_back",
+        "refusal": "This is more than the advance has left.",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "advance_uses",
+    "table": "advance_use_adu",
+    "fields": [
+      {
+        "name": "adu_id",
+        "label": "Use of an advance ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "adu_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "adu_adv_fk",
+        "label": "Advance",
+        "type": "integer",
+        "description": "Advance it comes from."
+      },
+      {
+        "name": "adu_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the advance was for.",
+        "follows": "adu_adv_fk.adv_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "adu_status",
+        "label": "Status",
+        "type": "string",
+        "description": "It stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "adu_exc_fk",
+        "label": "Claim",
+        "type": "integer",
+        "description": "Claim it covers."
+      },
+      {
+        "name": "adu_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it is booked.",
+        "default": "$today"
+      },
+      {
+        "name": "adu_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Part of the claim that is covered.",
+        "unit": "USD",
+        "minimum": 0.01
+      }
+    ]
+  },
+  {
+    "route": "pay_components",
+    "table": "pay_component_pac",
+    "fields": [
+      {
+        "name": "pac_id",
+        "label": "Pay rule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pac_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pac_name",
+        "label": "Name",
+        "type": "string",
+        "description": "As it is printed on the payslip.",
+        "limit": 120
+      },
+      {
+        "name": "pac_code",
+        "label": "Short name",
+        "type": "string",
+        "description": "Other rules use this name, such as pension.",
+        "limit": 40,
+        "unique": true
+      },
+      {
+        "name": "pac_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "An earning is paid, a deduction is held back, and an employer cost comes on top.",
+        "enum": [
+          "Earning",
+          "Deduction",
+          "Employer cost"
+        ],
+        "default": "Earning"
+      },
+      {
+        "name": "pac_rule",
+        "label": "Rule",
+        "type": "string",
+        "description": "How it is worked out, such as min(gross, 5000) * 0.05. Leave it empty for an amount you enter per person.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "pac_all",
+        "label": "For everyone",
+        "type": "boolean",
+        "description": "Put it on every payslip. Otherwise add it to the salary of a person.",
+        "default": true
+      },
+      {
+        "name": "pac_taxed",
+        "label": "Counts as taxable pay",
+        "type": "boolean",
+        "description": "Adds an earning to the name taxable.",
+        "default": true
+      },
+      {
+        "name": "pac_place",
+        "label": "Place",
+        "type": "integer",
+        "description": "Order on the payslip.",
+        "default": 50,
+        "minimum": 0
+      },
+      {
+        "name": "pac_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Use it on new payslips.",
+        "default": true
+      },
+      {
+        "name": "pac_lac_fk",
+        "label": "Expense account",
+        "type": "integer",
+        "description": "Where an earning or employer cost is booked.",
+        "default": 6800,
+        "fits": "costs"
+      },
+      {
+        "name": "pac_lac_owed_fk",
+        "label": "Owed to",
+        "type": "integer",
+        "description": "Where a deduction or employer cost waits until you pay it on.",
+        "default": 2520,
+        "fits": "debts"
+      },
+      {
+        "name": "pac_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Where the rule comes from, and when to check it again.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "salaries",
+    "table": "salary_sal",
+    "fields": [
+      {
+        "name": "sal_id",
+        "label": "Salary ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sal_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sal_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose salary it is."
+      },
+      {
+        "name": "sal_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the employee.",
+        "follows": "sal_emp_fk.emp_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sal_from",
+        "label": "From",
+        "type": "date",
+        "description": "First month it counts for. Enter a new one for a raise, so the old one stays.",
+        "default": "$today"
+      },
+      {
+        "name": "sal_amount",
+        "label": "Salary a month",
+        "type": "number",
+        "description": "Before deductions.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "sal_hours",
+        "label": "Hours a week",
+        "type": "number",
+        "description": "Rules can use it as hours.",
+        "default": 40,
+        "minimum": 0,
+        "maximum": 80,
+        "from": "sal_emp_fk.emp_hours"
+      },
+      {
+        "name": "sal_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Such as the reason for a raise.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "salary_lines",
+    "table": "salary_line_sai",
+    "fields": [
+      {
+        "name": "sai_id",
+        "label": "Extra on a salary ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sai_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sai_sal_fk",
+        "label": "Salary",
+        "type": "integer",
+        "description": "Salary it belongs to."
+      },
+      {
+        "name": "sai_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "Place on the list."
+      },
+      {
+        "name": "sai_pac_fk",
+        "label": "What",
+        "type": "integer",
+        "description": "A part of the pay that is not for everyone.",
+        "fits": "chosen"
+      },
+      {
+        "name": "sai_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the part.",
+        "follows": "sai_pac_fk.pac_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sai_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "For a part without a rule. A rule can use it as entered.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "pay_runs",
+    "table": "pay_run_pyr",
+    "fields": [
+      {
+        "name": "pyr_id",
+        "label": "Pay run ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pyr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pyr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as December 2026. It is on every payslip.",
+        "limit": 80
+      },
+      {
+        "name": "pyr_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Draft",
+          "Approved",
+          "Paid",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "pyr_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of the month."
+      },
+      {
+        "name": "pyr_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day of the month."
+      },
+      {
+        "name": "pyr_date",
+        "label": "Pay day",
+        "type": "date",
+        "description": "Day the wages are booked and paid.",
+        "default": "$today"
+      },
+      {
+        "name": "pyr_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "For your own records.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "pyr_usr_fk",
+        "label": "Approved by",
+        "type": "integer",
+        "description": "Who approved it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pyr_slips",
+        "label": "Payslips",
+        "type": "number",
+        "description": "How many people are paid.",
+        "minimum": 0,
+        "formula": "sum(psl_counts)"
+      },
+      {
+        "name": "pyr_gross",
+        "label": "Gross pay",
+        "type": "number",
+        "description": "All earnings.",
+        "formula": "sum(psl_gross, counted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyr_off",
+        "label": "Held back",
+        "type": "number",
+        "description": "All deductions.",
+        "formula": "sum(psl_off, counted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyr_net",
+        "label": "To pay out",
+        "type": "number",
+        "description": "Wages after deductions.",
+        "formula": "sum(psl_net, counted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyr_employer",
+        "label": "Employer costs",
+        "type": "number",
+        "description": "On top of the gross pay.",
+        "formula": "sum(psl_employer, counted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyr_cost",
+        "label": "Total cost",
+        "type": "number",
+        "description": "Gross pay and employer costs.",
+        "formula": "pyr_gross + pyr_employer",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "payslips",
+    "table": "payslip_psl",
+    "fields": [
+      {
+        "name": "psl_id",
+        "label": "Payslip ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "psl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "psl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Employee and month.",
+        "limit": 260
+      },
+      {
+        "name": "psl_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "Month it belongs to."
+      },
+      {
+        "name": "psl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "State of the pay run.",
+        "enum": [
+          "Draft",
+          "Approved",
+          "Paid",
+          "Cancelled"
+        ],
+        "follows": "psl_pyr_fk.pyr_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "psl_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who is paid."
+      },
+      {
+        "name": "psl_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "Department when it was made.",
+        "optional": true,
+        "derived": true,
+        "from": "psl_emp_fk.emp_dep_fk"
+      },
+      {
+        "name": "psl_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of the month.",
+        "optional": true,
+        "derived": true,
+        "from": "psl_pyr_fk.pyr_from"
+      },
+      {
+        "name": "psl_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day of the month.",
+        "optional": true,
+        "derived": true,
+        "from": "psl_pyr_fk.pyr_until"
+      },
+      {
+        "name": "psl_date",
+        "label": "Pay day",
+        "type": "date",
+        "description": "Day it is paid.",
+        "follows": "psl_pyr_fk.pyr_date",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "psl_sal_fk",
+        "label": "Salary",
+        "type": "integer",
+        "description": "Salary that counts on the last day of the month.",
+        "infer": {
+          "match": {
+            "sal_emp_fk": "psl_emp_fk"
+          },
+          "latest": {
+            "sal_from": "psl_until"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "psl_salary",
+        "label": "Salary a month",
+        "type": "number",
+        "description": "Rules use it as salary.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "psl_sal_fk.sal_amount"
+      },
+      {
+        "name": "psl_hours",
+        "label": "Hours a week",
+        "type": "number",
+        "description": "Rules use it as hours.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "psl_sal_fk.sal_hours"
+      },
+      {
+        "name": "psl_share",
+        "label": "Part of the month",
+        "type": "number",
+        "description": "1 for a whole month. Use less for somebody who starts, leaves or takes unpaid leave. Rules use it as share.",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 1
+      },
+      {
+        "name": "psl_skipped",
+        "label": "Left out",
+        "type": "boolean",
+        "description": "It is not paid.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "psl_counts",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 if it is paid.",
+        "minimum": 0,
+        "formula": "1 - psl_skipped"
+      },
+      {
+        "name": "psl_note",
+        "label": "Message",
+        "type": "string",
+        "description": "Printed on the payslip.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "psl_gross",
+        "label": "Gross pay",
+        "type": "number",
+        "description": "All earnings.",
+        "formula": "sum(pyl_amount, earnings)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_off",
+        "label": "Held back",
+        "type": "number",
+        "description": "All deductions.",
+        "formula": "sum(pyl_amount, deductions)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_net",
+        "label": "To pay out",
+        "type": "number",
+        "description": "Gross pay after deductions.",
+        "formula": "psl_gross - psl_off",
+        "refusal": "The deductions are more than the pay.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_employer",
+        "label": "Employer costs",
+        "type": "number",
+        "description": "On top of the gross pay.",
+        "formula": "sum(pyl_amount, employer)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "payslip_lines",
+    "table": "payslip_line_pyl",
+    "fields": [
+      {
+        "name": "pyl_id",
+        "label": "Line of a payslip ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pyl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pyl_psl_fk",
+        "label": "Payslip",
+        "type": "integer",
+        "description": "Payslip it is on."
+      },
+      {
+        "name": "pyl_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "Place on the payslip."
+      },
+      {
+        "name": "pyl_pac_fk",
+        "label": "What",
+        "type": "integer",
+        "description": "Part of the pay.",
+        "fits": "active"
+      },
+      {
+        "name": "pyl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name when the payslip was made.",
+        "optional": true,
+        "derived": true,
+        "from": "pyl_pac_fk.pac_name"
+      },
+      {
+        "name": "pyl_entered",
+        "label": "Entered",
+        "type": "number",
+        "description": "For a part without a rule, or for a rule that uses entered.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyl_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Worked out by the rule.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "refusal": "An amount cannot be below zero. Use a deduction to take something off.",
+        "derived": true
+      },
+      {
+        "name": "pyl_shown",
+        "label": "Rule",
+        "type": "string",
+        "description": "The rule as it was.",
+        "limit": 400,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pyl_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Kind of the part.",
+        "enum": [
+          "Earning",
+          "Deduction",
+          "Employer cost"
+        ],
+        "optional": true,
+        "derived": true,
+        "from": "pyl_pac_fk.pac_kind"
+      },
+      {
+        "name": "pyl_lac_fk",
+        "label": "Expense account",
+        "type": "integer",
+        "description": "From the part.",
+        "default": 6800,
+        "derived": true,
+        "from": "pyl_pac_fk.pac_lac_fk"
+      },
+      {
+        "name": "pyl_lac_owed_fk",
+        "label": "Owed to",
+        "type": "integer",
+        "description": "From the part.",
+        "default": 2520,
+        "derived": true,
+        "from": "pyl_pac_fk.pac_lac_owed_fk"
+      },
+      {
+        "name": "pyl_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "From the payslip.",
+        "optional": true,
+        "derived": true,
+        "from": "pyl_psl_fk.psl_pyr_fk"
+      },
+      {
+        "name": "pyl_date",
+        "label": "Pay day",
+        "type": "date",
+        "description": "From the payslip.",
+        "follows": "pyl_psl_fk.psl_date",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pyl_skipped",
+        "label": "Left out",
+        "type": "boolean",
+        "description": "From the payslip.",
+        "follows": "pyl_psl_fk.psl_skipped",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pyl_state",
+        "label": "Payslip is",
+        "type": "string",
+        "description": "State of the payslip.",
+        "enum": [
+          "Draft",
+          "Approved",
+          "Paid",
+          "Cancelled"
+        ],
+        "follows": "pyl_psl_fk.psl_status",
+        "optional": true,
+        "derived": true
       }
     ]
   }

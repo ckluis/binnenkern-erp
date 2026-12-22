@@ -14,6 +14,8 @@
 {{else if eq $c.name "ins_open"}}<td class="num">{{if eq $row.ins_status "Open"}}{{plain $v}} left{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if eq $c.name "asc_every" "ast_every" "apl_every"}}<td>{{$v}}</td>
 {{else if and (eq $c.name "asm_ast_fk" "ase_ast_fk") $v}}<td><a class="rowtitle" href="/assets/{{$v}}">{{recordTitle "assets" $v}}</a></td>
+{{else if and (eq $c.name "lea_emp_fk" "tms_usr_fk" "sal_emp_fk") $v}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{recordTitle $f.Ref $v}}</a></td>
+{{else if eq $c.name "lea_lvt_fk"}}<td>{{recordTitle "leave_types" $v}}</td>
 {{else if eq $c.name "iss_priority"}}<td>{{template "issue-priority" $v}}</td>
 {{else if and (eq $c.name "eqp_until" "eqp_covered") $v}}<td {{if lt $v (today 0)}}class="doclate"{{end}}>{{fullDate $v}}</td>
 {{else if eq $c.name "prj_progress"}}<td class="num share">{{if or $row.prj_finished $row.prj_left}}<progress max="100" value="{{printf "%.0f" $v}}" aria-hidden="true"></progress>{{printf "%.0f" $v}}%{{else}}<span class="nil">–</span>{{end}}</td>
@@ -23,7 +25,7 @@
 {{else if and (eq $c.name $p.State) (ne $r "payments")}}<td>{{template "document-state" (dict "route" $r "row" $row)}}</td>
 {{else if eq $v nil}}<td {{if eq $c.kind "number"}}class="num nil"{{else}}class="nil"{{end}}>–</td>
 {{else if eq $c.kind "link"}}{{if eq $f.Ref "accounts"}}<td><i class="mark m{{$v}}">{{first (recordTitle "accounts" $v)}}</i>{{recordTitle "accounts" $v}}</td>
-{{else if eq $f.Ref "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations"}}<td>{{cell $f $row}}</td>
+{{else if eq $f.Ref "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations" "employees" "departments" "leave_types" "expense_categories"}}<td>{{cell $f $row}}</td>
 {{else}}<td class="docnum">{{with prefix $f.Ref}}{{.}}-{{end}}{{$v}}</td>{{end}}
 {{else if eq $c.kind "date"}}<td {{if and (eq $c.name $p.Due) (eq (index $row $p.State) "Open" "Planned" "Active" "On hold" "Released" "In progress") (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</td>
 {{else if eq $c.kind "number"}}{{$void := or (and (eq $c.name "inv_balance") (ne $row.inv_status "Open")) (and (eq $c.name "bil_balance") (ne $row.bil_status "Open")) (and (eq $c.name "txr_net") (eq $row.txr_status "Draft"))}}{{if or $void (and (eq $v 0.0) (ne $c.name $p.Value))}}<td class="num nil">–</td>{{else}}<td class="num{{if and (eq $c.name "prd_onhand") (gt $row.prd_short 0.0)}} doclate{{end}}">{{if eq $c.name "prd_average"}}{{exact "prd_worth" $v}}{{else}}{{cell $f $row}}{{end}}</td>{{end}}
