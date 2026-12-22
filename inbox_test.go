@@ -63,6 +63,7 @@ func (a *suite) mark(do, item, until string) {
 }
 
 func TestInbox(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -153,6 +154,7 @@ func TestInbox(t *testing.T) {
 
 // Data from the version without an inbox opens, and gets one.
 func TestUpgradeToInbox(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-inbox.json")
 	if e != nil {
 		t.Fatal(e)

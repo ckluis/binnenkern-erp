@@ -65,6 +65,7 @@ func (a *suite) bankAgrees() {
 }
 
 func TestBank(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -231,6 +232,7 @@ func TestBank(t *testing.T) {
 // Data from the version before bank accounts opens, and its payments can be
 // matched once an account is added.
 func TestBankUpgrade(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-bank.json")
 	if e != nil {
 		t.Fatal(e)

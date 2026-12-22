@@ -62,6 +62,7 @@ func (a *suite) moved(account, from, want float64) {
 }
 
 func TestSupplierReturns(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
@@ -203,6 +204,7 @@ func TestSupplierReturns(t *testing.T) {
 // The saved workspace is from the version before purchase tax and supplier
 // returns. Its receipts can be returned, because each one has a bill.
 func TestUpgradeSupplierReturns(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-returns.json")
 	if e != nil {
 		t.Fatal(e)

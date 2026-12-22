@@ -17,6 +17,7 @@ import (
 // and finished tasks are billed once, and the money stays with those who may
 // see it.
 func TestProjects(t *testing.T) {
+	apart(t)
 	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -211,6 +212,7 @@ func TestProjects(t *testing.T) {
 
 // Data from before projects opens, and its deal tasks and documents work on.
 func TestUpgradeToProjects(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-projects.json")
 	if e != nil {
 		t.Fatal(e)

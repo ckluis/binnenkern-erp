@@ -78,6 +78,7 @@ func (a *suite) balancesAgree() {
 }
 
 func TestCollecting(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -173,6 +174,7 @@ func TestCollecting(t *testing.T) {
 // Data from the version before customer accounts opens unchanged. Its payments
 // name no customer, and still count on the statement.
 func TestUpgradeToCollecting(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-collecting.json")
 	if e != nil {
 		t.Fatal(e)

@@ -64,6 +64,7 @@ func (a *suite) bin(product, warehouse int) float64 {
 }
 
 func TestWarehouses(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.DatabaseURL != "" {
@@ -155,6 +156,7 @@ func TestWarehouses(t *testing.T) {
 }
 
 func TestTransfers(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
@@ -192,6 +194,7 @@ func TestTransfers(t *testing.T) {
 }
 
 func TestReordering(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != "", Identities: []bk.Identity{
 		{Login: "purchasing", User: 3, Role: "buyer", Secret: "buyer"},
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
@@ -229,6 +232,7 @@ func TestReordering(t *testing.T) {
 // Data from the version with a single place opens with everything in the main
 // warehouse, and open documents carry on.
 func TestUpgradeToWarehouses(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-stock.json")
 	if e != nil {
 		t.Fatal(e)

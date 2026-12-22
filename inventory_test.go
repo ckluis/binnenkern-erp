@@ -73,6 +73,7 @@ func (a *suite) receivablesAgree() {
 }
 
 func TestInventory(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
@@ -146,6 +147,7 @@ func TestInventory(t *testing.T) {
 }
 
 func TestInventoryRoles(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},

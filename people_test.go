@@ -79,6 +79,7 @@ func (a *suite) made(route, prefix, body string) string {
 
 // Somebody joins, gets a login and leave, holds an asset and leaves again.
 func TestEmployees(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	a.token = "people"
 	id := a.made("employees", "emp", `{"emp_name":"Ada Novak","emp_job":"Planner","emp_dep_fk":2,"emp_emp_manager_fk":2,"emp_start":"2026-12-01"}`)
@@ -137,6 +138,7 @@ func TestEmployees(t *testing.T) {
 }
 
 func TestLeave(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	day := func(route, id string) map[string]any { return a.entry(route, id) }
 	a.token = "sam"
@@ -171,6 +173,7 @@ func TestLeave(t *testing.T) {
 }
 
 func TestTimesheets(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	open := func(status string) string {
 		for _, x := range a.rows("timesheets") {
@@ -204,6 +207,7 @@ func TestTimesheets(t *testing.T) {
 }
 
 func TestExpenses(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	a.token = "sam"
 	id := a.made("expense_claims", "exc", `{"exc_name":"Visit to Camden","exc_date":"2026-12-21","expense_lines":[{"exl_date":"2026-12-21","exl_exk_fk":2,"exl_name":"To Camden and back","exl_distance":100},{"exl_date":"2026-12-21","exl_exk_fk":4,"exl_name":"Lunch","exl_amount":30}]}`)
@@ -249,6 +253,7 @@ func TestExpenses(t *testing.T) {
 }
 
 func TestPayroll(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	a.token = "people"
 	// A rule is checked when it is written, before it reaches a payslip.
@@ -321,6 +326,7 @@ func TestPayroll(t *testing.T) {
 
 // Pay and personal data stay out of every way to read them.
 func TestPrivatePay(t *testing.T) {
+	apart(t)
 	a := openPeople(t)
 	for _, token := range []string{"maya", "sam", "noah", "alex"} {
 		a.token = token
@@ -361,6 +367,7 @@ func TestPrivatePay(t *testing.T) {
 }
 
 func TestUpgradeToPeople(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-people.json")
 	if e != nil {
 		t.Fatal(e)

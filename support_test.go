@@ -51,6 +51,7 @@ func ownID(t *testing.T, prefix, text string) string {
 // An issue runs from an email to its solution and its invoice, and its clocks
 // follow the agreement of the customer.
 func TestSupport(t *testing.T) {
+	apart(t)
 	now := time.Now().UTC()
 	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
 		Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example", Incoming: mailSecret}}
@@ -253,6 +254,7 @@ func TestSupport(t *testing.T) {
 }
 
 func TestUpgradeToSupport(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-support.json")
 	if e != nil {
 		t.Fatal(e)

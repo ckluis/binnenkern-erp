@@ -108,6 +108,7 @@ func (a *suite) taxAgrees() {
 }
 
 func TestTermsBillsAndTax(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
 		x, e := bk.Open(o)
@@ -219,6 +220,7 @@ func TestTermsBillsAndTax(t *testing.T) {
 
 // Data from the version before payment terms keeps its due dates and rates.
 func TestUpgradeToTerms(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-terms.json")
 	if e != nil {
 		t.Fatal(e)

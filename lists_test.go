@@ -17,6 +17,7 @@ var filterName = regexp.MustCompile(`name="filter" value="([a-zA-Z_]+)"`)
 // Every list carries the same daily work: filters on any field, chosen
 // columns, saved views, a file, and actions on several rows.
 func TestDocumentLists(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
@@ -138,6 +139,7 @@ func TestDocumentLists(t *testing.T) {
 
 // Older data gets the shared views feature without any views.
 func TestUpgradeToLists(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-lists.json")
 	if e != nil {
 		t.Fatal(e)

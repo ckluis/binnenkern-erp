@@ -68,6 +68,7 @@ func selling(t *testing.T) *suite {
 
 // A lead becomes one deal, with an account and a contact that exist only once.
 func TestLeads(t *testing.T) {
+	apart(t)
 	a := selling(t)
 	a.token = "sales"
 	accounts, contacts := len(a.list("accounts")), len(a.list("contacts"))
@@ -127,6 +128,7 @@ func TestLeads(t *testing.T) {
 
 // A deal is never lost without a reason, on any way to get there.
 func TestLostDeals(t *testing.T) {
+	apart(t)
 	a := selling(t)
 	a.token = "sales"
 	body := `{"opp_version":` + a.version("opportunities", 100, "opp") + `,"opp_stage":"closedLost"}`
@@ -149,6 +151,7 @@ func TestLostDeals(t *testing.T) {
 
 // People talk on any record they can read, and hear about it in the inbox.
 func TestTalk(t *testing.T) {
+	apart(t)
 	a := selling(t)
 	a.token = "sales"
 	if !a.inbox().has("discussions/orders/1") {
@@ -174,6 +177,7 @@ func TestTalk(t *testing.T) {
 
 // Older data has no leads and may have lost deals without a reason.
 func TestUpgradeToLeads(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-leads.json")
 	if e != nil {
 		t.Fatal(e)

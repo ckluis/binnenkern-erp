@@ -59,6 +59,7 @@ func (a *suite) perform(name, route, id, more string, status int) string {
 // Agreements make their documents on the right days, also those from before the
 // server was started, and post them when they may.
 func TestRecurring(t *testing.T) {
+	apart(t)
 	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -175,6 +176,7 @@ func TestRecurring(t *testing.T) {
 // An invoice without an order is written, changed, posted, paid and voided like
 // a bill.
 func TestInvoiceWithoutOrder(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "controller", User: 4, Role: "finance", Secret: "finance"}}})
 	a.token = "finance"
 	new := func(lines string, status int) string {
@@ -235,6 +237,7 @@ func (a *suite) line(invoice, name string) string {
 
 // The weekly check only proposes reminders. A person writes and sends them.
 func TestProposedReminders(t *testing.T) {
+	apart(t)
 	outbox := t.TempDir()
 	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, Identities: []bk.Identity{
 		{Login: "controller", User: 4, Role: "finance", Secret: "finance", Purposes: []string{"sales"}},
@@ -286,6 +289,7 @@ func TestProposedReminders(t *testing.T) {
 
 // An installation of the version before recurring documents opens with its data.
 func TestUpgradeToRecurring(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-recurring.json")
 	if e != nil {
 		t.Fatal(e)

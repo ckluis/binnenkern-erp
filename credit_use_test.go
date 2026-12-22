@@ -36,6 +36,7 @@ func (a *suite) receivablesHold() {
 }
 
 func TestCreditUse(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
@@ -168,6 +169,7 @@ func (a *suite) version(route string, id int, prefix string) string {
 // The saved workspace is from the version before credits could be used. It has
 // a credit of customer 6 and one of supplier 2, each with another open document.
 func TestUpgradeCreditUse(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-credit-use.json")
 	if e != nil {
 		t.Fatal(e)

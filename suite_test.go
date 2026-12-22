@@ -38,6 +38,14 @@ type suite struct {
 	token string
 }
 
+// apart runs a test next to the others. Every test opens its own workspace, but
+// with a database they share one.
+func apart(t *testing.T) {
+	if os.Getenv("BK_COMMERCE_DB") == "" {
+		t.Parallel()
+	}
+}
+
 func open(t *testing.T, o bk.Options) *suite {
 	t.Helper()
 	inDatabase(&o)

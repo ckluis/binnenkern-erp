@@ -79,6 +79,7 @@ func (a *suite) statementsAgree() {
 }
 
 func TestStatementsAndClosing(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
@@ -149,6 +150,7 @@ func TestStatementsAndClosing(t *testing.T) {
 
 // A workspace from before closing opens with nothing closed.
 func TestUpgradeToPeriods(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-periods.json")
 	if e != nil {
 		t.Fatal(e)

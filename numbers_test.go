@@ -89,6 +89,7 @@ func (a *suite) lot(name string) map[string]any {
 
 // Numbers follow the goods through every document, forwards and back.
 func TestNumbers(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	as := func(token string) { a.token = token }
 	as("admin")
@@ -240,6 +241,7 @@ func TestNumbers(t *testing.T) {
 
 // Goods with a checklist wait for an inspection, and rejected ones for a decision.
 func TestQuality(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	today := time.Now().UTC().Format(time.DateOnly)
 	as := func(token string) { a.token = token }
@@ -386,6 +388,7 @@ func TestQuality(t *testing.T) {
 
 // A supplier works with our materials, and the result carries both costs.
 func TestSupplierWork(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	today := time.Now().UTC().Format(time.DateOnly)
 	as := func(token string) { a.token = token }
@@ -437,6 +440,7 @@ func TestSupplierWork(t *testing.T) {
 // Data from before numbers opens. A product that is in stock already can be
 // followed from today, and old deliveries can still come back.
 func TestUpgradeToNumbers(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-numbers.json")
 	if e != nil {
 		t.Fatal(e)

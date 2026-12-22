@@ -57,6 +57,7 @@ var mailLink = regexp.MustCompile(`href="/app/email\?about=([a-z]+)/`)
 // Each role emails the documents of its own job, to addresses it may see. All
 // emails go to a folder of the test.
 func TestCorrespondence(t *testing.T) {
+	apart(t)
 	outbox := t.TempDir()
 	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
@@ -147,6 +148,7 @@ func TestCorrespondence(t *testing.T) {
 // The saved workspace is from the version before files and emails. It opens
 // with the contacts of sales, and can keep files and write emails.
 func TestUpgradeToFiles(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-files.json")
 	if e != nil {
 		t.Fatal(e)

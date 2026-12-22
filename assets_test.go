@@ -70,6 +70,7 @@ func (a *suite) planned(route, link, id string) (out []map[string]any) {
 }
 
 func TestAssets(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	as := func(token string) { a.token = token }
 	is := func(what string, got, want any) {
@@ -187,6 +188,7 @@ func TestAssets(t *testing.T) {
 
 // Goods and bills with a category become assets.
 func TestAssetsFromPurchases(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	a.token = "admin"
 	x := a.entry("products", "2")
@@ -220,6 +222,7 @@ func TestAssetsFromPurchases(t *testing.T) {
 
 // Costs that were paid ahead and income that came early wait for their month.
 func TestDeferrals(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	a.token = "finance"
 	a.assetsAgree()
@@ -260,6 +263,7 @@ func TestDeferrals(t *testing.T) {
 // A role sees what it works with: a workshop has the machines without their
 // value, and only finance changes the books.
 func TestAssetRoles(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	a.token = "make"
 	if page := a.get("/assets/1"); strings.Contains(page, "$23,095.84") || !strings.Contains(page, "Laser cutter") {
@@ -298,6 +302,7 @@ func TestAssetRoles(t *testing.T) {
 
 // Fewer instalments than before leave nothing of the old ones behind.
 func TestFewerInstalments(t *testing.T) {
+	apart(t)
 	a := openQuality(t)
 	a.token = "finance"
 	bill := ownID(t, "bil", a.do("POST", "/api/bills", `{"bil_name":"Parts","bil_sup_fk":7,"bil_date":"2026-12-10","bil_ter_fk":5,"bill_lines":[{"bll_name":"Parts","bll_quantity":1,"bll_price":900}]}`, 200))
@@ -322,6 +327,7 @@ func TestFewerInstalments(t *testing.T) {
 // An installation of the version before assets opens with its data, and can
 // register what it owns and spread what it already booked.
 func TestUpgradeToAssets(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-assets.json")
 	if e != nil {
 		t.Fatal(e)

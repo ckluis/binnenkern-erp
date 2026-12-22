@@ -10,6 +10,7 @@ import (
 )
 
 func TestCommerce(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -92,6 +93,7 @@ func TestCommerce(t *testing.T) {
 }
 
 func TestCommerceRoles(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
@@ -117,6 +119,7 @@ func TestCommerceRoles(t *testing.T) {
 }
 
 func TestScenariosAndLocales(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: "app"})
 	has(t, a.get("/api/evaluations?replay=1"), "Order to cash", "Purchase to payment")
 	for locale, want := range map[string]string{"en-US": "$487,115.83", "nl-NL": "487.115,83", "de-DE": "487.115,83"} {

@@ -15,6 +15,7 @@ var href = regexp.MustCompile(`href="/app/([a-z_]+)([/?][^"]*)?"`)
 // Every role works in the same screens. It never meets a link, a button or a
 // name it has no access to, and it can create what its job needs.
 func TestRoleScreens(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
@@ -89,63 +90,70 @@ func TestRoleScreens(t *testing.T) {
 			closed[token] += " salaries pay_components checklists leave_types leave_rights departments"
 		}
 	}
-	for token, list := range pages {
-		a.token = token
-		may := map[string]bool{"create": true, "help": true, "work": true}
-		for _, p := range strings.Fields(list) {
-			may[p] = true
-		}
-		seen := map[string]bool{}
-		queue := []string{}
-		for _, p := range strings.Fields(list) {
-			queue = append(queue, "/"+p)
-		}
-		for len(queue) > 0 {
-			path := queue[0]
-			queue = queue[1:]
-			if seen[path] || len(seen) > 160 || strings.Contains(path, "{") {
-				continue
-			}
-			seen[path] = true
-			page := a.get(path)
-			if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") || strings.Contains(page, "no value") {
-				t.Fatalf("%s sees a plain or broken %s", token, path)
-			}
-			for _, m := range href.FindAllStringSubmatch(page, -1) {
-				if m[1] == "export" {
-					if file := a.get("/export" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(file, "\ufeffNumber,") {
-						t.Fatalf("%s gets a broken file from %s", token, path)
+	// Every role follows its own links, all roles at the same time.
+	engine := a.h
+	t.Run("links", func(t *testing.T) {
+		for token, list := range pages {
+			t.Run(token, func(t *testing.T) {
+				t.Parallel()
+				a := &suite{t, engine, token}
+				may := map[string]bool{"create": true, "help": true, "work": true}
+				for _, p := range strings.Fields(list) {
+					may[p] = true
+				}
+				seen := map[string]bool{}
+				queue := []string{}
+				for _, p := range strings.Fields(list) {
+					queue = append(queue, "/"+p)
+				}
+				for len(queue) > 0 {
+					path := queue[0]
+					queue = queue[1:]
+					if seen[path] || len(seen) > 160 || strings.Contains(path, "{") {
+						continue
 					}
-					continue
-				}
-				if m[1] == "print" {
-					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(sheet, "%PDF-") && !strings.Contains(sheet, "Fieldwork Supply Co.") && !strings.Contains(sheet, "Nothing to print") && !strings.Contains(sheet, `class="barcode"`) || strings.Contains(sheet, "no value") {
-						t.Fatalf("%s gets a broken print from %s", token, path)
+					seen[path] = true
+					page := a.get(path)
+					if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") || strings.Contains(page, "no value") {
+						t.Fatalf("%s sees a plain or broken %s", token, path)
 					}
-					continue
+					for _, m := range href.FindAllStringSubmatch(page, -1) {
+						if m[1] == "export" {
+							if file := a.get("/export" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(file, "\ufeffNumber,") {
+								t.Fatalf("%s gets a broken file from %s", token, path)
+							}
+							continue
+						}
+						if m[1] == "print" {
+							if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(sheet, "%PDF-") && !strings.Contains(sheet, "Fieldwork Supply Co.") && !strings.Contains(sheet, "Nothing to print") && !strings.Contains(sheet, `class="barcode"`) || strings.Contains(sheet, "no value") {
+								t.Fatalf("%s gets a broken print from %s", token, path)
+							}
+							continue
+						}
+						if !may[m[1]] {
+							t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
+						}
+						if m[1] != "help" && m[1] != "work" && !strings.Contains(m[2], "sort=") {
+							link, _, _ := strings.Cut(m[2], "#")
+							queue = append(queue, "/"+m[1]+strings.ReplaceAll(link, "&amp;", "&"))
+						}
+					}
 				}
-				if !may[m[1]] {
-					t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
+				if len(seen) < 25 && token != "shop" {
+					t.Fatalf("%s reached only %d pages", token, len(seen))
 				}
-				if m[1] != "help" && m[1] != "work" && !strings.Contains(m[2], "sort=") {
-					link, _, _ := strings.Cut(m[2], "#")
-					queue = append(queue, "/"+m[1]+strings.ReplaceAll(link, "&amp;", "&"))
+				for _, p := range strings.Fields(closed[token]) {
+					r := httptest.NewRequest("GET", "http://localhost/app/"+p, nil)
+					r.Header.Set("Authorization", "Bearer "+token)
+					w := httptest.NewRecorder()
+					a.h.ServeHTTP(w, r)
+					if strings.Contains(w.Body.String(), "<workspace-nav>") {
+						t.Fatalf("%s opened %s", token, p)
+					}
 				}
-			}
+			})
 		}
-		if len(seen) < 25 && token != "shop" {
-			t.Fatalf("%s reached only %d pages", token, len(seen))
-		}
-		for _, p := range strings.Fields(closed[token]) {
-			r := httptest.NewRequest("GET", "http://localhost/app/"+p, nil)
-			r.Header.Set("Authorization", "Bearer "+token)
-			w := httptest.NewRecorder()
-			a.h.ServeHTTP(w, r)
-			if strings.Contains(w.Body.String(), "<workspace-nav>") {
-				t.Fatalf("%s opened %s", token, p)
-			}
-		}
-	}
+	})
 
 	// A buyer requests, a colleague approves, and neither sees the bill.
 	a.token = "buyer"

@@ -49,6 +49,7 @@ func (a *suite) workAgrees() {
 // A product is made from its bill of materials, and every cost arrives in the
 // stock and in the ledger.
 func TestManufacturing(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
@@ -290,6 +291,7 @@ var route2id = map[string]string{"work_materials": "wom_id", "work_operations": 
 
 // Data from before manufacturing opens, and its products can be made.
 func TestUpgradeToManufacturing(t *testing.T) {
+	apart(t)
 	data, e := os.ReadFile("testdata/before-manufacturing.json")
 	if e != nil {
 		t.Fatal(e)

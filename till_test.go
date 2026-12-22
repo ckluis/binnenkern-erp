@@ -54,6 +54,7 @@ func (a *suite) balance(account float64) float64 {
 }
 
 func TestTill(t *testing.T) {
+	apart(t)
 	a := shop(t)
 	a.token = "maya"
 	// Nothing can be sold before a till is open.

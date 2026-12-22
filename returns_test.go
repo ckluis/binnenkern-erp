@@ -10,6 +10,7 @@ import (
 )
 
 func TestReturns(t *testing.T) {
+	apart(t)
 	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
@@ -93,6 +94,7 @@ func TestReturns(t *testing.T) {
 }
 
 func TestReturnRoles(t *testing.T) {
+	apart(t)
 	a := open(t, bk.Options{HoldSchedules: true, Dir: demo(t), Identities: []bk.Identity{
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "controller", User: 1, Role: "finance", Secret: "finance"},
@@ -110,6 +112,7 @@ func TestReturnRoles(t *testing.T) {
 // The saved workspace is from the version before credit notes. Its invoices
 // can be credited, but their goods are not tied to a delivery line.
 func TestUpgradeCredits(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-credits.json")
 	if e != nil {
 		t.Fatal(e)

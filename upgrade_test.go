@@ -11,6 +11,7 @@ import (
 // The saved workspace is from the version before inventory. It has to open
 // with its documents unchanged and be ready to keep stock.
 func TestUpgrade(t *testing.T) {
+	apart(t)
 	b, e := os.ReadFile("testdata/before-inventory.json")
 	if e != nil {
 		t.Fatal(e)
