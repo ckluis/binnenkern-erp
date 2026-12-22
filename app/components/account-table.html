@@ -3,7 +3,7 @@
 <tr each="row" key="acc_id">
   <td><input type="checkbox" form="bulk" name="_rows" value="{{acc_id}}:{{acc_version}}" aria-label="Select {{acc_name}}"></td>
   <td><a class="rowtitle" href="/accounts/{{acc_id}}"><company-name></company-name></a></td>
-  <td>{{acc_industry}}</td><td>{{acc_segment}}</td>
+  <td>{{or .acc_industry "—"}}</td><td>{{or .acc_segment "—"}}</td>
   {{$deals := related "opp_acc_fk" .acc_id}}
   <td>{{show "opp_amount" (total (scope $deals "opportunities" "open") "opp_amount")}}</td>
   {{$billed:=related "inv_acc_fk" .acc_id}}

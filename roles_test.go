@@ -35,14 +35,14 @@ func TestRoleScreens(t *testing.T) {
 	pages := map[string]string{
 		"ops":     "home inbox orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses search",
 		"buyer":   "home inbox purchases suppliers receipts returns products stock reorder movements warehouses search import",
-		"sales":   "home inbox quotes orders products deliveries reservations search",
+		"sales":   "home inbox leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations import search",
 		"finance": "home inbox quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses import search",
 	}
 	closed := map[string]string{
-		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses",
-		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses",
+		"ops":     "leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder",
 		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations",
-		"finance": "accounts opportunities contacts forecast today reorder",
+		"finance": "leads outcomes accounts opportunities contacts forecast today reorder",
 	}
 	for token, list := range pages {
 		a.token = token
@@ -83,7 +83,8 @@ func TestRoleScreens(t *testing.T) {
 					t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
 				}
 				if m[1] != "help" && m[1] != "work" && !strings.Contains(m[2], "sort=") {
-					queue = append(queue, "/"+m[1]+strings.ReplaceAll(m[2], "&amp;", "&"))
+					link, _, _ := strings.Cut(m[2], "#")
+					queue = append(queue, "/"+m[1]+strings.ReplaceAll(link, "&amp;", "&"))
 				}
 			}
 		}

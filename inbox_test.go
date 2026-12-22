@@ -86,7 +86,7 @@ func TestInbox(t *testing.T) {
 		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive",
 		"buyer":   "purchases_to_approve reorder",
 		"finance": "invoices_late bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
-		"sales":   "quotes_to_send quotes_expired orders_to_book",
+		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book",
 	} {
 		a.token = token
 		box := a.inbox()
@@ -103,10 +103,11 @@ func TestInbox(t *testing.T) {
 			if x.Href == "" {
 				t.Errorf("%s has no page for %s", token, x.Key)
 			}
-			if len(x.Actions) == 0 {
+			if len(x.Actions) == 0 && !strings.HasPrefix(x.Key, "discussions/") {
 				t.Errorf("%s can do nothing about %s", token, x.Key)
 			}
-			a.get(x.Href)
+			path, _, _ := strings.Cut(x.Href, "#")
+			a.get(path)
 		}
 	}
 	a.token = "success"

@@ -59,7 +59,8 @@
         "type": "string",
         "label": "Industry",
         "description": "Primary line of business.",
-        "limit": 160
+        "limit": 160,
+        "optional": true
       },
       {
         "key": "city",
@@ -67,7 +68,8 @@
         "type": "string",
         "label": "City",
         "description": "Account headquarters.",
-        "limit": 160
+        "limit": 160,
+        "optional": true
       },
       {
         "name": "acc_address",
@@ -105,7 +107,8 @@
         "type": "string",
         "label": "Segment",
         "description": "Sales segment used to group similar customers.",
-        "limit": 160
+        "limit": 160,
+        "optional": true
       },
       {
         "key": "owner",
@@ -230,7 +233,8 @@
           "class": "personal",
           "subject": "contact",
           "purpose": "sales"
-        }
+        },
+        "optional": true
       },
       {
         "key": "role",
@@ -243,7 +247,8 @@
           "class": "personal",
           "subject": "contact",
           "purpose": "sales"
-        }
+        },
+        "optional": true
       },
       {
         "key": "email",
@@ -257,7 +262,8 @@
           "class": "restricted",
           "subject": "contact",
           "purpose": "sales"
-        }
+        },
+        "optional": true
       },
       {
         "key": "phone",
@@ -478,6 +484,83 @@
         "type": "integer",
         "label": "Linked next task",
         "description": "Earliest open task by due date and ID. Editing the linked task changes the next action.",
+        "optional": true,
+        "managed": true
+      },
+      {
+        "name": "opp_source",
+        "label": "Source",
+        "type": "string",
+        "description": "How the customer found you. A converted lead passes it on.",
+        "key": "source",
+        "enum": [
+          "Website",
+          "Referral",
+          "Event",
+          "Outreach",
+          "Partner",
+          "Advertising",
+          "Other"
+        ],
+        "optional": true
+      },
+      {
+        "name": "opp_led_fk",
+        "label": "Lead",
+        "type": "integer",
+        "description": "Lead the deal came from.",
+        "key": "lead",
+        "optional": true,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "opp_lossReason",
+        "label": "Reason lost",
+        "type": "string",
+        "description": "Main reason the deal was lost. A deal needs one before it is closed as lost.",
+        "key": "lossReason",
+        "enum": [
+          "Price",
+          "Missing feature",
+          "Chose a competitor",
+          "No budget",
+          "No decision",
+          "Bad timing",
+          "Not a fit",
+          "Other"
+        ],
+        "optional": true
+      },
+      {
+        "name": "opp_lostTo",
+        "label": "Lost to",
+        "type": "string",
+        "description": "Competitor the customer chose.",
+        "key": "lostTo",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "opp_lossNote",
+        "label": "What we learned",
+        "type": "string",
+        "description": "What would have changed the outcome.",
+        "key": "lossNote",
+        "limit": 600,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "account",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "opp_lostAt",
+        "label": "Lost at",
+        "type": "string",
+        "description": "UTC time of the loss. Cleared when the deal opens again.",
+        "key": "lostAt",
         "optional": true,
         "managed": true
       },
@@ -6283,6 +6366,356 @@
         "type": "date",
         "description": "The item stays out of the inbox until this day.",
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "leads",
+    "table": "lead_led",
+    "fields": [
+      {
+        "name": "led_id",
+        "label": "Lead ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "led_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "led_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Business that may become a customer.",
+        "limit": 160
+      },
+      {
+        "name": "led_person",
+        "label": "Contact person",
+        "type": "string",
+        "description": "Person you talk to there.",
+        "limit": 160,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "led_title",
+        "label": "Job title",
+        "type": "string",
+        "description": "What this person does there.",
+        "limit": 160,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "led_email",
+        "label": "Email",
+        "type": "string",
+        "description": "Business email of this person.",
+        "limit": 254,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "led_phone",
+        "label": "Phone",
+        "type": "string",
+        "description": "Business telephone of this person.",
+        "limit": 60,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "led_source",
+        "label": "Source",
+        "type": "string",
+        "description": "How this lead found you, or how you found it.",
+        "enum": [
+          "Website",
+          "Referral",
+          "Event",
+          "Outreach",
+          "Partner",
+          "Advertising",
+          "Other"
+        ],
+        "default": "Website"
+      },
+      {
+        "name": "led_need",
+        "label": "What they need",
+        "type": "string",
+        "description": "Their own words are best. It becomes the first note for the deal.",
+        "limit": 1000,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "led_amount",
+        "label": "Expected value",
+        "type": "number",
+        "description": "Rough value of a deal, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "led_industry",
+        "label": "Industry",
+        "type": "string",
+        "description": "Primary line of business.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "led_city",
+        "label": "City",
+        "type": "string",
+        "description": "Where the company is.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "led_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who follows up.",
+        "key": "owner",
+        "default": "$me"
+      },
+      {
+        "name": "led_next",
+        "label": "Follow up on",
+        "type": "date",
+        "description": "Day of the next contact.",
+        "optional": true,
+        "default": "$tomorrow"
+      },
+      {
+        "name": "led_status",
+        "label": "Status",
+        "type": "string",
+        "description": "New until the first contact. Qualified means there is a real need. Converted leads have a deal.",
+        "enum": [
+          "New",
+          "Contacted",
+          "Qualified",
+          "Converted",
+          "Dropped"
+        ],
+        "default": "New"
+      },
+      {
+        "name": "led_date",
+        "label": "Received on",
+        "type": "date",
+        "description": "Day the lead came in.",
+        "default": "$today"
+      },
+      {
+        "name": "led_contacted",
+        "label": "Last contact",
+        "type": "date",
+        "description": "Day of the last recorded contact.",
+        "optional": true
+      },
+      {
+        "name": "led_closed",
+        "label": "Closed on",
+        "type": "date",
+        "description": "Day the lead was converted or dropped.",
+        "optional": true
+      },
+      {
+        "name": "led_reason",
+        "label": "Reason dropped",
+        "type": "string",
+        "description": "Why nothing came of it.",
+        "enum": [
+          "No reply",
+          "No need",
+          "No budget",
+          "Not a fit",
+          "Bad timing",
+          "Duplicate",
+          "Not a real request"
+        ],
+        "optional": true
+      },
+      {
+        "name": "led_remark",
+        "label": "More about the reason",
+        "type": "string",
+        "description": "What to remember if they come back.",
+        "limit": 400,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "lead",
+          "purpose": "sales"
+        }
+      }
+    ]
+  },
+  {
+    "route": "messages",
+    "table": "message_msg",
+    "fields": [
+      {
+        "name": "msg_id",
+        "label": "Message ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "msg_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "msg_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record the message belongs to.",
+        "any": true
+      },
+      {
+        "name": "msg_text",
+        "label": "Text",
+        "type": "string",
+        "description": "What was written. It can name colleagues and records.",
+        "limit": 4000,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "msg_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Employee who wrote it."
+      },
+      {
+        "name": "msg_at",
+        "label": "Written at",
+        "type": "string",
+        "description": "UTC time of the message."
+      },
+      {
+        "name": "msg_edited",
+        "label": "Edited at",
+        "type": "string",
+        "description": "UTC time of the last change.",
+        "optional": true
+      },
+      {
+        "name": "msg_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "The author took the message back.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "route": "mentions",
+    "table": "mention_mnt",
+    "fields": [
+      {
+        "name": "mnt_id",
+        "label": "Mention ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mnt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mnt_msg_fk",
+        "label": "Message",
+        "type": "integer",
+        "description": "Message that names the record."
+      },
+      {
+        "name": "mnt_target",
+        "label": "Mentioned",
+        "type": "string",
+        "description": "Employee or record the message names.",
+        "any": true
+      }
+    ]
+  },
+  {
+    "route": "follows",
+    "table": "follow_flw",
+    "fields": [
+      {
+        "name": "flw_id",
+        "label": "Follow ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "flw_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "flw_usr_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who follows the discussion."
+      },
+      {
+        "name": "flw_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record with the discussion.",
+        "any": true
+      },
+      {
+        "name": "flw_seen",
+        "label": "Read up to",
+        "type": "integer",
+        "description": "Last message this person has seen.",
+        "default": 0
+      },
+      {
+        "name": "flw_muted",
+        "label": "Muted",
+        "type": "boolean",
+        "description": "Only a mention reaches this person.",
+        "default": false
       }
     ]
   }

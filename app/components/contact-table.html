@@ -4,7 +4,7 @@
   <td><input type="checkbox" form="bulk" name="_rows" value="{{con_id}}:{{con_version}}" aria-label="Select {{con_name}}"></td>
   <td><a class="rowtitle" href="/contacts/{{con_id}}">{{con_name}}</a></td>
   <td><company-name via="con_acc_fk"></company-name></td>
-  <td>{{con_title}}</td><td>{{con_role}}</td><td>{{con_email}}</td>
+  <td>{{or .con_title "—"}}</td><td>{{or .con_role "—"}}</td><td>{{or .con_email "—"}}</td>
   <td><owner-name via="con_usr_owner_fk"></owner-name></td>
 </tr>
 </tbody></table>

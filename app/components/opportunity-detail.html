@@ -4,8 +4,9 @@
 {{range related "inv_sor_fk" .sor_id}}<a class="related" data-open href="/invoices/{{inv_id}}">Invoice #{{inv_id}} · {{inv_status}}<small>Due {{date .inv_due}} ↗</small></a>{{end}}{{end}}
 {{range related "quo_opp_fk" .opp_id}}<a class="doclink" data-open href="/quotes/{{quo_id}}">QUO-{{quo_id}} · {{template "quote-word" .}}<strong><data>{{quo_amount}}</data> ↗</strong></a>{{end}}
 {{if not (eq .opp_stage "closedWon" "closedLost")}}<a class="related" href="/create?resource=quotes&amp;quo_opp_fk={{opp_id}}&amp;quo_acc_fk={{opp_acc_fk}}&amp;quo_name={{urlquery .opp_name}}">{{template "icon-add"}}New quotation</a>{{end}}
-<div class="stages">
+{{$deal := .}}<div class="stages">
  {{range $i,$stage := (field "opp_stage").Enum}}
+   {{if and (eq $stage "closedLost") (ne $.opp_stage $stage)}}<form><button type="button" popovertarget="lose_deal-{{$.opp_id}}" title="Closed Lost" {{if not (available "lose_deal" $.opp_id)}}disabled{{end}}>{{label $stage}}</button></form>{{continue}}{{end}}
    <form method="post" action="/actions/opportunities/{{$.opp_id}}">
      <input type="hidden" name="opp_version" value="{{$.opp_version}}">
      <button aria-label="Set stage to {{label $stage}}" name="opp_stage" value="{{$stage}}" title="{{label $stage}}" class="{{if eq $stage $.opp_stage}}on{{else if lt $i (choice (field "opp_stage") $.opp_stage)}}past{{end}}">{{label $stage}}</button>
@@ -17,7 +18,7 @@
   <dd><form action="/actions/opportunities/{{opp_id}}" method="post">
     <input type="hidden" name="opp_version" value="{{opp_version}}">
     <select aria-label="Stage" name="opp_stage" data-submit>
-      {{range (field "opp_stage").Enum}}<option value="{{.}}" {{if eq $.opp_stage .}}selected{{end}}>{{label .}}</option>{{end}}
+      {{range (field "opp_stage").Enum}}<option value="{{.}}" {{if eq $.opp_stage .}}selected{{else if eq . "closedLost"}}{{if not (available "lose_deal" $.opp_id)}}disabled{{end}} data-ask="lose_deal-{{$.opp_id}}"{{end}}>{{label .}}</option>{{end}}
     </select>
     <button class="fallback">Apply</button>
   </form></dd>
@@ -26,10 +27,12 @@
   <dt>Weighted value</dt><dd>{{show "opp_amount" (total (where (rows "opportunities") "opp_id" "eq" .opp_id) "opp_amount" "opp_stage")}}</dd>
   <dt>Forecast</dt><dd>{{if .opp_forecast}}{{label .opp_forecast}}{{else}}Unclassified{{end}}</dd>
   {{if eq .opp_stage "closedWon"}}<dt>Won at</dt><dd>{{or .opp_wonAt "Undated"}}</dd>{{end}}
+  {{if eq .opp_stage "closedLost"}}<dt>Lost because</dt><dd>{{or .opp_lossReason "No reason recorded"}}</dd>{{with .opp_lostTo}}<dt>Lost to</dt><dd>{{.}}</dd>{{end}}{{with .opp_lossNote}}<dt>What we learned</dt><dd>{{.}}</dd>{{end}}{{end}}
   <dt>Close date</dt><dd><close-date></close-date></dd>
   <dt>Owner</dt><dd><owner-name via="opp_usr_owner_fk"></owner-name></dd>
   <dt>Account</dt><dd><a data-open href="/accounts/{{opp_acc_fk}}"><company-name via="opp_acc_fk"></company-name></a></dd>
   <dt>Contact</dt><dd>{{with .links.opp_con_fk}}<a data-open href="/contacts/{{con_id}}">{{con_name}}</a>{{else}}—{{end}}</dd>
+  {{if or .opp_source .opp_led_fk}}<dt>Source</dt><dd>{{or .opp_source "—"}}{{if and .opp_led_fk (resource "leads")}} · <a data-open href="/leads/{{opp_led_fk}}">LED-{{opp_led_fk}}</a>{{end}}</dd>{{end}}
 </dl>
 {{if .opp_tsk_next_fk}}<a data-open class="related" href="/tasks/{{opp_tsk_next_fk}}">Linked task · {{date .opp_nextStepDate}} ↗</a>{{end}}
 <form id="nextForm" method="post" action="/actions/opportunities/{{opp_id}}">

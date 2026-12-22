@@ -6,6 +6,7 @@
   <button data-bookmark="pins" aria-label="Favorite">{{template "icon-star"}}</button>
 </div>
 <div class="actions">
+  {{if eq .route "opportunities"}}{{$deal := .}}{{range words "win_deal lose_deal reopen_deal"}}{{template "document-actions" (dict "route" "opportunities" "id" $deal.id "only" .)}}{{end}}{{end}}
   <a class="outline" data-open href="/{{.route}}/{{.id}}?tab=edit">{{template "icon-edit"}}Edit</a>
   <a class="outline" data-open href="/{{.route}}/{{.id}}?tab=activity">{{template "icon-note"}}Log activity</a>
   {{if eq .route "opportunities"}}<a class="outline" data-open href="/create?resource=tasks&amp;tsk_opp_fk={{opp_id}}">{{template "icon-add"}}Task</a>{{end}}

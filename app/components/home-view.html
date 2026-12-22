@@ -9,6 +9,7 @@
 {{else}}<p class="docempty">Nothing waits for you. New work shows up here by itself.</p>{{end}}</section>
 <aside class="homecards">
 {{if canReport "aging"}}{{$all := (report "aging" "all").collections}}{{template "home-ages" (dict "title" "What customers owe" "href" "/aging" "of" $all.receivable "field" "ivp_open")}}{{if resource "bills"}}{{template "home-ages" (dict "title" "What you owe" "href" "/aging?side=suppliers" "of" $all.payable "field" "blp_open")}}{{end}}{{end}}
+{{if and (may "open" "leads") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Leads" "route" "leads" "field" "led_amount" "scopes" (words "new due qualified"))}}{{end}}
 {{if may "open" "quotes"}}{{template "home-steps" (dict "title" "Quotations" "route" "quotes" "field" "quo_amount" "scopes" (words "draft open expired accepted"))}}{{end}}
 {{if and (may "open" "orders") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Sales orders" "route" "orders" "field" "sor_amount" "scopes" (words "draft booked released partial"))}}{{end}}
 {{if and (may "open" "purchases") (not (canReport "aging"))}}{{template "home-steps" (dict "title" "Purchases" "route" "purchases" "field" "pur_amount" "scopes" (words "requested approved partial"))}}{{end}}

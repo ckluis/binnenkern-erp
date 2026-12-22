@@ -432,6 +432,12 @@
     },
     "reservations": {
       "": "-rsv_id"
+    },
+    "leads": {
+      "": "-led_id",
+      "new": "-led_id",
+      "due": "led_next",
+      "qualified": "led_next"
     }
   },
   "FeedbackWorkflows": {
@@ -565,6 +571,15 @@
         {
           "Field": "opp_nextStep",
           "Op": "missing"
+        }
+      ],
+      "lost": [
+        {
+          "Field": "opp_stage",
+          "Op": "eq",
+          "Values": [
+            "closedLost"
+          ]
         }
       ]
     },
@@ -1827,6 +1842,92 @@
           ]
         }
       ]
+    },
+    "leads": {
+      "open": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Contacted",
+            "Qualified"
+          ]
+        }
+      ],
+      "new": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "New"
+          ]
+        }
+      ],
+      "due": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Contacted",
+            "Qualified"
+          ]
+        },
+        {
+          "Field": "led_next",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "qualified": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Qualified"
+          ]
+        }
+      ],
+      "converted": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Converted"
+          ]
+        }
+      ],
+      "dropped": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Dropped"
+          ]
+        }
+      ],
+      "reachable": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Contacted"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Contacted",
+            "Qualified"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -1864,32 +1965,21 @@
       "Require": "success",
       "Final": true,
       "Assign": "owner"
+    },
+    {
+      "Resource": "opportunities",
+      "Key": "stage",
+      "Value": "closedLost",
+      "Stamp": "lostAt",
+      "Require": "lossReason",
+      "Clears": [
+        "lossReason",
+        "lostTo",
+        "lossNote"
+      ]
     }
   ],
   "Topics": [
-    {
-      "Title": "Record a lost deal",
-      "Terms": [
-        "I lost a deal",
-        "mark this deal as lost",
-        "close as lost",
-        "mark lost",
-        "deal as lost",
-        "lost the deal",
-        "close lost",
-        "lost a deal"
-      ],
-      "Answer": "Open the deal, edit Stage to Closed lost and save. Check the current version first. This does not create onboarding.",
-      "ScopedAnswer": "Ask an editor to set Stage to Closed lost. This workspace has no loss action. Share the deal number and reason with the editor.",
-      "Link": "/opportunities?scope=open",
-      "Resource": "opportunities",
-      "Scope": "open",
-      "ResultFields": [
-        "opp_id",
-        "opp_name",
-        "opp_stage"
-      ]
-    },
     {
       "Title": "Deals missing a next step",
       "Terms": [
@@ -3448,6 +3538,175 @@
       ],
       "Answer": "Press Command K, or Ctrl K, to run an action, open a page or find a record by number or name. In a list, J and K move, Enter opens and X selects. Press ? for the full list.",
       "Link": "/home"
+    },
+    {
+      "Title": "Record a new lead",
+      "Terms": [
+        "record a new lead",
+        "add a lead",
+        "new lead",
+        "import leads"
+      ],
+      "Answer": "Open Leads and choose New lead, or import a CSV file. Only the company is required. New leads appear in the inbox of their owner.",
+      "Link": "/leads",
+      "Fields": [
+        "led_company",
+        "led_source",
+        "led_next"
+      ]
+    },
+    {
+      "Title": "Log contact with a lead",
+      "Terms": [
+        "log contact with a lead",
+        "contact_lead",
+        "called a lead",
+        "follow up a lead"
+      ],
+      "Tool": "act_contact_lead",
+      "Answer": "Open the lead and choose Log contact. Choose the day of the next contact. The lead comes back in the inbox of its owner on that day.",
+      "Link": "/leads?scope=new",
+      "Fields": [
+        "led_contacted",
+        "led_next"
+      ]
+    },
+    {
+      "Title": "Qualify a lead",
+      "Terms": [
+        "qualify a lead",
+        "qualify_lead",
+        "lead is qualified"
+      ],
+      "Tool": "act_qualify_lead",
+      "Answer": "Choose Qualify when the lead has a need you can meet and the means to buy. You can qualify several leads from the list.",
+      "Link": "/leads",
+      "Fields": [
+        "led_status"
+      ]
+    },
+    {
+      "Title": "Convert a lead",
+      "Terms": [
+        "convert a lead",
+        "convert_lead",
+        "turn a lead into a deal",
+        "lead to opportunity"
+      ],
+      "Tool": "act_convert_lead",
+      "Answer": "Choose Convert on an open lead. Name the deal and choose an existing account, or leave it empty for a new one. The contact person and the source go with it.",
+      "Link": "/leads?scope=qualified",
+      "Fields": [
+        "led_status",
+        "opp_led_fk",
+        "opp_source"
+      ]
+    },
+    {
+      "Title": "Drop a lead",
+      "Terms": [
+        "drop a lead",
+        "drop_lead",
+        "disqualify a lead",
+        "lead goes nowhere"
+      ],
+      "Tool": "act_drop_lead",
+      "Answer": "Choose Drop on an open lead and give the reason. Wins and losses counts dropped leads by reason.",
+      "Link": "/leads",
+      "Fields": [
+        "led_reason",
+        "led_remark"
+      ]
+    },
+    {
+      "Title": "Reopen a lead",
+      "Terms": [
+        "reopen a lead",
+        "reopen_lead",
+        "lead came back"
+      ],
+      "Tool": "act_reopen_lead",
+      "Answer": "Open a dropped lead, choose Reopen and plan the next contact.",
+      "Link": "/leads?scope=dropped",
+      "Fields": [
+        "led_status",
+        "led_next"
+      ]
+    },
+    {
+      "Title": "Record a lost deal",
+      "Terms": [
+        "I lost a deal",
+        "mark this deal as lost",
+        "close as lost",
+        "mark lost",
+        "deal as lost",
+        "lost the deal",
+        "close lost",
+        "lost a deal",
+        "lose_deal"
+      ],
+      "Tool": "act_lose_deal",
+      "Answer": "Choose Mark as lost on an open deal and give the main reason. You can add the competitor and what you learned. This does not create onboarding.",
+      "Link": "/opportunities?scope=open",
+      "Fields": [
+        "opp_stage",
+        "opp_lossReason",
+        "opp_lostTo"
+      ],
+      "ScopedAnswer": "Choose Mark as lost on an open opportunity and give the main reason. The form supplies its ID and current version."
+    },
+    {
+      "Title": "Reopen a lost deal",
+      "Terms": [
+        "reopen a lost deal",
+        "reopen_deal",
+        "lost deal came back",
+        "reverse a lost deal",
+        "reopen lost"
+      ],
+      "Tool": "act_reopen_deal",
+      "Answer": "Open the lost deal, choose Reopen and set a new target date. The reason of the loss is cleared.",
+      "Link": "/opportunities?scope=lost",
+      "Fields": [
+        "opp_stage",
+        "opp_closeDate"
+      ]
+    },
+    {
+      "Title": "See why deals are lost",
+      "Terms": [
+        "why do we lose deals",
+        "reasons for lost deals",
+        "losses by reason",
+        "lead sources",
+        "which source brings customers",
+        "conversion of leads"
+      ],
+      "Tool": "report_outcomes",
+      "Answer": "Wins and losses shows the deals decided in a period, losses by reason and competitor, and how many leads of each source became a deal.",
+      "Link": "/outcomes",
+      "Fields": [
+        "opp_lossReason",
+        "opp_source",
+        "led_source"
+      ]
+    },
+    {
+      "Title": "Discuss a record",
+      "Terms": [
+        "discuss a record",
+        "mention a colleague",
+        "comment on an order",
+        "write a message",
+        "follow a discussion"
+      ],
+      "Answer": "Write under Discussion on any record. Type @ and a name to tell a colleague, or # to link another record. Only people who can open the record can read it. Unread messages appear in the inbox.",
+      "Link": "/inbox",
+      "Fields": [
+        "msg_text",
+        "msg_about"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -3828,6 +4087,84 @@
         }
       },
       "Metrics": {}
+    },
+    "outcomes": {
+      "Description": "Deals won and lost in a period with the reasons for losses, and what became of the leads that came in.",
+      "Collections": {
+        "won": {
+          "Resource": "opportunities",
+          "Scope": "won",
+          "Date": "opp_wonAt",
+          "Sum": "opp_amount",
+          "Groups": [
+            "opp_source",
+            "opp_usr_owner_fk"
+          ]
+        },
+        "lost": {
+          "Resource": "opportunities",
+          "Scope": "lost",
+          "Date": "opp_lostAt",
+          "Sum": "opp_amount",
+          "Groups": [
+            "opp_lossReason",
+            "opp_lostTo",
+            "opp_usr_owner_fk"
+          ],
+          "Items": true
+        },
+        "undatedWins": {
+          "Resource": "opportunities",
+          "Scope": "won",
+          "Date": "opp_wonAt",
+          "Undated": true,
+          "Sum": "opp_amount"
+        },
+        "undatedLosses": {
+          "Resource": "opportunities",
+          "Scope": "lost",
+          "Date": "opp_lostAt",
+          "Undated": true,
+          "Sum": "opp_amount"
+        },
+        "leads": {
+          "Resource": "leads",
+          "Date": "led_date",
+          "Sum": "led_amount",
+          "Groups": [
+            "led_source",
+            "led_status"
+          ]
+        },
+        "converted": {
+          "Resource": "leads",
+          "Scope": "converted",
+          "Date": "led_date",
+          "Sum": "led_amount",
+          "Groups": [
+            "led_source"
+          ]
+        },
+        "dropped": {
+          "Resource": "leads",
+          "Scope": "dropped",
+          "Date": "led_date",
+          "Sum": "led_amount",
+          "Groups": [
+            "led_reason"
+          ]
+        }
+      },
+      "Metrics": {
+        "conversion": {
+          "Left": "converted",
+          "Right": "leads",
+          "Op": "percent",
+          "Measure": "count",
+          "Unit": "%",
+          "Description": "Leads received in the period that became a deal, divided by all leads received in it."
+        }
+      }
     }
   },
   "Actions": {
@@ -3861,7 +4198,8 @@
       "Scope": "open",
       "Set": {
         "opp_stage": "closedWon"
-      }
+      },
+      "Label": "Win deal"
     },
     "log_call": {
       "Resource": "opportunities",
@@ -5300,6 +5638,160 @@
         "prd_sup_fk": "$prd_sup_fk",
         "prd_cost": "$prd_cost"
       }
+    },
+    "contact_lead": {
+      "Label": "Log contact",
+      "Description": "Record that you spoke or wrote to this lead today, and plan the next contact.",
+      "Resource": "leads",
+      "Scope": "reachable",
+      "Inputs": [
+        "led_next"
+      ],
+      "Optional": [
+        "led_next"
+      ],
+      "Set": {
+        "led_status": "Contacted"
+      }
+    },
+    "qualify_lead": {
+      "Label": "Qualify",
+      "Description": "Confirm that this lead has a need you can meet and the means to buy.",
+      "Resource": "leads",
+      "Scope": "reachable",
+      "Set": {
+        "led_status": "Qualified"
+      },
+      "Batch": true
+    },
+    "convert_lead": {
+      "Label": "Convert",
+      "Description": "Turn the lead into a deal. A new customer gets an account, and the contact person is added to it. An existing account or contact is used again.",
+      "Resource": "leads",
+      "Scope": "open",
+      "Inputs": [
+        "opp_name",
+        "opp_acc_fk",
+        "opp_amount",
+        "opp_closeDate"
+      ],
+      "Optional": [
+        "opp_acc_fk"
+      ],
+      "Suggest": {
+        "opp_name": "$led_company",
+        "opp_amount": "$led_amount",
+        "opp_closeDate": "$in30days"
+      },
+      "Set": {
+        "led_status": "Converted"
+      },
+      "Creates": {
+        "Create": "opportunities",
+        "First": [
+          {
+            "Create": "accounts",
+            "Fills": "opp_acc_fk",
+            "Same": [
+              "acc_name"
+            ],
+            "Values": {
+              "acc_name": "$led_company",
+              "acc_industry": "$led_industry",
+              "acc_city": "$led_city",
+              "acc_usr_owner_fk": "$led_usr_owner_fk"
+            }
+          },
+          {
+            "Create": "contacts",
+            "Fills": "opp_con_fk",
+            "If": "$led_person",
+            "Same": [
+              "con_acc_fk",
+              "con_email"
+            ],
+            "Values": {
+              "con_name": "$led_person",
+              "con_title": "$led_title",
+              "con_email": "$led_email",
+              "con_phone": "$led_phone",
+              "con_acc_fk": "$new.accounts",
+              "con_usr_owner_fk": "$led_usr_owner_fk"
+            }
+          }
+        ],
+        "Values": {
+          "opp_stage": "qualification",
+          "opp_usr_owner_fk": "$led_usr_owner_fk",
+          "opp_source": "$led_source",
+          "opp_led_fk": "$led_id"
+        }
+      }
+    },
+    "drop_lead": {
+      "Label": "Drop",
+      "Description": "Close a lead that will not become a deal, and say why. You can reopen it later.",
+      "Resource": "leads",
+      "Scope": "open",
+      "Inputs": [
+        "led_reason",
+        "led_remark"
+      ],
+      "Optional": [
+        "led_remark"
+      ],
+      "Set": {
+        "led_status": "Dropped"
+      },
+      "Batch": true
+    },
+    "reopen_lead": {
+      "Label": "Reopen",
+      "Description": "Work on a dropped lead again.",
+      "Resource": "leads",
+      "Scope": "dropped",
+      "Inputs": [
+        "led_next"
+      ],
+      "Set": {
+        "led_status": "Contacted"
+      },
+      "Suggest": {
+        "led_next": "$tomorrow"
+      }
+    },
+    "lose_deal": {
+      "Label": "Mark as lost",
+      "Description": "Close an open deal as lost with the main reason. Reports count losses by reason.",
+      "Resource": "opportunities",
+      "Scope": "open",
+      "Inputs": [
+        "opp_lossReason",
+        "opp_lostTo",
+        "opp_lossNote"
+      ],
+      "Optional": [
+        "opp_lostTo",
+        "opp_lossNote"
+      ],
+      "Set": {
+        "opp_stage": "closedLost"
+      }
+    },
+    "reopen_deal": {
+      "Label": "Reopen",
+      "Description": "Open a lost deal again with a new target date.",
+      "Resource": "opportunities",
+      "Scope": "lost",
+      "Inputs": [
+        "opp_closeDate"
+      ],
+      "Suggest": {
+        "opp_closeDate": "$in30days"
+      },
+      "Set": {
+        "opp_stage": "qualification"
+      }
     }
   },
   "Policies": {
@@ -5308,7 +5800,8 @@
         "opportunities": "opp_usr_owner_fk",
         "tasks": "tsk_usr_owner_fk",
         "accounts": "acc_usr_owner_fk",
-        "contacts": "con_usr_owner_fk"
+        "contacts": "con_usr_owner_fk",
+        "leads": "led_usr_owner_fk"
       },
       "Shared": [
         "users"
@@ -5316,7 +5809,14 @@
       "Actions": [
         "complete_task",
         "win_deal",
-        "log_call"
+        "log_call",
+        "lose_deal",
+        "reopen_deal",
+        "contact_lead",
+        "qualify_lead",
+        "convert_lead",
+        "drop_lead",
+        "reopen_lead"
       ],
       "Reports": [
         "pipeline"
@@ -5327,7 +5827,8 @@
         "opportunities": "opp_usr_owner_fk",
         "tasks": "tsk_usr_owner_fk",
         "accounts": "acc_usr_owner_fk",
-        "contacts": "con_usr_owner_fk"
+        "contacts": "con_usr_owner_fk",
+        "leads": "led_usr_owner_fk"
       },
       "Shared": [
         "users"
@@ -5335,10 +5836,18 @@
       "Actions": [
         "complete_task",
         "win_deal",
-        "log_call"
+        "log_call",
+        "lose_deal",
+        "reopen_deal",
+        "contact_lead",
+        "qualify_lead",
+        "convert_lead",
+        "drop_lead",
+        "reopen_lead"
       ],
       "Reports": [
-        "pipeline"
+        "pipeline",
+        "outcomes"
       ]
     },
     "success": {
@@ -5371,11 +5880,13 @@
         "users",
         "accounts",
         "opportunities",
-        "quotas"
+        "quotas",
+        "leads"
       ],
       "Reports": [
         "forecast",
-        "renewals"
+        "renewals",
+        "outcomes"
       ]
     },
     "assistant": {
@@ -5680,7 +6191,10 @@
         "tax_codes",
         "warehouses",
         "bins",
-        "reservations"
+        "reservations",
+        "leads",
+        "contacts",
+        "tasks"
       ],
       "Actions": [
         "send_quote",
@@ -5692,10 +6206,21 @@
         "cancel_order",
         "reserve_order",
         "unreserve_order",
-        "move_order"
+        "move_order",
+        "win_deal",
+        "lose_deal",
+        "reopen_deal",
+        "log_call",
+        "complete_task",
+        "contact_lead",
+        "qualify_lead",
+        "convert_lead",
+        "drop_lead",
+        "reopen_lead"
       ],
       "Reports": [
-        "pipeline"
+        "pipeline",
+        "outcomes"
       ],
       "Pages": [
         "home",
@@ -5706,15 +6231,32 @@
         "deliveries",
         "search",
         "create",
-        "reservations"
+        "reservations",
+        "leads",
+        "opportunities",
+        "accounts",
+        "contacts",
+        "tasks",
+        "outcomes",
+        "import"
       ],
       "Create": [
         "quotes",
-        "orders"
+        "orders",
+        "leads",
+        "opportunities",
+        "accounts",
+        "contacts",
+        "tasks"
       ],
       "Edit": [
         "quotes",
-        "orders"
+        "orders",
+        "leads",
+        "opportunities",
+        "accounts",
+        "contacts",
+        "tasks"
       ]
     }
   },
@@ -7389,6 +7931,54 @@
           }
         }
       ]
+    },
+    "contact_lead_date": {
+      "Resource": "leads",
+      "On": "contact_lead",
+      "Steps": [
+        {
+          "Set": {
+            "led_contacted": "$today"
+          }
+        }
+      ]
+    },
+    "convert_lead_date": {
+      "Resource": "leads",
+      "On": "convert_lead",
+      "Steps": [
+        {
+          "Set": {
+            "led_closed": "$today",
+            "led_next": null
+          }
+        }
+      ]
+    },
+    "drop_lead_date": {
+      "Resource": "leads",
+      "On": "drop_lead",
+      "Steps": [
+        {
+          "Set": {
+            "led_closed": "$today",
+            "led_next": null
+          }
+        }
+      ]
+    },
+    "reopen_lead_clean": {
+      "Resource": "leads",
+      "On": "reopen_lead",
+      "Steps": [
+        {
+          "Set": {
+            "led_closed": null,
+            "led_reason": null,
+            "led_remark": null
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -7416,14 +8006,6 @@
         "invoice pdf"
       ],
       "Explanation": "Fieldwork has no quarterly statement to download. Open an invoice and choose Print to save it as a PDF."
-    },
-    {
-      "Terms": [
-        "reverse a lost deal",
-        "reopen lost"
-      ],
-      "Explanation": "Your workspace has no dedicated reopening action. Ask an administrator to review the stage change.",
-      "Tool": ""
     }
   ],
   "Checks": {
@@ -7492,7 +8074,7 @@
       "question": "How do I close a deal as lost?",
       "role": "rep",
       "expect": "available",
-      "forbid": "act_win_deal",
+      "tool": "act_lose_deal",
       "topic": "Record a lost deal"
     },
     "handoff": {
@@ -7896,6 +8478,48 @@
       "role": "fulfillment",
       "expect": "available",
       "tool": "report_stock_on"
+    },
+    "contact_lead": {
+      "question": "Log contact with a lead",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_contact_lead"
+    },
+    "qualify_lead": {
+      "question": "Qualify a lead",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_qualify_lead"
+    },
+    "convert_lead": {
+      "question": "Convert a lead",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_convert_lead"
+    },
+    "drop_lead": {
+      "question": "Drop a lead",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_drop_lead"
+    },
+    "reopen_lead": {
+      "question": "Reopen a lead",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_reopen_lead"
+    },
+    "reopen_deal": {
+      "question": "Reopen a lost deal",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_reopen_deal"
+    },
+    "outcomes": {
+      "question": "Why do we lose deals?",
+      "role": "executive",
+      "expect": "available",
+      "tool": "report_outcomes"
     }
   },
   "Stewards": {
@@ -7903,7 +8527,7 @@
       "Domain": "sales",
       "Owner": "Revenue operations",
       "Status": "certified",
-      "Revision": 1
+      "Revision": 2
     },
     "report:pipeline": {
       "Domain": "sales",
@@ -7941,7 +8565,15 @@
         "action:log_call": {},
         "report:forecast": {},
         "report:renewals": {},
-        "report:pipeline": {}
+        "report:pipeline": {},
+        "action:lose_deal": {},
+        "action:reopen_deal": {},
+        "action:contact_lead": {},
+        "action:qualify_lead": {},
+        "action:convert_lead": {},
+        "action:drop_lead": {},
+        "action:reopen_lead": {},
+        "report:outcomes": {}
       }
     },
     "team": {
@@ -7956,7 +8588,15 @@
         "report:forecast": {},
         "report:renewals": {},
         "report:pipeline": {},
-        "action:apply_discount": {}
+        "action:apply_discount": {},
+        "action:lose_deal": {},
+        "action:reopen_deal": {},
+        "action:contact_lead": {},
+        "action:qualify_lead": {},
+        "action:convert_lead": {},
+        "action:drop_lead": {},
+        "action:reopen_lead": {},
+        "report:outcomes": {}
       }
     }
   },
@@ -7971,6 +8611,7 @@
         "risk",
         "soon",
         "won",
+        "lost",
         "noNext"
       ],
       "List": [
@@ -8730,6 +9371,28 @@
         "rsl_name",
         "rsl_quantity"
       ]
+    },
+    "leads": {
+      "Title": "led_company",
+      "State": "led_status",
+      "Value": "led_amount",
+      "Due": "led_next",
+      "Views": [
+        "new",
+        "due",
+        "qualified",
+        "converted",
+        "dropped"
+      ],
+      "List": [
+        "led_company",
+        "led_person",
+        "led_source",
+        "led_status",
+        "led_next",
+        "led_usr_owner_fk",
+        "led_amount"
+      ]
     }
   },
   "Quality": {
@@ -8788,6 +9451,14 @@
       "Owner": "finance",
       "Severity": "warning",
       "Remedy": "Use the credit on another bill of the supplier, or ask for the refund and record it on the return."
+    },
+    "leads_waiting": {
+      "Resource": "leads",
+      "Scope": "due",
+      "Label": "Leads past their follow-up date",
+      "Owner": "manager",
+      "Severity": "warning",
+      "Remedy": "Contact the lead, or drop it with a reason."
     }
   },
   "Lifecycles": {
@@ -9236,6 +9907,60 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "led_status": {
+      "Resource": "leads",
+      "Allowed": {
+        "": [
+          "New"
+        ],
+        "New": [
+          "Contacted",
+          "Qualified",
+          "Converted",
+          "Dropped"
+        ],
+        "Contacted": [
+          "Qualified",
+          "Converted",
+          "Dropped"
+        ],
+        "Qualified": [
+          "Converted",
+          "Dropped"
+        ],
+        "Dropped": [
+          "Contacted"
+        ]
+      },
+      "Via": {
+        "Contacted": [
+          "contact_lead",
+          "reopen_lead"
+        ],
+        "Qualified": "qualify_lead",
+        "Converted": "convert_lead",
+        "Dropped": "drop_lead"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "New",
+        "Contacted",
+        "Qualified"
+      ],
+      "Frozen": [
+        "led_company",
+        "led_person",
+        "led_title",
+        "led_email",
+        "led_phone",
+        "led_source",
+        "led_need",
+        "led_amount",
+        "led_industry",
+        "led_city",
+        "led_date"
+      ]
     }
   },
   "Lines": {
@@ -10014,6 +10739,77 @@
           "Mail"
         ]
       }
+    },
+    "leads": {
+      "Label": "Import leads",
+      "Fields": [
+        "led_company",
+        "led_person",
+        "led_title",
+        "led_email",
+        "led_phone",
+        "led_source",
+        "led_need",
+        "led_amount",
+        "led_industry",
+        "led_city",
+        "led_usr_owner_fk",
+        "led_date"
+      ],
+      "Key": [
+        "led_company",
+        "led_email"
+      ],
+      "Names": {
+        "led_company": [
+          "Company name",
+          "Organisation",
+          "Organization",
+          "Account",
+          "Business"
+        ],
+        "led_person": [
+          "Name",
+          "Full name",
+          "Contact",
+          "Contact name"
+        ],
+        "led_title": [
+          "Title",
+          "Position",
+          "Role"
+        ],
+        "led_email": [
+          "E-mail",
+          "Mail",
+          "Email address"
+        ],
+        "led_phone": [
+          "Telephone",
+          "Mobile"
+        ],
+        "led_source": [
+          "Lead source",
+          "Channel"
+        ],
+        "led_need": [
+          "Message",
+          "Notes",
+          "Comments",
+          "Description"
+        ],
+        "led_amount": [
+          "Value",
+          "Budget",
+          "Deal size"
+        ],
+        "led_date": [
+          "Created",
+          "Created at",
+          "Date",
+          "Submitted"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -10097,6 +10893,34 @@
           "admin"
         ],
         "Detail": "tsk_opp_fk"
+      },
+      {
+        "Name": "leads_new",
+        "Label": "New leads",
+        "Resource": "leads",
+        "Scope": "new",
+        "Actions": [
+          "contact_lead",
+          "qualify_lead"
+        ],
+        "Owner": "led_usr_owner_fk",
+        "Detail": "led_source",
+        "Value": "led_amount"
+      },
+      {
+        "Name": "leads_due",
+        "Label": "Leads to follow up",
+        "Resource": "leads",
+        "Scope": "planned",
+        "Actions": [
+          "qualify_lead",
+          "convert_lead"
+        ],
+        "Owner": "led_usr_owner_fk",
+        "Due": "led_next",
+        "Detail": "led_status",
+        "Value": "led_amount",
+        "Ahead": 2
       },
       {
         "Name": "late_deals",
@@ -10391,6 +11215,17 @@
     ],
     "sales": [
       {
+        "Label": "New leads",
+        "Resource": "leads",
+        "Scope": "new"
+      },
+      {
+        "Label": "Open deals",
+        "Resource": "opportunities",
+        "Scope": "open",
+        "Sum": "opp_amount"
+      },
+      {
         "Label": "Waiting for an answer",
         "Resource": "quotes",
         "Scope": "open",
@@ -10471,5 +11306,37 @@
         "Sum": "ret_balance"
       }
     ]
+  },
+  "Discussions": {
+    "Messages": {
+      "Resource": "messages",
+      "About": "msg_about",
+      "Text": "msg_text",
+      "Author": "msg_usr_fk",
+      "At": "msg_at",
+      "Edited": "msg_edited",
+      "Removed": "msg_removed"
+    },
+    "Mentions": {
+      "Resource": "mentions",
+      "Message": "mnt_msg_fk",
+      "Target": "mnt_target"
+    },
+    "Follows": {
+      "Resource": "follows",
+      "Person": "flw_usr_fk",
+      "About": "flw_about",
+      "Seen": "flw_seen",
+      "Muted": "flw_muted"
+    },
+    "Owners": {
+      "opportunities": "opp_usr_owner_fk",
+      "accounts": "acc_usr_owner_fk",
+      "contacts": "con_usr_owner_fk",
+      "tasks": "tsk_usr_owner_fk",
+      "leads": "led_usr_owner_fk",
+      "quotes": "quo_usr_owner_fk",
+      "purchases": "pur_usr_fk"
+    }
   }
 }

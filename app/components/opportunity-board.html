@@ -3,7 +3,7 @@
     {{if and (query "opp_stage") (ne $code (query "opp_stage"))}}{{continue}}{{end}}
     {{$deals := where $.rows "opp_stage" "eq" $code}}
     {{$total := where $.allRows "opp_stage" "eq" $code}}
-    <section data-lane="{{$code}}" data-field="opp_stage">
+    <section data-lane="{{$code}}" data-field="opp_stage" {{if eq $code "closedLost"}}data-ask="lose_deal"{{end}}>
       <header><span class="stage"><i class="s{{$index}}"></i>{{label $code}}</span><b>{{len $total}}</b>
         <div class="spacer"></div><a data-open href="/create?resource=opportunities&amp;opp_stage={{$code}}" title="New deal">{{template "icon-add"}}</a>
       </header>

@@ -4,8 +4,8 @@
 <div class="listbar"><div class="tabs"><a href="/inbox" data-active="{{and (not $only) (not $snoozed)}}">All</a>{{range $box.sources}}<a href="/inbox?source={{.name}}" data-active="{{and (eq $only .name) (not $snoozed)}}">{{.label}} <b>{{plain .all}}</b></a>{{end}}<a href="/inbox?view=snoozed" data-active="{{$snoozed}}">Put off <b>{{len $box.snoozed}}</b></a></div></div>
 <div class="scroll waitlist" data-scroll data-collection>
 {{if $snoozed}}{{range $items}}{{template "inbox-row" (dict "item" . "label" true "snoozed" true)}}{{else}}<div class="docempty">Nothing is put off.</div>{{end}}
-{{else}}{{$shown := 0}}{{range $when := words "late today soon later open"}}{{$first := true}}
-{{range $items}}{{if and (eq .when $when) (or (not $only) (eq $only .source))}}{{if $first}}{{$first = false}}<h2>{{if eq $when "late"}}Late{{else if eq $when "today"}}Today{{else if eq $when "soon"}}In the next 7 days{{else if eq $when "later"}}Later{{else}}Any time{{end}}</h2>{{end}}{{$shown = 1}}{{template "inbox-row" (dict "item" . "label" (not $only) "triage" true)}}{{end}}{{end}}{{end}}
+{{else}}{{$shown := 0}}{{range $when := words "talk late today soon later open"}}{{$first := true}}
+{{range $items}}{{if and (eq .when $when) (or (not $only) (eq $only .source))}}{{if $first}}{{$first = false}}<h2>{{if eq $when "talk"}}Discussions{{else if eq $when "late"}}Late{{else if eq $when "today"}}Today{{else if eq $when "soon"}}In the next 7 days{{else if eq $when "later"}}Later{{else}}Any time{{end}}</h2>{{end}}{{$shown = 1}}{{template "inbox-row" (dict "item" . "label" (not $only) "triage" true)}}{{end}}{{end}}{{end}}
 {{range $box.sources}}{{if and .more (or (not $only) (eq $only .name))}}<p class="docempty">{{.more}} more in <a href="{{.href}}">{{.label}}</a></p>{{end}}{{end}}
 {{if not $shown}}<div class="docempty">{{if $only}}Nothing waits here. <a href="/inbox">Show everything</a>{{else}}You are done. New work shows up here by itself.{{end}}</div>{{end}}{{end}}</div>
 <form popover id="snooze" class="actionbox" action="/api/inbox" method="post"><strong>Put off until</strong><p>It comes back as something new on that day.</p>

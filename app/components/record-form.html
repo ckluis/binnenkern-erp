@@ -4,6 +4,8 @@
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{range .Fields}}
     {{if or .Managed .Derived .Formula}}{{continue}}{{end}}
+    {{if and (eq $route "leads") (eq .Name "led_status" "led_contacted" "led_closed" "led_reason" "led_remark")}}{{continue}}{{end}}
+    {{if and (eq .Name "opp_lossReason" "opp_lostTo" "opp_lossNote") (not (and $.id (eq (coalesce (index $ "opp_stage")) "closedLost")))}}{{continue}}{{end}}
     {{$field := .}}{{$value := defaultValue .}}{{if $.id}}{{$value = index $ .Name}}{{end}}
     {{if eq .Key "version"}}
       {{if $.id}}<input type="hidden" name="{{.Name}}" value="{{$value}}">{{end}}
@@ -12,13 +14,13 @@
     {{if .Ref}}
       {{template "reference" (reference $route . $value (not .Optional))}}
     {{else if .Enum}}
-      <select name="{{.Name}}">{{if .Optional}}<option value="">Not set</option>{{end}}{{range .Enum}}<option value="{{.}}" {{if same $value .}}selected{{end}}>{{label .}}</option>{{end}}</select>
+      <select name="{{.Name}}">{{if .Optional}}<option value="">Not set</option>{{end}}{{range .Enum}}{{if and (eq . "closedLost") (not (same $value .))}}{{continue}}{{end}}<option value="{{.}}" {{if same $value .}}selected{{end}}>{{label .}}</option>{{end}}</select>
     {{else if eq .Type "boolean"}}
       <select name="{{.Name}}"><option value="false">No</option><option value="true" {{if $value}}selected{{end}}>Yes</option></select>
     {{else if ge .Limit 400}}
       <textarea name="{{.Name}}" rows="3" maxlength="{{.Limit}}" {{if not .Optional}}required{{end}}>{{coalesce $value}}</textarea>
     {{else}}
-      <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if eq .Key "email"}}email{{else}}text{{end}}"
+      <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if or (eq .Key "email") (eq .Name "led_email")}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if not .Optional}}required{{end}}
         {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
     {{end}}
