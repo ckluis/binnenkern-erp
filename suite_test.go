@@ -6,11 +6,30 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"strings"
 	"testing"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
+
+// inDatabase leaves every list in PostgreSQL when BK_KEEP is 0, so that the
+// same tests show that both ways give the same answers. BK_SCANS names a file
+// for whoever reads a whole list.
+func inDatabase(o *bk.Options) {
+	if os.Getenv("BK_KEEP") != "0" || o.DatabaseURL == "" {
+		return
+	}
+	o.KeepRows = -1
+	if file := os.Getenv("BK_SCANS"); file != "" {
+		o.WholeReads = func(route, who string) {
+			if f, e := os.OpenFile(file, os.O_CREATE|os.O_APPEND|os.O_WRONLY, 0600); e == nil {
+				fmt.Fprintln(f, route, who)
+				f.Close()
+			}
+		}
+	}
+}
 
 type suite struct {
 	t     *testing.T
@@ -20,6 +39,7 @@ type suite struct {
 
 func open(t *testing.T, o bk.Options) *suite {
 	t.Helper()
+	inDatabase(&o)
 	a, e := bk.Open(o)
 	if e != nil {
 		t.Fatal(e)
