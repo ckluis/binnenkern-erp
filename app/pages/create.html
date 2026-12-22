@@ -11,6 +11,6 @@
 <div id="app"><workspace-nav></workspace-nav><section id="center"><document-bar></document-bar>
 <main id="content" record="new" live>{{$r := query "resource"}}
 {{if and $r (not (may "create" $r))}}<div class="doc narrow"><p class="docempty">You can’t add {{template "route-name" $r}} here.</p></div>
-{{else if eq $r "quotes" "orders" "purchases" "postings"}}<div class="doc"><header class="dochead"><h1>New {{if eq $r "quotes"}}quotation{{else if eq $r "orders"}}sales order{{else if eq $r "purchases"}}purchase{{else}}journal entry{{end}}</h1></header><document-form></document-form></div>
+{{else if eq $r "quotes" "orders" "purchases" "postings" "bills" "terms"}}<div class="doc"><header class="dochead"><h1>New {{if eq $r "quotes"}}quotation{{else if eq $r "orders"}}sales order{{else if eq $r "purchases"}}purchase{{else if eq $r "bills"}}bill{{else if eq $r "terms"}}payment terms{{else}}journal entry{{end}}</h1>{{if eq $r "bills"}}{{with query "line"}}{{with record "bank_lines" .}}<p>For {{exact "bkl_amount" .bkl_amount}} on {{date .bkl_date}}, {{bkl_text}}. Post the bill, then <a href="/banks/{{bkl_bnk_fk}}?line={{bkl_id}}">go back to the bank line</a> to pay it.</p>{{end}}{{end}}{{end}}</header><document-form></document-form></div>
 {{else}}<div class="doc narrow"><header class="dochead"><h1>New {{if $r}}{{noun $r}}{{else}}record{{end}}</h1></header><record-form></record-form></div>{{end}}
 </main></section></div></body></html>

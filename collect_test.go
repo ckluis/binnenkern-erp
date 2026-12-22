@@ -17,6 +17,8 @@ import (
 // adds up to the same documents.
 func (a *suite) balancesAgree() {
 	a.t.Helper()
+	a.duesAgree()
+	a.taxAgrees()
 	list := func(route string) (out []map[string]any) {
 		a.t.Helper()
 		if e := json.Unmarshal([]byte(a.get("/api/"+route)), &out); e != nil {

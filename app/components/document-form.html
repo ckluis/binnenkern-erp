@@ -6,9 +6,9 @@
 <label {{if or (eq . (presentation $route).Title) (gt $f.Limit 400)}}class="lead"{{end}}>{{$f.Label}}
 {{if $f.Ref}}{{template "reference" (reference $route $f $value (not $f.Optional))}}
 {{else if ge $f.Limit 400}}<textarea name="{{.}}" rows="{{if gt $f.Limit 400}}2{{else}}3{{end}}" maxlength="{{$f.Limit}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}}>{{plain $value}}</textarea>
-{{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
+{{else}}<input name="{{.}}" type="{{if eq $f.Type "date"}}date{{else}}text{{end}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if not $f.Optional}}required{{end}} {{if eq . "bil_due"}}data-live{{end}} autocomplete="off" {{if eq . (presentation $route).Title}}placeholder="What is this for?"{{end}}>{{end}}</label>{{end}}</div>
 {{if .id}}{{template "line-editor" (dict "lines" $lines "rows" (lines $lines .id) "blanks" (spares 1 (len (lines $lines .id))))}}
 {{else}}{{template "line-editor" (dict "lines" $lines "rows" nil "blanks" (spares 4 0))}}{{end}}
 <div class="docfoot"><p data-problem role="status" hidden></p>{{template "document-totals" (dict "route" $route "row" . "live" true "new" (not .id))}}</div>
-<div class="savebar"><span>{{if .id}}Unsaved changes{{else}}Nothing is saved yet{{end}}</span><div class="spacer"></div>{{if .id}}<button type="reset" class="outline" data-discard>Discard</button>{{end}}<button class="primary">{{if .id}}Save changes{{else if eq $route "postings"}}Post entry{{else if eq $route "purchases"}}Request purchase{{else}}Create draft{{end}}</button></div>
+<div class="savebar"><span>{{if .id}}Unsaved changes{{else}}Nothing is saved yet{{end}}</span><div class="spacer"></div>{{if .id}}<button type="reset" class="outline" data-discard>Discard</button>{{end}}<button class="primary">{{if .id}}Save changes{{else if eq $route "postings"}}Post entry{{else if eq $route "purchases"}}Request purchase{{else if eq $route "terms"}}Save terms{{else}}Create draft{{end}}</button></div>
 </form>

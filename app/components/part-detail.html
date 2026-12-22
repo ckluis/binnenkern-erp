@@ -1,0 +1,3 @@
+{{$p := prefix .route}}{{$doc := "invoices"}}{{$link := "ivp_inv_fk"}}{{if eq .route "bill_parts"}}{{$doc = "bills"}}{{$link = "blp_bil_fk"}}{{end}}{{$id := index . $link}}
+<div class="doc narrow"><header class="dochead"><div class="docid"><a class="docnum" href="/{{$doc}}/{{$id}}">{{prefix $doc}}-{{$id}}</a></div><div class="doctitle"><div><h1>{{index . (printf "%s_name" $p)}}</h1></div><a class="outline" href="/{{$doc}}/{{$id}}">Open the {{if eq $doc "bills"}}bill{{else}}invoice{{end}}</a></div></header>
+{{template "due-table" (dict "rows" (related $link $id) "p" $p)}}</div>

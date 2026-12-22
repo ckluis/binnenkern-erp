@@ -9,7 +9,7 @@
 <strong>{{.label}} · <span data-fits></span></strong><p>{{.description}}</p>
 <p data-misfits hidden>The other selected {{$r}} are not at this step and stay as they are.</p>
 {{if and .lines (not .own)}}<p>Every open line goes in full. Open a single document to change quantities.</p>{{end}}
-{{if .own}}<p>Each one is settled in full, with the amount still due.</p>{{end}}
-{{range .fields}}<label>{{.Label}} <input name="{{.Name}}" {{if eq .Type "date"}}type="date"{{else if eq .Type "number" "integer"}}type="number" step="any"{{else if .Pattern}}pattern="{{.Pattern}}" title="Letters, digits, dots, slashes and dashes, without spaces" maxlength="48"{{end}} value="{{with .Default}}{{.}}{{end}}" {{if not .Optional}}required{{end}}>{{if .Unique}}<small>The document number is added to each one, such as RUN-21-<span class="upper">{{prefix $r}}</span>-1.</small>{{end}}</label>{{end}}
+{{if .own}}<p>Each one is paid with the amount that is due next.</p>{{end}}
+{{range .fields}}{{if .Ref}}{{$list := orderBy (rows .Ref) (fieldname .Ref "id")}}{{if gt (len $list) 1}}<label>{{.Label}} <select name="{{.Name}}">{{range $list}}<option value="{{plain .bnk_id}}">{{bnk_name}} {{.bnk_number}}</option>{{end}}</select></label>{{end}}{{continue}}{{end}}<label>{{.Label}} <input name="{{.Name}}" {{if eq .Type "date"}}type="date"{{else if eq .Type "number" "integer"}}type="number" step="any"{{else if .Pattern}}pattern="{{.Pattern}}" title="Letters, digits, dots, slashes and dashes, without spaces" maxlength="48"{{end}} value="{{with .Default}}{{.}}{{end}}" {{if not .Optional}}required{{end}}>{{if .Unique}}<small>The document number is added to each one, such as RUN-21-<span class="upper">{{prefix $r}}</span>-1.</small>{{end}}</label>{{end}}
 <div class="boxfoot"><button type="button" class="outline" popovertarget="each-{{.name}}" popovertargetaction="hide">Back</button><button class="primary">{{.label}} · <span data-fits></span></button></div></form>{{end}}
 </div>

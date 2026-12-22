@@ -172,7 +172,7 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n int) map[string]
 				if route == "payments" {
 					y["reference"] = fmt.Sprintf("ACH-S%d", i)
 				}
-				if route == "orders" || route == "invoices" || route == "deliveries" {
+				if route == "orders" || route == "invoices" || route == "deliveries" || route == "payments" {
 					y["account"] = float64(i%8 + 1)
 				}
 				out[route] = append(out[route], y)

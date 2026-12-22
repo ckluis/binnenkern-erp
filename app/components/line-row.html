@@ -4,8 +4,10 @@
     {{if $row}}{{$id := fieldname $route "id"}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{index $row $id}}">{{end}}</td>
   {{range (presentation $route).Columns}}{{$f := field .}}{{$value := ""}}{{if $row}}{{$value = index $row .}}{{else if and $f.Default (not $f.From) (not $f.Unit)}}{{$value = $f.Default}}{{end}}
   {{if $f.Formula}}<td class="num"><output data-show="{{.}}">{{if $row}}{{exact . $value}}{{end}}</output></td>
-  {{else if $f.Ref}}<td class="pick">{{template "reference" (lineReference $route $at . $value)}}</td>
+  {{else if $f.Ref}}<td class="pick{{if eq $f.Ref "tax_codes"}} tax{{end}}">{{template "reference" (lineReference $route $at . $value)}}</td>
   {{else if eq $f.Type "number"}}<td class="num"><input type="number" inputmode="decimal" name="{{lineName $route $at .}}" value="{{if not (and $f.Unit (same $value 0))}}{{inputAmount $f $value}}{{end}}" min="0" {{with $f.Maximum}}max="{{.}}"{{end}} step="{{$f.Step}}" {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" {{if $f.Unit}}placeholder="0.00"{{end}}></td>
+  {{else if eq $f.Type "integer"}}<td class="num"><input type="number" inputmode="numeric" name="{{lineName $route $at .}}" value="{{plain $value}}" min="0" step="1" aria-label="{{$f.Label}}"></td>
+  {{else if eq $f.Type "boolean"}}<td><select name="{{lineName $route $at .}}" aria-label="{{$f.Label}}"><option value="false">No</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select></td>
   {{else}}<td class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" placeholder="{{$f.Label}}"></td>{{end}}{{end}}
   <td class="drop"><button type="button" data-remove-line aria-label="Remove line">{{template "icon-close"}}</button></td>
 </tr>

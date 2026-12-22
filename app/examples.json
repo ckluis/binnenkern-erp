@@ -274,7 +274,7 @@
           "rcp_date": "2026-12-20"
         },
         "Resource": "bills",
-        "ID": 6,
+        "ID": 7,
         "Expect": {
           "bil_amount": 12500
         },
@@ -285,14 +285,14 @@
         "User": 2,
         "Action": "settle_bill",
         "Input": {
-          "id": 6,
+          "id": 7,
           "version": 1,
           "pay_amount": 12500,
           "pay_date": "2026-12-20",
           "pay_reference": "SET-101"
         },
         "Resource": "bills",
-        "ID": 6,
+        "ID": 7,
         "Expect": {
           "bil_status": "Paid",
           "bil_balance": 0
@@ -820,6 +820,112 @@
         "ID": 7,
         "Expect": {
           "pay_left": 5000
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "File the tax of a month and pay it": {
+    "Role": "buyer",
+    "User": 2,
+    "Action": "file_return",
+    "Input": {
+      "id": 1,
+      "version": 1,
+      "txr_filed": "2026-12-18"
+    },
+    "Resource": "tax_returns",
+    "ID": 1,
+    "Expect": {
+      "txr_status": "Draft"
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "file_return",
+        "Input": {
+          "id": 1,
+          "version": 1,
+          "txr_filed": "2026-12-18"
+        },
+        "Resource": "tax_returns",
+        "ID": 1,
+        "Expect": {
+          "txr_status": "Filed",
+          "txr_net": 3652.38,
+          "txr_balance": 3652.38
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "remit_return",
+        "Input": {
+          "id": 1,
+          "version": 2,
+          "pay_amount": 3652.38,
+          "pay_date": "2026-12-20",
+          "pay_reference": "TAX-1101",
+          "pay_bnk_fk": 2
+        },
+        "Resource": "tax_returns",
+        "ID": 1,
+        "Expect": {
+          "txr_status": "Settled",
+          "txr_balance": 0
+        },
+        "Reject": false
+      }
+    ]
+  },
+  "Post and repeat the rent": {
+    "Role": "buyer",
+    "User": 2,
+    "Action": "post_bill",
+    "Input": {
+      "id": 6,
+      "version": 1
+    },
+    "Resource": "bills",
+    "ID": 6,
+    "Expect": {
+      "bil_status": "Draft"
+    },
+    "Reject": true,
+    "Then": [
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "post_bill",
+        "Input": {
+          "id": 6,
+          "version": 1
+        },
+        "Resource": "bills",
+        "ID": 6,
+        "Expect": {
+          "bil_status": "Open",
+          "bil_balance": 4360,
+          "bil_next": 4360
+        },
+        "Reject": false
+      },
+      {
+        "Role": "finance",
+        "User": 2,
+        "Action": "repeat_bill",
+        "Input": {
+          "id": 6,
+          "version": 2
+        },
+        "Resource": "bills",
+        "ID": 7,
+        "Expect": {
+          "bil_status": "Draft",
+          "bil_amount": 4360
         },
         "Reject": false
       }

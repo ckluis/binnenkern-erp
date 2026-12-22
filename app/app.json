@@ -1020,6 +1020,89 @@
             "0"
           ]
         }
+      ],
+      "draft": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "own_draft": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "bil_amount",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "posted": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "repeatable": [
+        {
+          "Field": "bil_pur_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "bil_status",
+          "Op": "not",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "voidable": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_pur_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "bil_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_credited",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_used",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -1054,6 +1137,14 @@
         },
         {
           "Field": "jrn_bkl_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_bil_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_txr_fk",
           "Op": "missing"
         }
       ],
@@ -1287,6 +1378,27 @@
           "Field": "jln_bkl_cleared_fk",
           "Op": "missing"
         }
+      ],
+      "untaxed": [
+        {
+          "Field": "jln_lac_fk",
+          "Op": "eq",
+          "Values": [
+            "1300",
+            "2200"
+          ]
+        },
+        {
+          "Field": "jln_txr_filed_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jln_settles",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
       ]
     },
     "bank_lines": {
@@ -1351,6 +1463,190 @@
         {
           "Field": "bkl_lac_booked_fk",
           "Op": "missing"
+        }
+      ]
+    },
+    "invoice_parts": {
+      "open": [
+        {
+          "Field": "ivp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "overdue": [
+        {
+          "Field": "ivp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ivp_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "instalment": [
+        {
+          "Field": "ivp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ivp_of",
+          "Op": "gt",
+          "Values": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "bill_parts": {
+      "open": [
+        {
+          "Field": "blp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "overdue": [
+        {
+          "Field": "blp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "blp_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "instalment": [
+        {
+          "Field": "blp_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "blp_of",
+          "Op": "gt",
+          "Values": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "tax_returns": {
+      "draft": [
+        {
+          "Field": "txr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "txr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "txr_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_pay": [
+        {
+          "Field": "txr_status",
+          "Op": "eq",
+          "Values": [
+            "Filed"
+          ]
+        },
+        {
+          "Field": "txr_owed",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "txr_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_collect": [
+        {
+          "Field": "txr_status",
+          "Op": "eq",
+          "Values": [
+            "Filed"
+          ]
+        },
+        {
+          "Field": "txr_refund",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "txr_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "txr_status",
+          "Op": "eq",
+          "Values": [
+            "Filed"
+          ]
+        },
+        {
+          "Field": "txr_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "filed": [
+        {
+          "Field": "txr_status",
+          "Op": "not",
+          "Values": [
+            "Draft"
+          ]
         }
       ]
     }
@@ -1777,7 +2073,7 @@
         "deliver part of an order"
       ],
       "Tool": "act_deliver_order",
-      "Answer": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice due in 30 days and posts the sale and its cost.",
+      "Answer": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice with the payment terms of the order and posts the sale and its cost.",
       "Link": "/orders?scope=released",
       "Fields": [
         "sor_status",
@@ -1823,7 +2119,7 @@
         "receive goods"
       ],
       "Tool": "act_receive_purchase",
-      "Answer": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost.",
+      "Answer": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill with the payment terms of the purchase and posts the cost.",
       "Link": "/purchases?scope=approved",
       "Fields": [
         "pur_status",
@@ -2620,6 +2916,153 @@
         "pay_left",
         "pay_pay_deposit_fk"
       ]
+    },
+    {
+      "Title": "Enter a bill without a purchase",
+      "Terms": [
+        "enter a bill",
+        "rent bill",
+        "new bill",
+        "expense bill",
+        "utility bill"
+      ],
+      "Answer": "Open Payables and choose New bill. Put each cost on its own line with its account. Post the bill to book it.",
+      "Link": "/create?resource=bills",
+      "Fields": [
+        "bil_reference",
+        "bil_date",
+        "bll_lac_fk"
+      ]
+    },
+    {
+      "Title": "Post a bill",
+      "Terms": [
+        "post_bill",
+        "book a bill"
+      ],
+      "Tool": "act_post_bill",
+      "Answer": "Open the draft and choose Post bill. The costs go to the accounts on its lines, dated on the bill date.",
+      "Link": "/bills?scope=draft",
+      "Fields": [
+        "bil_status",
+        "bil_date"
+      ]
+    },
+    {
+      "Title": "Cancel a draft bill",
+      "Terms": [
+        "cancel_bill",
+        "drop a draft bill"
+      ],
+      "Tool": "act_cancel_bill",
+      "Answer": "Open the draft and choose Cancel bill. Nothing was booked.",
+      "Link": "/bills?scope=draft",
+      "Fields": [
+        "bil_status"
+      ]
+    },
+    {
+      "Title": "Void a bill",
+      "Terms": [
+        "void_bill",
+        "posted a bill by mistake"
+      ],
+      "Tool": "act_void_bill",
+      "Answer": "Open the bill and choose Void bill. An opposite entry is posted today. It has to be a bill without a purchase and without payments.",
+      "Link": "/bills?scope=open",
+      "Fields": [
+        "bil_status",
+        "bil_paid"
+      ]
+    },
+    {
+      "Title": "Repeat a bill",
+      "Terms": [
+        "repeat_bill",
+        "same bill every month",
+        "copy a bill"
+      ],
+      "Tool": "act_repeat_bill",
+      "Answer": "Open last month’s bill and choose Repeat. A draft with the same lines is ready to change and post.",
+      "Link": "/bills",
+      "Fields": [
+        "bil_date"
+      ]
+    },
+    {
+      "Title": "Payment terms",
+      "Terms": [
+        "payment terms",
+        "pay in instalments",
+        "due dates",
+        "net 30"
+      ],
+      "Answer": "Terms split a total into parts and say when each is due. Set them on a customer or supplier, and change them on an order, purchase or bill.",
+      "Link": "/terms",
+      "Fields": [
+        "tel_share",
+        "tel_days",
+        "tel_month_end"
+      ]
+    },
+    {
+      "Title": "Tax codes and rates",
+      "Terms": [
+        "tax codes",
+        "tax rate",
+        "exempt customer",
+        "change the tax rate"
+      ],
+      "Answer": "A product has a tax code for sales and one for purchases, and each line can have another. A customer who is exempt has a code of their own that replaces the ones of the products.",
+      "Link": "/tax_codes",
+      "Fields": [
+        "txc_rate",
+        "acc_txc_own_fk"
+      ]
+    },
+    {
+      "Title": "File a tax return",
+      "Terms": [
+        "file_return",
+        "sales tax return",
+        "vat return",
+        "submit the tax return"
+      ],
+      "Tool": "act_file_return",
+      "Answer": "Open Tax returns and choose the month. You see the taxed amounts and the tax for each code. File it with the tax office, then choose File return. The total moves to Tax to pay.",
+      "Link": "/tax_returns",
+      "Fields": [
+        "txr_until",
+        "txr_net"
+      ]
+    },
+    {
+      "Title": "Pay the tax office",
+      "Terms": [
+        "remit_return",
+        "pay sales tax",
+        "remit tax"
+      ],
+      "Tool": "act_remit_return",
+      "Answer": "Open the filed return and choose Record payment.",
+      "Link": "/tax_returns?scope=to_pay",
+      "Fields": [
+        "txr_balance"
+      ]
+    },
+    {
+      "Title": "Receive a tax refund",
+      "Terms": [
+        "collect_return",
+        "tax office paid back"
+      ],
+      "Tool": "act_collect_return",
+      "Answer": "Open the filed return and choose Record refund.",
+      "Link": "/tax_returns",
+      "Fields": [
+        "txr_refund",
+        "txr_balance"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -2896,17 +3339,17 @@
       "Metrics": {}
     },
     "aging": {
-      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each document was due. Credits and deposits that are not used yet are listed on their own.",
+      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each instalment was due. Credits and deposits that are not used yet are listed on their own.",
       "Collections": {
         "receivable": {
-          "Resource": "invoices",
+          "Resource": "invoice_parts",
           "Scope": "open",
-          "Sum": "inv_balance",
+          "Sum": "ivp_open",
           "Groups": [
-            "inv_acc_fk"
+            "ivp_acc_fk"
           ],
           "Ages": {
-            "Date": "inv_due",
+            "Date": "ivp_due",
             "Days": [
               0,
               30,
@@ -2917,14 +3360,14 @@
           }
         },
         "payable": {
-          "Resource": "bills",
+          "Resource": "bill_parts",
           "Scope": "open",
-          "Sum": "bil_balance",
+          "Sum": "blp_open",
           "Groups": [
-            "bil_sup_fk"
+            "blp_sup_fk"
           ],
           "Ages": {
-            "Date": "bil_due",
+            "Date": "blp_due",
             "Days": [
               0,
               30,
@@ -3037,7 +3480,7 @@
     },
     "deliver_order": {
       "Label": "Deliver",
-      "Description": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice due in 30 days and posts the sale and its cost.",
+      "Description": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice and posts the sale and its cost.",
       "Resource": "orders",
       "Require": {
         "sor_status": "Released"
@@ -3087,7 +3530,7 @@
     },
     "receive_purchase": {
       "Label": "Receive",
-      "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill due in 30 days and posts the cost and tax.",
+      "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill and posts the cost and tax.",
       "Resource": "purchases",
       "Require": {
         "pur_status": "Approved"
@@ -3118,7 +3561,8 @@
               "rcl_price": "$pul_price",
               "rcl_quantity": "$pul_remaining",
               "rcl_rate": "$pul_rate",
-              "rcl_reclaim": "$pur_reclaim"
+              "rcl_reclaim": "$pur_reclaim",
+              "rcl_txc_fk": "$pul_txc_fk"
             }
           }
         ]
@@ -3168,10 +3612,11 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
-        "pay_amount": "$inv_balance"
+        "pay_amount": "$inv_next"
       },
       "Creates": {
         "Create": "payments",
@@ -3182,7 +3627,15 @@
           "pay_acc_fk": "$inv_acc_fk"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
     },
     "void_invoice": {
       "Label": "Void invoice",
@@ -3213,10 +3666,11 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
-        "pay_amount": "$bil_balance"
+        "pay_amount": "$bil_next"
       },
       "Creates": {
         "Create": "payments",
@@ -3227,7 +3681,15 @@
           "pay_sup_fk": "$bil_sup_fk"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
     },
     "reverse_entry": {
       "Label": "Reverse entry",
@@ -3250,7 +3712,9 @@
               "jln_lac_fk": "$jln_lac_fk",
               "jln_memo": "$jln_memo",
               "jln_debit": "$jln_credit",
-              "jln_credit": "$jln_debit"
+              "jln_credit": "$jln_debit",
+              "jln_txc_fk": "$jln_txc_fk",
+              "jln_net": "-$jln_net"
             }
           }
         ]
@@ -3345,7 +3809,8 @@
               "crl_lac_fk": "$ivl_lac_fk",
               "crl_before": "$ivl_credited",
               "crl_net_before": "$ivl_credited_net",
-              "crl_tax_before": "$ivl_credited_tax"
+              "crl_tax_before": "$ivl_credited_tax",
+              "crl_txc_fk": "$ivl_txc_fk"
             }
           }
         ]
@@ -3359,7 +3824,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
         "pay_amount": "$crd_balance"
@@ -3373,7 +3839,15 @@
           "pay_acc_fk": "$crd_acc_fk"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
     },
     "return_receipt": {
       "Label": "Return",
@@ -3416,7 +3890,8 @@
               "rtl_stocked": "$rcl_stocked",
               "rtl_before": "$rcl_credited",
               "rtl_net_before": "$rcl_credited_net",
-              "rtl_tax_before": "$rcl_credited_tax"
+              "rtl_tax_before": "$rcl_credited_tax",
+              "rtl_txc_fk": "$rcl_txc_fk"
             }
           }
         ]
@@ -3430,7 +3905,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
         "pay_amount": "$ret_balance"
@@ -3444,7 +3920,15 @@
           "pay_sup_fk": "$ret_sup_fk"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
     },
     "use_credit": {
       "Label": "Use on an invoice",
@@ -3567,7 +4051,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Batch": true,
       "Creates": {
@@ -3597,6 +4082,14 @@
             "Rest": "pay_advance"
           }
         ]
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
       }
     },
     "settle_supplier": {
@@ -3606,7 +4099,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Batch": true,
       "Creates": {
@@ -3636,6 +4130,14 @@
             "Rest": "pay_advance"
           }
         ]
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
       }
     },
     "remind_account": {
@@ -3657,15 +4159,16 @@
         "Lines": [
           {
             "Into": "reminder_lines",
-            "Each": "invoices",
-            "Link": "inv_acc_fk",
+            "Each": "invoice_parts",
+            "Link": "ivp_acc_fk",
             "Scope": "overdue",
-            "Sort": "inv_due",
+            "Sort": "ivp_due",
             "Values": {
-              "rml_inv_fk": "$inv_id",
-              "rml_due": "$inv_due",
-              "rml_amount": "$inv_balance",
-              "rml_before": "$inv_reminders"
+              "rml_inv_fk": "$ivp_inv_fk",
+              "rml_ivp_fk": "$ivp_id",
+              "rml_due": "$ivp_due",
+              "rml_amount": "$ivp_open",
+              "rml_before": "$ivp_reminders"
             }
           }
         ]
@@ -3729,7 +4232,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
         "pay_amount": "$pay_left"
@@ -3742,6 +4246,14 @@
           "pay_status": "Posted",
           "pay_pay_deposit_fk": "$pay_id"
         }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
       }
     },
     "refund_advance": {
@@ -3752,7 +4264,8 @@
       "Inputs": [
         "pay_amount",
         "pay_date",
-        "pay_reference"
+        "pay_reference",
+        "pay_bnk_fk"
       ],
       "Suggest": {
         "pay_amount": "$pay_left"
@@ -3764,6 +4277,14 @@
           "pay_direction": "Received",
           "pay_status": "Posted",
           "pay_pay_deposit_fk": "$pay_id"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
         }
       }
     },
@@ -3826,7 +4347,8 @@
         "Values": {
           "pay_amount": "$bkl_in",
           "pay_direction": "Received",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_bnk_fk": "$bkl_bnk_fk"
         },
         "Lines": [
           {
@@ -3874,7 +4396,8 @@
         "Values": {
           "pay_amount": "$bkl_out",
           "pay_direction": "Sent",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_bnk_fk": "$bkl_bnk_fk"
         },
         "Lines": [
           {
@@ -3945,6 +4468,154 @@
             }
           }
         ]
+      }
+    },
+    "post_bill": {
+      "Label": "Post bill",
+      "Description": "Book this bill. The cost goes to the account on each line and the total to payables, on the bill date.",
+      "Resource": "bills",
+      "Scope": "own_draft",
+      "Set": {
+        "bil_status": "Open"
+      },
+      "Batch": true
+    },
+    "cancel_bill": {
+      "Label": "Cancel bill",
+      "Description": "Drop this draft. Nothing was booked.",
+      "Resource": "bills",
+      "Require": {
+        "bil_status": "Draft"
+      },
+      "Set": {
+        "bil_status": "Cancelled"
+      }
+    },
+    "void_bill": {
+      "Label": "Void bill",
+      "Description": "Cancel a bill that was posted by mistake and has no payments. This posts an entry dated today that reverses it.",
+      "Resource": "bills",
+      "Scope": "voidable",
+      "Set": {
+        "bil_status": "Void"
+      }
+    },
+    "repeat_bill": {
+      "Label": "Repeat",
+      "Description": "Draft the same bill again, dated today, such as for the rent of the next month.",
+      "Resource": "bills",
+      "Scope": "repeatable",
+      "Creates": {
+        "Create": "bills",
+        "Values": {
+          "bil_name": "$bil_name",
+          "bil_status": "Draft",
+          "bil_sup_fk": "$bil_sup_fk",
+          "bil_ter_fk": "$bil_ter_fk",
+          "bil_date": "$today"
+        },
+        "Lines": [
+          {
+            "Into": "bill_lines",
+            "Each": "bill_lines",
+            "Values": {
+              "bll_name": "$bll_name",
+              "bll_lac_fk": "$bll_lac_fk",
+              "bll_quantity": "$bll_quantity",
+              "bll_price": "$bll_price",
+              "bll_txc_fk": "$bll_txc_fk"
+            }
+          }
+        ]
+      }
+    },
+    "file_return": {
+      "Label": "File return",
+      "Description": "Record that you filed this return. Its entries are fixed, and what they add up to moves to Tax to pay. This cannot be undone. An entry dated in this period that is added later goes on the next return.",
+      "Resource": "tax_returns",
+      "Scope": "ended",
+      "Inputs": [
+        "txr_filed",
+        "txr_reference"
+      ],
+      "Optional": [
+        "txr_reference"
+      ],
+      "Suggest": {
+        "txr_filed": "$today"
+      },
+      "Set": {
+        "txr_status": "Filed"
+      },
+      "Attach": {
+        "Each": "posting_lines",
+        "Link": "jln_txr_filed_fk",
+        "Scope": "untaxed",
+        "All": true,
+        "Date": "jln_jrn_fk.jrn_date",
+        "Until": "$txr_until"
+      }
+    },
+    "remit_return": {
+      "Label": "Record payment",
+      "Description": "Record what you paid to the tax office, in full or in part. This posts tax to pay against the bank. No funds move.",
+      "Resource": "tax_returns",
+      "Scope": "to_pay",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      },
+      "Suggest": {
+        "pay_amount": "$txr_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_txr_fk": "$txr_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted"
+        }
+      }
+    },
+    "collect_return": {
+      "Label": "Record refund",
+      "Description": "Record what the tax office paid back, in full or in part. This posts the bank against tax to pay. No funds move.",
+      "Resource": "tax_returns",
+      "Scope": "to_collect",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      },
+      "Suggest": {
+        "pay_amount": "$txr_balance"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_txr_fk": "$txr_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        }
       }
     }
   },
@@ -4052,7 +4723,9 @@
         "users",
         "ledger",
         "returns",
-        "company"
+        "company",
+        "terms",
+        "tax_codes"
       ],
       "Actions": [
         "book_order",
@@ -4115,7 +4788,12 @@
         "reminders",
         "deposit_uses",
         "banks",
-        "bank_lines"
+        "bank_lines",
+        "terms",
+        "tax_codes",
+        "tax_returns",
+        "invoice_parts",
+        "bill_parts"
       ],
       "Actions": [
         "collect_invoice",
@@ -4140,7 +4818,14 @@
         "use_deposit",
         "use_advance",
         "refund_deposit",
-        "refund_advance"
+        "refund_advance",
+        "post_bill",
+        "cancel_bill",
+        "void_bill",
+        "repeat_bill",
+        "file_return",
+        "remit_return",
+        "collect_return"
       ],
       "Reports": [
         "working_capital",
@@ -4175,7 +4860,12 @@
         "reminders",
         "banks",
         "bank_lines",
-        "import"
+        "import",
+        "tax_returns",
+        "tax_codes",
+        "terms",
+        "invoice_parts",
+        "bill_parts"
       ],
       "Create": [
         "postings",
@@ -4183,12 +4873,20 @@
         "periods",
         "company",
         "banks",
-        "bank_lines"
+        "bank_lines",
+        "bills",
+        "tax_returns",
+        "tax_codes",
+        "terms"
       ],
       "Edit": [
         "ledger",
         "company",
-        "banks"
+        "banks",
+        "bills",
+        "tax_returns",
+        "tax_codes",
+        "terms"
       ]
     },
     "buyer": {
@@ -4201,7 +4899,9 @@
         "users",
         "ledger",
         "returns",
-        "company"
+        "company",
+        "terms",
+        "tax_codes"
       ],
       "Actions": [
         "approve_purchase",
@@ -4242,7 +4942,9 @@
         "ledger",
         "users",
         "company",
-        "deliveries"
+        "deliveries",
+        "terms",
+        "tax_codes"
       ],
       "Actions": [
         "send_quote",
@@ -4367,7 +5069,8 @@
               "inv_acc_fk": "$sor_acc_fk",
               "inv_issued": "$new.deliveries.dlv_date",
               "inv_due": "$in30days",
-              "inv_address": "$sor_address"
+              "inv_address": "$sor_address",
+              "inv_ter_fk": "$sor_ter_fk"
             },
             "Lines": [
               {
@@ -4380,7 +5083,8 @@
                   "ivl_discount": "$dll_sol_fk.sol_discount",
                   "ivl_rate": "$dll_sol_fk.sol_rate",
                   "ivl_lac_fk": "$dll_sol_fk.sol_lac_fk",
-                  "ivl_dll_fk": "$dll_id"
+                  "ivl_dll_fk": "$dll_id",
+                  "ivl_txc_fk": "$dll_sol_fk.sol_txc_fk"
                 }
               }
             ]
@@ -4432,10 +5136,14 @@
               },
               {
                 "Into": "posting_lines",
-                "Nonzero": "jln_credit",
+                "Each": "invoice_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 2200,
-                  "jln_credit": "$new.invoices.inv_tax"
+                  "jln_txc_fk": "$ivl_txc_fk",
+                  "jln_net": "$ivl_amount",
+                  "jln_credit": "$ivl_tax"
                 }
               },
               {
@@ -4484,7 +5192,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_debit": "$new.payments.pay_amount"
                 }
               },
@@ -4519,7 +5227,9 @@
               "bil_pur_fk": "$pur_id",
               "bil_rcp_fk": "$new.receipts",
               "bil_sup_fk": "$pur_sup_fk",
-              "bil_due": "$in30days"
+              "bil_due": "$in30days",
+              "bil_ter_fk": "$pur_ter_fk",
+              "bil_reclaim": "$pur_reclaim"
             },
             "Lines": [
               {
@@ -4530,7 +5240,8 @@
                   "bll_quantity": "$rcl_quantity",
                   "bll_price": "$rcl_price",
                   "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk",
-                  "bll_rate": "$rcl_rate"
+                  "bll_rate": "$rcl_rate",
+                  "bll_txc_fk": "$rcl_txc_fk"
                 }
               }
             ]
@@ -4583,10 +5294,14 @@
               },
               {
                 "Into": "posting_lines",
-                "Nonzero": "jln_debit",
+                "Each": "receipt_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 1300,
-                  "jln_debit": "$new.receipts.rcp_reclaimed"
+                  "jln_txc_fk": "$rcl_txc_fk",
+                  "jln_net": "$rcl_claimed",
+                  "jln_debit": "$rcl_reclaimed"
                 }
               },
               {
@@ -4633,7 +5348,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_credit": "$new.payments.pay_amount"
                 }
               }
@@ -4676,10 +5391,14 @@
               },
               {
                 "Into": "posting_lines",
-                "Nonzero": "jln_debit",
+                "Each": "invoice_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 2200,
-                  "jln_debit": "$inv_tax"
+                  "jln_txc_fk": "$ivl_txc_fk",
+                  "jln_net": "-$ivl_amount",
+                  "jln_debit": "$ivl_tax"
                 }
               },
               {
@@ -4807,10 +5526,14 @@
               },
               {
                 "Into": "posting_lines",
-                "Nonzero": "jln_debit",
+                "Each": "credit_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 2200,
-                  "jln_debit": "$new.credits.crd_tax"
+                  "jln_txc_fk": "$crl_txc_fk",
+                  "jln_net": "-$crl_amount",
+                  "jln_debit": "$crl_tax"
                 }
               },
               {
@@ -4880,7 +5603,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_credit": "$new.payments.pay_amount"
                 }
               }
@@ -4949,10 +5672,14 @@
               },
               {
                 "Into": "posting_lines",
-                "Nonzero": "jln_credit",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 1300,
-                  "jln_credit": "$new.returns.ret_reclaimed"
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "-$rtl_claimed",
+                  "jln_credit": "$rtl_reclaimed"
                 }
               },
               {
@@ -5009,7 +5736,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_debit": "$new.payments.pay_amount"
                 }
               },
@@ -5076,7 +5803,9 @@
               "sor_opp_fk": "$quo_opp_fk",
               "sor_quo_fk": "$quo_id",
               "sor_booked": "$today",
-              "sor_address": "$quo_address"
+              "sor_address": "$quo_address",
+              "sor_ter_fk": "$quo_ter_fk",
+              "sor_txc_fk": "$quo_txc_fk"
             },
             "Lines": [
               {
@@ -5089,7 +5818,8 @@
                   "sol_price": "$qul_price",
                   "sol_discount": "$qul_discount",
                   "sol_rate": "$qul_rate",
-                  "sol_lac_fk": "$qul_lac_fk"
+                  "sol_lac_fk": "$qul_lac_fk",
+                  "sol_txc_fk": "$qul_txc_fk"
                 }
               }
             ]
@@ -5125,7 +5855,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_debit": "$new.payments.pay_amount"
                 }
               },
@@ -5173,7 +5903,7 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_lac_fk": 1000,
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
                   "jln_credit": "$new.payments.pay_amount"
                 }
               }
@@ -5241,7 +5971,7 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_credit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 1000
+                  "jln_lac_fk": "$new.payments.pay_lac_fk"
                 }
               }
             ]
@@ -5278,7 +6008,7 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_debit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 1000
+                  "jln_lac_fk": "$new.payments.pay_lac_fk"
                 }
               },
               {
@@ -5434,6 +6164,237 @@
             "bkl_status": "Open",
             "bkl_lac_booked_fk": null,
             "bkl_booked": null
+          }
+        }
+      ]
+    },
+    "post_bill_documents": {
+      "Resource": "bills",
+      "On": "post_bill",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$bil_date",
+              "jrn_name": "$bil_name",
+              "jrn_bil_fk": "$bil_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$bll_lac_fk",
+                  "jln_debit": "$bll_landed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "$bll_claimed",
+                  "jln_debit": "$bll_reclaimed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$bil_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "void_bill_documents": {
+      "Resource": "bills",
+      "On": "void_bill",
+      "Once": true,
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$bil_name",
+              "jrn_bil_fk": "$bil_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$bll_lac_fk",
+                  "jln_credit": "$bll_landed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "-$bll_claimed",
+                  "jln_credit": "$bll_reclaimed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$bil_amount"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "file_return_documents": {
+      "Resource": "tax_returns",
+      "On": "file_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Filled": true,
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$txr_filed",
+              "jrn_name": "$txr_name",
+              "jrn_txr_fk": "$txr_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "posting_lines",
+                "Link": "jln_txr_filed_fk",
+                "Merge": true,
+                "Net": [
+                  "jln_debit",
+                  "jln_credit"
+                ],
+                "Values": {
+                  "jln_lac_fk": "$jln_lac_fk",
+                  "jln_debit": "$jln_credit",
+                  "jln_credit": "$jln_debit",
+                  "jln_settles": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Net": [
+                  "jln_debit",
+                  "jln_credit"
+                ],
+                "Values": {
+                  "jln_lac_fk": 2210,
+                  "jln_debit": "$txr_refund",
+                  "jln_credit": "$txr_owed"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "closed",
+          "Set": {
+            "txr_status": "Settled"
+          }
+        }
+      ]
+    },
+    "remit_return_documents": {
+      "Resource": "tax_returns",
+      "On": "remit_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$txr_name",
+              "jrn_txr_fk": "$txr_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2210,
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "closed",
+          "Set": {
+            "txr_status": "Settled"
+          }
+        }
+      ]
+    },
+    "collect_return_documents": {
+      "Resource": "tax_returns",
+      "On": "collect_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$txr_name",
+              "jrn_txr_fk": "$txr_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2210,
+                  "jln_credit": "$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "closed",
+          "Set": {
+            "txr_status": "Settled"
           }
         }
       ]
@@ -5830,6 +6791,48 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_refund_advance"
+    },
+    "post_bill": {
+      "question": "Post a bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_post_bill"
+    },
+    "cancel_bill": {
+      "question": "Cancel a draft bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_cancel_bill"
+    },
+    "void_bill": {
+      "question": "Void a bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_void_bill"
+    },
+    "repeat_bill": {
+      "question": "Repeat a bill",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_repeat_bill"
+    },
+    "file_return": {
+      "question": "File a tax return",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_file_return"
+    },
+    "remit_return": {
+      "question": "Pay the tax office",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_remit_return"
+    },
+    "collect_return": {
+      "question": "Receive a tax refund",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_collect_return"
     }
   },
   "Stewards": {
@@ -5965,6 +6968,7 @@
         "sor_acc_fk",
         "sor_booked",
         "sor_reference",
+        "sor_ter_fk",
         "sor_address"
       ],
       "Totals": [
@@ -6020,6 +7024,7 @@
       "Columns": [
         "pur_name",
         "pur_sup_fk",
+        "pur_ter_fk",
         "pur_address"
       ],
       "Totals": [
@@ -6039,6 +7044,7 @@
       "State": "bil_status",
       "Value": "bil_amount",
       "Views": [
+        "draft",
         "open",
         "overdue",
         "paid"
@@ -6056,10 +7062,19 @@
       "List": [
         "bil_sup_fk",
         "bil_name",
+        "bil_reference",
         "bil_status",
         "bil_due",
         "bil_balance",
         "bil_amount"
+      ],
+      "Columns": [
+        "bil_name",
+        "bil_sup_fk",
+        "bil_reference",
+        "bil_date",
+        "bil_ter_fk",
+        "bil_due"
       ]
     },
     "postings": {
@@ -6096,6 +7111,7 @@
         "pay_date",
         "pay_reference",
         "pay_direction",
+        "pay_bnk_fk",
         "pay_amount"
       ]
     },
@@ -6126,7 +7142,7 @@
         "sol_quantity",
         "sol_price",
         "sol_discount",
-        "sol_rate",
+        "sol_txc_fk",
         "sol_lac_fk",
         "sol_amount"
       ],
@@ -6150,7 +7166,7 @@
         "pul_name",
         "pul_quantity",
         "pul_price",
-        "pul_rate",
+        "pul_txc_fk",
         "pul_lac_fk",
         "pul_amount"
       ],
@@ -6159,12 +7175,13 @@
     "bill_lines": {
       "Columns": [
         "bll_name",
+        "bll_lac_fk",
         "bll_quantity",
         "bll_price",
-        "bll_rate",
-        "bll_lac_fk",
+        "bll_txc_fk",
         "bll_amount"
-      ]
+      ],
+      "Title": "bll_name"
     },
     "posting_lines": {
       "Columns": [
@@ -6376,6 +7393,7 @@
         "quo_opp_fk",
         "quo_date",
         "quo_until",
+        "quo_ter_fk",
         "quo_address",
         "quo_notes"
       ],
@@ -6400,7 +7418,7 @@
         "qul_quantity",
         "qul_price",
         "qul_discount",
-        "qul_rate",
+        "qul_txc_fk",
         "qul_lac_fk",
         "qul_amount"
       ],
@@ -6476,6 +7494,94 @@
         "bkl_status",
         "bkl_reference",
         "bkl_amount"
+      ]
+    },
+    "tax_codes": {
+      "Title": "txc_name",
+      "List": [
+        "txc_name",
+        "txc_rate"
+      ]
+    },
+    "terms": {
+      "Title": "ter_name",
+      "List": [
+        "ter_name"
+      ],
+      "Columns": [
+        "ter_name"
+      ],
+      "Totals": [
+        "ter_share"
+      ]
+    },
+    "term_lines": {
+      "Columns": [
+        "tel_share",
+        "tel_days",
+        "tel_month_end"
+      ]
+    },
+    "invoice_parts": {
+      "Title": "ivp_name",
+      "Value": "ivp_open",
+      "Due": "ivp_due",
+      "Views": [
+        "open",
+        "overdue"
+      ],
+      "Totals": [
+        "ivp_open"
+      ],
+      "List": [
+        "ivp_due",
+        "ivp_acc_fk",
+        "ivp_name",
+        "ivp_position",
+        "ivp_amount",
+        "ivp_open"
+      ]
+    },
+    "bill_parts": {
+      "Title": "blp_name",
+      "Value": "blp_open",
+      "Due": "blp_due",
+      "Views": [
+        "open",
+        "overdue"
+      ],
+      "Totals": [
+        "blp_open"
+      ],
+      "List": [
+        "blp_due",
+        "blp_sup_fk",
+        "blp_name",
+        "blp_position",
+        "blp_amount",
+        "blp_open"
+      ]
+    },
+    "tax_returns": {
+      "Title": "txr_name",
+      "State": "txr_status",
+      "Value": "txr_net",
+      "Views": [
+        "draft",
+        "to_pay",
+        "filed"
+      ],
+      "Columns": [
+        "txr_name",
+        "txr_until"
+      ],
+      "List": [
+        "txr_until",
+        "txr_name",
+        "txr_status",
+        "txr_filed",
+        "txr_balance",
+        "txr_net"
       ]
     }
   },
@@ -6576,7 +7682,9 @@
         "sor_booked",
         "sor_reference",
         "sor_quo_fk",
-        "sor_address"
+        "sor_address",
+        "sor_ter_fk",
+        "sor_txc_fk"
       ]
     },
     "inv_status": {
@@ -6612,7 +7720,8 @@
         "inv_issued",
         "inv_due",
         "inv_dlv_fk",
-        "inv_address"
+        "inv_address",
+        "inv_ter_fk"
       ]
     },
     "pur_status": {
@@ -6646,7 +7755,8 @@
         "pur_sup_fk",
         "pur_usr_fk",
         "pur_reclaim",
-        "pur_address"
+        "pur_address",
+        "pur_ter_fk"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -6654,11 +7764,17 @@
       "Resource": "bills",
       "Allowed": {
         "": [
+          "Draft",
           "Open"
+        ],
+        "Draft": [
+          "Open",
+          "Cancelled"
         ],
         "Open": [
           "Paid",
-          "Credited"
+          "Credited",
+          "Void"
         ]
       },
       "Via": {
@@ -6670,16 +7786,24 @@
           "use_advance",
           "settle_line"
         ],
-        "Credited": "return_receipt"
+        "Credited": "return_receipt",
+        "Open": "post_bill",
+        "Cancelled": "cancel_bill",
+        "Void": "void_bill"
       },
-      "WorkflowOnly": true,
       "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
       "Frozen": [
         "bil_name",
         "bil_pur_fk",
         "bil_sup_fk",
         "bil_due",
-        "bil_rcp_fk"
+        "bil_rcp_fk",
+        "bil_reference",
+        "bil_date",
+        "bil_ter_fk"
       ]
     },
     "pay_status": {
@@ -6834,7 +7958,9 @@
         "quo_date",
         "quo_until",
         "quo_address",
-        "quo_notes"
+        "quo_notes",
+        "quo_ter_fk",
+        "quo_txc_fk"
       ],
       "Creator": "quo_usr_owner_fk"
     },
@@ -6884,6 +8010,36 @@
         ]
       },
       "ActionOnly": true
+    },
+    "txr_status": {
+      "Resource": "tax_returns",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Filed"
+        ],
+        "Filed": [
+          "Settled"
+        ]
+      },
+      "Via": {
+        "Filed": "file_return",
+        "Settled": [
+          "file_return",
+          "remit_return",
+          "collect_return"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "txr_name",
+        "txr_until"
+      ]
     }
   },
   "Lines": {
@@ -6961,6 +8117,12 @@
       "Link": "rml_rmd_fk",
       "Position": "rml_position",
       "Minimum": 1
+    },
+    "term_lines": {
+      "Parent": "terms",
+      "Link": "tel_ter_fk",
+      "Position": "tel_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -6988,6 +8150,107 @@
         "lac_name": "Tax to reclaim",
         "lac_type": "Asset",
         "lac_direct": false
+      },
+      {
+        "lac_id": 2210,
+        "lac_name": "Tax to pay",
+        "lac_type": "Liability",
+        "lac_direct": false
+      }
+    ],
+    "tax_codes": [
+      {
+        "txc_id": 1,
+        "txc_name": "No tax",
+        "txc_rate": 0
+      }
+    ],
+    "terms": [
+      {
+        "ter_id": 1,
+        "ter_name": "Net 30"
+      },
+      {
+        "ter_id": 2,
+        "ter_name": "Due on receipt"
+      },
+      {
+        "ter_id": 3,
+        "ter_name": "Net 14"
+      },
+      {
+        "ter_id": 4,
+        "ter_name": "Half now, half in 30 days"
+      },
+      {
+        "ter_id": 5,
+        "ter_name": "Three instalments"
+      }
+    ],
+    "term_lines": [
+      {
+        "tel_id": 1,
+        "tel_ter_fk": 1,
+        "tel_position": 1,
+        "tel_share": 100,
+        "tel_days": 30,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 2,
+        "tel_ter_fk": 2,
+        "tel_position": 1,
+        "tel_share": 100,
+        "tel_days": 0,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 3,
+        "tel_ter_fk": 3,
+        "tel_position": 1,
+        "tel_share": 100,
+        "tel_days": 14,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 4,
+        "tel_ter_fk": 4,
+        "tel_position": 1,
+        "tel_share": 50,
+        "tel_days": 0,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 5,
+        "tel_ter_fk": 4,
+        "tel_position": 2,
+        "tel_share": 50,
+        "tel_days": 30,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 6,
+        "tel_ter_fk": 5,
+        "tel_position": 1,
+        "tel_share": 33.33,
+        "tel_days": 30,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 7,
+        "tel_ter_fk": 5,
+        "tel_position": 2,
+        "tel_share": 33.33,
+        "tel_days": 60,
+        "tel_month_end": false
+      },
+      {
+        "tel_id": 8,
+        "tel_ter_fk": 5,
+        "tel_position": 3,
+        "tel_share": 33.34,
+        "tel_days": 90,
+        "tel_month_end": false
       }
     ]
   },
@@ -7062,6 +8325,11 @@
       "Component": "print-reconciliation",
       "Paper": "Letter",
       "Name": "bnk_name"
+    },
+    "tax_returns": {
+      "Component": "print-return",
+      "Paper": "Letter",
+      "Name": "txr_name"
     }
   },
   "Statements": {
@@ -7123,9 +8391,10 @@
           "Party": [
             "bil_sup_fk"
           ],
-          "Date": "bil_rcp_fk.rcp_date",
+          "Date": "bil_date",
           "Amount": "bil_amount",
-          "Label": "Bill"
+          "Label": "Bill",
+          "Scope": "posted"
         },
         {
           "Resource": "returns",
@@ -7248,6 +8517,56 @@
           ],
           "Label": "Refund to receive",
           "Number": true
+        },
+        {
+          "Resource": "invoice_parts",
+          "Scope": "instalment",
+          "Amount": "ivp_open",
+          "Date": "ivp_due",
+          "Names": [
+            "ivp_acc_fk.acc_name"
+          ],
+          "Label": "Instalment of an invoice",
+          "Action": "receive_line",
+          "Inputs": {
+            "pay_acc_fk": "$ivp_acc_fk"
+          }
+        },
+        {
+          "Resource": "bill_parts",
+          "Scope": "instalment",
+          "Amount": "blp_open",
+          "Date": "blp_due",
+          "Names": [
+            "blp_sup_fk.sup_name"
+          ],
+          "Label": "Instalment of a bill",
+          "Less": true,
+          "Action": "settle_line",
+          "Inputs": {
+            "pay_sup_fk": "$blp_sup_fk"
+          }
+        },
+        {
+          "Resource": "tax_returns",
+          "Scope": "to_pay",
+          "Amount": "txr_balance",
+          "Date": "txr_filed",
+          "Names": [
+            "txr_name"
+          ],
+          "Label": "Tax to pay",
+          "Less": true
+        },
+        {
+          "Resource": "tax_returns",
+          "Scope": "to_collect",
+          "Amount": "txr_balance",
+          "Date": "txr_filed",
+          "Names": [
+            "txr_name"
+          ],
+          "Label": "Tax to receive"
         }
       ]
     }
@@ -7336,7 +8655,8 @@
         "sup_category",
         "sup_city",
         "sup_address",
-        "sup_reclaim"
+        "sup_reclaim",
+        "sup_ter_usual_fk"
       ],
       "Key": [
         "sup_name"
@@ -7350,6 +8670,10 @@
         "sup_category": [
           "Type",
           "Group"
+        ],
+        "sup_ter_usual_fk": [
+          "Terms",
+          "Payment terms"
         ]
       }
     },
@@ -7360,11 +8684,11 @@
         "prd_code",
         "prd_unit",
         "prd_price",
-        "prd_tax",
+        "prd_txc_sell_fk",
         "prd_lac_fk",
         "prd_stocked",
         "prd_lac_buy_fk",
-        "prd_tax_buy",
+        "prd_txc_buy_fk",
         "prd_reorder"
       ],
       "Key": [
@@ -7386,6 +8710,13 @@
         ],
         "prd_unit": [
           "Unit"
+        ],
+        "prd_txc_sell_fk": [
+          "Tax code",
+          "Sales tax"
+        ],
+        "prd_txc_buy_fk": [
+          "Purchase tax code"
         ]
       }
     },
@@ -7398,7 +8729,8 @@
         "acc_address",
         "acc_taxid",
         "acc_segment",
-        "acc_usr_owner_fk"
+        "acc_usr_owner_fk",
+        "acc_ter_usual_fk"
       ],
       "Key": [
         "acc_name"
@@ -7408,6 +8740,10 @@
           "Customer",
           "Company",
           "Account"
+        ],
+        "acc_ter_usual_fk": [
+          "Terms",
+          "Payment terms"
         ]
       }
     },
@@ -7441,6 +8777,54 @@
           "E-mail",
           "Mail"
         ]
+      }
+    }
+  },
+  "Instalments": {
+    "invoice_parts": {
+      "Link": "ivp_inv_fk",
+      "Position": "ivp_position",
+      "Of": "ivp_of",
+      "Amount": "ivp_amount",
+      "Open": "ivp_open",
+      "Due": "ivp_due",
+      "Document": {
+        "Amount": "inv_amount",
+        "Open": "inv_balance",
+        "Date": "inv_issued",
+        "Due": "inv_due",
+        "Next": "inv_next",
+        "Scope": "open"
+      },
+      "Plan": {
+        "Link": "inv_ter_fk",
+        "Steps": "term_lines",
+        "Share": "tel_share",
+        "Days": "tel_days",
+        "MonthEnd": "tel_month_end"
+      }
+    },
+    "bill_parts": {
+      "Link": "blp_bil_fk",
+      "Position": "blp_position",
+      "Of": "blp_of",
+      "Amount": "blp_amount",
+      "Open": "blp_open",
+      "Due": "blp_due",
+      "Document": {
+        "Amount": "bil_amount",
+        "Open": "bil_balance",
+        "Date": "bil_date",
+        "Due": "bil_due",
+        "Next": "bil_next",
+        "Scope": "open"
+      },
+      "Plan": {
+        "Link": "bil_ter_fk",
+        "Steps": "term_lines",
+        "Share": "tel_share",
+        "Days": "tel_days",
+        "MonthEnd": "tel_month_end"
       }
     }
   }

@@ -49,7 +49,8 @@ func TestReturns(t *testing.T) {
 	a.stockAgrees()
 
 	// Small credits round one by one and still add up to the invoice.
-	a.do("POST", "/api/orders", `{"sor_name":"Odd cents","sor_acc_fk":1,"order_lines":[{"sol_name":"Clip","sol_quantity":3,"sol_price":0.33,"sol_discount":50,"sol_rate":10,"sol_lac_fk":4000}]}`, 200)
+	code := a.taxCode("Reduced 10%", "10")
+	a.do("POST", "/api/orders", `{"sor_name":"Odd cents","sor_acc_fk":1,"order_lines":[{"sol_name":"Clip","sol_quantity":3,"sol_price":0.33,"sol_discount":50,"sol_txc_fk":`+code+`,"sol_lac_fk":4000}]}`, 200)
 	a.do("POST", "/api/actions/book_order", `{"id":7,"version":1}`, 200)
 	a.do("POST", "/api/actions/release_order", `{"id":7,"version":2}`, 200)
 	a.do("POST", "/api/actions/deliver_order", `{"id":7,"version":3,"dlv_date":"2026-12-21"}`, 200)

@@ -10,7 +10,7 @@ import (
 	bk "github.com/ckluis/binnenkern/framework"
 )
 
-var href = regexp.MustCompile(`href="/app/([a-z]+)([/?][^"]*)?"`)
+var href = regexp.MustCompile(`href="/app/([a-z_]+)([/?][^"]*)?"`)
 
 // Every role works in the same screens. It never meets a link, a button or a
 // name it has no access to, and it can create what its job needs.
@@ -36,12 +36,12 @@ func TestRoleScreens(t *testing.T) {
 		"ops":     "orders purchases suppliers products deliveries receipts returns credits search",
 		"buyer":   "purchases suppliers receipts returns products search import",
 		"sales":   "quotes orders products deliveries search",
-		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines import search",
+		"finance": "quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts import search",
 	}
 	closed := map[string]string{
-		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import",
-		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import",
-		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines",
+		"sales":   "invoices bills payments purchases suppliers postings ledger income company accounts opportunities aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes",
+		"ops":     "quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes",
+		"buyer":   "quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes",
 		"finance": "accounts opportunities contacts forecast today",
 	}
 	for token, list := range pages {
@@ -130,7 +130,7 @@ func TestRoleScreens(t *testing.T) {
 
 	// Finance posts entries but does not write orders.
 	a.token = "finance"
-	has(t, a.get("/bills/6"), "Spare tablets")
+	has(t, a.get("/bills/7"), "Spare tablets")
 	a.do("POST", "/api/postings", `{"jrn_name":"Bank fee","posting_lines":[{"jln_lac_fk":6100,"jln_debit":12},{"jln_lac_fk":1000,"jln_credit":12}]}`, 200)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 403)
 	has(t, a.get("/ledger"), "In balance")

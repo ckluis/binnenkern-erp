@@ -1,7 +1,7 @@
 {{$need := where (related "sol_prd_fk" .prd_id) "sol_sor_fk.sor_status" "eq" "Booked" "Released"}}{{$need = where $need "sol_remaining" "gt" 0}}{{$coming := where (related "pul_prd_fk" .prd_id) "pul_pur_fk.pur_status" "eq" "Approved"}}{{$coming = where $coming "pul_remaining" "gt" 0}}
 {{$needed := total $need "sol_remaining"}}{{$arriving := total $coming "pul_remaining"}}{{$free := difference .prd_onhand $needed}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">PRD-{{prd_id}}</span><span class="docnum">{{prd_code}}</span>{{if .prd_stocked}}{{if gt .prd_short 0.0}}<span class="docstate" data-state="Open">Reorder</span>{{end}}{{end}}</div>
-<div class="doctitle"><div><h1>{{prd_name}}</h1><p>{{exact "prd_price" .prd_price}} {{if eq .prd_unit "each"}}each{{else}}per {{prd_unit}}{{end}}{{if gt .prd_tax 0.0}} · {{plain .prd_tax}}% tax{{end}}</p></div>
+<div class="doctitle"><div><h1>{{prd_name}}</h1><p>{{exact "prd_price" .prd_price}} {{if eq .prd_unit "each"}}each{{else}}per {{prd_unit}}{{end}}{{if not (same .prd_txc_sell_fk 1)}} · {{recordTitle "tax_codes" .prd_txc_sell_fk}}{{end}}</p></div>
 <div class="docactions">{{if may "edit" "products"}}<a class="outline" data-open href="/products/{{prd_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}<document-actions></document-actions></div></div>
 {{if .prd_stocked}}<dl class="figures">
 <div><dt>On hand</dt><dd {{if gt .prd_short 0.0}}class="doclate"{{end}}>{{plain .prd_onhand}}</dd><small>{{if gt .prd_reorder 0.0}}Reorder at {{plain .prd_reorder}}{{else}}No reorder level{{end}}</small></div>

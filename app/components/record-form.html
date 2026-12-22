@@ -3,7 +3,7 @@
 <form id="edit-{{$route}}" class="editor" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}">
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{range .Fields}}
-    {{if .Managed}}{{continue}}{{end}}
+    {{if or .Managed .Derived .Formula}}{{continue}}{{end}}
     {{$field := .}}{{$value := defaultValue .}}{{if $.id}}{{$value = index $ .Name}}{{end}}
     {{if eq .Key "version"}}
       {{if $.id}}<input type="hidden" name="{{.Name}}" value="{{$value}}">{{end}}

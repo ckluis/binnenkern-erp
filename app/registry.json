@@ -86,6 +86,20 @@
         "optional": true
       },
       {
+        "name": "acc_txc_own_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Used on every line for this customer instead of the tax of the product, such as for a customer who is exempt. Leave it empty for most customers.",
+        "optional": true
+      },
+      {
+        "name": "acc_ter_usual_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms for new quotations and orders of this customer. Empty means Net 30.",
+        "optional": true
+      },
+      {
         "key": "segment",
         "name": "acc_segment",
         "type": "string",
@@ -663,6 +677,131 @@
     ]
   },
   {
+    "route": "terms",
+    "table": "payment_terms_ter",
+    "fields": [
+      {
+        "name": "ter_id",
+        "label": "Payment terms ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ter_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ter_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What customers and suppliers read on a document, such as Net 30.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "ter_share",
+        "label": "Share",
+        "type": "number",
+        "description": "The parts together make 100 percent.",
+        "formula": "sum(tel_share)",
+        "minimum": 100,
+        "maximum": 100
+      }
+    ]
+  },
+  {
+    "route": "term_lines",
+    "table": "payment_terms_line_tel",
+    "fields": [
+      {
+        "name": "tel_id",
+        "label": "Payment terms line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tel_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tel_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms this part belongs to."
+      },
+      {
+        "name": "tel_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "tel_share",
+        "label": "Share %",
+        "type": "number",
+        "description": "Part of the total that is due.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 100
+      },
+      {
+        "name": "tel_days",
+        "label": "Days",
+        "type": "integer",
+        "description": "Days after the document date.",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 30
+      },
+      {
+        "name": "tel_month_end",
+        "label": "End of month",
+        "type": "boolean",
+        "description": "Yes moves the day on to the last day of its month.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "route": "tax_codes",
+    "table": "tax_code_txc",
+    "fields": [
+      {
+        "name": "txc_id",
+        "label": "Tax code ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "txc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "txc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people choose on a line, such as 8.25% sales tax.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "txc_rate",
+        "label": "Rate %",
+        "type": "number",
+        "description": "Percentage added to the amount. Make a new code when a rate changes, so that old documents keep theirs.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      }
+    ]
+  },
+  {
     "route": "products",
     "table": "product_prd",
     "fields": [
@@ -716,13 +855,30 @@
         "minimum": 0
       },
       {
+        "name": "prd_txc_sell_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged when you sell this product.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "prd_tax"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "prd_tax",
         "label": "Tax %",
         "type": "number",
-        "description": "Default sales tax rate.",
+        "description": "Rate of the tax code.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "prd_txc_sell_fk.txc_rate"
       },
       {
         "name": "prd_lac_fk",
@@ -746,13 +902,30 @@
         "default": 6000
       },
       {
+        "name": "prd_txc_buy_fk",
+        "label": "Purchase tax",
+        "type": "integer",
+        "description": "Tax a supplier charges for this product. Choose No tax for goods you resell tax free.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "prd_tax_buy"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "prd_tax_buy",
         "label": "Purchase tax %",
         "type": "number",
-        "description": "Default tax rate when this product is bought. Use zero for goods you resell tax free.",
+        "description": "Rate of the tax code.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "prd_txc_buy_fk.txc_rate"
       },
       {
         "name": "prd_reorder",
@@ -841,6 +1014,13 @@
         "type": "string",
         "description": "Where purchase orders are addressed to.",
         "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "sup_ter_usual_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms this supplier gives you. Empty means Net 30.",
         "optional": true
       },
       {
@@ -1008,6 +1188,22 @@
         "from": "quo_acc_fk.acc_address"
       },
       {
+        "name": "quo_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "When the invoices are due. Copied from the customer.",
+        "default": 1,
+        "from": "quo_acc_fk.acc_ter_usual_fk"
+      },
+      {
+        "name": "quo_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Used on every line instead of the tax of the product. Copied from the customer.",
+        "optional": true,
+        "from": "quo_acc_fk.acc_txc_own_fk"
+      },
+      {
         "name": "quo_notes",
         "label": "Notes for the customer",
         "type": "string",
@@ -1129,14 +1325,31 @@
         "default": 0
       },
       {
+        "name": "qul_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "qul_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        },
+        "from": "qul_quo_fk.quo_txc_fk, qul_prd_fk.prd_txc_sell_fk"
+      },
+      {
         "name": "qul_rate",
         "label": "Tax %",
         "type": "number",
-        "description": "Sales tax rate charged on this line.",
+        "description": "Rate of the tax code when the line was written.",
         "minimum": 0,
         "maximum": 100,
         "default": 0,
-        "from": "qul_prd_fk.prd_tax"
+        "from": "qul_txc_fk.txc_rate",
+        "derived": true
       },
       {
         "name": "qul_lac_fk",
@@ -1253,6 +1466,22 @@
         "from": "sor_acc_fk.acc_address"
       },
       {
+        "name": "sor_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "When the invoices are due. Copied from the customer.",
+        "default": 1,
+        "from": "sor_acc_fk.acc_ter_usual_fk"
+      },
+      {
+        "name": "sor_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Used on every line instead of the tax of the product. Copied from the customer.",
+        "optional": true,
+        "from": "sor_acc_fk.acc_txc_own_fk"
+      },
+      {
         "name": "sor_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -1367,14 +1596,31 @@
         "default": 0
       },
       {
+        "name": "sol_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "sol_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        },
+        "from": "sol_sor_fk.sor_txc_fk, sol_prd_fk.prd_txc_sell_fk"
+      },
+      {
         "name": "sol_rate",
         "label": "Tax %",
         "type": "number",
-        "description": "Sales tax rate charged on this line.",
+        "description": "Rate of the tax code when the line was written.",
         "minimum": 0,
         "maximum": 100,
         "default": 0,
-        "from": "sol_prd_fk.prd_tax"
+        "from": "sol_txc_fk.txc_rate",
+        "derived": true
       },
       {
         "name": "sol_lac_fk",
@@ -1663,6 +1909,13 @@
         "optional": true
       },
       {
+        "name": "inv_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms that set the due dates. Copied from the order.",
+        "optional": true
+      },
+      {
         "name": "inv_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -1726,6 +1979,15 @@
         "formula": "inv_amount - inv_paid - inv_credited - inv_used"
       },
       {
+        "name": "inv_next",
+        "label": "Due next",
+        "type": "number",
+        "description": "What is open on the first instalment that is not paid yet.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "inv_left",
         "label": "Units not credited",
         "type": "number",
@@ -1739,7 +2001,7 @@
         "type": "integer",
         "description": "How many payment reminders named this invoice.",
         "minimum": 0,
-        "formula": "sum(rml_count)"
+        "formula": "highest(rml_count)"
       }
     ]
   },
@@ -1809,6 +2071,21 @@
         "minimum": 0,
         "maximum": 100,
         "default": 0
+      },
+      {
+        "name": "ivl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "ivl_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
       },
       {
         "name": "ivl_rate",
@@ -1893,6 +2170,89 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "sum(crl_tax)"
+      }
+    ]
+  },
+  {
+    "route": "invoice_parts",
+    "table": "sales_invoice_part_ivp",
+    "fields": [
+      {
+        "name": "ivp_id",
+        "label": "Invoice instalment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ivp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ivp_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Document this instalment belongs to."
+      },
+      {
+        "name": "ivp_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the document is for.",
+        "limit": 256,
+        "from": "ivp_inv_fk.inv_name"
+      },
+      {
+        "name": "ivp_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who pays or is paid.",
+        "from": "ivp_inv_fk.inv_acc_fk"
+      },
+      {
+        "name": "ivp_position",
+        "label": "Instalment",
+        "type": "integer",
+        "description": "Order of the instalments."
+      },
+      {
+        "name": "ivp_of",
+        "label": "Of",
+        "type": "integer",
+        "description": "Number of instalments of the document.",
+        "minimum": 1,
+        "default": 1
+      },
+      {
+        "name": "ivp_due",
+        "label": "Due",
+        "type": "date",
+        "description": "Last day to pay this instalment without being late."
+      },
+      {
+        "name": "ivp_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Part of the document total.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ivp_open",
+        "label": "Still due",
+        "type": "number",
+        "description": "What is not paid or credited yet. Payments cover the earliest instalment first.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ivp_reminders",
+        "label": "Reminders",
+        "type": "integer",
+        "description": "Reminders sent about this instalment.",
+        "minimum": 0,
+        "formula": "highest(rml_count)"
       }
     ]
   },
@@ -2145,6 +2505,21 @@
         "default": 0
       },
       {
+        "name": "crl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "crl_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "crl_rate",
         "label": "Tax %",
         "type": "number",
@@ -2381,6 +2756,14 @@
         "from": "pur_sup_fk.sup_address"
       },
       {
+        "name": "pur_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "When the bills are due. Copied from the supplier.",
+        "default": 1,
+        "from": "pur_sup_fk.sup_ter_usual_fk"
+      },
+      {
         "name": "pur_usr_fk",
         "label": "Requested by",
         "type": "integer",
@@ -2501,14 +2884,31 @@
         "minimum": 0
       },
       {
+        "name": "pul_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "pul_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        },
+        "from": "pul_prd_fk.prd_txc_buy_fk"
+      },
+      {
         "name": "pul_rate",
         "label": "Tax %",
         "type": "number",
-        "description": "Tax rate the supplier charges on this line.",
+        "description": "Rate of the tax code when the line was written.",
         "minimum": 0,
         "maximum": 100,
         "default": 0,
-        "from": "pul_prd_fk.prd_tax_buy"
+        "from": "pul_txc_fk.txc_rate",
+        "derived": true
       },
       {
         "name": "pul_lac_fk",
@@ -2735,6 +3135,21 @@
         "unit": "USD"
       },
       {
+        "name": "rcl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "rcl_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "rcl_rate",
         "label": "Tax %",
         "type": "number",
@@ -2776,6 +3191,15 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "rcl_tax * rcl_reclaim"
+      },
+      {
+        "name": "rcl_claimed",
+        "label": "Amount on the tax return",
+        "type": "number",
+        "description": "Amount whose tax is claimed back.",
+        "formula": "rcl_amount * rcl_reclaim",
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "rcl_landed",
@@ -3123,6 +3547,21 @@
         "minimum": 0
       },
       {
+        "name": "rtl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "rtl_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "rtl_rate",
         "label": "Tax %",
         "type": "number",
@@ -3196,6 +3635,15 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "rtl_tax * rtl_reclaim"
+      },
+      {
+        "name": "rtl_claimed",
+        "label": "Amount on the tax return",
+        "type": "number",
+        "description": "Amount whose tax is no longer claimed back.",
+        "formula": "rtl_amount * rtl_reclaim",
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "rtl_landed",
@@ -3373,19 +3821,25 @@
         "name": "bil_status",
         "label": "Status",
         "type": "string",
-        "description": "Open until payments cover the total.",
+        "description": "A draft counts once it is posted. Open until payments cover the total.",
         "enum": [
+          "Draft",
           "Open",
           "Paid",
-          "Credited"
-        ]
+          "Credited",
+          "Cancelled",
+          "Void"
+        ],
+        "default": "Draft"
       },
       {
         "name": "bil_pur_fk",
         "label": "Purchase order",
         "type": "integer",
-        "description": "Purchase the bill covers. A purchase received in parts has several bills.",
-        "key": "purchase"
+        "description": "Purchase the bill covers. Empty for a bill without a purchase. A purchase received in parts has several bills.",
+        "key": "purchase",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "bil_rcp_fk",
@@ -3394,7 +3848,8 @@
         "description": "Receipt this bill covers. Empty for bills from before receipts were recorded.",
         "key": "receipt",
         "unique": true,
-        "optional": true
+        "optional": true,
+        "derived": true
       },
       {
         "name": "bil_sup_fk",
@@ -3404,10 +3859,48 @@
         "key": "supplier"
       },
       {
+        "name": "bil_reference",
+        "label": "Their invoice number",
+        "type": "string",
+        "description": "Number on the document of the supplier. The same number of one supplier is refused.",
+        "limit": 64,
+        "optional": true,
+        "within": [
+          "bil_sup_fk"
+        ]
+      },
+      {
+        "name": "bil_date",
+        "label": "Bill date",
+        "type": "date",
+        "description": "Date on the document. It is also the accounting date.",
+        "default": "$today",
+        "from": "bil_rcp_fk.rcp_date"
+      },
+      {
+        "name": "bil_ter_fk",
+        "label": "Payment terms",
+        "type": "integer",
+        "description": "Terms that set the due dates. Leave them empty to enter the due date yourself.",
+        "optional": true,
+        "default": 1,
+        "from": "bil_sup_fk.sup_ter_usual_fk"
+      },
+      {
         "name": "bil_due",
         "label": "Payment due",
         "type": "date",
-        "description": "Last day to pay without being late."
+        "description": "Last day to pay without being late.",
+        "default": "$in30days"
+      },
+      {
+        "name": "bil_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Whether the tax on this bill is claimed back. Copied from the supplier.",
+        "default": false,
+        "derived": true,
+        "from": "bil_sup_fk.sup_reclaim"
       },
       {
         "name": "bil_subtotal",
@@ -3471,6 +3964,15 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "bil_amount - bil_paid - bil_credited - bil_used"
+      },
+      {
+        "name": "bil_next",
+        "label": "Due next",
+        "type": "number",
+        "description": "What is open on the first instalment that is not paid yet.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -3506,7 +4008,7 @@
         "name": "bll_name",
         "label": "Description",
         "type": "string",
-        "description": "What the supplier delivers.",
+        "description": "What was billed.",
         "limit": 160
       },
       {
@@ -3526,13 +4028,30 @@
         "minimum": 0
       },
       {
+        "name": "bll_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1,
+        "infer": {
+          "match": {
+            "txc_rate": "bll_rate"
+          },
+          "add": {
+            "txc_name": "{txc_rate}% tax"
+          }
+        }
+      },
+      {
         "name": "bll_rate",
         "label": "Tax %",
         "type": "number",
-        "description": "Tax rate on this line.",
+        "description": "Rate of the tax code when the line was written.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "bll_txc_fk.txc_rate"
       },
       {
         "name": "bll_lac_fk",
@@ -3558,6 +4077,117 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "bll_amount * bll_rate / 100"
+      },
+      {
+        "name": "bll_reclaim",
+        "label": "Reclaim tax",
+        "type": "boolean",
+        "description": "Whether the tax on this line is claimed back.",
+        "default": false,
+        "derived": true,
+        "from": "bll_bil_fk.bil_reclaim"
+      },
+      {
+        "name": "bll_reclaimed",
+        "label": "Tax to reclaim",
+        "type": "number",
+        "description": "Tax that is claimed back.",
+        "formula": "bll_tax * bll_reclaim",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bll_claimed",
+        "label": "Amount on the tax return",
+        "type": "number",
+        "description": "Amount whose tax is claimed back.",
+        "formula": "bll_amount * bll_reclaim",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bll_landed",
+        "label": "Cost with tax",
+        "type": "number",
+        "description": "Amount and the tax that is not claimed back.",
+        "formula": "bll_amount + bll_tax - bll_reclaimed",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "bill_parts",
+    "table": "supplier_bill_part_blp",
+    "fields": [
+      {
+        "name": "blp_id",
+        "label": "Bill instalment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "blp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "blp_bil_fk",
+        "label": "Supplier bill",
+        "type": "integer",
+        "description": "Document this instalment belongs to."
+      },
+      {
+        "name": "blp_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the document is for.",
+        "limit": 256,
+        "from": "blp_bil_fk.bil_name"
+      },
+      {
+        "name": "blp_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who pays or is paid.",
+        "from": "blp_bil_fk.bil_sup_fk"
+      },
+      {
+        "name": "blp_position",
+        "label": "Instalment",
+        "type": "integer",
+        "description": "Order of the instalments."
+      },
+      {
+        "name": "blp_of",
+        "label": "Of",
+        "type": "integer",
+        "description": "Number of instalments of the document.",
+        "minimum": 1,
+        "default": 1
+      },
+      {
+        "name": "blp_due",
+        "label": "Due",
+        "type": "date",
+        "description": "Last day to pay this instalment without being late."
+      },
+      {
+        "name": "blp_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Part of the document total.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "blp_open",
+        "label": "Still due",
+        "type": "number",
+        "description": "What is not paid or credited yet. Payments cover the earliest instalment first.",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -3677,6 +4307,17 @@
         "description": "The overdue invoice."
       },
       {
+        "name": "rml_ivp_fk",
+        "label": "Instalment",
+        "type": "integer",
+        "description": "Part of the invoice that was due.",
+        "infer": {
+          "match": {
+            "ivp_inv_fk": "rml_inv_fk"
+          }
+        }
+      },
+      {
         "name": "rml_due",
         "label": "Was due",
         "type": "date",
@@ -3699,12 +4340,11 @@
       },
       {
         "name": "rml_count",
-        "label": "Counts as",
+        "label": "Reminder number",
         "type": "integer",
-        "description": "Adds one to the reminders of the invoice.",
+        "description": "Number of this reminder for the instalment.",
         "minimum": 1,
-        "maximum": 1,
-        "default": 1
+        "formula": "rml_before + 1"
       }
     ]
   },
@@ -3759,6 +4399,23 @@
         "type": "date",
         "description": "Date the money moved.",
         "default": "$today"
+      },
+      {
+        "name": "pay_bnk_fk",
+        "label": "Bank account",
+        "type": "integer",
+        "description": "Account the money went through.",
+        "key": "bank",
+        "optional": true
+      },
+      {
+        "name": "pay_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Ledger account of that bank account.",
+        "default": 1000,
+        "derived": true,
+        "from": "pay_bnk_fk.bnk_lac_fk"
       },
       {
         "name": "pay_amount",
@@ -3832,6 +4489,14 @@
         "type": "integer",
         "description": "The return a supplier paid back.",
         "key": "return",
+        "optional": true
+      },
+      {
+        "name": "pay_txr_fk",
+        "label": "Tax return",
+        "type": "integer",
+        "description": "Return this payment settles.",
+        "key": "taxreturn",
         "optional": true
       },
       {
@@ -4522,6 +5187,112 @@
     ]
   },
   {
+    "route": "tax_returns",
+    "table": "tax_return_txr",
+    "fields": [
+      {
+        "name": "txr_id",
+        "label": "Tax return ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "txr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "txr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What you call this return.",
+        "limit": 80,
+        "default": "Sales tax"
+      },
+      {
+        "name": "txr_until",
+        "label": "Period ends",
+        "type": "date",
+        "description": "Last day of the period. Everything up to this day that no earlier return has is part of it.",
+        "default": "$lastMonthEnd",
+        "unique": true
+      },
+      {
+        "name": "txr_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A filed return is final. It is settled once the tax is paid.",
+        "enum": [
+          "Draft",
+          "Filed",
+          "Settled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "txr_filed",
+        "label": "Filed on",
+        "type": "date",
+        "description": "Day the return was filed. The entry has this date.",
+        "optional": true
+      },
+      {
+        "name": "txr_reference",
+        "label": "Confirmation number",
+        "type": "string",
+        "description": "Number the tax office gave.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "txr_net",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax charged less tax to reclaim. Negative when the tax office owes you.",
+        "formula": "sum(jln_credit) - sum(jln_debit)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "txr_owed",
+        "label": "To pay",
+        "type": "number",
+        "description": "Tax you owe for this period.",
+        "formula": "max(txr_net, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "txr_refund",
+        "label": "To receive",
+        "type": "number",
+        "description": "Tax the office owes you for this period.",
+        "formula": "max(0 - txr_net, 0)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "txr_paid",
+        "label": "Settled",
+        "type": "number",
+        "description": "Payments recorded for this return.",
+        "formula": "sum(pay_amount)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "txr_balance",
+        "label": "Still open",
+        "type": "number",
+        "description": "What is left to pay or to receive.",
+        "formula": "txr_owed + txr_refund - txr_paid",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
     "route": "postings",
     "table": "journal_entry_jrn",
     "fields": [
@@ -4635,6 +5406,14 @@
         "optional": true
       },
       {
+        "name": "jrn_txr_fk",
+        "label": "Tax return",
+        "type": "integer",
+        "description": "Return this entry settles.",
+        "key": "taxreturn",
+        "optional": true
+      },
+      {
         "name": "jrn_bkl_fk",
         "label": "Bank line",
         "type": "integer",
@@ -4721,6 +5500,38 @@
         "unit": "USD",
         "signed": true,
         "formula": "jln_debit - jln_credit"
+      },
+      {
+        "name": "jln_txc_fk",
+        "label": "Tax code",
+        "type": "integer",
+        "description": "Code behind a line for tax.",
+        "optional": true
+      },
+      {
+        "name": "jln_net",
+        "label": "Taxed amount",
+        "type": "number",
+        "description": "Amount the tax was calculated on. Negative when a sale or a purchase is taken back.",
+        "default": 0,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "jln_settles",
+        "label": "Settles a tax return",
+        "type": "boolean",
+        "description": "Yes when this line moves filed tax to the amount you pay.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "jln_txr_filed_fk",
+        "label": "Tax return",
+        "type": "integer",
+        "description": "Return that this line was filed with.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "jln_bkl_cleared_fk",

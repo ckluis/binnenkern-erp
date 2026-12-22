@@ -92,8 +92,10 @@ func TestSupplierReturns(t *testing.T) {
 
 	// Tax that cannot be reclaimed is part of the cost, in stock and in an
 	// expense alike. The tablet costs 700 plus 10%, the freight 50 plus 10%.
+	as("admin")
+	ten, high := a.taxCode("Reduced 10%", "10"), a.taxCode("High 21%", "21")
 	as("buyer")
-	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Taxed","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":10,"pul_price":700,"pul_rate":10},{"pul_name":"Freight","pul_quantity":1,"pul_price":50,"pul_rate":10,"pul_lac_fk":6000}]}`, 200),
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Taxed","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":10,"pul_price":700,"pul_txc_fk":`+ten+`},{"pul_name":"Freight","pul_quantity":1,"pul_price":50,"pul_txc_fk":`+ten+`,"pul_lac_fk":6000}]}`, 200),
 		`"pur_subtotal":7050`, `"pur_tax":705`, `"pur_amount":7755`, `"pur_reclaim":false`)
 	as("lead")
 	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":1}`, 200)
@@ -147,7 +149,7 @@ func TestSupplierReturns(t *testing.T) {
 	// Uneven amounts returned one by one still add up to the bill.
 	as("buyer")
 	a.do("PATCH", "/api/suppliers/2", `{"sup_version":1,"sup_reclaim":true}`, 200)
-	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Cables","pur_sup_fk":2,"purchase_lines":[{"pul_prd_fk":9,"pul_quantity":3,"pul_price":0.33,"pul_rate":21}]}`, 200), `"pur_tax":0.21`, `"pur_amount":1.2`, `"pur_reclaim":true`)
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Cables","pur_sup_fk":2,"purchase_lines":[{"pul_prd_fk":9,"pul_quantity":3,"pul_price":0.33,"pul_txc_fk":`+high+`}]}`, 200), `"pur_tax":0.21`, `"pur_amount":1.2`, `"pur_reclaim":true`)
 	as("lead")
 	a.do("POST", "/api/actions/approve_purchase", `{"id":9,"version":1}`, 200)
 	as("ops")
