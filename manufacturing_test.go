@@ -113,70 +113,70 @@ func TestManufacturing(t *testing.T) {
 
 	// A new version is a draft until somebody activates it.
 	a.perform("revise_bom", "boms", "3", "", 200)
-	is("boms/5", "bom_number", 3, "bom_status", "Draft")
+	is("boms/6", "bom_number", 3, "bom_status", "Draft")
 	is("products/12", "prd_bom_usual_fk", 3)
 	a.do("POST", "/api/boms", `{"bom_name":"Loop","bom_prd_made_fk":14,"bom_lines":[{"bml_prd_fk":14,"bml_quantity":1}]}`, 422)
 	has(t, a.do("POST", "/api/boms", `{"bom_name":"Loop","bom_prd_made_fk":14,"bom_lines":[{"bml_prd_fk":11,"bml_quantity":1}]}`, 422), "cannot be a part here")
-	a.perform("activate_bom", "boms", "5", "", 200)
+	a.perform("activate_bom", "boms", "6", "", 200)
 	is("boms/3", "bom_status", "Retired")
-	is("products/12", "prd_bom_usual_fk", 5)
-	a.do("PATCH", "/api/boms/5", fmt.Sprintf(`{"bom_version":%v,"bom_quantity":2}`, a.one("/api/boms/5")["bom_version"]), 422)
+	is("products/12", "prd_bom_usual_fk", 6)
+	a.do("PATCH", "/api/boms/6", fmt.Sprintf(`{"bom_version":%v,"bom_quantity":2}`, a.one("/api/boms/6")["bom_version"]), 422)
 	// Retiring the only one stops it, and it can come back.
-	a.perform("retire_bom", "boms", "5", "", 200)
+	a.perform("retire_bom", "boms", "6", "", 200)
 	is("products/12", "prd_bom_usual_fk", nil, "prd_made", false)
-	a.perform("activate_bom", "boms", "5", "", 200)
-	is("products/12", "prd_bom_usual_fk", 5, "prd_made", true)
+	a.perform("activate_bom", "boms", "6", "", 200)
+	is("products/12", "prd_bom_usual_fk", 6, "prd_made", true)
 
 	// Plan ten control boxes. The order copies the version of today.
 	a.perform("make_product", "products", "12", `,"wor_quantity":10,"wor_start":"`+today+`","wor_due":"2027-02-01"`, 200)
-	is("works/5", "wor_status", "Planned", "wor_bom_fk", 5, "wor_quantity", 10)
-	work := a.one("/api/works/5")
+	is("works/6", "wor_status", "Planned", "wor_bom_fk", 6, "wor_quantity", 10)
+	work := a.one("/api/works/6")
 	if len(work["work_materials"].([]any)) != 4 || len(work["work_operations"].([]any)) != 2 {
 		t.Fatal(work)
 	}
-	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`"`, 409)
-	a.perform("replan_work", "works", "5", `,"wor_quantity":4,"wor_start":"`+today+`","wor_due":"2027-02-01"`, 200)
-	is("works/5", "wor_missing", 23)
-	if !a.inbox().has("works_to_release/5") {
+	a.perform("issue_materials", "works", "6", `,"mis_date":"`+today+`"`, 409)
+	a.perform("replan_work", "works", "6", `,"wor_quantity":4,"wor_start":"`+today+`","wor_due":"2027-02-01"`, 200)
+	is("works/6", "wor_missing", 23)
+	if !a.inbox().has("works_to_release/6") {
 		t.Fatal("nobody is asked to release the work")
 	}
-	a.perform("release_work", "works", "5", "", 200)
+	a.perform("release_work", "works", "6", "", 200)
 
 	// Reserved materials are kept from everybody else, and used first.
-	a.perform("reserve_work", "works", "5", "", 200)
-	is("works/5", "wor_reserved", 23, "wor_unreserved", 0)
+	a.perform("reserve_work", "works", "6", "", 200)
+	is("works/6", "wor_reserved", 23, "wor_unreserved", 0)
 	agrees()
-	a.perform("unreserve_work", "works", "5", "", 200)
-	is("works/5", "wor_reserved", 0)
-	a.perform("reserve_work", "works", "5", "", 200)
-	psu := line("work_materials", "wom_wor_fk", "wom_prd_fk", "15", 5)
-	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_quantity":1}]`, 200)
-	is("works/5", "wor_status", "In progress", "wor_missing", 22, "wor_reserved", 22, "wor_material", 24.5)
+	a.perform("unreserve_work", "works", "6", "", 200)
+	is("works/6", "wor_reserved", 0)
+	a.perform("reserve_work", "works", "6", "", 200)
+	psu := line("work_materials", "wom_wor_fk", "wom_prd_fk", "15", 6)
+	a.perform("issue_materials", "works", "6", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_quantity":1}]`, 200)
+	is("works/6", "wor_status", "In progress", "wor_missing", 22, "wor_reserved", 22, "wor_material", 24.5)
 	agrees()
-	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`"`, 200)
-	is("works/5", "wor_missing", 0, "wor_reserved", 0)
+	a.perform("issue_materials", "works", "6", `,"mis_date":"`+today+`"`, 200)
+	is("works/6", "wor_missing", 0, "wor_reserved", 0)
 	agrees()
-	a.perform("return_materials", "works", "5", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_returned":9}]`, 422)
-	a.perform("return_materials", "works", "5", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_returned":1}]`, 200)
-	is("works/5", "wor_missing", 1)
+	a.perform("return_materials", "works", "6", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_returned":9}]`, 422)
+	a.perform("return_materials", "works", "6", `,"mis_date":"`+today+`","material_issue_lines":[{"mil_wom_fk":`+psu+`,"mil_returned":1}]`, 200)
+	is("works/6", "wor_missing", 1)
 	agrees()
-	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`"`, 200)
-	material := a.one("/api/works/5")["wor_material"].(float64)
+	a.perform("issue_materials", "works", "6", `,"mis_date":"`+today+`"`, 200)
+	material := a.one("/api/works/6")["wor_material"].(float64)
 
 	// People at the workshop see no costs and only their own clock.
 	as("shop")
-	page := a.get("/shop") + a.get("/works/5") + a.get("/api/works/5")
+	page := a.get("/shop") + a.get("/works/6") + a.get("/api/works/6")
 	for _, x := range []string{"Real cost", "Cost per unit", `"wor_spent"`, `"wom_cost"`, `"wop_rate"`, "$"} {
 		if strings.Contains(page, x) {
 			t.Fatalf("the workshop sees %s", x)
 		}
 	}
-	first, second := line("work_operations", "wop_wor_fk", "wop_name", "Assemble", 5), line("work_operations", "wop_wor_fk", "wop_name", "Test", 5)
-	a.perform("start_work", "works", "5", `,"wtm_wop_fk":3`, 422)
-	a.perform("start_work", "works", "5", `,"wtm_wop_fk":`+first, 200)
+	first, second := line("work_operations", "wop_wor_fk", "wop_name", "Assemble", 6), line("work_operations", "wop_wor_fk", "wop_name", "Test", 6)
+	a.perform("start_work", "works", "6", `,"wtm_wop_fk":3`, 422)
+	a.perform("start_work", "works", "6", `,"wtm_wop_fk":`+first, 200)
 	clock := ""
 	for _, x := range a.rows("work_times") {
-		if x["wtm_status"] == "Running" && x["wtm_wor_fk"] == 5.0 {
+		if x["wtm_status"] == "Running" && x["wtm_wor_fk"] == 6.0 {
 			clock = fmt.Sprint(x["wtm_id"])
 		}
 	}
@@ -188,30 +188,30 @@ func TestManufacturing(t *testing.T) {
 	a.do("GET", "/api/work_times/"+clock, "", 404)
 	a.do("POST", "/api/actions/stop_work", `{"id":`+clock+`,"version":1,"wtm_good":1,"wtm_rejected":0,"wtm_final":true}`, 404)
 	as("make")
-	has(t, a.perform("finish_work", "works", "5", `,"out_date":"`+today+`","out_good":4,"out_rejected":0`, 422), "Somebody still works on this order")
+	has(t, a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":4,"out_rejected":0`, 422), "Somebody still works on this order")
 	as("shop")
 	a.perform("stop_work", "work_times", clock, `,"wtm_good":4,"wtm_rejected":0,"wtm_final":true,"wtm_hours":2`, 200)
-	is("works/5", "wor_hours", 2, "wor_work", 96, "wor_running", 0)
+	is("works/6", "wor_hours", 2, "wor_work", 96, "wor_running", 0)
 	agrees()
-	a.perform("log_work", "works", "5", `,"wtm_wop_fk":`+second+`,"wtm_date":"`+today+`","wtm_hours":0.5,"wtm_good":3,"wtm_rejected":1,"wtm_final":true`, 200)
-	is("works/5", "wor_steps", 0, "wor_ready", 3, "wor_lost", 1)
-	if !a.inbox().has("works_to_finish/5") {
+	a.perform("log_work", "works", "6", `,"wtm_wop_fk":`+second+`,"wtm_date":"`+today+`","wtm_hours":0.5,"wtm_good":3,"wtm_rejected":1,"wtm_final":true`, 200)
+	is("works/6", "wor_steps", 0, "wor_ready", 3, "wor_lost", 1)
+	if !a.inbox().has("works_to_finish/6") {
 		t.Fatal("nobody puts the units into stock")
 	}
 
 	// A part goes into stock at its share of the cost, the last unit takes the rest.
 	as("admin")
-	spent := a.one("/api/works/5")["wor_spent"].(float64)
+	spent := a.one("/api/works/6")["wor_spent"].(float64)
 	if spent <= material+96 {
 		t.Fatal("the test station costs nothing")
 	}
 	held, scrap := a.account(1200), a.account(5400)
 	as("shop")
-	a.perform("finish_work", "works", "5", `,"out_date":"`+today+`","out_good":2,"out_rejected":0`, 200)
-	is("works/5", "wor_status", "In progress", "wor_finished", 2, "wor_remaining", 2)
+	a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":2,"out_rejected":0`, 200)
+	is("works/6", "wor_status", "In progress", "wor_finished", 2, "wor_remaining", 2)
 	agrees()
-	a.perform("finish_work", "works", "5", `,"out_date":"`+today+`","out_good":1,"out_rejected":1`, 200)
-	is("works/5", "wor_status", "Finished", "wor_finished", 3, "wor_rejected", 1, "wor_wip", 0, "wor_ended", today)
+	a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":1,"out_rejected":1`, 200)
+	is("works/6", "wor_status", "Finished", "wor_finished", 3, "wor_rejected", 1, "wor_wip", 0, "wor_ended", today)
 	agrees()
 	as("admin")
 	if got := a.account(1200) - held + a.account(5400) - scrap; math.Abs(got-spent) > .001 {
@@ -252,11 +252,11 @@ func TestManufacturing(t *testing.T) {
 	}
 	a.perform("make_order", "orders", order, "", 200)
 	a.perform("make_order", "orders", order, "", 409)
-	is("works/6", "wor_sor_fk", order, "wor_prd_made_fk", 11, "wor_due", "2027-03-01")
-	if strings.Contains(a.get("/works/6")+a.get("/api/works/6"), "wor_planned\"") {
+	is("works/7", "wor_sor_fk", order, "wor_prd_made_fk", 11, "wor_due", "2027-03-01")
+	if strings.Contains(a.get("/works/7")+a.get("/api/works/7"), "wor_planned\"") {
 		t.Fatal("fulfillment sees what work costs")
 	}
-	a.do("POST", "/api/actions/release_work", `{"id":6,"version":1}`, 403)
+	a.do("POST", "/api/actions/release_work", `{"id":7,"version":1}`, 403)
 
 	// Planning works through every level, and a buyer turns it into a purchase.
 	as("make")
@@ -276,13 +276,13 @@ func TestManufacturing(t *testing.T) {
 	has(t, a.get("/capacity"), "Assembly bench", "When each order is done")
 	has(t, a.get("/production"), "Cost against plan", "Control box")
 	has(t, a.get("/home"), "To release", "Workshop, next 7 days")
-	has(t, a.get("/print/works/6"), "Work order", "WOR-6", "Taken")
+	has(t, a.get("/print/works/7"), "Work order", "WOR-7", "Taken")
 	as("shop")
-	has(t, a.get("/print/works/6"), "WOR-6")
+	has(t, a.get("/print/works/7"), "WOR-7")
 
 	// Finance sees the cost and the entries, and leaves the plans alone.
 	as("finance")
-	has(t, a.get("/works/5"), "Real cost", "JRN-")
+	has(t, a.get("/works/6"), "Real cost", "JRN-")
 	a.do("POST", "/api/actions/set_cost", `{"id":12,"version":1,"prd_cost":1}`, 403)
 }
 

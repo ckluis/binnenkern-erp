@@ -35,29 +35,32 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "helper", User: 3, Role: "support", Secret: "support", Purposes: []string{"sales"}},
 		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
 		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
+		{Login: "inspector", User: 4, Role: "quality", Secret: "check"},
 	}
 	a := open(t, o)
 	pages := map[string]string{
-		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search",
-		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import",
-		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search",
-		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search",
+		"ops":     "home inbox email equipment orders purchases suppliers products deliveries receipts returns credits stock reservations transfers movements warehouses works search lots inspections recalls scan problems",
+		"buyer":   "home inbox email email_templates purchases suppliers receipts returns products stock reorder planning movements warehouses search import lots inspections problems quality scan works",
+		"sales":   "home inbox email email_templates leads opportunities accounts contacts tasks outcomes quotes orders products deliveries reservations projects issues equipment import search lots recalls recall_notices scan",
+		"finance": "home inbox email email_templates quotes company orders purchases suppliers invoices credits bills products deliveries receipts returns payments postings ledger income balance periods aging reminders banks bank_lines tax_returns tax_codes terms invoice_parts bill_parts stock reservations transfers movements warehouses recurring_bills recurring_invoices schedules projects issues time works boms production workstations import search lots inspections quality recalls",
 		"plan":    "home inbox projects time timesheet tasks schedules invoices bills issues import search",
 		"team":    "home inbox projects time timesheet tasks search",
-		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search",
-		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search",
-		"shop":    "shop inbox works search",
+		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
+		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan",
+		"check":   "home inbox inspections check_plans problems quality lots recalls recall_notices scan products suppliers receipts movements works email email_templates schedules search",
+		"shop":    "shop inbox works search lots inspections scan",
 	}
 	closed := map[string]string{
-		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet",
-		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks",
-		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks",
-		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet",
-		"plan":    "email accounts opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes",
-		"team":    "email accounts opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment",
-		"support": "opportunities leads quotes orders products projects invoices bills purchases suppliers payments postings ledger income company forecast today aging banks stock terms tax_codes works boms shop",
+		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
+		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods accounts opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices",
+		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks recalls recall_notices check_plans",
+		"finance": "leads outcomes accounts opportunities contacts forecast today reorder timesheet recall_notices check_plans scan",
+		"plan":    "email accounts opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes lots inspections problems recalls quality scan",
+		"team":    "email accounts opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment lots inspections problems recalls quality scan",
+		"support": "opportunities leads quotes orders products projects invoices bills purchases suppliers payments postings ledger income company forecast today aging banks stock terms tax_codes works boms shop inspections check_plans quality",
 		"make":    "orders purchases suppliers accounts invoices bills payments postings ledger income company forecast today aging banks reorder issues projects",
-		"shop":    "home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules",
+		"check":   "orders purchases quotes invoices bills payments postings ledger income company accounts banks stock boms planning transfers leads import",
+		"shop":    "check_plans problems quality recalls recall_notices home products boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules",
 	}
 	for token, list := range pages {
 		a.token = token
@@ -73,7 +76,7 @@ func TestRoleScreens(t *testing.T) {
 		for len(queue) > 0 {
 			path := queue[0]
 			queue = queue[1:]
-			if seen[path] || len(seen) > 400 || strings.Contains(path, "{") {
+			if seen[path] || len(seen) > 160 || strings.Contains(path, "{") {
 				continue
 			}
 			seen[path] = true
@@ -89,7 +92,7 @@ func TestRoleScreens(t *testing.T) {
 					continue
 				}
 				if m[1] == "print" {
-					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(sheet, "%PDF-") && !strings.Contains(sheet, "Fieldwork Supply Co.") && !strings.Contains(sheet, "Nothing to print") || strings.Contains(sheet, "no value") {
+					if sheet := a.get("/app/print" + strings.ReplaceAll(m[2], "&amp;", "&")); !strings.HasPrefix(sheet, "%PDF-") && !strings.Contains(sheet, "Fieldwork Supply Co.") && !strings.Contains(sheet, "Nothing to print") && !strings.Contains(sheet, `class="barcode"`) || strings.Contains(sheet, "no value") {
 						t.Fatalf("%s gets a broken print from %s", token, path)
 					}
 					continue

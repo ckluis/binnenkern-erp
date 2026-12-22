@@ -79,7 +79,7 @@ func TestWarehouses(t *testing.T) {
 
 	// What one order reserves, another cannot take.
 	has(t, a.get("/orders/6"), "Stock for this order", "Free in Main warehouse")
-	has(t, a.act("reserve_order", 6, `,"reservation_lines":[{"rsl_sol_fk":15,"rsl_quantity":6}]`, 422), "cannot go below zero")
+	has(t, a.act("reserve_order", 6, `,"reservation_lines":[{"rsl_sol_fk":15,"rsl_quantity":6}]`, 422), "reserved or on hold")
 	has(t, a.act("reserve_order", 6, `,"reservation_lines":[{"rsl_sol_fk":16,"rsl_quantity":26}]`, 422), "cannot go below zero")
 	has(t, a.act("reserve_order", 6, "", 200), `"sor_reserved":30`)
 	a.placesAgree()
@@ -89,7 +89,7 @@ func TestWarehouses(t *testing.T) {
 	a.act("reserve_order", id, "", 409)
 	a.act("book_order", id, "", 200)
 	a.act("release_order", id, "", 200)
-	has(t, a.act("deliver_order", id, fmt.Sprintf(`,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":%d,"dll_quantity":10}]`, line), 422), "cannot go below zero")
+	has(t, a.act("deliver_order", id, fmt.Sprintf(`,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":%d,"dll_quantity":10}]`, line), 422), "reserved or on hold")
 	// Without quantities it takes the five that are free.
 	has(t, a.act("deliver_order", id, `,"dlv_date":"2026-12-21"`, 200), `"sor_remaining":5`, `"sor_status":"Released"`)
 	a.act("reserve_order", id, "", 422)
@@ -105,7 +105,7 @@ func TestWarehouses(t *testing.T) {
 	a.placesAgree()
 
 	// A delivery uses up what was reserved, and reserved goods cannot move away.
-	has(t, a.act("move_order", 6, `,"sor_whs_fk":3`, 422), "cannot go below zero")
+	has(t, a.act("move_order", 6, `,"sor_whs_fk":3`, 422), "reserved or on hold")
 	has(t, a.act("deliver_order", 6, `,"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":16,"dll_quantity":10}]`, 200), `"sor_reserved":20`)
 	a.placesAgree()
 	has(t, a.act("unreserve_order", 6, "", 200), `"sor_reserved":0`)
@@ -167,7 +167,7 @@ func TestTransfers(t *testing.T) {
 	worth := a.stockAgrees()
 	send(1, 3, 1, "30", 200)
 	// Forty of the sixty bays are reserved.
-	has(t, a.act("send_transfer", 4, `,"trf_date":"2026-12-21"`, 422), "cannot go below zero")
+	has(t, a.act("send_transfer", 4, `,"trf_date":"2026-12-21"`, 422), "reserved or on hold")
 	has(t, a.act("cancel_transfer", 4, "", 200), `"trf_status":"Cancelled"`)
 	send(1, 3, 1, "20", 200)
 	has(t, a.act("send_transfer", 5, `,"trf_date":"2026-12-21"`, 200), `"trf_status":"In transit"`)

@@ -1,0 +1,1 @@
+{{if eq .inl_kind "Measure"}}{{$u := coalesce .inl_unit ""}}{{if and (not (same .inl_low nil)) (not (same .inl_high nil))}}{{plain .inl_low}} to {{plain .inl_high}} {{$u}}{{else if not (same .inl_low nil)}}At least {{plain .inl_low}} {{$u}}{{else if not (same .inl_high nil)}}At most {{plain .inl_high}} {{$u}}{{else}}Any value {{$u}}{{end}}{{end}}

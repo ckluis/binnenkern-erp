@@ -1,0 +1,17 @@
+{{$x := .}}{{$id := .lot_id}}{{$h := numberHistory "numbers" $id}}{{$t := numberTrail "numbers" $id}}{{$one := same .lot_kind "Serial"}}{{$prd := record "products" .lot_prd_fk}}{{$soon := false}}{{with .lot_expiry}}{{$soon = le . (today 30)}}{{end}}
+<div class="doc"><header class="dochead"><div class="docid"><span class="docnum">LOT-{{lot_id}}</span>{{template "document-state" (dict "route" "lots" "row" .)}}</div>
+<div class="doctitle"><div><h1>{{lot_name}}</h1><p>{{if $one}}Serial number{{else}}Batch{{end}} of {{if may "open" "products"}}<a data-open href="/products/{{lot_prd_fk}}">{{recordTitle "products" .lot_prd_fk}}</a>{{else}}{{recordTitle "products" .lot_prd_fk}}{{end}}</p></div>
+<div class="docactions">{{if printable "lots"}}<a class="outline" href="/print/lots/{{lot_id}}">{{template "icon-print"}}Label</a>{{end}}{{range words "expire_lot block_lot release_lot recall_lot"}}{{template "document-actions" (dict "route" "lots" "id" $id "only" .)}}{{end}}</div></div>
+<dl class="figures three"><div><dt>In stock</dt><dd>{{plain .lot_onhand}}</dd><small>{{if same .lot_onhand 0}}Nothing left with us{{else if eq .lot_status "Available"}}Can be used{{else}}On hold{{end}}</small></div>
+<div><dt>Expires</dt><dd {{if $soon}}class="doclate"{{end}}>{{with .lot_expiry}}{{fullDate .}}{{else}}Never{{end}}</dd><small>{{with .lot_expiry}}{{if lt . (today 0)}}The date has passed{{else}}In {{daysSince (today 0) .}} days{{end}}{{else}}No date set{{end}}</small></div>
+<div><dt>First seen</dt><dd>{{fullDate .lot_since}}</dd><small>{{len $h.rows}} movements</small></div></dl></header>
+{{with .lot_note}}<p class="notes hold">{{.}}</p>{{end}}
+<div class="docgrid"><section class="docmain">
+{{with $h.places}}<h4 class="sub first">Where it is</h4><div class="sheet"><table class="lines"><tbody>{{range .}}<tr><td class="wide">{{with .place}}{{recordTitle "warehouses" .bin_whs_fk}}{{else}}In stock{{end}}</td><td class="num strong">{{plain .quantity}}</td></tr>{{end}}</tbody></table></div>{{end}}
+{{template "number-history" $h}}
+{{template "number-trail" (dict "title" "Went into" "rows" $t.into)}}{{template "number-trail" (dict "title" "Made from" "rows" $t.from)}}</section>
+<aside class="docside">{{if resource "accounts"}}{{$who := where (related "trc_lot_fk" $id) "trc_acc_fk" "present"}}{{with subtotals $who "trc_acc_fk" "trc_net"}}{{$any := false}}{{range .}}{{if gt .trc_net 0.0}}{{$any = true}}{{end}}{{end}}{{if $any}}<section class="block"><h4>Customers who have it</h4>{{range .}}{{if gt .trc_net 0.0}}<a class="related" {{if may "open" "accounts"}}data-open href="/accounts/{{trc_acc_fk}}"{{end}}>{{template "icon-accounts"}}<span>{{recordTitle "accounts" .trc_acc_fk}}</span><small>{{plain .trc_net}}</small></a>{{end}}{{end}}</section>{{end}}{{end}}{{end}}
+{{if resource "recalls"}}{{with related "rca_lot_fk" $id}}<section class="block"><h4>Recalls</h4>{{range .}}<a class="related" {{if may "open" "recalls"}}data-open href="/recalls/{{rca_id}}"{{end}}>{{template "icon-back"}}<span>{{rca_name}}</span><small>{{rca_status}}</small></a>{{end}}</section>{{end}}{{end}}
+{{if resource "problems"}}{{template "problem-list" (dict "rows" (related "prb_lot_fk" $id))}}{{end}}
+{{if resource "equipment"}}{{template "equipment-list" (dict "rows" (related "eqp_lot_fk" $id))}}{{end}}
+<task-about></task-about><files-view></files-view><talk-view></talk-view><activity-timeline></activity-timeline></aside></div></div>

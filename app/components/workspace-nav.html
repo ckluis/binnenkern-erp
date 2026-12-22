@@ -42,9 +42,18 @@
 {{if may "open" "boms"}}<a href="/boms">{{template "icon-list"}}Bills of materials</a>{{end}}
 {{if may "open" "workstations"}}<a href="/workstations">{{template "icon-home"}}Workstations</a>{{end}}
 {{if may "open" "production"}}<a href="/production">{{template "icon-reports"}}Production figures</a>{{end}}
-{{if or (may "open" "products") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
+{{if or (may "open" "inspections") (may "open" "problems") (may "open" "recalls") (may "open" "quality")}}<h5>Quality</h5>{{end}}
+{{if may "open" "inspections"}}<a href="/inspections?scope=open">{{template "icon-check"}}Inspections<b data-region="to-inspect" title="To inspect">{{with tally "inspections" "open"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "problems"}}<a href="/problems">{{template "icon-support"}}Problems<b data-region="problems-new" title="Nobody has taken">{{with tally "problems" "new"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "recalls"}}<a href="/recalls">{{template "icon-back"}}Recalls</a>{{end}}
+{{if may "open" "recall_notices"}}<a href="/recall_notices">{{template "icon-mail"}}Recall letters<b data-region="notices" title="To send">{{with tally "recall_notices" "to_send"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "check_plans"}}<a href="/check_plans">{{template "icon-list"}}Checklists</a>{{end}}
+{{if may "open" "quality"}}<a href="/quality">{{template "icon-reports"}}Quality figures</a>{{end}}
+{{if or (may "open" "products") (may "open" "lots") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "lots"}}<a href="/lots?scope=in_stock">{{template "icon-tag"}}Batches &amp; serials</a>{{end}}
+{{if may "open" "scan"}}<a href="/scan">{{template "icon-scan"}}Scan</a>{{end}}
 {{if may "open" "reorder"}}<a href="/reorder">{{template "icon-tasks"}}Reorder</a>{{end}}
 {{if may "open" "reservations"}}<a href="/reservations">{{template "icon-star"}}Reservations</a>{{end}}
 {{if may "open" "transfers"}}<a href="/transfers">{{template "icon-right"}}Transfers<b data-region="transit" title="In transit">{{with tally "transfers" "in_transit"}}{{.}}{{end}}</b></a>{{end}}

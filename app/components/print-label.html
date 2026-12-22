@@ -1,0 +1,1 @@
+{{$x := .}}{{$prd := record "products" .lot_prd_fk}}<section class="labels">{{range spares 12 0}}<div class="label bk-keep"><strong>{{recordTitle "products" $x.lot_prd_fk}}</strong>{{barcode $x.lot_name}}<p class="code">{{$x.lot_name}}</p><p>{{with $prd}}{{prd_code}}{{end}}{{with $x.lot_expiry}} · Use by {{fullDate .}}{{end}}</p></div>{{end}}</section>

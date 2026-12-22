@@ -1,0 +1,4 @@
+{{$us := single "company"}}{{template "print-head" (dict "name" "Product recall" "number" .number "mark" "")}}
+<section data-columns="3 2" class="parties"><div><h2>For</h2><strong>{{recordTitle "accounts" .rcn_acc_fk}}</strong>{{with .rcn_address}}<p class="address">{{.}}</p>{{end}}</div><dl><dt>Date</dt><dd>{{fullDate .rcn_date}}</dd><dt>Product</dt><dd>{{recordTitle "products" .rcn_prd_fk}}</dd><dt>Number</dt><dd>{{recordTitle "lots" .rcn_lot_fk}}</dd><dt>You received</dt><dd>{{plain .rcn_quantity}}</dd></dl></section>
+<div class="letter"><p>Dear customer,</p><p>We are calling back the goods named above. Please stop using them now.</p><p class="address">{{rcn_text}}</p><p>We are sorry for the trouble. Please tell us when you have done this.</p></div>
+{{if $us}}{{with $us.cpy_contact}}<section data-tint class="words pay bk-keep"><h2>How to reach us</h2><p>{{.}}</p></section>{{end}}{{end}}

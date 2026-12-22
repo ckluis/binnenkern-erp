@@ -63,6 +63,11 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Planning:** see what to make and what to buy, by when and why, for all open orders and every level of parts. Turn a row into a work order or a purchase request.
 - **Capacity:** see how full each workstation is per day, counting its opening hours, and when each order will be done. *Production figures* compares output, hours and cost with the plan.
 - **Shop floor:** people in the workshop get one page with the work they can do now, large buttons for a phone, and no costs.
+- **Batches and serial numbers:** follow a product by batch or by serial number, with an expiry date. Choose, type or scan the numbers when goods arrive, leave, move, come back, are counted or go into work. The batch that expires first is suggested. Each number shows its way from the supplier to the customer, what it was made from and what it went into.
+- **Recalls:** block a batch, or recall it and get a letter for every customer who still has units. Email or print the letters and note the answers. A serial number stays with the customer's equipment, so support sees it on an issue.
+- **Quality:** give a product a checklist with measured limits and yes or no checks, for receipt, after production or before delivery. Goods stay on hold until somebody accepts them. Rejected units are used anyway or scrapped with a journal entry, and each rejection opens a problem with a cause, a fix and an owner. *Quality figures* compares suppliers and products.
+- **Work done by a supplier:** send your materials to a supplier, see what is there, and receive the result at the cost of the materials and the work. The bill for the work waits as a draft.
+- **Scanning and labels:** find a product, a number or a document by its code, with the camera of a phone or a hand scanner. Print labels with a bar code.
 - **Stock movements:** one list of every unit in or out, with its warehouse, value and source. Filter it by product, warehouse or date.
 - **Accounting:** a chart of accounts, journal entries with any number of lines that must balance, reversals, account statements and a trial balance.
 - **Financial statements:** a profit and loss statement and a balance sheet for any month, quarter or year, next to the period before. Every amount opens the entries behind it.

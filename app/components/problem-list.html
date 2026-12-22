@@ -1,0 +1,1 @@
+{{with .rows}}<section class="block"><h4>Quality problems <span class="quiet">{{len .}}</span></h4>{{range $i, $x := orderBy . "-prb_date"}}{{if lt $i 8}}<a class="related" {{if may "open" "problems"}}data-open href="/problems/{{prb_id}}"{{end}}>{{template "icon-support"}}<span>{{prb_name}}</span><small>{{prb_status}}</small></a>{{end}}{{end}}</section>{{end}}

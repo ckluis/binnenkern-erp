@@ -467,7 +467,9 @@
     "task-board": "Task board",
     "plan-view": "Timeline",
     "week-sheet": "Timesheet for a week",
-    "project-detail": "Project overview"
+    "project-detail": "Project overview",
+    "number-history": "History of a number",
+    "inspection-sheet": "Checklist"
   },
   "Aliases": {
     "/app/": "/opportunities",
@@ -894,6 +896,22 @@
         },
         {
           "Field": "sor_to_make",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_check": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_to_check",
           "Op": "not",
           "Values": [
             "0"
@@ -1648,6 +1666,25 @@
             "0"
           ]
         }
+      ],
+      "tracked": [
+        {
+          "Field": "prd_track",
+          "Op": "eq",
+          "Values": [
+            "Batch",
+            "Serial"
+          ]
+        }
+      ],
+      "held": [
+        {
+          "Field": "prd_held",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "credits": {
@@ -2074,6 +2111,15 @@
       "here": [
         {
           "Field": "bin_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "held": [
+        {
+          "Field": "bin_held",
           "Op": "not",
           "Values": [
             "0"
@@ -3132,6 +3178,28 @@
             "today"
           ]
         }
+      ],
+      "single": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "eqp_quantity",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "numbered": [
+        {
+          "Field": "eqp_lot_fk",
+          "Op": "present"
+        }
       ]
     },
     "workstations": {
@@ -3537,6 +3605,69 @@
             "last365days"
           ]
         }
+      ],
+      "outside": [
+        {
+          "Field": "wor_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        }
+      ],
+      "to_send": [
+        {
+          "Field": "wor_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "wor_missing",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "with_supplier": [
+        {
+          "Field": "wor_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        }
+      ],
+      "inside": [
+        {
+          "Field": "wor_sup_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        }
       ]
     },
     "work_materials": {
@@ -3689,6 +3820,563 @@
       "year": [
         {
           "Field": "out_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ]
+    },
+    "lots": {
+      "available": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Available"
+          ]
+        }
+      ],
+      "held": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "In inspection",
+            "Blocked",
+            "Recalled",
+            "Rejected",
+            "Expired"
+          ]
+        }
+      ],
+      "in_stock": [
+        {
+          "Field": "lot_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "expiring": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Available"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "lot_expiry",
+          "Op": "present"
+        },
+        {
+          "Field": "lot_expiry",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ],
+      "past": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Available"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "lot_expiry",
+          "Op": "present"
+        },
+        {
+          "Field": "lot_expiry",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Blocked",
+            "Recalled",
+            "Rejected"
+          ]
+        }
+      ],
+      "expired": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Expired"
+          ]
+        }
+      ],
+      "stopped": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Blocked",
+            "Recalled",
+            "Rejected",
+            "Expired"
+          ]
+        }
+      ],
+      "checking": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "In inspection"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected"
+          ]
+        }
+      ],
+      "recallable": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Available",
+            "Blocked",
+            "Rejected",
+            "Expired",
+            "In inspection"
+          ]
+        },
+        {
+          "Field": "lot_open",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "serials": [
+        {
+          "Field": "lot_kind",
+          "Op": "eq",
+          "Values": [
+            "Serial"
+          ]
+        }
+      ],
+      "batches": [
+        {
+          "Field": "lot_kind",
+          "Op": "eq",
+          "Values": [
+            "Batch"
+          ]
+        }
+      ],
+      "rejected_here": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "lot_places": {
+      "kept": [
+        {
+          "Field": "lpl_state",
+          "Op": "eq",
+          "Values": [
+            "Blocked",
+            "Recalled",
+            "Expired"
+          ]
+        }
+      ],
+      "here": [
+        {
+          "Field": "lpl_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "traces": {
+      "customers": [
+        {
+          "Field": "trc_acc_fk",
+          "Op": "present"
+        }
+      ]
+    },
+    "recalls": {
+      "open": [
+        {
+          "Field": "rca_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "rca_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "answered": [
+        {
+          "Field": "rca_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "rca_waiting",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "recall_notices": {
+      "open": [
+        {
+          "Field": "rcn_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "to_send": [
+        {
+          "Field": "rcn_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "rcn_sent",
+          "Op": "missing"
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "rcn_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "rcn_sent",
+          "Op": "present"
+        }
+      ],
+      "settled": [
+        {
+          "Field": "rcn_status",
+          "Op": "eq",
+          "Values": [
+            "Settled"
+          ]
+        }
+      ]
+    },
+    "check_plans": {
+      "active": [
+        {
+          "Field": "cpl_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "inspections": {
+      "open": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "ins_open",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ins_failed",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "accepted": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted"
+          ]
+        }
+      ],
+      "rejected": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected"
+          ]
+        }
+      ],
+      "to_decide": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "ins_undecided",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "of_suppliers": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted",
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "ins_sup_fk",
+          "Op": "present"
+        }
+      ],
+      "decided": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted",
+            "Rejected"
+          ]
+        }
+      ],
+      "recent": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted",
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "ins_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted",
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "ins_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted",
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "ins_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ]
+    },
+    "problems": {
+      "open": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "In progress"
+          ]
+        }
+      ],
+      "new": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "working": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "prb_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "critical": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "prb_severity",
+          "Op": "eq",
+          "Values": [
+            "Critical"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "prb_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "recent": [
+        {
+          "Field": "prb_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "prb_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "prb_date",
           "Op": "gte",
           "Values": [
             "last365days"
@@ -6644,6 +7332,345 @@
         "wor_wip",
         "wor_scrap"
       ]
+    },
+    {
+      "Title": "Follow a product by number",
+      "Terms": [
+        "track_product",
+        "follow a product by batch",
+        "serial number tracking",
+        "batch tracking",
+        "lot tracking"
+      ],
+      "Tool": "act_track_product",
+      "Answer": "Open the product and choose Numbers. Batch gives units that arrive together one number, Serial gives every unit its own. Stock you have now gets its numbers when it leaves or is counted.",
+      "Link": "/products?scope=stocked",
+      "Fields": [
+        "prd_track",
+        "prd_prefix",
+        "prd_shelf"
+      ]
+    },
+    {
+      "Title": "Stop a batch from leaving",
+      "Terms": [
+        "block_lot",
+        "block a batch",
+        "quarantine a batch",
+        "block a serial number"
+      ],
+      "Tool": "act_block_lot",
+      "Answer": "Open the batch or serial number and choose Block. It stays in the warehouse, and nobody can deliver or use it.",
+      "Link": "/lots?scope=in_stock",
+      "Fields": [
+        "lot_status",
+        "lot_note"
+      ]
+    },
+    {
+      "Title": "Allow a batch again",
+      "Terms": [
+        "release_lot",
+        "release a blocked batch",
+        "unblock a batch",
+        "extend an expiry date"
+      ],
+      "Tool": "act_release_lot",
+      "Answer": "Choose Release on a blocked, recalled or expired number. An expired one needs a later date.",
+      "Link": "/lots?scope=blocked",
+      "Fields": [
+        "lot_status",
+        "lot_expiry"
+      ]
+    },
+    {
+      "Title": "Batches past their date",
+      "Terms": [
+        "expire_lot",
+        "mark a batch as expired",
+        "expired stock"
+      ],
+      "Tool": "act_expire_lot",
+      "Answer": "A schedule does this every day. An expired batch no longer counts as usable, and planning orders new stock.",
+      "Link": "/lots?scope=expired",
+      "Fields": [
+        "lot_expiry",
+        "prd_usable"
+      ]
+    },
+    {
+      "Title": "Call goods back from customers",
+      "Terms": [
+        "recall_lot",
+        "recall a batch",
+        "product recall",
+        "callback campaign"
+      ],
+      "Tool": "act_recall_lot",
+      "Answer": "Open the number and choose Recall. It is blocked everywhere, and each customer who still has units of it gets a letter that you can email or print.",
+      "Link": "/lots",
+      "Fields": [
+        "rca_reason",
+        "rca_text",
+        "rca_quantity"
+      ]
+    },
+    {
+      "Title": "Send recall letters",
+      "Terms": [
+        "mark_notice_sent",
+        "mark a recall letter as sent",
+        "recall letters"
+      ],
+      "Tool": "act_mark_notice_sent",
+      "Answer": "Email the letter from its page, or print it and choose Mark as sent.",
+      "Link": "/recall_notices?scope=to_send",
+      "Fields": [
+        "rcn_sent"
+      ]
+    },
+    {
+      "Title": "Answers to a recall",
+      "Terms": [
+        "settle_notice",
+        "answer to a recall",
+        "recall answers"
+      ],
+      "Tool": "act_settle_notice",
+      "Answer": "Choose Answered on the letter when the customer confirms or returns the goods.",
+      "Link": "/recall_notices?scope=waiting",
+      "Fields": [
+        "rcn_answer"
+      ]
+    },
+    {
+      "Title": "Finish a recall",
+      "Terms": [
+        "close_recall",
+        "close a recall"
+      ],
+      "Tool": "act_close_recall",
+      "Answer": "When every customer has answered, choose Close on the recall. The number stays recalled.",
+      "Link": "/recalls?scope=open",
+      "Fields": [
+        "rca_status",
+        "rca_waiting"
+      ]
+    },
+    {
+      "Title": "When a product is inspected",
+      "Terms": [
+        "check_product",
+        "checks of a product",
+        "incoming inspection",
+        "inspection plan"
+      ],
+      "Tool": "act_check_product",
+      "Answer": "Choose Checks on the product. Pick a checklist for goods that arrive, units that are finished, or orders that leave.",
+      "Link": "/products?scope=stocked",
+      "Fields": [
+        "prd_cpl_receipt_fk",
+        "prd_cpl_work_fk",
+        "prd_cpl_delivery_fk"
+      ]
+    },
+    {
+      "Title": "Accept inspected goods",
+      "Terms": [
+        "accept_inspection",
+        "accept an inspection",
+        "approve incoming goods"
+      ],
+      "Tool": "act_accept_inspection",
+      "Answer": "Fill in the checks. When all of them pass, choose Accept. The goods can then be used and delivered.",
+      "Link": "/inspections?scope=open",
+      "Fields": [
+        "ins_status",
+        "ins_open"
+      ]
+    },
+    {
+      "Title": "Reject inspected goods",
+      "Terms": [
+        "reject_inspection",
+        "reject an inspection",
+        "reject incoming goods",
+        "failed inspection"
+      ],
+      "Tool": "act_reject_inspection",
+      "Answer": "Choose Reject and say how many units failed. They stay on hold, and a quality problem is opened to find the cause.",
+      "Link": "/inspections?scope=open",
+      "Fields": [
+        "prb_quantity",
+        "ins_rejected"
+      ]
+    },
+    {
+      "Title": "Release rejected goods",
+      "Terms": [
+        "use_rejected",
+        "use rejected goods",
+        "rework rejected units"
+      ],
+      "Tool": "act_use_rejected",
+      "Answer": "Choose Use anyway on the inspection and give a reason, for example after a repair.",
+      "Link": "/inspections?scope=to_decide",
+      "Fields": [
+        "ind_used",
+        "ind_reason"
+      ]
+    },
+    {
+      "Title": "Throw rejected goods away",
+      "Terms": [
+        "scrap_rejected",
+        "scrap rejected goods",
+        "write off rejected units"
+      ],
+      "Tool": "act_scrap_rejected",
+      "Answer": "Choose Scrap on the inspection. The units leave stock, and their cost is booked as scrap. To send them back instead, open the receipt and choose Return.",
+      "Link": "/inspections?scope=to_decide",
+      "Fields": [
+        "ind_scrapped",
+        "ind_cost"
+      ]
+    },
+    {
+      "Title": "Own a quality problem",
+      "Terms": [
+        "take_problem",
+        "take over a quality problem"
+      ],
+      "Tool": "act_take_problem",
+      "Answer": "Choose Take over. The problem is then in your inbox until you close it.",
+      "Link": "/problems?scope=open",
+      "Fields": [
+        "prb_usr_fk",
+        "prb_due"
+      ]
+    },
+    {
+      "Title": "Solve a quality problem",
+      "Terms": [
+        "close_problem",
+        "close a quality problem",
+        "corrective action",
+        "root cause"
+      ],
+      "Tool": "act_close_problem",
+      "Answer": "Choose Close and write down the cause and what was changed. Quality shows which causes come back.",
+      "Link": "/problems?scope=open",
+      "Fields": [
+        "prb_cause",
+        "prb_action"
+      ]
+    },
+    {
+      "Title": "A quality problem comes back",
+      "Terms": [
+        "reopen_problem",
+        "open a quality problem again",
+        "reopen a quality problem"
+      ],
+      "Tool": "act_reopen_problem",
+      "Answer": "Choose Open again on a closed problem.",
+      "Link": "/problems?scope=closed",
+      "Fields": [
+        "prb_status"
+      ]
+    },
+    {
+      "Title": "Hand an issue to quality",
+      "Terms": [
+        "report_problem",
+        "report a quality problem",
+        "non-conformance"
+      ],
+      "Tool": "act_report_problem",
+      "Answer": "Choose Report a quality problem on the issue. The issue stays open for the customer while others look for the cause.",
+      "Link": "/issues?scope=open",
+      "Fields": [
+        "prb_name",
+        "prb_severity"
+      ]
+    },
+    {
+      "Title": "Check goods before they leave",
+      "Terms": [
+        "inspect_order",
+        "inspect an order again",
+        "inspection before delivery",
+        "outgoing inspection"
+      ],
+      "Tool": "act_inspect_order",
+      "Answer": "Releasing an order opens an inspection for products with a checklist for deliveries. Choose Inspect again when replacements need one.",
+      "Link": "/orders?scope=to_check",
+      "Fields": [
+        "sor_to_check"
+      ]
+    },
+    {
+      "Title": "Work done by a supplier",
+      "Terms": [
+        "outsource_product",
+        "let a supplier do the work",
+        "subcontracting",
+        "outsourcing",
+        "contract manufacturing"
+      ],
+      "Tool": "act_outsource_product",
+      "Answer": "Choose Worked on by a supplier on the product. New work orders then go to that supplier. Send the materials with Issue materials, and take the result in with Finish units. Its cost is the materials plus the work, and a bill waits as a draft.",
+      "Link": "/works?scope=outside",
+      "Fields": [
+        "prd_sup_work_fk",
+        "prd_fee",
+        "wor_sup_fk"
+      ]
+    },
+    {
+      "Title": "Where a number came from and where it went",
+      "Terms": [
+        "trace a serial number",
+        "trace a batch",
+        "where used",
+        "history of a serial number"
+      ],
+      "Answer": "Open the number, or scan it. You see every movement from the supplier to the customer and back, what it was made from, and what it went into.",
+      "Link": "/lots",
+      "Fields": [
+        "trc_in",
+        "trc_out"
+      ]
+    },
+    {
+      "Title": "Scan bar codes",
+      "Terms": [
+        "scan a bar code",
+        "barcode scanner",
+        "scan with the phone"
+      ],
+      "Answer": "Press the scan button and hold the camera over the code. Hand scanners work in every field for numbers. Codes of products, batches, serial numbers and documents are known.",
+      "Link": "/scan",
+      "Fields": [
+        "prd_code",
+        "lot_name",
+        "eqp_serial"
+      ]
+    },
+    {
+      "Title": "How good suppliers and products are",
+      "Terms": [
+        "supplier quality",
+        "defect rate",
+        "supplier rating",
+        "reject rate"
+      ],
+      "Answer": "Quality shows how many units passed and failed for each supplier and product, and which causes come back.",
+      "Link": "/quality",
+      "Fields": [
+        "ins_share",
+        "prb_cause"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -7194,14 +8221,16 @@
             "Into": "delivery_lines",
             "Each": "order_lines",
             "Inputs": [
-              "dll_quantity"
+              "dll_quantity",
+              "dll_numbers"
             ],
             "Nonzero": "dll_quantity",
             "Values": {
               "dll_sol_fk": "$sol_id",
               "dll_prd_fk": "$sol_prd_fk",
               "dll_name": "$sol_name",
-              "dll_quantity": "$sol_remaining"
+              "dll_quantity": "$sol_remaining",
+              "dll_numbers": null
             },
             "Upto": [
               "$sol_reserved",
@@ -7249,7 +8278,8 @@
             "Into": "receipt_lines",
             "Each": "purchase_lines",
             "Inputs": [
-              "rcl_quantity"
+              "rcl_quantity",
+              "rcl_numbers"
             ],
             "Nonzero": "rcl_quantity",
             "Values": {
@@ -7260,7 +8290,8 @@
               "rcl_quantity": "$pul_remaining",
               "rcl_rate": "$pul_rate",
               "rcl_reclaim": "$pur_reclaim",
-              "rcl_txc_fk": "$pul_txc_fk"
+              "rcl_txc_fk": "$pul_txc_fk",
+              "rcl_numbers": null
             }
           }
         ]
@@ -7450,6 +8481,7 @@
       "Inputs": [
         "cnt_whs_fk",
         "cnt_quantity",
+        "cnt_numbers",
         "cnt_price",
         "cnt_date",
         "cnt_reason"
@@ -7466,7 +8498,8 @@
         }
       },
       "Optional": [
-        "cnt_whs_fk"
+        "cnt_whs_fk",
+        "cnt_numbers"
       ],
       "Choices": {
         "cnt_whs_fk": {
@@ -7500,7 +8533,8 @@
             "Each": "invoice_lines",
             "Inputs": [
               "crl_quantity",
-              "crl_returned"
+              "crl_returned",
+              "crl_numbers"
             ],
             "Nonzero": "crl_quantity",
             "Values": {
@@ -7516,7 +8550,8 @@
               "crl_before": "$ivl_credited",
               "crl_net_before": "$ivl_credited_net",
               "crl_tax_before": "$ivl_credited_tax",
-              "crl_txc_fk": "$ivl_txc_fk"
+              "crl_txc_fk": "$ivl_txc_fk",
+              "crl_numbers": null
             }
           }
         ]
@@ -7580,7 +8615,8 @@
             "Each": "receipt_lines",
             "Inputs": [
               "rtl_quantity",
-              "rtl_returned"
+              "rtl_returned",
+              "rtl_numbers"
             ],
             "Nonzero": "rtl_quantity",
             "Values": {
@@ -7597,7 +8633,8 @@
               "rtl_before": "$rcl_credited",
               "rtl_net_before": "$rcl_credited_net",
               "rtl_tax_before": "$rcl_credited_tax",
-              "rtl_txc_fk": "$rcl_txc_fk"
+              "rtl_txc_fk": "$rcl_txc_fk",
+              "rtl_numbers": null
             }
           }
         ]
@@ -9747,7 +10784,8 @@
             "Into": "material_issue_lines",
             "Each": "work_materials",
             "Inputs": [
-              "mil_quantity"
+              "mil_quantity",
+              "mil_numbers"
             ],
             "Nonzero": "mil_quantity",
             "Upto": [
@@ -9757,7 +10795,8 @@
             "Values": {
               "mil_wom_fk": "$wom_id",
               "mil_prd_fk": "$wom_prd_fk",
-              "mil_quantity": "$wom_remaining"
+              "mil_quantity": "$wom_remaining",
+              "mil_numbers": null
             }
           }
         ]
@@ -9785,7 +10824,8 @@
             "Into": "material_issue_lines",
             "Each": "work_materials",
             "Inputs": [
-              "mil_returned"
+              "mil_returned",
+              "mil_numbers"
             ],
             "Nonzero": "mil_returned",
             "Most": "$wom_issued",
@@ -9793,7 +10833,8 @@
               "mil_wom_fk": "$wom_id",
               "mil_prd_fk": "$wom_prd_fk",
               "mil_returned": "$wom_spare",
-              "mil_rate": "$wom_average"
+              "mil_rate": "$wom_average",
+              "mil_numbers": null
             }
           }
         ]
@@ -9899,7 +10940,8 @@
       "Inputs": [
         "out_date",
         "out_good",
-        "out_rejected"
+        "out_rejected",
+        "out_numbers"
       ],
       "Suggest": {
         "out_date": "$today",
@@ -9915,25 +10957,32 @@
           "out_prd_made_fk": "$wor_prd_made_fk",
           "out_whs_fk": "$wor_whs_fk",
           "out_open": "$wor_remaining",
-          "out_wip": "$wor_wip"
+          "out_wip": "$wor_wip",
+          "out_fee": "$wor_fee",
+          "out_sup_fk": "$wor_sup_fk"
         },
         "Lines": [
           {
             "Into": "output_lines",
             "Each": "work_leftovers",
             "Inputs": [
-              "oul_quantity"
+              "oul_quantity",
+              "oul_numbers"
             ],
             "Nonzero": "oul_quantity",
             "Values": {
               "oul_wol_fk": "$wol_id",
               "oul_prd_fk": "$wol_prd_fk",
               "oul_quantity": "$wol_left",
-              "oul_price": "$wol_price"
+              "oul_price": "$wol_price",
+              "oul_numbers": null
             }
           }
         ]
-      }
+      },
+      "Optional": [
+        "out_numbers"
+      ]
     },
     "close_work": {
       "Label": "Close early",
@@ -9950,7 +10999,9 @@
           "out_whs_fk": "$wor_whs_fk",
           "out_open": "$wor_remaining",
           "out_wip": "$wor_wip",
-          "out_dropped": "$wor_remaining"
+          "out_dropped": "$wor_remaining",
+          "out_fee": "$wor_fee",
+          "out_sup_fk": "$wor_sup_fk"
         }
       }
     },
@@ -9962,10 +11013,12 @@
       "Inputs": [
         "tka_whs_fk",
         "tka_quantity",
+        "tka_numbers",
         "tka_date"
       ],
       "Optional": [
-        "tka_whs_fk"
+        "tka_whs_fk",
+        "tka_numbers"
       ],
       "Choices": {
         "tka_whs_fk": {
@@ -9992,16 +11045,386 @@
               "bml_bom_fk": "$prd_bom_usual_fk"
             },
             "Inputs": [
-              "tkl_lost"
+              "tkl_lost",
+              "tkl_numbers"
             ],
             "Values": {
               "tkl_bml_fk": "$bml_id",
               "tkl_prd_fk": "$bml_prd_fk",
               "tkl_per": "$bml_net",
-              "tkl_lost": 0
+              "tkl_lost": 0,
+              "tkl_numbers": null
             }
           }
         ]
+      }
+    },
+    "track_product": {
+      "Label": "Numbers",
+      "Description": "Follow this product by batch or by serial number. Stock you have now stays usable, and gets its numbers when it leaves or is counted.",
+      "Resource": "products",
+      "Scope": "stocked",
+      "Inputs": [
+        "prd_track",
+        "prd_prefix",
+        "prd_shelf"
+      ],
+      "Optional": [
+        "prd_prefix",
+        "prd_shelf"
+      ],
+      "Suggest": {
+        "prd_track": "$prd_track",
+        "prd_prefix": "$prd_prefix",
+        "prd_shelf": "$prd_shelf"
+      }
+    },
+    "block_lot": {
+      "Label": "Block",
+      "Description": "Keep this number in the warehouse. Nobody can deliver it or use it until you release it.",
+      "Resource": "lots",
+      "Scope": "available",
+      "Inputs": [
+        "lot_note"
+      ],
+      "Suggest": {
+        "lot_note": "$lot_note"
+      },
+      "Set": {
+        "lot_status": "Blocked"
+      },
+      "Batch": true
+    },
+    "release_lot": {
+      "Label": "Release",
+      "Description": "Allow it again. An expired batch also needs a later date.",
+      "Resource": "lots",
+      "Scope": "stopped",
+      "Inputs": [
+        "lot_expiry",
+        "lot_note"
+      ],
+      "Optional": [
+        "lot_expiry",
+        "lot_note"
+      ],
+      "Suggest": {
+        "lot_expiry": "$lot_expiry",
+        "lot_note": "$lot_note"
+      },
+      "Set": {
+        "lot_status": "Available"
+      }
+    },
+    "expire_lot": {
+      "Label": "Mark as expired",
+      "Description": "Take a batch that is past its date out of the usable stock.",
+      "Resource": "lots",
+      "Scope": "past",
+      "Set": {
+        "lot_status": "Expired"
+      },
+      "Batch": true
+    },
+    "recall_lot": {
+      "Label": "Recall",
+      "Description": "Block this number everywhere and write a letter to every customer who still has units of it.",
+      "Resource": "lots",
+      "Scope": "recallable",
+      "Inputs": [
+        "rca_reason",
+        "rca_text"
+      ],
+      "Suggest": {
+        "rca_reason": "$lot_note"
+      },
+      "Set": {
+        "lot_status": "Recalled"
+      },
+      "Creates": {
+        "Create": "recalls",
+        "Values": {
+          "rca_name": "$lot_prd_fk.prd_name",
+          "rca_status": "Open",
+          "rca_lot_fk": "$lot_id",
+          "rca_prd_fk": "$lot_prd_fk"
+        },
+        "Lines": [
+          {
+            "Into": "recall_lines",
+            "Each": "traces",
+            "Link": "trc_lot_fk",
+            "Scope": "customers",
+            "Merge": true,
+            "Adds": [
+              "rci_quantity"
+            ],
+            "Nonzero": "rci_quantity",
+            "Values": {
+              "rci_acc_fk": "$trc_acc_fk",
+              "rci_quantity": "$trc_net"
+            }
+          }
+        ]
+      }
+    },
+    "mark_notice_sent": {
+      "Label": "Mark as sent",
+      "Description": "Note that this letter went out today, such as by post.",
+      "Resource": "recall_notices",
+      "Scope": "to_send",
+      "Set": {
+        "rcn_sent": "$today"
+      },
+      "Batch": true
+    },
+    "settle_notice": {
+      "Label": "Answered",
+      "Description": "Write down what the customer said, or that the goods came back.",
+      "Resource": "recall_notices",
+      "Scope": "open",
+      "Inputs": [
+        "rcn_answer"
+      ],
+      "Set": {
+        "rcn_status": "Settled",
+        "rcn_settled": "$today"
+      }
+    },
+    "close_recall": {
+      "Label": "Close",
+      "Description": "Every customer has answered. The number stays recalled.",
+      "Resource": "recalls",
+      "Scope": "answered",
+      "Set": {
+        "rca_status": "Closed"
+      }
+    },
+    "check_product": {
+      "Label": "Checks",
+      "Description": "Choose what is checked, and when. Goods stay on hold until somebody accepts them.",
+      "Resource": "products",
+      "Scope": "stocked",
+      "Inputs": [
+        "prd_cpl_receipt_fk",
+        "prd_cpl_work_fk",
+        "prd_cpl_delivery_fk"
+      ],
+      "Optional": [
+        "prd_cpl_receipt_fk",
+        "prd_cpl_work_fk",
+        "prd_cpl_delivery_fk"
+      ],
+      "Suggest": {
+        "prd_cpl_receipt_fk": "$prd_cpl_receipt_fk",
+        "prd_cpl_work_fk": "$prd_cpl_work_fk",
+        "prd_cpl_delivery_fk": "$prd_cpl_delivery_fk"
+      },
+      "Choices": {
+        "prd_cpl_receipt_fk": {
+          "Scope": "active"
+        },
+        "prd_cpl_work_fk": {
+          "Scope": "active"
+        },
+        "prd_cpl_delivery_fk": {
+          "Scope": "active"
+        }
+      }
+    },
+    "accept_inspection": {
+      "Label": "Accept",
+      "Description": "Everything passed. The goods can be used and delivered.",
+      "Resource": "inspections",
+      "Scope": "ready",
+      "Set": {
+        "ins_status": "Accepted",
+        "ins_done": "$today"
+      },
+      "Batch": true
+    },
+    "reject_inspection": {
+      "Label": "Reject",
+      "Description": "Say how many units failed and what is wrong. The others can be used. A quality problem is opened to find the cause.",
+      "Resource": "inspections",
+      "Scope": "open",
+      "Inputs": [
+        "prb_quantity",
+        "prb_numbers",
+        "prb_severity",
+        "prb_name",
+        "prb_text"
+      ],
+      "Optional": [
+        "prb_numbers",
+        "prb_text"
+      ],
+      "Suggest": {
+        "prb_quantity": "$ins_quantity",
+        "prb_numbers": "$ins_numbers",
+        "prb_name": "$ins_name"
+      },
+      "Set": {
+        "ins_status": "Rejected",
+        "ins_done": "$today"
+      },
+      "Creates": {
+        "Create": "problems",
+        "Values": {
+          "prb_status": "Open",
+          "prb_prd_fk": "$ins_prd_fk",
+          "prb_sup_fk": "$ins_sup_fk",
+          "prb_ins_fk": "$ins_id",
+          "prb_wor_fk": "$ins_wor_fk"
+        }
+      }
+    },
+    "use_rejected": {
+      "Label": "Use anyway",
+      "Description": "Release rejected units, for example after a repair or for a use where the fault does not matter.",
+      "Resource": "inspections",
+      "Scope": "to_decide",
+      "Inputs": [
+        "ind_used",
+        "ind_numbers",
+        "ind_reason"
+      ],
+      "Optional": [
+        "ind_numbers"
+      ],
+      "Suggest": {
+        "ind_used": "$ins_undecided"
+      },
+      "Creates": {
+        "Create": "inspection_decisions",
+        "Values": {
+          "ind_name": "$ins_name",
+          "ind_status": "Posted",
+          "ind_ins_fk": "$ins_id",
+          "ind_prd_fk": "$ins_prd_fk",
+          "ind_whs_fk": "$ins_whs_fk"
+        }
+      }
+    },
+    "scrap_rejected": {
+      "Label": "Scrap",
+      "Description": "Throw rejected units away. Their cost is booked as scrap.",
+      "Resource": "inspections",
+      "Scope": "to_decide",
+      "Inputs": [
+        "ind_scrapped",
+        "ind_numbers",
+        "ind_reason"
+      ],
+      "Optional": [
+        "ind_numbers"
+      ],
+      "Suggest": {
+        "ind_scrapped": "$ins_undecided"
+      },
+      "Creates": {
+        "Create": "inspection_decisions",
+        "Values": {
+          "ind_name": "$ins_name",
+          "ind_status": "Posted",
+          "ind_ins_fk": "$ins_id",
+          "ind_prd_fk": "$ins_prd_fk",
+          "ind_whs_fk": "$ins_whs_fk"
+        }
+      }
+    },
+    "take_problem": {
+      "Label": "Take over",
+      "Description": "You find the cause and see that it is dealt with.",
+      "Resource": "problems",
+      "Scope": "new",
+      "Set": {
+        "prb_status": "In progress",
+        "prb_usr_fk": "$me"
+      },
+      "Batch": true
+    },
+    "close_problem": {
+      "Label": "Close",
+      "Description": "Say what caused it and what was changed, so that it does not happen again.",
+      "Resource": "problems",
+      "Scope": "open",
+      "Inputs": [
+        "prb_cause",
+        "prb_why",
+        "prb_action"
+      ],
+      "Optional": [
+        "prb_why"
+      ],
+      "Suggest": {
+        "prb_cause": "$prb_cause",
+        "prb_why": "$prb_why",
+        "prb_action": "$prb_action"
+      },
+      "Set": {
+        "prb_status": "Closed",
+        "prb_closed": "$today"
+      }
+    },
+    "reopen_problem": {
+      "Label": "Open again",
+      "Description": "It happened again, or the answer was wrong.",
+      "Resource": "problems",
+      "Scope": "closed",
+      "Set": {
+        "prb_status": "In progress",
+        "prb_closed": null
+      }
+    },
+    "report_problem": {
+      "Label": "Report a quality problem",
+      "Description": "Hand this issue to the people who find the cause. The issue stays open for the customer.",
+      "Resource": "issues",
+      "Scope": "active",
+      "Inputs": [
+        "prb_name",
+        "prb_severity",
+        "prb_text"
+      ],
+      "Optional": [
+        "prb_text"
+      ],
+      "Suggest": {
+        "prb_name": "$iss_name"
+      },
+      "Creates": {
+        "Create": "problems",
+        "Values": {
+          "prb_status": "Open",
+          "prb_prd_fk": "$iss_prd_fk",
+          "prb_acc_fk": "$iss_acc_fk",
+          "prb_iss_fk": "$iss_id"
+        }
+      }
+    },
+    "inspect_order": {
+      "Label": "Inspect again",
+      "Description": "Open an inspection for goods that still need one, such as replacements for rejected units.",
+      "Resource": "orders",
+      "Scope": "to_check"
+    },
+    "outsource_product": {
+      "Label": "Worked on by a supplier",
+      "Description": "Say who makes this product from materials we send, and for what price. New work orders go to them.",
+      "Resource": "products",
+      "Scope": "makeable",
+      "Inputs": [
+        "prd_sup_work_fk",
+        "prd_fee"
+      ],
+      "Optional": [
+        "prd_sup_work_fk",
+        "prd_fee"
+      ],
+      "Suggest": {
+        "prd_sup_work_fk": "$prd_sup_work_fk",
+        "prd_fee": "$prd_fee"
       }
     }
   },
@@ -10138,7 +11561,13 @@
         "email_templates",
         "equipment",
         "service_levels",
-        "works"
+        "works",
+        "lots",
+        "inspections",
+        "check_plans",
+        "recalls",
+        "recall_notices",
+        "problems"
       ],
       "Actions": [
         "book_order",
@@ -10161,7 +11590,12 @@
         "cancel_transfer",
         "make_order",
         "date_order",
-        "issue_materials"
+        "issue_materials",
+        "track_product",
+        "block_lot",
+        "release_lot",
+        "expire_lot",
+        "inspect_order"
       ],
       "Reports": [
         "stock",
@@ -10187,17 +11621,25 @@
         "stock",
         "email",
         "equipment",
-        "works"
+        "works",
+        "lots",
+        "inspections",
+        "recalls",
+        "scan",
+        "problems"
       ],
       "Create": [
         "orders",
         "transfers",
-        "warehouses"
+        "warehouses",
+        "problems"
       ],
       "Edit": [
         "orders",
         "transfers",
-        "warehouses"
+        "warehouses",
+        "lots",
+        "problems"
       ],
       "Email": [
         "deliveries",
@@ -10216,7 +11658,10 @@
           "wor_wip",
           "wor_scrap",
           "wor_value",
-          "wor_unit"
+          "wor_unit",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service"
         ],
         "work_materials": [
           "wom_price",
@@ -10231,6 +11676,9 @@
         ],
         "work_leftovers": [
           "wol_price"
+        ],
+        "products": [
+          "prd_fee"
         ]
       }
     },
@@ -10288,7 +11736,14 @@
         "material_issues",
         "work_times",
         "outputs",
-        "disassemblies"
+        "disassemblies",
+        "lots",
+        "inspections",
+        "inspection_decisions",
+        "check_plans",
+        "problems",
+        "recalls",
+        "recall_notices"
       ],
       "Actions": [
         "collect_invoice",
@@ -10401,7 +11856,11 @@
         "works",
         "boms",
         "production",
-        "workstations"
+        "workstations",
+        "lots",
+        "inspections",
+        "quality",
+        "recalls"
       ],
       "Create": [
         "postings",
@@ -10464,7 +11923,13 @@
         "works",
         "boms",
         "workstations",
-        "calendars"
+        "calendars",
+        "lots",
+        "inspections",
+        "check_plans",
+        "problems",
+        "outputs",
+        "material_issues"
       ],
       "Actions": [
         "approve_purchase",
@@ -10475,7 +11940,18 @@
         "set_reorder",
         "move_purchase",
         "buy_planned",
-        "date_purchase"
+        "date_purchase",
+        "track_product",
+        "outsource_product",
+        "make_product",
+        "release_work",
+        "replan_work",
+        "issue_materials",
+        "return_materials",
+        "finish_work",
+        "close_work",
+        "close_problem",
+        "take_problem"
       ],
       "Reports": [
         "stock",
@@ -10498,21 +11974,32 @@
         "reorder",
         "email",
         "email_templates",
-        "planning"
+        "planning",
+        "lots",
+        "inspections",
+        "problems",
+        "quality",
+        "scan",
+        "works"
       ],
       "Create": [
         "purchases",
         "suppliers",
-        "email_templates"
+        "email_templates",
+        "problems",
+        "works"
       ],
       "Edit": [
         "purchases",
         "suppliers",
-        "email_templates"
+        "email_templates",
+        "problems",
+        "works"
       ],
       "Email": [
         "purchases",
-        "suppliers"
+        "suppliers",
+        "works"
       ]
     },
     "sales": {
@@ -10540,7 +12027,12 @@
         "issues",
         "equipment",
         "service_levels",
-        "works"
+        "works",
+        "lots",
+        "recalls",
+        "recall_notices",
+        "inspections",
+        "check_plans"
       ],
       "Actions": [
         "send_quote",
@@ -10566,7 +12058,8 @@
         "start_deal_project",
         "start_order_project",
         "reopen_issue",
-        "date_order"
+        "date_order",
+        "settle_notice"
       ],
       "Reports": [
         "pipeline",
@@ -10593,7 +12086,11 @@
         "email_templates",
         "projects",
         "issues",
-        "equipment"
+        "equipment",
+        "lots",
+        "recalls",
+        "recall_notices",
+        "scan"
       ],
       "Create": [
         "quotes",
@@ -10647,7 +12144,10 @@
           "wor_wip",
           "wor_scrap",
           "wor_value",
-          "wor_unit"
+          "wor_unit",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service"
         ],
         "work_materials": [
           "wom_price",
@@ -10662,6 +12162,10 @@
         ],
         "work_leftovers": [
           "wol_price"
+        ],
+        "products": [
+          "prd_fee",
+          "prd_sup_work_fk"
         ]
       }
     },
@@ -10727,7 +12231,9 @@
           "prd_outlay",
           "prd_lac_fk",
           "prd_lac_buy_fk",
-          "prd_sup_fk"
+          "prd_sup_fk",
+          "prd_fee",
+          "prd_sup_work_fk"
         ],
         "accounts": [
           "acc_taxid",
@@ -10857,7 +12363,13 @@
         "deliveries",
         "projects",
         "company",
-        "email_templates"
+        "email_templates",
+        "lots",
+        "problems",
+        "recalls",
+        "recall_notices",
+        "suppliers",
+        "works"
       ],
       "Owner": {
         "time": "tim_usr_fk",
@@ -10897,7 +12409,9 @@
           "prd_outlay",
           "prd_lac_fk",
           "prd_lac_buy_fk",
-          "prd_sup_fk"
+          "prd_sup_fk",
+          "prd_fee",
+          "prd_sup_work_fk"
         ],
         "time": [
           "tim_rate",
@@ -10924,6 +12438,29 @@
         ],
         "deliveries": [
           "dlv_cost"
+        ],
+        "suppliers": [
+          "sup_ter_usual_fk",
+          "sup_reclaim",
+          "sup_low"
+        ],
+        "works": [
+          "wor_sol_fk",
+          "wor_sor_fk",
+          "wor_planned_material",
+          "wor_planned_work",
+          "wor_planned",
+          "wor_material",
+          "wor_work",
+          "wor_spent",
+          "wor_settled",
+          "wor_wip",
+          "wor_scrap",
+          "wor_value",
+          "wor_unit",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service"
         ]
       },
       "Actions": [
@@ -10940,7 +12477,10 @@
         "end_agreement",
         "retire_equipment",
         "restore_equipment",
-        "complete_task"
+        "complete_task",
+        "report_problem",
+        "settle_notice",
+        "mark_notice_sent"
       ],
       "Pages": [
         "home",
@@ -10961,7 +12501,12 @@
         "email",
         "email_templates",
         "import",
-        "schedules"
+        "schedules",
+        "lots",
+        "problems",
+        "recalls",
+        "recall_notices",
+        "scan"
       ],
       "Create": [
         "issues",
@@ -10971,7 +12516,8 @@
         "tasks",
         "calendars",
         "service_levels",
-        "email_templates"
+        "email_templates",
+        "problems"
       ],
       "Edit": [
         "issues",
@@ -10981,13 +12527,15 @@
         "tasks",
         "calendars",
         "service_levels",
-        "email_templates"
+        "email_templates",
+        "problems"
       ],
       "Email": [
         "issues",
         "equipment",
         "accounts",
-        "contacts"
+        "contacts",
+        "recall_notices"
       ]
     },
     "production": {
@@ -11011,7 +12559,13 @@
         "orders",
         "accounts",
         "suppliers",
-        "purchases"
+        "purchases",
+        "lots",
+        "inspections",
+        "inspection_decisions",
+        "check_plans",
+        "problems",
+        "recalls"
       ],
       "Hidden": {
         "products": [
@@ -11095,7 +12649,20 @@
         "finish_work",
         "close_work",
         "take_apart",
-        "count_stock"
+        "count_stock",
+        "track_product",
+        "block_lot",
+        "release_lot",
+        "expire_lot",
+        "check_product",
+        "accept_inspection",
+        "reject_inspection",
+        "use_rejected",
+        "scrap_rejected",
+        "take_problem",
+        "close_problem",
+        "reopen_problem",
+        "outsource_product"
       ],
       "Pages": [
         "home",
@@ -11115,7 +12682,13 @@
         "calendars",
         "search",
         "create",
-        "schedules"
+        "schedules",
+        "lots",
+        "inspections",
+        "check_plans",
+        "problems",
+        "quality",
+        "scan"
       ],
       "Reports": [
         "stock",
@@ -11125,13 +12698,22 @@
         "works",
         "boms",
         "workstations",
-        "calendars"
+        "calendars",
+        "problems",
+        "check_plans"
       ],
       "Edit": [
         "works",
         "boms",
         "workstations",
-        "calendars"
+        "calendars",
+        "lots",
+        "problems",
+        "inspections",
+        "check_plans"
+      ],
+      "Email": [
+        "works"
       ]
     },
     "operator": {
@@ -11145,7 +12727,11 @@
         "users",
         "boms",
         "calendars",
-        "company"
+        "company",
+        "lots",
+        "inspections",
+        "check_plans",
+        "problems"
       ],
       "Owner": {
         "work_times": "wtm_usr_fk"
@@ -11164,7 +12750,9 @@
           "prd_worth",
           "prd_estimate",
           "prd_outlay",
-          "prd_sup_fk"
+          "prd_sup_fk",
+          "prd_fee",
+          "prd_sup_work_fk"
         ],
         "workstations": [
           "wks_rate"
@@ -11182,7 +12770,10 @@
           "wor_wip",
           "wor_scrap",
           "wor_value",
-          "wor_unit"
+          "wor_unit",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service"
         ],
         "work_materials": [
           "wom_price",
@@ -11211,13 +12802,244 @@
         "stop_work",
         "log_work",
         "issue_materials",
-        "finish_work"
+        "finish_work",
+        "accept_inspection",
+        "reject_inspection"
       ],
       "Pages": [
         "shop",
         "inbox",
         "works",
-        "search"
+        "search",
+        "lots",
+        "inspections",
+        "scan"
+      ],
+      "Edit": [
+        "inspections"
+      ]
+    },
+    "quality": {
+      "Home": "home",
+      "Shared": [
+        "inspections",
+        "inspection_decisions",
+        "check_plans",
+        "problems",
+        "lots",
+        "recalls",
+        "recall_notices",
+        "products",
+        "suppliers",
+        "warehouses",
+        "bins",
+        "movements",
+        "receipts",
+        "returns",
+        "purchases",
+        "works",
+        "boms",
+        "workstations",
+        "orders",
+        "deliveries",
+        "accounts",
+        "equipment",
+        "issues",
+        "users",
+        "company",
+        "email_templates",
+        "service_levels",
+        "calendars"
+      ],
+      "Hidden": {
+        "products": [
+          "prd_price",
+          "prd_txc_sell_fk",
+          "prd_tax",
+          "prd_lac_fk",
+          "prd_lac_buy_fk",
+          "prd_txc_buy_fk",
+          "prd_tax_buy",
+          "prd_fee"
+        ],
+        "orders": [
+          "sor_subtotal",
+          "sor_tax",
+          "sor_amount",
+          "sor_opp_fk",
+          "sor_quo_fk",
+          "sor_prj_fk",
+          "sor_ter_fk",
+          "sor_txc_fk",
+          "sor_reference",
+          "sor_address"
+        ],
+        "order_lines": [
+          "sol_price",
+          "sol_discount",
+          "sol_txc_fk",
+          "sol_rate",
+          "sol_lac_fk",
+          "sol_amount",
+          "sol_tax"
+        ],
+        "accounts": [
+          "acc_taxid",
+          "acc_txc_own_fk",
+          "acc_ter_usual_fk",
+          "acc_remind",
+          "acc_segment",
+          "acc_renewalDate",
+          "acc_arr",
+          "acc_health",
+          "acc_healthReason",
+          "acc_reviewDate"
+        ],
+        "purchases": [
+          "pur_subtotal",
+          "pur_tax",
+          "pur_amount",
+          "pur_prj_fk",
+          "pur_ter_fk",
+          "pur_reclaim",
+          "pur_address"
+        ],
+        "purchase_lines": [
+          "pul_price",
+          "pul_txc_fk",
+          "pul_rate",
+          "pul_lac_fk",
+          "pul_amount",
+          "pul_tax"
+        ],
+        "works": [
+          "wor_sol_fk",
+          "wor_sor_fk",
+          "wor_planned_material",
+          "wor_planned_work",
+          "wor_planned",
+          "wor_material",
+          "wor_work",
+          "wor_spent",
+          "wor_settled",
+          "wor_wip",
+          "wor_scrap",
+          "wor_value",
+          "wor_unit",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service",
+          "wor_fee",
+          "wor_planned_fee",
+          "wor_service"
+        ],
+        "work_materials": [
+          "wom_price",
+          "wom_planned",
+          "wom_cost",
+          "wom_average"
+        ],
+        "work_operations": [
+          "wop_rate",
+          "wop_planned",
+          "wop_cost"
+        ],
+        "work_leftovers": [
+          "wol_price"
+        ],
+        "workstations": [
+          "wks_rate"
+        ],
+        "bom_leftovers": [
+          "bmb_price"
+        ],
+        "receipts": [
+          "rcp_subtotal",
+          "rcp_tax",
+          "rcp_amount",
+          "rcp_stock"
+        ],
+        "receipt_lines": [
+          "rcl_price",
+          "rcl_txc_fk",
+          "rcl_rate",
+          "rcl_amount",
+          "rcl_tax",
+          "rcl_reclaimed",
+          "rcl_claimed",
+          "rcl_landed",
+          "rcl_cost",
+          "rcl_expense",
+          "rcl_credited_net",
+          "rcl_credited_tax"
+        ],
+        "returns": [
+          "ret_open"
+        ],
+        "deliveries": [
+          "dlv_cost"
+        ],
+        "delivery_lines": [
+          "dll_average",
+          "dll_cost"
+        ]
+      },
+      "Actions": [
+        "accept_inspection",
+        "reject_inspection",
+        "use_rejected",
+        "scrap_rejected",
+        "take_problem",
+        "close_problem",
+        "reopen_problem",
+        "block_lot",
+        "release_lot",
+        "expire_lot",
+        "recall_lot",
+        "mark_notice_sent",
+        "settle_notice",
+        "close_recall",
+        "check_product",
+        "track_product",
+        "inspect_order"
+      ],
+      "Pages": [
+        "home",
+        "inbox",
+        "inspections",
+        "check_plans",
+        "problems",
+        "quality",
+        "lots",
+        "recalls",
+        "recall_notices",
+        "scan",
+        "products",
+        "suppliers",
+        "receipts",
+        "movements",
+        "works",
+        "search",
+        "create",
+        "email",
+        "email_templates",
+        "schedules"
+      ],
+      "Create": [
+        "check_plans",
+        "problems",
+        "email_templates"
+      ],
+      "Edit": [
+        "inspections",
+        "check_plans",
+        "problems",
+        "lots",
+        "email_templates"
+      ],
+      "Email": [
+        "recall_notices",
+        "suppliers"
       ]
     }
   },
@@ -11349,7 +13171,8 @@
               "mov_out": "$dll_taken",
               "mov_used": "$dll_cost",
               "mov_dlv_fk": "$new.deliveries",
-              "mov_whs_fk": "$new.deliveries.dlv_whs_from_fk"
+              "mov_whs_fk": "$new.deliveries.dlv_whs_from_fk",
+              "mov_numbers": "$dll_numbers"
             }
           }
         },
@@ -11431,6 +13254,15 @@
               "eqp_quantity": "$dll_quantity",
               "eqp_dlv_fk": "$new.deliveries",
               "eqp_sold": "$new.deliveries.dlv_date"
+            },
+            "Split": {
+              "Trace": "numbers",
+              "Item": "$dll_prd_fk",
+              "Numbers": "$dll_numbers",
+              "Values": {
+                "eqp_lot_fk": "$number.id",
+                "eqp_quantity": "$number.quantity"
+              }
             }
           }
         }
@@ -11525,8 +13357,46 @@
               "mov_in": "$rcl_taken",
               "mov_added": "$rcl_cost",
               "mov_rcp_fk": "$new.receipts",
-              "mov_whs_fk": "$new.receipts.rcp_whs_into_fk"
+              "mov_whs_fk": "$new.receipts.rcp_whs_into_fk",
+              "mov_numbers": "$rcl_numbers"
             }
+          }
+        },
+        {
+          "Create": {
+            "Create": "inspections",
+            "Each": "receipt_lines",
+            "If": "$rcl_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Receipt",
+              "ins_prd_fk": "$rcl_prd_fk",
+              "ins_cpl_fk": "$rcl_cpl_fk",
+              "ins_quantity": "$rcl_check",
+              "ins_whs_fk": "$new.receipts.rcp_whs_into_fk",
+              "ins_numbers": "$rcl_numbers",
+              "ins_date": "$new.receipts.rcp_date",
+              "ins_rcl_fk": "$rcl_id",
+              "ins_rcp_fk": "$new.receipts",
+              "ins_sup_fk": "$pur_sup_fk"
+            }
+          }
+        },
+        {
+          "Of": "lots",
+          "Each": "receipt_lines",
+          "If": "$rcl_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$rcl_prd_fk",
+            "Numbers": "$rcl_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
           }
         },
         {
@@ -11686,7 +13556,7 @@
         {
           "Create": {
             "Create": "movements",
-            "If": "$new.counts.cnt_shift",
+            "If": "$new.counts.cnt_moves",
             "Values": {
               "mov_name": "$new.counts.cnt_reason",
               "mov_status": "Posted",
@@ -11697,7 +13567,8 @@
               "mov_added": "$new.counts.cnt_added",
               "mov_used": "$new.counts.cnt_used",
               "mov_cnt_fk": "$new.counts",
-              "mov_whs_fk": "$new.counts.cnt_whs_fk"
+              "mov_whs_fk": "$new.counts.cnt_whs_fk",
+              "mov_numbers": "$new.counts.cnt_numbers"
             }
           }
         },
@@ -11766,8 +13637,26 @@
               "mov_in": "$crl_taken",
               "mov_added": "$crl_cost",
               "mov_crd_fk": "$new.credits",
-              "mov_whs_fk": "$inv_dlv_fk.dlv_whs_from_fk"
+              "mov_whs_fk": "$inv_dlv_fk.dlv_whs_from_fk",
+              "mov_numbers": "$crl_numbers"
             }
+          }
+        },
+        {
+          "Of": "equipment",
+          "Each": "credit_lines",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$crl_prd_fk",
+            "Numbers": "$crl_numbers",
+            "Values": {
+              "eqp_lot_fk": "$number.id",
+              "eqp_acc_fk": "$inv_acc_fk"
+            }
+          },
+          "When": "single",
+          "Set": {
+            "eqp_status": "Retired"
           }
         },
         {
@@ -11897,7 +13786,8 @@
               "mov_out": "$rtl_taken",
               "mov_used": "$rtl_cost",
               "mov_ret_fk": "$new.returns",
-              "mov_whs_fk": "$rcp_whs_into_fk"
+              "mov_whs_fk": "$rcp_whs_into_fk",
+              "mov_numbers": "$rtl_numbers"
             }
           }
         },
@@ -12684,7 +14574,8 @@
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$trf_date",
               "mov_out": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         },
@@ -12700,7 +14591,8 @@
               "mov_whs_fk": 2,
               "mov_date": "$trf_date",
               "mov_in": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         }
@@ -12722,7 +14614,8 @@
               "mov_whs_fk": 2,
               "mov_date": "$trf_arrived",
               "mov_out": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         },
@@ -12738,7 +14631,8 @@
               "mov_whs_fk": "$trf_whs_to_fk",
               "mov_date": "$trf_arrived",
               "mov_in": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         }
@@ -12760,7 +14654,8 @@
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$trf_date",
               "mov_out": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         },
@@ -12776,7 +14671,8 @@
               "mov_whs_fk": "$trf_whs_to_fk",
               "mov_date": "$trf_date",
               "mov_in": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         },
@@ -12803,7 +14699,8 @@
               "mov_whs_fk": 2,
               "mov_date": "$today",
               "mov_out": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         },
@@ -12819,7 +14716,8 @@
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$today",
               "mov_in": "$tfl_quantity",
-              "mov_trf_fk": "$trf_id"
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$tfl_numbers"
             }
           }
         }
@@ -13159,7 +15057,8 @@
               "mov_out": "$mil_quantity",
               "mov_used": "$mil_cost",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.material_issues.mis_whs_fk"
+              "mov_whs_fk": "$new.material_issues.mis_whs_fk",
+              "mov_numbers": "$mil_numbers"
             }
           }
         },
@@ -13218,7 +15117,8 @@
               "mov_in": "$mil_returned",
               "mov_added": "$mil_back",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.material_issues.mis_whs_fk"
+              "mov_whs_fk": "$new.material_issues.mis_whs_fk",
+              "mov_numbers": "$mil_numbers"
             }
           }
         },
@@ -13360,7 +15260,8 @@
               "mov_in": "$new.outputs.out_good",
               "mov_added": "$new.outputs.out_cost",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.outputs.out_whs_fk"
+              "mov_whs_fk": "$new.outputs.out_whs_fk",
+              "mov_numbers": "$new.outputs.out_numbers"
             }
           }
         },
@@ -13377,14 +15278,74 @@
               "mov_in": "$oul_quantity",
               "mov_added": "$oul_value",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.outputs.out_whs_fk"
+              "mov_whs_fk": "$new.outputs.out_whs_fk",
+              "mov_numbers": "$oul_numbers"
             }
           }
         },
         {
           "Create": {
+            "Create": "inspections",
+            "If": "$new.outputs.out_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Production",
+              "ins_prd_fk": "$wor_prd_made_fk",
+              "ins_cpl_fk": "$new.outputs.out_cpl_fk",
+              "ins_quantity": "$new.outputs.out_check",
+              "ins_whs_fk": "$new.outputs.out_whs_fk",
+              "ins_numbers": "$new.outputs.out_numbers",
+              "ins_date": "$new.outputs.out_date",
+              "ins_out_fk": "$new.outputs",
+              "ins_wor_fk": "$wor_id",
+              "ins_sup_fk": "$wor_sup_fk"
+            }
+          }
+        },
+        {
+          "Of": "lots",
+          "If": "$new.outputs.out_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$wor_prd_made_fk",
+            "Numbers": "$new.outputs.out_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
+          }
+        },
+        {
+          "Create": {
+            "Create": "bills",
+            "If": "$new.outputs.out_service",
+            "Values": {
+              "bil_name": "$wor_name",
+              "bil_status": "Draft",
+              "bil_sup_fk": "$wor_sup_fk",
+              "bil_wor_fk": "$wor_id",
+              "bil_date": "$new.outputs.out_date"
+            },
+            "Lines": [
+              {
+                "Into": "bill_lines",
+                "Values": {
+                  "bll_name": "$wor_name",
+                  "bll_quantity": "$new.outputs.out_good",
+                  "bll_price": "$new.outputs.out_fee",
+                  "bll_lac_fk": 2050
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
             "Create": "postings",
-            "If": "$new.outputs.out_share",
+            "If": "$new.outputs.out_booked",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$new.outputs.out_date",
@@ -13423,6 +15384,14 @@
                   "jln_lac_fk": 1250,
                   "jln_credit": "$new.outputs.out_share"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2050,
+                  "jln_credit": "$new.outputs.out_service"
+                }
               }
             ]
           }
@@ -13458,7 +15427,8 @@
               "mov_in": "$new.outputs.out_good",
               "mov_added": "$new.outputs.out_cost",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.outputs.out_whs_fk"
+              "mov_whs_fk": "$new.outputs.out_whs_fk",
+              "mov_numbers": "$new.outputs.out_numbers"
             }
           }
         },
@@ -13475,8 +15445,44 @@
               "mov_in": "$oul_quantity",
               "mov_added": "$oul_value",
               "mov_wor_fk": "$wor_id",
-              "mov_whs_fk": "$new.outputs.out_whs_fk"
+              "mov_whs_fk": "$new.outputs.out_whs_fk",
+              "mov_numbers": "$oul_numbers"
             }
+          }
+        },
+        {
+          "Create": {
+            "Create": "inspections",
+            "If": "$new.outputs.out_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Production",
+              "ins_prd_fk": "$wor_prd_made_fk",
+              "ins_cpl_fk": "$new.outputs.out_cpl_fk",
+              "ins_quantity": "$new.outputs.out_check",
+              "ins_whs_fk": "$new.outputs.out_whs_fk",
+              "ins_numbers": "$new.outputs.out_numbers",
+              "ins_date": "$new.outputs.out_date",
+              "ins_out_fk": "$new.outputs",
+              "ins_wor_fk": "$wor_id",
+              "ins_sup_fk": "$wor_sup_fk"
+            }
+          }
+        },
+        {
+          "Of": "lots",
+          "If": "$new.outputs.out_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$wor_prd_made_fk",
+            "Numbers": "$new.outputs.out_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
           }
         },
         {
@@ -13549,7 +15555,8 @@
               "mov_out": "$new.disassemblies.tka_quantity",
               "mov_used": "$new.disassemblies.tka_cost",
               "mov_tka_fk": "$new.disassemblies",
-              "mov_whs_fk": "$new.disassemblies.tka_whs_fk"
+              "mov_whs_fk": "$new.disassemblies.tka_whs_fk",
+              "mov_numbers": "$new.disassemblies.tka_numbers"
             }
           }
         },
@@ -13566,7 +15573,8 @@
               "mov_in": "$tkl_quantity",
               "mov_added": "$tkl_value",
               "mov_tka_fk": "$new.disassemblies",
-              "mov_whs_fk": "$new.disassemblies.tka_whs_fk"
+              "mov_whs_fk": "$new.disassemblies.tka_whs_fk",
+              "mov_numbers": "$tkl_numbers"
             }
           }
         },
@@ -13614,6 +15622,244 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    "recall_lot_letters": {
+      "Resource": "lots",
+      "On": "recall_lot",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "recall_notices",
+            "Each": "recall_lines",
+            "Values": {
+              "rcn_name": "$lot_prd_fk.prd_name",
+              "rcn_status": "Open",
+              "rcn_rca_fk": "$new.recalls",
+              "rcn_acc_fk": "$rci_acc_fk",
+              "rcn_lot_fk": "$lot_id",
+              "rcn_prd_fk": "$lot_prd_fk",
+              "rcn_quantity": "$rci_quantity",
+              "rcn_text": "$new.recalls.rca_text"
+            }
+          }
+        }
+      ]
+    },
+    "accept_inspection_numbers": {
+      "Resource": "inspections",
+      "On": "accept_inspection",
+      "Steps": [
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        }
+      ]
+    },
+    "reject_inspection_numbers": {
+      "Resource": "inspections",
+      "On": "reject_inspection",
+      "Steps": [
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "Rejected"
+          },
+          "If": "$ins_refused"
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$new.problems.prb_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "Rejected"
+          },
+          "If": "$new.problems.prb_serial"
+        }
+      ]
+    },
+    "use_rejected_numbers": {
+      "Resource": "inspections",
+      "On": "use_rejected",
+      "Steps": [
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$new.inspection_decisions.ind_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "rejected",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "rejected_here",
+          "Set": {
+            "lot_status": "Available"
+          },
+          "If": "$ins_cleared"
+        }
+      ]
+    },
+    "scrap_rejected_documents": {
+      "Resource": "inspections",
+      "On": "scrap_rejected",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Values": {
+              "mov_name": "$ins_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$ins_prd_fk",
+              "mov_whs_fk": "$ins_whs_fk",
+              "mov_date": "$new.inspection_decisions.ind_date",
+              "mov_out": "$new.inspection_decisions.ind_scrapped",
+              "mov_used": "$new.inspection_decisions.ind_cost",
+              "mov_numbers": "$new.inspection_decisions.ind_numbers",
+              "mov_ind_fk": "$new.inspection_decisions"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.inspection_decisions.ind_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.inspection_decisions.ind_date",
+              "jrn_name": "$ins_name",
+              "jrn_ins_fk": "$ins_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5400,
+                  "jln_debit": "$new.inspection_decisions.ind_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.inspection_decisions.ind_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "release_order_inspection": {
+      "Resource": "orders",
+      "On": "release_order",
+      "Steps": [
+        {
+          "Of": "order_lines",
+          "Each": "order_lines",
+          "Set": {
+            "sol_cpl_fk": "$sol_prd_fk.prd_cpl_delivery_fk"
+          }
+        },
+        {
+          "Create": {
+            "Create": "inspections",
+            "Each": "order_lines",
+            "If": "$sol_to_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Delivery",
+              "ins_prd_fk": "$sol_prd_fk",
+              "ins_cpl_fk": "$sol_cpl_fk",
+              "ins_quantity": "$sol_to_check",
+              "ins_whs_fk": "$sor_whs_fk",
+              "ins_sol_fk": "$sol_id",
+              "ins_sor_fk": "$sor_id"
+            }
+          }
+        }
+      ]
+    },
+    "inspect_order_inspection": {
+      "Resource": "orders",
+      "On": "inspect_order",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "inspections",
+            "Each": "order_lines",
+            "If": "$sol_to_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Delivery",
+              "ins_prd_fk": "$sol_prd_fk",
+              "ins_cpl_fk": "$sol_cpl_fk",
+              "ins_quantity": "$sol_to_check",
+              "ins_whs_fk": "$sor_whs_fk",
+              "ins_sol_fk": "$sol_id",
+              "ins_sor_fk": "$sor_id"
+            }
           }
         }
       ]
@@ -14530,6 +16776,120 @@
       "role": "production",
       "expect": "available",
       "tool": "act_take_apart"
+    },
+    "track_product": {
+      "question": "Follow a product by batch or serial number",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_track_product"
+    },
+    "block_lot": {
+      "question": "Block a batch",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_block_lot"
+    },
+    "release_lot": {
+      "question": "Release a blocked batch",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_release_lot"
+    },
+    "expire_lot": {
+      "question": "Mark a batch as expired",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_expire_lot"
+    },
+    "recall_lot": {
+      "question": "Recall a batch",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_recall_lot"
+    },
+    "mark_notice_sent": {
+      "question": "Mark a recall letter as sent",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_mark_notice_sent"
+    },
+    "settle_notice": {
+      "question": "Write down the answer to a recall",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_settle_notice"
+    },
+    "close_recall": {
+      "question": "Close a recall",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_close_recall"
+    },
+    "check_product": {
+      "question": "Choose the checks of a product",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_check_product"
+    },
+    "accept_inspection": {
+      "question": "Accept an inspection",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_accept_inspection"
+    },
+    "reject_inspection": {
+      "question": "Reject an inspection",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_reject_inspection"
+    },
+    "use_rejected": {
+      "question": "Use rejected goods anyway",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_use_rejected"
+    },
+    "scrap_rejected": {
+      "question": "Scrap rejected goods",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_scrap_rejected"
+    },
+    "take_problem": {
+      "question": "Take over a quality problem",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_take_problem"
+    },
+    "close_problem": {
+      "question": "Close a quality problem",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_close_problem"
+    },
+    "reopen_problem": {
+      "question": "Open a quality problem again",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_reopen_problem"
+    },
+    "report_problem": {
+      "question": "Report a quality problem from an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_report_problem"
+    },
+    "inspect_order": {
+      "question": "Inspect an order again",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_inspect_order"
+    },
+    "outsource_product": {
+      "question": "Let a supplier do the work",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_outsource_product"
     }
   },
   "Stewards": {
@@ -14857,7 +17217,9 @@
       "Value": "prd_price",
       "Views": [
         "stocked",
-        "low"
+        "low",
+        "tracked",
+        "held"
       ],
       "List": [
         "prd_name",
@@ -15387,7 +17749,8 @@
       "Columns": [
         "tfl_prd_fk",
         "tfl_name",
-        "tfl_quantity"
+        "tfl_quantity",
+        "tfl_numbers"
       ]
     },
     "reservations": {
@@ -15759,7 +18122,8 @@
         "late",
         "to_issue",
         "to_finish",
-        "finished"
+        "finished",
+        "outside"
       ],
       "List": [
         "wor_name",
@@ -15782,6 +18146,8 @@
         "wor_name",
         "wor_quantity",
         "wor_whs_fk",
+        "wor_sup_fk",
+        "wor_fee",
         "wor_start",
         "wor_due",
         "wor_sor_fk",
@@ -15883,6 +18249,178 @@
         "tkl_quantity",
         "tkl_lost",
         "tkl_value"
+      ]
+    },
+    "lots": {
+      "Title": "lot_name",
+      "State": "lot_status",
+      "Views": [
+        "in_stock",
+        "expiring",
+        "blocked",
+        "expired",
+        "checking",
+        "serials"
+      ],
+      "List": [
+        "lot_name",
+        "lot_prd_fk",
+        "lot_kind",
+        "lot_status",
+        "lot_expiry",
+        "lot_onhand",
+        "lot_since"
+      ],
+      "Columns": [
+        "lot_name",
+        "lot_expiry",
+        "lot_note"
+      ]
+    },
+    "recalls": {
+      "Title": "rca_name",
+      "State": "rca_status",
+      "Views": [
+        "open",
+        "closed"
+      ],
+      "List": [
+        "rca_date",
+        "rca_name",
+        "rca_lot_fk",
+        "rca_status",
+        "rca_quantity",
+        "rca_letters",
+        "rca_waiting",
+        "rca_usr_fk"
+      ]
+    },
+    "recall_notices": {
+      "Title": "rcn_name",
+      "State": "rcn_status",
+      "Views": [
+        "to_send",
+        "waiting",
+        "settled"
+      ],
+      "List": [
+        "rcn_date",
+        "rcn_acc_fk",
+        "rcn_name",
+        "rcn_lot_fk",
+        "rcn_quantity",
+        "rcn_status",
+        "rcn_sent"
+      ]
+    },
+    "check_plans": {
+      "Title": "cpl_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "cpl_name",
+        "cpl_active",
+        "cpl_note"
+      ],
+      "Columns": [
+        "cpl_name",
+        "cpl_active",
+        "cpl_note"
+      ]
+    },
+    "check_plan_lines": {
+      "Title": "cpi_name",
+      "Views": [],
+      "List": [
+        "cpi_name"
+      ],
+      "Columns": [
+        "cpi_name",
+        "cpi_kind",
+        "cpi_low",
+        "cpi_high",
+        "cpi_unit",
+        "cpi_how"
+      ]
+    },
+    "inspections": {
+      "Title": "ins_name",
+      "State": "ins_status",
+      "Due": "ins_date",
+      "Views": [
+        "open",
+        "to_decide",
+        "accepted",
+        "rejected"
+      ],
+      "List": [
+        "ins_date",
+        "ins_name",
+        "ins_moment",
+        "ins_status",
+        "ins_quantity",
+        "ins_open",
+        "ins_rejected",
+        "ins_sup_fk",
+        "ins_usr_fk"
+      ],
+      "Columns": [
+        "ins_name",
+        "ins_prd_fk",
+        "ins_cpl_fk",
+        "ins_quantity",
+        "ins_whs_fk",
+        "ins_date",
+        "ins_usr_fk",
+        "ins_note"
+      ]
+    },
+    "inspection_decisions": {
+      "Title": "ind_name",
+      "State": "ind_status",
+      "List": [
+        "ind_date",
+        "ind_name",
+        "ind_used",
+        "ind_scrapped",
+        "ind_reason"
+      ]
+    },
+    "problems": {
+      "Title": "prb_name",
+      "State": "prb_status",
+      "Due": "prb_due",
+      "Views": [
+        "open",
+        "late",
+        "critical",
+        "closed"
+      ],
+      "List": [
+        "prb_name",
+        "prb_severity",
+        "prb_status",
+        "prb_prd_fk",
+        "prb_sup_fk",
+        "prb_usr_fk",
+        "prb_date",
+        "prb_due"
+      ],
+      "Columns": [
+        "prb_name",
+        "prb_severity",
+        "prb_date",
+        "prb_due",
+        "prb_prd_fk",
+        "prb_lot_fk",
+        "prb_quantity",
+        "prb_sup_fk",
+        "prb_wor_fk",
+        "prb_acc_fk",
+        "prb_iss_fk",
+        "prb_usr_fk",
+        "prb_text"
       ]
     }
   },
@@ -16709,7 +19247,10 @@
       },
       "Via": {
         "In use": "restore_equipment",
-        "Retired": "retire_equipment"
+        "Retired": [
+          "retire_equipment",
+          "credit_invoice"
+        ]
       },
       "ActionOnly": true,
       "Editable": [
@@ -16844,6 +19385,190 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "lot_status": {
+      "Resource": "lots",
+      "Allowed": {
+        "": [
+          "Available"
+        ],
+        "Available": [
+          "In inspection",
+          "Blocked",
+          "Recalled",
+          "Rejected",
+          "Expired"
+        ],
+        "In inspection": [
+          "Available",
+          "Rejected",
+          "Recalled",
+          "Blocked"
+        ],
+        "Blocked": [
+          "Available",
+          "Recalled"
+        ],
+        "Recalled": [
+          "Available"
+        ],
+        "Rejected": [
+          "Available",
+          "Recalled"
+        ],
+        "Expired": [
+          "Available",
+          "Recalled"
+        ]
+      },
+      "Via": {
+        "Blocked": "block_lot",
+        "Recalled": "recall_lot",
+        "Expired": "expire_lot",
+        "Available": [
+          "release_lot",
+          "accept_inspection",
+          "reject_inspection",
+          "use_rejected"
+        ],
+        "In inspection": [
+          "receive_purchase",
+          "finish_work",
+          "close_work"
+        ],
+        "Rejected": "reject_inspection"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Available",
+        "In inspection",
+        "Blocked",
+        "Recalled",
+        "Rejected",
+        "Expired"
+      ],
+      "Frozen": [
+        "lot_name",
+        "lot_prd_fk",
+        "lot_since"
+      ]
+    },
+    "rca_status": {
+      "Resource": "recalls",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Closed"
+        ]
+      },
+      "Via": {
+        "Closed": "close_recall"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "rcn_status": {
+      "Resource": "recall_notices",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Settled"
+        ]
+      },
+      "Via": {
+        "Settled": "settle_notice"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "ins_status": {
+      "Resource": "inspections",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Accepted",
+          "Rejected"
+        ]
+      },
+      "Via": {
+        "Accepted": "accept_inspection",
+        "Rejected": "reject_inspection"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open"
+      ],
+      "Frozen": [
+        "ins_name",
+        "ins_moment",
+        "ins_prd_fk",
+        "ins_cpl_fk",
+        "ins_quantity",
+        "ins_whs_fk",
+        "ins_date",
+        "ins_note",
+        "ins_usr_fk"
+      ]
+    },
+    "ind_status": {
+      "Resource": "inspection_decisions",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "prb_status": {
+      "Resource": "problems",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "In progress",
+          "Closed"
+        ],
+        "In progress": [
+          "Closed"
+        ],
+        "Closed": [
+          "In progress"
+        ]
+      },
+      "Via": {
+        "In progress": [
+          "take_problem",
+          "reopen_problem"
+        ],
+        "Closed": "close_problem"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open",
+        "In progress"
+      ],
+      "Frozen": [
+        "prb_name",
+        "prb_severity",
+        "prb_prd_fk",
+        "prb_lot_fk",
+        "prb_sup_fk",
+        "prb_wor_fk",
+        "prb_acc_fk",
+        "prb_iss_fk",
+        "prb_date",
+        "prb_quantity",
+        "prb_numbers",
+        "prb_text"
+      ]
     }
   },
   "Lines": {
@@ -17012,7 +19737,8 @@
           "wop_setup": "$bmo_setup",
           "wop_minutes": "$bmo_minutes",
           "wop_note": "$bmo_note"
-        }
+        },
+        "Unless": "wor_sup_fk"
       }
     },
     "work_leftovers": {
@@ -17045,6 +19771,34 @@
       "Link": "tkl_tka_fk",
       "Position": "tkl_position",
       "Minimum": 1
+    },
+    "recall_lines": {
+      "Parent": "recalls",
+      "Link": "rci_rca_fk",
+      "Position": "rci_position"
+    },
+    "check_plan_lines": {
+      "Parent": "check_plans",
+      "Link": "cpi_cpl_fk",
+      "Position": "cpi_position",
+      "Minimum": 1
+    },
+    "inspection_lines": {
+      "Parent": "inspections",
+      "Link": "inl_ins_fk",
+      "Position": "inl_position",
+      "Fill": {
+        "From": "ins_cpl_fk",
+        "Each": "check_plan_lines",
+        "Values": {
+          "inl_name": "$cpi_name",
+          "inl_kind": "$cpi_kind",
+          "inl_low": "$cpi_low",
+          "inl_high": "$cpi_high",
+          "inl_unit": "$cpi_unit",
+          "inl_how": "$cpi_how"
+        }
+      }
     }
   },
   "Records": {
@@ -17102,6 +19856,12 @@
         "lac_name": "Scrap",
         "lac_type": "Expense",
         "lac_direct": true
+      },
+      {
+        "lac_id": 2050,
+        "lac_name": "Work of suppliers to be billed",
+        "lac_type": "Liability",
+        "lac_direct": false
       }
     ],
     "tax_codes": [
@@ -17313,7 +20073,8 @@
         "mis_date",
         "wtm_date",
         "out_date",
-        "tka_date"
+        "tka_date",
+        "ind_date"
       ],
       "Message": "The books are closed through {date}. Use a later date."
     }
@@ -17386,6 +20147,21 @@
       "Component": "print-work",
       "Paper": "Letter",
       "Name": "wor_name"
+    },
+    "recall_notices": {
+      "Component": "print-recall",
+      "Paper": "Letter",
+      "Name": "rcn_acc_fk"
+    },
+    "inspections": {
+      "Component": "print-inspection",
+      "Paper": "Letter",
+      "Name": "ins_name"
+    },
+    "lots": {
+      "Component": "print-label",
+      "Paper": "Letter",
+      "Name": "lot_name"
     }
   },
   "Statements": {
@@ -18314,6 +21090,129 @@
         "Detail": "wtm_wor_fk wtm_wks_fk"
       },
       {
+        "Name": "recalls_to_close",
+        "Label": "Recalls to close",
+        "Resource": "recalls",
+        "Scope": "answered",
+        "Actions": [
+          "close_recall"
+        ],
+        "Roles": [
+          "quality",
+          "admin"
+        ],
+        "Detail": "rca_lot_fk rca_letters"
+      },
+      {
+        "Name": "notices_to_send",
+        "Label": "Recall letters to send",
+        "Resource": "recall_notices",
+        "Scope": "to_send",
+        "Actions": [
+          "mark_notice_sent"
+        ],
+        "Roles": [
+          "quality",
+          "admin"
+        ],
+        "Detail": "rcn_acc_fk rcn_lot_fk"
+      },
+      {
+        "Name": "rejected_goods",
+        "Label": "Rejected goods to decide on",
+        "Resource": "inspections",
+        "Scope": "to_decide",
+        "Actions": [
+          "use_rejected",
+          "scrap_rejected"
+        ],
+        "Roles": [
+          "quality",
+          "production",
+          "buyer",
+          "admin"
+        ],
+        "Detail": "ins_moment ins_sup_fk"
+      },
+      {
+        "Name": "goods_to_inspect",
+        "Label": "Goods to inspect",
+        "Resource": "inspections",
+        "Scope": "open",
+        "Actions": [
+          "accept_inspection",
+          "reject_inspection"
+        ],
+        "Roles": [
+          "quality",
+          "production",
+          "admin"
+        ],
+        "Due": "ins_date",
+        "Detail": "ins_quantity ins_moment"
+      },
+      {
+        "Name": "my_problems",
+        "Label": "Quality problems",
+        "Resource": "problems",
+        "Scope": "open",
+        "Actions": [
+          "take_problem",
+          "close_problem"
+        ],
+        "Owner": "prb_usr_fk",
+        "Due": "prb_due",
+        "Detail": "prb_severity prb_prd_fk",
+        "Ahead": 7
+      },
+      {
+        "Name": "problems_to_take",
+        "Label": "Quality problems nobody has taken",
+        "Resource": "problems",
+        "Scope": "new",
+        "Actions": [
+          "take_problem"
+        ],
+        "Roles": [
+          "quality",
+          "admin"
+        ],
+        "Due": "prb_due",
+        "Detail": "prb_severity prb_prd_fk"
+      },
+      {
+        "Name": "batches_expiring",
+        "Label": "Batches that expire soon",
+        "Resource": "lots",
+        "Scope": "expiring",
+        "Actions": [
+          "block_lot"
+        ],
+        "Roles": [
+          "fulfillment",
+          "quality",
+          "admin"
+        ],
+        "Due": "lot_expiry",
+        "Detail": "lot_prd_fk lot_onhand"
+      },
+      {
+        "Name": "materials_to_send",
+        "Label": "Materials to send to suppliers",
+        "Resource": "works",
+        "Scope": "to_send",
+        "Actions": [
+          "issue_materials"
+        ],
+        "Roles": [
+          "buyer",
+          "fulfillment",
+          "admin"
+        ],
+        "Due": "wor_start",
+        "Detail": "wor_sup_fk"
+      },
+      {
         "Name": "works_late",
         "Label": "Late work orders",
         "Resource": "works",
@@ -18686,6 +21585,12 @@
         "Resource": "products",
         "Scope": "low",
         "Alert": true
+      },
+      {
+        "Label": "Batches that expire in 30 days",
+        "Resource": "lots",
+        "Scope": "expiring",
+        "Alert": true
       }
     ],
     "buyer": [
@@ -18713,6 +21618,11 @@
         "Resource": "returns",
         "Scope": "to_receive",
         "Sum": "ret_balance"
+      },
+      {
+        "Label": "With suppliers for work",
+        "Resource": "works",
+        "Scope": "outside"
       }
     ],
     "team": [
@@ -18844,10 +21754,50 @@
         "Sum": "wor_wip"
       },
       {
+        "Label": "Units to inspect",
+        "Resource": "inspections",
+        "Scope": "open"
+      },
+      {
         "Label": "To make",
         "Resource": "products",
         "Scope": "to_make",
         "Alert": true
+      }
+    ],
+    "quality": [
+      {
+        "Label": "To inspect",
+        "Resource": "inspections",
+        "Scope": "open"
+      },
+      {
+        "Label": "Rejected, to decide",
+        "Resource": "inspections",
+        "Scope": "to_decide",
+        "Alert": true
+      },
+      {
+        "Label": "Open problems",
+        "Resource": "problems",
+        "Scope": "open"
+      },
+      {
+        "Label": "Past their date",
+        "Resource": "problems",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Open recalls",
+        "Resource": "recalls",
+        "Scope": "open",
+        "Alert": true
+      },
+      {
+        "Label": "Blocked numbers",
+        "Resource": "lots",
+        "Scope": "blocked"
       }
     ]
   },
@@ -18883,7 +21833,10 @@
       "purchases": "pur_usr_fk",
       "projects": "prj_usr_owner_fk",
       "issues": "iss_usr_fk",
-      "works": "wor_usr_fk"
+      "works": "wor_usr_fk",
+      "problems": "prb_usr_fk",
+      "inspections": "ins_usr_fk",
+      "recalls": "rca_usr_fk"
     }
   },
   "Files": {
@@ -19075,6 +22028,30 @@
         },
         "Subject": "Your {title}",
         "Body": "Hello {first name},\n\nThis is about your {title}.\n\nKind regards,\n{me}\n{company}"
+      },
+      "recall_notices": {
+        "Party": "rcn_acc_fk",
+        "Words": {
+          "customer": "rcn_acc_fk",
+          "product": "rcn_prd_fk",
+          "number of the goods": "rcn_lot_fk"
+        },
+        "Subject": "Important: please check {title}",
+        "Body": "Hello {first name},\n\nWe are recalling {product} with the number {number of the goods}. Our records show that you have received it.\n\nPlease stop using it and read the attached letter. It says what to do next. Tell us when you have done it.\n\nWe are sorry for the trouble.\n\n{me}\n{company}",
+        "Then": "mark_notice_sent"
+      },
+      "works": {
+        "Party": "wor_sup_fk",
+        "Words": {
+          "supplier": "wor_sup_fk",
+          "due": "wor_due"
+        },
+        "Not": [
+          "planned",
+          "inside"
+        ],
+        "Subject": "Order {number}: {title}",
+        "Body": "Hello {first name},\n\nPlease find our order {number} attached. It lists the materials we send you and what we expect back by {due}.\n\nPlease confirm the order and the day of delivery.\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {
@@ -19296,6 +22273,20 @@
           "production"
         ],
         "Result": "/works?scope=released"
+      },
+      "expired_batches": {
+        "Label": "Expired batches",
+        "Description": "Takes batches past their date out of the usable stock, so that planning orders new ones.",
+        "Resource": "lots",
+        "Scope": "past",
+        "Do": "expire_lot",
+        "Date": "lot_expiry",
+        "Roles": [
+          "fulfillment",
+          "quality",
+          "production"
+        ],
+        "Result": "/lots?scope=expired"
       }
     }
   },
@@ -19402,7 +22393,7 @@
       "Label": "What to make and buy",
       "Structure": "materials",
       "Scope": "stocked",
-      "Stock": "prd_onhand",
+      "Stock": "prd_usable",
       "Least": "prd_reorder",
       "Lot": "prd_lot",
       "Days": "prd_days",
@@ -19460,5 +22451,121 @@
       "Start": "wor_start",
       "Due": "wor_due"
     }
-  }
+  },
+  "Traces": {
+    "numbers": {
+      "Label": "Batches and serial numbers",
+      "Items": {
+        "Resource": "products",
+        "Kind": "prd_track",
+        "Prefix": "prd_prefix",
+        "Shelf": "prd_shelf"
+      },
+      "Numbers": {
+        "Resource": "lots",
+        "Name": "lot_name",
+        "Item": "lot_prd_fk",
+        "Expiry": "lot_expiry",
+        "Open": "lot_open",
+        "Held": "held"
+      },
+      "Moves": {
+        "Resource": "movements",
+        "Item": "mov_prd_fk",
+        "Place": "mov_bin_fk",
+        "In": "mov_in",
+        "Out": "mov_out",
+        "Numbers": "mov_numbers",
+        "Date": "mov_date"
+      },
+      "Entries": {
+        "Resource": "traces",
+        "Number": "trc_lot_fk",
+        "Move": "trc_mov_fk",
+        "Place": "trc_bin_fk",
+        "In": "trc_in",
+        "Out": "trc_out"
+      },
+      "Places": {
+        "Resource": "lot_places",
+        "Number": "lpl_lot_fk",
+        "Place": "lpl_bin_fk",
+        "Quantity": "lpl_onhand"
+      },
+      "New": [
+        "mov_rcp_fk",
+        "mov_wor_fk",
+        "mov_cnt_fk",
+        "mov_tka_fk"
+      ],
+      "Counts": [
+        "mov_cnt_fk"
+      ],
+      "Free": [
+        "mov_cnt_fk",
+        "mov_ret_fk",
+        "mov_trf_fk",
+        "mov_ind_fk"
+      ],
+      "Through": [
+        "mov_wor_fk",
+        "mov_tka_fk"
+      ],
+      "Among": {
+        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers"
+      },
+      "Back": {
+        "mov_crd_fk": [
+          {
+            "Path": "mov_crd_fk.crd_inv_fk.inv_dlv_fk",
+            "Link": "mov_dlv_fk"
+          }
+        ],
+        "mov_ret_fk": [
+          {
+            "Path": "mov_ret_fk.ret_rcp_fk",
+            "Link": "mov_rcp_fk"
+          }
+        ],
+        "mov_trf_fk": [
+          {
+            "Path": "mov_trf_fk",
+            "Link": "mov_trf_fk"
+          }
+        ],
+        "mov_wor_fk": [
+          {
+            "Path": "mov_wor_fk",
+            "Link": "mov_wor_fk"
+          }
+        ],
+        "mov_ind_fk": [
+          {
+            "Path": "mov_ind_fk.ind_ins_fk.ins_rcp_fk",
+            "Link": "mov_rcp_fk"
+          },
+          {
+            "Path": "mov_ind_fk.ind_ins_fk.ins_wor_fk",
+            "Link": "mov_wor_fk"
+          }
+        ]
+      }
+    }
+  },
+  "Codes": [
+    {
+      "Resource": "products",
+      "Field": "prd_code"
+    },
+    {
+      "Resource": "lots",
+      "Field": "lot_name",
+      "About": "lot_prd_fk"
+    },
+    {
+      "Resource": "equipment",
+      "Field": "eqp_serial",
+      "About": "eqp_acc_fk"
+    }
+  ]
 }

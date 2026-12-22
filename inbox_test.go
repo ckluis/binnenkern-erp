@@ -81,15 +81,17 @@ func TestInbox(t *testing.T) {
 		{Login: "cs", User: 2, Role: "success", Secret: "success"},
 		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
 		{Login: "bench", User: 3, Role: "operator", Secret: "shop"},
+		{Login: "inspector", User: 4, Role: "quality", Secret: "check"},
 	}
 	a := open(t, o)
 	// Every role finds its own work, and nothing it cannot do.
 	for token, want := range map[string]string{
-		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive",
-		"buyer":   "purchases_to_approve reorder",
+		"ops":     "orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive batches_expiring materials_to_send",
+		"buyer":   "purchases_to_approve materials_to_send reorder",
 		"finance": "projects_to_bill invoices_late reminders_to_write bills_to_post bills_to_pay refunds_to_send refunds_to_collect bank_lines tax_to_file",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book",
-		"make":    "works_to_release",
+		"make":    "rejected_goods works_to_release",
+		"check":   "rejected_goods problems_to_take batches_expiring",
 		"shop":    "work_running",
 	} {
 		a.token = token

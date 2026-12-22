@@ -1088,6 +1088,75 @@
         "optional": true
       },
       {
+        "name": "prd_track",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batch gives units that arrive together one number. Serial gives every unit its own.",
+        "enum": [
+          "None",
+          "Batch",
+          "Serial"
+        ],
+        "default": "None"
+      },
+      {
+        "name": "prd_prefix",
+        "label": "Numbers start with",
+        "type": "string",
+        "description": "New batches and serial numbers begin with this when nobody enters one.",
+        "limit": 16,
+        "optional": true
+      },
+      {
+        "name": "prd_shelf",
+        "label": "Keeps for days",
+        "type": "integer",
+        "description": "A new batch expires this many days after it arrives.",
+        "minimum": 1,
+        "maximum": 36500,
+        "optional": true
+      },
+      {
+        "name": "prd_cpl_receipt_fk",
+        "label": "Check on receipt",
+        "type": "integer",
+        "description": "Checklist for goods from a supplier. They stay on hold until somebody accepts them.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "prd_cpl_work_fk",
+        "label": "Check after production",
+        "type": "integer",
+        "description": "Checklist for finished units. They stay on hold until somebody accepts them.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "prd_cpl_delivery_fk",
+        "label": "Check before delivery",
+        "type": "integer",
+        "description": "Checklist for goods of a customer order. The order cannot be delivered before somebody accepts them.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "prd_sup_work_fk",
+        "label": "Worked on by",
+        "type": "integer",
+        "description": "Supplier who makes it from materials we send.",
+        "optional": true
+      },
+      {
+        "name": "prd_fee",
+        "label": "Price for the work",
+        "type": "number",
+        "description": "What that supplier asks for each unit, without materials.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "prd_price",
         "label": "List price",
         "type": "number",
@@ -1258,11 +1327,27 @@
         "minimum": 0
       },
       {
+        "name": "prd_held",
+        "label": "On hold",
+        "type": "number",
+        "description": "Blocked, expired, rejected or in inspection.",
+        "minimum": 0,
+        "formula": "sum(bin_held)"
+      },
+      {
+        "name": "prd_usable",
+        "label": "Usable",
+        "type": "number",
+        "description": "In stock without what is blocked or expired. Goods in inspection count, because most of them pass.",
+        "minimum": 0,
+        "formula": "max(prd_onhand - sum(bin_blocked), 0)"
+      },
+      {
         "name": "prd_free",
         "label": "Free stock",
         "type": "number",
-        "description": "Units that no order has reserved.",
-        "formula": "prd_onhand - prd_reserved",
+        "description": "Neither reserved nor on hold.",
+        "formula": "max(prd_onhand - prd_reserved - prd_held, 0)",
         "minimum": 0
       },
       {
@@ -1294,7 +1379,7 @@
         "label": "Stock you will have",
         "type": "number",
         "description": "On hand and on the way, less what orders need. Negative when orders need more.",
-        "formula": "prd_onhand + prd_coming - prd_needed"
+        "formula": "prd_usable + prd_coming - prd_needed"
       },
       {
         "name": "prd_short",
@@ -1856,11 +1941,44 @@
         "minimum": 0
       },
       {
+        "name": "bin_blocked",
+        "label": "Blocked",
+        "type": "number",
+        "description": "Batches that are blocked, recalled or expired, and rejected goods nobody has decided on.",
+        "minimum": 0,
+        "formula": "sum(lpl_onhand, kept) + sum(ins_undecided)"
+      },
+      {
+        "name": "bin_checking",
+        "label": "In inspection",
+        "type": "number",
+        "description": "Arrived or finished, and not accepted yet.",
+        "minimum": 0,
+        "formula": "sum(ins_waiting)"
+      },
+      {
+        "name": "bin_held",
+        "label": "On hold",
+        "type": "number",
+        "description": "In the warehouse, but nobody may use it.",
+        "minimum": 0,
+        "formula": "bin_blocked + bin_checking"
+      },
+      {
+        "name": "bin_spare",
+        "label": "Not promised",
+        "type": "number",
+        "description": "Keeps reserved goods and goods on hold from leaving.",
+        "minimum": 0,
+        "formula": "bin_onhand - bin_reserved - bin_checking - sum(ins_undecided)",
+        "refusal": "Some of this stock is reserved or on hold. Release it first, or take fewer."
+      },
+      {
         "name": "bin_free",
         "label": "Free stock",
         "type": "number",
-        "description": "Units here that no order has reserved.",
-        "formula": "bin_onhand - bin_reserved",
+        "description": "Neither reserved nor on hold.",
+        "formula": "max(bin_onhand - bin_reserved - bin_held, 0)",
         "minimum": 0
       }
     ]
@@ -2059,6 +2177,14 @@
         "description": "Units that still need a work order.",
         "minimum": 0,
         "formula": "sum(sol_to_make)"
+      },
+      {
+        "name": "sor_to_check",
+        "label": "To inspect",
+        "type": "number",
+        "description": "Units that still need an inspection.",
+        "minimum": 0,
+        "formula": "sum(sol_to_check)"
       }
     ]
   },
@@ -2131,6 +2257,15 @@
         "default": false,
         "derived": true,
         "from": "sol_prd_fk.prd_stocked"
+      },
+      {
+        "name": "sol_cpl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Copied from the product.",
+        "optional": true,
+        "derived": true,
+        "from": "sol_prd_fk.prd_cpl_delivery_fk"
       },
       {
         "name": "sol_made",
@@ -2291,6 +2426,39 @@
         "description": "Not reserved and not being made yet.",
         "minimum": 0,
         "formula": "max(sol_unreserved - sol_making, 0) * sol_made"
+      },
+      {
+        "name": "sol_covered",
+        "label": "In inspection",
+        "type": "number",
+        "description": "Units that are checked or being checked.",
+        "minimum": 0,
+        "formula": "sum(ins_asked)"
+      },
+      {
+        "name": "sol_checked",
+        "label": "Checked",
+        "type": "number",
+        "description": "Units that passed.",
+        "minimum": 0,
+        "formula": "sum(ins_passed)"
+      },
+      {
+        "name": "sol_to_check",
+        "label": "To inspect",
+        "type": "number",
+        "description": "Units that still need an inspection.",
+        "minimum": 0,
+        "formula": "max(sol_quantity - sol_covered, 0) * given(sol_cpl_fk)"
+      },
+      {
+        "name": "sol_ready",
+        "label": "Checked and not delivered",
+        "type": "number",
+        "description": "Keeps goods without an inspection from leaving.",
+        "minimum": 0,
+        "formula": "(sol_checked - sol_delivered) * given(sol_cpl_fk)",
+        "refusal": "These goods need an inspection before they leave. Accept it first, then deliver."
       }
     ]
   },
@@ -2430,6 +2598,14 @@
         "type": "number",
         "description": "Units delivered.",
         "minimum": 0
+      },
+      {
+        "name": "dll_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10, B-13 x 4. Leave it empty to take what expires first.",
+        "limit": 8000,
+        "optional": true
       },
       {
         "name": "dll_ready",
@@ -3488,6 +3664,14 @@
         "default": 0
       },
       {
+        "name": "crl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that came back. Leave it empty to take those that were delivered.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "crl_kept",
         "label": "Credited but not returned",
         "type": "number",
@@ -4174,12 +4358,29 @@
         "minimum": 0
       },
       {
+        "name": "rcl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10 exp 2027-06-30. Leave it empty to number them automatically.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "rcl_stocked",
         "label": "Kept in stock",
         "type": "boolean",
         "description": "Whether this product is kept in stock.",
         "default": false,
         "from": "rcl_prd_fk.prd_stocked"
+      },
+      {
+        "name": "rcl_cpl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Copied from the product.",
+        "optional": true,
+        "derived": true,
+        "from": "rcl_prd_fk.prd_cpl_receipt_fk"
       },
       {
         "name": "rcl_price",
@@ -4272,6 +4473,14 @@
         "description": "Units that went into stock.",
         "minimum": 0,
         "formula": "rcl_quantity * rcl_stocked"
+      },
+      {
+        "name": "rcl_check",
+        "label": "To inspect",
+        "type": "number",
+        "description": "Units that need an inspection.",
+        "minimum": 0,
+        "formula": "rcl_taken * given(rcl_cpl_fk)"
       },
       {
         "name": "rcl_cost",
@@ -4557,6 +4766,21 @@
         "description": "The receipt line this return takes from."
       },
       {
+        "name": "rtl_ins_fk",
+        "label": "Inspection",
+        "type": "integer",
+        "description": "Inspection of these goods.",
+        "infer": {
+          "match": {
+            "ins_rcl_fk": "rtl_rcl_fk"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "rtl_prd_fk",
         "label": "Product",
         "type": "integer",
@@ -4584,6 +4808,14 @@
         "description": "Units that leave your stock. Leave out what you no longer have.",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "rtl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that go back. Leave it empty to take those that arrived.",
+        "limit": 8000,
+        "optional": true
       },
       {
         "name": "rtl_kept",
@@ -4934,6 +5166,14 @@
         "label": "Recurring bill",
         "type": "integer",
         "description": "Agreement that made this bill.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bil_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work the supplier did with our materials.",
         "optional": true,
         "derived": true
       },
@@ -6180,6 +6420,14 @@
         "minimum": 0
       },
       {
+        "name": "cnt_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "All batches or serial numbers on the shelf, such as B-12 x 10, B-13 x 4.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "cnt_reason",
         "label": "Reason",
         "type": "string",
@@ -6241,6 +6489,14 @@
         "description": "Units found or missing.",
         "minimum": 0,
         "formula": "cnt_gain + cnt_loss"
+      },
+      {
+        "name": "cnt_moves",
+        "label": "Written down",
+        "type": "number",
+        "description": "A difference, or a list of numbers.",
+        "minimum": 0,
+        "formula": "cnt_shift + given(cnt_numbers)"
       },
       {
         "name": "cnt_value",
@@ -6356,6 +6612,14 @@
         "default": 0
       },
       {
+        "name": "mov_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that moved.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "mov_dlv_fk",
         "label": "Delivery",
         "type": "integer",
@@ -6414,6 +6678,22 @@
         "label": "Disassembly",
         "type": "integer",
         "description": "Disassembly the goods were moved for.",
+        "optional": true
+      },
+      {
+        "name": "mov_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who got the goods, or sent them back.",
+        "optional": true,
+        "derived": true,
+        "from": "mov_dlv_fk.dlv_acc_fk, mov_crd_fk.crd_acc_fk"
+      },
+      {
+        "name": "mov_ind_fk",
+        "label": "Decision",
+        "type": "integer",
+        "description": "Decision that scrapped the goods.",
         "optional": true
       }
     ]
@@ -6545,6 +6825,14 @@
         "description": "Units that move.",
         "default": 1,
         "minimum": 0
+      },
+      {
+        "name": "tfl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10, B-13 x 4. Leave it empty to take what expires first.",
+        "limit": 8000,
+        "optional": true
       }
     ]
   },
@@ -7170,6 +7458,13 @@
         "label": "Disassembly",
         "type": "integer",
         "description": "Disassembly this entry belongs to.",
+        "optional": true
+      },
+      {
+        "name": "jrn_ins_fk",
+        "label": "Inspection",
+        "type": "integer",
+        "description": "Inspection behind this entry.",
         "optional": true
       },
       {
@@ -8907,6 +9202,16 @@
         "optional": true
       },
       {
+        "name": "eqp_lot_fk",
+        "label": "Our number",
+        "type": "integer",
+        "description": "Batch or serial number we delivered.",
+        "agrees": {
+          "eqp_prd_fk": "lot_prd_fk"
+        },
+        "optional": true
+      },
+      {
         "name": "eqp_quantity",
         "label": "Quantity",
         "type": "number",
@@ -9918,6 +10223,24 @@
         "from": "wor_sor_fk.sor_whs_fk"
       },
       {
+        "name": "wor_sup_fk",
+        "label": "Done by",
+        "type": "integer",
+        "description": "Supplier who does the work with our materials. Empty means our own workshop.",
+        "optional": true,
+        "from": "wor_prd_made_fk.prd_sup_work_fk"
+      },
+      {
+        "name": "wor_fee",
+        "label": "Price per unit",
+        "type": "number",
+        "description": "What the supplier asks for the work.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "wor_prd_made_fk.prd_fee"
+      },
+      {
         "name": "wor_sol_fk",
         "label": "Order line",
         "type": "integer",
@@ -10125,11 +10448,20 @@
         "minimum": 0
       },
       {
+        "name": "wor_planned_fee",
+        "label": "Planned price of the supplier",
+        "type": "number",
+        "description": "Price per unit times the quantity.",
+        "formula": "wor_fee * wor_quantity * given(wor_sup_fk)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wor_planned",
         "label": "Planned cost",
         "type": "number",
-        "description": "Materials and work.",
-        "formula": "wor_planned_material + wor_planned_work",
+        "description": "Materials, work and suppliers.",
+        "formula": "wor_planned_material + wor_planned_work + wor_planned_fee",
         "unit": "USD",
         "minimum": 0
       },
@@ -10152,11 +10484,20 @@
         "minimum": 0
       },
       {
+        "name": "wor_service",
+        "label": "Work of the supplier",
+        "type": "number",
+        "description": "Price of the units the supplier delivered.",
+        "formula": "sum(out_service)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wor_spent",
         "label": "Real cost",
         "type": "number",
-        "description": "Materials and work so far.",
-        "formula": "wor_material + wor_work",
+        "description": "Materials, work and suppliers so far.",
+        "formula": "wor_material + wor_work + wor_service",
         "unit": "USD",
         "minimum": 0
       },
@@ -10165,7 +10506,7 @@
         "label": "Taken out",
         "type": "number",
         "description": "Went into stock, or was written off as scrap.",
-        "formula": "sum(out_share)",
+        "formula": "sum(out_share) + wor_service",
         "unit": "USD",
         "minimum": 0
       },
@@ -10804,6 +11145,14 @@
         "default": 0
       },
       {
+        "name": "mil_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10, B-13 x 4. Leave it empty to take what expires first.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "mil_ready",
         "label": "Was reserved",
         "type": "number",
@@ -11114,6 +11463,31 @@
         "default": 0
       },
       {
+        "name": "out_cpl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Copied from the product.",
+        "optional": true,
+        "derived": true,
+        "from": "out_prd_made_fk.prd_cpl_work_fk"
+      },
+      {
+        "name": "out_check",
+        "label": "To inspect",
+        "type": "number",
+        "description": "Units that need an inspection.",
+        "minimum": 0,
+        "formula": "out_good * given(out_cpl_fk)"
+      },
+      {
+        "name": "out_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10 exp 2027-06-30. Leave it empty to number them automatically.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "out_open",
         "label": "Were still to make",
         "type": "number",
@@ -11127,6 +11501,41 @@
         "type": "number",
         "description": "Cost in the workshop before this.",
         "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_fee",
+        "label": "Price per unit",
+        "type": "number",
+        "description": "What the supplier asks for the work.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who did the work.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "out_service",
+        "label": "Work of the supplier",
+        "type": "number",
+        "description": "Price of the good units.",
+        "formula": "out_good * out_fee * given(out_sup_fk)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_booked",
+        "label": "Booked",
+        "type": "number",
+        "description": "Cost of materials and work.",
+        "formula": "out_share + out_service",
         "unit": "USD",
         "minimum": 0
       },
@@ -11162,7 +11571,7 @@
         "label": "Into stock",
         "type": "number",
         "description": "Real cost of the good units.",
-        "formula": "out_share - out_scrap - out_leftover",
+        "formula": "out_share - out_scrap - out_leftover + out_service",
         "refusal": "The leftovers are worth more than these units cost. Enter fewer leftovers, or issue the materials first.",
         "unit": "USD",
         "minimum": 0
@@ -11225,6 +11634,14 @@
         "description": "How much goes into stock.",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "oul_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10 exp 2027-06-30. Leave it empty to number them automatically.",
+        "limit": 8000,
+        "optional": true
       },
       {
         "name": "oul_price",
@@ -11307,6 +11724,14 @@
         "description": "How many were taken apart.",
         "minimum": 0.001,
         "default": 1
+      },
+      {
+        "name": "tka_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10, B-13 x 4. Leave it empty to take what expires first.",
+        "limit": 8000,
+        "optional": true
       },
       {
         "name": "tka_average",
@@ -11422,6 +11847,14 @@
         "default": 0
       },
       {
+        "name": "tkl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers, such as B-12 x 10 exp 2027-06-30. Leave it empty to number them automatically.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
         "name": "tkl_quantity",
         "label": "Recovered",
         "type": "number",
@@ -11447,6 +11880,1463 @@
         "formula": "tkl_quantity * tkl_price",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "lots",
+    "table": "stock_number_lot",
+    "fields": [
+      {
+        "name": "lot_id",
+        "label": "Batch or serial number ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lot_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lot_name",
+        "label": "Batch or serial",
+        "type": "string",
+        "description": "As printed on the goods.",
+        "limit": 80
+      },
+      {
+        "name": "lot_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What carries this number.",
+        "fits": "tracked"
+      },
+      {
+        "name": "lot_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Copied from the product.",
+        "enum": [
+          "None",
+          "Batch",
+          "Serial"
+        ],
+        "follows": "lot_prd_fk.prd_track",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lot_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Only available ones can be used or delivered.",
+        "enum": [
+          "Available",
+          "In inspection",
+          "Blocked",
+          "Recalled",
+          "Rejected",
+          "Expired"
+        ],
+        "default": "Available"
+      },
+      {
+        "name": "lot_expiry",
+        "label": "Expires",
+        "type": "date",
+        "description": "Last day it can be used.",
+        "optional": true
+      },
+      {
+        "name": "lot_since",
+        "label": "Known since",
+        "type": "date",
+        "description": "Day it was first written down.",
+        "default": "$today"
+      },
+      {
+        "name": "lot_open",
+        "label": "Stands for unnumbered stock",
+        "type": "boolean",
+        "description": "Units from before this product had numbers.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "lot_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Why it is blocked, or what to know about it.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "lot_onhand",
+        "label": "In stock",
+        "type": "number",
+        "description": "Units in all warehouses.",
+        "minimum": 0,
+        "formula": "sum(lpl_onhand)"
+      }
+    ]
+  },
+  {
+    "route": "lot_places",
+    "table": "stock_number_place_lpl",
+    "fields": [
+      {
+        "name": "lpl_id",
+        "label": "Number in a warehouse ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lpl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lpl_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number."
+      },
+      {
+        "name": "lpl_bin_fk",
+        "label": "Stock place",
+        "type": "integer",
+        "description": "Product in one warehouse."
+      },
+      {
+        "name": "lpl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Copied from the number.",
+        "enum": [
+          "Available",
+          "In inspection",
+          "Blocked",
+          "Recalled",
+          "Rejected",
+          "Expired"
+        ],
+        "follows": "lpl_lot_fk.lot_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lpl_onhand",
+        "label": "In stock",
+        "type": "number",
+        "description": "Units of this number here.",
+        "minimum": 0,
+        "formula": "sum(trc_in) - sum(trc_out)"
+      }
+    ]
+  },
+  {
+    "route": "traces",
+    "table": "stock_trace_trc",
+    "fields": [
+      {
+        "name": "trc_id",
+        "label": "Trace ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "trc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "trc_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number."
+      },
+      {
+        "name": "trc_mov_fk",
+        "label": "Movement",
+        "type": "integer",
+        "description": "Movement it was part of.",
+        "optional": true
+      },
+      {
+        "name": "trc_bin_fk",
+        "label": "Stock place",
+        "type": "integer",
+        "description": "Product in one warehouse."
+      },
+      {
+        "name": "trc_lpl_fk",
+        "label": "Number in a warehouse",
+        "type": "integer",
+        "description": "Found from the number and the place.",
+        "infer": {
+          "match": {
+            "lpl_lot_fk": "trc_lot_fk",
+            "lpl_bin_fk": "trc_bin_fk"
+          },
+          "always": true
+        },
+        "derived": true
+      },
+      {
+        "name": "trc_in",
+        "label": "In",
+        "type": "number",
+        "description": "Units that arrived.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "trc_out",
+        "label": "Out",
+        "type": "number",
+        "description": "Units that left.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "trc_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who got them, or sent them back.",
+        "optional": true,
+        "derived": true,
+        "from": "trc_mov_fk.mov_acc_fk"
+      },
+      {
+        "name": "trc_net",
+        "label": "Went out",
+        "type": "number",
+        "description": "Units that left, less those that arrived.",
+        "formula": "trc_out - trc_in"
+      }
+    ]
+  },
+  {
+    "route": "recalls",
+    "table": "stock_recall_rca",
+    "fields": [
+      {
+        "name": "rca_id",
+        "label": "Recall ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rca_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rca_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Product and number.",
+        "limit": 250
+      },
+      {
+        "name": "rca_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Open until every customer has answered.",
+        "enum": [
+          "Open",
+          "Closed"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "rca_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number that is recalled."
+      },
+      {
+        "name": "rca_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Copied from the number."
+      },
+      {
+        "name": "rca_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was recalled.",
+        "default": "$today"
+      },
+      {
+        "name": "rca_reason",
+        "label": "What is wrong",
+        "type": "string",
+        "description": "For colleagues.",
+        "limit": 1000
+      },
+      {
+        "name": "rca_text",
+        "label": "What customers should do",
+        "type": "string",
+        "description": "This goes into the letter.",
+        "limit": 2000
+      },
+      {
+        "name": "rca_usr_fk",
+        "label": "Responsible",
+        "type": "integer",
+        "description": "Colleague who follows it up.",
+        "default": "$me",
+        "optional": true
+      },
+      {
+        "name": "rca_quantity",
+        "label": "With customers",
+        "type": "number",
+        "description": "Units delivered and not returned.",
+        "minimum": 0,
+        "formula": "sum(rci_quantity)"
+      },
+      {
+        "name": "rca_letters",
+        "label": "Letters",
+        "type": "number",
+        "description": "One for each customer.",
+        "minimum": 0,
+        "formula": "sum(rcn_count)"
+      },
+      {
+        "name": "rca_unsent",
+        "label": "Not informed yet",
+        "type": "number",
+        "description": "Letters that did not go out.",
+        "minimum": 0,
+        "formula": "sum(rcn_unsent)"
+      },
+      {
+        "name": "rca_waiting",
+        "label": "Without an answer",
+        "type": "number",
+        "description": "Customers who did not confirm or return the goods.",
+        "minimum": 0,
+        "formula": "sum(rcn_waiting)"
+      }
+    ]
+  },
+  {
+    "route": "recall_lines",
+    "table": "stock_recall_line_rci",
+    "fields": [
+      {
+        "name": "rci_id",
+        "label": "Customer of a recall ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rci_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rci_rca_fk",
+        "label": "Recall",
+        "type": "integer",
+        "description": "Recall this belongs to."
+      },
+      {
+        "name": "rci_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the customers."
+      },
+      {
+        "name": "rci_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who has the goods."
+      },
+      {
+        "name": "rci_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units delivered and not returned.",
+        "default": 0
+      }
+    ]
+  },
+  {
+    "route": "recall_notices",
+    "table": "stock_recall_notice_rcn",
+    "fields": [
+      {
+        "name": "rcn_id",
+        "label": "Recall letter ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rcn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rcn_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Product and number.",
+        "limit": 250
+      },
+      {
+        "name": "rcn_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Settled when the customer answered or returned the goods.",
+        "enum": [
+          "Open",
+          "Settled"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "rcn_rca_fk",
+        "label": "Recall",
+        "type": "integer",
+        "description": "Recall this letter is about."
+      },
+      {
+        "name": "rcn_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who gets the letter."
+      },
+      {
+        "name": "rcn_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number."
+      },
+      {
+        "name": "rcn_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What to look for."
+      },
+      {
+        "name": "rcn_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units the customer has.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rcn_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Date of the letter.",
+        "default": "$today"
+      },
+      {
+        "name": "rcn_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Copied from the customer.",
+        "limit": 400,
+        "optional": true,
+        "from": "rcn_acc_fk.acc_address"
+      },
+      {
+        "name": "rcn_text",
+        "label": "What to do",
+        "type": "string",
+        "description": "Copied from the recall.",
+        "limit": 2000
+      },
+      {
+        "name": "rcn_sent",
+        "label": "Sent on",
+        "type": "date",
+        "description": "Day the letter went out.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rcn_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "What the customer said.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "rcn_settled",
+        "label": "Settled on",
+        "type": "date",
+        "description": "Day the customer answered.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rcn_count",
+        "label": "Letters",
+        "type": "number",
+        "description": "Counts this letter.",
+        "minimum": 0,
+        "formula": "1"
+      },
+      {
+        "name": "rcn_unsent",
+        "label": "To send",
+        "type": "number",
+        "description": "Not sent yet.",
+        "minimum": 0,
+        "formula": "(1 - given(rcn_sent)) * is(rcn_status, Open)"
+      },
+      {
+        "name": "rcn_waiting",
+        "label": "Waiting",
+        "type": "number",
+        "description": "No answer yet.",
+        "minimum": 0,
+        "formula": "is(rcn_status, Open)"
+      }
+    ]
+  },
+  {
+    "route": "check_plans",
+    "table": "check_plan_cpl",
+    "fields": [
+      {
+        "name": "cpl_id",
+        "label": "Checklist ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Incoming electronics.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "cpl_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn it off when nobody uses it any more.",
+        "default": true
+      },
+      {
+        "name": "cpl_note",
+        "label": "How to take a sample",
+        "type": "string",
+        "description": "How many units to look at, and how to pick them.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "check_plan_lines",
+    "table": "check_plan_line_cpi",
+    "fields": [
+      {
+        "name": "cpi_id",
+        "label": "Check ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpi_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpi_cpl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Checklist this belongs to."
+      },
+      {
+        "name": "cpi_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the checks."
+      },
+      {
+        "name": "cpi_name",
+        "label": "Check",
+        "type": "string",
+        "description": "What to look at.",
+        "limit": 160
+      },
+      {
+        "name": "cpi_kind",
+        "label": "Answer",
+        "type": "string",
+        "description": "A measured value, or yes or no.",
+        "enum": [
+          "Measure",
+          "Yes or no"
+        ],
+        "default": "Yes or no"
+      },
+      {
+        "name": "cpi_low",
+        "label": "At least",
+        "type": "number",
+        "description": "Lowest value that passes.",
+        "optional": true
+      },
+      {
+        "name": "cpi_high",
+        "label": "At most",
+        "type": "number",
+        "description": "Highest value that passes.",
+        "optional": true
+      },
+      {
+        "name": "cpi_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "Such as V or mm.",
+        "limit": 16,
+        "optional": true
+      },
+      {
+        "name": "cpi_how",
+        "label": "How",
+        "type": "string",
+        "description": "Tool and method.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "inspections",
+    "table": "inspection_ins",
+    "fields": [
+      {
+        "name": "ins_id",
+        "label": "Inspection ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ins_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ins_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Usually the name of the product.",
+        "limit": 160,
+        "from": "ins_prd_fk.prd_name"
+      },
+      {
+        "name": "ins_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Goods are on hold while it is open.",
+        "enum": [
+          "Open",
+          "Accepted",
+          "Rejected"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "ins_moment",
+        "label": "Moment",
+        "type": "string",
+        "description": "When the goods are checked.",
+        "enum": [
+          "Receipt",
+          "Production",
+          "Delivery"
+        ],
+        "default": "Receipt"
+      },
+      {
+        "name": "ins_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What is checked."
+      },
+      {
+        "name": "ins_cpl_fk",
+        "label": "Checklist",
+        "type": "integer",
+        "description": "Checks are copied from it.",
+        "optional": true
+      },
+      {
+        "name": "ins_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units this inspection stands for.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "ins_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods are.",
+        "default": 1
+      },
+      {
+        "name": "ins_bin_fk",
+        "label": "Stock place",
+        "type": "integer",
+        "description": "Product in this warehouse.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "ins_prd_fk",
+            "bin_whs_fk": "ins_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true
+      },
+      {
+        "name": "ins_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers it stands for.",
+        "limit": 8000,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the goods arrived or were finished.",
+        "default": "$today"
+      },
+      {
+        "name": "ins_done",
+        "label": "Decided on",
+        "type": "date",
+        "description": "Day it was accepted or rejected.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_usr_fk",
+        "label": "Inspector",
+        "type": "integer",
+        "description": "Colleague who checks the goods.",
+        "optional": true
+      },
+      {
+        "name": "ins_rcl_fk",
+        "label": "Receipt line",
+        "type": "integer",
+        "description": "Line of the goods receipt.",
+        "unique": true,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_rcp_fk",
+        "label": "Goods receipt",
+        "type": "integer",
+        "description": "Receipt the goods came with.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who sent the goods.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_out_fk",
+        "label": "Finished units",
+        "type": "integer",
+        "description": "Units of a work order.",
+        "unique": true,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order that made the goods.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "Line of the sales order.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "Order the goods are for.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ins_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What you saw.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "ins_open",
+        "label": "Checks to do",
+        "type": "number",
+        "description": "Checks without an answer.",
+        "minimum": 0,
+        "formula": "sum(inl_open)"
+      },
+      {
+        "name": "ins_failed",
+        "label": "Failed checks",
+        "type": "number",
+        "description": "Checks outside their limits.",
+        "minimum": 0,
+        "formula": "sum(inl_failed)"
+      },
+      {
+        "name": "ins_rejected",
+        "label": "Rejected",
+        "type": "number",
+        "description": "Units that failed.",
+        "minimum": 0,
+        "formula": "sum(prb_refused)"
+      },
+      {
+        "name": "ins_accepted",
+        "label": "Accepted",
+        "type": "number",
+        "description": "Units that passed.",
+        "minimum": 0,
+        "formula": "(ins_quantity - ins_rejected) * (1 - is(ins_status, Open))",
+        "refusal": "That is more than this inspection stands for."
+      },
+      {
+        "name": "ins_used",
+        "label": "Used anyway",
+        "type": "number",
+        "description": "Rejected units that were released.",
+        "minimum": 0,
+        "formula": "sum(ind_used)"
+      },
+      {
+        "name": "ins_scrapped",
+        "label": "Scrapped",
+        "type": "number",
+        "description": "Rejected units that were thrown away.",
+        "minimum": 0,
+        "formula": "sum(ind_scrapped)"
+      },
+      {
+        "name": "ins_back",
+        "label": "Sent back",
+        "type": "number",
+        "description": "Units returned to the supplier.",
+        "minimum": 0,
+        "formula": "sum(rtl_taken)"
+      },
+      {
+        "name": "ins_left",
+        "label": "Rejected and not decided",
+        "type": "number",
+        "description": "Before units that went back to the supplier.",
+        "minimum": 0,
+        "formula": "ins_rejected - ins_used - ins_scrapped",
+        "refusal": "That is more than the units that were rejected."
+      },
+      {
+        "name": "ins_undecided",
+        "label": "To decide",
+        "type": "number",
+        "description": "Rejected units on hold.",
+        "minimum": 0,
+        "formula": "max(ins_left - ins_back, 0) * (1 - is(ins_moment, Delivery))"
+      },
+      {
+        "name": "ins_waiting",
+        "label": "On hold",
+        "type": "number",
+        "description": "Units on hold until somebody decides.",
+        "minimum": 0,
+        "formula": "max(ins_quantity - ins_back, 0) * is(ins_status, Open) * (1 - is(ins_moment, Delivery))"
+      },
+      {
+        "name": "ins_asked",
+        "label": "Covered",
+        "type": "number",
+        "description": "Units of an order that are checked or being checked.",
+        "minimum": 0,
+        "formula": "ins_quantity - ins_rejected + ins_used"
+      },
+      {
+        "name": "ins_passed",
+        "label": "Ready to deliver",
+        "type": "number",
+        "description": "Units of an order that passed.",
+        "minimum": 0,
+        "formula": "(ins_accepted + ins_used) * is(ins_moment, Delivery)"
+      },
+      {
+        "name": "ins_refused",
+        "label": "All rejected",
+        "type": "number",
+        "description": "Nothing passed.",
+        "minimum": 0,
+        "formula": "is(ins_status, Rejected) * (1 - ratio(ins_accepted, ins_accepted))"
+      },
+      {
+        "name": "ins_cleared",
+        "label": "All decided",
+        "type": "number",
+        "description": "Nothing is left to decide.",
+        "minimum": 0,
+        "formula": "is(ins_status, Rejected) * (1 - ratio(ins_undecided, ins_undecided))"
+      },
+      {
+        "name": "ins_count",
+        "label": "Inspections",
+        "type": "number",
+        "description": "Counts this inspection.",
+        "minimum": 0,
+        "formula": "1 - is(ins_status, Open)"
+      },
+      {
+        "name": "ins_share",
+        "label": "Rejected %",
+        "type": "number",
+        "description": "Share of the units that failed.",
+        "minimum": 0,
+        "formula": "ratio(100 * ins_rejected, ins_quantity)"
+      }
+    ]
+  },
+  {
+    "route": "inspection_lines",
+    "table": "inspection_line_inl",
+    "fields": [
+      {
+        "name": "inl_id",
+        "label": "Check result ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "inl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "inl_ins_fk",
+        "label": "Inspection",
+        "type": "integer",
+        "description": "Inspection this belongs to."
+      },
+      {
+        "name": "inl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the checks."
+      },
+      {
+        "name": "inl_name",
+        "label": "Check",
+        "type": "string",
+        "description": "What to look at.",
+        "limit": 160
+      },
+      {
+        "name": "inl_kind",
+        "label": "Answer",
+        "type": "string",
+        "description": "A measured value, or yes or no.",
+        "enum": [
+          "Measure",
+          "Yes or no"
+        ],
+        "default": "Yes or no"
+      },
+      {
+        "name": "inl_low",
+        "label": "At least",
+        "type": "number",
+        "description": "Lowest value that passes.",
+        "optional": true
+      },
+      {
+        "name": "inl_high",
+        "label": "At most",
+        "type": "number",
+        "description": "Highest value that passes.",
+        "optional": true
+      },
+      {
+        "name": "inl_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "Such as V or mm.",
+        "limit": 16,
+        "optional": true
+      },
+      {
+        "name": "inl_how",
+        "label": "How",
+        "type": "string",
+        "description": "Tool and method.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "inl_value",
+        "label": "Measured",
+        "type": "number",
+        "description": "Value you measured.",
+        "optional": true
+      },
+      {
+        "name": "inl_answer",
+        "label": "Result",
+        "type": "string",
+        "description": "Pass or fail, for a check without a value.",
+        "enum": [
+          "Pass",
+          "Fail"
+        ],
+        "optional": true
+      },
+      {
+        "name": "inl_note",
+        "label": "Remark",
+        "type": "string",
+        "description": "What you saw.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "inl_result",
+        "label": "Judgement",
+        "type": "string",
+        "description": "Compared with the limits.",
+        "enum": [
+          "Open",
+          "Pass",
+          "Fail"
+        ],
+        "default": "Open",
+        "judges": {
+          "value": "inl_value",
+          "low": "inl_low",
+          "high": "inl_high",
+          "answer": "inl_answer"
+        },
+        "derived": true
+      },
+      {
+        "name": "inl_failed",
+        "label": "Failed",
+        "type": "number",
+        "description": "Counts a failed check.",
+        "minimum": 0,
+        "default": 0,
+        "judges": {
+          "value": "inl_value",
+          "low": "inl_low",
+          "high": "inl_high",
+          "answer": "inl_answer",
+          "is": "Fail"
+        },
+        "derived": true
+      },
+      {
+        "name": "inl_open",
+        "label": "To do",
+        "type": "number",
+        "description": "Counts a check without an answer.",
+        "minimum": 0,
+        "default": 0,
+        "judges": {
+          "value": "inl_value",
+          "low": "inl_low",
+          "high": "inl_high",
+          "answer": "inl_answer",
+          "is": "Open"
+        },
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "inspection_decisions",
+    "table": "inspection_decision_ind",
+    "fields": [
+      {
+        "name": "ind_id",
+        "label": "Decision on rejected goods ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ind_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ind_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Usually the name of the product.",
+        "limit": 160
+      },
+      {
+        "name": "ind_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A decision stays as it is.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "ind_ins_fk",
+        "label": "Inspection",
+        "type": "integer",
+        "description": "Inspection that rejected the goods."
+      },
+      {
+        "name": "ind_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What was rejected."
+      },
+      {
+        "name": "ind_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods are.",
+        "default": 1
+      },
+      {
+        "name": "ind_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the decision.",
+        "default": "$today"
+      },
+      {
+        "name": "ind_used",
+        "label": "Use anyway",
+        "type": "number",
+        "description": "Units released for use.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "ind_scrapped",
+        "label": "Scrap",
+        "type": "number",
+        "description": "Units thrown away.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "ind_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers it is about.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "ind_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why this is right.",
+        "limit": 1000
+      },
+      {
+        "name": "ind_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Copied from the product.",
+        "minimum": 0,
+        "default": 0,
+        "from": "ind_prd_fk.prd_average"
+      },
+      {
+        "name": "ind_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "Value of the scrapped units.",
+        "formula": "ind_scrapped * ind_average",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "problems",
+    "table": "quality_problem_prb",
+    "fields": [
+      {
+        "name": "prb_id",
+        "label": "Quality problem ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prb_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prb_name",
+        "label": "Problem",
+        "type": "string",
+        "description": "In a few words.",
+        "limit": 200
+      },
+      {
+        "name": "prb_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Closed when the cause is known and dealt with.",
+        "enum": [
+          "Open",
+          "In progress",
+          "Closed"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "prb_severity",
+        "label": "Severity",
+        "type": "string",
+        "description": "Critical means people or a customer can be harmed.",
+        "enum": [
+          "Minor",
+          "Major",
+          "Critical"
+        ],
+        "default": "Major"
+      },
+      {
+        "name": "prb_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What is wrong.",
+        "optional": true
+      },
+      {
+        "name": "prb_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number.",
+        "agrees": {
+          "prb_prd_fk": "lot_prd_fk"
+        },
+        "optional": true
+      },
+      {
+        "name": "prb_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who has to answer for it.",
+        "optional": true
+      },
+      {
+        "name": "prb_ins_fk",
+        "label": "Inspection",
+        "type": "integer",
+        "description": "Inspection that found it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "prb_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Work order it happened on.",
+        "optional": true
+      },
+      {
+        "name": "prb_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who reported it.",
+        "optional": true
+      },
+      {
+        "name": "prb_iss_fk",
+        "label": "Issue",
+        "type": "integer",
+        "description": "Issue it came from.",
+        "optional": true
+      },
+      {
+        "name": "prb_date",
+        "label": "Found on",
+        "type": "date",
+        "description": "Day it was found.",
+        "default": "$today"
+      },
+      {
+        "name": "prb_usr_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Colleague who solves it.",
+        "optional": true
+      },
+      {
+        "name": "prb_due",
+        "label": "Solve by",
+        "type": "date",
+        "description": "Day it should be closed.",
+        "default": "$in14days"
+      },
+      {
+        "name": "prb_quantity",
+        "label": "Units",
+        "type": "number",
+        "description": "How many are affected.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "prb_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that are affected.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "prb_text",
+        "label": "What happened",
+        "type": "string",
+        "description": "What you saw, and where.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "prb_cause",
+        "label": "Cause",
+        "type": "string",
+        "description": "Where it comes from.",
+        "enum": [
+          "Material",
+          "Supplier",
+          "Machine",
+          "Method",
+          "People",
+          "Transport",
+          "Design",
+          "Unknown"
+        ],
+        "optional": true
+      },
+      {
+        "name": "prb_why",
+        "label": "Why it happened",
+        "type": "string",
+        "description": "The reason behind the cause.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "prb_action",
+        "label": "What was changed",
+        "type": "string",
+        "description": "So that it does not happen again.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "prb_closed",
+        "label": "Closed on",
+        "type": "date",
+        "description": "Day it was closed.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "prb_track",
+        "label": "Kind of numbers",
+        "type": "string",
+        "description": "Copied from the product.",
+        "enum": [
+          "None",
+          "Batch",
+          "Serial"
+        ],
+        "optional": true,
+        "derived": true,
+        "from": "prb_prd_fk.prd_track"
+      },
+      {
+        "name": "prb_refused",
+        "label": "Rejected units",
+        "type": "number",
+        "description": "Counts towards the inspection.",
+        "minimum": 0,
+        "formula": "prb_quantity * given(prb_ins_fk)"
+      },
+      {
+        "name": "prb_serial",
+        "label": "Serial numbers",
+        "type": "number",
+        "description": "Whether each unit has its own number.",
+        "minimum": 0,
+        "formula": "is(prb_track, Serial)"
+      },
+      {
+        "name": "prb_open",
+        "label": "Open",
+        "type": "number",
+        "description": "Counts a problem that is not closed.",
+        "minimum": 0,
+        "formula": "1 - is(prb_status, Closed)"
       }
     ]
   }
