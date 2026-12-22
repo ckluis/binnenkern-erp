@@ -324,4 +324,13 @@ func TestApprovalLimits(t *testing.T) {
 	a.does("approve_purchase", "purchases", other, "", 403)
 	as("finance")
 	a.does("approve_purchase", "purchases", large, "", 200)
+	// A manager who has no limit of their own gets the one for everybody else.
+	as("admin")
+	a.do("PATCH", "/api/approval_limits/6", `{"apv_version":1,"apv_most":100}`, 200)
+	as("ops")
+	has(t, a.does("approve_claim", "expense_claims", 1, "", 403), "You can approve up to $100.00")
+	as("admin")
+	a.do("PATCH", "/api/approval_limits/6", `{"apv_version":2,"apv_most":1000}`, 200)
+	as("ops")
+	a.does("approve_claim", "expense_claims", 1, "", 200)
 }

@@ -37,6 +37,16 @@ func TestActionConditions(t *testing.T) {
 		{"decline_leave", "leave", "10", `,"lea_answer":"No"`},
 		{"book_order", "orders", "1", ""},
 		{"book_order", "orders", "2", ""},
+		{"release_order", "orders", "5", ""},
+		{"release_order", "orders", "6", ""},
+		{"reopen_order", "orders", "5", ""},
+		{"reopen_order", "orders", "6", ""},
+		// Another supplier can be asked once the first ones were, and a request
+		// goes out once.
+		{"ask_supplier", "quote_requests", "2", `,"sqo_sup_fk":1`},
+		{"send_request", "quote_requests", "1", ""},
+		{"ask_again", "supplier_quotes", "1", ""},
+		{"ask_again", "supplier_quotes", "3", ""},
 	} {
 		a.perform(x.action, x.route, x.id, x.more, 409)
 	}
@@ -50,6 +60,8 @@ func TestActionConditions(t *testing.T) {
 		{"book_order", "orders", "5", "", "sor_status", "Booked"},
 		{"block_lot", "lots", "1", `,"lot_note":"Check it"`, "lot_status", "Blocked"},
 		{"reopen_period", "periods", "1", "", "per_status", "Open"},
+		{"reopen_order", "orders", "1", "", "sor_status", "Draft"},
+		{"close_request", "quote_requests", "1", "", "rfq_status", "Closed"},
 	} {
 		a.perform(x.action, x.route, x.id, x.more, 200)
 		if got := fmt.Sprint(a.entry(x.route, x.id)[x.field]); got != x.becomes {
