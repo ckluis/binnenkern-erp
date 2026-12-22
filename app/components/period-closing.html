@@ -1,5 +1,5 @@
 {{$last := closedThrough "books"}}{{$ledger := (report "trial_balance" "all").collections.ledger}}
-{{$first := today 0}}{{range rows "postings"}}{{if lt .jrn_date $first}}{{$first = .jrn_date}}{{end}}{{end}}
+{{$first := today 0}}{{range top 1 (orderBy (rows "postings") "jrn_date")}}{{if lt .jrn_date $first}}{{$first = .jrn_date}}{{end}}{{end}}
 {{$next := ""}}{{range periods "month" 60}}{{$end := (periodSpan .).until}}{{if and (lt $end (today 0)) (gt $end $last) (ge $end $first)}}{{$next = .}}{{end}}{{end}}
 <div class="doc narrow"><header class="dochead"><div class="doctitle"><div><h1>Closing</h1><p>{{if $last}}{{periodName (printf "..%s" $last)}} the books are closed. New entries need a later date.{{else}}Nothing is closed yet.{{end}}</p></div></div></header>
 {{if $next}}{{$end := (periodSpan $next).until}}{{$r := report "income" $next}}{{$entries := len (periodRows (rows "postings") "jrn_date" $next)}}

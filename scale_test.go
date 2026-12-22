@@ -122,6 +122,33 @@ func TestScale(t *testing.T) {
 	measure("search for nothing", "admin", 3, get("/app/orders?q=qqzx"))
 	measure("page 500 of the orders", "admin", 3, get("/app/orders?page=500"))
 	measure("customer account", "admin", 3, get("/app/aging/4"))
+	measure("ledger account", "admin", 3, get("/app/ledger/1100"))
+	measure("income statement", "admin", 3, get("/app/income"))
+	measure("balance sheet", "admin", 3, get("/app/balance"))
+	measure("bank account", "admin", 3, get("/app/banks/1"))
+	measure("aging", "admin", 3, get("/app/aging"))
+	// No other page may be left out: one that reads a whole list shows here.
+	pages, e := os.ReadDir("app/pages")
+	if e != nil {
+		t.Fatal(e)
+	}
+	count := 0
+	for _, page := range pages {
+		name := strings.TrimSuffix(page.Name(), ".html")
+		for _, path := range []string{"/app/" + name, "/app/" + name + "/1"} {
+			r := httptest.NewRequest("GET", "http://localhost"+path, nil)
+			r.Header.Set("Authorization", "Bearer admin")
+			w, start := httptest.NewRecorder(), time.Now()
+			a.h.ServeHTTP(w, r)
+			if w.Code >= 500 {
+				t.Errorf("%s: %d %.300s", path, w.Code, w.Body.String())
+			}
+			if count++; time.Since(start) > 500*time.Millisecond {
+				t.Logf("slow page %-28s %v, %d kB", path, time.Since(start).Round(time.Millisecond), w.Body.Len()>>10)
+			}
+		}
+	}
+	t.Logf("%d pages opened", count)
 	a.token = "admin"
 	var account struct {
 		Version int `json:"acc_version"`

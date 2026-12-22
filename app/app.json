@@ -27436,6 +27436,33 @@
     }
   },
   "Statements": {
+    "account": {
+      "Description": "Journal lines of one ledger account, debits first.",
+      "Party": "ledger",
+      "Entries": [
+        {
+          "Resource": "posting_lines",
+          "Party": [
+            "jln_lac_fk"
+          ],
+          "Date": "jln_jrn_fk.jrn_date",
+          "Amount": "jln_debit",
+          "Label": "Debit",
+          "Note": "jln_memo"
+        },
+        {
+          "Resource": "posting_lines",
+          "Party": [
+            "jln_lac_fk"
+          ],
+          "Date": "jln_jrn_fk.jrn_date",
+          "Amount": "jln_credit",
+          "Less": true,
+          "Label": "Credit",
+          "Note": "jln_memo"
+        }
+      ]
+    },
     "receivable": {
       "Description": "Invoices, payments, credit notes and refunds of one customer.",
       "Party": "accounts",

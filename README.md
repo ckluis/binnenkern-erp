@@ -132,7 +132,7 @@ The main gaps:
 - Editing a cell inside a document list.
 - A form on your website that adds leads or issues.
 - More than one currency or company.
-- Fast reports at any size. With PostgreSQL, long lists stay in the database, so the server starts in under a second and uses little memory whatever the number of records. On a laptop with a million records, screens took 0.02 to 0.2 seconds and saving an order 7 ms. With ten million, most screens still took 0.03 to 0.2 seconds, but a trial balance took 2 seconds, the asset register 4, and the account of a customer with 50,000 invoices 12. Changes are saved one at a time. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
+- Many people saving at once. Changes are saved one at a time, at 2 to 7 ms each. Reading is not the limit: with PostgreSQL, long lists stay in the database and totals per day are kept with every save. On a laptop with 10.8 million records, the server started in 0.4 seconds and screens and reports took 0.03 to 0.2 seconds, the same as with one million. The account of a customer with 50,000 invoices took 0.3 seconds, and a tax return over 800,000 lines 4. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
 
 ## Update it
 
