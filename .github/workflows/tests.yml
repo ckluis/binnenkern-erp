@@ -53,7 +53,11 @@ jobs:
           go vet ./...
           go run ../binnenkern/cmd/binnenkern verify -app app
           go run ../binnenkern/cmd/binnenkern rights -app app -compare app/rights.txt
-          go test -race -timeout 25m ./...
+          go test -race -c -o "$RUNNER_TEMP/erp.test" .
+          # All at once they need more memory than this machine has.
+          for part in 'Test[A-L]' 'Test[^A-L]'; do
+            "$RUNNER_TEMP/erp.test" -test.timeout 15m -test.run "^$part"
+          done
       - if: startsWith(matrix.part, 'postgres')
         run: bash postgres.sh ${PART#postgres } 4
         env:
