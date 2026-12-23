@@ -13,7 +13,7 @@
 <dt>Email</dt><dd>{{with .led_email}}<a href="mailto:{{.}}">{{.}}</a>{{else}}—{{end}}</dd><dt>Phone</dt><dd>{{with .led_phone}}<a href="tel:{{.}}">{{.}}</a>{{else}}—{{end}}</dd>
 <dt>Industry</dt><dd>{{or .led_industry "—"}}</dd><dt>City</dt><dd>{{or .led_city "—"}}</dd>
 <dt>Last contact</dt><dd>{{if .led_contacted}}{{date .led_contacted}}{{else}}Not yet{{end}}</dd><dt>Owner</dt><dd><owner-name via="led_usr_owner_fk"></owner-name></dd></dl></section>
-<aside class="docside"><mail-view></mail-view><task-about></task-about><files-view></files-view><talk-view></talk-view><activity-timeline></activity-timeline></aside></div>{{end}}</div>
+<aside class="docside">{{template "own-fields" (dict "route" .route "id" .id "row" . "side" true)}}<mail-view></mail-view><task-about></task-about><files-view></files-view><talk-view></talk-view><activity-timeline></activity-timeline></aside></div>{{end}}</div>
 {{define "lead-known"}}{{$id := .led_id}}{{$accounts := alike "accounts" "acc_name" .led_company}}{{$people := alike "contacts" "con_email" .led_email}}{{$others := alike "leads" "led_company" .led_company}}
 {{if or $accounts $people (gt (len $others) 1)}}<div class="reason known">{{template "icon-search"}}<div><strong>You may know them already</strong>
 {{range $accounts}}<a class="related" data-open href="/accounts/{{acc_id}}">{{template "icon-accounts"}}<span>{{acc_name}}</span><small>Account{{with .acc_city}} in {{.}}{{end}}</small></a>{{end}}

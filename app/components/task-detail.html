@@ -11,6 +11,7 @@
  {{if or .tsk_estimate (gt .tsk_hours 0.0)}}<dt>Hours</dt><dd>{{plain .tsk_hours}}{{if .tsk_estimate}} of {{plain .tsk_estimate}} planned{{end}}</dd>{{end}}
  {{if hasField "tasks" "tsk_amount"}}{{if .tsk_amount}}<dt>Invoice when done</dt><dd>{{exact "tsk_amount" .tsk_amount}}{{if and .tsk_inv_fk (resource "invoices")}} on <a class="docnum" data-open href="/invoices/{{tsk_inv_fk}}">INV-{{tsk_inv_fk}}</a>{{end}}</dd>{{end}}{{end}}
 </dl>
+{{template "own-fields" (dict "route" .route "id" .id "row" .)}}
 {{with .tsk_note}}<p class="notes">{{.}}</p>{{end}}
 {{if not .onHold}}<form class="nextdays" method="post" action="/actions/tasks/{{tsk_id}}">
  <input type="hidden" name="tsk_version" value="{{tsk_version}}">
