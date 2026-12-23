@@ -54,50 +54,6 @@
         "limit": 160
       },
       {
-        "name": "acc_currency",
-        "label": "Currency",
-        "type": "string",
-        "description": "Currency of quotes, orders and invoices for this customer. It stays once there are any.",
-        "enum": [
-          "USD",
-          "EUR",
-          "GBP",
-          "CHF",
-          "CAD",
-          "AUD",
-          "NZD",
-          "SEK",
-          "NOK",
-          "DKK",
-          "PLN",
-          "CZK",
-          "HUF",
-          "RON",
-          "JPY",
-          "CNY",
-          "HKD",
-          "SGD",
-          "INR",
-          "KRW",
-          "MXN",
-          "BRL",
-          "ZAR",
-          "TRY",
-          "ILS",
-          "AED"
-        ],
-        "default": "USD"
-      },
-      {
-        "name": "acc_company",
-        "label": "One of your companies",
-        "type": "string",
-        "description": "Your own company that this customer stands for. A sale to it writes the purchase over there.",
-        "limit": 40,
-        "unique": true,
-        "optional": true
-      },
-      {
         "key": "industry",
         "name": "acc_industry",
         "type": "string",
@@ -144,6 +100,50 @@
         "label": "Tax for this customer",
         "type": "integer",
         "description": "Used on every line for this customer instead of the tax of the product, such as for a customer who is exempt. Leave it empty for most customers.",
+        "optional": true
+      },
+      {
+        "name": "acc_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of quotes, orders and invoices for this customer. It stays once there are any.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD"
+      },
+      {
+        "name": "acc_company",
+        "label": "One of your companies",
+        "type": "string",
+        "description": "Your own company that this customer stands for. A sale to it writes the purchase over there.",
+        "limit": 40,
+        "unique": true,
         "optional": true
       },
       {
@@ -1738,6 +1738,37 @@
         "unique": true
       },
       {
+        "name": "sup_category",
+        "label": "Category",
+        "type": "string",
+        "description": "What the supplier provides.",
+        "limit": 160
+      },
+      {
+        "name": "sup_city",
+        "label": "City",
+        "type": "string",
+        "description": "Supplier headquarters.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "sup_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where purchase orders are addressed to.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "sup_email",
+        "label": "Email for orders",
+        "type": "string",
+        "description": "General address for purchase orders. Not the address of a person.",
+        "limit": 254,
+        "optional": true
+      },
+      {
         "name": "sup_currency",
         "label": "Currency",
         "type": "string",
@@ -1779,37 +1810,6 @@
         "description": "Your own company that this supplier stands for. A purchase from it writes the order over there.",
         "limit": 40,
         "unique": true,
-        "optional": true
-      },
-      {
-        "name": "sup_category",
-        "label": "Category",
-        "type": "string",
-        "description": "What the supplier provides.",
-        "limit": 160
-      },
-      {
-        "name": "sup_city",
-        "label": "City",
-        "type": "string",
-        "description": "Supplier headquarters.",
-        "limit": 160,
-        "optional": true
-      },
-      {
-        "name": "sup_address",
-        "label": "Address",
-        "type": "string",
-        "description": "Where purchase orders are addressed to.",
-        "limit": 400,
-        "optional": true
-      },
-      {
-        "name": "sup_email",
-        "label": "Email for orders",
-        "type": "string",
-        "description": "General address for purchase orders. Not the address of a person.",
-        "limit": 254,
         "optional": true
       },
       {

@@ -2,7 +2,11 @@ package erp_test
 
 import (
 	"fmt"
+	"math"
 	"os"
+	"regexp"
+	"strconv"
+	"strings"
 	"testing"
 
 	bk "github.com/ckluis/binnenkern/framework"
@@ -24,6 +28,7 @@ func pair(t *testing.T) (a, b *suite, customer, supplier int) {
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 		{Login: "boss", User: 3, Role: "admin", Secret: "boss"},
 		{Login: "seller", User: 2, Role: "sales", Secret: "sales", Companies: []string{"first"}},
+		{Login: "buyer", User: 5, Role: "buyer", Secret: "buyer", Companies: []string{"harbor"}},
 		{Login: "store", User: 5, Role: "fulfillment", Secret: "store", Companies: []string{"harbor"}},
 		{Login: "books", User: 4, Role: "finance", Secret: "books", Companies: []string{"first", "harbor"}},
 	}
@@ -133,9 +138,16 @@ func TestDealingsBothWays(t *testing.T) {
 	b.holds("bills", bil, map[string]any{"bil_status": "Open"})
 	deal := b.last("dealings", "dea")
 	a.token = "sales"
-	a.does("take_dealing", "dealings", 1, "", 403)
+	a.does("take_dealing", "dealings", 1, "", 409)
 	a.token = "admin"
+	// Only somebody who books payments decides about a payment.
+	b.token = "buyer"
+	has(t, b.does("take_dealing", "dealings", deal, `"dea_day":"2026-12-14"`, 403), "can do the same here")
+	if strings.Contains(b.get("/app/inbox"), "From your other companies") {
+		t.Error("the buyer is asked about a payment")
+	}
 	b.token = "books"
+	has(t, b.get("/app/inbox"), "From your other companies")
 	b.does("take_dealing", "dealings", deal, `"dea_day":"2026-12-14"`, 200)
 	b.holds("bills", bil, map[string]any{"bil_status": "Paid"})
 	b.holds("payments", b.last("payments", "pay"), map[string]any{"pay_date": "2026-12-14", "pay_reference": "OF-1"})
@@ -183,4 +195,91 @@ func TestDealingsReturns(t *testing.T) {
 	a.does("void_invoice", "invoices", inv, "", 200)
 	b.holds("receipts", rcp, map[string]any{"rcp_status": "Cancelled", "rcp_coming": 0})
 	b.holds("purchases", b.last("purchases", "pur"), map[string]any{"pur_waiting": 0})
+}
+
+// cells gives what the page about all companies says about an account: the
+// first company, the second, what is between them, and all together.
+func (a *suite) cells(view, period, account string) []float64 {
+	a.t.Helper()
+	page := a.get("/app/companies?view=" + view + "&period=" + period)
+	row := regexp.MustCompile(`(?s)<tr[^>]*>\s*<td>(?:<a[^>]*>)?` + account + `(?:</a>)?</td>.*?</tr>`).FindString(page)
+	if strings.HasPrefix(account, "Net") || strings.HasPrefix(account, "Lia") {
+		row = regexp.MustCompile(`(?s)<td>` + account + `</td>.*?</tr>`).FindString(page)
+	}
+	var out []float64
+	for _, m := range regexp.MustCompile(`(?s)<td class="num[^"]*">(.*?)</td>`).FindAllStringSubmatch(row, -1) {
+		text := regexp.MustCompile(`<[^>]*>|[$,\s]`).ReplaceAllString(m[1], "")
+		n, e := strconv.ParseFloat(strings.ReplaceAll(text, "−", "-"), 64)
+		if e != nil {
+			n = 0
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// Together the companies show only what they sold to others, at what it cost.
+func TestDealingsTogether(t *testing.T) {
+	apart(t)
+	a, b, customer, _ := pair(t)
+	near := func(what string, got, want float64) {
+		t.Helper()
+		if math.Abs(got-want) > .011 {
+			t.Errorf("%s: %v instead of %v", what, got, want)
+		}
+	}
+	cost := a.row("products", 8)["prd_average"].(float64)
+	sales := a.cells("income", "2026", "4000")[0]
+	order := a.add("orders", fmt.Sprintf(`{"sor_name":"Tablets","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":8,"sol_quantity":5,"sol_price":800,"sol_txc_fk":1}]}`, customer))
+	a.does("book_order", "orders", order, "", 200)
+	b.does("approve_purchase", "purchases", b.last("purchases", "pur"), "", 200)
+	a.does("release_order", "orders", order, "", 200)
+	send := func(n int, day string) {
+		a.does("deliver_order", "orders", order, fmt.Sprintf(`"dlv_date":"%s","delivery_lines":[{"dll_sol_fk":%d,"dll_quantity":%d}]`, day, a.last("order_lines", "sol"), n), 200)
+	}
+	send(3, "2026-11-20")
+	b.does("receive_sent", "receipts", b.last("receipts", "rcp"), `"rcp_date":"2026-11-22"`, 200)
+	send(2, "2026-12-10")
+
+	// Nothing went to anybody else yet, so nothing was sold or earned.
+	near("sales so far", a.cells("income", "2026", "4000")[3], sales)
+	near("between them", a.cells("income", "2026", "4000")[2], -4000)
+	near("November alone", a.cells("income", "2026-11", "4000")[2], -2400)
+	near("cost in November", a.cells("income", "2026-11", "5000")[2], -3*cost)
+	near("cost in December", a.cells("income", "2026-12", "5000")[2], -2*cost)
+	stock := a.cells("balance", "2026", "1200")
+	near("stock at what it cost", stock[3], stock[0]+5*cost)
+	near("receivables", a.cells("balance", "2026", "1100")[2], -4000)
+	near("payables", a.cells("balance", "2026", "2000")[2], -2400)
+	has(t, a.get("/app/companies?view=balance&period=2026"), "What they owe each other", "$1,600.00 on invoices for goods on the way")
+
+	// One of them is sold to a customer.
+	one := b.add("orders", `{"sor_name":"One tablet","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1,"sol_price":900,"sol_txc_fk":1}]}`)
+	b.does("book_order", "orders", one, "", 200)
+	b.does("release_order", "orders", one, "", 200)
+	b.does("deliver_order", "orders", one, fmt.Sprintf(`"dlv_date":"2026-12-12","delivery_lines":[{"dll_sol_fk":%d,"dll_quantity":1}]`, b.last("order_lines", "sol")), 200)
+	near("sales to others", a.cells("income", "2026", "4000")[3], sales+900)
+	income := a.cells("income", "2026", "5000")
+	near("cost of the one", income[3], income[0]-5*cost+cost)
+	stock = a.cells("balance", "2026", "1200")
+	near("stock after", stock[3], stock[0]+4*cost)
+	whole, assets := a.cells("balance", "2026", "Liabilities and equity"), 0.0
+	for _, account := range a.rows("ledger") {
+		if account["lac_type"] == "Asset" {
+			if x := a.cells("balance", "2026", fmt.Sprint(account["lac_id"])); len(x) == 4 {
+				assets += x[3]
+			}
+		}
+	}
+	near("the balance", assets, whole[3])
+
+	// Paid here, and the month there is closed: the payment is what differs.
+	b.add("periods", `{"per_name":"December","per_end":"2026-12-15"}`)
+	a.does("collect_invoice", "invoices", a.last("invoices", "inv")-1, `"pay_amount":400,"pay_date":"2026-12-14","pay_reference":"OF-9"`, 200)
+	has(t, a.get("/app/companies?view=balance&period=2026"), "-$400.00 on payments and other entries")
+	near("what stays open", a.cells("balance", "2026", "2000")[2], -2000)
+
+	// Who sees one company only gets no figures of the other.
+	a.token = "sales"
+	a.do("GET", "/app/companies", "", 404)
 }

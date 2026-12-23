@@ -7,6 +7,8 @@
 {{else if eq $c.name "rbl_every" "rin_every"}}<td>{{template "how-often" $v}}</td>
 {{else if eq $c.name "rbl_auto" "rin_auto"}}<td>{{if $v}}Yes{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if and (eq $c.name "rbl_next" "rin_next") (eq (index $row $p.State) "Paused")}}<td class="nil">–</td>
+{{else if and (eq $c.name "rcp_date") (ne (coalesce (index $row "rcp_status") "Received") "Received")}}<td>{{template "document-state" (dict "route" "receipts" "row" $row)}}</td>
+{{else if and (eq $c.name "rcp_amount") (eq (coalesce (index $row "rcp_status") "") "On the way")}}<td class="num quiet">{{exact "rcp_coming" $row.rcp_coming $row}}</td>
 {{else if eq $c.name "etm_for"}}<td>{{template "mail-kind" $v}}</td>
 {{else if eq $c.name "prc_prl_fk" "spr_sup_fk" "sqo_sup_fk"}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{recordTitle $f.Ref $v}}</a></td>
 {{else if eq $c.name "apv_for"}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>

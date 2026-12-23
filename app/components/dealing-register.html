@@ -1,0 +1,13 @@
+{{$scope := query "scope"}}
+<div class="ledgerhead"><div class="ledgername"><h1>Between companies</h1><b>{{len .allRows}}</b><div class="spacer"></div>
+<form method="get">{{template "list-keep" "q"}}<label class="input">{{template "icon-search"}}<input type="search" name="q" value="{{query "q"}}" placeholder="Search" aria-label="Search between companies"></label></form></div></div>
+<div class="listbar"><div class="tabs"><a href="/dealings" data-active="{{eq $scope ""}}">All</a>{{range (presentation "dealings").Views}}<a href="{{url "scope" .}}" data-active="{{eq $scope .}}">{{if eq . "waiting"}}Not done yet{{else}}{{title .}}{{end}} <b>{{tally "dealings" .}}</b></a>{{end}}</div></div>
+<div class="scroll" data-scroll data-collection><table class="register dealings"><thead><tr><th>What</th><th>State</th><th>With</th><th>Here</th><th>There</th><th>Day</th></tr></thead>
+<tbody>{{range $row := .rows}}{{with dealing $row.dea_id}}<tr data-key="{{.ID}}"><td class="wide"><a class="rowtitle" data-open href="/dealings/{{.ID}}">{{.Label}}</a><small>{{.Title}}</small></td>
+<td>{{template "dealing-state" .}}{{if ne .Status "Done"}}{{with .Why}}<small>{{.}}</small>{{end}}{{end}}</td>
+<td>{{.Company}}</td>
+<td>{{if .HereLink}}<a class="docnum" data-open href="{{.HereLink}}">{{.Here}}</a>{{else}}{{with .Here}}<span class="docnum">{{.}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}</td>
+<td>{{if .Link}}<a class="docnum" href="{{.Link}}">{{.Number}}</a>{{else}}{{with .Number}}<span class="docnum">{{.}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}</td>
+<td>{{with $row.dea_at}}{{date (slice . 0 10)}}{{end}}</td></tr>{{end}}
+{{else}}<tr><td colspan="6"><p class="docempty">{{if or (query "q") $scope}}Nothing matches. <a href="/dealings">Show all</a>{{else}}Nothing yet. Say on a customer or a supplier that it is one of your companies. A sale here then writes the purchase over there.{{end}}</p></td></tr>{{end}}</tbody></table></div>
+{{if or .prev .next}}<nav class="tabs">{{if .prev}}<a href="{{.prev}}">Previous</a>{{end}}{{if .next}}<a href="{{.next}}">Next</a>{{end}}</nav>{{end}}

@@ -111,6 +111,7 @@ role buyer opens assets
 role buyer opens away
 role buyer opens budgets
 role buyer opens create
+role buyer opens dealings
 role buyer opens email
 role buyer opens email_templates
 role buyer opens employee_tasks
@@ -274,6 +275,9 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer reads dealings
+role buyer never sees dea_lines
+role buyer never sees dea_content
 role buyer runs add_freight
 role buyer runs answer_request
 role buyer runs approve_advance
@@ -293,6 +297,7 @@ role buyer runs close_request
 role buyer runs close_work
 role buyer runs date_purchase
 role buyer runs decline_advance
+role buyer runs decline_dealing
 role buyer runs decline_leave
 role buyer runs decline_request
 role buyer runs finish_task
@@ -318,6 +323,7 @@ role buyer runs return_receipt
 role buyer runs send_request
 role buyer runs set_reorder
 role buyer runs skip_task
+role buyer runs take_dealing
 role buyer runs take_problem
 role buyer runs track_product
 role buyer runs update_personal
@@ -650,6 +656,7 @@ role finance opens company
 role finance opens create
 role finance opens credits
 role finance opens customer_groups
+role finance opens dealings
 role finance opens deferrals
 role finance opens deliveries
 role finance opens disposals
@@ -965,6 +972,9 @@ role finance reads sale_lines with sales
 role finance reads sale_payments with sales
 role finance reads sale_returns
 role finance reads sale_return_lines with sale_returns
+role finance reads dealings
+role finance never sees dea_lines
+role finance never sees dea_content
 role finance runs add_freight
 role finance runs allow_order
 role finance runs approve_advance
@@ -994,6 +1004,7 @@ role finance runs copy_budget
 role finance runs cover_claim
 role finance runs credit_invoice
 role finance runs decline_advance
+role finance runs decline_dealing
 role finance runs decline_leave
 role finance runs end_bills
 role finance runs end_deferral
@@ -1058,6 +1069,7 @@ role finance runs spread_invoice
 role finance runs start_asset
 role finance runs start_budget
 role finance runs start_order_project
+role finance runs take_dealing
 role finance runs take_job
 role finance runs unmatch_line
 role finance runs update_personal
@@ -1091,6 +1103,7 @@ role fulfillment opens assets
 role fulfillment opens away
 role fulfillment opens create
 role fulfillment opens credits
+role fulfillment opens dealings
 role fulfillment opens deliveries
 role fulfillment opens email
 role fulfillment opens employee_tasks
@@ -1300,6 +1313,9 @@ role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
+role fulfillment reads dealings
+role fulfillment never sees dea_lines
+role fulfillment never sees dea_content
 role fulfillment runs approve_advance
 role fulfillment runs approve_claim
 role fulfillment runs approve_hours
@@ -1313,6 +1329,7 @@ role fulfillment runs close_order
 role fulfillment runs count_stock
 role fulfillment runs date_order
 role fulfillment runs decline_advance
+role fulfillment runs decline_dealing
 role fulfillment runs decline_leave
 role fulfillment runs deliver_order
 role fulfillment runs expire_lot
@@ -1327,6 +1344,7 @@ role fulfillment runs move_order
 role fulfillment runs move_purchase
 role fulfillment runs move_transfer
 role fulfillment runs receive_purchase
+role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
 role fulfillment runs release_lot
 role fulfillment runs release_order
@@ -1340,6 +1358,7 @@ role fulfillment runs return_receipt
 role fulfillment runs return_transfer
 role fulfillment runs send_transfer
 role fulfillment runs skip_task
+role fulfillment runs take_dealing
 role fulfillment runs track_product
 role fulfillment runs unreserve_order
 role fulfillment runs update_personal
@@ -2881,6 +2900,7 @@ role sales opens away
 role sales opens contacts
 role sales opens create
 role sales opens customer_groups
+role sales opens dealings
 role sales opens deliveries
 role sales opens email
 role sales opens email_templates
@@ -3093,6 +3113,9 @@ role sales never sees pyl_lac_owed_fk
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
+role sales reads dealings
+role sales never sees dea_lines
+role sales never sees dea_content
 role sales runs accept_quote
 role sales runs approve_advance
 role sales runs approve_claim
@@ -3106,6 +3129,7 @@ role sales runs contact_lead
 role sales runs convert_lead
 role sales runs date_order
 role sales runs decline_advance
+role sales runs decline_dealing
 role sales runs decline_leave
 role sales runs decline_quote
 role sales runs drop_lead
@@ -3131,6 +3155,7 @@ role sales runs settle_notice
 role sales runs skip_task
 role sales runs start_deal_project
 role sales runs start_order_project
+role sales runs take_dealing
 role sales runs unreserve_order
 role sales runs update_personal
 role sales runs win_deal
@@ -3976,7 +4001,9 @@ action cancel_order needs sor_status eq Draft Booked
 action cancel_project needs prj_status eq Planned Active On hold
 action cancel_purchase needs pur_status eq Requested Approved
 action cancel_purchase needs pur_received eq 0
+action cancel_purchase needs pur_waiting eq 0
 action cancel_run needs pyr_status eq Draft
+action cancel_sent needs rcp_status eq On the way
 action cancel_transfer needs trf_status to be "Draft"
 action cancel_work needs wor_status eq Planned Released
 action cancel_work needs wor_issued eq 0
@@ -4039,13 +4066,16 @@ action date_order needs sor_status eq Booked Released
 action date_purchase needs pur_status eq Requested Approved
 action decline_advance needs adv_status eq Asked
 action decline_advance needs the manager {"Person":"adv_emp_fk","Also":["people"]}
+action decline_dealing needs dea_status eq Waiting
+action decline_dealing needs dea_way eq Received
 action decline_leave needs lea_status eq Asked
 action decline_leave needs the manager {"Person":"lea_emp_fk","Also":["people"]}
 action decline_quote needs quo_status to be "Sent"
 action decline_request needs sqo_status eq Asked Answered
 action decline_request needs sqo_request eq Sent
 action decline_request can go without sqo_reason
-action deliver_order needs sor_status to be "Released"
+action deliver_order needs sor_status eq Released
+action deliver_order needs sor_answer not Declined
 action drop_cash needs shf_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
 action drop_lead can go without led_remark
@@ -4057,6 +4087,7 @@ action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
 action enter_bill needs bil_status eq Open
 action enter_bill needs bil_rcp_fk present
+action enter_bill needs bil_company missing
 action escalate_issue needs iss_status eq Open Waiting
 action escalate_issue needs iss_escalated eq false
 action expire_lot needs lot_status eq Available
@@ -4173,8 +4204,10 @@ action recall_lot needs lot_status eq Available Blocked Rejected Expired In insp
 action recall_lot needs lot_open eq false
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0
-action receive_purchase needs pur_status to be "Approved"
+action receive_purchase needs pur_status eq Approved
+action receive_purchase needs pur_company missing
 action receive_purchase can go without rcp_reference
+action receive_sent needs rcp_status eq On the way
 action receive_transfer needs trf_status to be "In transit"
 action recur_bill needs bil_pur_fk missing
 action recur_bill needs bil_rbl_fk missing
@@ -4211,6 +4244,7 @@ action release_lot can go without lot_note
 action release_order needs sor_status to be "Booked"
 action release_order needs sor_status eq Booked
 action release_order needs sor_held eq 0
+action release_order needs sor_answer not Asked Declined
 action release_work needs wor_status eq Planned
 action remind_hours needs tms_status eq Open
 action remind_hours needs tms_due eq true
@@ -4353,6 +4387,9 @@ action take_apart needs prd_onhand not 0
 action take_apart can go without tka_whs_fk
 action take_apart can go without tka_numbers
 action take_apart chooses tka_whs_fk from {"Scope":"places","First":true}
+action take_dealing needs dea_status eq Waiting
+action take_dealing needs dea_way eq Received
+action take_dealing can go without dea_day
 action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
@@ -4784,7 +4821,7 @@ state lot_status freezes lot_since
 state lot_status reaches Available through ["release_lot","accept_inspection","reject_inspection","use_rejected"]
 state lot_status reaches Blocked through "block_lot"
 state lot_status reaches Expired through "expire_lot"
-state lot_status reaches In inspection through ["receive_purchase","finish_work","close_work"]
+state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work"]
 state lot_status reaches Recalled through "recall_lot"
 state lot_status reaches Rejected through "reject_inspection"
 state lot_status changes only through actions
@@ -4882,7 +4919,7 @@ state pur_status freezes pur_dep_fk
 state pur_status reaches Approved through "approve_purchase"
 state pur_status reaches Cancelled through "cancel_purchase"
 state pur_status reaches Closed through "close_purchase"
-state pur_status reaches Received through "receive_purchase"
+state pur_status reaches Received through ["receive_purchase","receive_sent"]
 state pur_status changes only through actions
 state pyr_status goes from  to Draft
 state pyr_status goes from Approved to Paid
@@ -4946,6 +4983,11 @@ state rcn_status reaches Settled through "settle_notice"
 state rcn_status changes only through actions
 state rcn_status starts only through a workflow
 state rcp_status goes from  to Received
+state rcp_status goes from  to On the way
+state rcp_status goes from On the way to Received
+state rcp_status goes from On the way to Cancelled
+state rcp_status reaches Cancelled through "cancel_sent"
+state rcp_status reaches Received through "receive_sent"
 state rcp_status changes only through actions
 state rcp_status starts only through a workflow
 state ret_status goes from  to Posted

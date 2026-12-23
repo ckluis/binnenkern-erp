@@ -1,0 +1,1 @@
+{{$s := .Status}}{{$n := $s}}{{if eq $s "Waiting"}}{{$n = iff (eq .Way "Received") "To decide" "Waiting for them"}}{{else if eq $s "Sending"}}{{$n = "Being sent"}}{{else if eq $s "Taken"}}{{$n = "Being taken in"}}{{else if eq $s "Dropped"}}{{$n = "Taken back"}}{{end}}<span class="docstate" data-state="{{$n}}">{{$n}}</span>
