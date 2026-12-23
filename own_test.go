@@ -151,3 +151,98 @@ func records(t *testing.T, a *suite, route string) []map[string]any {
 	}
 	return page.Items
 }
+
+// An administrator adds a list, and people work with it like with any other:
+// on its pages, in search, groups, import, export, discussions and links both
+// ways. The form of a record goes the way the administrator arranges it.
+func TestOwnLists(t *testing.T) {
+	apart(t)
+	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	if o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{
+		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
+		{Login: "seller", User: 1, Role: "sales", Purposes: []string{"sales"}, Secret: "sales"},
+		{Login: "keeper", User: 2, Role: "fulfillment", Secret: "fulfillment"},
+		{Login: "buyer", User: 3, Role: "buyer", Secret: "buyer"},
+	}
+	a := open(t, o)
+	a.token = "admin"
+	has(t, a.get("/own_lists"), "No lists of your own yet", "/own_forms", "/own_versions")
+	has(t, a.get("/own_lists?list=new"), "Who works with it", `>Assets<`, `name="roles.sales"`)
+	a.do("POST", "/api/own-lists", `{"op":"add","name":"Vehicles","about":"What we drive.","icon":"plane","place":"Assets","shared":true,"roles":{"sales":"read","fulfillment":"write"}}`, 200)
+	for _, body := range []string{
+		`{"op":"add","resource":"x_vehicles","kind":"choice","label":"Fuel","choices":["Diesel","Power"],"listed":true}`,
+		`{"op":"add","resource":"x_vehicles","kind":"link","label":"Rented to","to":"accounts","listed":true}`,
+		`{"op":"add","resource":"x_vehicles","kind":"date","label":"Next check","group":"Upkeep"}`,
+		`{"op":"add","resource":"accounts","kind":"link","label":"Usual van","to":"x_vehicles"}`,
+	} {
+		a.do("POST", "/api/own-fields", body, 200)
+	}
+
+	a.token = "fulfillment"
+	has(t, a.get("/x_vehicles"), "Vehicles", "What we drive.", "New vehicle")
+	has(t, a.get("/create?resource=x_vehicles"), "New vehicle", "Fuel", "Rented to", "Upkeep", "Next check")
+	a.do("POST", "/import/x_vehicles", `{"name":"vans.csv","text":"Name,Fuel,Next check\nTransit,Diesel,2027-01-11\nKangoo,Power,2027-02-11\n"}`, 200)
+	has(t, a.get("/x_vehicles"), "Transit", "Kangoo", "VEH-1")
+	has(t, a.get("/x_vehicles?group=x0a_x_fuel"), "Diesel", "Power")
+	has(t, a.get("/export/x_vehicles"), "VEH-1,Transit", "Diesel")
+	has(t, a.get("/api/commands?q=kang"), `"number":"VEH-2"`)
+	has(t, a.get("/x_vehicles/1"), "VEH-1", "Transit", "Upkeep", "Archive", "Discussion", "Files")
+	has(t, a.get("/x_vehicles/1?tab=edit"), `name="x0a_name"`)
+	a.do("PATCH", "/api/x_vehicles/2", `{"x0a_version":1,"x0a_active":false}`, 200)
+	has(t, a.get("/x_vehicles/2"), "Archived", "Use again")
+	a.do("GET", "/own_lists", "", 404)
+
+	a.token = "sales"
+	has(t, a.get("/x_vehicles/1"), "Transit")
+	if x := a.get("/x_vehicles/1"); strings.Contains(x, ">Archive<") || strings.Contains(x, "tab=edit") {
+		t.Fatal("somebody who reads can change it", x)
+	}
+	a.do("PATCH", "/api/accounts/1", fmt.Sprintf(`{"acc_version":%v,"acc_x0a_x_usual_van_fk":1}`, records(t, a, "accounts")[0]["acc_version"]), 200)
+	has(t, a.get("/x_vehicles/1"), "Accounts", "Northwind")
+	has(t, a.get("/accounts/1"), "Usual van", "Transit")
+	a.token = "buyer"
+	a.do("GET", "/x_vehicles", "", 404)
+	if strings.Contains(a.get("/suppliers"), "x_vehicles") {
+		t.Fatal("the menu of a buyer has the list")
+	}
+
+	// Every form opens in the editor, and a changed one shows as it was put.
+	a.token = "admin"
+	var forms struct {
+		Resources []struct{ Route string }
+	}
+	if e := json.Unmarshal([]byte(a.get("/api/layouts")), &forms); e != nil || len(forms.Resources) < 16 {
+		t.Fatal(e, forms)
+	}
+	for _, x := range forms.Resources {
+		has(t, a.get("/own_forms?of="+x.Route), "data-layout-preview", "data-layout-field", "Save form")
+	}
+	a.do("POST", "/api/layouts", `{"op":"save","resource":"accounts","layout":{"parts":[{"name":"","fields":["acc_name"]},{"name":"Money matters","fields":["acc_currency","acc_taxid"]}],"away":{"sales":["acc_taxid"]}}}`, 200)
+	a.do("POST", "/api/layouts", `{"op":"save","resource":"orders","layout":{"parts":[{"name":"","fields":["sor_name","sor_acc_fk"]},{"name":"When it goes out","fields":["sor_due"]}]}}`, 200)
+	has(t, a.get("/create?resource=accounts"), "Money matters", `name="acc_taxid"`)
+	has(t, a.get("/create?resource=orders"), "When it goes out", `name="sor_name"`)
+	a.token = "sales"
+	if x := a.get("/create?resource=accounts"); !strings.Contains(x, "Money matters") || strings.Contains(x, `name="acc_taxid"`) {
+		t.Fatal("the form of sales", x)
+	}
+	a.token = "admin"
+	has(t, a.get("/own_versions"), "Vehicles", "Go back to this")
+	a.do("POST", "/api/layouts", `{"op":"reset","resource":"accounts"}`, 200)
+	if strings.Contains(a.get("/create?resource=accounts"), "Money matters") {
+		t.Fatal("the usual form did not come back")
+	}
+	has(t, a.do("POST", "/api/own-lists", `{"op":"archive","list":"x_vehicles"}`, 422), "Usual van")
+	a.do("POST", "/api/own-fields", `{"op":"archive","field":"acc_x0a_x_usual_van_fk"}`, 200)
+	a.do("POST", "/api/own-lists", `{"op":"archive","list":"x_vehicles"}`, 200)
+	a.do("GET", "/x_vehicles", "", 404)
+	has(t, a.get("/own_lists"), "Use again", "2 records")
+	has(t, a.get("/accounts/1"), "Northwind")
+}

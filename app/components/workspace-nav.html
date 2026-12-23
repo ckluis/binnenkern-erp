@@ -4,7 +4,7 @@
 <a class="find" data-commands aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k" href="/search">{{template "icon-search"}}{{tr "Search" "Search"}} <kbd>⌘ K</kbd></a>
 {{if may "open" "home"}}<a href="/home">{{template "icon-home"}}{{tr "Home" "Home"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}</div>
-{{if or (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
+{{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
 {{if may "open" "today"}}<a href="/today">{{template "icon-calendar"}}{{tr "My day" "My day"}}</a>{{end}}
 {{if may "open" "leads"}}<a href="/leads">{{template "icon-star"}}Leads<b data-region="leads" title="Not contacted yet">{{with tally "leads" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
@@ -14,11 +14,13 @@
 {{if may "open" "success"}}<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>{{end}}
 {{if may "open" "forecast"}}<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>{{end}}
 {{if may "open" "outcomes"}}<a href="/outcomes">{{template "icon-board"}}Wins &amp; losses</a>{{end}}
-{{if or (may "open" "projects") (may "open" "timesheet") (may "open" "time")}}<h5>Projects</h5>{{end}}
+{{template "own-links" (menuLists "Workspace")}}
+{{if or (menuLists "Projects") (may "open" "projects") (may "open" "timesheet") (may "open" "time")}}<h5>Projects</h5>{{end}}
 {{if may "open" "projects"}}<a href="/projects">{{template "icon-board"}}Projects<b data-region="projects-late" title="Past their end">{{with tally "projects" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheet"}}<a href="/timesheet">{{template "icon-calendar"}}Timesheet</a>{{end}}
 {{if may "open" "time"}}<a href="/time">{{template "icon-clock"}}Hours</a>{{end}}
-{{if or (may "open" "employees") (may "open" "away")}}<h5>People</h5>{{end}}
+{{template "own-links" (menuLists "Projects")}}
+{{if or (menuLists "People") (may "open" "employees") (may "open" "away")}}<h5>People</h5>{{end}}
 {{if may "open" "me"}}<a href="/me">{{template "icon-person"}}My page</a>{{end}}
 {{if may "open" "employees"}}<a href="/employees">{{template "icon-people"}}Employees</a>{{end}}
 {{if may "open" "away"}}<a href="/away">{{template "icon-calendar"}}Who is away</a>{{end}}
@@ -32,18 +34,20 @@
 {{if may "open" "leave_types"}}<a href="/leave_types">{{template "icon-list"}}Kinds of leave</a>{{end}}
 {{if may "open" "expense_categories"}}<a href="/expense_categories">{{template "icon-list"}}Kinds of expenses</a>{{end}}
 {{if may "open" "person_rates"}}<a href="/person_rates">{{template "icon-clock"}}Hourly rates</a>{{end}}
+{{template "own-links" (menuLists "People")}}
 {{if may "open" "pay_runs"}}<h5>Payroll</h5>
 <a href="/pay_runs">{{template "icon-pay"}}Pay runs<b data-region="runs" title="Not paid yet">{{with tally "pay_runs" "approved"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "salaries"}}<a href="/salaries">{{template "icon-accounts"}}Salaries</a>{{end}}
 {{if may "open" "pay_components"}}<a href="/pay_components">{{template "icon-note"}}Pay rules</a>{{end}}
-{{if or (may "open" "issues") (may "open" "equipment") (may "open" "service")}}<h5>Support</h5>{{end}}
+{{if or (menuLists "Support") (may "open" "issues") (may "open" "equipment") (may "open" "service")}}<h5>Support</h5>{{end}}
 {{if may "open" "issues"}}<a href="/issues">{{template "icon-support"}}Issues<b data-region="issues-new" title="Nobody has taken">{{with tally "issues" "unassigned"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "equipment"}}<a href="/equipment">{{template "icon-stock"}}Equipment</a>{{end}}
 {{if may "open" "service"}}<a href="/service">{{template "icon-reports"}}Response times</a>{{end}}
 {{if may "open" "service_levels"}}<a href="/service_levels">{{template "icon-check"}}Service levels</a>{{end}}
+{{template "own-links" (menuLists "Support")}}
 {{if and (may "open" "pay_runs") (not (may "open" "issues"))}}<h5>Settings</h5>{{end}}
 {{if may "open" "calendars"}}<a href="/calendars">{{template "icon-calendar"}}Opening hours</a>{{end}}
-{{if or (may "open" "till") (may "open" "sales") (may "open" "shifts")}}<h5>Shop</h5>{{end}}
+{{if or (menuLists "Shop") (may "open" "till") (may "open" "sales") (may "open" "shifts")}}<h5>Shop</h5>{{end}}
 {{if may "open" "till"}}<a href="/till">{{template "icon-pay"}}Till</a>{{end}}
 {{if may "open" "sales"}}<a href="/sales">{{template "icon-receipt"}}Till sales<b data-region="parked" title="Parked">{{with tally "sales" "parked"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "sale_returns"}}<a href="/sale_returns">{{template "icon-back"}}Till returns</a>{{end}}
@@ -53,7 +57,8 @@
 {{if may "open" "tills"}}<a href="/tills">{{template "icon-home"}}Tills</a>{{end}}
 {{if may "open" "tenders"}}<a href="/tenders">{{template "icon-credit"}}Ways to pay</a>{{end}}
 {{if may "open" "product_groups"}}<a href="/product_groups">{{template "icon-list"}}Product groups</a>{{end}}
-{{if or (may "open" "quote_requests") (may "open" "price_lists") (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
+{{template "own-links" (menuLists "Shop")}}
+{{if or (menuLists "Operations") (may "open" "quote_requests") (may "open" "price_lists") (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>Operations</h5>{{end}}
 {{if may "open" "quotes"}}<a href="/quotes">{{template "icon-note"}}Quotations</a>{{end}}
 {{if may "open" "orders"}}<a href="/orders">{{template "icon-deals"}}Sales orders{{if tally "orders" "held"}}<b data-region="orders-held" title="Over the credit limit">{{with tally "orders" "held"}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "sales_figures"}}<a href="/sales_figures">{{template "icon-reports"}}Sales figures</a>{{end}}
@@ -71,7 +76,8 @@
 {{if may "open" "recurring_bills"}}<a href="/recurring_bills">{{template "icon-repeat"}}Recurring bills</a>{{end}}
 {{if may "open" "email_templates"}}<a href="/email_templates">{{template "icon-mail"}}Email templates</a>{{end}}
 {{if may "open" "schedules"}}<a href="/schedules">{{template "icon-clock"}}Schedules</a>{{end}}
-{{if or (may "open" "works") (may "open" "planning") (may "open" "shop")}}<h5>Production</h5>{{end}}
+{{template "own-links" (menuLists "Operations")}}
+{{if or (menuLists "Production") (may "open" "works") (may "open" "planning") (may "open" "shop")}}<h5>Production</h5>{{end}}
 {{if may "open" "works"}}<a href="/works">{{template "icon-tasks"}}Work orders<b data-region="works-late" title="Late">{{with tally "works" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "shop"}}<a href="/shop">{{template "icon-clock"}}Shop floor</a>{{end}}
 {{if may "open" "planning"}}<a href="/planning">{{template "icon-calendar"}}Planning</a>{{end}}
@@ -79,14 +85,16 @@
 {{if may "open" "boms"}}<a href="/boms">{{template "icon-list"}}Bills of materials</a>{{end}}
 {{if may "open" "workstations"}}<a href="/workstations">{{template "icon-home"}}Workstations</a>{{end}}
 {{if may "open" "production"}}<a href="/production">{{template "icon-reports"}}Production figures</a>{{end}}
-{{if or (may "open" "inspections") (may "open" "problems") (may "open" "recalls") (may "open" "quality")}}<h5>Quality</h5>{{end}}
+{{template "own-links" (menuLists "Production")}}
+{{if or (menuLists "Quality") (may "open" "inspections") (may "open" "problems") (may "open" "recalls") (may "open" "quality")}}<h5>Quality</h5>{{end}}
 {{if may "open" "inspections"}}<a href="/inspections?scope=open">{{template "icon-check"}}Inspections<b data-region="to-inspect" title="To inspect">{{with tally "inspections" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "problems"}}<a href="/problems">{{template "icon-support"}}Problems<b data-region="problems-new" title="Nobody has taken">{{with tally "problems" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "recalls"}}<a href="/recalls">{{template "icon-back"}}Recalls</a>{{end}}
 {{if may "open" "recall_notices"}}<a href="/recall_notices">{{template "icon-mail"}}Recall letters<b data-region="notices" title="To send">{{with tally "recall_notices" "to_send"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "check_plans"}}<a href="/check_plans">{{template "icon-list"}}Checklists</a>{{end}}
 {{if may "open" "quality"}}<a href="/quality">{{template "icon-reports"}}Quality figures</a>{{end}}
-{{if or (may "open" "products") (may "open" "lots") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
+{{template "own-links" (menuLists "Quality")}}
+{{if or (menuLists "Stock") (may "open" "products") (may "open" "lots") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "lots"}}<a href="/lots?scope=in_stock">{{template "icon-tag"}}Batches &amp; serials</a>{{end}}
@@ -100,7 +108,8 @@
 {{if may "open" "landed_costs"}}<a href="/landed_costs">{{template "icon-plane"}}Freight &amp; duty<b data-region="freight" title="Not added to goods yet">{{with tally "landed_costs" "draft"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with tally "returns" "to_receive"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "warehouses"}}<a href="/warehouses">{{template "icon-home"}}Warehouses</a>{{end}}
-{{if or (may "open" "assets") (may "open" "asset_jobs")}}<h5>Assets</h5>{{end}}
+{{template "own-links" (menuLists "Stock")}}
+{{if or (menuLists "Assets") (may "open" "assets") (may "open" "asset_jobs")}}<h5>Assets</h5>{{end}}
 {{if may "open" "assets"}}<a href="/assets?scope=in_use">{{template "icon-asset"}}Assets{{if may "open" "asset_register"}}<b data-region="assets-new" title="To put in use">{{with tally "assets" "draft"}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "asset_register"}}<a href="/asset_register">{{template "icon-reports"}}Asset register</a>{{end}}
 {{if may "open" "asset_jobs"}}<a href="/asset_jobs?scope=open">{{template "icon-wrench"}}Repairs &amp; maintenance<b data-region="jobs-new" title="Nobody has taken">{{with tally "asset_jobs" "untaken"}}{{.}}{{end}}</b></a>{{end}}
@@ -109,7 +118,8 @@
 {{if may "open" "locations"}}<a href="/locations">{{template "icon-home"}}Places</a>{{end}}
 {{if may "open" "disposals"}}<a href="/disposals">{{template "icon-back"}}Sold &amp; scrapped</a>{{end}}
 {{if may "open" "asset_categories"}}<a href="/asset_categories">{{template "icon-list"}}Asset categories</a>{{end}}
-{{if or (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging") (may "open" "budgets") (may "open" "approval_limits")}}<h5>Finance</h5>{{end}}
+{{template "own-links" (menuLists "Assets")}}
+{{if or (menuLists "Finance") (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging") (may "open" "budgets") (may "open" "approval_limits")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
 {{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with tally "bank_lines" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with tally "invoices" "overdue"}}{{.}}{{end}}</b></a>{{end}}
@@ -130,9 +140,12 @@
 {{if may "open" "tax_codes"}}<a href="/tax_codes">{{template "icon-list"}}Tax codes</a>{{end}}
 {{if may "open" "terms"}}<a href="/terms">{{template "icon-calendar"}}Payment terms</a>{{end}}
 {{if may "open" "approval_limits"}}<a href="/approval_limits">{{template "icon-check"}}Approval limits</a>{{end}}
+{{template "own-links" (menuLists "Finance")}}
 {{if may "open" "company"}}<a href="/company">{{template "icon-home"}}Company</a>{{end}}
-{{if ownList ""}}<a href="/own_fields">{{template "icon-list"}}Your own fields</a>{{end}}
+{{if ownList ""}}<a href="/own_fields">{{template "icon-list"}}Fields, lists and forms</a>{{end}}
 {{if (signin).people}}<a href="/access">{{template "icon-person"}}People &amp; sign-in</a>{{end}}
+{{with menuLists ""}}<h5>Your lists</h5>
+{{template "own-links" .}}{{end}}
 {{if or (may "open" "opportunities") savedViews}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}

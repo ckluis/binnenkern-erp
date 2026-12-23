@@ -1,0 +1,12 @@
+{{$start := layoutOf ""}}{{if not $start}}<p class="nil">Only an administrator changes these.</p>{{else}}{{$of := query "of"}}{{if not $of}}{{$of = (index $start.resources 0).route}}{{end}}{{$o := layoutOf $of}}
+<div class="doc ownpage formpage"><header class="dochead"><div class="doctitle"><div><h1>Forms</h1><p>Put what matters first, leave the rest under More, and hide what a role does not need.</p></div></div></header>{{template "own-tabs" "forms"}}
+<div class="owncols"><nav class="ownkinds" aria-label="Records">{{range $o.resources}}<a href="{{printf "/own_forms?of=%s" .route}}" {{if eq .route $of}}aria-current="page"{{end}}><span>{{template "route-name" .route}}</span>{{if .changed}}<b title="You arranged this form">✓</b>{{end}}</a>{{end}}</nav>
+<section class="ownmain">{{if $o.first}}<p class="notes">Every company has the same forms. Change them in {{$o.first}}.</p>{{end}}
+<div class="arrange"><form class="layoutform" method="post" action="/api/layouts" data-layout data-create="no" data-next="{{printf "/own_forms?of=%s" $of}}"><input type="hidden" name="op" value="save"><input type="hidden" name="resource" value="{{$of}}"><input type="hidden" name="layout" value="{{query "_layout"}}">
+<div class="subhead"><h2>{{template "route-name" $of}}</h2><span class="spacer"></span>{{if and $o.changed (not $o.first)}}<button class="outline" form="usual-form">Usual form</button>{{end}}{{if not $o.first}}<button class="primary">Save form</button>{{end}}</div>
+<p class="quiet">Drag a field, or use the arrows. A tick means that the form for a new {{noun $of}} starts with it.</p><p class="quiet" data-layout-said role="status"></p>
+{{range $o.parts}}{{template "layout-part" (dict "part" . "roles" $o.roles)}}{{end}}
+<template data-part-new>{{template "layout-part" (dict "part" (dict "name" "" "fields" nil) "roles" $o.roles)}}</template>
+<button type="button" class="outline" data-part-add>{{template "icon-add"}}Add heading</button></form>
+<aside class="preview" aria-label="Preview"><small>New {{noun $of}}</small><div data-layout-preview inert>{{if eq $of "quotes" "orders" "invoices" "purchases" "bills"}}{{template "document-form" (dict "route" $of "id" nil)}}{{else}}{{template "record-form" (dict "route" $of "id" nil)}}{{end}}</div></aside></div>
+<form id="usual-form" method="post" action="/api/layouts" data-create="no" data-next="{{printf "/own_forms?of=%s" $of}}"><input type="hidden" name="op" value="reset"><input type="hidden" name="resource" value="{{$of}}"></form></section></div></div>{{end}}
