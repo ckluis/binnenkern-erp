@@ -28,7 +28,7 @@
  <header><div><small>To pay</small><strong data-mirror="tsl_amount"></strong></div><button type="button" class="square" data-close aria-label="Back to the ticket">{{template "icon-close"}}</button></header>
  <div class="ways">{{range $i, $w := $ways}}<button type="button" class="outline" data-tender="{{tnd_id}}" data-title="{{tnd_name}}" {{if not $i}}data-first{{end}}>{{tnd_name}}</button>{{end}}</div>
  <table data-lines="sale_payments" data-start="0"><tbody></tbody><template>{{template "till-paid" .}}</template></table><input type="hidden" name="sale_payments" value="">
- {{range $ways}}{{if .tnd_drawer}}<div class="notes" data-notes="{{tnd_id}}" data-title="{{tnd_name}}" data-unit="USD" aria-label="Cash the customer hands over"></div>{{break}}{{end}}{{end}}
+ {{range $ways}}{{if .tnd_drawer}}<div class="notes" data-notes="{{tnd_id}}" data-title="{{tnd_name}}" data-unit="{{print books}}" aria-label="Cash the customer hands over"></div>{{break}}{{end}}{{end}}
  <dl class="paysums"><div class="left"><dt>Still to pay</dt><dd data-due data-show="tsl_due"></dd></div><div class="change"><dt>Change</dt><dd data-show="tsl_change"></dd></div></dl>
  <p class="refusal" data-problem role="alert" hidden></p>
  <button class="primary big" name="_then" value="pay_sale" data-finish data-needs="paid" data-next="/till?sale={id}" disabled>Complete the sale</button>

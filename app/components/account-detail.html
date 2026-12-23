@@ -14,7 +14,7 @@
 <dl><dt>Success owner</dt><dd>{{with .links.acc_usr_success_fk}}{{usr_name}}{{else}}Unassigned{{end}}</dd>
 <dt>Renewal</dt><dd>{{or .acc_renewalDate "Unknown"}}</dd><dt>ARR</dt><dd>{{if ne .acc_arr nil}}{{show "acc_arr" .acc_arr}}{{else}}Unknown{{end}}</dd>
 <dt>Health</dt><dd>{{if .acc_health}}{{label .acc_health}}{{else}}Unknown{{end}}</dd>
-<dt>Evidence</dt><dd>{{or .acc_healthReason "—"}}</dd><dt>Last review</dt><dd>{{date .acc_reviewDate}}</dd><dt>Industry</dt><dd>{{or .acc_industry "—"}}</dd>{{with .acc_currency}}{{if ne . "USD"}}<dt>Currency</dt><dd>{{.}}</dd>{{end}}{{end}}<dt>City</dt><dd>{{or .acc_city "—"}}</dd><dt>Segment</dt><dd>{{or .acc_segment "—"}}</dd>
+<dt>Evidence</dt><dd>{{or .acc_healthReason "—"}}</dd><dt>Last review</dt><dd>{{date .acc_reviewDate}}</dd><dt>Industry</dt><dd>{{or .acc_industry "—"}}</dd>{{with .acc_currency}}{{if ne . books}}<dt>Currency</dt><dd>{{.}}</dd>{{end}}{{end}}<dt>City</dt><dd>{{or .acc_city "—"}}</dd><dt>Segment</dt><dd>{{or .acc_segment "—"}}</dd>
 <dt>Owner</dt><dd><owner-name via="acc_usr_owner_fk"></owner-name></dd></dl>
 {{if resource "service_levels"}}{{with .acc_svl_fk}}<p class="related">{{template "icon-check"}}{{recordTitle "service_levels" .}}<small>Service level</small></p>{{end}}{{end}}
 {{if resource "issues"}}{{template "issue-list" (dict "rows" (related "iss_acc_fk" .acc_id) "add" (printf "&iss_acc_fk=%v" .acc_id))}}{{end}}{{if resource "equipment"}}{{template "equipment-list" (dict "rows" (scope (related "eqp_acc_fk" .acc_id) "equipment" "in_use"))}}{{end}}

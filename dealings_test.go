@@ -13,7 +13,10 @@ import (
 )
 
 // pair opens a workspace with two companies that know each other.
-func pair(t *testing.T) (a, b *suite, customer, supplier int) {
+func pair(t *testing.T) (a, b *suite, customer, supplier int) { return pairIn(t, "USD", "") }
+
+// pairIn does the same with books in another currency in the second one.
+func pairIn(t *testing.T, books, rate string) (a, b *suite, customer, supplier int) {
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -34,11 +37,11 @@ func pair(t *testing.T) (a, b *suite, customer, supplier int) {
 	}
 	a = open(t, o)
 	a.token = "admin"
-	a.do("POST", "/api/companies", `{"name":"Harbor Tools Inc.","word":"harbor"}`, 200)
+	a.do("POST", "/api/companies", `{"name":"Harbor Tools Inc.","word":"harbor","currency":"`+books+`"`+rate+`}`, 200)
 	b = a.within("harbor")
 	b.token = "boss"
-	customer = a.add("accounts", `{"acc_name":"Harbor Tools Inc.","acc_company":"harbor","acc_usr_owner_fk":1,"acc_address":"3 Pier Road"}`)
-	supplier = a.add("suppliers", `{"sup_name":"Fieldwork Supply Co.","sup_company":"first","sup_category":"Own company"}`)
+	customer = a.add("accounts", `{"acc_name":"Harbor Tools Inc.","acc_company":"harbor","acc_usr_owner_fk":1,"acc_address":"3 Pier Road","acc_currency":"`+books+`"}`)
+	supplier = a.add("suppliers", `{"sup_name":"Fieldwork Supply Co.","sup_company":"first","sup_category":"Own company","sup_currency":"`+books+`"}`)
 	b.add("banks", `{"bnk_name":"Checking","bnk_lac_fk":1000,"bnk_opening":0,"bnk_start":"2026-12-01"}`)
 	return
 }

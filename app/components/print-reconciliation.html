@@ -1,4 +1,4 @@
-{{$period := query "period"}}{{if not (periodName $period)}}{{$period = index (periods "month" 1) 0}}{{end}}{{$until := (periodSpan $period).until}}{{if gt $until (today 0)}}{{$until = today 0}}{{end}}{{$start := .bnk_start}}{{$cur := or .bnk_currency "USD"}}
+{{$period := query "period"}}{{if not (periodName $period)}}{{$period = index (periods "month" 1) 0}}{{end}}{{$until := (periodSpan $period).until}}{{if gt $until (today 0)}}{{$until = today 0}}{{end}}{{$start := .bnk_start}}{{$cur := or .bnk_currency books}}
 {{$entries := where (orderBy (related "jln_lac_fk" .bnk_lac_fk) "jln_jrn_fk.jrn_date") "jln_jrn_fk.jrn_date" "lte" $until}}{{$lines := where (orderBy (related "bkl_bnk_fk" .bnk_id) "bkl_date") "bkl_date" "lte" $until}}
 {{$books := totalIn $entries "jln_own" $cur}}{{$bank := sum .bnk_opening (totalIn $lines "bkl_amount" $cur)}}{{$wait := 0.0}}{{$open := 0.0}}
 {{template "print-head" (dict "name" "Bank reconciliation" "number" (periodName $period) "mark" "")}}

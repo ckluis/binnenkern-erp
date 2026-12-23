@@ -248,7 +248,7 @@
         "key": "arr",
         "type": "number",
         "label": "Annual recurring revenue",
-        "description": "Annualized recurring contract amount in USD. Excludes one-time fees and cash collected.",
+        "description": "Annualized recurring contract amount in the currency of the books. Excludes one-time fees and cash collected.",
         "optional": true,
         "unit": "USD",
         "synonyms": [
@@ -986,7 +986,7 @@
         "key": "amount",
         "type": "number",
         "label": "Team quota",
-        "description": "Team target for won deal value in this quarter in USD.",
+        "description": "Team target for won deal value in this quarter in the currency of the books.",
         "unit": "USD"
       },
       {
@@ -1040,6 +1040,7 @@
         "type": "string",
         "description": "Only for a bank account in another currency. Leave it empty for the currency of the books.",
         "enum": [
+          "USD",
           "EUR",
           "GBP",
           "CHF",
@@ -1275,6 +1276,14 @@
         "description": "Where the rate comes from.",
         "limit": 160,
         "optional": true
+      },
+      {
+        "name": "rte_first",
+        "label": "Rate of the first company",
+        "type": "integer",
+        "description": "The rate of the first company from which this one was worked out. A rate you enter for the same day counts instead.",
+        "optional": true,
+        "derived": true
       }
     ]
   },
@@ -1594,7 +1603,7 @@
         "name": "prd_average",
         "label": "Average cost",
         "type": "number",
-        "description": "Moving average cost of one unit in stock, in USD.",
+        "description": "Moving average cost of one unit in stock, in the currency of the books.",
         "minimum": 0,
         "formula": "ratio(prd_worth, prd_onhand)"
       },
@@ -3633,7 +3642,7 @@
         "name": "dll_average",
         "label": "Unit cost",
         "type": "number",
-        "description": "Average cost of one unit when it left stock, in USD.",
+        "description": "Average cost of one unit when it left stock, in the currency of the books.",
         "minimum": 0,
         "default": 0,
         "from": "dll_prd_fk.prd_average"
@@ -3745,6 +3754,14 @@
         "type": "boolean",
         "description": "Your other company has booked its bill for this invoice.",
         "default": false,
+        "derived": true
+      },
+      {
+        "name": "inv_booked",
+        "label": "Arrived there on",
+        "type": "date",
+        "description": "Day on which the goods of this invoice reached your other company.",
+        "optional": true,
         "derived": true
       },
       {
@@ -5555,7 +5572,7 @@
         "name": "crl_average",
         "label": "Unit cost",
         "type": "number",
-        "description": "Cost of one unit when it was delivered, in USD. Returned goods go back at this cost.",
+        "description": "Cost of one unit when it was delivered, in the currency of the books. Returned goods go back at this cost.",
         "minimum": 0,
         "default": 0,
         "from": "crl_dll_fk.dll_average"
@@ -8706,7 +8723,7 @@
         "name": "rtl_average",
         "label": "Average cost",
         "type": "number",
-        "description": "Average cost of one unit when it left stock, in USD.",
+        "description": "Average cost of one unit when it left stock, in the currency of the books.",
         "minimum": 0,
         "default": 0,
         "from": "rtl_prd_fk.prd_average"
@@ -11574,14 +11591,14 @@
         "name": "cnt_average",
         "label": "Average cost",
         "type": "number",
-        "description": "Average cost of one unit at the time, in USD. Missing units are written off at this cost.",
+        "description": "Average cost of one unit at the time, in the currency of the books. Missing units are written off at this cost.",
         "minimum": 0
       },
       {
         "name": "cnt_price",
         "label": "Cost of extra units",
         "type": "number",
-        "description": "Cost of one unit in USD for units found above the expected quantity.",
+        "description": "Cost of one unit in the currency of the books for units found above the expected quantity.",
         "minimum": 0
       },
       {

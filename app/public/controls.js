@@ -122,7 +122,7 @@
   const boxes=[...form.querySelectorAll('[data-adds-amount]')],sum=boxes.reduce((n,b)=>n+(b.checked?Math.round(b.dataset.addsAmount*100):0),0)
   const out=form.querySelector('[data-adds-sum]'),go=form.querySelector('[data-adds-go]')
   if(!out)return
-  out.textContent=(sum/100).toLocaleString('en-US',{style:'currency',currency:'USD'})
+  out.textContent=(sum/100).toLocaleString('en-US',{style:'currency',currency:form.dataset.unit||'USD'})
   go.disabled=sum!==Math.round(form.dataset.adds*100)||!boxes.some(b=>b.checked)
  }
  document.querySelector('tr.opened')?.scrollIntoView({block:'start'})
@@ -148,3 +148,13 @@
   go.name='until';go.value=day.value
  })
 })()
+// A company with books in another currency needs to know what that is worth.
+document.addEventListener('change',e=>{
+ const pick=e.target.closest?.('select[data-books]')
+ if(!pick)return
+ const form=pick.form,other=pick.value!==pick.dataset.books,rate=form.elements.rate
+ form.querySelectorAll('[data-worth]:not(option)').forEach(x=>x.hidden=!other)
+ form.querySelector('[data-code]').textContent=pick.value
+ rate.required=other
+ rate.value=other?pick.selectedOptions[0].dataset.worth||'':''
+})

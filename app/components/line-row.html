@@ -1,4 +1,4 @@
-{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency "USD") "USD"}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
+{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency books) books}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
 <tr data-line {{if .spare}}data-spare{{end}}>
   <td class="grip"><button type="button" tabindex="-1" data-move-line aria-label="Drag to reorder"><span data-position></span></button>
     {{if $row}}{{$id := fieldname $route "id"}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{index $row $id}}">{{end}}</td>

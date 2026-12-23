@@ -1,4 +1,4 @@
-{{$row := .row}}{{$r := .route}}{{with fieldname $r "currency"}}{{$code := index $row .}}{{if and $code (ne $code "USD")}}
+{{$row := .row}}{{$r := .route}}{{with fieldname $r "currency"}}{{$code := index $row .}}{{if and $code (ne $code books)}}
 <section class="block"><h4>In the books</h4><dl class="facts">
 {{with fieldname $r "worth"}}{{with index $row .}}<div><dt>Exchange rate</dt><dd>1 {{$code}} = ${{plain .}}</dd></div>{{end}}{{end}}
 {{with fieldname $r "home"}}<div><dt>{{if eq $r "payments"}}Paid{{else}}Total{{end}}</dt><dd>{{exact . (index $row .)}}</dd></div>{{end}}

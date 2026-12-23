@@ -1,4 +1,4 @@
-{{$id := .bnk_id}}{{$lac := .bnk_lac_fk}}{{$cur := or .bnk_currency "USD"}}{{$start := .bnk_start}}{{$tab := query "tab"}}
+{{$id := .bnk_id}}{{$lac := .bnk_lac_fk}}{{$cur := or .bnk_currency books}}{{$start := .bnk_start}}{{$tab := query "tab"}}
 {{if and (eq $tab "edit") (may "edit" "banks")}}<div class="doc narrow"><record-form></record-form></div>{{else}}
 {{$lines := orderBy (related "bkl_bnk_fk" $id) "bkl_date"}}{{$open := scope $lines "bank_lines" "open"}}{{$done := scope $lines "bank_lines" "matched"}}
 {{$entries := orderBy (related "jln_lac_fk" $lac) "jln_jrn_fk.jrn_date"}}{{$free := scope $entries "posting_lines" "uncleared"}}{{$after := where $free "jln_jrn_fk.jrn_date" "gt" $start}}

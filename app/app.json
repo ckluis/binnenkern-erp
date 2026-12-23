@@ -102,7 +102,7 @@
       },
       "opp_amount": {
         "Label": "Dealwaarde",
-        "Description": "Verwachte waarde van de verkoopkans in USD."
+        "Description": "Verwachte waarde van de verkoopkans in de valuta van de boekhouding."
       },
       "opp_stage": {
         "Label": "Fase"
@@ -203,7 +203,7 @@
       },
       "opp_amount": {
         "Label": "Auftragswert",
-        "Description": "Erwarteter Auftragswert in USD."
+        "Description": "Erwarteter Auftragswert in der Währung der Buchhaltung."
       },
       "opp_stage": {
         "Label": "Phase"
@@ -304,7 +304,7 @@
       },
       "opp_amount": {
         "Label": "Montant",
-        "Description": "Montant prévu en USD."
+        "Description": "Montant prévu dans la monnaie des comptes."
       },
       "opp_stage": {
         "Label": "Étape"
@@ -12649,7 +12649,7 @@
       }
     },
     "working_capital": {
-      "Description": "Unpaid customer invoices less unpaid supplier bills in USD, after partial payments, credits and returns. Excludes undelivered orders. Refunds still to send or to receive are listed on their own.",
+      "Description": "Unpaid customer invoices less unpaid supplier bills in the currency of the books, after partial payments, credits and returns. Excludes undelivered orders. Refunds still to send or to receive are listed on their own.",
       "Collections": {
         "receivable": {
           "Resource": "invoices",
@@ -12786,7 +12786,7 @@
       "Metrics": {}
     },
     "aging": {
-      "Description": "What customers owe and what you owe suppliers in USD, by the number of days since each instalment was due. Credits and deposits that are not used yet are listed on their own.",
+      "Description": "What customers owe and what you owe suppliers in the currency of the books, by the number of days since each instalment was due. Credits and deposits that are not used yet are listed on their own.",
       "Collections": {
         "receivable": {
           "Resource": "invoice_parts",
@@ -34489,8 +34489,28 @@
       "bil_company",
       "pay_company",
       "jrn_company",
-      "jln_company"
+      "jln_company",
+      "inv_booked",
+      "rte_first"
     ],
+    "Rates": {
+      "Resource": "rates",
+      "Currency": "rte_currency",
+      "From": "rte_from",
+      "Worth": "rte_worth",
+      "Source": "rte_first"
+    },
+    "Translation": {
+      "Kind": "lac_type",
+      "Closing": [
+        "Asset",
+        "Liability"
+      ],
+      "Average": [
+        "Income",
+        "Expense"
+      ]
+    },
     "Partners": {
       "accounts": {
         "Field": "acc_company",
@@ -34499,7 +34519,8 @@
           "acc_address": "$cpy_address",
           "acc_taxid": "$cpy_taxid",
           "acc_usr_owner_fk": "$me"
-        }
+        },
+        "Currency": "acc_currency"
       },
       "suppliers": {
         "Field": "sup_company",
@@ -34507,7 +34528,8 @@
           "sup_name": "$cpy_name",
           "sup_address": "$cpy_address",
           "sup_category": "Own company"
-        }
+        },
+        "Currency": "sup_currency"
       }
     },
     "Dealings": {
@@ -34732,7 +34754,8 @@
           "When": "inside_open",
           "With": "$bil_sup_fk",
           "Set": {
-            "inv_matched": true
+            "inv_matched": true,
+            "inv_booked": "$bil_rcp_fk.rcp_date"
           }
         },
         "bill_void": {
@@ -35047,7 +35070,16 @@
       "Stock": 1200,
       "Cost": 5000,
       "Tax": 2200,
-      "Reclaim": 1300
+      "Reclaim": 1300,
+      "Exchange": 7100,
+      "Open": {
+        "Resource": "invoices",
+        "Scope": "unmatched",
+        "Company": "inv_company",
+        "Date": "inv_issued",
+        "Booked": "inv_booked",
+        "Sum": "inv_home"
+      }
     }
   },
   "Prints": {
