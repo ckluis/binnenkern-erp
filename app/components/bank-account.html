@@ -19,7 +19,7 @@
 <div class="listbar"><div class="tabs"><a href="/banks/{{$id}}" data-active="{{eq $tab ""}}">To match <b>{{len $open}}</b></a><a href="/banks/{{$id}}?tab=matched" data-active="{{eq $tab "matched"}}">Matched <b>{{len $done}}</b></a><a href="/banks/{{$id}}?tab=waiting" data-active="{{eq $tab "waiting"}}">Not on the bank yet <b>{{len $after}}</b></a></div>{{if and (eq $tab "") $sure}}<div class="listtools"><button type="button" class="outline" data-pick-sure="match_line">{{template "icon-check"}}Select {{$sure}} sure {{if eq $sure 1}}match{{else}}matches{{end}}</button></div>{{end}}</div>
 {{if eq $tab "matched"}}{{template "bank-matched" (dict "lines" $done "id" $id)}}
 {{else if eq $tab "waiting"}}{{template "bank-waiting" (dict "after" $after "older" (where $free "jln_jrn_fk.jrn_date" "lte" $start) "start" $start "sum" $freeSum)}}
-{{else}}{{template "bank-open" (dict "lines" $open "id" $id "any" $lines)}}{{end}}{{end}}
+{{else}}{{template "bank-open" (dict "lines" $open "id" $id "any" $lines "cur" $cur)}}{{end}}{{end}}
 
 {{/* The balance at the end of each day, from the last day back, has to be on the statement. */}}
 {{define "bank-check"}}{{$end := .balance}}{{$left := .balance}}{{$day := ""}}{{$seen := false}}{{$ok := false}}{{$bad := ""}}{{range orderBy .lines "-bkl_date"}}{{if ne .bkl_date $day}}{{if and $seen (not $ok)}}{{$bad = $day}}{{end}}{{$day = .bkl_date}}{{$end = $left}}{{$seen = false}}{{$ok = false}}{{end}}{{if ne .bkl_after nil}}{{$seen = true}}{{if eq (difference .bkl_after $end) 0.0}}{{$ok = true}}{{end}}{{end}}{{$left = difference $left .bkl_amount}}{{end}}{{if and $seen (not $ok)}}{{$bad = $day}}{{end}}
@@ -33,7 +33,7 @@
 <td class="num">{{if $here}}<a class="outline" href="/banks/{{$.id}}">Close</a>{{else if and $top (eq $top.action "match_line") $top.same}}<form action="/api/actions/match_line" method="post"><input type="hidden" name="id" value="{{$key}}"><input type="hidden" name="version" value="{{bkl_version}}"><input type="hidden" name="posting_lines" value="{{plain $top.id}}"><button class="{{if $top.sure}}primary{{else}}outline{{end}}">Match</button></form>{{else}}<a class="outline" href="{{template "bank-to" (dict "id" $.id "line" $key "row" . "to" $top)}}">{{if and $top $top.action}}Record payment{{else}}Choose{{end}}</a>{{end}}</td></tr>
 {{if $here}}<tr class="work"><td colspan="6">{{template "bank-line" (dict "row" . "bank" $.id "list" $list)}}</td></tr>{{end}}
 {{else}}<tr><td colspan="6"><p class="docempty">{{if .any}}Every line of the statement is matched.{{else}}No statement yet. Download it from your bank as a CSV file and import it here.{{end}}</p></td></tr>{{end}}</tbody></table>
-{{template "list-selection" (dict "route" "bank_lines" "amount" true)}}</div>{{end}}
+{{template "list-selection" (dict "route" "bank_lines" "amount" true "cur" .cur)}}</div>{{end}}
 
 {{define "bank-to"}}/banks/{{.id}}?line={{plain .line}}&do={{if and .to .to.action}}{{.to.action}}{{with index .to "inputs"}}{{range $k, $v := .}}&{{$k}}={{plain $v}}{{end}}{{end}}{{else if .to}}match_line{{else if gt .row.bkl_in 0.0}}receive_line{{else}}book_line{{end}}{{end}}
 

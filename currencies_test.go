@@ -117,6 +117,7 @@ func currencies(t *testing.T) *suite {
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 		{Login: "controller", User: 4, Role: "finance", Secret: "finance"},
 		{Login: "purchasing", User: 3, Role: "buyer", Secret: "buyer"},
+		{Login: "seller", User: 2, Role: "sales", Secret: "sales"},
 	}
 	a := open(t, o)
 	a.token = "admin"
@@ -216,6 +217,55 @@ func TestCurrencies(t *testing.T) {
 	a.balancesAgree()
 	a.statementsAgree()
 
+	// Money moves between accounts in two currencies. The amount in euros has to
+	// be there, with the sign of its side.
+	move := func(foreign string, status int) string {
+		return a.do("POST", "/api/postings", fmt.Sprintf(`{"jrn_name":"To the euro account","jrn_date":"2026-12-16","posting_lines":[{"jln_lac_fk":%d,"jln_debit":565%s},{"jln_lac_fk":1000,"jln_credit":565}]}`, held, foreign), status)
+	}
+	has(t, move("", 422), "also has the amount in that currency")
+	has(t, move(`,"jln_foreign":-500`, 422), "below zero for a credit")
+	has(t, move(`,"jln_foreign":500`, 200), `"jln_currency":"EUR"`, `"jln_own":500`)
+	a.currenciesAgree()
+
+	// A draft is voided, a paid invoice is credited, and the credit is used and
+	// paid back at another rate. Yen have no cents.
+	void := made(t, bill("2026-12-12", line, 200), "inv_id")
+	a.does("post_invoice", "invoices", void, "", 200)
+	a.does("void_invoice", "invoices", void, "", 200)
+	a.currenciesAgree()
+	paid := made(t, bill("2026-12-05", line, 200), "inv_id")
+	a.does("post_invoice", "invoices", paid, "", 200)
+	a.does("collect_invoice", "invoices", paid, `"pay_amount":999.99,"pay_date":"2026-12-12","pay_reference":"LUNE-8","pay_bnk_fk":1`, 200)
+	a.does("credit_invoice", "invoices", paid, fmt.Sprintf(`"crd_date":"2026-12-13","crd_reason":"Two were damaged","credit_lines":[{"crl_ivl_fk":%d,"crl_quantity":2,"crl_returned":0}]`, a.last("invoice_lines", "ivl")), 200)
+	credit := a.last("credits", "crd")
+	a.holds("credits", credit, map[string]any{"crd_currency": "CHF", "crd_balance": 666.66, "crd_balance_home": 799.99})
+	a.currenciesAgree()
+	small := made(t, bill("2026-12-13", `{"ivl_name":"Tray","ivl_quantity":3,"ivl_price":33.35,"ivl_lac_fk":4000}`, 200), "inv_id")
+	a.does("post_invoice", "invoices", small, "", 200)
+	a.does("use_credit", "credits", credit, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-14"`, small), 200)
+	a.holds("invoices", small, map[string]any{"inv_status": "Paid", "inv_balance_home": 0})
+	a.currenciesAgree()
+	a.does("refund_credit", "credits", credit, `"pay_amount":566.61,"pay_date":"2026-12-15","pay_reference":"LUNE-9","pay_bnk_fk":1`, 200)
+	a.holds("credits", credit, map[string]any{"crd_balance": 0, "crd_balance_home": 0})
+	a.currenciesAgree()
+	a.rate("JPY", "2026-01-01", 0.0064)
+	tokyo := a.add("accounts", `{"acc_name":"Kissa Aoi","acc_currency":"JPY","acc_usr_owner_fk":1}`)
+	yen := func(price string, status int) string {
+		return a.do("POST", "/api/invoices", fmt.Sprintf(`{"inv_name":"Trays","inv_acc_fk":%d,"inv_issued":"2026-12-12","invoice_lines":[{"ivl_name":"Tray","ivl_quantity":3,"ivl_price":%s,"ivl_lac_fk":4000}]}`, tokyo, price), status)
+	}
+	yen("1200.5", 422)
+	trays := made(t, yen("1201", 200), "inv_id")
+	a.does("post_invoice", "invoices", trays, "", 200)
+	a.holds("invoices", trays, map[string]any{"inv_amount": 3603, "inv_home": 23.06})
+	has(t, a.get(fmt.Sprintf("/invoices/%d", trays)), "¥3,603")
+	a.currenciesAgree()
+
+	// Documents fix the currency of a customer, a supplier and an account.
+	for route, id := range map[string]int{"accounts": customer, "suppliers": supplier, "ledger": held} {
+		p := map[string]string{"accounts": "acc", "suppliers": "sup", "ledger": "lac"}[route]
+		has(t, a.do("PATCH", fmt.Sprintf("/api/%s/%d", route, id), fmt.Sprintf(`{"%s_version":%v,"%s_currency":"GBP"}`, p, a.row(route, id)[p+"_version"], p), 422), "already")
+	}
+
 	// The end of the month. The entry is taken back on the next day.
 	before := a.account(7150)
 	a.does("revalue", "company", 1, `"rvl_date":"2026-12-20"`, 200)
@@ -242,4 +292,33 @@ func (a *suite) last(route, p string) int {
 		top = max(top, x[p+"_id"].(float64))
 	}
 	return int(top)
+}
+
+// Sales picks products, and each line brings the account of its product. The
+// form leaves the accounts out, and an account that was chosen stays.
+func TestLinesWithoutAccounts(t *testing.T) {
+	apart(t)
+	a := currencies(t)
+	a.token = "sales"
+	lacks(t, a.get("/create?resource=quotes"), ">Income account</th>", "[qul_lac_fk]")
+	lacks(t, a.get("/create?resource=orders"), ">Income account</th>")
+	id := a.add("quotes", `{"quo_name":"Pilot","quo_acc_fk":9,"quote_lines":[{"qul_prd_fk":5,"qul_name":"Onboarding","qul_quantity":2,"qul_price":180},{"qul_name":"Travel","qul_quantity":1,"qul_price":90}]}`)
+	line := func(i int) map[string]any {
+		var x struct {
+			Lines []map[string]any `json:"quote_lines"`
+		}
+		a.read(fmt.Sprintf("/api/quotes/%d", id), &x)
+		return x.Lines[i]
+	}
+	if line(0)["qul_lac_fk"] != 4200.0 || line(1)["qul_lac_fk"] != 4000.0 {
+		t.Fatal(line(0), line(1))
+	}
+	a.token = "admin"
+	has(t, a.get("/create?resource=quotes"), ">Income account</th>", "[qul_lac_fk]")
+	a.token = "sales"
+	a.do("PATCH", fmt.Sprintf("/api/quotes/%d", id), fmt.Sprintf(`{"quo_version":1,"quote_lines":[{"qul_id":%v,"qul_prd_fk":5,"qul_name":"Onboarding","qul_quantity":2,"qul_price":180},{"qul_id":%v,"qul_name":"Travel","qul_quantity":1,"qul_price":90,"qul_lac_fk":4100}]}`, line(0)["qul_id"], line(1)["qul_id"]), 200)
+	a.do("PATCH", fmt.Sprintf("/api/quotes/%d", id), fmt.Sprintf(`{"quo_version":2,"quote_lines":[{"qul_id":%v,"qul_prd_fk":8,"qul_name":"Rugged tablet","qul_quantity":2,"qul_price":900},{"qul_id":%v,"qul_name":"Travel","qul_quantity":3,"qul_price":90}]}`, line(0)["qul_id"], line(1)["qul_id"]), 200)
+	if line(0)["qul_lac_fk"] != 4000.0 || line(1)["qul_lac_fk"] != 4100.0 {
+		t.Fatal(line(0), line(1))
+	}
 }

@@ -1,6 +1,6 @@
 {{$r := .route}}{{$batches := batches $r}}
 <div class="selectbar" data-selection hidden role="region" aria-label="Selected {{$r}}">
-<span><b data-selected>0</b> selected{{if .amount}} · <b data-sum="USD"></b>{{end}}</span>
+<span><b data-selected>0</b> selected{{if .amount}} · <b data-sum="{{or (index . "cur") "USD"}}"></b>{{end}}</span>
 {{range $batches}}{{$quiet := eq .name "cancel_order" "close_order" "cancel_purchase" "close_purchase" "unreserve_order" "cancel_transfer" "skip_reminder" "propose_reminder" "pause_bills" "pause_invoices" "mark_reminder_sent" "cancel_work" "reserve_work" "make_order"}}<button type="button" class="{{if $quiet}}outline{{else}}primary{{end}}" data-when="{{.name}}" popovertarget="each-{{.name}}">{{.label}} <i data-fits></i></button>{{end}}
 {{if mails $r}}<a class="outline" data-rows href="/email?about={{$r}}">{{template "icon-mail"}}Email</a>{{end}}
 {{if printable $r}}<a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/print/%s" $r)}}">{{template "icon-print"}}{{if eq $r "accounts"}}Statements{{else}}Print{{end}}</a>{{end}}

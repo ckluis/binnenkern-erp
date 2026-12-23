@@ -1,6 +1,6 @@
 {{$route := .lines}}{{$rows := .rows}}
 <div class="sheet"><table class="lines editing" data-lines="{{$route}}" data-start="{{if eq $route "posting_lines"}}2{{else}}1{{end}}">
-  <thead><tr><th></th>{{range (presentation $route).Columns}}{{$f := field .}}<th {{if and (eq $f.Type "number" "integer") (not $f.Ref)}}class="num"{{end}}>{{$f.Label}}</th>{{end}}<th></th></tr></thead>
+  <thead><tr><th></th>{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency "USD") "USD"}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}{{range (presentation $route).Columns}}{{$f := field .}}{{if and (eq . "jln_foreign") (not $abroad)}}{{continue}}{{end}}{{if and (eq . "qul_lac_fk" "sol_lac_fk") (not (may "open" "ledger"))}}{{continue}}{{end}}<th {{if and (eq $f.Type "number" "integer") (not $f.Ref)}}class="num"{{end}}>{{$f.Label}}</th>{{end}}<th></th></tr></thead>
   <tbody>{{range $i, $row := $rows}}{{template "line-row" (dict "i" $i "route" $route "row" $row "spare" false)}}{{end}}
   {{range $i := .blanks}}{{template "line-row" (dict "i" $i "route" $route "row" nil "spare" true)}}{{end}}</tbody>
   <template>{{template "line-row" (dict "i" 0 "route" $route "row" nil "spare" false)}}</template>

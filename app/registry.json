@@ -1984,6 +1984,14 @@
         "optional": true
       },
       {
+        "name": "cpy_bank_abroad",
+        "label": "Payment details, other currencies",
+        "type": "string",
+        "description": "How customers pay you in another currency. Printed on open invoices that are not in your own currency.",
+        "limit": 400,
+        "optional": true
+      },
+      {
         "name": "cpy_terms",
         "label": "Quotation terms",
         "type": "string",
@@ -12816,13 +12824,14 @@
           "ILS",
           "AED"
         ],
-        "optional": true
+        "optional": true,
+        "from": "jln_lac_fk.lac_currency"
       },
       {
         "name": "jln_foreign",
-        "label": "Amount in that currency",
+        "label": "In its currency",
         "type": "number",
-        "description": "Amount in that currency. Below zero for a credit.",
+        "description": "Amount in the currency of the line. Below zero for a credit.",
         "currencyField": "jln_currency",
         "signed": true,
         "optional": true
@@ -12842,8 +12851,8 @@
         "type": "number",
         "description": "The line is in the currency of its ledger account.",
         "minimum": 1,
-        "formula": "is(jln_held, USD) + same(jln_held, jln_currency)",
-        "refusal": "This ledger account is in another currency. Give the currency and the amount in it."
+        "formula": "is(jln_held, USD) + same(jln_held, jln_currency) * given(jln_foreign) * (1 - ratio(jln_debit, jln_debit) * ratio(max(0 - jln_foreign, 0), max(0 - jln_foreign, 0)) - ratio(jln_credit, jln_credit) * ratio(max(jln_foreign, 0), max(jln_foreign, 0)))",
+        "refusal": "This ledger account is in another currency. Write a journal entry that also has the amount in that currency, below zero for a credit."
       },
       {
         "name": "jln_day",
