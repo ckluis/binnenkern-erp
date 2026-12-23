@@ -47,6 +47,30 @@ func TestComfort(t *testing.T) {
 	has(t, text, "Jon Bell")
 	without(t, text, "Contact #")
 
+	// Every step that a role can take on a record stays in sight. The browser
+	// puts the other buttons under More.
+	steps := func(role, path string, names ...string) {
+		t.Helper()
+		text := visit(role, path, 200)
+		for _, name := range names {
+			i := strings.Index(text, ">"+name+"</button>")
+			if i < 0 {
+				t.Fatalf("%s as %s has no button %s", path, role, name)
+			}
+			tag := text[strings.LastIndex(text[:i], "<"):i]
+			if !strings.Contains(tag, "data-step") && !strings.Contains(tag, `class="primary"`) {
+				t.Errorf("%s as %s can hide %s: %s", path, role, name, tag)
+			}
+			if j := strings.Index(text, "data-more>"); j >= 0 && j < i && i < j+strings.Index(text[j:], "</div>") {
+				t.Errorf("%s as %s has %s under More", path, role, name)
+			}
+		}
+	}
+	steps("production", "/works/2", "Issue materials", "Log work", "Start work", "Finish units")
+	steps("production", "/works/3", "Issue materials", "Log work", "Start work")
+	steps("support", "/issues/3", "Take it", "Mark as answered")
+	steps("fulfillment", "/orders/6", "Deliver", "Reserve stock")
+
 	// Everybody who works with a customer has the page of the customer. What
 	// it is worth and what is unpaid stays with those who may see it.
 	for _, role := range []string{"finance", "fulfillment", "production", "quality", "team", "project_manager"} {
