@@ -3,6 +3,7 @@ package erp_test
 import (
 	"fmt"
 	"math"
+	"os"
 	"testing"
 
 	bk "github.com/ckluis/binnenkern/framework"
@@ -82,6 +83,8 @@ func TestDealingsInEuros(t *testing.T) {
 	b.does("settle_bill", "bills", b.last("bills", "bil"), `"pay_amount":1000,"pay_date":"2026-12-07","pay_reference":"HT-1"`, 200)
 	a.holds("invoices", inv, map[string]any{"inv_paid": 1000})
 	a.holds("payments", a.last("payments", "pay"), map[string]any{"pay_amount": 1000, "pay_currency": "EUR", "pay_home": 1118, "pay_gain": 13})
+	near("the gain stays", a.cells("income", "2026", "7100")[2], 0)
+	near("sales between them after the payment", a.cells("income", "2026", "4000")[2], -2652-1600*1.118)
 	balanced("2026")
 
 	// The other way in dollars: here the buyer has the easy books.
@@ -98,7 +101,17 @@ func TestDealingsInEuros(t *testing.T) {
 // The first dealing makes the partner, in the currency of the document.
 func TestDealingsMakeAPartnerInEuros(t *testing.T) {
 	apart(t)
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}})
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
 	a.token = "admin"
 	a.do("POST", "/api/companies", `{"name":"Harbor Tools GmbH","word":"harbor","currency":"EUR"}`, 200)
 	b := a.within("harbor")
@@ -108,4 +121,29 @@ func TestDealingsMakeAPartnerInEuros(t *testing.T) {
 	pur := b.last("purchases", "pur")
 	b.holds("purchases", pur, map[string]any{"pur_status": "Requested", "pur_company": "first", "pur_worth": 1})
 	b.holds("suppliers", b.last("suppliers", "sup"), map[string]any{"sup_company": "first", "sup_currency": "EUR"})
+}
+
+// The till, the wages and a customer in dollars, in a company in euros.
+func TestWorkInEuros(t *testing.T) {
+	apart(t)
+	_, b, _, _ := pairIn(t, "EUR", `,"rate":1.25`)
+	b.add("tills", `{"til_name":"Counter","til_whs_fk":1}`)
+	has(t, b.get("/app/till"), `data-worth="2"`, `data-worth="0.20"`)
+	b.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":100}`, 200)
+	has(t, b.do("POST", "/api/sales?then=pay_sale", `{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":3,"tsn_quantity":1}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":200}]}`, 200), "Paid")
+	has(t, b.get("/app/till"), `data-unit="EUR"`)
+
+	who := b.add("employees", `{"emp_name":"Maya Chen","emp_start":"2025-01-01","emp_dep_fk":1}`)
+	b.does("start_employee", "employees", who, "", 200)
+	b.add("salaries", fmt.Sprintf(`{"sal_emp_fk":%d,"sal_from":"2026-01-01","sal_amount":4000}`, who))
+	run := b.add("pay_runs", `{"pyr_name":"December","pyr_from":"2026-12-01","pyr_until":"2026-12-31","pyr_date":"2026-12-23"}`)
+	b.does("prepare_run", "pay_runs", run, "", 200)
+	has(t, b.get("/app/payslips/1"), "€4,000.00")
+	lacks(t, b.get("/app/payslips/1"), "$")
+
+	// This customer has prices in dollars, and the books are in euros.
+	inv := b.add("invoices", `{"inv_name":"Advice","inv_acc_fk":1,"inv_issued":"2026-12-23","invoice_lines":[{"ivl_prd_fk":3,"ivl_quantity":2,"ivl_price":180}]}`)
+	b.does("post_invoice", "invoices", inv, "", 200)
+	b.holds("invoices", inv, map[string]any{"inv_currency": "USD", "inv_worth": .8, "inv_amount": 360, "inv_home": 288})
+	has(t, b.get(fmt.Sprintf("/app/invoices/%d", inv)), "1 USD = 0.8 EUR", "$360.00", "€288.00")
 }

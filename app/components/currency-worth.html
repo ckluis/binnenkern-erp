@@ -1,6 +1,6 @@
 {{$row := .row}}{{$r := .route}}{{with fieldname $r "currency"}}{{$code := index $row .}}{{if and $code (ne $code books)}}
 <section class="block"><h4>In the books</h4><dl class="facts">
-{{with fieldname $r "worth"}}{{with index $row .}}<div><dt>Exchange rate</dt><dd>1 {{$code}} = ${{plain .}}</dd></div>{{end}}{{end}}
+{{with fieldname $r "worth"}}{{with index $row .}}<div><dt>Exchange rate</dt><dd>1 {{$code}} = {{plain .}} {{print books}}</dd></div>{{end}}{{end}}
 {{with fieldname $r "home"}}<div><dt>{{if eq $r "payments"}}Paid{{else}}Total{{end}}</dt><dd>{{exact . (index $row .)}}</dd></div>{{end}}
 {{if eq $r "payments"}}{{if ne $row.pay_gain 0.0}}<div><dt>Was worth</dt><dd>{{exact "pay_settled_home" $row.pay_settled_home}}</dd></div><div><dt>{{if gt $row.pay_gain 0.0}}Exchange gain{{else}}Exchange loss{{end}}</dt><dd><strong>{{exact "pay_up" (sum $row.pay_up $row.pay_down)}}</strong></dd></div>{{end}}
 {{else}}{{with fieldname $r "balance_home"}}{{with index $row .}}{{if gt . 0.0}}<div><dt>Still open</dt><dd>{{exact (fieldname $r "balance_home") .}}</dd></div>{{end}}{{end}}{{end}}{{end}}
