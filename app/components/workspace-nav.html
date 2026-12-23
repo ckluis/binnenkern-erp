@@ -125,6 +125,7 @@
 {{if may "open" "terms"}}<a href="/terms">{{template "icon-calendar"}}Payment terms</a>{{end}}
 {{if may "open" "approval_limits"}}<a href="/approval_limits">{{template "icon-check"}}Approval limits</a>{{end}}
 {{if may "open" "company"}}<a href="/company">{{template "icon-home"}}Company</a>{{end}}
+{{if (signin).people}}<a href="/access">{{template "icon-person"}}People &amp; sign-in</a>{{end}}
 {{if or (may "open" "opportunities") savedViews}}<h5>{{tr "Views" "Views"}}</h5>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=open&amp;opp_usr_owner_fk={{(principal).User}}">{{template "icon-deals"}}{{tr "My open deals" "My open deals"}}</a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities?scope=risk">{{template "icon-clock"}}{{tr "Past close date" "Past close date"}}</a>{{end}}
@@ -136,5 +137,6 @@
 <footer>
 <a class="support" href="/help">{{template "icon-help"}}{{tr "Help" "Help"}}</a>
 <feedback-box></feedback-box>
-<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>{{with (principal).Role}}{{if eq . "admin"}}Fieldwork workspace{{else}}{{title .}}{{end}}{{end}}</small></span></div></footer>
+<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>{{with (principal).Role}}{{if eq . "admin"}}Fieldwork workspace{{else}}{{title .}}{{end}}{{end}}</small></span></div>
+{{if (signin).mine}}<form class="leave" data-plain method="post" action="/login"><a href="/my_access">Your sign-in</a><button name="do" value="leave">Sign out</button></form>{{end}}</footer>
 <template id="saved-link"><div class="viewline"><a></a><button aria-label="Remove shortcut">×</button></div></template>
