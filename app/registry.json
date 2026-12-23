@@ -2128,7 +2128,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "quo_worth",
@@ -2137,7 +2138,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "quo_currency",
         "from": "quo_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "quo_until",
@@ -2325,7 +2327,8 @@
         "rate": "qul_currency",
         "follows": "qul_quo_fk.quo_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "qul_prd_fk",
@@ -2766,7 +2769,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "sor_worth",
@@ -2775,7 +2779,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "sor_currency",
         "from": "sor_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "sor_due",
@@ -3066,7 +3071,8 @@
         "rate": "sol_currency",
         "follows": "sol_sor_fk.sor_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "sol_prd_fk",
@@ -3788,7 +3794,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "inv_worth",
@@ -3797,7 +3804,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "inv_currency",
         "from": "inv_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "inv_due",
@@ -3968,7 +3976,8 @@
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
         "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home) + sum(cru_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "inv_balance_home",
@@ -4079,7 +4088,8 @@
         "rate": "ivl_currency",
         "follows": "ivl_inv_fk.inv_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "ivl_prd_fk",
@@ -4364,7 +4374,8 @@
         "description": "Net amount on credit notes in the currency of the books.",
         "unit": "USD",
         "formula": "sum(crl_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "ivl_credited_tax_home",
@@ -4373,7 +4384,8 @@
         "description": "Tax on credit notes in the currency of the books.",
         "unit": "USD",
         "formula": "sum(crl_tax_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       }
     ]
   },
@@ -4487,7 +4499,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rin_worth",
@@ -4496,7 +4509,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "rin_currency",
         "from": "rin_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "rin_next",
@@ -4667,7 +4681,8 @@
         "rate": "rnl_currency",
         "follows": "rnl_rin_fk.rin_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rnl_prd_fk",
@@ -4997,7 +5012,8 @@
         "type": "number",
         "description": "Exchange rate of the invoice.",
         "rate": "crd_currency",
-        "from": "crd_inv_fk.inv_worth"
+        "from": "crd_inv_fk.inv_worth",
+        "quiet": true
       },
       {
         "name": "crd_reason",
@@ -5118,7 +5134,8 @@
         "description": "Value in the books that this took off the invoice.",
         "unit": "USD",
         "formula": "ratio(crd_open_home * crd_applied, crd_open)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "crd_rest_home",
@@ -5127,7 +5144,8 @@
         "description": "Value in the books of what the invoice did not need.",
         "unit": "USD",
         "formula": "ratio(crd_home * (crd_amount - crd_applied), crd_amount)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "crd_owed_home",
@@ -5136,7 +5154,8 @@
         "description": "What this moved on the account of the other party in the books.",
         "unit": "USD",
         "formula": "crd_applied_home + crd_rest_home",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "crd_round",
@@ -5258,7 +5277,8 @@
         "rate": "crl_currency",
         "follows": "crl_crd_fk.crd_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "crl_ivl_fk",
@@ -5608,7 +5628,8 @@
         "minimum": 0,
         "default": 0,
         "was": "cru_before",
-        "from": "cru_crd_fk.crd_balance_home"
+        "from": "cru_crd_fk.crd_balance_home",
+        "quiet": true
       },
       {
         "name": "cru_due_home",
@@ -5619,7 +5640,8 @@
         "minimum": 0,
         "default": 0,
         "was": "cru_due",
-        "from": "cru_inv_paid_fk.inv_balance_home"
+        "from": "cru_inv_paid_fk.inv_balance_home",
+        "quiet": true
       },
       {
         "name": "cru_amount",
@@ -5656,7 +5678,8 @@
         "description": "Value in the books that this uses up.",
         "unit": "USD",
         "formula": "ratio(cru_before_home * cru_amount, cru_before)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "cru_gain",
@@ -5816,7 +5839,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "pur_worth",
@@ -5825,7 +5849,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "pur_currency",
         "from": "pur_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "pur_due",
@@ -6014,7 +6039,8 @@
         "rate": "pul_currency",
         "follows": "pul_pur_fk.pur_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "pul_prd_fk",
@@ -6614,7 +6640,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "sqo_worth",
@@ -6623,7 +6650,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "sqo_currency",
         "from": "sqo_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "sqo_answered",
@@ -6848,7 +6876,8 @@
         "rate": "sql_currency",
         "follows": "sql_sqo_fk.sqo_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "sql_rql_fk",
@@ -7049,7 +7078,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rcp_worth",
@@ -7058,7 +7088,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "rcp_currency",
         "from": "rcp_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "rcp_reference",
@@ -7223,7 +7254,8 @@
         "rate": "rcl_currency",
         "follows": "rcl_rcp_fk.rcp_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rcl_pul_fk",
@@ -7370,7 +7402,8 @@
         "description": "Price of one in the currency of the books.",
         "unit": "USD",
         "formula": "rcl_price * rcl_worth",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "rcl_reclaimed",
@@ -7492,7 +7525,8 @@
         "description": "Net amount on returns in the currency of the books.",
         "unit": "USD",
         "formula": "sum(rtl_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "rcl_credited_tax_home",
@@ -7501,7 +7535,8 @@
         "description": "Tax on returns in the currency of the books.",
         "unit": "USD",
         "formula": "sum(rtl_tax_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       }
     ]
   },
@@ -7933,7 +7968,8 @@
         "type": "number",
         "description": "Exchange rate of the bill.",
         "rate": "ret_currency",
-        "from": "ret_bil_fk.bil_worth"
+        "from": "ret_bil_fk.bil_worth",
+        "quiet": true
       },
       {
         "name": "ret_reason",
@@ -8054,7 +8090,8 @@
         "description": "Value in the books that this took off the bill.",
         "unit": "USD",
         "formula": "ratio(ret_open_home * ret_applied, ret_open)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "ret_rest_home",
@@ -8063,7 +8100,8 @@
         "description": "Value in the books of what the bill did not need.",
         "unit": "USD",
         "formula": "ratio(ret_home * (ret_amount - ret_applied), ret_amount)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "ret_owed_home",
@@ -8072,7 +8110,8 @@
         "description": "What this moved on the account of the other party in the books.",
         "unit": "USD",
         "formula": "ret_applied_home + ret_rest_home",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "ret_round",
@@ -8230,7 +8269,8 @@
         "rate": "rtl_currency",
         "follows": "rtl_ret_fk.ret_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rtl_rcl_fk",
@@ -8628,7 +8668,8 @@
         "minimum": 0,
         "default": 0,
         "was": "rtu_before",
-        "from": "rtu_ret_fk.ret_balance_home"
+        "from": "rtu_ret_fk.ret_balance_home",
+        "quiet": true
       },
       {
         "name": "rtu_due_home",
@@ -8639,7 +8680,8 @@
         "minimum": 0,
         "default": 0,
         "was": "rtu_due",
-        "from": "rtu_bil_paid_fk.bil_balance_home"
+        "from": "rtu_bil_paid_fk.bil_balance_home",
+        "quiet": true
       },
       {
         "name": "rtu_amount",
@@ -8676,7 +8718,8 @@
         "description": "Value in the books that this uses up.",
         "unit": "USD",
         "formula": "ratio(rtu_before_home * rtu_amount, rtu_before)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "rtu_gain",
@@ -8895,7 +8938,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "bil_worth",
@@ -8904,7 +8948,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "bil_currency",
         "from": "bil_rcp_fk.rcp_worth, bil_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "bil_ter_fk",
@@ -8997,7 +9042,8 @@
         "description": "In the currency of the books.",
         "unit": "USD",
         "formula": "bil_net_more * bil_worth",
-        "signed": true
+        "signed": true,
+        "quiet": true
       },
       {
         "name": "bil_tax_more_home",
@@ -9006,7 +9052,8 @@
         "description": "In the currency of the books.",
         "unit": "USD",
         "formula": "bil_tax_more * bil_worth",
-        "signed": true
+        "signed": true,
+        "quiet": true
       },
       {
         "name": "bil_more",
@@ -9025,7 +9072,8 @@
         "currencyField": "bil_currency",
         "signed": true,
         "default": 0,
-        "derived": true
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "bil_step",
@@ -9034,7 +9082,8 @@
         "description": "Difference to book now, in the currency of the bill.",
         "currencyField": "bil_currency",
         "signed": true,
-        "formula": "bil_more - bil_more_was"
+        "formula": "bil_more - bil_more_was",
+        "quiet": true
       },
       {
         "name": "bil_expected",
@@ -9255,7 +9304,8 @@
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
         "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home) + sum(rtu_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "bil_balance_home",
@@ -9350,7 +9400,8 @@
         "rate": "bll_currency",
         "follows": "bll_bil_fk.bil_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "bll_name",
@@ -9790,7 +9841,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rbl_worth",
@@ -9799,7 +9851,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "rbl_currency",
         "from": "rbl_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "rbl_next",
@@ -9962,7 +10015,8 @@
         "rate": "rbn_currency",
         "follows": "rbn_rbl_fk.rbl_worth",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rbn_name",
@@ -10604,7 +10658,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "pay_worth",
@@ -10613,7 +10668,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "pay_currency",
         "from": "pay_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "pay_fits",
@@ -10735,7 +10791,8 @@
         "minimum": 0,
         "default": 0,
         "was": "pay_amount",
-        "derived": true
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "pay_home",
@@ -10753,7 +10810,8 @@
         "description": "Value in the books that this took off its document.",
         "unit": "USD",
         "formula": "ratio(pay_due_home * pay_amount, pay_due)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "pay_advance_home",
@@ -10762,7 +10820,8 @@
         "description": "Part that no document took, in the currency of the books.",
         "unit": "USD",
         "formula": "ratio(pay_home * pay_advance, pay_amount)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "pay_left_home",
@@ -10771,7 +10830,8 @@
         "description": "What is left of the deposit in the currency of the books.",
         "unit": "USD",
         "formula": "pay_advance_home - sum(dpu_used_home)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "pay_settled_home",
@@ -10780,7 +10840,8 @@
         "description": "What this moved on the account of the other party in the books.",
         "unit": "USD",
         "formula": "pay_direct_home + sum(pml_home) + pay_advance_home",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "pay_gain",
@@ -11094,7 +11155,8 @@
         "minimum": 0,
         "default": 0,
         "was": "dpu_before",
-        "from": "dpu_pay_fk.pay_left_home"
+        "from": "dpu_pay_fk.pay_left_home",
+        "quiet": true
       },
       {
         "name": "dpu_due_home",
@@ -11105,7 +11167,8 @@
         "minimum": 0,
         "default": 0,
         "was": "dpu_due",
-        "from": "dpu_inv_paid_fk.inv_balance_home"
+        "from": "dpu_inv_paid_fk.inv_balance_home",
+        "quiet": true
       },
       {
         "name": "dpu_owed_home",
@@ -11116,7 +11179,8 @@
         "minimum": 0,
         "default": 0,
         "was": "dpu_owed",
-        "from": "dpu_bil_paid_fk.bil_balance_home"
+        "from": "dpu_bil_paid_fk.bil_balance_home",
+        "quiet": true
       },
       {
         "name": "dpu_amount",
@@ -11153,7 +11217,8 @@
         "description": "Value in the books that this uses up.",
         "unit": "USD",
         "formula": "ratio(dpu_before_home * dpu_amount, dpu_before)",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "dpu_gain",
@@ -12097,7 +12162,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "bkl_worth",
@@ -12106,7 +12172,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "bkl_currency",
         "from": "bkl_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "bkl_amount",
@@ -12190,7 +12257,8 @@
         "description": "Money that came in, in the currency of the books.",
         "unit": "USD",
         "formula": "bkl_in * bkl_worth",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "bkl_out_home",
@@ -12199,7 +12267,8 @@
         "description": "Money that went out, in the currency of the books.",
         "unit": "USD",
         "formula": "bkl_out * bkl_worth",
-        "minimum": 0
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "bkl_matched",
@@ -13210,7 +13279,8 @@
           "look": true
         },
         "derived": true,
-        "optional": true
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "rvn_worth",
@@ -13219,7 +13289,8 @@
         "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
         "rate": "rvn_currency",
         "from": "rvn_rte_fk.rte_worth",
-        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
       },
       {
         "name": "rvn_foreign",
