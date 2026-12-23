@@ -26,10 +26,10 @@ func (a *suite) payablesAgree() {
 		if x["bil_status"] == "Draft" {
 			continue
 		}
-		due += x["bil_balance"].(float64)
+		due += x["bil_balance_home"].(float64)
 	}
 	for _, x := range returns {
-		due -= x["ret_balance"].(float64)
+		due -= x["ret_balance_home"].(float64)
 	}
 	for _, l := range lines {
 		if l["jln_lac_fk"] == 2000.0 {

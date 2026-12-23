@@ -5,7 +5,7 @@
   {{range (presentation $route).Columns}}{{$f := field .}}{{$value := index $row .}}{{if or (same . $hide) (not (hasField $route .)) (and (eq $f.Ref "products") (not (where $.rows . "present")))}}{{continue}}{{end}}
   {{if eq $f.Ref "tax_codes"}}<td class="num" title="{{recordTitle "tax_codes" $value}}">{{with record "tax_codes" $value}}{{if gt .txc_rate 0.0}}{{plain .txc_rate}}%{{else if same .txc_id 1}}<span class="nil">–</span>{{else}}{{txc_name}}{{end}}{{end}}</td>
   {{else if $f.Ref}}<td>{{if $value}}{{if eq $f.Ref "invoices"}}<a data-open href="/invoices/{{$value}}"><span class="docnum">INV-{{$value}}</span> {{recordTitle $f.Ref $value}}</a>{{else if eq $f.Ref "ledger"}}<a href="/ledger/{{$value}}"><span class="docnum">{{$value}}</span> {{recordTitle $f.Ref $value}}</a>{{else}}{{recordTitle $f.Ref $value}}{{end}}{{else}}<span class="nil">One-off</span>{{end}}</td>
-  {{else if $f.Unit}}<td class="num">{{if and $value (or $f.Formula (ne $value 0.0))}}{{exact . $value}}{{else}}<span class="nil">–</span>{{end}}</td>
+  {{else if or $f.Unit $f.IsMoney}}<td class="num">{{if and $value (or $f.Formula (ne $value 0.0))}}{{exact . $value $row}}{{else}}<span class="nil">–</span>{{end}}</td>
   {{else if eq . "dll_average"}}<td class="num">{{if index $row "dll_stocked"}}{{exact "dll_cost" $value}}{{else}}<span class="nil">–</span>{{end}}</td>
   {{else if eq $f.Type "number"}}<td class="num">{{if same $value 0}}<span class="nil">–</span>{{else}}{{plain $value}}{{end}}</td>
   {{else if eq . "rml_before"}}<td class="num">{{plain $value}}</td>

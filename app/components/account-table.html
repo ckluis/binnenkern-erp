@@ -8,7 +8,7 @@
   <td>{{show "opp_amount" (total (scope $deals "opportunities" "open") "opp_amount")}}</td>
   {{$billed:=related "inv_acc_fk" .acc_id}}
   {{$open:=scope $billed "invoices" "open"}}
-  <td>{{if $open}}<a href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">{{show "inv_balance" (total $open "inv_balance")}}</a>{{else}}—{{end}}</td>
+  <td>{{if $open}}<a href="/invoices?scope=open&amp;inv_acc_fk={{acc_id}}">{{show "inv_balance" (totalIn $open "inv_balance" .acc_currency) .acc_currency}}</a>{{else}}—{{end}}</td>
   <td>{{with scope $billed "invoices" "overdue"}}<span class="doclate">{{len .}} late</span>{{else}}—{{end}}</td>
   <td>{{len $deals}}</td><td>{{len (related "con_acc_fk" .acc_id)}}</td>
   <td><owner-name via="acc_usr_owner_fk"></owner-name></td>

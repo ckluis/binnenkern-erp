@@ -2,6 +2,7 @@ role assistant reads users
 role assistant reads opportunities owned by opp_usr_owner_fk
 role assistant reads tasks owned by tsk_usr_owner_fk
 role assistant reads tax_codes
+role assistant reads rates
 role assistant reads company
 role assistant never sees cpy_bank
 role assistant never sees cpy_terms
@@ -148,6 +149,7 @@ role buyer reads ledger
 role buyer reads terms
 role buyer reads term_lines with terms
 role buyer reads tax_codes
+role buyer reads rates
 role buyer reads products
 role buyer reads suppliers
 role buyer creates suppliers
@@ -360,6 +362,7 @@ role cashier never sees acc_excess
 role cashier never sees acc_held
 role cashier creates accounts
 role cashier reads tax_codes
+role cashier reads rates
 role cashier reads products
 role cashier never sees prd_sup_work_fk
 role cashier never sees prd_fee
@@ -515,6 +518,7 @@ role executive reads accounts
 role executive reads opportunities
 role executive reads quotas
 role executive reads tax_codes
+role executive reads rates
 role executive reads company
 role executive never sees cpy_bank
 role executive never sees cpy_terms
@@ -684,6 +688,7 @@ role finance opens purchases
 role finance opens quality
 role finance opens quote_requests
 role finance opens quotes
+role finance opens rates
 role finance opens recalls
 role finance opens receipts
 role finance opens recurring_bills
@@ -691,6 +696,7 @@ role finance opens recurring_invoices
 role finance opens reminders
 role finance opens reservations
 role finance opens returns
+role finance opens revaluations
 role finance opens sale_returns
 role finance opens sales
 role finance opens sales_figures
@@ -728,6 +734,9 @@ role finance reads term_lines with terms
 role finance reads tax_codes
 role finance creates tax_codes
 role finance changes tax_codes
+role finance reads rates
+role finance creates rates
+role finance changes rates
 role finance reads products
 role finance reads suppliers
 role finance emails about suppliers
@@ -811,6 +820,9 @@ role finance changes cash_plans
 role finance reads postings
 role finance creates postings
 role finance reads posting_lines with postings
+role finance reads currency_days
+role finance reads revaluations
+role finance reads revaluation_lines with revaluations
 role finance reads email_templates
 role finance creates email_templates
 role finance changes email_templates
@@ -1025,6 +1037,7 @@ role finance runs resume_invoices
 role finance runs return_advance
 role finance runs return_claim
 role finance runs return_hours
+role finance runs revalue
 role finance runs revalue_asset
 role finance runs reverse_booking
 role finance runs reverse_entry
@@ -1112,6 +1125,7 @@ role fulfillment reads ledger
 role fulfillment reads terms
 role fulfillment reads term_lines with terms
 role fulfillment reads tax_codes
+role fulfillment reads rates
 role fulfillment reads products
 role fulfillment never sees prd_fee
 role fulfillment never sees prd_asc_fk
@@ -1335,6 +1349,7 @@ role manager reads contacts owned by con_usr_owner_fk
 role manager reads opportunities owned by opp_usr_owner_fk
 role manager reads tasks owned by tsk_usr_owner_fk
 role manager reads tax_codes
+role manager reads rates
 role manager reads company
 role manager never sees cpy_bank
 role manager never sees cpy_terms
@@ -1469,6 +1484,7 @@ role operator opens timesheets
 role operator opens works
 role operator reads users
 role operator reads tax_codes
+role operator reads rates
 role operator reads products
 role operator never sees prd_sup_work_fk
 role operator never sees prd_fee
@@ -1712,6 +1728,7 @@ role people never sees tsk_usr_success_fk
 role people never sees tsk_acceptedAt
 role people reads ledger
 role people reads tax_codes
+role people reads rates
 role people reads products
 role people never sees prd_sup_work_fk
 role people never sees prd_fee
@@ -1939,6 +1956,7 @@ role production never sees acc_used
 role production never sees acc_excess
 role production never sees acc_held
 role production reads tax_codes
+role production reads rates
 role production reads products
 role production never sees prd_price
 role production never sees prd_txc_sell_fk
@@ -1956,6 +1974,9 @@ role production reads orders
 role production never sees sor_opp_fk
 role production never sees sor_quo_fk
 role production never sees sor_prj_fk
+role production never sees sor_currency
+role production never sees sor_rte_fk
+role production never sees sor_worth
 role production never sees sor_reference
 role production never sees sor_address
 role production never sees sor_ter_fk
@@ -1963,7 +1984,12 @@ role production never sees sor_txc_fk
 role production never sees sor_subtotal
 role production never sees sor_tax
 role production never sees sor_amount
+role production never sees sor_net_home
+role production never sees sor_home
+role production never sees sor_open_home
 role production reads order_lines with orders
+role production never sees sol_currency
+role production never sees sol_worth
 role production never sees sol_price
 role production never sees sol_discount
 role production never sees sol_txc_fk
@@ -1971,21 +1997,34 @@ role production never sees sol_rate
 role production never sees sol_lac_fk
 role production never sees sol_amount
 role production never sees sol_tax
+role production never sees sol_home
+role production never sees sol_tax_home
+role production never sees sol_open_home
 role production reads purchases
 role production never sees pur_prj_fk
+role production never sees pur_currency
+role production never sees pur_rte_fk
+role production never sees pur_worth
 role production never sees pur_address
 role production never sees pur_ter_fk
 role production never sees pur_reclaim
 role production never sees pur_subtotal
 role production never sees pur_tax
 role production never sees pur_amount
+role production never sees pur_home
+role production never sees pur_open_home
 role production reads purchase_lines with purchases
+role production never sees pul_currency
+role production never sees pul_worth
 role production never sees pul_price
 role production never sees pul_txc_fk
 role production never sees pul_rate
 role production never sees pul_lac_fk
 role production never sees pul_amount
 role production never sees pul_tax
+role production never sees pul_home
+role production never sees pul_tax_home
+role production never sees pul_open_home
 role production reads movements
 role production reads reservations
 role production reads reservation_lines with reservations
@@ -2223,6 +2262,7 @@ role project_manager reads ledger
 role project_manager reads terms
 role project_manager reads term_lines with terms
 role project_manager reads tax_codes
+role project_manager reads rates
 role project_manager reads products
 role project_manager never sees prd_asc_fk
 role project_manager reads suppliers
@@ -2424,6 +2464,7 @@ role quality never sees acc_used
 role quality never sees acc_excess
 role quality never sees acc_held
 role quality reads tax_codes
+role quality reads rates
 role quality reads products
 role quality never sees prd_fee
 role quality never sees prd_price
@@ -2443,6 +2484,9 @@ role quality reads orders
 role quality never sees sor_opp_fk
 role quality never sees sor_quo_fk
 role quality never sees sor_prj_fk
+role quality never sees sor_currency
+role quality never sees sor_rte_fk
+role quality never sees sor_worth
 role quality never sees sor_reference
 role quality never sees sor_address
 role quality never sees sor_ter_fk
@@ -2450,7 +2494,12 @@ role quality never sees sor_txc_fk
 role quality never sees sor_subtotal
 role quality never sees sor_tax
 role quality never sees sor_amount
+role quality never sees sor_net_home
+role quality never sees sor_home
+role quality never sees sor_open_home
 role quality reads order_lines with orders
+role quality never sees sol_currency
+role quality never sees sol_worth
 role quality never sees sol_price
 role quality never sees sol_discount
 role quality never sees sol_txc_fk
@@ -2458,6 +2507,9 @@ role quality never sees sol_rate
 role quality never sees sol_lac_fk
 role quality never sees sol_amount
 role quality never sees sol_tax
+role quality never sees sol_home
+role quality never sees sol_tax_home
+role quality never sees sol_open_home
 role quality reads deliveries
 role quality never sees dlv_cost
 role quality reads delivery_lines with deliveries
@@ -2465,30 +2517,49 @@ role quality never sees dll_average
 role quality never sees dll_cost
 role quality reads purchases
 role quality never sees pur_prj_fk
+role quality never sees pur_currency
+role quality never sees pur_rte_fk
+role quality never sees pur_worth
 role quality never sees pur_address
 role quality never sees pur_ter_fk
 role quality never sees pur_reclaim
 role quality never sees pur_subtotal
 role quality never sees pur_tax
 role quality never sees pur_amount
+role quality never sees pur_home
+role quality never sees pur_open_home
 role quality reads purchase_lines with purchases
+role quality never sees pul_currency
+role quality never sees pul_worth
 role quality never sees pul_price
 role quality never sees pul_txc_fk
 role quality never sees pul_rate
 role quality never sees pul_lac_fk
 role quality never sees pul_amount
 role quality never sees pul_tax
+role quality never sees pul_home
+role quality never sees pul_tax_home
+role quality never sees pul_open_home
 role quality reads receipts
+role quality never sees rcp_currency
+role quality never sees rcp_rte_fk
+role quality never sees rcp_worth
 role quality never sees rcp_subtotal
 role quality never sees rcp_tax
 role quality never sees rcp_amount
+role quality never sees rcp_home
 role quality never sees rcp_stock
 role quality reads receipt_lines with receipts
+role quality never sees rcl_currency
+role quality never sees rcl_worth
 role quality never sees rcl_price
 role quality never sees rcl_txc_fk
 role quality never sees rcl_rate
 role quality never sees rcl_amount
 role quality never sees rcl_tax
+role quality never sees rcl_home
+role quality never sees rcl_tax_home
+role quality never sees rcl_each_home
 role quality never sees rcl_reclaimed
 role quality never sees rcl_claimed
 role quality never sees rcl_landed
@@ -2496,8 +2567,16 @@ role quality never sees rcl_cost
 role quality never sees rcl_expense
 role quality never sees rcl_credited_net
 role quality never sees rcl_credited_tax
+role quality never sees rcl_credited_home
+role quality never sees rcl_credited_tax_home
 role quality reads returns
 role quality never sees ret_open
+role quality never sees ret_open_home
+role quality never sees ret_applied_home
+role quality never sees ret_owed_home
+role quality never sees ret_round
+role quality never sees ret_round_up
+role quality never sees ret_round_down
 role quality reads return_lines with returns
 role quality reads movements
 role quality reads email_templates
@@ -2677,6 +2756,7 @@ role rep reads contacts owned by con_usr_owner_fk
 role rep reads opportunities owned by opp_usr_owner_fk
 role rep reads tasks owned by tsk_usr_owner_fk
 role rep reads tax_codes
+role rep reads rates
 role rep reads company
 role rep never sees cpy_bank
 role rep never sees cpy_terms
@@ -2847,6 +2927,7 @@ role sales reads ledger
 role sales reads terms
 role sales reads term_lines with terms
 role sales reads tax_codes
+role sales reads rates
 role sales reads products
 role sales never sees prd_sup_work_fk
 role sales never sees prd_fee
@@ -3096,6 +3177,7 @@ role store_manager never sees acc_healthReason
 role store_manager never sees acc_reviewDate
 role store_manager creates accounts
 role store_manager reads tax_codes
+role store_manager reads rates
 role store_manager reads products
 role store_manager never sees prd_sup_work_fk
 role store_manager never sees prd_fee
@@ -3260,6 +3342,7 @@ role success reads users
 role success reads accounts owned by acc_usr_success_fk
 role success reads tasks owned by tsk_usr_owner_fk, queued {"Field":"tsk_handoff","Value":"pending","Assignee":"tsk_usr_success_fk","Due":"tsk_dueDate"}
 role success reads tax_codes
+role success reads rates
 role success reads company
 role success never sees cpy_bank
 role success never sees cpy_terms
@@ -3430,6 +3513,7 @@ role support never sees tsk_acceptedAt
 role support creates tasks
 role support changes tasks
 role support reads tax_codes
+role support reads rates
 role support reads products
 role support never sees prd_sup_work_fk
 role support never sees prd_fee
@@ -3682,6 +3766,7 @@ role team never sees tsk_acceptedAt
 role team creates tasks
 role team changes tasks
 role team reads tax_codes
+role team reads rates
 role team reads products
 role team never sees prd_sup_work_fk
 role team never sees prd_fee
@@ -3853,7 +3938,7 @@ action approve_leave needs lea_status eq Asked
 action approve_leave needs the manager {"Person":"lea_emp_fk","Also":["people"]}
 action approve_purchase needs pur_status to be "Requested"
 action approve_purchase needs another person than pur_usr_fk
-action approve_purchase needs a limit in approval_limits for pur_amount
+action approve_purchase needs a limit in approval_limits for pur_home
 action approve_run needs pyr_status eq Draft
 action approve_run needs pyr_slips not 0
 action ask_again needs sqo_status eq Declined
@@ -3915,9 +4000,11 @@ action close_shift needs shf_status eq Open
 action close_shift can go without shf_note
 action close_work needs wor_status eq In progress
 action collect_account can go without pay_bnk_fk
+action collect_account can go without pay_got
 action collect_account chooses pay_bnk_fk from {"First":true}
 action collect_invoice needs inv_status to be "Open"
 action collect_invoice can go without pay_bnk_fk
+action collect_invoice can go without pay_got
 action collect_invoice chooses pay_bnk_fk from {"First":true}
 action collect_return needs txr_status eq Filed
 action collect_return needs txr_refund not 0
@@ -4093,16 +4180,20 @@ action redo_payslip needs psl_skipped eq false
 action refund_advance needs pay_left not 0
 action refund_advance needs pay_direction eq Sent
 action refund_advance can go without pay_bnk_fk
+action refund_advance can go without pay_got
 action refund_advance chooses pay_bnk_fk from {"First":true}
 action refund_credit needs crd_balance not 0
 action refund_credit can go without pay_bnk_fk
+action refund_credit can go without pay_got
 action refund_credit chooses pay_bnk_fk from {"First":true}
 action refund_deposit needs pay_left not 0
 action refund_deposit needs pay_direction eq Received
 action refund_deposit can go without pay_bnk_fk
+action refund_deposit can go without pay_got
 action refund_deposit chooses pay_bnk_fk from {"First":true}
 action refund_return needs ret_balance not 0
 action refund_return can go without pay_bnk_fk
+action refund_return can go without pay_got
 action refund_return chooses pay_bnk_fk from {"First":true}
 action reject_inspection needs ins_status eq Open
 action reject_inspection can go without prb_numbers
@@ -4210,11 +4301,13 @@ action set_reorder can go without prd_cost
 action set_reorder chooses prd_sup_fk from {"First":true}
 action settle_bill needs bil_status to be "Open"
 action settle_bill can go without pay_bnk_fk
+action settle_bill can go without pay_got
 action settle_bill chooses pay_bnk_fk from {"First":true}
 action settle_line needs bkl_status eq Open
 action settle_line needs bkl_out not 0
 action settle_notice needs rcn_status eq Open
 action settle_supplier can go without pay_bnk_fk
+action settle_supplier can go without pay_got
 action settle_supplier chooses pay_bnk_fk from {"First":true}
 action skip_payslip needs psl_status eq Draft
 action skip_payslip needs psl_skipped eq false

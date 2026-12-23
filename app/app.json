@@ -376,7 +376,7 @@
       "Criteria": {
         "amount": {
           "Kind": "preserve",
-          "Field": "sor_amount",
+          "Field": "sor_home",
           "Critical": true
         }
       }
@@ -386,7 +386,7 @@
       "Criteria": {
         "amount": {
           "Kind": "preserve",
-          "Field": "pur_amount",
+          "Field": "pur_home",
           "Critical": true
         }
       }
@@ -395,7 +395,7 @@
       "Criteria": {
         "amount": {
           "Kind": "preserve",
-          "Field": "pur_amount",
+          "Field": "pur_home",
           "Critical": true
         }
       },
@@ -409,7 +409,7 @@
       "Criteria": {
         "amount": {
           "Kind": "preserve",
-          "Field": "inv_amount",
+          "Field": "inv_home",
           "Critical": true
         }
       }
@@ -597,6 +597,9 @@
     "reminders": {
       "": "-rmd_date,-rmd_id",
       "to_send": "-rmd_date,-rmd_id"
+    },
+    "rates": {
+      "": "-rte_from,rte_currency"
     }
   },
   "FeedbackWorkflows": {
@@ -2204,6 +2207,13 @@
         {
           "Field": "jln_bkl_cleared_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jln_own",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "untaxed": [
@@ -11822,6 +11832,57 @@
         "lea_from",
         "lea_until"
       ]
+    },
+    {
+      "Title": "Exchange rates",
+      "Terms": [
+        "exchange rate",
+        "currency rate",
+        "euro",
+        "foreign currency",
+        "other currency"
+      ],
+      "Answer": "A customer or supplier has a currency, and their documents use it. Enter what one unit of that currency is worth from a day on. A document takes the rate of its own day and keeps it.",
+      "Link": "/rates",
+      "Fields": [
+        "rte_worth",
+        "rte_from",
+        "acc_currency",
+        "sup_currency"
+      ]
+    },
+    {
+      "Title": "Amounts in other currencies at month end",
+      "Terms": [
+        "revalue",
+        "unrealized",
+        "exchange gain",
+        "exchange loss",
+        "month end currency"
+      ],
+      "Tool": "act_revalue",
+      "Answer": "Open amounts in other currencies are brought to the rate of the last day. The difference is booked on that day and taken back the day after. When the money arrives, the whole exchange result is booked.",
+      "Link": "/revaluations",
+      "Fields": [
+        "rvl_date",
+        "rvl_result"
+      ]
+    },
+    {
+      "Title": "A payment in another currency",
+      "Terms": [
+        "paid in euros",
+        "bank received dollars",
+        "amount on the bank account",
+        "payment exchange result"
+      ],
+      "Tool": "act_collect_invoice",
+      "Answer": "Enter what the customer paid in the currency of the invoice. If your bank account is in the currency of the books, also enter what the bank booked. The difference with the invoice goes to exchange gains and losses.",
+      "Link": "/invoices?scope=open",
+      "Fields": [
+        "pay_got",
+        "pay_worth"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -11965,25 +12026,25 @@
       "Collections": {
         "receivable": {
           "Resource": "invoices",
-          "Sum": "inv_balance",
+          "Sum": "inv_balance_home",
           "Scope": "open",
           "Items": true
         },
         "payable": {
           "Resource": "bills",
-          "Sum": "bil_balance",
+          "Sum": "bil_balance_home",
           "Scope": "open",
           "Items": true
         },
         "refunds": {
           "Resource": "credits",
-          "Sum": "crd_balance",
+          "Sum": "crd_balance_home",
           "Scope": "to_refund",
           "Items": true
         },
         "supplier_refunds": {
           "Resource": "returns",
-          "Sum": "ret_balance",
+          "Sum": "ret_balance_home",
           "Scope": "to_receive",
           "Items": true
         }
@@ -12103,7 +12164,7 @@
         "receivable": {
           "Resource": "invoice_parts",
           "Scope": "open",
-          "Sum": "ivp_open",
+          "Sum": "ivp_open_home",
           "Groups": [
             "ivp_acc_fk"
           ],
@@ -12121,7 +12182,7 @@
         "payable": {
           "Resource": "bill_parts",
           "Scope": "open",
-          "Sum": "blp_open",
+          "Sum": "blp_open_home",
           "Groups": [
             "blp_sup_fk"
           ],
@@ -12139,7 +12200,7 @@
         "credits": {
           "Resource": "credits",
           "Scope": "to_refund",
-          "Sum": "crd_balance",
+          "Sum": "crd_balance_home",
           "Groups": [
             "crd_acc_fk"
           ]
@@ -12147,7 +12208,7 @@
         "supplier_credits": {
           "Resource": "returns",
           "Scope": "to_receive",
-          "Sum": "ret_balance",
+          "Sum": "ret_balance_home",
           "Groups": [
             "ret_sup_fk"
           ]
@@ -12155,7 +12216,7 @@
         "deposits": {
           "Resource": "payments",
           "Scope": "deposits",
-          "Sum": "pay_left",
+          "Sum": "pay_left_home",
           "Groups": [
             "pay_acc_fk"
           ]
@@ -12163,7 +12224,7 @@
         "supplier_deposits": {
           "Resource": "payments",
           "Scope": "supplier_deposits",
-          "Sum": "pay_left",
+          "Sum": "pay_left_home",
           "Groups": [
             "pay_sup_fk"
           ]
@@ -12691,7 +12752,7 @@
         "Role": "apv_role",
         "Person": "apv_usr_fk",
         "Most": "apv_most",
-        "Amount": "pur_amount"
+        "Amount": "pur_home"
       }
     },
     "receive_purchase": {
@@ -12789,7 +12850,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$inv_next"
@@ -12800,12 +12862,15 @@
           "pay_inv_fk": "$inv_id",
           "pay_direction": "Received",
           "pay_status": "Posted",
-          "pay_acc_fk": "$inv_acc_fk"
+          "pay_acc_fk": "$inv_acc_fk",
+          "pay_due": "$inv_balance",
+          "pay_due_home": "$inv_balance_home"
         }
       },
       "Batch": true,
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -12848,8 +12913,9 @@
         "bil_told_tax": "$bil_expected_tax"
       },
       "Set": {
-        "bil_net_was": "$bil_net_more",
-        "bil_tax_was": "$bil_tax_more"
+        "bil_net_was": "$bil_net_more_home",
+        "bil_tax_was": "$bil_tax_more_home",
+        "bil_more_was": "$bil_more"
       }
     },
     "settle_bill": {
@@ -12863,7 +12929,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$bil_next"
@@ -12874,12 +12941,15 @@
           "pay_bil_fk": "$bil_id",
           "pay_direction": "Sent",
           "pay_status": "Posted",
-          "pay_sup_fk": "$bil_sup_fk"
+          "pay_sup_fk": "$bil_sup_fk",
+          "pay_due": "$bil_balance",
+          "pay_due_home": "$bil_balance_home"
         }
       },
       "Batch": true,
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -12912,7 +12982,9 @@
               "jln_txc_fk": "$jln_txc_fk",
               "jln_net": "-$jln_net",
               "jln_dep_fk": "$jln_dep_fk",
-              "jln_prj_fk": "$jln_prj_fk"
+              "jln_prj_fk": "$jln_prj_fk",
+              "jln_currency": "$jln_currency",
+              "jln_foreign": "-$jln_foreign"
             }
           }
         ]
@@ -12994,7 +13066,8 @@
           "crd_inv_fk": "$inv_id",
           "crd_acc_fk": "$inv_acc_fk",
           "crd_open": "$inv_balance",
-          "crd_address": "$inv_address"
+          "crd_address": "$inv_address",
+          "crd_open_home": "$inv_balance_home"
         },
         "Lines": [
           {
@@ -13020,7 +13093,9 @@
               "crl_net_before": "$ivl_credited_net",
               "crl_tax_before": "$ivl_credited_tax",
               "crl_txc_fk": "$ivl_txc_fk",
-              "crl_numbers": null
+              "crl_numbers": null,
+              "crl_home_before": "$ivl_credited_home",
+              "crl_tax_home_before": "$ivl_credited_tax_home"
             }
           }
         ]
@@ -13035,7 +13110,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$crd_balance"
@@ -13046,12 +13122,15 @@
           "pay_crd_fk": "$crd_id",
           "pay_direction": "Sent",
           "pay_status": "Posted",
-          "pay_acc_fk": "$crd_acc_fk"
+          "pay_acc_fk": "$crd_acc_fk",
+          "pay_due": "$crd_balance",
+          "pay_due_home": "$crd_balance_home"
         }
       },
       "Batch": true,
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13076,7 +13155,8 @@
           "ret_rcp_fk": "$rcp_id",
           "ret_bil_fk": "$bills",
           "ret_sup_fk": "$rcp_sup_fk",
-          "ret_open": "$bills.bil_balance"
+          "ret_open": "$bills.bil_balance",
+          "ret_open_home": "$bills.bil_balance_home"
         },
         "Lines": [
           {
@@ -13103,7 +13183,9 @@
               "rtl_net_before": "$rcl_credited_net",
               "rtl_tax_before": "$rcl_credited_tax",
               "rtl_txc_fk": "$rcl_txc_fk",
-              "rtl_numbers": null
+              "rtl_numbers": null,
+              "rtl_home_before": "$rcl_credited_home",
+              "rtl_tax_home_before": "$rcl_credited_tax_home"
             }
           }
         ]
@@ -13118,7 +13200,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$ret_balance"
@@ -13129,12 +13212,15 @@
           "pay_ret_fk": "$ret_id",
           "pay_direction": "Received",
           "pay_status": "Posted",
-          "pay_sup_fk": "$ret_sup_fk"
+          "pay_sup_fk": "$ret_sup_fk",
+          "pay_due": "$ret_balance",
+          "pay_due_home": "$ret_balance_home"
         }
       },
       "Batch": true,
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13144,7 +13230,7 @@
     },
     "use_credit": {
       "Label": "Use on an invoice",
-      "Description": "Pay another open invoice of this customer with the credit that is left. Both sit in Receivables, so no journal entry is needed. This cannot be undone.",
+      "Description": "Pay another open invoice of this customer with the credit that is left. Both sit in Receivables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
       "Resource": "credits",
       "Scope": "to_refund",
       "Inputs": [
@@ -13169,7 +13255,7 @@
     },
     "use_return": {
       "Label": "Use on a bill",
-      "Description": "Pay another open bill of this supplier with the credit that is left. Both sit in Payables, so no journal entry is needed. This cannot be undone.",
+      "Description": "Pay another open bill of this supplier with the credit that is left. Both sit in Payables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
       "Resource": "returns",
       "Scope": "to_receive",
       "Inputs": [
@@ -13264,7 +13350,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Batch": true,
       "Creates": {
@@ -13289,14 +13376,16 @@
             "Values": {
               "pml_inv_paid_fk": "$inv_id",
               "pml_open": "$inv_balance",
-              "pml_amount": "$inv_balance"
+              "pml_amount": "$inv_balance",
+              "pml_open_home": "$inv_balance_home"
             },
             "Rest": "pay_advance"
           }
         ]
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13312,7 +13401,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Batch": true,
       "Creates": {
@@ -13337,14 +13427,16 @@
             "Values": {
               "pml_bil_paid_fk": "$bil_id",
               "pml_open": "$bil_balance",
-              "pml_amount": "$bil_balance"
+              "pml_amount": "$bil_balance",
+              "pml_open_home": "$bil_balance_home"
             },
             "Rest": "pay_advance"
           }
         ]
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13391,7 +13483,7 @@
     },
     "use_deposit": {
       "Label": "Use on an invoice",
-      "Description": "Pay an open invoice of this customer with the deposit that is left. Both sit in Receivables, so no journal entry is needed. This cannot be undone.",
+      "Description": "Pay an open invoice of this customer with the deposit that is left. Both sit in Receivables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
       "Resource": "payments",
       "Scope": "deposits",
       "Inputs": [
@@ -13416,7 +13508,7 @@
     },
     "use_advance": {
       "Label": "Use on a bill",
-      "Description": "Pay an open bill of this supplier with the deposit that is left. Both sit in Payables, so no journal entry is needed. This cannot be undone.",
+      "Description": "Pay an open bill of this supplier with the deposit that is left. Both sit in Payables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
       "Resource": "payments",
       "Scope": "supplier_deposits",
       "Inputs": [
@@ -13448,7 +13540,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$pay_left"
@@ -13459,11 +13552,14 @@
           "pay_acc_fk": "$pay_acc_fk",
           "pay_direction": "Sent",
           "pay_status": "Posted",
-          "pay_pay_deposit_fk": "$pay_id"
+          "pay_pay_deposit_fk": "$pay_id",
+          "pay_due": "$pay_left",
+          "pay_due_home": "$pay_left_home"
         }
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13480,7 +13576,8 @@
         "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Suggest": {
         "pay_amount": "$pay_left"
@@ -13491,11 +13588,14 @@
           "pay_sup_fk": "$pay_sup_fk",
           "pay_direction": "Received",
           "pay_status": "Posted",
-          "pay_pay_deposit_fk": "$pay_id"
+          "pay_pay_deposit_fk": "$pay_id",
+          "pay_due": "$pay_left",
+          "pay_due_home": "$pay_left_home"
         }
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -13521,7 +13621,7 @@
         "Match": {
           "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk"
         },
-        "Amount": "jln_change",
+        "Amount": "jln_own",
         "Equals": "bkl_amount",
         "Suggest": "bank"
       }
@@ -13583,7 +13683,8 @@
             "Values": {
               "pml_inv_paid_fk": "$inv_id",
               "pml_open": "$inv_balance",
-              "pml_amount": "$inv_balance"
+              "pml_amount": "$inv_balance",
+              "pml_open_home": "$inv_balance_home"
             }
           }
         ]
@@ -13632,7 +13733,8 @@
             "Values": {
               "pml_bil_paid_fk": "$bil_id",
               "pml_open": "$bil_balance",
-              "pml_amount": "$bil_balance"
+              "pml_amount": "$bil_balance",
+              "pml_open_home": "$bil_balance_home"
             }
           }
         ]
@@ -13679,7 +13781,9 @@
               "jln_memo": "$jln_memo",
               "jln_debit": "$jln_credit",
               "jln_credit": "$jln_debit",
-              "jln_bkl_cleared_fk": "$jln_bkl_cleared_fk"
+              "jln_bkl_cleared_fk": "$jln_bkl_cleared_fk",
+              "jln_currency": "$jln_currency",
+              "jln_foreign": "-$jln_foreign"
             }
           }
         ]
@@ -14578,7 +14682,7 @@
           "prj_status": "Planned",
           "prj_acc_fk": "$sor_acc_fk",
           "prj_sor_fk": "$sor_id",
-          "prj_price": "$sor_subtotal",
+          "prj_price": "$sor_net_home",
           "prj_hourly": false,
           "prj_rebill": false
         }
@@ -17562,6 +17666,43 @@
           }
         ]
       }
+    },
+    "revalue": {
+      "Label": "Revalue open amounts",
+      "Description": "Bring what is open in other currencies to the exchange rate of a day, such as the last day of the year. The difference is booked on that day and taken back the day after. No money moves.",
+      "Resource": "company",
+      "Inputs": [
+        "rvl_date"
+      ],
+      "Creates": {
+        "Create": "revaluations",
+        "Values": {
+          "rvl_name": "Exchange rates",
+          "rvl_status": "Posted"
+        },
+        "Lines": [
+          {
+            "Into": "revaluation_lines",
+            "Each": "currency_days",
+            "Link": "cps_cpy_fk",
+            "Until": {
+              "cps_day": "rvl_date"
+            },
+            "Merge": true,
+            "Adds": [
+              "rvn_foreign",
+              "rvn_home"
+            ],
+            "Values": {
+              "rvn_lac_fk": "$cps_lac_fk",
+              "rvn_currency": "$cps_currency",
+              "rvn_foreign": "$cps_foreign",
+              "rvn_home": "$cps_home"
+            }
+          }
+        ]
+      },
+      "Batch": true
     }
   },
   "Policies": {
@@ -17978,7 +18119,10 @@
         "landed_costs",
         "budgets",
         "cash_plans",
-        "departments"
+        "departments",
+        "rates",
+        "currency_days",
+        "revaluations"
       ],
       "Actions": [
         "collect_invoice",
@@ -18067,7 +18211,8 @@
         "start_budget",
         "close_budget",
         "reopen_budget",
-        "copy_budget"
+        "copy_budget",
+        "revalue"
       ],
       "Reports": [
         "working_capital",
@@ -18167,7 +18312,9 @@
         "cash",
         "cash_plans",
         "sales_figures",
-        "spending"
+        "spending",
+        "rates",
+        "revaluations"
       ],
       "Create": [
         "postings",
@@ -18199,7 +18346,8 @@
         "customer_groups",
         "landed_costs",
         "budgets",
-        "cash_plans"
+        "cash_plans",
+        "rates"
       ],
       "Edit": [
         "ledger",
@@ -18228,7 +18376,8 @@
         "customer_groups",
         "landed_costs",
         "budgets",
-        "cash_plans"
+        "cash_plans",
+        "rates"
       ],
       "Email": [
         "invoices",
@@ -19066,7 +19215,13 @@
           "sor_ter_fk",
           "sor_txc_fk",
           "sor_reference",
-          "sor_address"
+          "sor_address",
+          "sor_net_home",
+          "sor_home",
+          "sor_currency",
+          "sor_rte_fk",
+          "sor_worth",
+          "sor_open_home"
         ],
         "order_lines": [
           "sol_price",
@@ -19075,7 +19230,12 @@
           "sol_rate",
           "sol_lac_fk",
           "sol_amount",
-          "sol_tax"
+          "sol_tax",
+          "sol_home",
+          "sol_tax_home",
+          "sol_open_home",
+          "sol_currency",
+          "sol_worth"
         ],
         "accounts": [
           "acc_taxid",
@@ -19104,7 +19264,12 @@
           "pur_prj_fk",
           "pur_ter_fk",
           "pur_reclaim",
-          "pur_address"
+          "pur_address",
+          "pur_home",
+          "pur_currency",
+          "pur_rte_fk",
+          "pur_worth",
+          "pur_open_home"
         ],
         "purchase_lines": [
           "pul_price",
@@ -19112,7 +19277,12 @@
           "pul_rate",
           "pul_lac_fk",
           "pul_amount",
-          "pul_tax"
+          "pul_tax",
+          "pul_home",
+          "pul_tax_home",
+          "pul_open_home",
+          "pul_currency",
+          "pul_worth"
         ],
         "assets": [
           "ast_price",
@@ -19493,7 +19663,13 @@
           "sor_ter_fk",
           "sor_txc_fk",
           "sor_reference",
-          "sor_address"
+          "sor_address",
+          "sor_net_home",
+          "sor_home",
+          "sor_currency",
+          "sor_rte_fk",
+          "sor_worth",
+          "sor_open_home"
         ],
         "order_lines": [
           "sol_price",
@@ -19502,7 +19678,12 @@
           "sol_rate",
           "sol_lac_fk",
           "sol_amount",
-          "sol_tax"
+          "sol_tax",
+          "sol_home",
+          "sol_tax_home",
+          "sol_open_home",
+          "sol_currency",
+          "sol_worth"
         ],
         "accounts": [
           "acc_taxid",
@@ -19531,7 +19712,12 @@
           "pur_prj_fk",
           "pur_ter_fk",
           "pur_reclaim",
-          "pur_address"
+          "pur_address",
+          "pur_home",
+          "pur_currency",
+          "pur_rte_fk",
+          "pur_worth",
+          "pur_open_home"
         ],
         "purchase_lines": [
           "pul_price",
@@ -19539,7 +19725,12 @@
           "pul_rate",
           "pul_lac_fk",
           "pul_amount",
-          "pul_tax"
+          "pul_tax",
+          "pul_home",
+          "pul_tax_home",
+          "pul_open_home",
+          "pul_currency",
+          "pul_worth"
         ],
         "works": [
           "wor_sol_fk",
@@ -19586,7 +19777,11 @@
           "rcp_subtotal",
           "rcp_tax",
           "rcp_amount",
-          "rcp_stock"
+          "rcp_stock",
+          "rcp_home",
+          "rcp_currency",
+          "rcp_rte_fk",
+          "rcp_worth"
         ],
         "receipt_lines": [
           "rcl_price",
@@ -19600,10 +19795,23 @@
           "rcl_cost",
           "rcl_expense",
           "rcl_credited_net",
-          "rcl_credited_tax"
+          "rcl_credited_tax",
+          "rcl_home",
+          "rcl_tax_home",
+          "rcl_each_home",
+          "rcl_credited_tax_home",
+          "rcl_currency",
+          "rcl_worth",
+          "rcl_credited_home"
         ],
         "returns": [
-          "ret_open"
+          "ret_open",
+          "ret_applied_home",
+          "ret_owed_home",
+          "ret_round",
+          "ret_round_up",
+          "ret_round_down",
+          "ret_open_home"
         ],
         "deliveries": [
           "dlv_cost"
@@ -20300,7 +20508,9 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_debit": "$new.invoices.inv_amount"
+                  "jln_debit": "$new.invoices.inv_home",
+                  "jln_currency": "$new.invoices.inv_currency",
+                  "jln_foreign": "$new.invoices.inv_amount"
                 }
               },
               {
@@ -20310,7 +20520,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$ivl_lac_fk",
-                  "jln_credit": "$ivl_amount"
+                  "jln_credit": "$ivl_home"
                 }
               },
               {
@@ -20321,8 +20531,8 @@
                 "Values": {
                   "jln_lac_fk": 2200,
                   "jln_txc_fk": "$ivl_txc_fk",
-                  "jln_net": "$ivl_amount",
-                  "jln_credit": "$ivl_tax"
+                  "jln_net": "$ivl_home",
+                  "jln_credit": "$ivl_tax_home"
                 }
               },
               {
@@ -20397,14 +20607,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -20576,7 +20806,9 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_credit": "$new.receipts.rcp_amount"
+                  "jln_credit": "$new.receipts.rcp_home",
+                  "jln_currency": "$new.receipts.rcp_currency",
+                  "jln_foreign": "-$new.receipts.rcp_amount"
                 }
               }
             ]
@@ -20610,14 +20842,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -20654,7 +20906,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$ivl_lac_fk",
-                  "jln_debit": "$ivl_amount"
+                  "jln_debit": "$ivl_home"
                 }
               },
               {
@@ -20665,15 +20917,17 @@
                 "Values": {
                   "jln_lac_fk": 2200,
                   "jln_txc_fk": "$ivl_txc_fk",
-                  "jln_net": "-$ivl_amount",
-                  "jln_debit": "$ivl_tax"
+                  "jln_net": "-$ivl_home",
+                  "jln_debit": "$ivl_tax_home"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_credit": "$inv_amount"
+                  "jln_credit": "$inv_home",
+                  "jln_currency": "$inv_currency",
+                  "jln_foreign": "-$inv_amount"
                 }
               }
             ]
@@ -20810,7 +21064,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$crl_lac_fk",
-                  "jln_debit": "$crl_amount"
+                  "jln_debit": "$crl_home"
                 }
               },
               {
@@ -20821,8 +21075,8 @@
                 "Values": {
                   "jln_lac_fk": 2200,
                   "jln_txc_fk": "$crl_txc_fk",
-                  "jln_net": "-$crl_amount",
-                  "jln_debit": "$crl_tax"
+                  "jln_net": "-$crl_home",
+                  "jln_debit": "$crl_tax_home"
                 }
               },
               {
@@ -20830,7 +21084,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_credit": "$new.credits.crd_amount"
+                  "jln_credit": "$new.credits.crd_owed_home",
+                  "jln_currency": "$new.credits.crd_currency",
+                  "jln_foreign": "-$new.credits.crd_amount"
                 }
               },
               {
@@ -20847,6 +21103,22 @@
                 "Values": {
                   "jln_lac_fk": 5000,
                   "jln_credit": "$new.credits.crd_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.credits.crd_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.credits.crd_round_down"
                 }
               }
             ]
@@ -20886,14 +21158,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -20940,7 +21232,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_debit": "$new.returns.ret_amount"
+                  "jln_debit": "$new.returns.ret_owed_home",
+                  "jln_currency": "$new.returns.ret_currency",
+                  "jln_foreign": "$new.returns.ret_amount"
                 }
               },
               {
@@ -20990,6 +21284,22 @@
                   "jln_lac_fk": 5100,
                   "jln_debit": "$new.returns.ret_loss"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.returns.ret_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.returns.ret_round_down"
+                }
               }
             ]
           }
@@ -21030,14 +21340,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21055,6 +21385,54 @@
           "Set": {
             "inv_status": "Paid"
           }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.credit_uses.cru_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.credit_uses.cru_date",
+              "jrn_name": "$crd_name",
+              "jrn_cru_fk": "$new.credit_uses"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$new.credit_uses.cru_up",
+                  "jln_currency": "$crd_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.credit_uses.cru_down",
+                  "jln_currency": "$crd_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.credit_uses.cru_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.credit_uses.cru_down"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -21067,6 +21445,54 @@
           "When": "settled",
           "Set": {
             "bil_status": "Paid"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.return_uses.rtu_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.return_uses.rtu_date",
+              "jrn_name": "$ret_name",
+              "jrn_rtu_fk": "$new.return_uses"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.return_uses.rtu_up",
+                  "jln_currency": "$ret_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$new.return_uses.rtu_down",
+                  "jln_currency": "$ret_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.return_uses.rtu_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.return_uses.rtu_down"
+                }
+              }
+            ]
           }
         }
       ]
@@ -21084,7 +21510,7 @@
           "Of": "$quo_opp_fk",
           "When": "open",
           "Set": {
-            "opp_amount": "$quo_subtotal"
+            "opp_amount": "$quo_net_home"
           }
         },
         {
@@ -21137,7 +21563,7 @@
           "Of": "$quo_opp_fk",
           "When": "open",
           "Set": {
-            "opp_amount": "$quo_subtotal"
+            "opp_amount": "$quo_net_home"
           }
         },
         {
@@ -21164,14 +21590,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21205,14 +21651,34 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21238,6 +21704,54 @@
           "Set": {
             "inv_status": "Paid"
           }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.deposit_uses.dpu_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.deposit_uses.dpu_date",
+              "jrn_name": "$pay_acc_fk.acc_name",
+              "jrn_dpu_fk": "$new.deposit_uses"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$new.deposit_uses.dpu_up",
+                  "jln_currency": "$pay_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.deposit_uses.dpu_down",
+                  "jln_currency": "$pay_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.deposit_uses.dpu_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.deposit_uses.dpu_down"
+                }
+              }
+            ]
+          }
         }
       ]
     },
@@ -21250,6 +21764,54 @@
           "When": "settled",
           "Set": {
             "bil_status": "Paid"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.deposit_uses.dpu_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.deposit_uses.dpu_date",
+              "jrn_name": "$pay_sup_fk.sup_name",
+              "jrn_dpu_fk": "$new.deposit_uses"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.deposit_uses.dpu_up",
+                  "jln_currency": "$pay_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$new.deposit_uses.dpu_down",
+                  "jln_currency": "$pay_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.deposit_uses.dpu_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.deposit_uses.dpu_down"
+                }
+              }
+            ]
           }
         }
       ]
@@ -21271,15 +21833,35 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_debit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 1100
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_lac_fk": 1100,
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_credit": "$new.payments.pay_amount",
-                  "jln_lac_fk": "$new.payments.pay_lac_fk"
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21315,15 +21897,35 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_debit": "$new.payments.pay_amount",
-                  "jln_lac_fk": "$new.payments.pay_lac_fk"
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_credit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 2000
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_lac_fk": 2000,
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21359,16 +21961,36 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_debit": "$new.payments.pay_amount",
+                  "jln_debit": "$new.payments.pay_home",
                   "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
-                  "jln_bkl_cleared_fk": "$bkl_id"
+                  "jln_bkl_cleared_fk": "$bkl_id",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_credit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 1100
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_lac_fk": 1100,
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21401,16 +22023,36 @@
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_debit": "$new.payments.pay_amount",
-                  "jln_lac_fk": 2000
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_lac_fk": 2000,
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
-                  "jln_credit": "$new.payments.pay_amount",
+                  "jln_credit": "$new.payments.pay_home",
                   "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
-                  "jln_bkl_cleared_fk": "$bkl_id"
+                  "jln_bkl_cleared_fk": "$bkl_id",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
                 }
               }
             ]
@@ -21445,16 +22087,18 @@
                 "Values": {
                   "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk",
                   "jln_bkl_cleared_fk": "$bkl_id",
-                  "jln_debit": "$bkl_in",
-                  "jln_credit": "$bkl_out"
+                  "jln_debit": "$bkl_in_home",
+                  "jln_credit": "$bkl_out_home",
+                  "jln_currency": "$bkl_currency",
+                  "jln_foreign": "$bkl_amount"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$bkl_lac_booked_fk",
-                  "jln_debit": "$bkl_out",
-                  "jln_credit": "$bkl_in"
+                  "jln_debit": "$bkl_out_home",
+                  "jln_credit": "$bkl_in_home"
                 }
               }
             ]
@@ -21518,7 +22162,9 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_credit": "$bil_amount"
+                  "jln_credit": "$bil_home",
+                  "jln_currency": "$bil_currency",
+                  "jln_foreign": "-$bil_amount"
                 }
               }
             ]
@@ -21587,7 +22233,9 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_debit": "$bil_amount"
+                  "jln_debit": "$bil_home",
+                  "jln_currency": "$bil_currency",
+                  "jln_foreign": "$bil_amount"
                 }
               }
             ]
@@ -21668,14 +22316,14 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2210,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -21708,14 +22356,14 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 2210,
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -22047,7 +22695,9 @@
                 "Into": "posting_lines",
                 "Values": {
                   "jln_lac_fk": 1100,
-                  "jln_debit": "$inv_amount"
+                  "jln_debit": "$inv_home",
+                  "jln_currency": "$inv_currency",
+                  "jln_foreign": "$inv_amount"
                 }
               },
               {
@@ -22057,7 +22707,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$ivl_lac_fk",
-                  "jln_credit": "$ivl_amount"
+                  "jln_credit": "$ivl_home"
                 }
               },
               {
@@ -22068,8 +22718,8 @@
                 "Values": {
                   "jln_lac_fk": 2200,
                   "jln_txc_fk": "$ivl_txc_fk",
-                  "jln_net": "$ivl_amount",
-                  "jln_credit": "$ivl_tax"
+                  "jln_net": "$ivl_home",
+                  "jln_credit": "$ivl_tax_home"
                 }
               }
             ]
@@ -23996,7 +24646,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 2500,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
@@ -24004,7 +24654,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -24087,7 +24737,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1450,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
@@ -24095,7 +24745,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -24123,7 +24773,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
@@ -24131,7 +24781,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1450,
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -24355,7 +25005,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 2510,
-                  "jln_debit": "$new.payments.pay_amount"
+                  "jln_debit": "$new.payments.pay_home"
                 }
               },
               {
@@ -24363,7 +25013,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$new.payments.pay_lac_fk",
-                  "jln_credit": "$new.payments.pay_amount"
+                  "jln_credit": "$new.payments.pay_home"
                 }
               }
             ]
@@ -25272,7 +25922,9 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_credit": "$bil_up"
+                  "jln_credit": "$bil_up",
+                  "jln_currency": "$bil_currency",
+                  "jln_foreign": "-$bil_step"
                 }
               },
               {
@@ -25280,7 +25932,9 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 2000,
-                  "jln_debit": "$bil_down"
+                  "jln_debit": "$bil_down",
+                  "jln_currency": "$bil_currency",
+                  "jln_foreign": "-$bil_step"
                 }
               }
             ]
@@ -25291,6 +25945,112 @@
           "When": "settled",
           "Set": {
             "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "revalue_documents": {
+      "Resource": "company",
+      "On": "revalue",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.revaluations.rvl_moved",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.revaluations.rvl_date",
+              "jrn_name": "$new.revaluations.rvl_name",
+              "jrn_rvl_fk": "$new.revaluations"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "revaluation_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$rvn_lac_fk",
+                  "jln_currency": "$rvn_currency",
+                  "jln_debit": "$rvn_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "revaluation_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$rvn_lac_fk",
+                  "jln_currency": "$rvn_currency",
+                  "jln_credit": "$rvn_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7150,
+                  "jln_credit": "$new.revaluations.rvl_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7150,
+                  "jln_debit": "$new.revaluations.rvl_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.revaluations.rvl_moved",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.revaluations.rvl_back",
+              "jrn_name": "$new.revaluations.rvl_name",
+              "jrn_rvl_fk": "$new.revaluations"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "revaluation_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$rvn_lac_fk",
+                  "jln_currency": "$rvn_currency",
+                  "jln_credit": "$rvn_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "revaluation_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$rvn_lac_fk",
+                  "jln_currency": "$rvn_currency",
+                  "jln_debit": "$rvn_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7150,
+                  "jln_debit": "$new.revaluations.rvl_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7150,
+                  "jln_credit": "$new.revaluations.rvl_down"
+                }
+              }
+            ]
           }
         }
       ]
@@ -26867,6 +27627,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_enter_bill"
+    },
+    "revalue": {
+      "question": "Revalue open amounts in other currencies",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_revalue"
     }
   },
   "Stewards": {
@@ -29976,6 +30742,49 @@
         "csp_active",
         "csp_note"
       ]
+    },
+    "rates": {
+      "Named": "{rte_currency} from {rte_from}",
+      "List": [
+        "rte_currency",
+        "rte_from",
+        "rte_worth",
+        "rte_note"
+      ],
+      "Columns": [
+        "rte_currency",
+        "rte_from",
+        "rte_worth",
+        "rte_note"
+      ]
+    },
+    "revaluations": {
+      "Title": "rvl_name",
+      "State": "rvl_status",
+      "Value": "rvl_result",
+      "List": [
+        "rvl_name",
+        "rvl_date",
+        "rvl_up",
+        "rvl_down",
+        "rvl_result"
+      ],
+      "Totals": [
+        "rvl_up",
+        "rvl_down",
+        "rvl_result"
+      ]
+    },
+    "revaluation_lines": {
+      "Columns": [
+        "rvn_lac_fk",
+        "rvn_currency",
+        "rvn_foreign",
+        "rvn_home",
+        "rvn_worth",
+        "rvn_value",
+        "rvn_change"
+      ]
     }
   },
   "Quality": {
@@ -32133,6 +32942,11 @@
       "Position": "bdl_position",
       "Minimum": 1,
       "Maximum": 100
+    },
+    "revaluation_lines": {
+      "Parent": "revaluations",
+      "Link": "rvn_rvl_fk",
+      "Position": "rvn_position"
     }
   },
   "Records": {
@@ -32315,6 +33129,18 @@
         "lac_id": 1270,
         "lac_name": "Freight and duty to spread",
         "lac_type": "Asset",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 7100,
+        "lac_name": "Exchange gains and losses",
+        "lac_type": "Income",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 7150,
+        "lac_name": "Exchange results on open amounts",
+        "lac_type": "Income",
         "lac_direct": false
       }
     ],
@@ -32774,7 +33600,8 @@
           "Amount": "pay_amount",
           "Label": "Refund"
         }
-      ]
+      ],
+      "Currency": "acc_currency"
     },
     "payable": {
       "Description": "Bills, payments, returns and refunds of one supplier.",
@@ -32823,7 +33650,8 @@
           "Amount": "pay_amount",
           "Label": "Refund"
         }
-      ]
+      ],
+      "Currency": "sup_currency"
     }
   },
   "Suggestions": {
@@ -32842,7 +33670,7 @@
         {
           "Resource": "posting_lines",
           "Scope": "uncleared",
-          "Amount": "jln_change",
+          "Amount": "jln_own",
           "Date": "jln_jrn_fk.jrn_date",
           "Names": [
             "jln_jrn_fk.jrn_name",
@@ -33046,6 +33874,7 @@
       "Label": "Import suppliers",
       "Fields": [
         "sup_name",
+        "sup_currency",
         "sup_category",
         "sup_city",
         "sup_address",
@@ -33140,6 +33969,7 @@
       "Label": "Import customers",
       "Fields": [
         "acc_name",
+        "acc_currency",
         "acc_industry",
         "acc_city",
         "acc_address",
@@ -33569,6 +34399,36 @@
           "Supplier SKU"
         ]
       }
+    },
+    "rates": {
+      "Label": "Import exchange rates",
+      "Fields": [
+        "rte_currency",
+        "rte_from",
+        "rte_worth",
+        "rte_note"
+      ],
+      "Key": [
+        "rte_currency",
+        "rte_from"
+      ],
+      "Names": {
+        "rte_currency": [
+          "Code",
+          "Currency code"
+        ],
+        "rte_from": [
+          "Date",
+          "Day"
+        ],
+        "rte_worth": [
+          "Rate",
+          "Value"
+        ],
+        "rte_note": [
+          "Source"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -33585,7 +34445,8 @@
         "Date": "inv_issued",
         "Due": "inv_due",
         "Next": "inv_next",
-        "Scope": "open"
+        "Scope": "open",
+        "Value": "inv_balance_home"
       },
       "Plan": {
         "Link": "inv_ter_fk",
@@ -33593,7 +34454,8 @@
         "Share": "tel_share",
         "Days": "tel_days",
         "MonthEnd": "tel_month_end"
-      }
+      },
+      "Value": "ivp_open_home"
     },
     "bill_parts": {
       "Link": "blp_bil_fk",
@@ -33608,7 +34470,8 @@
         "Date": "bil_date",
         "Due": "bil_due",
         "Next": "bil_next",
-        "Scope": "open"
+        "Scope": "open",
+        "Value": "bil_balance_home"
       },
       "Plan": {
         "Link": "bil_ter_fk",
@@ -33616,7 +34479,8 @@
         "Share": "tel_share",
         "Days": "tel_days",
         "MonthEnd": "tel_month_end"
-      }
+      },
+      "Value": "blp_open_home"
     }
   },
   "Inbox": {
@@ -34700,20 +35564,20 @@
         "Label": "To collect",
         "Resource": "invoices",
         "Scope": "open",
-        "Sum": "inv_balance"
+        "Sum": "inv_balance_home"
       },
       {
         "Label": "Overdue from customers",
         "Resource": "invoices",
         "Scope": "overdue",
-        "Sum": "inv_balance",
+        "Sum": "inv_balance_home",
         "Alert": true
       },
       {
         "Label": "To pay",
         "Resource": "bills",
         "Scope": "open",
-        "Sum": "bil_balance"
+        "Sum": "bil_balance_home"
       },
       {
         "Label": "Below reorder level",
@@ -34727,13 +35591,13 @@
         "Label": "To collect",
         "Resource": "invoices",
         "Scope": "open",
-        "Sum": "inv_balance"
+        "Sum": "inv_balance_home"
       },
       {
         "Label": "Overdue from customers",
         "Resource": "invoices",
         "Scope": "overdue",
-        "Sum": "inv_balance",
+        "Sum": "inv_balance_home",
         "Alert": true
       },
       {
@@ -34745,7 +35609,7 @@
         "Label": "To pay",
         "Resource": "bills",
         "Scope": "open",
-        "Sum": "bil_balance"
+        "Sum": "bil_balance_home"
       },
       {
         "Label": "Projects to invoice",
@@ -34757,7 +35621,7 @@
         "Label": "Overdue to suppliers",
         "Resource": "bills",
         "Scope": "overdue",
-        "Sum": "bil_balance",
+        "Sum": "bil_balance_home",
         "Alert": true
       },
       {
@@ -34812,26 +35676,26 @@
         "Label": "Waiting for an answer",
         "Resource": "quotes",
         "Scope": "open",
-        "Sum": "quo_amount"
+        "Sum": "quo_home"
       },
       {
         "Label": "Expired",
         "Resource": "quotes",
         "Scope": "expired",
-        "Sum": "quo_amount",
+        "Sum": "quo_home",
         "Alert": true
       },
       {
         "Label": "Orders to book",
         "Resource": "orders",
         "Scope": "draft",
-        "Sum": "sor_amount"
+        "Sum": "sor_home"
       },
       {
         "Label": "Waiting for release",
         "Resource": "orders",
         "Scope": "booked",
-        "Sum": "sor_amount"
+        "Sum": "sor_home"
       }
     ],
     "fulfillment": [
@@ -34873,13 +35737,13 @@
         "Label": "To approve",
         "Resource": "purchases",
         "Scope": "requested",
-        "Sum": "pur_amount"
+        "Sum": "pur_home"
       },
       {
         "Label": "On the way",
         "Resource": "purchases",
         "Scope": "approved",
-        "Sum": "pur_amount"
+        "Sum": "pur_home"
       },
       {
         "Label": "Below reorder level",
@@ -34892,7 +35756,7 @@
         "Label": "Supplier credits",
         "Resource": "returns",
         "Scope": "to_receive",
-        "Sum": "ret_balance"
+        "Sum": "ret_balance_home"
       },
       {
         "Label": "With suppliers for work",
@@ -36263,7 +37127,8 @@
       "leave_types",
       "expense_categories",
       "tax_codes",
-      "calendars"
+      "calendars",
+      "rates"
     ],
     "Only": {
       "employees": "here"
@@ -36531,7 +37396,7 @@
           "Resource": "invoice_lines",
           "Date": "ivl_inv_fk.inv_issued",
           "Sums": {
-            "net": "ivl_amount",
+            "net": "ivl_home",
             "quantity": "ivl_quantity",
             "cost": "ivl_cost"
           },
@@ -36548,7 +37413,7 @@
           "Resource": "credit_lines",
           "Date": "crl_crd_fk.crd_date",
           "Sums": {
-            "net": "-crl_amount",
+            "net": "-crl_home",
             "quantity": "-crl_quantity",
             "cost": "-crl_cost"
           },
@@ -36736,7 +37601,7 @@
           "Label": "Open invoices",
           "Resource": "invoice_parts",
           "Scope": "to_pay",
-          "Amount": "ivp_open",
+          "Amount": "ivp_open_home",
           "Date": "ivp_due",
           "Late": true,
           "Party": "ivp_acc_fk"
@@ -36746,7 +37611,7 @@
           "Label": "Orders to deliver",
           "Resource": "orders",
           "Scope": "to_invoice",
-          "Amount": "sor_open",
+          "Amount": "sor_open_home",
           "Date": "sor_due",
           "Terms": "sor_ter_fk",
           "Plan": "invoice_parts",
@@ -36758,7 +37623,7 @@
           "Label": "Recurring invoices",
           "Resource": "recurring_invoices",
           "Scope": "active",
-          "Amount": "rin_amount",
+          "Amount": "rin_home",
           "Date": "rin_next",
           "Terms": "rin_ter_fk",
           "Plan": "invoice_parts",
@@ -36791,7 +37656,7 @@
           "Label": "Open bills",
           "Resource": "bill_parts",
           "Scope": "to_pay",
-          "Amount": "blp_open",
+          "Amount": "blp_open_home",
           "Date": "blp_due",
           "Out": true,
           "Party": "blp_sup_fk"
@@ -36801,7 +37666,7 @@
           "Label": "Approved purchases",
           "Resource": "purchases",
           "Scope": "approved",
-          "Amount": "pur_open",
+          "Amount": "pur_open_home",
           "Date": "pur_due",
           "Terms": "pur_ter_fk",
           "Plan": "bill_parts",
@@ -36813,7 +37678,7 @@
           "Label": "Recurring bills",
           "Resource": "recurring_bills",
           "Scope": "active",
-          "Amount": "rbl_amount",
+          "Amount": "rbl_home",
           "Date": "rbl_next",
           "Terms": "rbl_ter_fk",
           "Plan": "bill_parts",

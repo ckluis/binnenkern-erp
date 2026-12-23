@@ -56,11 +56,11 @@ func (a *suite) receivablesAgree() {
 	due := 0.0
 	for _, x := range invoices {
 		if x["inv_status"] != "Void" {
-			due += x["inv_balance"].(float64)
+			due += x["inv_balance_home"].(float64)
 		}
 	}
 	for _, x := range credits {
-		due -= x["crd_balance"].(float64)
+		due -= x["crd_balance_home"].(float64)
 	}
 	for _, l := range lines {
 		if l["jln_lac_fk"] == 1100.0 {

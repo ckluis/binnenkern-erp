@@ -46,7 +46,7 @@ func (a *suite) balancesAgree() {
 			for _, d := range docs {
 				if d[x.party] == party[x.id] && d[x.status] == "Open" {
 					want += d[x.balance].(float64)
-					all += d[x.balance].(float64)
+					all += d[x.balance+"_home"].(float64)
 				}
 			}
 			for _, c := range credits {

@@ -54,6 +54,41 @@
         "limit": 160
       },
       {
+        "name": "acc_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of quotes, orders and invoices for this customer. It stays once there are any.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD"
+      },
+      {
         "key": "industry",
         "name": "acc_industry",
         "type": "string",
@@ -139,9 +174,9 @@
         "type": "number",
         "description": "How much this customer can owe, with orders that are not delivered yet. Empty means no limit, and 0 means that they pay first.",
         "minimum": 0,
-        "unit": "USD",
         "derived": true,
-        "optional": true
+        "optional": true,
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_limit_note",
@@ -260,7 +295,7 @@
         "type": "number",
         "description": "What this customer still has to pay.",
         "formula": "sum(inv_balance, open)",
-        "unit": "USD"
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_ordered",
@@ -269,7 +304,7 @@
         "description": "Booked orders that no invoice covers yet, with tax.",
         "formula": "sum(sor_open, committed)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_ahead",
@@ -277,7 +312,7 @@
         "type": "number",
         "description": "Deposits and credit notes that are not used yet.",
         "formula": "sum(pay_left) + sum(crd_balance)",
-        "unit": "USD"
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_used",
@@ -286,7 +321,7 @@
         "description": "Open invoices and orders, less what was paid in advance.",
         "formula": "max(acc_owed + acc_ordered - acc_ahead, 0)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_excess",
@@ -295,7 +330,7 @@
         "description": "How far this customer is above the credit limit.",
         "formula": "max(acc_used - acc_limit, 0) * given(acc_limit)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "acc_currency"
       },
       {
         "name": "acc_held",
@@ -991,6 +1026,40 @@
         ]
       },
       {
+        "name": "lac_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Only for a bank account in another currency. Leave it empty for the currency of the books.",
+        "enum": [
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "optional": true
+      },
+      {
         "name": "lac_direct",
         "label": "Cost of sales",
         "type": "boolean",
@@ -1121,6 +1190,82 @@
         "minimum": 0,
         "maximum": 100,
         "default": 0
+      }
+    ]
+  },
+  {
+    "route": "rates",
+    "table": "exchange_rate_rte",
+    "fields": [
+      {
+        "name": "rte_id",
+        "label": "Exchange rate ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rte_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rte_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency that the rate is for.",
+        "enum": [
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ]
+      },
+      {
+        "name": "rte_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day the rate counts. It counts until the next one.",
+        "default": "$today",
+        "within": [
+          "rte_currency"
+        ]
+      },
+      {
+        "name": "rte_worth",
+        "label": "Rate",
+        "type": "number",
+        "description": "What one unit is worth in the currency of the books, such as 1.08 US dollars for a euro.",
+        "minimum": 1e-08
+      },
+      {
+        "name": "rte_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Where the rate comes from.",
+        "limit": 160,
+        "optional": true
       }
     ]
   },
@@ -1584,6 +1729,41 @@
         "unique": true
       },
       {
+        "name": "sup_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of prices, purchases and bills of this supplier. It stays once there are any.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD"
+      },
+      {
         "name": "sup_category",
         "label": "Category",
         "type": "string",
@@ -1667,6 +1847,43 @@
         "description": "What the price is for."
       },
       {
+        "name": "spr_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "spr_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "spr_least",
         "label": "From quantity",
         "type": "number",
@@ -1685,7 +1902,7 @@
         "type": "number",
         "description": "What one unit costs us.",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "spr_currency"
       },
       {
         "name": "spr_code",
@@ -1851,6 +2068,70 @@
         "default": "$today"
       },
       {
+        "name": "quo_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "quo_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "quo_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "quo_currency"
+          },
+          "latest": {
+            "rte_from": "quo_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "quo_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "quo_currency",
+        "from": "quo_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "quo_until",
         "label": "Valid until",
         "type": "date",
@@ -1919,27 +2200,47 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Sum of the quoted lines before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(qul_amount)"
+        "formula": "sum(qul_amount)",
+        "currencyField": "quo_currency",
+        "home": "quo_net_home"
       },
       {
         "name": "quo_tax",
         "label": "Sales tax",
         "type": "number",
         "description": "Sum of the tax on the quoted lines.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(qul_tax)"
+        "formula": "sum(qul_tax)",
+        "currencyField": "quo_currency"
       },
       {
         "name": "quo_amount",
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus sales tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "quo_subtotal + quo_tax"
+        "formula": "quo_subtotal + quo_tax",
+        "currencyField": "quo_currency",
+        "home": "quo_home"
+      },
+      {
+        "name": "quo_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(qul_home)",
+        "minimum": 0
+      },
+      {
+        "name": "quo_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "quo_net_home + sum(qul_tax_home)",
+        "minimum": 0
       }
     ]
   },
@@ -1970,6 +2271,53 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the line on the document."
+      },
+      {
+        "name": "qul_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "qul_quo_fk.quo_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "qul_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "qul_currency",
+        "follows": "qul_quo_fk.quo_worth",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "qul_prd_fk",
@@ -2056,9 +2404,9 @@
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
-        "unit": "USD",
         "minimum": 0,
-        "from": "qul_prc_fk.prc_price, qul_prd_fk.prd_price"
+        "from": "qul_prc_fk.prc_price, qul_prd_fk.prd_price",
+        "currencyField": "qul_currency"
       },
       {
         "name": "qul_discount",
@@ -2110,18 +2458,38 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times price less discount, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "qul_quantity * qul_price * (100 - qul_discount) / 100"
+        "formula": "qul_quantity * qul_price * (100 - qul_discount) / 100",
+        "currencyField": "qul_currency",
+        "home": "qul_home"
       },
       {
         "name": "qul_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sales tax on the line amount.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "qul_amount * qul_rate / 100"
+        "formula": "qul_amount * qul_rate / 100",
+        "currencyField": "qul_currency",
+        "home": "qul_tax_home"
+      },
+      {
+        "name": "qul_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "qul_amount * qul_worth",
+        "minimum": 0
+      },
+      {
+        "name": "qul_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "qul_tax * qul_worth",
+        "minimum": 0
       }
     ]
   },
@@ -2338,6 +2706,70 @@
         "default": "$today"
       },
       {
+        "name": "sor_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "sor_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "sor_currency"
+          },
+          "latest": {
+            "rte_from": "sor_booked"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "sor_currency",
+        "from": "sor_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "sor_due",
         "label": "Promised for",
         "type": "date",
@@ -2399,27 +2831,47 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Sum of the order lines before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(sol_amount)"
+        "formula": "sum(sol_amount)",
+        "currencyField": "sor_currency",
+        "home": "sor_net_home"
       },
       {
         "name": "sor_tax",
         "label": "Sales tax",
         "type": "number",
         "description": "Sum of the tax on the order lines.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(sol_tax)"
+        "formula": "sum(sol_tax)",
+        "currencyField": "sor_currency"
       },
       {
         "name": "sor_amount",
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus sales tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sor_subtotal + sor_tax"
+        "formula": "sor_subtotal + sor_tax",
+        "currencyField": "sor_currency",
+        "home": "sor_home"
+      },
+      {
+        "name": "sor_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(sol_home)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "sor_net_home + sum(sol_tax_home)",
+        "minimum": 0
       },
       {
         "name": "sor_open",
@@ -2428,7 +2880,17 @@
         "description": "The part of the order that no invoice covers yet, with tax.",
         "formula": "sum(sol_open)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sor_currency",
+        "home": "sor_open_home"
+      },
+      {
+        "name": "sor_open_home",
+        "label": "To deliver, in the books",
+        "type": "number",
+        "description": "What is still to deliver, in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(sol_open_home)",
+        "minimum": 0
       },
       {
         "name": "sor_over",
@@ -2550,6 +3012,53 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the line on the document."
+      },
+      {
+        "name": "sol_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "sol_sor_fk.sor_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sol_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "sol_currency",
+        "follows": "sol_sor_fk.sor_worth",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "sol_prd_fk",
@@ -2705,9 +3214,9 @@
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
-        "unit": "USD",
         "minimum": 0,
-        "from": "sol_prc_fk.prc_price, sol_prd_fk.prd_price"
+        "from": "sol_prc_fk.prc_price, sol_prd_fk.prd_price",
+        "currencyField": "sol_currency"
       },
       {
         "name": "sol_discount",
@@ -2759,18 +3268,38 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times price less discount, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sol_quantity * sol_price * (100 - sol_discount) / 100"
+        "formula": "sol_quantity * sol_price * (100 - sol_discount) / 100",
+        "currencyField": "sol_currency",
+        "home": "sol_home"
       },
       {
         "name": "sol_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sales tax on the line amount.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sol_amount * sol_rate / 100"
+        "formula": "sol_amount * sol_rate / 100",
+        "currencyField": "sol_currency",
+        "home": "sol_tax_home"
+      },
+      {
+        "name": "sol_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "sol_amount * sol_worth",
+        "minimum": 0
+      },
+      {
+        "name": "sol_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "sol_tax * sol_worth",
+        "minimum": 0
       },
       {
         "name": "sol_delivered",
@@ -2795,7 +3324,17 @@
         "description": "What the customer still has to receive, with tax.",
         "formula": "(sol_amount + sol_tax) * ratio(sol_remaining, sol_quantity)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sol_currency",
+        "home": "sol_open_home"
+      },
+      {
+        "name": "sol_open_home",
+        "label": "To deliver, in the books",
+        "type": "number",
+        "description": "What is still to deliver, in the currency of the books.",
+        "unit": "USD",
+        "formula": "(sol_home + sol_tax_home) * ratio(sol_remaining, sol_quantity)",
+        "minimum": 0
       },
       {
         "name": "sol_reserved",
@@ -3141,7 +3680,10 @@
         "type": "integer",
         "description": "Agreement that made this invoice.",
         "optional": true,
-        "derived": true
+        "derived": true,
+        "agrees": {
+          "inv_currency": "rin_currency"
+        }
       },
       {
         "name": "inv_prj_fk",
@@ -3184,6 +3726,70 @@
         "type": "date",
         "description": "Invoice date. It is also the accounting date.",
         "default": "$today"
+      },
+      {
+        "name": "inv_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "inv_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "inv_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "inv_currency"
+          },
+          "latest": {
+            "rte_from": "inv_issued"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "inv_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "inv_currency",
+        "from": "inv_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
       },
       {
         "name": "inv_due",
@@ -3232,9 +3838,10 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Sum of the invoice lines before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(ivl_amount)"
+        "formula": "sum(ivl_amount)",
+        "currencyField": "inv_currency",
+        "home": "inv_net_home"
       },
       {
         "name": "inv_net",
@@ -3249,18 +3856,47 @@
         "label": "Sales tax",
         "type": "number",
         "description": "Sum of the tax on the invoice lines.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(ivl_tax)"
+        "formula": "sum(ivl_tax)",
+        "currencyField": "inv_currency",
+        "home": "inv_tax_home"
       },
       {
         "name": "inv_amount",
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus sales tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "inv_subtotal + inv_tax"
+        "formula": "inv_subtotal + inv_tax",
+        "currencyField": "inv_currency",
+        "home": "inv_home"
+      },
+      {
+        "name": "inv_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(ivl_home)",
+        "minimum": 0
+      },
+      {
+        "name": "inv_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(ivl_tax_home)",
+        "minimum": 0
+      },
+      {
+        "name": "inv_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "inv_net_home + inv_tax_home",
+        "minimum": 0
       },
       {
         "name": "inv_spread",
@@ -3278,16 +3914,16 @@
         "description": "Income that counts at once.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "max(0, inv_subtotal - inv_spread)"
+        "formula": "max(0, inv_net_home - inv_spread)"
       },
       {
         "name": "inv_paid",
         "label": "Paid",
         "type": "number",
         "description": "Sum of recorded payments.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)",
+        "currencyField": "inv_currency"
       },
       {
         "name": "inv_credited",
@@ -3295,26 +3931,45 @@
         "type": "number",
         "description": "Part of the credit notes that was taken off this invoice.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "sum(crd_applied)"
+        "formula": "sum(crd_applied)",
+        "currencyField": "inv_currency"
       },
       {
         "name": "inv_used",
         "label": "Paid with credit",
         "type": "number",
         "description": "Credit from other invoices used to pay this one.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(cru_amount)"
+        "formula": "sum(cru_amount)",
+        "currencyField": "inv_currency"
       },
       {
         "name": "inv_balance",
         "label": "Balance due",
         "type": "number",
         "description": "Total less payments, credit notes and credit used.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "inv_amount - inv_paid - inv_credited - inv_used"
+        "formula": "inv_amount - inv_paid - inv_credited - inv_used",
+        "currencyField": "inv_currency",
+        "home": "inv_balance_home"
+      },
+      {
+        "name": "inv_settled_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Part of the value in the books that payments and credits took away.",
+        "unit": "USD",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home) + sum(cru_home)",
+        "minimum": 0
+      },
+      {
+        "name": "inv_balance_home",
+        "label": "Open, in the books",
+        "type": "number",
+        "description": "What is open at the exchange rate of the invoice, in the currency of the books.",
+        "unit": "USD",
+        "formula": "inv_home - inv_settled_home",
+        "minimum": 0
       },
       {
         "name": "inv_next",
@@ -3322,8 +3977,8 @@
         "type": "number",
         "description": "What is open on the first instalment that is not paid yet.",
         "optional": true,
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "inv_currency"
       },
       {
         "name": "inv_left",
@@ -3370,6 +4025,53 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the line on the document."
+      },
+      {
+        "name": "ivl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "ivl_inv_fk.inv_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "ivl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "ivl_currency",
+        "follows": "ivl_inv_fk.inv_worth",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "ivl_prd_fk",
@@ -3482,9 +4184,9 @@
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
-        "unit": "USD",
         "minimum": 0,
-        "from": "ivl_prc_fk.prc_price, ivl_prd_fk.prd_price"
+        "from": "ivl_prc_fk.prc_price, ivl_prd_fk.prd_price",
+        "currencyField": "ivl_currency"
       },
       {
         "name": "ivl_discount",
@@ -3536,18 +4238,38 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times price less discount, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "ivl_quantity * ivl_price * (100 - ivl_discount) / 100"
+        "formula": "ivl_quantity * ivl_price * (100 - ivl_discount) / 100",
+        "currencyField": "ivl_currency",
+        "home": "ivl_home"
       },
       {
         "name": "ivl_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sales tax on the line amount.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "ivl_amount * ivl_rate / 100"
+        "formula": "ivl_amount * ivl_rate / 100",
+        "currencyField": "ivl_currency",
+        "home": "ivl_tax_home"
+      },
+      {
+        "name": "ivl_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "ivl_amount * ivl_worth",
+        "minimum": 0
+      },
+      {
+        "name": "ivl_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "ivl_tax * ivl_worth",
+        "minimum": 0
       },
       {
         "name": "ivl_stocked",
@@ -3606,15 +4328,15 @@
         "type": "number",
         "description": "Credited so far before tax.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "sum(crl_amount)"
+        "formula": "sum(crl_amount)",
+        "currencyField": "ivl_currency"
       },
       {
         "name": "ivl_net",
         "label": "Left after credit",
         "type": "number",
         "description": "Amount less what was credited.",
-        "formula": "ivl_amount - ivl_credited_net",
+        "formula": "ivl_home - ivl_credited_home",
         "unit": "USD"
       },
       {
@@ -3623,8 +4345,27 @@
         "type": "number",
         "description": "Tax credited so far.",
         "minimum": 0,
+        "formula": "sum(crl_tax)",
+        "currencyField": "ivl_currency",
+        "home": "ivl_credited_tax_home"
+      },
+      {
+        "name": "ivl_credited_home",
+        "label": "Credited net, in the books",
+        "type": "number",
+        "description": "Net amount on credit notes in the currency of the books.",
         "unit": "USD",
-        "formula": "sum(crl_tax)"
+        "formula": "sum(crl_home)",
+        "minimum": 0
+      },
+      {
+        "name": "ivl_credited_tax_home",
+        "label": "Credited tax, in the books",
+        "type": "number",
+        "description": "Tax on credit notes in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(crl_tax_home)",
+        "minimum": 0
       }
     ]
   },
@@ -3686,6 +4427,70 @@
         "default": "Month"
       },
       {
+        "name": "rin_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rin_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rin_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "rin_currency"
+          },
+          "latest": {
+            "rte_from": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rin_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "rin_currency",
+        "from": "rin_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "rin_next",
         "label": "Next invoice",
         "type": "date",
@@ -3739,8 +4544,8 @@
         "type": "number",
         "description": "Sum of the lines before tax.",
         "formula": "sum(rnl_amount)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rin_currency"
       },
       {
         "name": "rin_tax",
@@ -3748,8 +4553,8 @@
         "type": "number",
         "description": "Sum of the tax on every line.",
         "formula": "sum(rnl_tax)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rin_currency"
       },
       {
         "name": "rin_amount",
@@ -3757,7 +4562,17 @@
         "type": "number",
         "description": "Subtotal plus sales tax of one invoice.",
         "formula": "rin_subtotal + rin_tax",
+        "minimum": 0,
+        "currencyField": "rin_currency",
+        "home": "rin_home"
+      },
+      {
+        "name": "rin_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books, at the rate of the last change.",
         "unit": "USD",
+        "formula": "rin_amount * rin_worth",
         "minimum": 0
       },
       {
@@ -3766,8 +4581,8 @@
         "type": "number",
         "description": "Total of the issued invoices of this agreement.",
         "formula": "sum(inv_amount, issued)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rin_currency"
       }
     ]
   },
@@ -3800,6 +4615,53 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "rnl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rnl_rin_fk.rin_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rnl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "rnl_currency",
+        "follows": "rnl_rin_fk.rin_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rnl_prd_fk",
         "label": "Service",
         "type": "integer",
@@ -3828,9 +4690,9 @@
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
-        "unit": "USD",
         "minimum": 0,
-        "from": "rnl_prd_fk.prd_price"
+        "from": "rnl_prd_fk.prd_price",
+        "currencyField": "rnl_currency"
       },
       {
         "name": "rnl_discount",
@@ -3873,18 +4735,18 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times price less discount, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rnl_quantity * rnl_price * (100 - rnl_discount) / 100"
+        "formula": "rnl_quantity * rnl_price * (100 - rnl_discount) / 100",
+        "currencyField": "rnl_currency"
       },
       {
         "name": "rnl_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sales tax on the line amount.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rnl_amount * rnl_rate / 100"
+        "formula": "rnl_amount * rnl_rate / 100",
+        "currencyField": "rnl_currency"
       }
     ]
   },
@@ -3946,20 +4808,68 @@
         "description": "Last day to pay this instalment without being late."
       },
       {
+        "name": "ivp_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "ivp_inv_fk.inv_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "ivp_amount",
         "label": "Amount",
         "type": "number",
         "description": "Part of the document total.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "ivp_currency"
       },
       {
         "name": "ivp_open",
         "label": "Still due",
         "type": "number",
         "description": "What is not paid or credited yet. Payments cover the earliest instalment first.",
+        "minimum": 0,
+        "currencyField": "ivp_currency",
+        "home": "ivp_open_home"
+      },
+      {
+        "name": "ivp_open_home",
+        "label": "Open, in the books",
+        "type": "number",
+        "description": "What is open in the currency of the books.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0,
+        "was": "ivp_open"
       },
       {
         "name": "ivp_reminders",
@@ -4009,7 +4919,10 @@
         "label": "Invoice",
         "type": "integer",
         "description": "Invoice that the credit note corrects.",
-        "key": "invoice"
+        "key": "invoice",
+        "agrees": {
+          "crd_currency": "inv_currency"
+        }
       },
       {
         "name": "crd_acc_fk",
@@ -4034,6 +4947,51 @@
         "default": "$today"
       },
       {
+        "name": "crd_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "crd_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crd_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "Exchange rate of the invoice.",
+        "rate": "crd_currency",
+        "from": "crd_inv_fk.inv_worth"
+      },
+      {
         "name": "crd_reason",
         "label": "Reason",
         "type": "string",
@@ -4046,8 +5004,9 @@
         "type": "number",
         "description": "Sum of the credited lines before tax.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "sum(crl_amount)"
+        "formula": "sum(crl_amount)",
+        "currencyField": "crd_currency",
+        "home": "crd_net_home"
       },
       {
         "name": "crd_tax",
@@ -4055,8 +5014,8 @@
         "type": "number",
         "description": "Sum of the tax on the credited lines.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "sum(crl_tax)"
+        "formula": "sum(crl_tax)",
+        "currencyField": "crd_currency"
       },
       {
         "name": "crd_amount",
@@ -4064,8 +5023,27 @@
         "type": "number",
         "description": "Subtotal plus sales tax.",
         "minimum": 0,
+        "formula": "crd_subtotal + crd_tax",
+        "currencyField": "crd_currency",
+        "home": "crd_home"
+      },
+      {
+        "name": "crd_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
         "unit": "USD",
-        "formula": "crd_subtotal + crd_tax"
+        "formula": "sum(crl_home)",
+        "minimum": 0
+      },
+      {
+        "name": "crd_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "crd_net_home + sum(crl_tax_home)",
+        "minimum": 0
       },
       {
         "name": "crd_open",
@@ -4073,8 +5051,19 @@
         "type": "number",
         "description": "Balance of the invoice just before this credit note.",
         "minimum": 0,
+        "default": 0,
+        "currencyField": "crd_currency",
+        "home": "crd_open_home"
+      },
+      {
+        "name": "crd_open_home",
+        "label": "Open on the invoice before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
         "unit": "USD",
-        "default": 0
+        "minimum": 0,
+        "default": 0,
+        "was": "crd_open"
       },
       {
         "name": "crd_applied",
@@ -4082,8 +5071,9 @@
         "type": "number",
         "description": "Part of the credit that lowers what the customer still has to pay.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "min(crd_amount, crd_open)"
+        "formula": "min(crd_amount, crd_open)",
+        "currencyField": "crd_currency",
+        "home": "crd_applied_home"
       },
       {
         "name": "crd_refunded",
@@ -4091,17 +5081,17 @@
         "type": "number",
         "description": "Sum of the refunds sent to the customer.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "sum(pay_amount)"
+        "formula": "sum(pay_amount)",
+        "currencyField": "crd_currency"
       },
       {
         "name": "crd_used",
         "label": "Used on invoices",
         "type": "number",
         "description": "The part that paid other invoices.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(cru_amount)"
+        "formula": "sum(cru_amount)",
+        "currencyField": "crd_currency"
       },
       {
         "name": "crd_balance",
@@ -4109,8 +5099,72 @@
         "type": "number",
         "description": "What the customer can still get back or use on an invoice.",
         "minimum": 0,
+        "formula": "crd_amount - crd_applied - crd_refunded - crd_used",
+        "currencyField": "crd_currency",
+        "home": "crd_balance_home"
+      },
+      {
+        "name": "crd_applied_home",
+        "label": "Taken off the invoice, in the books",
+        "type": "number",
+        "description": "Value in the books that this took off the invoice.",
         "unit": "USD",
-        "formula": "crd_amount - crd_applied - crd_refunded - crd_used"
+        "formula": "ratio(crd_open_home * crd_applied, crd_open)",
+        "minimum": 0
+      },
+      {
+        "name": "crd_rest_home",
+        "label": "Left at first, in the books",
+        "type": "number",
+        "description": "Value in the books of what the invoice did not need.",
+        "unit": "USD",
+        "formula": "ratio(crd_home * (crd_amount - crd_applied), crd_amount)",
+        "minimum": 0
+      },
+      {
+        "name": "crd_owed_home",
+        "label": "Moved on the account, in the books",
+        "type": "number",
+        "description": "What this moved on the account of the other party in the books.",
+        "unit": "USD",
+        "formula": "crd_applied_home + crd_rest_home",
+        "minimum": 0
+      },
+      {
+        "name": "crd_round",
+        "label": "Rounding",
+        "type": "number",
+        "description": "Cents that rounding leaves between two currencies.",
+        "unit": "USD",
+        "formula": "crd_home - crd_owed_home",
+        "signed": true
+      },
+      {
+        "name": "crd_round_up",
+        "label": "Rounding up",
+        "type": "number",
+        "description": "Cents that rounding leaves over.",
+        "unit": "USD",
+        "formula": "max(crd_round, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "crd_round_down",
+        "label": "Rounding down",
+        "type": "number",
+        "description": "Cents that rounding takes.",
+        "unit": "USD",
+        "formula": "max(0 - crd_round, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "crd_balance_home",
+        "label": "Left, in the books",
+        "type": "number",
+        "description": "What is left in the currency of the books.",
+        "unit": "USD",
+        "formula": "crd_rest_home - sum(pay_direct_home) - sum(cru_used_home)",
+        "minimum": 0
       },
       {
         "name": "crd_cost",
@@ -4152,10 +5206,60 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "crl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "crl_crd_fk.crd_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "crl_currency",
+        "follows": "crl_crd_fk.crd_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "crl_ivl_fk",
         "label": "Invoice line",
         "type": "integer",
-        "description": "The invoice line this credit corrects."
+        "description": "The invoice line this credit corrects.",
+        "agrees": {
+          "crl_currency": "ivl_currency"
+        }
       },
       {
         "name": "crl_dll_fk",
@@ -4216,7 +5320,7 @@
         "type": "number",
         "description": "Price of one unit on the invoice.",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "crl_currency"
       },
       {
         "name": "crl_discount",
@@ -4273,7 +5377,7 @@
         "description": "Amount on earlier credit notes, before tax.",
         "minimum": 0,
         "default": 0,
-        "unit": "USD"
+        "currencyField": "crl_currency"
       },
       {
         "name": "crl_tax_before",
@@ -4282,7 +5386,27 @@
         "description": "Tax on earlier credit notes.",
         "minimum": 0,
         "default": 0,
-        "unit": "USD"
+        "currencyField": "crl_currency"
+      },
+      {
+        "name": "crl_home_before",
+        "label": "Net before, in the books",
+        "type": "number",
+        "description": "Net amount on earlier documents in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "crl_net_before"
+      },
+      {
+        "name": "crl_tax_home_before",
+        "label": "Tax before, in the books",
+        "type": "number",
+        "description": "Tax on earlier documents in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "crl_tax_before"
       },
       {
         "name": "crl_amount",
@@ -4290,8 +5414,9 @@
         "type": "number",
         "description": "Amount before tax. The credit notes for a line never add up to more than the line.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "(crl_before + crl_quantity) * crl_price * (100 - crl_discount) / 100 - crl_net_before"
+        "formula": "(crl_before + crl_quantity) * crl_price * (100 - crl_discount) / 100 - crl_net_before",
+        "currencyField": "crl_currency",
+        "home": "crl_home"
       },
       {
         "name": "crl_tax",
@@ -4299,8 +5424,27 @@
         "type": "number",
         "description": "Sales tax on the amount.",
         "minimum": 0,
+        "formula": "(crl_net_before + crl_amount) * crl_rate / 100 - crl_tax_before",
+        "currencyField": "crl_currency",
+        "home": "crl_tax_home"
+      },
+      {
+        "name": "crl_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
         "unit": "USD",
-        "formula": "(crl_net_before + crl_amount) * crl_rate / 100 - crl_tax_before"
+        "formula": "(crl_net_before + crl_amount) * crl_worth - crl_home_before",
+        "minimum": 0
+      },
+      {
+        "name": "crl_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "(crl_tax_before + crl_tax) * crl_worth - crl_tax_home_before",
+        "minimum": 0
       },
       {
         "name": "crl_stocked",
@@ -4376,7 +5520,10 @@
         "label": "Invoice",
         "type": "integer",
         "description": "The invoice this credit pays. It has to be open and belong to the same customer.",
-        "key": "invoice"
+        "key": "invoice",
+        "agrees": {
+          "cru_currency": "inv_currency"
+        }
       },
       {
         "name": "cru_date",
@@ -4386,42 +5533,149 @@
         "default": "$today"
       },
       {
+        "name": "cru_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "cru_crd_fk.crd_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "cru_before",
         "label": "Credit before",
         "type": "number",
         "description": "Credit that was left at that moment.",
-        "unit": "USD",
         "minimum": 0,
         "default": 0,
-        "from": "cru_crd_fk.crd_balance"
+        "from": "cru_crd_fk.crd_balance",
+        "currencyField": "cru_currency",
+        "home": "cru_before_home"
       },
       {
         "name": "cru_due",
         "label": "Due before",
         "type": "number",
         "description": "What the invoice still had open at that moment.",
+        "minimum": 0,
+        "default": 0,
+        "from": "cru_inv_paid_fk.inv_balance",
+        "currencyField": "cru_currency",
+        "home": "cru_due_home"
+      },
+      {
+        "name": "cru_before_home",
+        "label": "Left before, in the books",
+        "type": "number",
+        "description": "What was left in the currency of the books.",
         "unit": "USD",
         "minimum": 0,
         "default": 0,
-        "from": "cru_inv_paid_fk.inv_balance"
+        "was": "cru_before",
+        "from": "cru_crd_fk.crd_balance_home"
+      },
+      {
+        "name": "cru_due_home",
+        "label": "Open before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "cru_due",
+        "from": "cru_inv_paid_fk.inv_balance_home"
       },
       {
         "name": "cru_amount",
         "label": "Credit used",
         "type": "number",
         "description": "As much of the credit as fits.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "min(cru_before, cru_due)"
+        "formula": "min(cru_before, cru_due)",
+        "currencyField": "cru_currency",
+        "home": "cru_home"
       },
       {
         "name": "cru_left",
         "label": "Still due",
         "type": "number",
         "description": "What the invoice has open afterwards.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "cru_due - cru_amount"
+        "formula": "cru_due - cru_amount",
+        "currencyField": "cru_currency"
+      },
+      {
+        "name": "cru_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Value in the books that this settles.",
+        "unit": "USD",
+        "formula": "ratio(cru_due_home * cru_amount, cru_due)",
+        "minimum": 0
+      },
+      {
+        "name": "cru_used_home",
+        "label": "Used, in the books",
+        "type": "number",
+        "description": "Value in the books that this uses up.",
+        "unit": "USD",
+        "formula": "ratio(cru_before_home * cru_amount, cru_before)",
+        "minimum": 0
+      },
+      {
+        "name": "cru_gain",
+        "label": "Exchange result",
+        "type": "number",
+        "description": "What the change of the exchange rate brought or cost.",
+        "unit": "USD",
+        "formula": "cru_used_home - cru_home",
+        "signed": true
+      },
+      {
+        "name": "cru_up",
+        "label": "Exchange gain",
+        "type": "number",
+        "description": "What the change of the exchange rate brought.",
+        "unit": "USD",
+        "formula": "max(cru_gain, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "cru_down",
+        "label": "Exchange loss",
+        "type": "number",
+        "description": "What the change of the exchange rate cost.",
+        "unit": "USD",
+        "formula": "max(0 - cru_gain, 0)",
+        "minimum": 0
       }
     ]
   },
@@ -4502,6 +5756,70 @@
         "fits": "places"
       },
       {
+        "name": "pur_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "pur_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pur_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "pur_currency"
+          },
+          "latest": {
+            "rte_from": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pur_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "pur_currency",
+        "from": "pur_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "pur_due",
         "label": "Expected",
         "type": "date",
@@ -4546,27 +5864,37 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Sum of the line amounts before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pul_amount)"
+        "formula": "sum(pul_amount)",
+        "currencyField": "pur_currency"
       },
       {
         "name": "pur_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sum of the tax on every line.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pul_tax)"
+        "formula": "sum(pul_tax)",
+        "currencyField": "pur_currency"
       },
       {
         "name": "pur_amount",
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "pur_subtotal + pur_tax"
+        "formula": "pur_subtotal + pur_tax",
+        "currencyField": "pur_currency",
+        "home": "pur_home"
+      },
+      {
+        "name": "pur_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books. Approval limits look at this.",
+        "unit": "USD",
+        "formula": "sum(pul_home) + sum(pul_tax_home)",
+        "minimum": 0
       },
       {
         "name": "pur_received",
@@ -4591,7 +5919,17 @@
         "description": "What still has to come, with tax.",
         "formula": "sum(pul_open)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "pur_currency",
+        "home": "pur_open_home"
+      },
+      {
+        "name": "pur_open_home",
+        "label": "To receive, in the books",
+        "type": "number",
+        "description": "What is still to arrive, in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(pul_open_home)",
+        "minimum": 0
       }
     ]
   },
@@ -4622,6 +5960,53 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the line on the document."
+      },
+      {
+        "name": "pul_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "pul_pur_fk.pur_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pul_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "pul_currency",
+        "follows": "pul_pur_fk.pur_worth",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "pul_prd_fk",
@@ -4717,9 +6102,9 @@
         "label": "Unit cost",
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
-        "unit": "USD",
         "minimum": 0,
-        "from": "pul_spr_fk.spr_price, pul_prd_fk.prd_cost"
+        "from": "pul_spr_fk.spr_price, pul_prd_fk.prd_cost",
+        "currencyField": "pul_currency"
       },
       {
         "name": "pul_txc_fk",
@@ -4779,18 +6164,38 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times unit cost, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "pul_quantity * pul_price"
+        "formula": "pul_quantity * pul_price",
+        "currencyField": "pul_currency",
+        "home": "pul_home"
       },
       {
         "name": "pul_tax",
         "label": "Tax",
         "type": "number",
         "description": "Amount times the tax rate.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "pul_amount * pul_rate / 100"
+        "formula": "pul_amount * pul_rate / 100",
+        "currencyField": "pul_currency",
+        "home": "pul_tax_home"
+      },
+      {
+        "name": "pul_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "pul_amount * pul_worth",
+        "minimum": 0
+      },
+      {
+        "name": "pul_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "pul_tax * pul_worth",
+        "minimum": 0
       },
       {
         "name": "pul_received",
@@ -4815,14 +6220,24 @@
         "description": "What still has to come, with tax.",
         "formula": "(pul_amount + pul_tax) * ratio(pul_remaining, pul_quantity)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "pul_currency",
+        "home": "pul_open_home"
+      },
+      {
+        "name": "pul_open_home",
+        "label": "To receive, in the books",
+        "type": "number",
+        "description": "What is still to arrive, in the currency of the books.",
+        "unit": "USD",
+        "formula": "(pul_home + pul_tax_home) * ratio(pul_remaining, pul_quantity)",
+        "minimum": 0
       },
       {
         "name": "pul_ahead",
         "label": "Cost to come",
         "type": "number",
         "description": "What will be booked as a cost when the rest arrives.",
-        "formula": "(pul_amount + pul_tax * (1 - pul_reclaim)) * ratio(pul_remaining, pul_quantity) * (1 - pul_stocked)",
+        "formula": "(pul_home + pul_tax_home * (1 - pul_reclaim)) * ratio(pul_remaining, pul_quantity) * (1 - pul_stocked)",
         "minimum": 0,
         "unit": "USD"
       }
@@ -5139,6 +6554,70 @@
         "default": "$today"
       },
       {
+        "name": "sqo_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "sqo_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sqo_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "sqo_currency"
+          },
+          "latest": {
+            "rte_from": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sqo_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "sqo_currency",
+        "from": "sqo_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "sqo_answered",
         "label": "Answered on",
         "type": "date",
@@ -5191,7 +6670,7 @@
         "description": "What they charge on top, once.",
         "minimum": 0,
         "default": 0,
-        "unit": "USD"
+        "currencyField": "sqo_currency"
       },
       {
         "name": "sqo_extra_due",
@@ -5200,7 +6679,7 @@
         "description": "The other costs, until the first order from this quotation.",
         "formula": "sqo_extra * is(sqo_status, Answered)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sqo_currency"
       },
       {
         "name": "sqo_notes",
@@ -5225,7 +6704,7 @@
         "description": "The goods without tax.",
         "formula": "sum(sql_amount)",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sqo_currency"
       },
       {
         "name": "sqo_amount",
@@ -5234,7 +6713,17 @@
         "description": "Goods and other costs, without tax.",
         "formula": "sqo_goods + sqo_extra",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sqo_currency",
+        "home": "sqo_home"
+      },
+      {
+        "name": "sqo_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books, to compare suppliers.",
+        "unit": "USD",
+        "formula": "sqo_amount * sqo_worth",
+        "minimum": 0
       },
       {
         "name": "sqo_missing",
@@ -5307,6 +6796,53 @@
         "description": "Order of the lines."
       },
       {
+        "name": "sql_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "sql_sqo_fk.sqo_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sql_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "sql_currency",
+        "follows": "sql_sqo_fk.sqo_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "sql_rql_fk",
         "label": "Line of the request",
         "type": "integer",
@@ -5343,8 +6879,8 @@
         "type": "number",
         "description": "What one unit costs. Leave it empty when they do not have it.",
         "minimum": 0,
-        "unit": "USD",
-        "optional": true
+        "optional": true,
+        "currencyField": "sql_currency"
       },
       {
         "name": "sql_amount",
@@ -5353,7 +6889,17 @@
         "description": "Quantity times price.",
         "formula": "sql_quantity * sql_price",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "sql_currency",
+        "home": "sql_home"
+      },
+      {
+        "name": "sql_home",
+        "label": "Amount in the books",
+        "type": "number",
+        "description": "Amount in the currency of the books, to compare suppliers.",
+        "unit": "USD",
+        "formula": "sql_amount * sql_worth",
+        "minimum": 0
       },
       {
         "name": "sql_orderable",
@@ -5443,6 +6989,70 @@
         "default": "$today"
       },
       {
+        "name": "rcp_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rcp_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rcp_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "rcp_currency"
+          },
+          "latest": {
+            "rte_from": "rcp_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rcp_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "rcp_currency",
+        "from": "rcp_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "rcp_reference",
         "label": "Their delivery note",
         "type": "string",
@@ -5455,18 +7065,18 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Value of what arrived, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rcl_amount)"
+        "formula": "sum(rcl_amount)",
+        "currencyField": "rcp_currency"
       },
       {
         "name": "rcp_tax",
         "label": "Tax",
         "type": "number",
         "description": "Tax on what arrived.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rcl_tax)"
+        "formula": "sum(rcl_tax)",
+        "currencyField": "rcp_currency"
       },
       {
         "name": "rcp_amount",
@@ -5474,8 +7084,18 @@
         "type": "number",
         "description": "Value of what arrived, with tax. The supplier bill has the same total.",
         "minimum": 0,
+        "formula": "rcp_subtotal + rcp_tax",
+        "currencyField": "rcp_currency",
+        "home": "rcp_home"
+      },
+      {
+        "name": "rcp_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
         "unit": "USD",
-        "formula": "rcp_subtotal + rcp_tax"
+        "formula": "sum(rcl_home) + sum(rcl_tax_home)",
+        "minimum": 0
       },
       {
         "name": "rcp_stock",
@@ -5551,6 +7171,53 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "rcl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rcl_rcp_fk.rcp_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rcl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "rcl_currency",
+        "follows": "rcl_rcp_fk.rcp_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rcl_pul_fk",
         "label": "Purchase line",
         "type": "integer",
@@ -5617,7 +7284,7 @@
         "type": "number",
         "description": "Cost of one unit on the purchase.",
         "minimum": 0,
-        "unit": "USD"
+        "currencyField": "rcl_currency"
       },
       {
         "name": "rcl_txc_fk",
@@ -5656,17 +7323,46 @@
         "type": "number",
         "description": "Quantity times unit cost.",
         "minimum": 0,
-        "unit": "USD",
-        "formula": "rcl_quantity * rcl_price"
+        "formula": "rcl_quantity * rcl_price",
+        "currencyField": "rcl_currency",
+        "home": "rcl_home"
       },
       {
         "name": "rcl_tax",
         "label": "Tax",
         "type": "number",
         "description": "Amount times the tax rate.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rcl_amount * rcl_rate / 100"
+        "formula": "rcl_amount * rcl_rate / 100",
+        "currencyField": "rcl_currency",
+        "home": "rcl_tax_home"
+      },
+      {
+        "name": "rcl_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "rcl_amount * rcl_worth",
+        "minimum": 0
+      },
+      {
+        "name": "rcl_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "rcl_tax * rcl_worth",
+        "minimum": 0
+      },
+      {
+        "name": "rcl_each_home",
+        "label": "Price in the books",
+        "type": "number",
+        "description": "Price of one in the currency of the books.",
+        "unit": "USD",
+        "formula": "rcl_price * rcl_worth",
+        "minimum": 0
       },
       {
         "name": "rcl_reclaimed",
@@ -5675,14 +7371,14 @@
         "description": "Tax that is not part of the cost.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rcl_tax * rcl_reclaim"
+        "formula": "rcl_tax_home * rcl_reclaim"
       },
       {
         "name": "rcl_claimed",
         "label": "Amount on the tax return",
         "type": "number",
         "description": "Amount whose tax is claimed back.",
-        "formula": "rcl_amount * rcl_reclaim",
+        "formula": "rcl_home * rcl_reclaim",
         "unit": "USD",
         "minimum": 0
       },
@@ -5693,7 +7389,7 @@
         "description": "Amount plus the tax that cannot be reclaimed.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rcl_amount + rcl_tax - rcl_reclaimed"
+        "formula": "rcl_home + rcl_tax_home - rcl_reclaimed"
       },
       {
         "name": "rcl_taken",
@@ -5767,18 +7463,37 @@
         "label": "Amount credited",
         "type": "number",
         "description": "Amount credited so far, before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtl_amount)"
+        "formula": "sum(rtl_amount)",
+        "currencyField": "rcl_currency"
       },
       {
         "name": "rcl_credited_tax",
         "label": "Tax credited",
         "type": "number",
         "description": "Tax credited so far.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtl_tax)"
+        "formula": "sum(rtl_tax)",
+        "currencyField": "rcl_currency",
+        "home": "rcl_credited_tax_home"
+      },
+      {
+        "name": "rcl_credited_home",
+        "label": "Credited net, in the books",
+        "type": "number",
+        "description": "Net amount on returns in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(rtl_home)",
+        "minimum": 0
+      },
+      {
+        "name": "rcl_credited_tax_home",
+        "label": "Credited tax, in the books",
+        "type": "number",
+        "description": "Tax on returns in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(rtl_tax_home)",
+        "minimum": 0
       }
     ]
   },
@@ -5996,7 +7711,7 @@
         "minimum": 0,
         "default": 0,
         "derived": true,
-        "from": "lcl_rcl_fk.rcl_price",
+        "from": "lcl_rcl_fk.rcl_each_home",
         "unit": "USD"
       },
       {
@@ -6148,7 +7863,10 @@
         "label": "Supplier bill",
         "type": "integer",
         "description": "The bill this return lowers.",
-        "key": "bill"
+        "key": "bill",
+        "agrees": {
+          "ret_currency": "bil_currency"
+        }
       },
       {
         "name": "ret_sup_fk",
@@ -6165,6 +7883,51 @@
         "default": "$today"
       },
       {
+        "name": "ret_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "ret_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "ret_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "Exchange rate of the bill.",
+        "rate": "ret_currency",
+        "from": "ret_bil_fk.bil_worth"
+      },
+      {
         "name": "ret_reason",
         "label": "Reason",
         "type": "string",
@@ -6176,72 +7939,168 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Amount credited before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtl_amount)"
+        "formula": "sum(rtl_amount)",
+        "currencyField": "ret_currency",
+        "home": "ret_net_home"
       },
       {
         "name": "ret_tax",
         "label": "Tax",
         "type": "number",
         "description": "Tax credited.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtl_tax)"
+        "formula": "sum(rtl_tax)",
+        "currencyField": "ret_currency"
       },
       {
         "name": "ret_amount",
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "ret_subtotal + ret_tax"
+        "formula": "ret_subtotal + ret_tax",
+        "currencyField": "ret_currency",
+        "home": "ret_home"
+      },
+      {
+        "name": "ret_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(rtl_home)",
+        "minimum": 0
+      },
+      {
+        "name": "ret_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "ret_net_home + sum(rtl_tax_home)",
+        "minimum": 0
       },
       {
         "name": "ret_open",
         "label": "Was still due",
         "type": "number",
         "description": "What the bill still had open when the goods went back.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "ret_currency",
+        "home": "ret_open_home"
+      },
+      {
+        "name": "ret_open_home",
+        "label": "Open on the bill before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
         "unit": "USD",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "was": "ret_open"
       },
       {
         "name": "ret_applied",
         "label": "Taken off the bill",
         "type": "number",
         "description": "The part that lowered what you still had to pay.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "min(ret_amount, ret_open)"
+        "formula": "min(ret_amount, ret_open)",
+        "currencyField": "ret_currency",
+        "home": "ret_applied_home"
       },
       {
         "name": "ret_refunded",
         "label": "Received back",
         "type": "number",
         "description": "Refunds the supplier has paid.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount)"
+        "formula": "sum(pay_amount)",
+        "currencyField": "ret_currency"
       },
       {
         "name": "ret_used",
         "label": "Used on bills",
         "type": "number",
         "description": "The part that paid other bills.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtu_amount)"
+        "formula": "sum(rtu_amount)",
+        "currencyField": "ret_currency"
       },
       {
         "name": "ret_balance",
         "label": "Refund due",
         "type": "number",
         "description": "What the supplier still has to pay back, or what you can use on a bill.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "ret_amount - ret_applied - ret_refunded - ret_used"
+        "formula": "ret_amount - ret_applied - ret_refunded - ret_used",
+        "currencyField": "ret_currency",
+        "home": "ret_balance_home"
+      },
+      {
+        "name": "ret_applied_home",
+        "label": "Taken off the bill, in the books",
+        "type": "number",
+        "description": "Value in the books that this took off the bill.",
+        "unit": "USD",
+        "formula": "ratio(ret_open_home * ret_applied, ret_open)",
+        "minimum": 0
+      },
+      {
+        "name": "ret_rest_home",
+        "label": "Left at first, in the books",
+        "type": "number",
+        "description": "Value in the books of what the bill did not need.",
+        "unit": "USD",
+        "formula": "ratio(ret_home * (ret_amount - ret_applied), ret_amount)",
+        "minimum": 0
+      },
+      {
+        "name": "ret_owed_home",
+        "label": "Moved on the account, in the books",
+        "type": "number",
+        "description": "What this moved on the account of the other party in the books.",
+        "unit": "USD",
+        "formula": "ret_applied_home + ret_rest_home",
+        "minimum": 0
+      },
+      {
+        "name": "ret_round",
+        "label": "Rounding",
+        "type": "number",
+        "description": "Cents that rounding leaves between two currencies.",
+        "unit": "USD",
+        "formula": "ret_home - ret_owed_home",
+        "signed": true
+      },
+      {
+        "name": "ret_round_up",
+        "label": "Rounding up",
+        "type": "number",
+        "description": "Cents that rounding leaves over.",
+        "unit": "USD",
+        "formula": "max(ret_round, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "ret_round_down",
+        "label": "Rounding down",
+        "type": "number",
+        "description": "Cents that rounding takes.",
+        "unit": "USD",
+        "formula": "max(0 - ret_round, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "ret_balance_home",
+        "label": "Left, in the books",
+        "type": "number",
+        "description": "What is left in the currency of the books.",
+        "unit": "USD",
+        "formula": "ret_rest_home - sum(pay_direct_home) - sum(rtu_used_home)",
+        "minimum": 0
       },
       {
         "name": "ret_reclaimed",
@@ -6319,10 +8178,60 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "rtl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rtl_ret_fk.ret_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rtl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "rtl_currency",
+        "follows": "rtl_ret_fk.ret_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rtl_rcl_fk",
         "label": "Receipt line",
         "type": "integer",
-        "description": "The receipt line this return takes from."
+        "description": "The receipt line this return takes from.",
+        "agrees": {
+          "rtl_currency": "rcl_currency"
+        }
       },
       {
         "name": "rtl_ins_fk",
@@ -6389,8 +8298,8 @@
         "label": "Unit cost",
         "type": "number",
         "description": "Unit cost on the receipt.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rtl_currency"
       },
       {
         "name": "rtl_txc_fk",
@@ -6442,36 +8351,76 @@
         "label": "Amount credited before",
         "type": "number",
         "description": "Amount credited by earlier returns.",
-        "unit": "USD",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "currencyField": "rtl_currency"
       },
       {
         "name": "rtl_tax_before",
         "label": "Tax credited before",
         "type": "number",
         "description": "Tax credited by earlier returns.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "rtl_currency"
+      },
+      {
+        "name": "rtl_home_before",
+        "label": "Net before, in the books",
+        "type": "number",
+        "description": "Net amount on earlier documents in the currency of the books.",
         "unit": "USD",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "was": "rtl_net_before"
+      },
+      {
+        "name": "rtl_tax_home_before",
+        "label": "Tax before, in the books",
+        "type": "number",
+        "description": "Tax on earlier documents in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "rtl_tax_before"
       },
       {
         "name": "rtl_amount",
         "label": "Amount",
         "type": "number",
         "description": "Credit before tax. Returns of one line always add up to its receipt.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "(rtl_before + rtl_quantity) * rtl_price - rtl_net_before"
+        "formula": "(rtl_before + rtl_quantity) * rtl_price - rtl_net_before",
+        "currencyField": "rtl_currency",
+        "home": "rtl_home"
       },
       {
         "name": "rtl_tax",
         "label": "Tax",
         "type": "number",
         "description": "Tax credited.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "(rtl_net_before + rtl_amount) * rtl_rate / 100 - rtl_tax_before"
+        "formula": "(rtl_net_before + rtl_amount) * rtl_rate / 100 - rtl_tax_before",
+        "currencyField": "rtl_currency",
+        "home": "rtl_tax_home"
+      },
+      {
+        "name": "rtl_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "(rtl_net_before + rtl_amount) * rtl_worth - rtl_home_before",
+        "minimum": 0
+      },
+      {
+        "name": "rtl_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "(rtl_tax_before + rtl_tax) * rtl_worth - rtl_tax_home_before",
+        "minimum": 0
       },
       {
         "name": "rtl_reclaimed",
@@ -6480,14 +8429,14 @@
         "description": "The part of the tax that was reclaimed.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rtl_tax * rtl_reclaim"
+        "formula": "rtl_tax_home * rtl_reclaim"
       },
       {
         "name": "rtl_claimed",
         "label": "Amount on the tax return",
         "type": "number",
         "description": "Amount whose tax is no longer claimed back.",
-        "formula": "rtl_amount * rtl_reclaim",
+        "formula": "rtl_home * rtl_reclaim",
         "unit": "USD",
         "minimum": 0
       },
@@ -6498,7 +8447,7 @@
         "description": "Credit that lowers a cost.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rtl_amount + rtl_tax - rtl_reclaimed"
+        "formula": "rtl_home + rtl_tax_home - rtl_reclaimed"
       },
       {
         "name": "rtl_stocked",
@@ -6591,7 +8540,10 @@
         "label": "Bill",
         "type": "integer",
         "description": "The bill this credit pays. It has to be open and belong to the same supplier.",
-        "key": "bill"
+        "key": "bill",
+        "agrees": {
+          "rtu_currency": "bil_currency"
+        }
       },
       {
         "name": "rtu_date",
@@ -6601,42 +8553,149 @@
         "default": "$today"
       },
       {
+        "name": "rtu_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rtu_ret_fk.ret_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rtu_before",
         "label": "Credit before",
         "type": "number",
         "description": "Credit that was left at that moment.",
-        "unit": "USD",
         "minimum": 0,
         "default": 0,
-        "from": "rtu_ret_fk.ret_balance"
+        "from": "rtu_ret_fk.ret_balance",
+        "currencyField": "rtu_currency",
+        "home": "rtu_before_home"
       },
       {
         "name": "rtu_due",
         "label": "Due before",
         "type": "number",
         "description": "What the bill still had open at that moment.",
+        "minimum": 0,
+        "default": 0,
+        "from": "rtu_bil_paid_fk.bil_balance",
+        "currencyField": "rtu_currency",
+        "home": "rtu_due_home"
+      },
+      {
+        "name": "rtu_before_home",
+        "label": "Left before, in the books",
+        "type": "number",
+        "description": "What was left in the currency of the books.",
         "unit": "USD",
         "minimum": 0,
         "default": 0,
-        "from": "rtu_bil_paid_fk.bil_balance"
+        "was": "rtu_before",
+        "from": "rtu_ret_fk.ret_balance_home"
+      },
+      {
+        "name": "rtu_due_home",
+        "label": "Open before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "rtu_due",
+        "from": "rtu_bil_paid_fk.bil_balance_home"
       },
       {
         "name": "rtu_amount",
         "label": "Credit used",
         "type": "number",
         "description": "As much of the credit as fits.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "min(rtu_before, rtu_due)"
+        "formula": "min(rtu_before, rtu_due)",
+        "currencyField": "rtu_currency",
+        "home": "rtu_home"
       },
       {
         "name": "rtu_left",
         "label": "Still due",
         "type": "number",
         "description": "What the bill has open afterwards.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rtu_due - rtu_amount"
+        "formula": "rtu_due - rtu_amount",
+        "currencyField": "rtu_currency"
+      },
+      {
+        "name": "rtu_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Value in the books that this settles.",
+        "unit": "USD",
+        "formula": "ratio(rtu_due_home * rtu_amount, rtu_due)",
+        "minimum": 0
+      },
+      {
+        "name": "rtu_used_home",
+        "label": "Used, in the books",
+        "type": "number",
+        "description": "Value in the books that this uses up.",
+        "unit": "USD",
+        "formula": "ratio(rtu_before_home * rtu_amount, rtu_before)",
+        "minimum": 0
+      },
+      {
+        "name": "rtu_gain",
+        "label": "Exchange result",
+        "type": "number",
+        "description": "What the change of the exchange rate brought or cost.",
+        "unit": "USD",
+        "formula": "rtu_home - rtu_used_home",
+        "signed": true
+      },
+      {
+        "name": "rtu_up",
+        "label": "Exchange gain",
+        "type": "number",
+        "description": "What the change of the exchange rate brought.",
+        "unit": "USD",
+        "formula": "max(rtu_gain, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "rtu_down",
+        "label": "Exchange loss",
+        "type": "number",
+        "description": "What the change of the exchange rate cost.",
+        "unit": "USD",
+        "formula": "max(0 - rtu_gain, 0)",
+        "minimum": 0
       }
     ]
   },
@@ -6734,7 +8793,10 @@
         "type": "integer",
         "description": "Agreement that made this bill.",
         "optional": true,
-        "derived": true
+        "derived": true,
+        "agrees": {
+          "bil_currency": "rbl_currency"
+        }
       },
       {
         "name": "bil_wor_fk",
@@ -6773,6 +8835,70 @@
         "from": "bil_rcp_fk.rcp_date"
       },
       {
+        "name": "bil_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "bil_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bil_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "bil_currency"
+          },
+          "latest": {
+            "rte_from": "bil_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bil_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "bil_currency",
+        "from": "bil_rcp_fk.rcp_worth, bil_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "bil_ter_fk",
         "label": "Payment terms",
         "type": "integer",
@@ -6802,83 +8928,123 @@
         "label": "Subtotal",
         "type": "number",
         "description": "Sum of the line amounts before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(bll_amount)"
+        "formula": "sum(bll_amount)",
+        "currencyField": "bil_currency",
+        "home": "bil_net_home"
       },
       {
         "name": "bil_tax",
         "label": "Tax",
         "type": "number",
         "description": "Sum of the tax on every line.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(bll_tax)"
+        "formula": "sum(bll_tax)",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_told",
         "label": "Before tax on their invoice",
         "type": "number",
         "description": "What the invoice of the supplier says before tax. Empty until it came.",
-        "unit": "USD",
         "minimum": 0,
         "optional": true,
-        "derived": true
+        "derived": true,
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_told_tax",
         "label": "Tax on their invoice",
         "type": "number",
         "description": "What the invoice of the supplier says for tax. Empty until it came.",
-        "unit": "USD",
         "minimum": 0,
         "optional": true,
-        "derived": true
+        "derived": true,
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_net_more",
         "label": "More before tax",
         "type": "number",
         "description": "How much their invoice is above what was received. Negative when it is lower.",
-        "unit": "USD",
         "signed": true,
-        "formula": "given(bil_told) * (bil_told - bil_subtotal)"
+        "formula": "given(bil_told) * (bil_told - bil_subtotal)",
+        "currencyField": "bil_currency",
+        "home": "bil_net_more_home"
       },
       {
         "name": "bil_tax_more",
         "label": "More tax",
         "type": "number",
         "description": "How much more tax their invoice has. Negative when it is less.",
-        "unit": "USD",
         "signed": true,
-        "formula": "given(bil_told_tax) * (bil_told_tax - bil_tax)"
+        "formula": "given(bil_told_tax) * (bil_told_tax - bil_tax)",
+        "currencyField": "bil_currency",
+        "home": "bil_tax_more_home"
+      },
+      {
+        "name": "bil_net_more_home",
+        "label": "Difference of the net amount, in the books",
+        "type": "number",
+        "description": "In the currency of the books.",
+        "unit": "USD",
+        "formula": "bil_net_more * bil_worth",
+        "signed": true
+      },
+      {
+        "name": "bil_tax_more_home",
+        "label": "Difference of the tax, in the books",
+        "type": "number",
+        "description": "In the currency of the books.",
+        "unit": "USD",
+        "formula": "bil_tax_more * bil_worth",
+        "signed": true
       },
       {
         "name": "bil_more",
         "label": "Difference with their invoice",
         "type": "number",
         "description": "What their invoice asks above the goods received. Negative when it asks less.",
-        "unit": "USD",
         "signed": true,
-        "formula": "bil_net_more + bil_tax_more"
+        "formula": "bil_net_more + bil_tax_more",
+        "currencyField": "bil_currency"
+      },
+      {
+        "name": "bil_more_was",
+        "label": "Difference booked before",
+        "type": "number",
+        "description": "Difference that was booked before, in the currency of the bill.",
+        "currencyField": "bil_currency",
+        "signed": true,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "bil_step",
+        "label": "Difference to book",
+        "type": "number",
+        "description": "Difference to book now, in the currency of the bill.",
+        "currencyField": "bil_currency",
+        "signed": true,
+        "formula": "bil_more - bil_more_was"
       },
       {
         "name": "bil_expected",
         "label": "Before tax to expect",
         "type": "number",
         "description": "What their invoice should say before tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bil_subtotal + bil_net_more"
+        "formula": "bil_subtotal + bil_net_more",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_expected_tax",
         "label": "Tax to expect",
         "type": "number",
         "description": "What their invoice should say for tax.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bil_tax + bil_tax_more"
+        "formula": "bil_tax + bil_tax_more",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_net_was",
@@ -6907,7 +9073,7 @@
         "description": "What the last change adds to the difference.",
         "unit": "USD",
         "signed": true,
-        "formula": "bil_net_more - bil_net_was"
+        "formula": "bil_net_more_home - bil_net_was"
       },
       {
         "name": "bil_tax_step",
@@ -6916,7 +9082,7 @@
         "description": "What the last change adds to the tax.",
         "unit": "USD",
         "signed": true,
-        "formula": "bil_tax_more - bil_tax_was"
+        "formula": "bil_tax_more_home - bil_tax_was"
       },
       {
         "name": "bil_up",
@@ -6950,9 +9116,28 @@
         "label": "Total",
         "type": "number",
         "description": "Subtotal plus tax, and the difference with their invoice.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bil_subtotal + bil_tax + bil_more"
+        "formula": "bil_subtotal + bil_tax + bil_more",
+        "currencyField": "bil_currency",
+        "home": "bil_home"
+      },
+      {
+        "name": "bil_net_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount of the lines in the currency of the books.",
+        "unit": "USD",
+        "formula": "sum(bll_home)",
+        "minimum": 0
+      },
+      {
+        "name": "bil_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books.",
+        "unit": "USD",
+        "formula": "bil_net_home + sum(bll_tax_home) + bil_net_more_home + bil_tax_more_home",
+        "minimum": 0
       },
       {
         "name": "bil_spread",
@@ -6970,7 +9155,7 @@
         "description": "Costs that count at once.",
         "minimum": 0,
         "unit": "USD",
-        "formula": "max(0, bil_subtotal - bil_spread)"
+        "formula": "max(0, bil_net_home - bil_spread)"
       },
       {
         "name": "bil_freight",
@@ -7023,36 +9208,55 @@
         "label": "Paid",
         "type": "number",
         "description": "Sum of recorded payments.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)"
+        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_credited",
         "label": "Credited",
         "type": "number",
         "description": "Supplier returns taken off this bill.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(ret_applied)"
+        "formula": "sum(ret_applied)",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_used",
         "label": "Paid with credit",
         "type": "number",
         "description": "Credit from other bills used to pay this one.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtu_amount)"
+        "formula": "sum(rtu_amount)",
+        "currencyField": "bil_currency"
       },
       {
         "name": "bil_balance",
         "label": "Balance due",
         "type": "number",
         "description": "Total less payments, returns and credit used.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bil_amount - bil_paid - bil_credited - bil_used"
+        "formula": "bil_amount - bil_paid - bil_credited - bil_used",
+        "currencyField": "bil_currency",
+        "home": "bil_balance_home"
+      },
+      {
+        "name": "bil_settled_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Part of the value in the books that payments and credits took away.",
+        "unit": "USD",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home) + sum(rtu_home)",
+        "minimum": 0
+      },
+      {
+        "name": "bil_balance_home",
+        "label": "Open, in the books",
+        "type": "number",
+        "description": "What is open at the exchange rate of the bill, in the currency of the books.",
+        "unit": "USD",
+        "formula": "bil_home - bil_settled_home",
+        "minimum": 0
       },
       {
         "name": "bil_next",
@@ -7060,8 +9264,8 @@
         "type": "number",
         "description": "What is open on the first instalment that is not paid yet.",
         "optional": true,
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "bil_currency"
       }
     ]
   },
@@ -7094,6 +9298,53 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "bll_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "bll_bil_fk.bil_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bll_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "bll_currency",
+        "follows": "bll_bil_fk.bil_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "bll_name",
         "label": "Description",
         "type": "string",
@@ -7121,8 +9372,8 @@
         "label": "Unit cost",
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "bll_currency"
       },
       {
         "name": "bll_txc_fk",
@@ -7163,18 +9414,38 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times unit cost.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bll_quantity * bll_price"
+        "formula": "bll_quantity * bll_price",
+        "currencyField": "bll_currency",
+        "home": "bll_home"
       },
       {
         "name": "bll_tax",
         "label": "Tax",
         "type": "number",
         "description": "Amount times the tax rate.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "bll_amount * bll_rate / 100"
+        "formula": "bll_amount * bll_rate / 100",
+        "currencyField": "bll_currency",
+        "home": "bll_tax_home"
+      },
+      {
+        "name": "bll_home",
+        "label": "Net in the books",
+        "type": "number",
+        "description": "Net amount in the currency of the books.",
+        "unit": "USD",
+        "formula": "bll_amount * bll_worth",
+        "minimum": 0
+      },
+      {
+        "name": "bll_tax_home",
+        "label": "Tax in the books",
+        "type": "number",
+        "description": "Tax in the currency of the books.",
+        "unit": "USD",
+        "formula": "bll_tax * bll_worth",
+        "minimum": 0
       },
       {
         "name": "bll_reclaim",
@@ -7190,7 +9461,7 @@
         "label": "Tax to reclaim",
         "type": "number",
         "description": "Tax that is claimed back.",
-        "formula": "bll_tax * bll_reclaim",
+        "formula": "bll_tax_home * bll_reclaim",
         "unit": "USD",
         "minimum": 0
       },
@@ -7199,7 +9470,7 @@
         "label": "Amount on the tax return",
         "type": "number",
         "description": "Amount whose tax is claimed back.",
-        "formula": "bll_amount * bll_reclaim",
+        "formula": "bll_home * bll_reclaim",
         "unit": "USD",
         "minimum": 0
       },
@@ -7208,7 +9479,7 @@
         "label": "Cost with tax",
         "type": "number",
         "description": "Amount and the tax that is not claimed back.",
-        "formula": "bll_amount + bll_tax - bll_reclaimed",
+        "formula": "bll_home + bll_tax_home - bll_reclaimed",
         "unit": "USD",
         "minimum": 0
       },
@@ -7459,6 +9730,70 @@
         "default": "Month"
       },
       {
+        "name": "rbl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rbl_sup_fk.sup_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rbl_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "rbl_currency"
+          },
+          "latest": {
+            "rte_from": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rbl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "rbl_currency",
+        "from": "rbl_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "rbl_next",
         "label": "Next bill",
         "type": "date",
@@ -7504,8 +9839,8 @@
         "type": "number",
         "description": "Sum of the lines before tax.",
         "formula": "sum(rbn_amount)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rbl_currency"
       },
       {
         "name": "rbl_tax",
@@ -7513,8 +9848,8 @@
         "type": "number",
         "description": "Sum of the tax on every line.",
         "formula": "sum(rbn_tax)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rbl_currency"
       },
       {
         "name": "rbl_amount",
@@ -7522,7 +9857,17 @@
         "type": "number",
         "description": "Subtotal plus tax of one bill.",
         "formula": "rbl_subtotal + rbl_tax",
+        "minimum": 0,
+        "currencyField": "rbl_currency",
+        "home": "rbl_home"
+      },
+      {
+        "name": "rbl_home",
+        "label": "Total in the books",
+        "type": "number",
+        "description": "Total in the currency of the books, at the rate of the last change.",
         "unit": "USD",
+        "formula": "rbl_amount * rbl_worth",
         "minimum": 0
       },
       {
@@ -7531,8 +9876,8 @@
         "type": "number",
         "description": "Total of the posted bills of this agreement.",
         "formula": "sum(bil_amount, posted)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rbl_currency"
       }
     ]
   },
@@ -7565,6 +9910,53 @@
         "description": "Order of the line on the document."
       },
       {
+        "name": "rbn_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rbn_rbl_fk.rbl_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rbn_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "rbn_currency",
+        "follows": "rbn_rbl_fk.rbl_worth",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rbn_name",
         "label": "Description",
         "type": "string",
@@ -7584,8 +9976,8 @@
         "label": "Unit cost",
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rbn_currency"
       },
       {
         "name": "rbn_txc_fk",
@@ -7617,18 +10009,18 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity times unit cost.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rbn_quantity * rbn_price"
+        "formula": "rbn_quantity * rbn_price",
+        "currencyField": "rbn_currency"
       },
       {
         "name": "rbn_tax",
         "label": "Tax",
         "type": "number",
         "description": "Amount times the tax rate.",
-        "unit": "USD",
         "minimum": 0,
-        "formula": "rbn_amount * rbn_rate / 100"
+        "formula": "rbn_amount * rbn_rate / 100",
+        "currencyField": "rbn_currency"
       }
     ]
   },
@@ -7690,20 +10082,68 @@
         "description": "Last day to pay this instalment without being late."
       },
       {
+        "name": "blp_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "blp_bil_fk.bil_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "blp_amount",
         "label": "Amount",
         "type": "number",
         "description": "Part of the document total.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "blp_currency"
       },
       {
         "name": "blp_open",
         "label": "Still due",
         "type": "number",
         "description": "What is not paid or credited yet. Payments cover the earliest instalment first.",
+        "minimum": 0,
+        "currencyField": "blp_currency",
+        "home": "blp_open_home"
+      },
+      {
+        "name": "blp_open_home",
+        "label": "Open, in the books",
+        "type": "number",
+        "description": "What is open in the currency of the books.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0,
+        "was": "blp_open"
       }
     ]
   },
@@ -7755,6 +10195,43 @@
         "default": "$today"
       },
       {
+        "name": "rmd_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rmd_acc_fk.acc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rmd_until",
         "label": "Pay by",
         "type": "date",
@@ -7791,8 +10268,8 @@
         "type": "number",
         "description": "Balance of the overdue invoices on the day of the letter.",
         "formula": "sum(rml_amount)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rmd_currency"
       }
     ]
   },
@@ -7825,6 +10302,43 @@
         "description": "Order of the line on the letter."
       },
       {
+        "name": "rml_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rml_rmd_fk.rmd_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rml_inv_fk",
         "label": "Invoice",
         "type": "integer",
@@ -7852,8 +10366,8 @@
         "label": "Still due",
         "type": "number",
         "description": "Balance on the day of the letter.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "rml_currency"
       },
       {
         "name": "rml_before",
@@ -7946,8 +10460,9 @@
         "label": "Amount",
         "type": "number",
         "description": "Amount that moved.",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "pay_currency",
+        "home": "pay_home"
       },
       {
         "name": "pay_advance",
@@ -7955,8 +10470,9 @@
         "type": "number",
         "description": "Part of the payment that no document takes yet.",
         "default": 0,
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "pay_currency",
+        "home": "pay_advance_home"
       },
       {
         "name": "pay_left",
@@ -7964,8 +10480,9 @@
         "type": "number",
         "description": "Deposit that is still there to use or to pay back.",
         "formula": "pay_advance - sum(dpu_amount)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "pay_currency",
+        "home": "pay_left_home"
       },
       {
         "name": "pay_acc_fk",
@@ -7973,7 +10490,10 @@
         "type": "integer",
         "description": "Customer who paid, or who was refunded.",
         "key": "account",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "acc_currency"
+        }
       },
       {
         "name": "pay_sup_fk",
@@ -7981,6 +10501,128 @@
         "type": "integer",
         "description": "Supplier who was paid, or who refunded.",
         "key": "supplier",
+        "optional": true,
+        "agrees": {
+          "pay_currency": "sup_currency"
+        }
+      },
+      {
+        "name": "pay_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amount. It is the one of the customer or supplier.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD",
+        "derived": true,
+        "from": "pay_acc_fk.acc_currency, pay_sup_fk.sup_currency"
+      },
+      {
+        "name": "pay_held",
+        "label": "Currency of the bank account",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "pay_bnk_fk.bnk_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pay_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "pay_currency"
+          },
+          "latest": {
+            "rte_from": "pay_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "pay_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "pay_currency",
+        "from": "pay_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
+        "name": "pay_fits",
+        "label": "Fits the bank account",
+        "type": "number",
+        "description": "The bank account is in the currency of the payment or of the books.",
+        "minimum": 1,
+        "formula": "is(pay_held, USD) + same(pay_held, pay_currency)",
+        "refusal": "That bank account is in another currency. Choose one in the currency of the payment or of the books."
+      },
+      {
+        "name": "pay_got",
+        "label": "Amount on the bank account",
+        "type": "number",
+        "description": "What the bank booked in the currency of the books, for a payment in another currency. Leave it empty to use the exchange rate.",
+        "unit": "USD",
+        "minimum": 0,
         "optional": true
       },
       {
@@ -7989,7 +10631,10 @@
         "type": "integer",
         "description": "Customer invoice this payment covers.",
         "key": "invoice",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "inv_currency"
+        }
       },
       {
         "name": "pay_bil_fk",
@@ -7997,7 +10642,10 @@
         "type": "integer",
         "description": "Supplier bill this payment covers.",
         "key": "bill",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "bil_currency"
+        }
       },
       {
         "name": "pay_crd_fk",
@@ -8005,7 +10653,10 @@
         "type": "integer",
         "description": "Credit note this payment refunds.",
         "key": "credit",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "crd_currency"
+        }
       },
       {
         "name": "pay_ret_fk",
@@ -8013,7 +10664,10 @@
         "type": "integer",
         "description": "The return a supplier paid back.",
         "key": "return",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "ret_currency"
+        }
       },
       {
         "name": "pay_txr_fk",
@@ -8051,6 +10705,110 @@
         "description": "Earlier payment whose deposit this one pays back.",
         "key": "deposit",
         "optional": true
+      },
+      {
+        "name": "pay_due",
+        "label": "Open before",
+        "type": "number",
+        "description": "What was open on the document before this payment.",
+        "currencyField": "pay_currency",
+        "minimum": 0,
+        "default": 0,
+        "was": "pay_amount",
+        "derived": true,
+        "home": "pay_due_home"
+      },
+      {
+        "name": "pay_due_home",
+        "label": "Open before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "pay_amount",
+        "derived": true
+      },
+      {
+        "name": "pay_home",
+        "label": "Amount in the books",
+        "type": "number",
+        "description": "What was paid in the currency of the books.",
+        "unit": "USD",
+        "formula": "pay_amount * pay_worth + (pay_got - pay_amount * pay_worth) * given(pay_got) * (1 - is(pay_currency, USD)) * is(pay_held, USD)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_direct_home",
+        "label": "Settled on the document, in the books",
+        "type": "number",
+        "description": "Value in the books that this took off its document.",
+        "unit": "USD",
+        "formula": "ratio(pay_due_home * pay_amount, pay_due)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_advance_home",
+        "label": "Deposit in the books",
+        "type": "number",
+        "description": "Part that no document took, in the currency of the books.",
+        "unit": "USD",
+        "formula": "ratio(pay_home * pay_advance, pay_amount)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_left_home",
+        "label": "Deposit left, in the books",
+        "type": "number",
+        "description": "What is left of the deposit in the currency of the books.",
+        "unit": "USD",
+        "formula": "pay_advance_home - sum(dpu_used_home)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_settled_home",
+        "label": "Moved on the account, in the books",
+        "type": "number",
+        "description": "What this moved on the account of the other party in the books.",
+        "unit": "USD",
+        "formula": "pay_direct_home + sum(pml_home) + pay_advance_home",
+        "minimum": 0
+      },
+      {
+        "name": "pay_gain",
+        "label": "Exchange result",
+        "type": "number",
+        "description": "What the change of the exchange rate brought or cost.",
+        "unit": "USD",
+        "formula": "(pay_home - pay_settled_home) * (is(pay_direction, Received) - is(pay_direction, Sent)) * (1 - is(pay_currency, USD))",
+        "signed": true
+      },
+      {
+        "name": "pay_up",
+        "label": "Exchange gain",
+        "type": "number",
+        "description": "What the change of the exchange rate brought.",
+        "unit": "USD",
+        "formula": "max(pay_gain, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_down",
+        "label": "Exchange loss",
+        "type": "number",
+        "description": "What the change of the exchange rate cost.",
+        "unit": "USD",
+        "formula": "max(0 - pay_gain, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "pay_banked",
+        "label": "Amount on the bank",
+        "type": "number",
+        "description": "Amount in the currency of the bank account.",
+        "currencyField": "pay_held",
+        "minimum": 0,
+        "formula": "pay_home * is(pay_held, USD) + pay_amount * same(pay_held, pay_currency) * (1 - is(pay_held, USD))"
       }
     ]
   },
@@ -8083,33 +10841,97 @@
         "description": "Order of the line on the payment."
       },
       {
+        "name": "pml_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "pml_pay_fk.pay_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "pml_inv_paid_fk",
         "label": "Invoice",
         "type": "integer",
         "description": "Customer invoice this part pays.",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pml_currency": "inv_currency"
+        }
       },
       {
         "name": "pml_bil_paid_fk",
         "label": "Supplier bill",
         "type": "integer",
         "description": "Supplier bill this part pays.",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pml_currency": "bil_currency"
+        }
       },
       {
         "name": "pml_open",
         "label": "Was still due",
         "type": "number",
         "description": "Balance of the document before this payment.",
+        "minimum": 0,
+        "currencyField": "pml_currency",
+        "home": "pml_open_home"
+      },
+      {
+        "name": "pml_open_home",
+        "label": "Open before, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0,
+        "was": "pml_open"
       },
       {
         "name": "pml_amount",
         "label": "Amount",
         "type": "number",
         "description": "Part of the payment for this document.",
+        "minimum": 0,
+        "currencyField": "pml_currency",
+        "home": "pml_home"
+      },
+      {
+        "name": "pml_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Value in the books that this took off the document.",
         "unit": "USD",
+        "formula": "ratio(pml_open_home * pml_amount, pml_open)",
         "minimum": 0
       }
     ]
@@ -8153,7 +10975,10 @@
         "type": "integer",
         "description": "Customer invoice this deposit pays. It has to be open and belong to the same customer.",
         "key": "invoice",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "dpu_currency": "inv_currency"
+        }
       },
       {
         "name": "dpu_bil_paid_fk",
@@ -8161,7 +10986,10 @@
         "type": "integer",
         "description": "Supplier bill this deposit pays. It has to be open and come from the same supplier.",
         "key": "bill",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "dpu_currency": "bil_currency"
+        }
       },
       {
         "name": "dpu_date",
@@ -8171,14 +10999,52 @@
         "default": "$today"
       },
       {
+        "name": "dpu_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "dpu_pay_fk.pay_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "dpu_before",
         "label": "Deposit before",
         "type": "number",
         "description": "Deposit that was left at that moment.",
         "default": 0,
         "from": "dpu_pay_fk.pay_left",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "dpu_currency",
+        "home": "dpu_before_home"
       },
       {
         "name": "dpu_due",
@@ -8187,8 +11053,9 @@
         "description": "What the invoice still had open at that moment.",
         "default": 0,
         "from": "dpu_inv_paid_fk.inv_balance",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "dpu_currency",
+        "home": "dpu_due_home"
       },
       {
         "name": "dpu_owed",
@@ -8197,8 +11064,9 @@
         "description": "What the bill still had open at that moment.",
         "default": 0,
         "from": "dpu_bil_paid_fk.bil_balance",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "dpu_currency",
+        "home": "dpu_owed_home"
       },
       {
         "name": "dpu_back",
@@ -8206,8 +11074,41 @@
         "type": "number",
         "description": "Part of the deposit that went back to where it came from.",
         "default": 0,
+        "minimum": 0,
+        "currencyField": "dpu_currency"
+      },
+      {
+        "name": "dpu_before_home",
+        "label": "Left before, in the books",
+        "type": "number",
+        "description": "What was left in the currency of the books.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0,
+        "was": "dpu_before",
+        "from": "dpu_pay_fk.pay_left_home"
+      },
+      {
+        "name": "dpu_due_home",
+        "label": "Open on the invoice, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "dpu_due",
+        "from": "dpu_inv_paid_fk.inv_balance_home"
+      },
+      {
+        "name": "dpu_owed_home",
+        "label": "Open on the bill, in the books",
+        "type": "number",
+        "description": "What was open in the currency of the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "dpu_owed",
+        "from": "dpu_bil_paid_fk.bil_balance_home"
       },
       {
         "name": "dpu_amount",
@@ -8215,8 +11116,9 @@
         "type": "number",
         "description": "As much of the deposit as fits.",
         "formula": "min(dpu_before, dpu_due + dpu_owed) + dpu_back",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "dpu_currency",
+        "home": "dpu_home"
       },
       {
         "name": "dpu_left",
@@ -8224,7 +11126,52 @@
         "type": "number",
         "description": "What the document has open afterwards.",
         "formula": "dpu_due + dpu_owed + dpu_back - dpu_amount",
+        "minimum": 0,
+        "currencyField": "dpu_currency"
+      },
+      {
+        "name": "dpu_home",
+        "label": "Settled, in the books",
+        "type": "number",
+        "description": "Value in the books that this settles.",
         "unit": "USD",
+        "formula": "ratio((dpu_due_home + dpu_owed_home) * (dpu_amount - dpu_back), dpu_due + dpu_owed)",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_used_home",
+        "label": "Used, in the books",
+        "type": "number",
+        "description": "Value in the books that this uses up.",
+        "unit": "USD",
+        "formula": "ratio(dpu_before_home * dpu_amount, dpu_before)",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_gain",
+        "label": "Exchange result",
+        "type": "number",
+        "description": "What the change of the exchange rate brought or cost.",
+        "unit": "USD",
+        "formula": "(dpu_used_home - dpu_home) * (given(dpu_inv_paid_fk) - given(dpu_bil_paid_fk))",
+        "signed": true
+      },
+      {
+        "name": "dpu_up",
+        "label": "Exchange gain",
+        "type": "number",
+        "description": "What the change of the exchange rate brought.",
+        "unit": "USD",
+        "formula": "max(dpu_gain, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "dpu_down",
+        "label": "Exchange loss",
+        "type": "number",
+        "description": "What the change of the exchange rate cost.",
+        "unit": "USD",
+        "formula": "max(0 - dpu_gain, 0)",
         "minimum": 0
       }
     ]
@@ -8986,6 +11933,43 @@
         "unique": true
       },
       {
+        "name": "bnk_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the ledger account.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "bnk_lac_fk.lac_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "bnk_start",
         "label": "Balance date",
         "type": "date",
@@ -8997,18 +11981,18 @@
         "label": "Opening balance",
         "type": "number",
         "description": "What the bank had at the end of that day.",
-        "unit": "USD",
         "signed": true,
-        "default": 0
+        "default": 0,
+        "currencyField": "bnk_currency"
       },
       {
         "name": "bnk_balance",
         "label": "Bank balance",
         "type": "number",
         "description": "Opening balance and every imported line.",
-        "unit": "USD",
         "signed": true,
-        "formula": "bnk_opening + sum(bkl_amount)"
+        "formula": "bnk_opening + sum(bkl_amount)",
+        "currencyField": "bnk_currency"
       }
     ]
   },
@@ -9053,12 +12037,76 @@
         "description": "Day the bank booked it."
       },
       {
+        "name": "bkl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "bkl_bnk_fk.bnk_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bkl_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "bkl_currency"
+          },
+          "latest": {
+            "rte_from": "bkl_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bkl_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "bkl_currency",
+        "from": "bkl_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
         "name": "bkl_amount",
         "label": "Amount",
         "type": "number",
         "description": "Money in is positive, money out is negative.",
-        "unit": "USD",
-        "signed": true
+        "signed": true,
+        "currencyField": "bkl_currency"
       },
       {
         "name": "bkl_text",
@@ -9080,9 +12128,9 @@
         "label": "Balance after",
         "type": "number",
         "description": "Balance that the bank printed next to this line.",
-        "unit": "USD",
         "signed": true,
-        "optional": true
+        "optional": true,
+        "currencyField": "bkl_currency"
       },
       {
         "name": "bkl_batch",
@@ -9113,8 +12161,9 @@
         "type": "number",
         "description": "Amount if money came in.",
         "formula": "max(bkl_amount, 0)",
-        "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "currencyField": "bkl_currency",
+        "home": "bkl_in_home"
       },
       {
         "name": "bkl_out",
@@ -9122,7 +12171,26 @@
         "type": "number",
         "description": "Amount if money went out.",
         "formula": "max(0 - bkl_amount, 0)",
+        "minimum": 0,
+        "currencyField": "bkl_currency",
+        "home": "bkl_out_home"
+      },
+      {
+        "name": "bkl_in_home",
+        "label": "In, in the books",
+        "type": "number",
+        "description": "Money that came in, in the currency of the books.",
         "unit": "USD",
+        "formula": "bkl_in * bkl_worth",
+        "minimum": 0
+      },
+      {
+        "name": "bkl_out_home",
+        "label": "Out, in the books",
+        "type": "number",
+        "description": "Money that went out, in the currency of the books.",
+        "unit": "USD",
+        "formula": "bkl_out * bkl_worth",
         "minimum": 0
       },
       {
@@ -9130,9 +12198,9 @@
         "label": "In the books",
         "type": "number",
         "description": "Journal lines that are tied to this line.",
-        "unit": "USD",
         "signed": true,
-        "formula": "sum(jln_change)"
+        "formula": "sum(jln_own)",
+        "currencyField": "bkl_currency"
       }
     ]
   },
@@ -9227,7 +12295,7 @@
         "label": "Settled",
         "type": "number",
         "description": "Payments recorded for this return.",
-        "formula": "sum(pay_amount)",
+        "formula": "sum(pay_home)",
         "unit": "USD",
         "minimum": 0
       },
@@ -9563,6 +12631,34 @@
         "key": "reverses",
         "optional": true,
         "unique": true
+      },
+      {
+        "name": "jrn_rvl_fk",
+        "label": "Revaluation",
+        "type": "integer",
+        "description": "Revaluation behind this entry.",
+        "optional": true
+      },
+      {
+        "name": "jrn_dpu_fk",
+        "label": "Use of a deposit",
+        "type": "integer",
+        "description": "Use of a deposit behind this entry.",
+        "optional": true
+      },
+      {
+        "name": "jrn_cru_fk",
+        "label": "Use of a credit",
+        "type": "integer",
+        "description": "Use of a credit behind this entry.",
+        "optional": true
+      },
+      {
+        "name": "jrn_rtu_fk",
+        "label": "Use of a return",
+        "type": "integer",
+        "description": "Use of a return behind this entry.",
+        "optional": true
       }
     ]
   },
@@ -9651,6 +12747,130 @@
         "formula": "jln_debit - jln_credit"
       },
       {
+        "name": "jln_held",
+        "label": "Currency of the account",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "jln_lac_fk.lac_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "jln_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency that this line is really in. Empty for the currency of the books.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "optional": true
+      },
+      {
+        "name": "jln_foreign",
+        "label": "Amount in that currency",
+        "type": "number",
+        "description": "Amount in that currency. Below zero for a credit.",
+        "currencyField": "jln_currency",
+        "signed": true,
+        "optional": true
+      },
+      {
+        "name": "jln_own",
+        "label": "Change of the account",
+        "type": "number",
+        "description": "Debit less credit in the currency of the ledger account.",
+        "currencyField": "jln_held",
+        "signed": true,
+        "formula": "jln_change * is(jln_held, USD) + jln_foreign * same(jln_held, jln_currency) * (1 - is(jln_held, USD))"
+      },
+      {
+        "name": "jln_fits",
+        "label": "Fits the account",
+        "type": "number",
+        "description": "The line is in the currency of its ledger account.",
+        "minimum": 1,
+        "formula": "is(jln_held, USD) + same(jln_held, jln_currency)",
+        "refusal": "This ledger account is in another currency. Give the currency and the amount in it."
+      },
+      {
+        "name": "jln_day",
+        "label": "Date",
+        "type": "date",
+        "description": "Date of the entry.",
+        "follows": "jln_jrn_fk.jrn_date",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "jln_cps_fk",
+        "label": "Open currency",
+        "type": "integer",
+        "description": "Sum of the day for this account and currency.",
+        "infer": {
+          "match": {
+            "cps_lac_fk": "jln_lac_fk",
+            "cps_currency": "jln_currency",
+            "cps_day": "jln_day"
+          },
+          "always": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "jln_txc_fk",
         "label": "Tax code",
         "type": "integer",
@@ -9687,7 +12907,364 @@
         "label": "On the bank",
         "type": "integer",
         "description": "Line of the bank statement that confirms this one.",
+        "optional": true,
+        "agrees": {
+          "jln_held": "bkl_currency"
+        }
+      }
+    ]
+  },
+  {
+    "route": "currency_days",
+    "table": "currency_day_cps",
+    "fields": [
+      {
+        "name": "cps_id",
+        "label": "Currency day ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cps_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cps_cpy_fk",
+        "label": "Company",
+        "type": "integer",
+        "description": "Company with the books.",
+        "default": 1,
+        "derived": true
+      },
+      {
+        "name": "cps_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Ledger account that holds another currency.",
+        "derived": true
+      },
+      {
+        "name": "cps_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "derived": true
+      },
+      {
+        "name": "cps_day",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the entries.",
+        "derived": true
+      },
+      {
+        "name": "cps_foreign",
+        "label": "Change",
+        "type": "number",
+        "description": "What changed on this day in the currency.",
+        "currencyField": "cps_currency",
+        "signed": true,
+        "formula": "sum(jln_foreign)"
+      },
+      {
+        "name": "cps_home",
+        "label": "Change in the books",
+        "type": "number",
+        "description": "What changed on this day in the books.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "sum(jln_change)"
+      }
+    ]
+  },
+  {
+    "route": "revaluations",
+    "table": "revaluation_rvl",
+    "fields": [
+      {
+        "name": "rvl_id",
+        "label": "Revaluation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rvl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rvl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Short name.",
+        "limit": 160,
+        "default": "Exchange rates"
+      },
+      {
+        "name": "rvl_status",
+        "label": "State",
+        "type": "string",
+        "description": "A revaluation is final. Do it again after a change.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "rvl_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Last day of the month or year that you close.",
+        "default": "$lastMonthEnd"
+      },
+      {
+        "name": "rvl_after",
+        "label": "Days until it is taken back",
+        "type": "integer",
+        "description": "The entry is taken back this many days later.",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 1,
+        "derived": true
+      },
+      {
+        "name": "rvl_back",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day of the opposite entry, so that payments show the full result.",
+        "ends": {
+          "from": "rvl_date",
+          "days": "rvl_after"
+        },
+        "derived": true,
         "optional": true
+      },
+      {
+        "name": "rvl_up",
+        "label": "Gain",
+        "type": "number",
+        "description": "What the open amounts are worth more.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rvn_up)"
+      },
+      {
+        "name": "rvl_down",
+        "label": "Loss",
+        "type": "number",
+        "description": "What the open amounts are worth less.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rvn_down)"
+      },
+      {
+        "name": "rvl_moved",
+        "label": "Moved",
+        "type": "number",
+        "description": "Gain and loss together. Nothing is booked when it is zero.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rvl_up + rvl_down"
+      },
+      {
+        "name": "rvl_result",
+        "label": "Result",
+        "type": "number",
+        "description": "Gain less loss.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "rvl_up - rvl_down"
+      }
+    ]
+  },
+  {
+    "route": "revaluation_lines",
+    "table": "revaluation_line_rvn",
+    "fields": [
+      {
+        "name": "rvn_id",
+        "label": "Revaluation line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rvn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rvn_rvl_fk",
+        "label": "Revaluation",
+        "type": "integer",
+        "description": "Revaluation with this line."
+      },
+      {
+        "name": "rvn_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "rvn_lac_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Ledger account."
+      },
+      {
+        "name": "rvn_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the open amount.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ]
+      },
+      {
+        "name": "rvn_day",
+        "label": "Day",
+        "type": "date",
+        "description": "Day of the rate.",
+        "derived": true,
+        "from": "rvn_rvl_fk.rvl_date",
+        "default": "$today"
+      },
+      {
+        "name": "rvn_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "rvn_currency"
+          },
+          "latest": {
+            "rte_from": "rvn_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rvn_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "rvn_currency",
+        "from": "rvn_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates."
+      },
+      {
+        "name": "rvn_foreign",
+        "label": "Open",
+        "type": "number",
+        "description": "Open amount in the currency.",
+        "currencyField": "rvn_currency",
+        "signed": true,
+        "default": 0
+      },
+      {
+        "name": "rvn_home",
+        "label": "In the books",
+        "type": "number",
+        "description": "Value in the books before.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0
+      },
+      {
+        "name": "rvn_value",
+        "label": "Worth on the day",
+        "type": "number",
+        "description": "Value at the exchange rate of the day.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "rvn_foreign * rvn_worth"
+      },
+      {
+        "name": "rvn_change",
+        "label": "Difference",
+        "type": "number",
+        "description": "What changes in the books.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "rvn_value - rvn_home"
+      },
+      {
+        "name": "rvn_up",
+        "label": "Gain",
+        "type": "number",
+        "description": "What it is worth more.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(rvn_change, 0)"
+      },
+      {
+        "name": "rvn_down",
+        "label": "Loss",
+        "type": "number",
+        "description": "What it is worth less.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - rvn_change, 0)"
       }
     ]
   },
@@ -19388,7 +22965,7 @@
         "label": "Paid",
         "type": "number",
         "description": "Paid to the employee.",
-        "formula": "sum(pay_amount)",
+        "formula": "sum(pay_home)",
         "unit": "USD",
         "minimum": 0
       },
@@ -19673,7 +23250,7 @@
         "label": "Paid back",
         "type": "number",
         "description": "Money that came back.",
-        "formula": "sum(pay_amount, received)",
+        "formula": "sum(pay_home, received)",
         "unit": "USD",
         "minimum": 0
       },
@@ -20513,6 +24090,41 @@
         "unique": true
       },
       {
+        "name": "prl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the prices. A customer with another currency gets the usual price of the product instead.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD"
+      },
+      {
         "name": "prl_active",
         "label": "In use",
         "type": "boolean",
@@ -20552,6 +24164,43 @@
         "description": "The list this price is in."
       },
       {
+        "name": "prc_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "prc_prl_fk.prl_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "prc_prd_fk",
         "label": "Product",
         "type": "integer",
@@ -20586,8 +24235,8 @@
         "description": "What one unit costs. Leave it empty to give only a discount.",
         "minimum": 0,
         "unless": "prc_percent",
-        "unit": "USD",
-        "optional": true
+        "optional": true,
+        "currencyField": "prc_currency"
       },
       {
         "name": "prc_percent",

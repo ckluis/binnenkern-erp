@@ -16,7 +16,7 @@ import (
 func (a *suite) receivablesHold() {
 	a.t.Helper()
 	due := 0.0
-	for route, key := range map[string]string{"invoices": "inv_balance", "credits": "crd_balance"} {
+	for route, key := range map[string]string{"invoices": "inv_balance_home", "credits": "crd_balance_home"} {
 		var rows []map[string]any
 		if e := json.Unmarshal([]byte(a.get("/api/"+route)), &rows); e != nil {
 			a.t.Fatal(e)

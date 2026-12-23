@@ -34,7 +34,7 @@ func (a *suite) bankAgrees() {
 			if x["jln_lac_fk"] != b["bnk_lac_fk"] {
 				continue
 			}
-			change := x["jln_change"].(float64)
+			change := x["jln_own"].(float64)
 			books += change
 			if x["jln_bkl_cleared_fk"] != nil {
 				tied[x["jln_bkl_cleared_fk"]] += change
