@@ -1,4 +1,4 @@
 {{$lines := orderBy (lines "term_lines" .ter_id) "tel_position"}}
 <div class="doc narrow"><header class="dochead"><div class="docid"><span class="docnum">TER-{{ter_id}}</span></div><div class="doctitle"><div><h1>{{ter_name}}</h1><p>{{template "terms-text" $lines}}</p></div></div></header>
-{{if may "edit" "terms"}}<document-form></document-form><p class="quiet">Documents that have these terms already keep their due dates.</p>{{else}}{{template "line-table" (dict "lines" "term_lines" "rows" $lines "hide" "" "done" "")}}{{end}}</div>
+{{if may "edit" "terms"}}<document-form></document-form><p class="quiet">Documents that have these terms already keep their due dates.</p>{{else}}{{template "line-table" (dict "lines" "term_lines" "rows" $lines "hide" "" "done" "")}}{{end}}<activity-timeline></activity-timeline></div>
 {{define "terms-text"}}{{$n := len .}}{{range $i, $x := .}}{{if $i}}, {{end}}{{if gt $n 1}}{{plain .tel_share}}% {{end}}{{if and (same .tel_days 0) (not .tel_month_end)}}at once{{else if same .tel_days 0}}at the end of the month{{else}}{{if .tel_month_end}}at the end of the month after {{else}}in {{end}}{{plain .tel_days}} days{{end}}{{end}}{{end}}
