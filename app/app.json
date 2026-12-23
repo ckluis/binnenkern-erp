@@ -532,6 +532,71 @@
     },
     "cash_plans": {
       "": "csp_next"
+    },
+    "orders": {
+      "": "-sor_id",
+      "draft": "-sor_id",
+      "booked": "-sor_id",
+      "held": "-sor_id",
+      "released": "sor_due",
+      "delivered": "-sor_id"
+    },
+    "quotes": {
+      "": "-quo_id",
+      "draft": "-quo_id",
+      "open": "quo_until",
+      "expired": "quo_until",
+      "accepted": "-quo_id",
+      "declined": "-quo_id"
+    },
+    "purchases": {
+      "": "-pur_id",
+      "requested": "-pur_id",
+      "approved": "pur_due",
+      "received": "-pur_id"
+    },
+    "invoices": {
+      "": "-inv_id",
+      "draft": "-inv_id",
+      "open": "inv_due",
+      "overdue": "inv_due",
+      "paid": "-inv_id"
+    },
+    "bills": {
+      "": "-bil_id",
+      "draft": "-bil_id",
+      "open": "bil_due",
+      "overdue": "bil_due",
+      "paid": "-bil_id"
+    },
+    "deliveries": {
+      "": "-dlv_date,-dlv_id"
+    },
+    "receipts": {
+      "": "-rcp_date,-rcp_id"
+    },
+    "credits": {
+      "": "-crd_date,-crd_id",
+      "to_refund": "-crd_date,-crd_id"
+    },
+    "returns": {
+      "": "-ret_date,-ret_id",
+      "to_receive": "-ret_date,-ret_id"
+    },
+    "payments": {
+      "": "-pay_date,-pay_id",
+      "received": "-pay_date,-pay_id",
+      "sent": "-pay_date,-pay_id",
+      "deposits": "-pay_date,-pay_id",
+      "supplier_deposits": "-pay_date,-pay_id"
+    },
+    "postings": {
+      "": "-jrn_date,-jrn_id",
+      "manual": "-jrn_date,-jrn_id"
+    },
+    "reminders": {
+      "": "-rmd_date,-rmd_id",
+      "to_send": "-rmd_date,-rmd_id"
     }
   },
   "FeedbackWorkflows": {
@@ -682,6 +747,16 @@
           "Op": "eq",
           "Values": [
             "closedLost"
+          ]
+        }
+      ],
+      "early": [
+        {
+          "Field": "opp_stage",
+          "Op": "eq",
+          "Values": [
+            "discovery",
+            "qualification"
           ]
         }
       ]
@@ -12627,7 +12702,8 @@
         "pur_status": "Approved"
       },
       "Inputs": [
-        "rcp_date"
+        "rcp_date",
+        "rcp_reference"
       ],
       "Creates": {
         "Create": "receipts",
@@ -12661,7 +12737,10 @@
           }
         ]
       },
-      "Batch": true
+      "Batch": true,
+      "Optional": [
+        "rcp_reference"
+      ]
     },
     "book_order": {
       "Label": "Book order",
@@ -13137,7 +13216,7 @@
     },
     "send_quote": {
       "Label": "Mark as sent",
-      "Description": "Mark the quotation as sent to the customer. Its lines and prices are fixed from then on.",
+      "Description": "Mark the quotation as sent to the customer. Its lines and prices are fixed from then on, and its deal moves to Proposal with this amount.",
       "Resource": "quotes",
       "Scope": "sendable",
       "Set": {
@@ -15338,7 +15417,6 @@
         "wtm_note"
       ],
       "Suggest": {
-        "wtm_good": 0,
         "wtm_rejected": 0,
         "wtm_final": false
       },
@@ -21000,6 +21078,20 @@
         {
           "Set": {
             "quo_sent": "$today"
+          }
+        },
+        {
+          "Of": "$quo_opp_fk",
+          "When": "open",
+          "Set": {
+            "opp_amount": "$quo_subtotal"
+          }
+        },
+        {
+          "Of": "$quo_opp_fk",
+          "When": "early",
+          "Set": {
+            "opp_stage": "proposal"
           }
         }
       ]
@@ -27323,6 +27415,7 @@
       "Columns": [
         "rcp_name",
         "rcp_sup_fk",
+        "rcp_reference",
         "rcp_date",
         "rcp_whs_into_fk"
       ],

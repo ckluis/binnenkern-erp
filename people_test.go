@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -262,6 +263,7 @@ func TestPayroll(t *testing.T) {
 	a.do("POST", "/api/pay_components", `{"pac_name":"Unknown","pac_code":"unknown","pac_kind":"Deduction","pac_rule":"height * 2"}`, 422)
 	has(t, a.get("/pay_components?salary=6000&hours=40&share=1"), "$4,860.00", "no built-in tax tables")
 	a.made("salaries", "sal", `{"sal_emp_fk":3,"sal_from":"2027-01-01","sal_amount":6000}`)
+	has(t, a.get("/create?resource=pay_runs"), `value="`+time.Now().Format("2006-01")+`-01"`)
 	run := a.made("pay_runs", "pyr", `{"pyr_name":"January 2027","pyr_from":"2027-01-01","pyr_until":"2027-01-31","pyr_date":"2027-01-29"}`)
 	a.perform("approve_run", "pay_runs", run, "", 409)
 	a.perform("prepare_run", "pay_runs", run, "", 200)

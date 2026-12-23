@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -49,6 +50,8 @@ func TestQuotations(t *testing.T) {
 	has(t, sent, `"quo_status":"Sent"`)
 	has(t, a.get("/api/quotes/6"), `"quo_sent":"20`)
 	a.do("PATCH", "/api/quotes/6", `{"quo_version":5,"quo_name":"Changed"}`, 422)
+	// The deal follows what the customer now has in hand, and never goes back.
+	has(t, a.do("GET", "/api/opportunities/102", "", 200), `"opp_amount":17150`, `"opp_stage":"negotiation"`)
 	a.do("POST", "/api/actions/accept_quote", `{"id":2,"version":1}`, 409)
 
 	// Accepting drafts the order and wins the deal at the agreed amount, with
@@ -83,6 +86,15 @@ func TestQuotations(t *testing.T) {
 	a.do("POST", "/api/actions/send_quote", `{"id":8,"version":1}`, 200)
 	a.do("POST", "/api/actions/accept_quote", `{"id":8,"version":3}`, 200)
 	has(t, a.get("/api/orders/8"), `"sor_quo_fk":8`, `"sor_opp_fk":null`)
+
+	// A deal that has only just begun moves up when its quotation leaves.
+	a.do("POST", "/api/quotes", `{"quo_name":"Early","quo_acc_fk":6,"quo_opp_fk":107,"quote_lines":[{"qul_prd_fk":1,"qul_quantity":2}]}`, 200)
+	a.do("POST", "/api/actions/send_quote", `{"id":9,"version":1}`, 200)
+	a.token = "admin"
+	early, quote := a.record("/api/opportunities/107"), a.record("/api/quotes/9")
+	if early["opp_stage"] != "proposal" || fmt.Sprint(early["opp_amount"]) != fmt.Sprint(quote["quo_subtotal"]) {
+		t.Fatal(early, quote)
+	}
 
 	// Finance reads quotations, and fulfillment does not see them.
 	a.token = "finance"

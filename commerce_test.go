@@ -73,8 +73,9 @@ func TestCommerce(t *testing.T) {
 	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Hosting","pur_sup_fk":3,"purchase_lines":[{"pul_name":"Servers","pul_quantity":4,"pul_price":110,"pul_lac_fk":6100}]}`, 200), `"pur_usr_fk":1`)
 	has(t, a.get("/api/purchases/8"), `"pur_amount":440`)
 	a.do("POST", "/api/actions/approve_purchase", `{"id":8,"version":1}`, 403)
-	a.do("POST", "/api/actions/receive_purchase", `{"id":2,"version":1,"rcp_date":"2026-12-21"}`, 200)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":2,"version":1,"rcp_date":"2026-12-21","rcp_reference":"DN-4471"}`, 200)
 	has(t, a.get("/purchases/2"), "BIL-5")
+	has(t, a.get("/api/receipts"), `"rcp_reference":"DN-4471"`)
 	a.do("POST", "/api/actions/settle_bill", `{"id":1,"version":1,"pay_amount":1200,`+pay+`"PAY-12"}`, 200)
 	has(t, a.get("/bills/1"), "Partly paid", "$2,000.00")
 
