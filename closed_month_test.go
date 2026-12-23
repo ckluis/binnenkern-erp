@@ -45,6 +45,7 @@ func TestClosedMonths(t *testing.T) {
 		},
 		"out_date": func(a *suite, status int) string {
 			a.perform("issue_materials", "works", "3", `,"mis_date":"`+today+`"`, 200)
+			a.passed("3", 100)
 			return a.perform("finish_work", "works", "3", `,"out_date":"`+today+`","out_good":100,"out_rejected":0,"output_lines":[]`, status)
 		},
 		"tka_date": func(a *suite, status int) string {

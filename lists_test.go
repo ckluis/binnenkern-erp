@@ -110,7 +110,7 @@ func TestDocumentLists(t *testing.T) {
 	}
 	has(t, run("book_order", both("1"), "", 200), `"failed":[]`)
 	has(t, run("release_order", both("2"), "", 200), `"failed":[]`)
-	has(t, run("deliver_order", both("3")+`,{"id":1,"version":1}`, `,"dlv_date":"2026-12-21"`, 200), "Dock refit", "Spare tablets", `"failed":[{"id":1,"reason":"The current record does not meet`)
+	has(t, run("deliver_order", both("3")+`,{"id":1,"version":1}`, `,"dlv_date":"2026-12-21"`, 200), "Dock refit", "Spare tablets", `"failed":[{"id":1,"reason":"Not possible while status is Booked.`)
 	run("approve_purchase", `{"id":1,"version":1}`, "", 403)
 	a.token = "admin"
 	a.stockAgrees()

@@ -68,7 +68,7 @@ func (a *suite) do(method, path, body string, status int) string {
 	a.t.Helper()
 	r := httptest.NewRequest(method, "http://localhost"+path, bytes.NewBufferString(body))
 	r.Header.Set("Accept", "application/json, text/event-stream")
-	if path == "/help" {
+	if strings.HasPrefix(path, "/help") {
 		r.Header.Set("Accept", "text/html")
 	}
 	r.Header.Set("Content-Type", "application/json")

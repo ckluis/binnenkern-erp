@@ -1,0 +1,1 @@
+{{$h := hoursSince .}}{{if lt $h 0.02}}Just started{{else if lt $h 1.0}}{{printf "%.0f" (times $h 60.0)}} minutes, since {{moment .}}{{else if gt $h 10.0}}<span class="doclate">{{printf "%.1f" $h}} hours, since {{stamp .}}. Was it forgotten?</span>{{else}}{{printf "%.1f" $h}} hours, since {{moment .}}{{end}}

@@ -1673,6 +1673,45 @@
             "0"
           ]
         }
+      ],
+      "received": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_rcp_fk",
+          "Op": "present"
+        }
+      ],
+      "unnumbered": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_rcp_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "bil_reference",
+          "Op": "missing"
+        }
+      ],
+      "moved": [
+        {
+          "Field": "bil_moved",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -3087,6 +3126,47 @@
             "Credited"
           ]
         }
+      ],
+      "stocked": [
+        {
+          "Field": "bll_stock",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "bll_lac_fk",
+          "Op": "not",
+          "Values": [
+            "1200"
+          ]
+        }
+      ],
+      "spent": [
+        {
+          "Field": "bll_stock",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "bll_lac_fk",
+          "Op": "not",
+          "Values": [
+            "1200"
+          ]
+        }
+      ],
+      "inventory": [
+        {
+          "Field": "bll_lac_fk",
+          "Op": "eq",
+          "Values": [
+            "1200"
+          ]
+        }
       ]
     },
     "issues": {
@@ -4029,6 +4109,22 @@
             "In progress"
           ]
         }
+      ],
+      "resumed": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        },
+        {
+          "Field": "wor_remaining",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "work_materials": {
@@ -4157,10 +4253,85 @@
             "last365days"
           ]
         }
+      ],
+      "forgotten": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "wtm_started",
+          "Op": "lt",
+          "Values": [
+            "last10hours"
+          ]
+        }
+      ],
+      "correctable": [
+        {
+          "Field": "wtm_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        },
+        {
+          "Field": "wtm_state",
+          "Op": "eq",
+          "Values": [
+            "In progress"
+          ]
+        }
       ]
     },
     "outputs": {
+      "posted": [
+        {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "undoable": [
+        {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "out_dropped",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "out_sup_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "out_judged",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
       "recent": [
+        {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
         {
           "Field": "out_date",
           "Op": "gte",
@@ -4171,6 +4342,13 @@
       ],
       "quarter": [
         {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
           "Field": "out_date",
           "Op": "gte",
           "Values": [
@@ -4179,6 +4357,13 @@
         }
       ],
       "year": [
+        {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
         {
           "Field": "out_date",
           "Op": "gte",
@@ -6828,6 +7013,17 @@
           "Op": "eq",
           "Values": [
             "false"
+          ]
+        }
+      ]
+    },
+    "output_lines": {
+      "posted": [
+        {
+          "Field": "oul_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
           ]
         }
       ]
@@ -11449,6 +11645,108 @@
       "Fields": [
         "ivl_amount"
       ]
+    },
+    {
+      "Title": "Move the close date of a deal",
+      "Terms": [
+        "move_deal",
+        "change the close date",
+        "postpone a deal"
+      ],
+      "Tool": "act_move_deal",
+      "Answer": "Choose Change the date on the deal and say when you expect the decision now. The forecast follows it.",
+      "Link": "/opportunities?scope=risk",
+      "Fields": [
+        "opp_closeDate"
+      ]
+    },
+    {
+      "Title": "Renew a service agreement",
+      "Terms": [
+        "renew_agreement",
+        "renew a service agreement",
+        "extend an agreement"
+      ],
+      "Tool": "act_renew_agreement",
+      "Answer": "Choose Renew agreement on the equipment and pick the new last day. Agreements that end soon are in your inbox.",
+      "Link": "/equipment?scope=agreement_ends",
+      "Fields": [
+        "eqp_covered"
+      ]
+    },
+    {
+      "Title": "Start the clock of an issue again",
+      "Terms": [
+        "unanswer_issue",
+        "issue clock again",
+        "start the clock again"
+      ],
+      "Tool": "act_unanswer_issue",
+      "Answer": "Taking back an email within ten seconds starts the clock again by itself. If an answer did not go out for another reason, find Not answered yet with Command K on the issue.",
+      "Link": "/issues?scope=waiting",
+      "Fields": [
+        "iss_answered"
+      ]
+    },
+    {
+      "Title": "Take finished units back",
+      "Terms": [
+        "undo_output",
+        "undo finish units",
+        "take finished units back"
+      ],
+      "Tool": "act_undo_output",
+      "Answer": "Open the work order and choose Take back next to the units under Put into stock. They leave stock at the same cost, and the order goes on. It works until they are inspected.",
+      "Link": "/works?scope=recent",
+      "Fields": [
+        "out_status"
+      ]
+    },
+    {
+      "Title": "Correct hours in the workshop",
+      "Terms": [
+        "correct_work",
+        "wrong hours on a work order",
+        "forgotten clock"
+      ],
+      "Tool": "act_correct_work",
+      "Answer": "Open the work order and choose Correct next to the hours under Work done. The cost of the order changes with them. A clock that ran for more than ten hours asks for the hours before it stops.",
+      "Link": "/works?scope=in_progress",
+      "Fields": [
+        "wtm_hours"
+      ]
+    },
+    {
+      "Title": "Enter the invoice of a supplier",
+      "Terms": [
+        "enter_bill",
+        "enter their invoice",
+        "invoice number of the supplier",
+        "invoice of a supplier differs"
+      ],
+      "Tool": "act_enter_bill",
+      "Answer": "Open the bill of the receipt and choose Enter their invoice. Type the number, the amount before tax and the tax. The difference with what was received is booked.",
+      "Link": "/bills",
+      "Fields": [
+        "bil_reference",
+        "bil_told",
+        "bil_told_tax"
+      ]
+    },
+    {
+      "Title": "Ask for leave",
+      "Terms": [
+        "ask for a day off",
+        "request leave",
+        "book a holiday",
+        "call in sick"
+      ],
+      "Answer": "Open Leave and choose New leave. You see how many days you have left, and your manager gets it in the inbox.",
+      "Link": "/leave",
+      "Fields": [
+        "lea_from",
+        "lea_until"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -12208,6 +12506,18 @@
       },
       "Label": "Win deal"
     },
+    "move_deal": {
+      "Label": "Change the date",
+      "Description": "Say when you expect the decision now. The forecast follows it.",
+      "Resource": "opportunities",
+      "Scope": "open",
+      "Inputs": [
+        "opp_closeDate"
+      ],
+      "Suggest": {
+        "opp_closeDate": "$in14days"
+      }
+    },
     "log_call": {
       "Resource": "opportunities",
       "Event": "Call",
@@ -12442,6 +12752,26 @@
         "pur_status": "Cancelled"
       },
       "Batch": true
+    },
+    "enter_bill": {
+      "Label": "Enter their invoice",
+      "Description": "Type the number and the amounts that are on the invoice of the supplier. If they differ from what you received, the difference is booked and the bill follows their invoice.",
+      "Resource": "bills",
+      "Scope": "received",
+      "Refusal": "This is for an open bill of goods that were received.",
+      "Inputs": [
+        "bil_reference",
+        "bil_told",
+        "bil_told_tax"
+      ],
+      "Suggest": {
+        "bil_told": "$bil_expected",
+        "bil_told_tax": "$bil_expected_tax"
+      },
+      "Set": {
+        "bil_net_was": "$bil_net_more",
+        "bil_tax_was": "$bil_tax_more"
+      }
     },
     "settle_bill": {
       "Label": "Record payment",
@@ -14344,7 +14674,18 @@
       "Scope": "open",
       "Set": {
         "iss_status": "Waiting",
+        "iss_before": "$iss_answered",
         "iss_answered": true
+      }
+    },
+    "unanswer_issue": {
+      "Label": "Not answered yet",
+      "Description": "The answer did not go out, so the clock goes on as if it was never stopped. Taking back an email does this by itself.",
+      "Resource": "issues",
+      "Scope": "waiting",
+      "Set": {
+        "iss_status": "Open",
+        "iss_answered": "$iss_before"
       }
     },
     "solve_issue": {
@@ -14518,6 +14859,18 @@
       "Set": {
         "eqp_svl_fk": null,
         "eqp_covered": null
+      }
+    },
+    "renew_agreement": {
+      "Label": "Renew agreement",
+      "Description": "The customer goes on with the agreement until this day.",
+      "Resource": "equipment",
+      "Scope": "agreement",
+      "Inputs": [
+        "eqp_covered"
+      ],
+      "Suggest": {
+        "eqp_covered": "$in365days"
       }
     },
     "retire_equipment": {
@@ -14956,7 +15309,7 @@
       },
       "Suggest": {
         "wtm_date": "$today",
-        "wtm_good": "$wor_ready",
+        "wtm_good": "$wor_left",
         "wtm_rejected": 0,
         "wtm_final": true
       },
@@ -14995,6 +15348,33 @@
         "wtm_live": 0
       }
     },
+    "correct_work": {
+      "Label": "Correct",
+      "Description": "Change the hours and units of this work. The difference in cost is booked today.",
+      "Refusal": "Hours can be corrected until the work order is finished.",
+      "Resource": "work_times",
+      "Scope": "correctable",
+      "Inputs": [
+        "wtm_hours",
+        "wtm_good",
+        "wtm_rejected",
+        "wtm_final",
+        "wtm_note"
+      ],
+      "Optional": [
+        "wtm_note"
+      ],
+      "Suggest": {
+        "wtm_hours": "$wtm_hours",
+        "wtm_good": "$wtm_good",
+        "wtm_rejected": "$wtm_rejected",
+        "wtm_final": "$wtm_final",
+        "wtm_note": "$wtm_note"
+      },
+      "Set": {
+        "wtm_was": "$wtm_cost"
+      }
+    },
     "finish_work": {
       "Label": "Finish units",
       "Description": "Put finished units into stock at their real cost. Do it for a part or for the whole order.",
@@ -15022,7 +15402,8 @@
           "out_open": "$wor_remaining",
           "out_wip": "$wor_wip",
           "out_fee": "$wor_fee",
-          "out_sup_fk": "$wor_sup_fk"
+          "out_sup_fk": "$wor_sup_fk",
+          "out_ready": "$wor_ready"
         },
         "Lines": [
           {
@@ -15066,6 +15447,17 @@
           "out_fee": "$wor_fee",
           "out_sup_fk": "$wor_sup_fk"
         }
+      }
+    },
+    "undo_output": {
+      "Label": "Take back",
+      "Description": "These units were not finished after all. They leave stock at the cost they came in with, and the work order goes on.",
+      "Refusal": "These units can no longer be taken back. They were inspected, came with a bill of a supplier, or were taken back already.",
+      "Resource": "outputs",
+      "Scope": "undoable",
+      "Set": {
+        "out_status": "Taken back",
+        "out_undone": "$today"
       }
     },
     "take_apart": {
@@ -17109,6 +17501,7 @@
       "Actions": [
         "complete_task",
         "win_deal",
+        "move_deal",
         "log_call",
         "lose_deal",
         "reopen_deal",
@@ -17136,6 +17529,7 @@
       "Actions": [
         "complete_task",
         "win_deal",
+        "move_deal",
         "log_call",
         "lose_deal",
         "reopen_deal",
@@ -17513,6 +17907,7 @@
         "void_invoice",
         "credit_invoice",
         "refund_credit",
+        "enter_bill",
         "settle_bill",
         "reverse_entry",
         "refund_return",
@@ -17971,6 +18366,7 @@
         "unreserve_order",
         "move_order",
         "win_deal",
+        "move_deal",
         "lose_deal",
         "reopen_deal",
         "log_call",
@@ -18456,6 +18852,7 @@
         "take_issue",
         "assign_issue",
         "answer_issue",
+        "unanswer_issue",
         "solve_issue",
         "reopen_issue",
         "close_issue",
@@ -18464,6 +18861,7 @@
         "log_issue_time",
         "open_maintenance",
         "end_agreement",
+        "renew_agreement",
         "retire_equipment",
         "restore_equipment",
         "complete_task",
@@ -18691,8 +19089,10 @@
         "return_materials",
         "start_work",
         "stop_work",
+        "correct_work",
         "log_work",
         "finish_work",
+        "undo_output",
         "close_work",
         "take_apart",
         "count_stock",
@@ -18800,7 +19200,8 @@
         "asset_categories",
         "locations",
         "asset_jobs",
-        "asset_plans"
+        "asset_plans",
+        "outputs"
       ],
       "Owner": {
         "work_times": "wtm_usr_fk"
@@ -18861,7 +19262,10 @@
         ],
         "work_times": [
           "wtm_rate",
-          "wtm_cost"
+          "wtm_cost",
+          "wtm_was",
+          "wtm_more",
+          "wtm_less"
         ],
         "bom_leftovers": [
           "bmb_price"
@@ -18912,14 +19316,31 @@
         ],
         "asset_plans": [
           "apl_sup_fk"
+        ],
+        "outputs": [
+          "out_wip",
+          "out_fee",
+          "out_service",
+          "out_booked",
+          "out_share",
+          "out_scrap",
+          "out_leftover",
+          "out_cost",
+          "out_unit"
+        ],
+        "output_lines": [
+          "oul_price",
+          "oul_value"
         ]
       },
       "Actions": [
         "start_work",
         "stop_work",
+        "correct_work",
         "log_work",
         "issue_materials",
         "finish_work",
+        "undo_output",
         "accept_inspection",
         "reject_inspection",
         "report_job",
@@ -24457,6 +24878,330 @@
           }
         }
       ]
+    },
+    "undo_output_documents": {
+      "Resource": "outputs",
+      "On": "undo_output",
+      "Steps": [
+        {
+          "Of": "inspections",
+          "When": "open",
+          "Set": {
+            "ins_status": "Cancelled"
+          }
+        },
+        {
+          "Of": "lots",
+          "If": "$out_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$out_prd_made_fk",
+            "Numbers": "$out_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "If": "$out_good",
+            "Values": {
+              "mov_name": "$out_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$out_prd_made_fk",
+              "mov_date": "$today",
+              "mov_out": "$out_good",
+              "mov_used": "$out_cost",
+              "mov_out_fk": "$out_id",
+              "mov_whs_fk": "$out_whs_fk",
+              "mov_numbers": "$out_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "output_lines",
+            "If": "$oul_quantity",
+            "Values": {
+              "mov_name": "$out_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$oul_prd_fk",
+              "mov_date": "$today",
+              "mov_out": "$oul_quantity",
+              "mov_used": "$oul_value",
+              "mov_out_fk": "$out_id",
+              "mov_whs_fk": "$out_whs_fk",
+              "mov_numbers": "$oul_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$out_booked",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$out_name",
+              "jrn_wor_fk": "$out_wor_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$out_share"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$out_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$out_leftover"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5400,
+                  "jln_credit": "$out_scrap"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$out_wor_fk",
+          "When": "resumed",
+          "Set": {
+            "wor_status": "In progress",
+            "wor_ended": null
+          }
+        }
+      ]
+    },
+    "correct_work_documents": {
+      "Resource": "work_times",
+      "On": "correct_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$wtm_more",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$wtm_wor_fk.wor_name",
+              "jrn_wor_fk": "$wtm_wor_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$wtm_more"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5200,
+                  "jln_credit": "$wtm_more"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$wtm_less",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$wtm_wor_fk.wor_name",
+              "jrn_wor_fk": "$wtm_wor_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5200,
+                  "jln_debit": "$wtm_less"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_credit": "$wtm_less"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "enter_bill_documents": {
+      "Resource": "bills",
+      "On": "enter_bill",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$bil_name",
+              "jrn_pur_fk": "$bil_pur_fk",
+              "jrn_bil_fk": "$bil_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "stocked",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$bll_cost_up",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "stocked",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$bll_cost_down",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "inventory",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$bll_cost_up",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "inventory",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$bll_cost_down",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "spent",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$bll_lac_fk",
+                  "jln_debit": "$bll_cost_up",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Scope": "spent",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$bll_lac_fk",
+                  "jln_credit": "$bll_cost_down",
+                  "jln_dep_fk": "$bil_dep_fk",
+                  "jln_prj_fk": "$bil_prj_fk"
+                },
+                "Link": "bll_bil_fk"
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "$bll_claim_step",
+                  "jln_debit": "$bll_claim_up",
+                  "jln_credit": "$bll_claim_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$bil_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$bil_down"
+                }
+              }
+            ]
+          },
+          "If": "$bil_moved"
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -25994,6 +26739,42 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_copy_budget"
+    },
+    "move_deal": {
+      "question": "Move the close date of a deal",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_move_deal"
+    },
+    "renew_agreement": {
+      "question": "Renew a service agreement",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_renew_agreement"
+    },
+    "unanswer_issue": {
+      "question": "Start the clock of an issue again",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_unanswer_issue"
+    },
+    "undo_output": {
+      "question": "Take finished units back",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_undo_output"
+    },
+    "correct_work": {
+      "question": "Correct hours in the workshop",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_correct_work"
+    },
+    "enter_bill": {
+      "question": "Enter the invoice of a supplier",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_enter_bill"
     }
   },
   "Stewards": {
@@ -26096,6 +26877,16 @@
         "opp_closeDate",
         "opp_usr_owner_fk",
         "opp_nextStep"
+      ],
+      "Party": "opp_acc_fk",
+      "Actions": [
+        "win_deal",
+        "lose_deal",
+        "move_deal",
+        "log_call",
+        "start_deal_project",
+        "apply_discount",
+        "reopen_deal"
       ]
     },
     "tasks": {
@@ -26115,6 +26906,11 @@
         "tsk_priority",
         "tsk_done",
         "tsk_usr_owner_fk"
+      ],
+      "Actions": [
+        "accept_handoff",
+        "complete_task",
+        "log_time"
       ]
     },
     "accounts": {
@@ -26134,6 +26930,19 @@
         "acc_usr_owner_fk",
         "acc_arr",
         "acc_renewalDate"
+      ],
+      "Page": "aging",
+      "Actions": [
+        "collect_account",
+        "remind_account",
+        "propose_reminder",
+        "skip_reminder",
+        "set_limit"
+      ],
+      "Quick": [
+        "acc_name",
+        "acc_email",
+        "acc_city"
       ]
     },
     "orders": {
@@ -26170,6 +26979,23 @@
         "sor_status",
         "sor_booked",
         "sor_amount"
+      ],
+      "Party": "sor_acc_fk",
+      "Actions": [
+        "book_order",
+        "allow_order",
+        "release_order",
+        "deliver_order",
+        "reserve_order",
+        "make_order",
+        "inspect_order",
+        "start_order_project",
+        "date_order",
+        "move_order",
+        "unreserve_order",
+        "reopen_order",
+        "close_order",
+        "cancel_order"
       ]
     },
     "invoices": {
@@ -26210,6 +27036,17 @@
         "inv_due",
         "inv_txc_fk",
         "inv_address"
+      ],
+      "Party": "inv_acc_fk",
+      "Actions": [
+        "post_invoice",
+        "collect_invoice",
+        "credit_invoice",
+        "spread_invoice",
+        "repeat_invoice",
+        "recur_invoice",
+        "cancel_invoice",
+        "void_invoice"
       ]
     },
     "purchases": {
@@ -26241,6 +27078,15 @@
         "pur_name",
         "pur_status",
         "pur_amount"
+      ],
+      "Party": "pur_sup_fk",
+      "Actions": [
+        "approve_purchase",
+        "receive_purchase",
+        "date_purchase",
+        "move_purchase",
+        "close_purchase",
+        "cancel_purchase"
       ]
     },
     "bills": {
@@ -26257,6 +27103,7 @@
       "Totals": [
         "bil_subtotal",
         "bil_tax",
+        "bil_more",
         "bil_amount",
         "bil_paid",
         "bil_credited",
@@ -26282,6 +27129,18 @@
         "bil_date",
         "bil_ter_fk",
         "bil_due"
+      ],
+      "Party": "bil_sup_fk",
+      "Actions": [
+        "post_bill",
+        "enter_bill",
+        "settle_bill",
+        "freight_bill",
+        "spread_bill",
+        "repeat_bill",
+        "recur_bill",
+        "cancel_bill",
+        "void_bill"
       ]
     },
     "postings": {
@@ -26320,6 +27179,13 @@
         "pay_direction",
         "pay_bnk_fk",
         "pay_amount"
+      ],
+      "Party": "pay_acc_fk, pay_sup_fk",
+      "Actions": [
+        "use_deposit",
+        "use_advance",
+        "refund_deposit",
+        "refund_advance"
       ]
     },
     "products": {
@@ -26343,6 +27209,21 @@
       ],
       "Totals": [
         "prd_worth"
+      ],
+      "Actions": [
+        "make_product",
+        "outsource_product",
+        "count_stock",
+        "check_product",
+        "set_reorder",
+        "set_cost",
+        "track_product",
+        "take_apart"
+      ],
+      "Quick": [
+        "prd_name",
+        "prd_code",
+        "prd_price"
       ]
     },
     "order_lines": {
@@ -26423,7 +27304,8 @@
         "dlv_name",
         "dlv_sor_fk",
         "dlv_cost"
-      ]
+      ],
+      "Party": "dlv_acc_fk"
     },
     "delivery_lines": {
       "Columns": [
@@ -26456,6 +27338,11 @@
         "rcp_name",
         "rcp_pur_fk",
         "rcp_amount"
+      ],
+      "Party": "rcp_sup_fk",
+      "Actions": [
+        "add_freight",
+        "return_receipt"
       ]
     },
     "receipt_lines": {
@@ -26521,6 +27408,11 @@
         "crd_status",
         "crd_balance",
         "crd_amount"
+      ],
+      "Party": "crd_acc_fk",
+      "Actions": [
+        "refund_credit",
+        "use_credit"
       ]
     },
     "credit_lines": {
@@ -26565,6 +27457,11 @@
         "ret_status",
         "ret_balance",
         "ret_amount"
+      ],
+      "Party": "ret_sup_fk",
+      "Actions": [
+        "refund_return",
+        "use_return"
       ]
     },
     "return_lines": {
@@ -26592,6 +27489,16 @@
         "sup_name",
         "sup_category",
         "sup_city"
+      ],
+      "Actions": [
+        "settle_supplier",
+        "order_stock",
+        "buy_planned"
+      ],
+      "Quick": [
+        "sup_name",
+        "sup_category",
+        "sup_email"
       ]
     },
     "contacts": {
@@ -26601,6 +27508,12 @@
         "con_title",
         "con_role",
         "con_usr_owner_fk"
+      ],
+      "Party": "con_acc_fk",
+      "Quick": [
+        "con_name",
+        "con_email",
+        "con_acc_fk"
       ]
     },
     "quotes": {
@@ -26638,6 +27551,13 @@
         "quo_until",
         "quo_usr_owner_fk",
         "quo_amount"
+      ],
+      "Party": "quo_acc_fk",
+      "Actions": [
+        "send_quote",
+        "accept_quote",
+        "revise_quote",
+        "decline_quote"
       ]
     },
     "quote_lines": {
@@ -26727,6 +27647,13 @@
         "bkl_status",
         "bkl_reference",
         "bkl_amount"
+      ],
+      "Actions": [
+        "match_line",
+        "book_line",
+        "receive_line",
+        "settle_line",
+        "unmatch_line"
       ]
     },
     "tax_codes": {
@@ -26815,6 +27742,11 @@
         "txr_filed",
         "txr_balance",
         "txr_net"
+      ],
+      "Actions": [
+        "file_return",
+        "remit_return",
+        "collect_return"
       ]
     },
     "warehouses": {
@@ -26856,6 +27788,13 @@
         "trf_whs_from_fk",
         "trf_whs_to_fk",
         "trf_quantity"
+      ],
+      "Actions": [
+        "send_transfer",
+        "receive_transfer",
+        "return_transfer",
+        "move_transfer",
+        "cancel_transfer"
       ]
     },
     "transfer_lines": {
@@ -26906,6 +27845,13 @@
         "led_next",
         "led_usr_owner_fk",
         "led_amount"
+      ],
+      "Actions": [
+        "contact_lead",
+        "qualify_lead",
+        "convert_lead",
+        "reopen_lead",
+        "drop_lead"
       ]
     },
     "email_templates": {
@@ -26953,6 +27899,13 @@
         "rbl_until",
         "rbl_ter_fk",
         "rbl_auto"
+      ],
+      "Party": "rbl_sup_fk",
+      "Actions": [
+        "make_bill",
+        "resume_bills",
+        "pause_bills",
+        "end_bills"
       ]
     },
     "recurring_invoices": {
@@ -26987,6 +27940,13 @@
         "rin_ter_fk",
         "rin_auto",
         "rin_txc_fk"
+      ],
+      "Party": "rin_acc_fk",
+      "Actions": [
+        "make_invoice",
+        "resume_invoices",
+        "pause_invoices",
+        "end_invoices"
       ]
     },
     "recurring_bill_lines": {
@@ -27044,6 +28004,15 @@
         "prj_billed",
         "prj_ready",
         "prj_margin"
+      ],
+      "Party": "prj_acc_fk",
+      "Actions": [
+        "activate_project",
+        "bill_project",
+        "complete_project",
+        "hold_project",
+        "reopen_project",
+        "cancel_project"
       ]
     },
     "time": {
@@ -27090,6 +28059,21 @@
         "iss_status",
         "iss_usr_fk",
         "iss_date"
+      ],
+      "Party": "iss_acc_fk",
+      "Actions": [
+        "take_issue",
+        "answer_issue",
+        "solve_issue",
+        "assign_issue",
+        "escalate_issue",
+        "log_issue_time",
+        "report_problem",
+        "bill_issue",
+        "merge_issue",
+        "unanswer_issue",
+        "reopen_issue",
+        "close_issue"
       ]
     },
     "equipment": {
@@ -27112,6 +28096,14 @@
         "eqp_svl_fk",
         "eqp_next",
         "eqp_open"
+      ],
+      "Party": "eqp_acc_fk",
+      "Actions": [
+        "open_maintenance",
+        "renew_agreement",
+        "restore_equipment",
+        "end_agreement",
+        "retire_equipment"
       ]
     },
     "calendars": {
@@ -27198,6 +28190,11 @@
         "bom_name",
         "bom_quantity",
         "bom_note"
+      ],
+      "Actions": [
+        "activate_bom",
+        "revise_bom",
+        "retire_bom"
       ]
     },
     "bom_lines": {
@@ -27269,6 +28266,20 @@
         "wor_usr_fk",
         "wor_auto",
         "wor_note"
+      ],
+      "Actions": [
+        "release_work",
+        "reserve_work",
+        "issue_materials",
+        "log_work",
+        "start_work",
+        "finish_work",
+        "replan_work",
+        "return_materials",
+        "unreserve_work",
+        "unrelease_work",
+        "close_work",
+        "cancel_work"
       ]
     },
     "work_materials": {
@@ -27327,6 +28338,10 @@
         "wtm_hours",
         "wtm_good",
         "wtm_rejected"
+      ],
+      "Actions": [
+        "stop_work",
+        "correct_work"
       ]
     },
     "outputs": {
@@ -27390,6 +28405,12 @@
         "lot_name",
         "lot_expiry",
         "lot_note"
+      ],
+      "Actions": [
+        "release_lot",
+        "block_lot",
+        "recall_lot",
+        "expire_lot"
       ]
     },
     "recalls": {
@@ -27489,6 +28510,12 @@
         "ins_date",
         "ins_usr_fk",
         "ins_note"
+      ],
+      "Actions": [
+        "accept_inspection",
+        "reject_inspection",
+        "use_rejected",
+        "scrap_rejected"
       ]
     },
     "inspection_decisions": {
@@ -27536,6 +28563,11 @@
         "prb_iss_fk",
         "prb_usr_fk",
         "prb_text"
+      ],
+      "Actions": [
+        "take_problem",
+        "close_problem",
+        "reopen_problem"
       ]
     },
     "assets": {
@@ -27581,6 +28613,16 @@
         "ast_through",
         "ast_lac_from_fk",
         "ast_note"
+      ],
+      "Actions": [
+        "start_asset",
+        "report_job",
+        "move_asset",
+        "revalue_asset",
+        "split_asset",
+        "sell_asset",
+        "scrap_asset",
+        "remove_asset"
       ]
     },
     "asset_categories": {
@@ -27609,6 +28651,9 @@
         "asc_lac_expense_fk",
         "asc_active",
         "asc_note"
+      ],
+      "Quick": [
+        "asc_name"
       ]
     },
     "locations": {
@@ -27626,6 +28671,9 @@
         "loc_name",
         "loc_address",
         "loc_active"
+      ],
+      "Quick": [
+        "loc_name"
       ]
     },
     "asset_entries": {
@@ -27762,6 +28810,12 @@
         "job_usr_fk",
         "job_sup_fk",
         "job_text"
+      ],
+      "Actions": [
+        "take_job",
+        "use_part",
+        "finish_job",
+        "cancel_job"
       ]
     },
     "asset_job_parts": {
@@ -27852,6 +28906,16 @@
         "emp_cal_fk",
         "emp_writes",
         "emp_paid"
+      ],
+      "Actions": [
+        "start_employee",
+        "start_checklist",
+        "open_week",
+        "grant_leave",
+        "keep_employee",
+        "give_notice",
+        "withdraw_offer",
+        "close_employment"
       ]
     },
     "departments": {
@@ -27869,6 +28933,9 @@
         "dep_name",
         "dep_note",
         "dep_active"
+      ],
+      "Quick": [
+        "dep_name"
       ]
     },
     "personal": {
@@ -27954,6 +29021,10 @@
         "etk_name",
         "etk_usr_fk",
         "etk_note"
+      ],
+      "Actions": [
+        "finish_task",
+        "skip_task"
       ]
     },
     "leave_types": {
@@ -28032,6 +29103,11 @@
         "lea_late",
         "lea_early",
         "lea_note"
+      ],
+      "Actions": [
+        "approve_leave",
+        "decline_leave",
+        "withdraw_leave"
       ]
     },
     "timesheets": {
@@ -28052,6 +29128,12 @@
         "tms_missing",
         "tms_status",
         "tms_handed"
+      ],
+      "Actions": [
+        "hand_in_hours",
+        "approve_hours",
+        "return_hours",
+        "remind_hours"
       ]
     },
     "person_rates": {
@@ -28091,6 +29173,9 @@
         "exk_reclaim",
         "exk_receipt",
         "exk_active"
+      ],
+      "Quick": [
+        "exk_name"
       ]
     },
     "expense_claims": {
@@ -28121,6 +29206,15 @@
         "exc_total",
         "exc_covered",
         "exc_due"
+      ],
+      "Actions": [
+        "hand_in_claim",
+        "approve_claim",
+        "book_claim",
+        "pay_claim",
+        "cover_claim",
+        "return_claim",
+        "cancel_claim"
       ]
     },
     "expense_lines": {
@@ -28164,6 +29258,12 @@
         "adv_emp_fk",
         "adv_date",
         "adv_amount"
+      ],
+      "Actions": [
+        "approve_advance",
+        "pay_advance",
+        "return_advance",
+        "decline_advance"
       ]
     },
     "advance_uses": {
@@ -28261,6 +29361,14 @@
         "pyr_until",
         "pyr_date",
         "pyr_note"
+      ],
+      "Actions": [
+        "prepare_run",
+        "approve_run",
+        "pay_run",
+        "add_payslip",
+        "reopen_run",
+        "cancel_run"
       ]
     },
     "payslips": {
@@ -28289,6 +29397,10 @@
         "psl_off",
         "psl_net",
         "psl_employer"
+      ],
+      "Actions": [
+        "redo_payslip",
+        "skip_payslip"
       ]
     },
     "payslip_lines": {
@@ -28312,6 +29424,9 @@
       "Columns": [
         "pgr_name",
         "pgr_position"
+      ],
+      "Quick": [
+        "pgr_name"
       ]
     },
     "tenders": {
@@ -28372,6 +29487,12 @@
         "shf_count",
         "shf_sold",
         "shf_difference"
+      ],
+      "Actions": [
+        "add_cash",
+        "drop_cash",
+        "pay_out",
+        "close_shift"
       ]
     },
     "cash_moves": {
@@ -28416,6 +29537,11 @@
         "tsl_units",
         "tsl_returned",
         "tsl_amount"
+      ],
+      "Actions": [
+        "pay_sale",
+        "return_sale",
+        "drop_sale"
       ]
     },
     "sale_lines": {
@@ -28467,6 +29593,9 @@
       ],
       "Views": [
         "active"
+      ],
+      "Quick": [
+        "prl_name"
       ]
     },
     "prices": {
@@ -28505,6 +29634,9 @@
       "Columns": [
         "cgr_name",
         "cgr_prl_fk"
+      ],
+      "Quick": [
+        "cgr_name"
       ]
     },
     "supplier_prices": {
@@ -28555,6 +29687,12 @@
         "rfq_whs_fk",
         "rfq_prj_fk",
         "rfq_notes"
+      ],
+      "Actions": [
+        "send_request",
+        "ask_supplier",
+        "reopen_request",
+        "close_request"
       ]
     },
     "request_lines": {
@@ -28600,6 +29738,14 @@
         "sqo_goods",
         "sqo_extra",
         "sqo_amount"
+      ],
+      "Party": "sqo_sup_fk",
+      "Actions": [
+        "answer_request",
+        "order_offer",
+        "keep_prices",
+        "ask_again",
+        "decline_request"
       ]
     },
     "supplier_quote_lines": {
@@ -28654,6 +29800,10 @@
         "lco_rest",
         "lco_stock",
         "lco_gone"
+      ],
+      "Actions": [
+        "post_landed",
+        "cancel_landed"
       ]
     },
     "landed_cost_lines": {
@@ -28694,6 +29844,12 @@
       ],
       "Totals": [
         "bdg_amount"
+      ],
+      "Actions": [
+        "start_budget",
+        "copy_budget",
+        "reopen_budget",
+        "close_budget"
       ]
     },
     "budget_lines": {
@@ -28961,7 +30117,8 @@
           "use_return",
           "settle_supplier",
           "use_advance",
-          "settle_line"
+          "settle_line",
+          "enter_bill"
         ],
         "Credited": "return_receipt",
         "Open": "post_bill",
@@ -29509,7 +30666,10 @@
         ]
       },
       "Via": {
-        "Open": "reopen_issue",
+        "Open": [
+          "reopen_issue",
+          "unanswer_issue"
+        ],
         "Waiting": "answer_issue",
         "Solved": "solve_issue",
         "Closed": [
@@ -29637,6 +30797,9 @@
         ],
         "In progress": [
           "Finished"
+        ],
+        "Finished": [
+          "In progress"
         ]
       },
       "Via": {
@@ -29646,7 +30809,8 @@
           "issue_materials",
           "start_work",
           "log_work",
-          "finish_work"
+          "finish_work",
+          "undo_output"
         ],
         "Finished": [
           "finish_work",
@@ -29681,10 +30845,16 @@
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_output"
+      }
     },
     "tka_status": {
       "Resource": "disassemblies",
@@ -29803,7 +30973,8 @@
         ],
         "Open": [
           "Accepted",
-          "Rejected"
+          "Rejected",
+          "Cancelled"
         ]
       },
       "Via": {
@@ -32403,7 +33574,8 @@
           "admin"
         ],
         "Due": "iss_solve_due",
-        "Detail": "iss_acc_fk iss_usr_fk"
+        "Detail": "iss_acc_fk iss_usr_fk",
+        "Open": "Answer"
       },
       {
         "Name": "issues_to_answer",
@@ -32415,7 +33587,8 @@
         ],
         "Owner": "iss_usr_fk",
         "Due": "iss_answer_due",
-        "Detail": "iss_acc_fk iss_priority"
+        "Detail": "iss_acc_fk iss_priority",
+        "Open": "Answer"
       },
       {
         "Name": "issues_to_solve",
@@ -32450,6 +33623,7 @@
         "Resource": "equipment",
         "Scope": "agreement_ends",
         "Actions": [
+          "renew_agreement",
           "end_agreement"
         ],
         "Roles": [
@@ -32480,7 +33654,8 @@
         ],
         "Owner": "prj_usr_owner_fk",
         "Value": "prj_over",
-        "Detail": "prj_acc_fk"
+        "Detail": "prj_acc_fk",
+        "Open": "Open the costs"
       },
       {
         "Name": "projects_to_bill",
@@ -32532,6 +33707,7 @@
         "Resource": "opportunities",
         "Scope": "risk",
         "Actions": [
+          "move_deal",
           "win_deal"
         ],
         "Owner": "opp_usr_owner_fk",
@@ -32681,6 +33857,22 @@
         "Detail": "wtm_wor_fk wtm_wks_fk"
       },
       {
+        "Name": "clocks_forgotten",
+        "Label": "Clocks left running",
+        "Resource": "work_times",
+        "Scope": "forgotten",
+        "Actions": [
+          "stop_work"
+        ],
+        "Roles": [
+          "production",
+          "admin"
+        ],
+        "Link": "/works/{wtm_wor_fk}",
+        "Detail": "wtm_usr_fk wtm_wks_fk",
+        "Open": "Enter the hours"
+      },
+      {
         "Name": "recalls_to_close",
         "Label": "Recalls to close",
         "Resource": "recalls",
@@ -32785,7 +33977,8 @@
           "admin"
         ],
         "Due": "lot_expiry",
-        "Detail": "lot_prd_fk lot_onhand"
+        "Detail": "lot_prd_fk lot_onhand",
+        "Open": "Open the batch"
       },
       {
         "Name": "materials_to_send",
@@ -32950,6 +34143,22 @@
           "post_bill"
         ],
         "Detail": "bil_sup_fk"
+      },
+      {
+        "Name": "bills_to_number",
+        "Label": "Invoices of suppliers to enter",
+        "Resource": "bills",
+        "Scope": "unnumbered",
+        "Actions": [
+          "enter_bill"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Value": "bil_amount",
+        "Detail": "bil_sup_fk",
+        "Open": "Enter invoice"
       },
       {
         "Name": "bills_to_pay",
@@ -33133,7 +34342,8 @@
           "admin"
         ],
         "Due": "ast_warranty",
-        "Detail": "ast_sup_fk ast_serial"
+        "Detail": "ast_sup_fk ast_serial",
+        "Open": "Open the asset"
       },
       {
         "Name": "employee_tasks",
@@ -33923,7 +35133,8 @@
       "Tries": "eml_tries",
       "Next": "eml_next",
       "From": "eml_from",
-      "Key": "eml_key"
+      "Key": "eml_key",
+      "Then": "eml_then"
     },
     "Templates": {
       "Resource": "email_templates",
@@ -34073,7 +35284,8 @@
         },
         "Then": "answer_issue",
         "Subject": "Re: {title} [{number}]",
-        "Body": "Hello {first name},\n\n\n\nKind regards,\n{me}\n{company}"
+        "Body": "Hello {first name},\n\n\n\nKind regards,\n{me}\n{company}",
+        "Back": "unanswer_issue"
       },
       "equipment": {
         "Party": "eqp_acc_fk",
@@ -34656,7 +35868,8 @@
         "mov_cnt_fk",
         "mov_ret_fk",
         "mov_trf_fk",
-        "mov_ind_fk"
+        "mov_ind_fk",
+        "mov_out_fk"
       ],
       "Through": [
         "mov_wor_fk",

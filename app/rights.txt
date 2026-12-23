@@ -983,6 +983,7 @@ role finance runs decline_leave
 role finance runs end_bills
 role finance runs end_deferral
 role finance runs end_invoices
+role finance runs enter_bill
 role finance runs file_return
 role finance runs finish_job
 role finance runs finish_task
@@ -1434,6 +1435,7 @@ role manager runs hand_in_claim
 role manager runs hand_in_hours
 role manager runs log_call
 role manager runs lose_deal
+role manager runs move_deal
 role manager runs qualify_lead
 role manager runs remind_hours
 role manager runs reopen_deal
@@ -1535,6 +1537,22 @@ role operator never sees wol_price
 role operator reads work_times owned by wtm_usr_fk
 role operator never sees wtm_rate
 role operator never sees wtm_cost
+role operator never sees wtm_was
+role operator never sees wtm_more
+role operator never sees wtm_less
+role operator reads outputs
+role operator never sees out_wip
+role operator never sees out_fee
+role operator never sees out_service
+role operator never sees out_booked
+role operator never sees out_share
+role operator never sees out_scrap
+role operator never sees out_leftover
+role operator never sees out_cost
+role operator never sees out_unit
+role operator reads output_lines with outputs
+role operator never sees oul_price
+role operator never sees oul_value
 role operator reads lots
 role operator reads check_plans
 role operator reads check_plan_lines with check_plans
@@ -1633,6 +1651,7 @@ role operator runs approve_claim
 role operator runs approve_hours
 role operator runs approve_leave
 role operator runs cancel_claim
+role operator runs correct_work
 role operator runs decline_advance
 role operator runs decline_leave
 role operator runs finish_task
@@ -1650,6 +1669,7 @@ role operator runs skip_task
 role operator runs start_work
 role operator runs stop_work
 role operator runs take_job
+role operator runs undo_output
 role operator runs update_personal
 role operator runs withdraw_leave
 role people starts at home
@@ -2115,6 +2135,7 @@ role production runs cancel_work
 role production runs check_product
 role production runs close_problem
 role production runs close_work
+role production runs correct_work
 role production runs count_stock
 role production runs decline_advance
 role production runs decline_leave
@@ -2153,6 +2174,7 @@ role production runs take_apart
 role production runs take_job
 role production runs take_problem
 role production runs track_product
+role production runs undo_output
 role production runs unrelease_work
 role production runs unreserve_work
 role production runs update_personal
@@ -2755,6 +2777,7 @@ role rep runs hand_in_claim
 role rep runs hand_in_hours
 role rep runs log_call
 role rep runs lose_deal
+role rep runs move_deal
 role rep runs qualify_lead
 role rep runs remind_hours
 role rep runs reopen_deal
@@ -3005,6 +3028,7 @@ role sales runs hand_in_claim
 role sales runs hand_in_hours
 role sales runs log_call
 role sales runs lose_deal
+role sales runs move_deal
 role sales runs move_order
 role sales runs qualify_lead
 role sales runs remind_hours
@@ -3595,6 +3619,7 @@ role support runs mark_notice_sent
 role support runs merge_issue
 role support runs open_maintenance
 role support runs remind_hours
+role support runs renew_agreement
 role support runs reopen_issue
 role support runs report_problem
 role support runs restore_equipment
@@ -3605,6 +3630,7 @@ role support runs settle_notice
 role support runs skip_task
 role support runs solve_issue
 role support runs take_issue
+role support runs unanswer_issue
 role support runs update_personal
 role support runs withdraw_leave
 role team starts at home
@@ -3904,6 +3930,9 @@ action contact_lead needs led_status eq New Contacted
 action contact_lead can go without led_next
 action convert_lead needs led_status eq New Contacted Qualified
 action convert_lead can go without opp_acc_fk
+action correct_work needs wtm_status eq Done
+action correct_work needs wtm_state eq In progress
+action correct_work can go without wtm_note
 action count_stock needs prd_stocked to be true
 action count_stock can go without cnt_whs_fk
 action count_stock can go without cnt_numbers
@@ -3932,6 +3961,8 @@ action end_agreement needs eqp_svl_fk present
 action end_bills needs rbl_status eq Active Paused
 action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
+action enter_bill needs bil_status eq Open
+action enter_bill needs bil_rcp_fk present
 action escalate_issue needs iss_status eq Open Waiting
 action escalate_issue needs iss_escalated eq false
 action expire_lot needs lot_status eq Available
@@ -3992,6 +4023,7 @@ action move_asset needs ast_status eq In use
 action move_asset can go without asm_loc_fk
 action move_asset can go without asm_usr_fk
 action move_asset can go without asm_reason
+action move_deal needs opp_stage not closedWon closedLost
 action move_order needs sor_status eq Booked Released
 action move_order chooses sor_whs_fk from {"Scope":"places","First":true}
 action move_purchase needs pur_status to be "Approved"
@@ -4091,6 +4123,8 @@ action remit_return needs txr_balance not 0
 action remit_return can go without pay_bnk_fk
 action remit_return chooses pay_bnk_fk from {"First":true}
 action remove_asset needs ast_status eq Draft
+action renew_agreement needs eqp_status eq In use
+action renew_agreement needs eqp_svl_fk present
 action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
 action reopen_issue needs iss_status eq Waiting Solved Closed
@@ -4225,6 +4259,11 @@ action take_problem needs prb_status eq Open
 action track_product needs prd_stocked eq true
 action track_product can go without prd_prefix
 action track_product can go without prd_shelf
+action unanswer_issue needs iss_status eq Waiting
+action undo_output needs out_status eq Posted
+action undo_output needs out_dropped eq 0
+action undo_output needs out_sup_fk missing
+action undo_output needs out_judged eq 0
 action unmatch_line needs bkl_status eq Matched
 action unmatch_line needs bkl_lac_booked_fk missing
 action unrelease_work needs wor_status eq Released
@@ -4352,7 +4391,7 @@ state bil_status freezes bil_dep_fk
 state bil_status reaches Cancelled through "cancel_bill"
 state bil_status reaches Credited through "return_receipt"
 state bil_status reaches Open through "post_bill"
-state bil_status reaches Paid through ["settle_bill","return_receipt","use_return","settle_supplier","use_advance","settle_line"]
+state bil_status reaches Paid through ["settle_bill","return_receipt","use_return","settle_supplier","use_advance","settle_line","enter_bill"]
 state bil_status reaches Void through "void_bill"
 state bil_status changes only through actions
 state bkl_status goes from  to Open
@@ -4457,6 +4496,7 @@ state ind_status starts only through a workflow
 state ins_status goes from  to Open
 state ins_status goes from Open to Accepted
 state ins_status goes from Open to Rejected
+state ins_status goes from Open to Cancelled
 state ins_status can be edited in Open
 state ins_status freezes ins_name
 state ins_status freezes ins_moment
@@ -4526,7 +4566,7 @@ state iss_status freezes iss_prj_fk
 state iss_status freezes iss_svl_fk
 state iss_status freezes iss_solution
 state iss_status reaches Closed through ["close_issue","merge_issue"]
-state iss_status reaches Open through "reopen_issue"
+state iss_status reaches Open through ["reopen_issue","unanswer_issue"]
 state iss_status reaches Solved through "solve_issue"
 state iss_status reaches Waiting through "answer_issue"
 state iss_status changes only through actions
@@ -4654,6 +4694,8 @@ state mov_status goes from  to Posted
 state mov_status changes only through actions
 state mov_status starts only through a workflow
 state out_status goes from  to Posted
+state out_status goes from Posted to Taken back
+state out_status reaches Taken back through "undo_output"
 state out_status changes only through actions
 state out_status starts only through a workflow
 state pay_status goes from  to Posted
@@ -4984,6 +5026,7 @@ state txr_status reaches Filed through "file_return"
 state txr_status reaches Settled through ["file_return","remit_return","collect_return"]
 state txr_status changes only through actions
 state wor_status goes from  to Planned
+state wor_status goes from Finished to In progress
 state wor_status goes from In progress to Finished
 state wor_status goes from Planned to Released
 state wor_status goes from Planned to Cancelled
@@ -4998,7 +5041,7 @@ state wor_status freezes wor_whs_fk
 state wor_status freezes wor_sor_fk
 state wor_status reaches Cancelled through "cancel_work"
 state wor_status reaches Finished through ["finish_work","close_work"]
-state wor_status reaches In progress through ["issue_materials","start_work","log_work","finish_work"]
+state wor_status reaches In progress through ["issue_materials","start_work","log_work","finish_work","undo_output"]
 state wor_status reaches Planned through "unrelease_work"
 state wor_status reaches Released through "release_work"
 state wor_status changes only through actions

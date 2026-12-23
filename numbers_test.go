@@ -401,6 +401,7 @@ func TestSupplierWork(t *testing.T) {
 	}
 	has(t, a.get("/works/5"), "Cedar Engineering", "At the supplier")
 	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`"`, 200)
+	a.passed("5", 8)
 	a.perform("finish_work", "works", "5", `,"out_date":"`+today+`","out_good":5,"out_rejected":0`, 200)
 	as("admin")
 	a.numbersAgree()

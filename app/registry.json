@@ -6808,13 +6808,143 @@
         "formula": "sum(bll_tax)"
       },
       {
+        "name": "bil_told",
+        "label": "Before tax on their invoice",
+        "type": "number",
+        "description": "What the invoice of the supplier says before tax. Empty until it came.",
+        "unit": "USD",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bil_told_tax",
+        "label": "Tax on their invoice",
+        "type": "number",
+        "description": "What the invoice of the supplier says for tax. Empty until it came.",
+        "unit": "USD",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "bil_net_more",
+        "label": "More before tax",
+        "type": "number",
+        "description": "How much their invoice is above what was received. Negative when it is lower.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "given(bil_told) * (bil_told - bil_subtotal)"
+      },
+      {
+        "name": "bil_tax_more",
+        "label": "More tax",
+        "type": "number",
+        "description": "How much more tax their invoice has. Negative when it is less.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "given(bil_told_tax) * (bil_told_tax - bil_tax)"
+      },
+      {
+        "name": "bil_more",
+        "label": "Difference with their invoice",
+        "type": "number",
+        "description": "What their invoice asks above the goods received. Negative when it asks less.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bil_net_more + bil_tax_more"
+      },
+      {
+        "name": "bil_expected",
+        "label": "Before tax to expect",
+        "type": "number",
+        "description": "What their invoice should say before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bil_subtotal + bil_net_more"
+      },
+      {
+        "name": "bil_expected_tax",
+        "label": "Tax to expect",
+        "type": "number",
+        "description": "What their invoice should say for tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bil_tax + bil_tax_more"
+      },
+      {
+        "name": "bil_net_was",
+        "label": "Booked before tax",
+        "type": "number",
+        "description": "Part of the difference that was booked before the last change.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "bil_tax_was",
+        "label": "Booked tax",
+        "type": "number",
+        "description": "Part of the tax difference that was booked before the last change.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "bil_net_step",
+        "label": "To book before tax",
+        "type": "number",
+        "description": "What the last change adds to the difference.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bil_net_more - bil_net_was"
+      },
+      {
+        "name": "bil_tax_step",
+        "label": "To book for tax",
+        "type": "number",
+        "description": "What the last change adds to the tax.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bil_tax_more - bil_tax_was"
+      },
+      {
+        "name": "bil_up",
+        "label": "Payables up",
+        "type": "number",
+        "description": "What the last change adds to what we owe.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(bil_net_step + bil_tax_step, 0)"
+      },
+      {
+        "name": "bil_down",
+        "label": "Payables down",
+        "type": "number",
+        "description": "What the last change takes off what we owe.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - bil_net_step - bil_tax_step, 0)"
+      },
+      {
+        "name": "bil_moved",
+        "label": "Changed",
+        "type": "number",
+        "description": "Zero when the last change made no difference.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(bil_net_step, 0 - bil_net_step) + max(bil_tax_step, 0 - bil_tax_step)"
+      },
+      {
         "name": "bil_amount",
         "label": "Total",
         "type": "number",
-        "description": "Subtotal plus tax.",
+        "description": "Subtotal plus tax, and the difference with their invoice.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "bil_subtotal + bil_tax"
+        "formula": "bil_subtotal + bil_tax + bil_more"
       },
       {
         "name": "bil_spread",
@@ -7073,6 +7203,88 @@
         "formula": "bll_amount + bll_tax - bll_reclaimed",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "bll_net_step",
+        "label": "Difference before tax",
+        "type": "number",
+        "description": "Part of the last difference with their invoice that falls on this line.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0,
+        "derived": true,
+        "share": {
+          "of": "bil_net_step",
+          "by": "bll_amount"
+        }
+      },
+      {
+        "name": "bll_tax_step",
+        "label": "Difference in tax",
+        "type": "number",
+        "description": "Part of the last tax difference that falls on this line.",
+        "unit": "USD",
+        "signed": true,
+        "default": 0,
+        "derived": true,
+        "share": {
+          "of": "bil_tax_step",
+          "by": "bll_amount"
+        }
+      },
+      {
+        "name": "bll_cost_step",
+        "label": "Difference in cost",
+        "type": "number",
+        "description": "Difference with the tax that is not claimed back.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bll_net_step + bll_tax_step * (1 - bll_reclaim)"
+      },
+      {
+        "name": "bll_cost_up",
+        "label": "Cost up",
+        "type": "number",
+        "description": "What the difference adds to the cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(bll_cost_step, 0)"
+      },
+      {
+        "name": "bll_cost_down",
+        "label": "Cost down",
+        "type": "number",
+        "description": "What the difference takes off the cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - bll_cost_step, 0)"
+      },
+      {
+        "name": "bll_claim_step",
+        "label": "Difference on the tax return",
+        "type": "number",
+        "description": "Difference before tax, when the tax is claimed back.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bll_net_step * bll_reclaim"
+      },
+      {
+        "name": "bll_claim_up",
+        "label": "Tax to reclaim up",
+        "type": "number",
+        "description": "What the difference adds to the tax we claim.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(bll_tax_step, 0) * bll_reclaim"
+      },
+      {
+        "name": "bll_claim_down",
+        "label": "Tax to reclaim down",
+        "type": "number",
+        "description": "What the difference takes off the tax we claim.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - bll_tax_step, 0) * bll_reclaim"
       },
       {
         "name": "bll_registered",
@@ -8354,6 +8566,13 @@
         "label": "Disassembly",
         "type": "integer",
         "description": "Disassembly the goods were moved for.",
+        "optional": true
+      },
+      {
+        "name": "mov_out_fk",
+        "label": "Finished goods taken back",
+        "type": "integer",
+        "description": "Finished units that went back to the workshop.",
         "optional": true
       },
       {
@@ -10164,6 +10383,13 @@
         "type": "string",
         "description": "UTC time of the next try.",
         "optional": true
+      },
+      {
+        "name": "eml_then",
+        "label": "Went with it",
+        "type": "string",
+        "description": "Action that ran because of this email. Taking the email back undoes it.",
+        "optional": true
       }
     ]
   },
@@ -11538,6 +11764,14 @@
         "derived": true
       },
       {
+        "name": "iss_before",
+        "label": "Answered before",
+        "type": "boolean",
+        "description": "Whether the customer had an answer before the last one. An answer that is taken back needs it.",
+        "default": false,
+        "derived": true
+      },
+      {
         "name": "iss_escalated",
         "label": "Escalated",
         "type": "boolean",
@@ -12254,7 +12488,7 @@
         "type": "number",
         "description": "Good units in stock.",
         "minimum": 0,
-        "formula": "sum(out_good)"
+        "formula": "sum(out_good, posted)"
       },
       {
         "name": "wor_rejected",
@@ -12262,7 +12496,7 @@
         "type": "number",
         "description": "Units that failed.",
         "minimum": 0,
-        "formula": "sum(out_rejected)"
+        "formula": "sum(out_rejected, posted)"
       },
       {
         "name": "wor_dropped",
@@ -12270,7 +12504,7 @@
         "type": "number",
         "description": "Units that were given up when the order was closed.",
         "minimum": 0,
-        "formula": "sum(out_dropped)"
+        "formula": "sum(out_dropped, posted)"
       },
       {
         "name": "wor_remaining",
@@ -12298,12 +12532,20 @@
         "formula": "min(max(sum(wop_rejected) - wor_rejected, 0), wor_remaining)"
       },
       {
+        "name": "wor_left",
+        "label": "Can still be good",
+        "type": "number",
+        "description": "Units still to make without those that a station rejected.",
+        "minimum": 0,
+        "formula": "wor_remaining - wor_lost"
+      },
+      {
         "name": "wor_ready",
         "label": "Can be finished",
         "type": "number",
-        "description": "Units left after what was rejected.",
+        "description": "Units that passed every operation and are not in stock yet.",
         "minimum": 0,
-        "formula": "wor_remaining - wor_lost"
+        "formula": "max(min(wor_left, wor_quantity - highest(wop_missing) - wor_finished), 0)"
       },
       {
         "name": "wor_missing",
@@ -12437,7 +12679,7 @@
         "label": "Work of the supplier",
         "type": "number",
         "description": "Price of the units the supplier delivered.",
-        "formula": "sum(out_service)",
+        "formula": "sum(out_service, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -12455,7 +12697,7 @@
         "label": "Taken out",
         "type": "number",
         "description": "Went into stock, or was written off as scrap.",
-        "formula": "sum(out_share) + wor_service",
+        "formula": "sum(out_share, posted) + wor_service",
         "unit": "USD",
         "minimum": 0
       },
@@ -12466,14 +12708,15 @@
         "description": "Cost that is still in the workshop.",
         "formula": "wor_spent - wor_settled",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "refusal": "Units with this cost are in stock already. Take them back first, then correct the hours."
       },
       {
         "name": "wor_scrap",
         "label": "Scrap",
         "type": "number",
         "description": "Cost of rejected units.",
-        "formula": "sum(out_scrap)",
+        "formula": "sum(out_scrap, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -12482,7 +12725,7 @@
         "label": "Into stock",
         "type": "number",
         "description": "Cost of the good units.",
-        "formula": "sum(out_cost)",
+        "formula": "sum(out_cost, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -12825,6 +13068,14 @@
         "formula": "sum(wtm_rejected)"
       },
       {
+        "name": "wop_missing",
+        "label": "Not through yet",
+        "type": "number",
+        "description": "Units of the order that have not passed this operation.",
+        "minimum": 0,
+        "formula": "max(wop_units - wop_good, 0)"
+      },
+      {
         "name": "wop_running",
         "label": "Running now",
         "type": "number",
@@ -12952,7 +13203,7 @@
         "type": "number",
         "description": "What was left over so far.",
         "minimum": 0,
-        "formula": "sum(oul_quantity)"
+        "formula": "sum(oul_quantity, posted)"
       },
       {
         "name": "wol_left",
@@ -13207,6 +13458,22 @@
         }
       },
       {
+        "name": "wtm_state",
+        "label": "State of the order",
+        "type": "string",
+        "description": "Hours can be corrected while the order is in progress.",
+        "enum": [
+          "Planned",
+          "Released",
+          "In progress",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "In progress",
+        "derived": true,
+        "from": "wtm_wor_fk.wor_status"
+      },
+      {
         "name": "wtm_wks_fk",
         "label": "Workstation",
         "type": "integer",
@@ -13254,7 +13521,9 @@
         "maximum": 24,
         "lasts": {
           "from": "wtm_started",
-          "until": "wtm_stopped"
+          "until": "wtm_stopped",
+          "most": 10,
+          "refusal": "This clock ran for more than 10 hours, so it was probably forgotten. Enter the hours that you worked."
         },
         "refusal": "The clock ran for longer than a day. Enter the hours that you worked.",
         "optional": true
@@ -13325,6 +13594,34 @@
         "formula": "wtm_hours * wtm_rate",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "wtm_was",
+        "label": "Cost before the correction",
+        "type": "number",
+        "description": "What these hours cost before somebody corrected them.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wtm_more",
+        "label": "Corrected up",
+        "type": "number",
+        "description": "Cost added by the last correction.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "max(wtm_cost - wtm_was, 0) * given(wtm_was)"
+      },
+      {
+        "name": "wtm_less",
+        "label": "Corrected down",
+        "type": "number",
+        "description": "Cost taken off by the last correction.",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "max(wtm_was - wtm_cost, 0) * given(wtm_was)"
       }
     ]
   },
@@ -13357,7 +13654,8 @@
         "type": "string",
         "description": "Final once it is posted.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -13443,6 +13741,23 @@
         "description": "Before this.",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "out_ready",
+        "label": "Were ready",
+        "type": "number",
+        "description": "Units that had passed every operation at that moment.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "out_beyond",
+        "label": "Room before the limit",
+        "type": "number",
+        "description": "Units that were ready and stayed. It cannot go below zero.",
+        "minimum": 0,
+        "formula": "(out_ready - out_good) * given(out_ready)",
+        "refusal": "Not that many units have passed every operation yet. Log or stop the work on them first."
       },
       {
         "name": "out_wip",
@@ -13533,6 +13848,22 @@
         "formula": "ratio(out_cost, out_good)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "out_judged",
+        "label": "Inspected",
+        "type": "number",
+        "description": "Inspections of these units that are decided.",
+        "minimum": 0,
+        "formula": "sum(ins_count)"
+      },
+      {
+        "name": "out_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day these units went back to the workshop.",
+        "optional": true,
+        "derived": true
       }
     ]
   },
@@ -13563,6 +13894,19 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the lines."
+      },
+      {
+        "name": "oul_state",
+        "label": "State",
+        "type": "string",
+        "description": "Whether the units it came from are in stock.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted",
+        "derived": true,
+        "from": "oul_out_fk.out_status"
       },
       {
         "name": "oul_wol_fk",
@@ -14511,7 +14855,8 @@
         "enum": [
           "Open",
           "Accepted",
-          "Rejected"
+          "Rejected",
+          "Cancelled"
         ],
         "default": "Open"
       },
@@ -14696,7 +15041,7 @@
         "type": "number",
         "description": "Units that passed.",
         "minimum": 0,
-        "formula": "(ins_quantity - ins_rejected) * (1 - is(ins_status, Open))",
+        "formula": "(ins_quantity - ins_rejected) * (is(ins_status, Accepted) + is(ins_status, Rejected))",
         "refusal": "That is more than this inspection stands for."
       },
       {
@@ -14738,7 +15083,7 @@
         "type": "number",
         "description": "Rejected units on hold.",
         "minimum": 0,
-        "formula": "max(ins_left - ins_back, 0) * (1 - is(ins_moment, Delivery))"
+        "formula": "max(ins_left - ins_back, 0) * (1 - is(ins_moment, Delivery)) * (1 - is(ins_status, Cancelled))"
       },
       {
         "name": "ins_waiting",
@@ -14754,7 +15099,7 @@
         "type": "number",
         "description": "Units of an order that are checked or being checked.",
         "minimum": 0,
-        "formula": "ins_quantity - ins_rejected + ins_used"
+        "formula": "(ins_quantity - ins_rejected + ins_used) * (1 - is(ins_status, Cancelled))"
       },
       {
         "name": "ins_passed",
@@ -14786,7 +15131,7 @@
         "type": "number",
         "description": "Counts this inspection.",
         "minimum": 0,
-        "formula": "1 - is(ins_status, Open)"
+        "formula": "is(ins_status, Accepted) + is(ins_status, Rejected)"
       },
       {
         "name": "ins_share",

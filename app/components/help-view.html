@@ -1,0 +1,9 @@
+{{$q := query "q"}}<div class="pad helppage">
+<h1>Help</h1>
+<form class="tools" action="/help"><label class="input">{{template "icon-search"}}<input type="search" autofocus name="q" aria-label="What do you want to do" placeholder="What do you want to do? Receive goods, close a month…" value="{{$q}}"></label><button class="primary">Search</button></form>
+{{if $q}}{{$found := answers $q}}{{range $found}}<section class="helpanswer"><h2>{{.title}}</h2>{{if .text}}<p>{{.text}}</p>{{else if eq .kind "page"}}<p class="nil">A page in your menu.</p>{{end}}{{if .href}}<a class="outline" href="{{.href}}">Open {{template "route-name" .page}}{{template "icon-right"}}</a>{{end}}</section>
+{{else}}<div class="helpnone"><p>Nothing in the help fits “{{$q}}”. Try the word that is on the button or the page.</p><p>You can also <a href="/search?q={{$q}}">search the records</a> or <a href="/feedback?message={{$q}}">ask for it with feedback</a>.</p></div>{{end}}
+<p class="helpall"><a href="/help">All help for your role</a></p>
+{{else}}<p class="quiet">What you can do, by page. Press <kbd>⌘ K</kbd> anywhere to find a page, a record or an action.</p>
+<div class="helpgroups">{{range answers ""}}{{if .first}}<section class="block"><h4><a href="/{{.page}}">{{template "route-name" .page}}</a></h4>{{end}}<details><summary>{{.title}}</summary><p>{{.text}}</p><a href="{{.href}}">Open {{template "route-name" .page}}{{template "icon-right"}}</a></details>{{if .last}}</section>{{end}}{{end}}</div>{{end}}
+</div>

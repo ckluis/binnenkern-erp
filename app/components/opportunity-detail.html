@@ -27,7 +27,7 @@
   <dt>Probability</dt><dd>{{probability "opp_stage" .opp_stage}}%</dd>
   <dt>Weighted value</dt><dd>{{show "opp_amount" (total (where (rows "opportunities") "opp_id" "eq" .opp_id) "opp_amount" "opp_stage")}}</dd>
   <dt>Forecast</dt><dd>{{if .opp_forecast}}{{label .opp_forecast}}{{else}}Unclassified{{end}}</dd>
-  {{if eq .opp_stage "closedWon"}}<dt>Won at</dt><dd>{{or .opp_wonAt "Undated"}}</dd>{{end}}
+  {{if eq .opp_stage "closedWon"}}<dt>Won at</dt><dd>{{with .opp_wonAt}}{{stamp .}}{{else}}Undated{{end}}</dd>{{end}}
   {{if eq .opp_stage "closedLost"}}<dt>Lost because</dt><dd>{{or .opp_lossReason "No reason recorded"}}</dd>{{with .opp_lostTo}}<dt>Lost to</dt><dd>{{.}}</dd>{{end}}{{with .opp_lossNote}}<dt>What we learned</dt><dd>{{.}}</dd>{{end}}{{end}}
   <dt>Close date</dt><dd><close-date></close-date></dd>
   <dt>Owner</dt><dd><owner-name via="opp_usr_owner_fk"></owner-name></dd>

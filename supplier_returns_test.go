@@ -23,6 +23,9 @@ func (a *suite) payablesAgree() {
 	}
 	due := 0.0
 	for _, x := range bills {
+		if x["bil_status"] == "Draft" {
+			continue
+		}
 		due += x["bil_balance"].(float64)
 	}
 	for _, x := range returns {

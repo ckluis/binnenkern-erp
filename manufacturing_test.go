@@ -189,7 +189,7 @@ func TestManufacturing(t *testing.T) {
 	a.do("GET", "/api/work_times/"+clock, "", 404)
 	a.do("POST", "/api/actions/stop_work", `{"id":`+clock+`,"version":1,"wtm_good":1,"wtm_rejected":0,"wtm_final":true}`, 404)
 	as("make")
-	has(t, a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":4,"out_rejected":0`, 422), "Somebody still works on this order")
+	has(t, a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":4,"out_rejected":0`, 422), "Log or stop the work on them first")
 	as("shop")
 	a.perform("stop_work", "work_times", clock, `,"wtm_good":4,"wtm_rejected":0,"wtm_final":true,"wtm_hours":2`, 200)
 	is("works/6", "wor_hours", 2, "wor_work", 96, "wor_running", 0)
@@ -224,6 +224,7 @@ func TestManufacturing(t *testing.T) {
 	as("make")
 	a.perform("close_work", "works", "3", "", 409)
 	a.perform("issue_materials", "works", "3", `,"mis_date":"`+today+`"`, 200)
+	a.passed("3", 102)
 	has(t, a.perform("finish_work", "works", "3", `,"out_date":"`+today+`","out_good":2,"out_rejected":0`, 422), "worth more than these units cost")
 	a.perform("finish_work", "works", "3", `,"out_date":"`+today+`","out_good":100,"out_rejected":0,"output_lines":[]`, 200)
 	a.perform("close_work", "works", "3", "", 200)
@@ -321,5 +322,19 @@ func TestUpgradeToManufacturing(t *testing.T) {
 		has(t, a.get("/works/1"), "Finished", "$143.00")
 		a.workAgrees()
 		a.statementsAgree()
+	}
+}
+
+// passed logs that units went through every operation, without hours, so that
+// they can be finished at the cost of their materials.
+func (a *suite) passed(work string, units int) {
+	a.t.Helper()
+	token := a.token
+	a.token = "admin"
+	defer func() { a.token = token }()
+	for _, x := range a.rows("work_operations") {
+		if fmt.Sprint(x["wop_wor_fk"]) == work {
+			a.perform("log_work", "works", work, fmt.Sprintf(`,"wtm_wop_fk":%v,"wtm_date":"%s","wtm_hours":0,"wtm_good":%d,"wtm_rejected":0,"wtm_final":false`, x["wop_id"], time.Now().UTC().Format(time.DateOnly), units), 200)
+		}
 	}
 }
