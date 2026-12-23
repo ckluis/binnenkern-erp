@@ -283,3 +283,99 @@ func TestDealingsTogether(t *testing.T) {
 	a.token = "sales"
 	a.do("GET", "/app/companies", "", 404)
 }
+
+// Money paid ahead, credit that is used or paid back, and documents that end.
+func TestDealingsMoney(t *testing.T) {
+	apart(t)
+	a, b, customer, supplier := pair(t)
+	bill := func(amount int) (inv, bil int) {
+		inv = a.add("invoices", fmt.Sprintf(`{"inv_name":"Service","inv_acc_fk":%d,"inv_issued":"2026-12-02","invoice_lines":[{"ivl_name":"Service","ivl_quantity":1,"ivl_price":%d}]}`, customer, amount))
+		a.does("post_invoice", "invoices", inv, "", 200)
+		bil = b.last("bills", "bil")
+		b.does("post_bill", "bills", bil, "", 200)
+		return
+	}
+	pays := func(amount int) string {
+		return fmt.Sprintf(`"pay_amount":%d,"pay_date":"2026-12-10","pay_reference":"P-%d"`, amount, amount)
+	}
+	inv, bil := bill(40)
+	inv2, bil2 := bill(30)
+	b.does("void_bill", "bills", b.last("bills", "bil"), "", 200)
+	a.holds("invoices", inv2, map[string]any{"inv_matched": false})
+	inv2, bil2 = bill(35)
+
+	// The buyer pays ahead, uses a part, and the seller gives some back.
+	b.does("settle_supplier", "suppliers", supplier, pays(100)+`,"payment_lines":[]`, 200)
+	deposit, advance := a.last("payments", "pay"), b.last("payments", "pay")
+	a.holds("payments", deposit, map[string]any{"pay_amount": 100, "pay_left": 100})
+	b.does("use_advance", "payments", advance, fmt.Sprintf(`"dpu_bil_paid_fk":%d,"dpu_date":"2026-12-10"`, bil), 200)
+	a.holds("invoices", inv, map[string]any{"inv_balance": 0, "inv_status": "Paid"})
+	a.does("refund_deposit", "payments", deposit, pays(20), 200)
+	b.holds("payments", advance, map[string]any{"pay_left": 40})
+	// The seller books what came in, uses it, and the buyer gets some back.
+	a.does("collect_account", "accounts", customer, pays(90)+`,"payment_lines":[]`, 200)
+	deposit, advance = a.last("payments", "pay"), b.last("payments", "pay")
+	b.holds("payments", advance, map[string]any{"pay_amount": 90, "pay_left": 90})
+	a.does("use_deposit", "payments", deposit, fmt.Sprintf(`"dpu_inv_paid_fk":%d,"dpu_date":"2026-12-10"`, inv2), 200)
+	b.holds("bills", bil2, map[string]any{"bil_status": "Paid"})
+	b.does("refund_advance", "payments", advance, pays(15), 200)
+	a.holds("payments", deposit, map[string]any{"pay_left": 40})
+
+	// Goods that were paid come back, and leave a credit on both sides.
+	order := func(n int) (sor, pur int) {
+		sor = a.add("orders", fmt.Sprintf(`{"sor_name":"Tablets","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":8,"sol_quantity":%d,"sol_price":100}]}`, customer, n))
+		a.does("book_order", "orders", sor, "", 200)
+		return sor, b.last("purchases", "pur")
+	}
+	send := func(sor, pur, n int) (rcp int) {
+		b.does("approve_purchase", "purchases", pur, "", 200)
+		a.does("release_order", "orders", sor, "", 200)
+		a.does("deliver_order", "orders", sor, fmt.Sprintf(`"dlv_date":"2026-12-04","delivery_lines":[{"dll_sol_fk":%d,"dll_quantity":%d}]`, a.last("order_lines", "sol"), n), 200)
+		rcp = b.last("receipts", "rcp")
+		b.does("receive_sent", "receipts", rcp, `"rcp_date":"2026-12-06"`, 200)
+		return
+	}
+	sor, pur := order(3)
+	rcp := send(sor, pur, 3)
+	bil = b.last("bills", "bil")
+	b.does("settle_bill", "bills", bil, fmt.Sprintf(`"pay_amount":%v,"pay_date":"2026-12-07","pay_reference":"ALL"`, b.row("bills", bil)["bil_amount"]), 200)
+	b.does("return_receipt", "receipts", rcp, fmt.Sprintf(`"ret_date":"2026-12-08","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":2,"rtl_returned":2}]`, b.last("receipt_lines", "rcl")), 200)
+	a.does("take_dealing", "dealings", a.last("dealings", "dea"), "", 200)
+	crd, ret := a.last("credits", "crd"), b.last("returns", "ret")
+	inv, bil = bill(50)
+	inv2, bil2 = bill(45)
+	a.does("use_credit", "credits", crd, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-10"`, inv), 200)
+	b.holds("bills", bil, map[string]any{"bil_status": "Paid"})
+	b.does("use_return", "returns", ret, fmt.Sprintf(`"rtu_bil_paid_fk":%d,"rtu_date":"2026-12-10"`, bil2), 200)
+	a.holds("invoices", inv2, map[string]any{"inv_status": "Paid"})
+	paid := b.last("payments", "pay")
+	a.does("refund_credit", "credits", crd, pays(30), 200)
+	b.holds("payments", b.last("payments", "pay"), map[string]any{"pay_ret_fk": ret, "pay_amount": 30})
+	b.does("refund_return", "returns", ret, pays(25), 200)
+	a.holds("payments", a.last("payments", "pay"), map[string]any{"pay_crd_fk": crd, "pay_amount": 25})
+	b.is("payments of the buyer", b.last("payments", "pay"), paid+2)
+	near := a.cells("balance", "2026", "2000")
+	if near[2] != -near[1] && math.Abs(near[2]+near[1]) > .011 {
+		t.Errorf("the buyer owes nobody else, and yet %v", near)
+	}
+	// Only the bill that the buyer made void still differs.
+	has(t, a.get("/app/companies?view=balance&period=2026"), "$30.00 on invoices for goods on the way, or that the buyer has not booked</span><a")
+
+	// Closed on one side is closed on the other, and a draft needs no purchase.
+	sor, pur = order(3)
+	send(sor, pur, 1)
+	a.does("close_order", "orders", sor, "", 200)
+	b.holds("purchases", pur, map[string]any{"pur_status": "Closed"})
+	sor, pur = order(2)
+	send(sor, pur, 1)
+	b.does("close_purchase", "purchases", pur, "", 200)
+	a.holds("orders", sor, map[string]any{"sor_status": "Closed"})
+	sor, pur = order(1)
+	a.does("reopen_order", "orders", sor, "", 200)
+	b.holds("purchases", pur, map[string]any{"pur_status": "Cancelled"})
+	for _, x := range append(a.rows("dealings"), b.rows("dealings")...) {
+		if x["dea_status"] != "Done" {
+			t.Errorf("%v is %v: %v", x["dea_rule"], x["dea_status"], x["dea_why"])
+		}
+	}
+}
