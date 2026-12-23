@@ -600,6 +600,9 @@
     },
     "rates": {
       "": "-rte_from,rte_currency"
+    },
+    "dealings": {
+      "": "-dea_id"
     }
   },
   "FeedbackWorkflows": {
@@ -1133,6 +1136,14 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "sor_answer",
+          "Op": "not",
+          "Values": [
+            "Asked",
+            "Declined"
+          ]
         }
       ],
       "to_invoice": [
@@ -1150,6 +1161,91 @@
           "Values": [
             "0"
           ]
+        }
+      ],
+      "deliverable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_answer",
+          "Op": "not",
+          "Values": [
+            "Declined"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_answer",
+          "Op": "eq",
+          "Values": [
+            "Declined"
+          ]
+        }
+      ],
+      "inside_draft": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "sor_company",
+          "Op": "present"
+        }
+      ],
+      "inside_booked": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "sor_company",
+          "Op": "present"
+        }
+      ],
+      "inside_cancelled": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
+          "Field": "sor_company",
+          "Op": "present"
+        }
+      ],
+      "inside_closed": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        },
+        {
+          "Field": "sor_company",
+          "Op": "present"
         }
       ]
     },
@@ -1397,6 +1493,95 @@
             "0"
           ]
         }
+      ],
+      "inside_sent": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "present"
+        },
+        {
+          "Field": "inv_dlv_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_billed": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "present"
+        },
+        {
+          "Field": "inv_dlv_fk",
+          "Op": "missing"
+        }
+      ],
+      "inside_sent_void": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Void"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "present"
+        },
+        {
+          "Field": "inv_dlv_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_billed_void": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Void"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "present"
+        },
+        {
+          "Field": "inv_dlv_fk",
+          "Op": "missing"
+        }
+      ],
+      "unmatched": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "present"
+        },
+        {
+          "Field": "inv_matched",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -1438,6 +1623,13 @@
         },
         {
           "Field": "pur_received",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "pur_waiting",
           "Op": "eq",
           "Values": [
             "0"
@@ -1484,6 +1676,58 @@
             "Requested",
             "Approved"
           ]
+        }
+      ],
+      "receivable": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pur_company",
+          "Op": "missing"
+        }
+      ],
+      "inside_approved": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pur_company",
+          "Op": "present"
+        }
+      ],
+      "inside_cancelled": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
+          "Field": "pur_company",
+          "Op": "present"
+        }
+      ],
+      "inside_closed": [
+        {
+          "Field": "pur_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        },
+        {
+          "Field": "pur_company",
+          "Op": "present"
         }
       ]
     },
@@ -1763,6 +2007,10 @@
         {
           "Field": "bil_rcp_fk",
           "Op": "present"
+        },
+        {
+          "Field": "bil_company",
+          "Op": "missing"
         }
       ],
       "unnumbered": [
@@ -1789,6 +2037,45 @@
           "Values": [
             "0"
           ]
+        }
+      ],
+      "inside_open": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_company",
+          "Op": "present"
+        }
+      ],
+      "inside_void": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Void"
+          ]
+        },
+        {
+          "Field": "bil_company",
+          "Op": "present"
+        }
+      ],
+      "inside_draft": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "bil_company",
+          "Op": "present"
         }
       ]
     },
@@ -1913,6 +2200,182 @@
           "Op": "eq",
           "Values": [
             "Sent"
+          ]
+        }
+      ],
+      "inside_invoice": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "pay_inv_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_bill": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "pay_bil_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_credit": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "pay_crd_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_return": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "pay_ret_fk",
+          "Op": "present"
+        }
+      ],
+      "inside_account": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "pay_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_inv_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_bil_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_crd_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_ret_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_pay_deposit_fk",
+          "Op": "missing"
+        }
+      ],
+      "inside_supplier": [
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "pay_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_inv_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_bil_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_crd_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_ret_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "pay_pay_deposit_fk",
+          "Op": "missing"
+        }
+      ],
+      "inside_deposit_back": [
+        {
+          "Field": "pay_pay_deposit_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "inside_advance_back": [
+        {
+          "Field": "pay_pay_deposit_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_company",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
           ]
         }
       ]
@@ -2071,6 +2534,12 @@
             "0"
           ]
         }
+      ],
+      "inside": [
+        {
+          "Field": "crd_company",
+          "Op": "present"
+        }
       ]
     },
     "receipts": {
@@ -2091,6 +2560,15 @@
             "0"
           ]
         }
+      ],
+      "on_the_way": [
+        {
+          "Field": "rcp_status",
+          "Op": "eq",
+          "Values": [
+            "On the way"
+          ]
+        }
       ]
     },
     "returns": {
@@ -2101,6 +2579,12 @@
           "Values": [
             "0"
           ]
+        }
+      ],
+      "inside": [
+        {
+          "Field": "ret_company",
+          "Op": "present"
         }
       ]
     },
@@ -7112,6 +7596,89 @@
           ]
         }
       ]
+    },
+    "credit_uses": {
+      "posted": [
+        {
+          "Field": "cru_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
+    "return_uses": {
+      "posted": [
+        {
+          "Field": "rtu_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
+    "deposit_uses": {
+      "on_invoice": [
+        {
+          "Field": "dpu_inv_paid_fk",
+          "Op": "present"
+        }
+      ],
+      "on_bill": [
+        {
+          "Field": "dpu_bil_paid_fk",
+          "Op": "present"
+        }
+      ]
+    },
+    "dealings": {
+      "waiting": [
+        {
+          "Field": "dea_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting",
+            "Sending",
+            "Taken"
+          ]
+        }
+      ],
+      "to_decide": [
+        {
+          "Field": "dea_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "dea_way",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "dea_status",
+          "Op": "eq",
+          "Values": [
+            "Declined"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "dea_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -11884,6 +12451,65 @@
         "pay_got",
         "pay_worth"
       ]
+    },
+    {
+      "Title": "Receive goods from your other company",
+      "Terms": [
+        "receive goods from your other company",
+        "receive_sent",
+        "goods on the way",
+        "goods from my other company"
+      ],
+      "Tool": "act_receive_sent",
+      "Answer": "Goods that one of your companies sends to another appear under Receipts there, on the way, as soon as the invoice is made. Receive them when they arrive. That adds them to stock and books the bill for the same amount.",
+      "Link": "/receipts?scope=on_the_way",
+      "Fields": [
+        "rcp_status",
+        "rcl_waiting"
+      ]
+    },
+    {
+      "Title": "Goods on the way that were taken back",
+      "Terms": [
+        "take back goods that were on the way",
+        "cancel_sent"
+      ],
+      "Tool": "act_cancel_sent",
+      "Answer": "When your other company voids its invoice before the goods are received, they are no longer on the way here. This happens by itself.",
+      "Link": "/receipts",
+      "Fields": [
+        "rcp_status"
+      ]
+    },
+    {
+      "Title": "Take in what your other company wrote",
+      "Terms": [
+        "take in what the other company wrote",
+        "take_dealing",
+        "between companies",
+        "month closed in the other company"
+      ],
+      "Tool": "act_take_dealing",
+      "Answer": "What one company writes in another waits when it does not fit, such as when that month is closed. The reason is shown. Take it in once it fits, on another day if needed.",
+      "Link": "/dealings?scope=to_decide",
+      "Fields": [
+        "dea_status",
+        "dea_why"
+      ]
+    },
+    {
+      "Title": "Decline what your other company wrote",
+      "Terms": [
+        "decline what the other company wrote",
+        "decline_dealing"
+      ],
+      "Tool": "act_decline_dealing",
+      "Answer": "Decline it with a reason. Nothing is booked here, and the other company sees the reason next to its document.",
+      "Link": "/dealings?scope=to_decide",
+      "Fields": [
+        "dea_status",
+        "dea_why"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -12687,15 +13313,15 @@
       "Label": "Release order",
       "Batch": true,
       "Scope": "releasable",
-      "Refusal": "This order is on hold, because the customer is over the credit limit. Finance can allow it."
+      "Refusal": "This order is on hold, because the customer is over the credit limit. Finance can allow it.",
+      "Refusals": {
+        "sor_answer": "Your other company has not agreed to this order yet. It can be released once the purchase there is approved."
+      }
     },
     "deliver_order": {
       "Label": "Deliver",
       "Description": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice and posts the sale and its cost.",
       "Resource": "orders",
-      "Require": {
-        "sor_status": "Released"
-      },
       "Inputs": [
         "dlv_date"
       ],
@@ -12731,7 +13357,11 @@
           }
         ]
       },
-      "Batch": true
+      "Batch": true,
+      "Scope": "deliverable",
+      "Refusals": {
+        "sor_answer": "Your other company cancelled its purchase. Close this order."
+      }
     },
     "approve_purchase": {
       "Description": "Approve the purchase as a different person from the one who asked. The amount has to be within your approval limit.",
@@ -12760,9 +13390,6 @@
       "Label": "Receive",
       "Description": "Record what arrived, in full or in part. This adds goods to stock, creates a supplier bill and posts the cost and tax.",
       "Resource": "purchases",
-      "Require": {
-        "pur_status": "Approved"
-      },
       "Inputs": [
         "rcp_date",
         "rcp_reference"
@@ -12794,7 +13421,8 @@
               "rcl_rate": "$pul_rate",
               "rcl_reclaim": "$pur_reclaim",
               "rcl_txc_fk": "$pul_txc_fk",
-              "rcl_numbers": null
+              "rcl_numbers": null,
+              "rcl_discount": "$pul_discount"
             }
           }
         ]
@@ -12802,7 +13430,11 @@
       "Batch": true,
       "Optional": [
         "rcp_reference"
-      ]
+      ],
+      "Scope": "receivable",
+      "Refusals": {
+        "pur_company": "One of your companies sends these goods. They appear under Receipts, on the way, as soon as they leave there."
+      }
     },
     "book_order": {
       "Label": "Book order",
@@ -12827,7 +13459,8 @@
         "sor_status": "Draft",
         "sor_usr_allowed_fk": null,
         "sor_allowed": null,
-        "sor_allowed_note": null
+        "sor_allowed_note": null,
+        "sor_answer": null
       }
     },
     "cancel_order": {
@@ -12896,14 +13529,17 @@
       "Set": {
         "pur_status": "Cancelled"
       },
-      "Batch": true
+      "Batch": true,
+      "Refusals": {
+        "pur_waiting": "Goods for this purchase are on the way. Receive them first."
+      }
     },
     "enter_bill": {
       "Label": "Enter their invoice",
       "Description": "Type the number and the amounts that are on the invoice of the supplier. If they differ from what you received, the difference is booked and the bill follows their invoice.",
       "Resource": "bills",
       "Scope": "received",
-      "Refusal": "This is for an open bill of goods that were received.",
+      "Refusal": "This is for an open bill of goods that another business delivered.",
       "Inputs": [
         "bil_reference",
         "bil_told",
@@ -13186,7 +13822,8 @@
               "rtl_txc_fk": "$rcl_txc_fk",
               "rtl_numbers": null,
               "rtl_home_before": "$rcl_credited_home",
-              "rtl_tax_home_before": "$rcl_credited_tax_home"
+              "rtl_tax_home_before": "$rcl_credited_tax_home",
+              "rtl_discount": "$rcl_discount"
             }
           }
         ]
@@ -13844,7 +14481,8 @@
               "bll_lac_fk": "$bll_lac_fk",
               "bll_quantity": "$bll_quantity",
               "bll_price": "$bll_price",
-              "bll_txc_fk": "$bll_txc_fk"
+              "bll_txc_fk": "$bll_txc_fk",
+              "bll_discount": "$bll_discount"
             }
           }
         ]
@@ -17704,6 +18342,61 @@
         ]
       },
       "Batch": true
+    },
+    "receive_sent": {
+      "Label": "Receive",
+      "Description": "Record that the goods your other company sent are here. This adds them to stock, creates the bill for its invoice and posts the cost and tax.",
+      "Resource": "receipts",
+      "Scope": "on_the_way",
+      "Inputs": [
+        "rcp_date"
+      ],
+      "Suggest": {
+        "rcp_date": "$today"
+      },
+      "Set": {
+        "rcp_status": "Received"
+      },
+      "Batch": true
+    },
+    "cancel_sent": {
+      "Label": "Take back",
+      "Description": "The other company took its invoice back before the goods were received.",
+      "Resource": "receipts",
+      "Scope": "on_the_way",
+      "Refusal": "These goods were received already. Return them instead.",
+      "Set": {
+        "rcp_status": "Cancelled"
+      }
+    },
+    "take_dealing": {
+      "Label": "Take in",
+      "Description": "Book here what the other company wrote. Choose another day when that month is closed here.",
+      "Resource": "dealings",
+      "Scope": "to_decide",
+      "Inputs": [
+        "dea_day"
+      ],
+      "Optional": [
+        "dea_day"
+      ],
+      "Set": {
+        "dea_status": "Taken",
+        "dea_usr_taken_fk": "$me"
+      }
+    },
+    "decline_dealing": {
+      "Label": "Decline",
+      "Description": "Leave it out here, and tell the other company why.",
+      "Resource": "dealings",
+      "Scope": "to_decide",
+      "Inputs": [
+        "dea_why"
+      ],
+      "Set": {
+        "dea_status": "Declined",
+        "dea_usr_taken_fk": "$me"
+      }
     }
   },
   "Policies": {
@@ -17854,7 +18547,8 @@
         "asset_moves",
         "asset_plans",
         "asset_jobs",
-        "asset_job_parts"
+        "asset_job_parts",
+        "dealings"
       ],
       "Actions": [
         "book_order",
@@ -17884,7 +18578,8 @@
         "expire_lot",
         "inspect_order",
         "move_asset",
-        "report_job"
+        "report_job",
+        "receive_sent"
       ],
       "Reports": [
         "stock",
@@ -17920,7 +18615,8 @@
         "asset_jobs",
         "asset_plans",
         "locations",
-        "asset_moves"
+        "asset_moves",
+        "dealings"
       ],
       "Create": [
         "orders",
@@ -18019,6 +18715,10 @@
         "asset_job_parts": [
           "jpa_average",
           "jpa_cost"
+        ],
+        "dealings": [
+          "dea_content",
+          "dea_lines"
         ]
       }
     },
@@ -18123,7 +18823,8 @@
         "departments",
         "rates",
         "currency_days",
-        "revaluations"
+        "revaluations",
+        "dealings"
       ],
       "Actions": [
         "collect_invoice",
@@ -18213,7 +18914,9 @@
         "close_budget",
         "reopen_budget",
         "copy_budget",
-        "revalue"
+        "revalue",
+        "take_dealing",
+        "decline_dealing"
       ],
       "Reports": [
         "working_capital",
@@ -18316,7 +19019,8 @@
         "sales_figures",
         "spending",
         "rates",
-        "revaluations"
+        "revaluations",
+        "dealings"
       ],
       "Create": [
         "postings",
@@ -18397,6 +19101,12 @@
         "sales": "",
         "spending": "",
         "cash": ""
+      },
+      "Hidden": {
+        "dealings": [
+          "dea_content",
+          "dea_lines"
+        ]
       }
     },
     "buyer": {
@@ -18439,7 +19149,8 @@
         "approval_limits",
         "landed_costs",
         "budgets",
-        "departments"
+        "departments",
+        "dealings"
       ],
       "Actions": [
         "approve_purchase",
@@ -18473,7 +19184,9 @@
         "order_offer",
         "keep_prices",
         "add_freight",
-        "cancel_landed"
+        "cancel_landed",
+        "take_dealing",
+        "decline_dealing"
       ],
       "Reports": [
         "stock",
@@ -18510,7 +19223,8 @@
         "approval_limits",
         "landed_costs",
         "budgets",
-        "spending"
+        "spending",
+        "dealings"
       ],
       "Create": [
         "purchases",
@@ -18542,6 +19256,10 @@
       "Hidden": {
         "assets": [
           "ast_emp_fk"
+        ],
+        "dealings": [
+          "dea_content",
+          "dea_lines"
         ]
       },
       "Figures": {
@@ -18581,7 +19299,8 @@
         "check_plans",
         "price_lists",
         "prices",
-        "customer_groups"
+        "customer_groups",
+        "dealings"
       ],
       "Actions": [
         "send_quote",
@@ -18643,7 +19362,8 @@
         "scan",
         "price_lists",
         "customer_groups",
-        "sales_figures"
+        "sales_figures",
+        "dealings"
       ],
       "Create": [
         "quotes",
@@ -18721,6 +19441,10 @@
           "prd_fee",
           "prd_sup_work_fk",
           "prd_asc_fk"
+        ],
+        "dealings": [
+          "dea_content",
+          "dea_lines"
         ]
       },
       "Figures": {
@@ -20680,7 +21404,8 @@
                   "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk",
                   "bll_rate": "$rcl_rate",
                   "bll_txc_fk": "$rcl_txc_fk",
-                  "bll_stock": "$rcl_stocked"
+                  "bll_stock": "$rcl_stocked",
+                  "bll_discount": "$rcl_discount"
                 }
               }
             ]
@@ -26060,6 +26785,205 @@
           }
         }
       ]
+    },
+    "receive_sent_documents": {
+      "Resource": "receipts",
+      "On": "receive_sent",
+      "Steps": [
+        {
+          "Each": "receipt_lines",
+          "Of": "receipt_lines",
+          "Set": {
+            "rcl_quantity": "$rcl_waiting",
+            "rcl_waiting": 0
+          }
+        },
+        {
+          "Create": {
+            "Create": "bills",
+            "Values": {
+              "bil_name": "$rcp_name",
+              "bil_status": "Open",
+              "bil_pur_fk": "$rcp_pur_fk",
+              "bil_rcp_fk": "$rcp_id",
+              "bil_sup_fk": "$rcp_sup_fk",
+              "bil_due": "$rcp_due",
+              "bil_ter_fk": "$rcp_pur_fk.pur_ter_fk",
+              "bil_reclaim": "$rcp_pur_fk.pur_reclaim",
+              "bil_prj_fk": "$rcp_pur_fk.pur_prj_fk",
+              "bil_dep_fk": "$rcp_pur_fk.pur_dep_fk",
+              "bil_reference": "$rcp_invoice",
+              "bil_date": "$rcp_sent"
+            },
+            "Lines": [
+              {
+                "Into": "bill_lines",
+                "Each": "receipt_lines",
+                "Values": {
+                  "bll_name": "$rcl_name",
+                  "bll_quantity": "$rcl_quantity",
+                  "bll_price": "$rcl_price",
+                  "bll_lac_fk": "$rcl_pul_fk.pul_lac_fk",
+                  "bll_rate": "$rcl_rate",
+                  "bll_txc_fk": "$rcl_txc_fk",
+                  "bll_stock": "$rcl_stocked",
+                  "bll_discount": "$rcl_discount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "receipt_lines",
+            "If": "$rcl_taken",
+            "Values": {
+              "mov_name": "$rcp_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$rcl_prd_fk",
+              "mov_date": "$rcp_date",
+              "mov_in": "$rcl_taken",
+              "mov_added": "$rcl_cost",
+              "mov_rcp_fk": "$rcp_id",
+              "mov_whs_fk": "$rcp_whs_into_fk",
+              "mov_numbers": "$rcl_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "inspections",
+            "Each": "receipt_lines",
+            "If": "$rcl_check",
+            "Values": {
+              "ins_status": "Open",
+              "ins_moment": "Receipt",
+              "ins_prd_fk": "$rcl_prd_fk",
+              "ins_cpl_fk": "$rcl_cpl_fk",
+              "ins_quantity": "$rcl_check",
+              "ins_whs_fk": "$rcp_whs_into_fk",
+              "ins_numbers": "$rcl_numbers",
+              "ins_date": "$rcp_date",
+              "ins_rcl_fk": "$rcl_id",
+              "ins_rcp_fk": "$rcp_id",
+              "ins_sup_fk": "$rcp_sup_fk"
+            }
+          }
+        },
+        {
+          "Of": "lots",
+          "Each": "receipt_lines",
+          "If": "$rcl_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$rcl_prd_fk",
+            "Numbers": "$rcl_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
+          }
+        },
+        {
+          "Create": {
+            "Create": "assets",
+            "Each": "receipt_lines",
+            "If": "$rcl_asc_fk",
+            "Values": {
+              "ast_name": "$rcl_name",
+              "ast_status": "Draft",
+              "ast_asc_fk": "$rcl_asc_fk",
+              "ast_quantity": "$rcl_quantity",
+              "ast_bought": "$rcp_date",
+              "ast_start": "$rcp_date",
+              "ast_price": "$rcl_expense",
+              "ast_sup_fk": "$rcp_sup_fk",
+              "ast_prd_fk": "$rcl_prd_fk",
+              "ast_rcp_fk": "$rcp_id",
+              "ast_bil_fk": "$new.bills"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$rcp_date",
+              "jrn_name": "$rcp_name",
+              "jrn_pur_fk": "$rcp_pur_fk",
+              "jrn_bil_fk": "$new.bills"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$rcp_stock"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "receipt_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$rcl_pul_fk.pul_lac_fk",
+                  "jln_debit": "$rcl_expense",
+                  "jln_dep_fk": "$rcp_pur_fk.pur_dep_fk",
+                  "jln_prj_fk": "$rcp_pur_fk.pur_prj_fk"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "receipt_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$rcl_txc_fk",
+                  "jln_net": "$rcl_claimed",
+                  "jln_debit": "$rcl_reclaimed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$rcp_home",
+                  "jln_currency": "$rcp_currency",
+                  "jln_foreign": "-$rcp_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$rcp_pur_fk",
+          "When": "complete",
+          "Set": {
+            "pur_status": "Received"
+          }
+        }
+      ]
+    },
+    "cancel_sent_lines": {
+      "Resource": "receipts",
+      "On": "cancel_sent",
+      "Steps": [
+        {
+          "Each": "receipt_lines",
+          "Of": "receipt_lines",
+          "Set": {
+            "rcl_waiting": 0
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -27639,6 +28563,30 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_revalue"
+    },
+    "receive_sent": {
+      "question": "Receive goods from your other company",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_receive_sent"
+    },
+    "cancel_sent": {
+      "question": "Take back goods that were on the way",
+      "role": "admin",
+      "expect": "available",
+      "tool": "act_cancel_sent"
+    },
+    "take_dealing": {
+      "question": "Take in what the other company wrote",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_take_dealing"
+    },
+    "decline_dealing": {
+      "question": "Decline what the other company wrote",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_decline_dealing"
     }
   },
   "Stewards": {
@@ -28122,6 +29070,7 @@
         "pul_name",
         "pul_quantity",
         "pul_price",
+        "pul_discount",
         "pul_txc_fk",
         "pul_lac_fk",
         "pul_amount"
@@ -28135,6 +29084,7 @@
         "bll_lac_fk",
         "bll_quantity",
         "bll_price",
+        "bll_discount",
         "bll_txc_fk",
         "bll_amount"
       ],
@@ -28207,8 +29157,12 @@
       ],
       "Party": "rcp_sup_fk",
       "Actions": [
+        "receive_sent",
         "add_freight",
         "return_receipt"
+      ],
+      "Views": [
+        "on_the_way"
       ]
     },
     "receipt_lines": {
@@ -28217,6 +29171,7 @@
         "rcl_quantity",
         "rcl_taken",
         "rcl_price",
+        "rcl_discount",
         "rcl_rate",
         "rcl_amount"
       ],
@@ -28336,6 +29291,7 @@
         "rtl_quantity",
         "rtl_taken",
         "rtl_price",
+        "rtl_discount",
         "rtl_rate",
         "rtl_amount"
       ]
@@ -30792,6 +31748,33 @@
         "rvn_value",
         "rvn_change"
       ]
+    },
+    "dealings": {
+      "Title": "dea_title",
+      "State": "dea_status",
+      "Views": [
+        "waiting",
+        "to_decide",
+        "declined",
+        "done"
+      ],
+      "List": [
+        "dea_company",
+        "dea_rule",
+        "dea_record",
+        "dea_status",
+        "dea_why"
+      ],
+      "Columns": [
+        "dea_company",
+        "dea_rule",
+        "dea_record",
+        "dea_why"
+      ],
+      "Actions": [
+        "take_dealing",
+        "decline_dealing"
+      ]
     }
   },
   "Quality": {
@@ -30982,7 +31965,10 @@
       },
       "Via": {
         "Approved": "approve_purchase",
-        "Received": "receive_purchase",
+        "Received": [
+          "receive_purchase",
+          "receive_sent"
+        ],
         "Cancelled": "cancel_purchase",
         "Closed": "close_purchase"
       },
@@ -31085,11 +32071,20 @@
       "Resource": "receipts",
       "Allowed": {
         "": [
-          "Received"
+          "Received",
+          "On the way"
+        ],
+        "On the way": [
+          "Received",
+          "Cancelled"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Received": "receive_sent",
+        "Cancelled": "cancel_sent"
+      }
     },
     "cnt_status": {
       "Resource": "counts",
@@ -31822,6 +32817,7 @@
         ],
         "In inspection": [
           "receive_purchase",
+          "receive_sent",
           "finish_work",
           "close_work"
         ],
@@ -33465,7 +34461,550 @@
     "Start": "company.json",
     "Together": [
       "/companies"
-    ]
+    ],
+    "Partners": {
+      "accounts": {
+        "Field": "acc_company",
+        "Values": {
+          "acc_name": "$cpy_name",
+          "acc_address": "$cpy_address",
+          "acc_taxid": "$cpy_taxid",
+          "acc_usr_owner_fk": "$me"
+        }
+      },
+      "suppliers": {
+        "Field": "sup_company",
+        "Values": {
+          "sup_name": "$cpy_name",
+          "sup_address": "$cpy_address",
+          "sup_category": "Own company"
+        }
+      }
+    },
+    "Dealings": {
+      "Resource": "dealings",
+      "Company": "dea_company",
+      "Way": "dea_way",
+      "Rule": "dea_rule",
+      "Status": "dea_status",
+      "Record": "dea_record",
+      "List": "dea_list",
+      "Their": "dea_their",
+      "Title": "dea_title",
+      "Lines": "dea_lines",
+      "Why": "dea_why",
+      "Number": "dea_number",
+      "Content": "dea_content",
+      "Person": "dea_usr_from_fk",
+      "Taker": "dea_usr_taken_fk",
+      "Day": "dea_day",
+      "Over": "dea_over",
+      "At": "dea_at",
+      "Rules": {
+        "order_booked": {
+          "Label": "Purchase for this order",
+          "Resource": "orders",
+          "When": "inside_booked",
+          "With": "$sor_acc_fk",
+          "Marks": {
+            "sor_answer": "Asked"
+          },
+          "Declined": {
+            "sor_answer": "Declined"
+          },
+          "Create": {
+            "Create": "purchases",
+            "Values": {
+              "pur_name": "$sor_name",
+              "pur_status": "Requested",
+              "pur_sup_fk": "$partner",
+              "pur_due": "$sor_due",
+              "pur_ter_fk": "$sor_ter_fk"
+            },
+            "Lines": [
+              {
+                "Into": "purchase_lines",
+                "Each": "order_lines",
+                "Values": {
+                  "pul_prd_fk": "$sol_prd_fk",
+                  "pul_name": "$sol_name",
+                  "pul_quantity": "$sol_quantity",
+                  "pul_price": "$sol_price",
+                  "pul_discount": "$sol_discount",
+                  "pul_txc_fk": "$sol_txc_fk"
+                }
+              }
+            ]
+          }
+        },
+        "purchase_approved": {
+          "Label": "Order for this purchase",
+          "Resource": "purchases",
+          "When": "inside_approved",
+          "With": "$pur_sup_fk",
+          "Then": "book_order",
+          "Create": {
+            "Create": "orders",
+            "Values": {
+              "sor_name": "$pur_name",
+              "sor_status": "Draft",
+              "sor_acc_fk": "$partner",
+              "sor_due": "$pur_due",
+              "sor_reference": "$number",
+              "sor_ter_fk": "$pur_ter_fk",
+              "sor_answer": "Agreed"
+            },
+            "Lines": [
+              {
+                "Into": "order_lines",
+                "Each": "purchase_lines",
+                "Values": {
+                  "sol_prd_fk": "$pul_prd_fk",
+                  "sol_name": "$pul_name",
+                  "sol_quantity": "$pul_quantity",
+                  "sol_price": "$pul_price",
+                  "sol_discount": "$pul_discount"
+                }
+              }
+            ]
+          }
+        },
+        "purchase_agreed": {
+          "Label": "Purchase approved",
+          "Resource": "purchases",
+          "When": "inside_approved",
+          "With": "$pur_sup_fk",
+          "Set": {
+            "sor_answer": "Agreed"
+          }
+        },
+        "purchase_cancelled": {
+          "Label": "Purchase cancelled",
+          "Resource": "purchases",
+          "When": "inside_cancelled",
+          "With": "$pur_sup_fk",
+          "Set": {
+            "sor_answer": "Declined"
+          },
+          "Ends": true
+        },
+        "purchase_closed": {
+          "Label": "Purchase closed",
+          "Resource": "purchases",
+          "When": "inside_closed",
+          "With": "$pur_sup_fk",
+          "Do": [
+            "close_order",
+            "cancel_order"
+          ],
+          "Ends": true
+        },
+        "order_cancelled": {
+          "Label": "Order cancelled",
+          "Resource": "orders",
+          "When": "inside_cancelled",
+          "With": "$sor_acc_fk",
+          "Do": [
+            "cancel_purchase"
+          ],
+          "Ends": true
+        },
+        "order_reopened": {
+          "Label": "Order back in draft",
+          "Resource": "orders",
+          "When": "inside_draft",
+          "With": "$sor_acc_fk",
+          "Do": [
+            "cancel_purchase"
+          ],
+          "Ends": true
+        },
+        "order_closed": {
+          "Label": "Order closed",
+          "Resource": "orders",
+          "When": "inside_closed",
+          "With": "$sor_acc_fk",
+          "Do": [
+            "close_purchase",
+            "cancel_purchase"
+          ],
+          "Ends": true
+        },
+        "goods_sent": {
+          "Label": "Goods on the way",
+          "Resource": "invoices",
+          "When": "inside_sent",
+          "With": "$inv_acc_fk",
+          "Create": {
+            "Create": "receipts",
+            "Values": {
+              "rcp_name": "$inv_name",
+              "rcp_status": "On the way",
+              "rcp_pur_fk": "$there.inv_sor_fk",
+              "rcp_sup_fk": "$partner",
+              "rcp_invoice": "$number",
+              "rcp_sent": "$inv_issued",
+              "rcp_due": "$inv_due"
+            },
+            "Lines": [
+              {
+                "Into": "receipt_lines",
+                "Each": "invoice_lines",
+                "Values": {
+                  "rcl_pul_fk": "$there.ivl_dll_fk.dll_sol_fk",
+                  "rcl_prd_fk": "$ivl_dll_fk.dll_prd_fk",
+                  "rcl_name": "$ivl_name",
+                  "rcl_quantity": 0,
+                  "rcl_waiting": "$ivl_quantity",
+                  "rcl_price": "$ivl_price",
+                  "rcl_discount": "$ivl_discount",
+                  "rcl_txc_fk": "$ivl_txc_fk",
+                  "rcl_rate": "$ivl_rate",
+                  "rcl_numbers": "$ivl_dll_fk.dll_numbers"
+                }
+              }
+            ]
+          }
+        },
+        "invoice_sent": {
+          "Label": "Bill for this invoice",
+          "Resource": "invoices",
+          "When": "inside_billed",
+          "With": "$inv_acc_fk",
+          "Create": {
+            "Create": "bills",
+            "Values": {
+              "bil_name": "$inv_name",
+              "bil_status": "Draft",
+              "bil_sup_fk": "$partner",
+              "bil_reference": "$number",
+              "bil_date": "$inv_issued",
+              "bil_due": "$inv_due",
+              "bil_ter_fk": "$inv_ter_fk"
+            },
+            "Lines": [
+              {
+                "Into": "bill_lines",
+                "Each": "invoice_lines",
+                "Values": {
+                  "bll_name": "$ivl_name",
+                  "bll_quantity": "$ivl_quantity",
+                  "bll_price": "$ivl_price",
+                  "bll_discount": "$ivl_discount",
+                  "bll_txc_fk": "$ivl_txc_fk"
+                }
+              }
+            ]
+          }
+        },
+        "bill_booked": {
+          "Label": "Bill booked",
+          "Resource": "bills",
+          "When": "inside_open",
+          "With": "$bil_sup_fk",
+          "Set": {
+            "inv_matched": true
+          }
+        },
+        "bill_void": {
+          "Label": "Bill void",
+          "Resource": "bills",
+          "When": "inside_void",
+          "With": "$bil_sup_fk",
+          "Set": {
+            "inv_matched": false
+          }
+        },
+        "goods_taken_back": {
+          "Label": "Invoice void",
+          "Resource": "invoices",
+          "When": "inside_sent_void",
+          "With": "$inv_acc_fk",
+          "Do": [
+            "cancel_sent"
+          ],
+          "Ends": true
+        },
+        "invoice_void": {
+          "Label": "Invoice void",
+          "Resource": "invoices",
+          "When": "inside_billed_void",
+          "With": "$inv_acc_fk",
+          "Do": [
+            "cancel_bill",
+            "void_bill"
+          ],
+          "Ends": true
+        },
+        "goods_returned": {
+          "Label": "Credit for this return",
+          "Resource": "returns",
+          "When": "inside",
+          "With": "$ret_sup_fk",
+          "Do": [
+            "credit_invoice"
+          ],
+          "Of": "$ret_rcp_fk",
+          "Inputs": {
+            "crd_date": "$ret_date",
+            "crd_reason": "$ret_reason"
+          },
+          "Day": "crd_date",
+          "Ask": true,
+          "Lines": [
+            {
+              "Into": "credit_lines",
+              "Each": "return_lines",
+              "Values": {
+                "crl_ivl_fk": "$there.rtl_rcl_fk",
+                "crl_quantity": "$rtl_quantity",
+                "crl_returned": "$rtl_returned",
+                "crl_numbers": "$rtl_numbers"
+              }
+            }
+          ]
+        },
+        "invoice_credited": {
+          "Label": "Return for this credit note",
+          "Resource": "credits",
+          "When": "inside",
+          "With": "$crd_acc_fk",
+          "Do": [
+            "return_receipt"
+          ],
+          "Of": "$crd_inv_fk",
+          "Inputs": {
+            "ret_date": "$crd_date",
+            "ret_reason": "$crd_reason"
+          },
+          "Day": "ret_date",
+          "Ask": true,
+          "Lines": [
+            {
+              "Into": "return_lines",
+              "Each": "credit_lines",
+              "Values": {
+                "rtl_rcl_fk": "$there.crl_ivl_fk",
+                "rtl_quantity": "$crl_quantity",
+                "rtl_returned": "$crl_returned",
+                "rtl_numbers": "$crl_numbers"
+              }
+            }
+          ]
+        },
+        "invoice_paid": {
+          "Label": "Payment",
+          "Resource": "payments",
+          "When": "inside_invoice",
+          "With": "$pay_acc_fk",
+          "Do": [
+            "settle_bill"
+          ],
+          "Of": "$pay_inv_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "bill_paid": {
+          "Label": "Payment",
+          "Resource": "payments",
+          "When": "inside_bill",
+          "With": "$pay_sup_fk",
+          "Do": [
+            "collect_invoice"
+          ],
+          "Of": "$pay_bil_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "credit_refunded": {
+          "Label": "Refund",
+          "Resource": "payments",
+          "When": "inside_credit",
+          "With": "$pay_acc_fk",
+          "Do": [
+            "refund_return"
+          ],
+          "Of": "$pay_crd_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "return_refunded": {
+          "Label": "Refund",
+          "Resource": "payments",
+          "When": "inside_return",
+          "With": "$pay_sup_fk",
+          "Do": [
+            "refund_credit"
+          ],
+          "Of": "$pay_ret_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "account_paid": {
+          "Label": "Payment",
+          "Resource": "payments",
+          "When": "inside_account",
+          "With": "$pay_acc_fk",
+          "Do": [
+            "settle_supplier"
+          ],
+          "Of": "$partner",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date",
+          "Lines": [
+            {
+              "Into": "payment_lines",
+              "Each": "payment_lines",
+              "Values": {
+                "pml_bil_paid_fk": "$there.pml_inv_paid_fk",
+                "pml_amount": "$pml_amount"
+              }
+            }
+          ]
+        },
+        "supplier_paid": {
+          "Label": "Payment",
+          "Resource": "payments",
+          "When": "inside_supplier",
+          "With": "$pay_sup_fk",
+          "Do": [
+            "collect_account"
+          ],
+          "Of": "$partner",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date",
+          "Lines": [
+            {
+              "Into": "payment_lines",
+              "Each": "payment_lines",
+              "Values": {
+                "pml_inv_paid_fk": "$there.pml_bil_paid_fk",
+                "pml_amount": "$pml_amount"
+              }
+            }
+          ]
+        },
+        "deposit_returned": {
+          "Label": "Deposit paid back",
+          "Resource": "payments",
+          "When": "inside_deposit_back",
+          "With": "$pay_acc_fk",
+          "Do": [
+            "refund_advance"
+          ],
+          "Of": "$pay_pay_deposit_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "advance_returned": {
+          "Label": "Deposit paid back",
+          "Resource": "payments",
+          "When": "inside_advance_back",
+          "With": "$pay_sup_fk",
+          "Do": [
+            "refund_deposit"
+          ],
+          "Of": "$pay_pay_deposit_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "credit_used": {
+          "Label": "Credit used",
+          "Resource": "credit_uses",
+          "When": "posted",
+          "With": "$cru_crd_fk.crd_acc_fk",
+          "Do": [
+            "use_return"
+          ],
+          "Of": "$cru_crd_fk",
+          "Inputs": {
+            "rtu_bil_paid_fk": "$there.cru_inv_paid_fk",
+            "rtu_date": "$cru_date"
+          },
+          "Day": "rtu_date"
+        },
+        "return_used": {
+          "Label": "Credit used",
+          "Resource": "return_uses",
+          "When": "posted",
+          "With": "$rtu_ret_fk.ret_sup_fk",
+          "Do": [
+            "use_credit"
+          ],
+          "Of": "$rtu_ret_fk",
+          "Inputs": {
+            "cru_inv_paid_fk": "$there.rtu_bil_paid_fk",
+            "cru_date": "$rtu_date"
+          },
+          "Day": "cru_date"
+        },
+        "deposit_used": {
+          "Label": "Deposit used",
+          "Resource": "deposit_uses",
+          "When": "on_invoice",
+          "With": "$dpu_pay_fk.pay_acc_fk",
+          "Do": [
+            "use_advance"
+          ],
+          "Of": "$dpu_pay_fk",
+          "Inputs": {
+            "dpu_bil_paid_fk": "$there.dpu_inv_paid_fk",
+            "dpu_date": "$dpu_date"
+          },
+          "Day": "dpu_date"
+        },
+        "advance_used": {
+          "Label": "Deposit used",
+          "Resource": "deposit_uses",
+          "When": "on_bill",
+          "With": "$dpu_pay_fk.pay_sup_fk",
+          "Do": [
+            "use_deposit"
+          ],
+          "Of": "$dpu_pay_fk",
+          "Inputs": {
+            "dpu_inv_paid_fk": "$there.dpu_bil_paid_fk",
+            "dpu_date": "$dpu_date"
+          },
+          "Day": "dpu_date"
+        }
+      },
+      "Through": {
+        "bills": "bil_rcp_fk"
+      }
+    }
   },
   "Prints": {
     "quotes": {
@@ -34833,11 +36372,48 @@
         "Name": "goods_to_receive",
         "Label": "Goods to receive",
         "Resource": "purchases",
-        "Scope": "approved",
+        "Scope": "receivable",
         "Actions": [
           "receive_purchase"
         ],
         "Detail": "pur_sup_fk"
+      },
+      {
+        "Name": "goods_on_the_way",
+        "Label": "Goods from your other companies",
+        "Resource": "receipts",
+        "Scope": "on_the_way",
+        "Actions": [
+          "receive_sent"
+        ],
+        "Detail": "rcp_sup_fk"
+      },
+      {
+        "Name": "dealings_to_decide",
+        "Label": "From your other companies",
+        "Resource": "dealings",
+        "Scope": "to_decide",
+        "Actions": [
+          "take_dealing",
+          "decline_dealing"
+        ],
+        "Detail": "dea_company"
+      },
+      {
+        "Name": "orders_declined",
+        "Label": "Orders your other company cancelled",
+        "Resource": "orders",
+        "Scope": "declined",
+        "Actions": [
+          "reopen_order",
+          "close_order",
+          "cancel_order"
+        ],
+        "Roles": [
+          "sales",
+          "admin"
+        ],
+        "Detail": "sor_acc_fk"
       },
       {
         "Name": "transfers_to_send",

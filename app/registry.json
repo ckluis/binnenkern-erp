@@ -89,6 +89,15 @@
         "default": "USD"
       },
       {
+        "name": "acc_company",
+        "label": "One of your companies",
+        "type": "string",
+        "description": "Your own company that this customer stands for. A sale to it writes the purchase over there.",
+        "limit": 40,
+        "unique": true,
+        "optional": true
+      },
+      {
         "key": "industry",
         "name": "acc_industry",
         "type": "string",
@@ -1764,6 +1773,15 @@
         "default": "USD"
       },
       {
+        "name": "sup_company",
+        "label": "One of your companies",
+        "type": "string",
+        "description": "Your own company that this supplier stands for. A purchase from it writes the order over there.",
+        "limit": 40,
+        "unique": true,
+        "optional": true
+      },
+      {
         "name": "sup_category",
         "label": "Category",
         "type": "string",
@@ -2680,6 +2698,29 @@
         "type": "integer",
         "description": "Account that places the order.",
         "key": "account"
+      },
+      {
+        "name": "sor_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "sor_acc_fk.acc_company",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_answer",
+        "label": "Answer of the company",
+        "type": "string",
+        "description": "What your other company said to this order.",
+        "enum": [
+          "Asked",
+          "Agreed",
+          "Declined"
+        ],
+        "derived": true,
+        "optional": true
       },
       {
         "name": "sor_opp_fk",
@@ -3687,6 +3728,24 @@
         "type": "integer",
         "description": "Account that owes the invoice.",
         "key": "account"
+      },
+      {
+        "name": "inv_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "inv_acc_fk.acc_company",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "inv_matched",
+        "label": "Booked there",
+        "type": "boolean",
+        "description": "Your other company has booked its bill for this invoice.",
+        "default": false,
+        "derived": true
       },
       {
         "name": "inv_rin_fk",
@@ -4955,6 +5014,16 @@
         "key": "account"
       },
       {
+        "name": "crd_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "crd_acc_fk.acc_company",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "crd_address",
         "label": "Address",
         "type": "string",
@@ -5755,6 +5824,16 @@
         "key": "supplier"
       },
       {
+        "name": "pur_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "pur_sup_fk.sup_company",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "pur_prj_fk",
         "label": "Project",
         "type": "integer",
@@ -5944,6 +6023,14 @@
         "description": "Units still to receive on all lines.",
         "minimum": 0,
         "formula": "sum(pul_remaining)"
+      },
+      {
+        "name": "pur_waiting",
+        "label": "Units on the way",
+        "type": "number",
+        "description": "Units that your other company sent and nobody received yet.",
+        "minimum": 0,
+        "formula": "sum(pul_waiting)"
       },
       {
         "name": "pur_open",
@@ -6141,6 +6228,15 @@
         "currencyField": "pul_currency"
       },
       {
+        "name": "pul_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage the supplier takes off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "pul_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -6199,7 +6295,7 @@
         "type": "number",
         "description": "Quantity times unit cost, before tax.",
         "minimum": 0,
-        "formula": "pul_quantity * pul_price",
+        "formula": "pul_quantity * pul_price * (100 - pul_discount) / 100",
         "currencyField": "pul_currency",
         "home": "pul_home"
       },
@@ -6246,6 +6342,14 @@
         "description": "Units still to receive.",
         "minimum": 0,
         "formula": "pul_quantity - pul_received"
+      },
+      {
+        "name": "pul_waiting",
+        "label": "On the way",
+        "type": "number",
+        "description": "Units that were sent and not received yet.",
+        "minimum": 0,
+        "formula": "sum(rcl_waiting)"
       },
       {
         "name": "pul_open",
@@ -6991,9 +7095,11 @@
         "name": "rcp_status",
         "label": "Status",
         "type": "string",
-        "description": "Receipts are final.",
+        "description": "Whether the goods are here. Goods of your other companies are on the way until somebody receives them.",
         "enum": [
-          "Received"
+          "Received",
+          "On the way",
+          "Cancelled"
         ],
         "default": "Received"
       },
@@ -7012,11 +7118,22 @@
         "key": "supplier"
       },
       {
+        "name": "rcp_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "rcp_sup_fk.sup_company",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rcp_whs_into_fk",
         "label": "Warehouse",
         "type": "integer",
         "description": "Where the goods arrived.",
-        "default": 1
+        "default": 1,
+        "from": "rcp_pur_fk.pur_whs_fk"
       },
       {
         "name": "rcp_date",
@@ -7100,6 +7217,31 @@
         "optional": true
       },
       {
+        "name": "rcp_invoice",
+        "label": "Their invoice",
+        "type": "string",
+        "description": "Number of the invoice your other company made for these goods.",
+        "limit": 80,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rcp_sent",
+        "label": "Sent on",
+        "type": "date",
+        "description": "Day the goods left your other company.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rcp_due",
+        "label": "Payment due",
+        "type": "date",
+        "description": "Last day to pay the invoice for these goods.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "rcp_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -7126,6 +7268,15 @@
         "formula": "rcp_subtotal + rcp_tax",
         "currencyField": "rcp_currency",
         "home": "rcp_home"
+      },
+      {
+        "name": "rcp_coming",
+        "label": "On the way, with tax",
+        "type": "number",
+        "description": "Value of what was sent and is not here yet.",
+        "minimum": 0,
+        "formula": "sum(rcl_coming)",
+        "currencyField": "rcp_currency"
       },
       {
         "name": "rcp_home",
@@ -7285,6 +7436,15 @@
         "minimum": 0
       },
       {
+        "name": "rcl_waiting",
+        "label": "On the way",
+        "type": "number",
+        "description": "Units that were sent and are not here yet.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
         "name": "rcl_numbers",
         "label": "Numbers",
         "type": "string",
@@ -7327,6 +7487,15 @@
         "currencyField": "rcl_currency"
       },
       {
+        "name": "rcl_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage the supplier takes off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "rcl_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -7355,7 +7524,8 @@
         "label": "Reclaim tax",
         "type": "boolean",
         "description": "Whether the tax on this line can be reclaimed.",
-        "default": false
+        "default": false,
+        "from": "rcl_pul_fk.pul_reclaim"
       },
       {
         "name": "rcl_amount",
@@ -7363,7 +7533,7 @@
         "type": "number",
         "description": "Quantity times unit cost.",
         "minimum": 0,
-        "formula": "rcl_quantity * rcl_price",
+        "formula": "rcl_quantity * rcl_price * (100 - rcl_discount) / 100",
         "currencyField": "rcl_currency",
         "home": "rcl_home"
       },
@@ -7376,6 +7546,15 @@
         "formula": "rcl_amount * rcl_rate / 100",
         "currencyField": "rcl_currency",
         "home": "rcl_tax_home"
+      },
+      {
+        "name": "rcl_coming",
+        "label": "Worth on the way",
+        "type": "number",
+        "description": "Value of what is on the way, with tax.",
+        "minimum": 0,
+        "formula": "rcl_waiting * rcl_price * (100 - rcl_discount) / 100 * (100 + rcl_rate) / 100",
+        "currencyField": "rcl_currency"
       },
       {
         "name": "rcl_home",
@@ -7401,7 +7580,7 @@
         "type": "number",
         "description": "Price of one in the currency of the books.",
         "unit": "USD",
-        "formula": "rcl_price * rcl_worth",
+        "formula": "rcl_price * (100 - rcl_discount) / 100 * rcl_worth",
         "minimum": 0,
         "quiet": true
       },
@@ -7919,6 +8098,16 @@
         "key": "supplier"
       },
       {
+        "name": "ret_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "ret_sup_fk.sup_company",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "ret_date",
         "label": "Returned on",
         "type": "date",
@@ -8350,6 +8539,15 @@
         "currencyField": "rtl_currency"
       },
       {
+        "name": "rtl_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage the supplier took off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "rtl_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -8438,7 +8636,7 @@
         "type": "number",
         "description": "Credit before tax. Returns of one line always add up to its receipt.",
         "minimum": 0,
-        "formula": "(rtl_before + rtl_quantity) * rtl_price - rtl_net_before",
+        "formula": "(rtl_before + rtl_quantity) * rtl_price * (100 - rtl_discount) / 100 - rtl_net_before",
         "currencyField": "rtl_currency",
         "home": "rtl_home"
       },
@@ -8813,6 +9011,16 @@
         "type": "integer",
         "description": "Company to pay.",
         "key": "supplier"
+      },
+      {
+        "name": "bil_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "bil_sup_fk.sup_company",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "bil_prj_fk",
@@ -9435,6 +9643,15 @@
         "currencyField": "bll_currency"
       },
       {
+        "name": "bll_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage the supplier takes off this line.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
         "name": "bll_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -9474,7 +9691,7 @@
         "type": "number",
         "description": "Quantity times unit cost.",
         "minimum": 0,
-        "formula": "bll_quantity * bll_price",
+        "formula": "bll_quantity * bll_price * (100 - bll_discount) / 100",
         "currencyField": "bll_currency",
         "home": "bll_home"
       },
@@ -10567,6 +10784,16 @@
         "agrees": {
           "pay_currency": "sup_currency"
         }
+      },
+      {
+        "name": "pay_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this is with one of them.",
+        "limit": 40,
+        "from": "pay_acc_fk.acc_company, pay_sup_fk.sup_company",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "pay_currency",
@@ -12523,6 +12750,16 @@
         "formula": "sum(jln_debit)"
       },
       {
+        "name": "jrn_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, when this entry is about a document with one of them.",
+        "limit": 40,
+        "from": "jrn_inv_fk.inv_company, jrn_bil_fk.bil_company, jrn_pay_fk.pay_company, jrn_crd_fk.crd_company, jrn_ret_fk.ret_company",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "jrn_sor_fk",
         "label": "Sales order",
         "type": "integer",
@@ -12929,6 +13166,16 @@
         "type": "date",
         "description": "Date of the entry.",
         "follows": "jln_jrn_fk.jrn_date",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "jln_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company, from the entry.",
+        "limit": 40,
+        "follows": "jln_jrn_fk.jrn_company",
         "derived": true,
         "optional": true
       },
@@ -26066,6 +26313,181 @@
         "formula": "trl_taken * trl_average",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "dealings",
+    "table": "company_dealing_dea",
+    "fields": [
+      {
+        "name": "dea_id",
+        "label": "Dealing ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dea_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dea_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of the other company.",
+        "limit": 40,
+        "derived": true
+      },
+      {
+        "name": "dea_way",
+        "label": "Way",
+        "type": "string",
+        "description": "Whether this company told the other one, or heard from it.",
+        "enum": [
+          "Sent",
+          "Received"
+        ],
+        "derived": true
+      },
+      {
+        "name": "dea_rule",
+        "label": "What",
+        "type": "string",
+        "description": "What the companies tell each other.",
+        "limit": 60,
+        "derived": true
+      },
+      {
+        "name": "dea_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether the other side has done its part.",
+        "enum": [
+          "Sending",
+          "Waiting",
+          "Taken",
+          "Done",
+          "Declined",
+          "Dropped"
+        ],
+        "derived": true
+      },
+      {
+        "name": "dea_record",
+        "label": "Document",
+        "type": "string",
+        "description": "The document in this company.",
+        "any": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_list",
+        "label": "List there",
+        "type": "string",
+        "description": "List of the document in the other company.",
+        "limit": 60,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_their",
+        "label": "Number there",
+        "type": "integer",
+        "description": "Number of the document in the other company.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_title",
+        "label": "Title there",
+        "type": "string",
+        "description": "Title of the document in the other company.",
+        "limit": 256,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_lines",
+        "label": "Lines",
+        "type": "string",
+        "description": "Which lines belong together.",
+        "limit": 20000,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_why",
+        "label": "Reason",
+        "type": "string",
+        "description": "What stands in the way.",
+        "limit": 500,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_number",
+        "label": "Dealing there",
+        "type": "integer",
+        "description": "Number of the dealing in the other company.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_content",
+        "label": "Content",
+        "type": "string",
+        "description": "What the other company wrote, until it is taken in.",
+        "limit": 200000,
+        "privacy": {
+          "class": "text",
+          "subject": "partner",
+          "purpose": "operations"
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_usr_from_fk",
+        "label": "From",
+        "type": "integer",
+        "description": "Who caused it.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_usr_taken_fk",
+        "label": "Decided by",
+        "type": "integer",
+        "description": "Who took it in or declined it.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_day",
+        "label": "Book on",
+        "type": "date",
+        "description": "Day to use instead of the one on the document.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dea_over",
+        "label": "Over",
+        "type": "boolean",
+        "description": "The two documents no longer belong together.",
+        "derived": true
+      },
+      {
+        "name": "dea_at",
+        "label": "Noted at",
+        "type": "string",
+        "description": "UTC time it was noted.",
+        "limit": 40,
+        "derived": true,
+        "optional": true
       }
     ]
   }
