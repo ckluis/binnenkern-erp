@@ -9,21 +9,5 @@
 </head>
 <body>
 <div id="app"><workspace-nav></workspace-nav><section id="center"><document-bar></document-bar>
-<main id="content" source="contacts" record=":id" live>
-  <record-heading></record-heading>
-  <div class="panelbody">
-    {{if eq (query "tab") "edit"}}
-      <record-form></record-form>
-    {{else if eq (query "tab") "activity"}}
-      <activity-timeline></activity-timeline>
-    {{else if eq (query "tab") "related"}}
-      <related-records></related-records>
-    {{else}}
-      <contact-detail></contact-detail>
-      <related-records></related-records>
-      <mail-view></mail-view><files-view></files-view><talk-view></talk-view>
-      <activity-timeline></activity-timeline>
-    {{end}}
-  </div>
-</main></section></div>
+<main id="content" source="contacts" record=":id" live><contact-detail></contact-detail></main></section></div>
 </body></html>

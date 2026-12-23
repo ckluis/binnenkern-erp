@@ -617,7 +617,6 @@
     "activity-timeline": "Activity and call notes",
     "opportunity-board": "Kanban board",
     "record-panel": "Record side panel",
-    "collection-toolbar": "List filters and views",
     "workspace-nav": "Sidebar",
     "today-view": "My day overview",
     "task-board": "Task board",
@@ -28707,7 +28706,26 @@
         "start_deal_project",
         "apply_discount",
         "reopen_deal"
-      ]
+      ],
+      "Inline": [
+        "opp_name",
+        "opp_acc_fk",
+        "opp_stage",
+        "opp_amount",
+        "opp_closeDate",
+        "opp_usr_owner_fk",
+        "opp_nextStep",
+        "opp_nextStepDate",
+        "opp_forecast",
+        "opp_con_fk",
+        "opp_usr_reviewer_fk",
+        "opp_source"
+      ],
+      "Asks": {
+        "opp_stage": {
+          "closedLost": "lose_deal"
+        }
+      }
     },
     "tasks": {
       "Due": "tsk_dueDate",
@@ -28719,18 +28737,25 @@
       ],
       "List": [
         "tsk_name",
-        "tsk_prj_fk",
-        "tsk_opp_fk",
         "tsk_stage",
         "tsk_dueDate",
         "tsk_priority",
-        "tsk_done",
         "tsk_usr_owner_fk"
       ],
       "Actions": [
         "accept_handoff",
         "complete_task",
         "log_time"
+      ],
+      "Inline": [
+        "tsk_name",
+        "tsk_stage",
+        "tsk_dueDate",
+        "tsk_priority",
+        "tsk_usr_owner_fk",
+        "tsk_start",
+        "tsk_estimate",
+        "tsk_note"
       ]
     },
     "accounts": {
@@ -28747,9 +28772,7 @@
         "acc_industry",
         "acc_segment",
         "acc_city",
-        "acc_usr_owner_fk",
-        "acc_arr",
-        "acc_renewalDate"
+        "acc_usr_owner_fk"
       ],
       "Page": "aging",
       "Actions": [
@@ -28763,6 +28786,24 @@
         "acc_name",
         "acc_email",
         "acc_city"
+      ],
+      "Inline": [
+        "acc_name",
+        "acc_industry",
+        "acc_segment",
+        "acc_city",
+        "acc_usr_owner_fk",
+        "acc_email",
+        "acc_address",
+        "acc_cgr_fk",
+        "acc_ter_usual_fk",
+        "acc_svl_fk",
+        "acc_usr_success_fk",
+        "acc_renewalDate",
+        "acc_arr",
+        "acc_health",
+        "acc_healthReason",
+        "acc_reviewDate"
       ]
     },
     "orders": {
@@ -28816,6 +28857,11 @@
         "reopen_order",
         "close_order",
         "cancel_order"
+      ],
+      "Inline": [
+        "sor_name",
+        "sor_due",
+        "sor_reference"
       ]
     },
     "invoices": {
@@ -28907,6 +28953,10 @@
         "move_purchase",
         "close_purchase",
         "cancel_purchase"
+      ],
+      "Inline": [
+        "pur_name",
+        "pur_due"
       ]
     },
     "bills": {
@@ -29044,6 +29094,17 @@
         "prd_name",
         "prd_code",
         "prd_price"
+      ],
+      "Inline": [
+        "prd_name",
+        "prd_code",
+        "prd_barcode",
+        "prd_pgr_fk",
+        "prd_price",
+        "prd_reorder",
+        "prd_lot",
+        "prd_sup_fk",
+        "prd_days"
       ]
     },
     "order_lines": {
@@ -29329,6 +29390,14 @@
         "sup_name",
         "sup_category",
         "sup_email"
+      ],
+      "Inline": [
+        "sup_name",
+        "sup_category",
+        "sup_city",
+        "sup_address",
+        "sup_email",
+        "sup_ter_usual_fk"
       ]
     },
     "contacts": {
@@ -29337,6 +29406,8 @@
         "con_acc_fk",
         "con_title",
         "con_role",
+        "con_email",
+        "con_phone",
         "con_usr_owner_fk"
       ],
       "Party": "con_acc_fk",
@@ -29344,6 +29415,15 @@
         "con_name",
         "con_email",
         "con_acc_fk"
+      ],
+      "Inline": [
+        "con_name",
+        "con_acc_fk",
+        "con_title",
+        "con_role",
+        "con_email",
+        "con_phone",
+        "con_usr_owner_fk"
       ]
     },
     "quotes": {
@@ -29388,6 +29468,11 @@
         "accept_quote",
         "revise_quote",
         "decline_quote"
+      ],
+      "Inline": [
+        "quo_name",
+        "quo_until",
+        "quo_acc_fk"
       ]
     },
     "quote_lines": {
@@ -29584,6 +29669,10 @@
       "List": [
         "whs_name",
         "whs_address"
+      ],
+      "Inline": [
+        "whs_name",
+        "whs_address"
       ]
     },
     "bins": {
@@ -29682,6 +29771,20 @@
         "convert_lead",
         "reopen_lead",
         "drop_lead"
+      ],
+      "Inline": [
+        "led_company",
+        "led_person",
+        "led_title",
+        "led_source",
+        "led_next",
+        "led_usr_owner_fk",
+        "led_amount",
+        "led_email",
+        "led_phone",
+        "led_industry",
+        "led_city",
+        "led_need"
       ]
     },
     "email_templates": {
@@ -29694,6 +29797,10 @@
       "Columns": [
         "etm_name",
         "etm_for",
+        "etm_subject"
+      ],
+      "Inline": [
+        "etm_name",
         "etm_subject"
       ]
     },
@@ -29843,6 +29950,15 @@
         "hold_project",
         "reopen_project",
         "cancel_project"
+      ],
+      "Inline": [
+        "prj_name",
+        "prj_usr_owner_fk",
+        "prj_start",
+        "prj_end",
+        "prj_budget_hours",
+        "prj_budget",
+        "prj_note"
       ]
     },
     "time": {
@@ -29868,6 +29984,12 @@
       "Totals": [
         "tim_hours",
         "tim_value"
+      ],
+      "Inline": [
+        "tim_date",
+        "tim_note",
+        "tim_hours",
+        "tim_prd_fk"
       ]
     },
     "issues": {
@@ -29904,6 +30026,14 @@
         "unanswer_issue",
         "reopen_issue",
         "close_issue"
+      ],
+      "Inline": [
+        "iss_name",
+        "iss_acc_fk",
+        "iss_priority",
+        "iss_type",
+        "iss_usr_fk",
+        "iss_source"
       ]
     },
     "equipment": {
@@ -29934,6 +30064,14 @@
         "restore_equipment",
         "end_agreement",
         "retire_equipment"
+      ],
+      "Inline": [
+        "eqp_name",
+        "eqp_serial",
+        "eqp_place",
+        "eqp_svl_fk",
+        "eqp_next",
+        "eqp_note"
       ]
     },
     "calendars": {
@@ -30110,6 +30248,14 @@
         "unrelease_work",
         "close_work",
         "cancel_work"
+      ],
+      "Inline": [
+        "wor_name",
+        "wor_quantity",
+        "wor_start",
+        "wor_due",
+        "wor_usr_fk",
+        "wor_note"
       ]
     },
     "work_materials": {
@@ -30398,6 +30544,13 @@
         "take_problem",
         "close_problem",
         "reopen_problem"
+      ],
+      "Inline": [
+        "prb_name",
+        "prb_severity",
+        "prb_usr_fk",
+        "prb_due",
+        "prb_sup_fk"
       ]
     },
     "assets": {
@@ -30453,6 +30606,13 @@
         "sell_asset",
         "scrap_asset",
         "remove_asset"
+      ],
+      "Inline": [
+        "ast_name",
+        "ast_loc_fk",
+        "ast_usr_fk",
+        "ast_serial",
+        "ast_note"
       ]
     },
     "asset_categories": {
@@ -31453,6 +31613,13 @@
       "Views": [
         "now",
         "ended"
+      ],
+      "Inline": [
+        "prc_least",
+        "prc_price",
+        "prc_percent",
+        "prc_from",
+        "prc_until"
       ]
     },
     "customer_groups": {

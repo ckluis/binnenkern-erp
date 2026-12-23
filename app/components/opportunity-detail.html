@@ -1,45 +1,26 @@
-{{if eq .opp_stage "closedWon"}}<h4>Delivery &amp; payment <div class="spacer"></div><sale-progress></sale-progress></h4>{{end}}
-{{range related "sor_opp_fk" .opp_id}}<a class="doclink" data-open href="/orders/{{sor_id}}">Sales order #{{sor_id}} · {{sor_status}}<strong><data>{{sor_amount}}</data> ↗</strong></a>
-{{if not (same .sor_subtotal $.opp_amount)}}<p class="doclate">The current deal value differs from the order before tax.</p>{{end}}
-{{range related "inv_sor_fk" .sor_id}}<a class="related" data-open href="/invoices/{{inv_id}}">Invoice #{{inv_id}} · {{inv_status}}<small>Due {{date .inv_due}} ↗</small></a>{{end}}{{end}}
-{{if resource "projects"}}{{range related "prj_opp_fk" .opp_id}}<a class="doclink" data-open href="/projects/{{prj_id}}">Project · {{prj_name}}<strong>{{prj_status}} ↗</strong></a>{{end}}{{end}}
-{{range related "quo_opp_fk" .opp_id}}<a class="doclink" data-open href="/quotes/{{quo_id}}">QUO-{{quo_id}} · {{template "quote-word" .}}<strong><data>{{quo_amount}}</data> ↗</strong></a>{{end}}
-{{if not (eq .opp_stage "closedWon" "closedLost")}}<a class="related" href="/create?resource=quotes&amp;quo_opp_fk={{opp_id}}&amp;quo_acc_fk={{opp_acc_fk}}&amp;quo_name={{urlquery .opp_name}}">{{template "icon-add"}}New quotation</a>{{end}}
-{{$deal := .}}<div class="stages">
- {{range $i,$stage := (field "opp_stage").Enum}}
-   {{if and (eq $stage "closedLost") (ne $.opp_stage $stage)}}<form><button type="button" popovertarget="lose_deal-{{$.opp_id}}" title="Closed Lost" {{if not (available "lose_deal" $.opp_id)}}disabled{{end}}>{{label $stage}}</button></form>{{continue}}{{end}}
-   <form method="post" action="/actions/opportunities/{{$.opp_id}}">
-     <input type="hidden" name="opp_version" value="{{$.opp_version}}">
-     <button aria-label="Set stage to {{label $stage}}" name="opp_stage" value="{{$stage}}" title="{{label $stage}}" class="{{if eq $stage $.opp_stage}}on{{else if lt $i (choice (field "opp_stage") $.opp_stage)}}past{{end}}">{{label $stage}}</button>
-   </form>
- {{end}}
-</div>
-<dl>
-  <dt>Stage <a title="About sales stage" href="/guide?q=opp_stage">?</a></dt>
-  <dd><form action="/actions/opportunities/{{opp_id}}" method="post">
-    <input type="hidden" name="opp_version" value="{{opp_version}}">
-    <select aria-label="Stage" name="opp_stage" data-submit>
-      {{range (field "opp_stage").Enum}}<option value="{{.}}" {{if eq $.opp_stage .}}selected{{else if eq . "closedLost"}}{{if not (available "lose_deal" $.opp_id)}}disabled{{end}} data-ask="lose_deal-{{$.opp_id}}"{{end}}>{{label .}}</option>{{end}}
-    </select>
-    <button class="fallback">Apply</button>
-  </form></dd>
-  <dt>Amount</dt><dd><data>{{opp_amount}}</data></dd>
-  <dt>Probability</dt><dd>{{probability "opp_stage" .opp_stage}}%</dd>
-  <dt>Weighted value</dt><dd>{{show "opp_amount" (total (where (rows "opportunities") "opp_id" "eq" .opp_id) "opp_amount" "opp_stage")}}</dd>
-  <dt>Forecast</dt><dd>{{if .opp_forecast}}{{label .opp_forecast}}{{else}}Unclassified{{end}}</dd>
-  {{if eq .opp_stage "closedWon"}}<dt>Won at</dt><dd>{{with .opp_wonAt}}{{stamp .}}{{else}}Undated{{end}}</dd>{{end}}
-  {{if eq .opp_stage "closedLost"}}<dt>Lost because</dt><dd>{{or .opp_lossReason "No reason recorded"}}</dd>{{with .opp_lostTo}}<dt>Lost to</dt><dd>{{.}}</dd>{{end}}{{with .opp_lossNote}}<dt>What we learned</dt><dd>{{.}}</dd>{{end}}{{end}}
-  <dt>Close date</dt><dd><close-date></close-date></dd>
-  <dt>Owner</dt><dd><owner-name via="opp_usr_owner_fk"></owner-name></dd>
-  <dt>Account</dt><dd><a data-open href="/accounts/{{opp_acc_fk}}"><company-name via="opp_acc_fk"></company-name></a></dd>
-  <dt>Contact</dt><dd>{{with .links.opp_con_fk}}<a data-open href="/contacts/{{con_id}}">{{con_name}}</a>{{else}}—{{end}}</dd>
-  {{if or .opp_source .opp_led_fk}}<dt>Source</dt><dd>{{or .opp_source "—"}}{{if and .opp_led_fk (resource "leads")}} · <a data-open href="/leads/{{opp_led_fk}}">LED-{{opp_led_fk}}</a>{{end}}</dd>{{end}}
-</dl>
-{{if .opp_tsk_next_fk}}<a data-open class="related" href="/tasks/{{opp_tsk_next_fk}}">Linked task · {{date .opp_nextStepDate}} ↗</a>{{end}}
-<form id="nextForm" method="post" action="/actions/opportunities/{{opp_id}}">
-  <input type="hidden" name="opp_version" value="{{opp_version}}">
-  <label>{{(field "opp_nextStep").Label}}<input name="opp_nextStep" required maxlength="{{(field "opp_nextStep").Limit}}" value="{{coalesce .opp_nextStep}}"></label>
-  <a href="/guide?q=opp_nextStep" title="{{(field "opp_nextStep").Description}}">{{template "icon-help"}}</a>
-  <button class="primary">Save</button>
-</form>
-{{define "quote-word"}}{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}{{end}}
+{{$deal := .}}{{$s := .opp_stage}}{{$open := not (eq $s "closedWon" "closedLost")}}{{$edits := edits "opportunities" .opp_id}}
+<div class="doc"><header class="dochead"><div class="docid"><span class="docnum">OPP-{{opp_id}}</span><span class="stage"><i class="s{{choice (field "opp_stage") $s}}"></i>{{label $s}}</span>{{if $open}}<span class="{{if lt .opp_closeDate (today 0)}}doclate{{else}}quiet{{end}}">{{if lt .opp_closeDate (today 0)}}Should have closed{{else}}Closes{{end}} {{date .opp_closeDate}}</span>{{end}}</div>
+<div class="doctitle"><div><h1>{{opp_name}}</h1><p>{{if may "open" "accounts"}}<a data-open href="/accounts/{{opp_acc_fk}}">{{recordTitle "accounts" .opp_acc_fk}}</a>{{else}}{{recordTitle "accounts" .opp_acc_fk}}{{end}} · {{show "opp_amount" .opp_amount}}{{if $open}} · {{probability "opp_stage" $s}}% likely{{end}}</p></div>
+<div class="docactions"><record-tools></record-tools>{{$acts := "lose_deal reopen_deal start_deal_project win_deal"}}{{if or (not (resource "projects")) (related "prj_opp_fk" .id)}}{{$acts = "lose_deal reopen_deal win_deal"}}{{end}}{{range words $acts}}{{template "document-actions" (dict "route" "opportunities" "id" $deal.opp_id "only" .)}}{{end}}</div></div>
+{{template "deal-steps" .}}</header>
+{{if and (eq (query "tab") "edit") (may "edit" "opportunities")}}<record-form></record-form>{{else if eq (query "tab") "activity"}}<activity-timeline></activity-timeline>{{else}}
+<div class="docgrid"><section class="docmain">
+{{if eq $s "closedLost"}}<p class="reason">Lost because: {{or .opp_lossReason "No reason recorded"}}.{{with .opp_lostTo}} Lost to {{.}}.{{end}}{{with .opp_lossNote}} {{.}}{{end}}</p>{{end}}
+{{if $open}}{{$late := false}}{{if .opp_nextStepDate}}{{$late = lt .opp_nextStepDate (today 0)}}{{end}}<div class="nextstep" {{if $late}}data-late{{end}}><small>Next step{{with .opp_nextStepDate}} · <span class="{{if $late}}doclate{{end}}">{{date .}}</span>{{end}}</small>
+<dl data-edits="{{$edits}}" data-for="opportunities/{{opp_id}}"><dd data-name="opp_nextStep" data-label="Next step"><strong>{{or .opp_nextStep "Nothing planned"}}</strong>{{if may "edit" "opportunities"}}<button type="button" data-edit-field aria-label="Edit next step" title="Edit">{{template "icon-edit"}}</button>{{end}}</dd></dl>{{if .opp_tsk_next_fk}}<a data-open href="/tasks/{{opp_tsk_next_fk}}">Open the task</a>{{end}}</div>{{end}}
+<h4 class="sub">Details</h4><dl data-edits="{{$edits}}" data-for="opportunities/{{opp_id}}">
+{{range words "opp_stage opp_amount opp_forecast opp_closeDate opp_nextStepDate opp_usr_owner_fk opp_usr_reviewer_fk opp_acc_fk opp_con_fk opp_source"}}{{template "field-line" (dict "route" "opportunities" "row" $deal "name" . "edits" $edits "watch" $open)}}{{if eq . "opp_amount"}}{{if $open}}<dt>Weighted value</dt><dd>{{show "opp_amount" (total (where (rows "opportunities") "opp_id" "eq" $deal.opp_id) "opp_amount" "opp_stage")}}</dd>{{end}}{{end}}{{end}}
+{{if eq $s "closedWon"}}<dt>Won</dt><dd>{{with .opp_wonAt}}{{stamp .}}{{else}}Undated{{end}}</dd>{{end}}
+{{if and .opp_led_fk (resource "leads")}}<dt>Lead</dt><dd><a data-open href="/leads/{{opp_led_fk}}">LED-{{opp_led_fk}}</a></dd>{{end}}</dl>
+<h4 class="sub subhead">Quotations and orders<span class="spacer"></span>{{if and $open (may "create" "quotes")}}<a href="/create?resource=quotes&amp;quo_opp_fk={{opp_id}}&amp;quo_acc_fk={{opp_acc_fk}}&amp;quo_name={{urlquery .opp_name}}">{{template "icon-add"}}New quotation</a>{{end}}</h4>
+{{$any := false}}{{range related "quo_opp_fk" .opp_id}}{{$any = true}}<a class="related" data-open href="/quotes/{{quo_id}}"><span>QUO-{{quo_id}} · {{quo_name}}</span>{{template "quote-word" .}}<b>{{exact "quo_amount" .quo_amount .}}</b></a>{{end}}
+{{range related "sor_opp_fk" .opp_id}}{{$any = true}}<a class="related" data-open href="/orders/{{sor_id}}"><span>Sales order #{{sor_id}} · {{sor_name}}</span>{{template "document-state" (dict "route" "orders" "row" .)}}<b>{{exact "sor_amount" .sor_amount .}}</b></a>
+{{if not (same .sor_subtotal $deal.opp_amount)}}<p class="doclate">The deal value differs from the order before tax.</p>{{end}}
+{{range related "inv_sor_fk" .sor_id}}<a class="related" data-open href="/invoices/{{inv_id}}"><span>Invoice #{{inv_id}} · Due {{date .inv_due}}</span>{{template "document-state" (dict "route" "invoices" "row" .)}}<b>{{exact "inv_amount" .inv_amount .}}</b></a>{{end}}{{end}}
+{{if resource "projects"}}{{range related "prj_opp_fk" .opp_id}}{{$any = true}}<a class="related" data-open href="/projects/{{prj_id}}"><span>Project · {{prj_name}}</span>{{template "document-state" (dict "route" "projects" "row" .)}}</a>{{end}}{{end}}
+{{if not $any}}<p class="nil">{{if $open}}No quotation yet.{{else}}No order.{{end}}</p>{{end}}
+{{if eq $s "closedWon"}}<h4 class="sub">Onboarding</h4><handoff-view></handoff-view>{{end}}
+<h4 class="sub subhead">Follow-ups<span class="spacer"></span>{{if may "create" "tasks"}}<a data-open href="/create?resource=tasks&amp;tsk_opp_fk={{opp_id}}">{{template "icon-add"}}Task</a>{{end}}</h4>
+{{range related "tsk_opp_fk" .opp_id}}<task-row></task-row>{{else}}<p class="nil">No follow-ups yet.</p>{{end}}
+</section><aside class="docside"><record-side></record-side></aside></div>{{end}}</div>
+{{define "quote-word"}}<span class="docstate" data-state="{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}">{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}</span>{{end}}

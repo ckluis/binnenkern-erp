@@ -1,5 +1,9 @@
-<dl><dt>Title</dt><dd>{{or .con_title "—"}}</dd><dt>Buying role</dt><dd>{{or .con_role "—"}}</dd>
-<dt>Account</dt><dd><a data-open href="/accounts/{{con_acc_fk}}"><company-name via="con_acc_fk"></company-name></a></dd>
-<dt>Email</dt><dd>{{with .con_email}}{{if eq . "[masked]"}}Only for sales{{else}}<a href="mailto:{{.}}">{{.}}</a>{{end}}{{else}}—{{end}}</dd><dt>Phone</dt><dd>{{if eq (coalesce .con_phone) "[masked]"}}Only for sales{{else}}{{or .con_phone "—"}}{{end}}</dd>
-<dt>Owner</dt><dd><owner-name via="con_usr_owner_fk"></owner-name></dd></dl>
-{{if resource "issues"}}{{template "issue-list" (dict "rows" (related "iss_con_fk" .con_id) "add" (printf "&iss_acc_fk=%v&iss_con_fk=%v" .con_acc_fk .con_id))}}{{end}}
+{{$con := .}}{{$id := .con_id}}{{$edits := edits "contacts" $id}}
+<div class="doc"><header class="dochead"><div class="docid"><span class="docnum">CON-{{con_id}}</span>{{with .con_role}}<span class="quiet">{{.}}</span>{{end}}</div>
+<div class="doctitle"><i class="avatar big">{{initials .con_name}}</i><div><h1>{{con_name}}</h1><p>{{with .con_title}}{{.}} at {{end}}{{if may "open" "accounts"}}<a data-open href="/accounts/{{con_acc_fk}}">{{recordTitle "accounts" .con_acc_fk}}</a>{{else}}{{recordTitle "accounts" .con_acc_fk}}{{end}}</p></div>
+<div class="docactions"><record-tools></record-tools>{{if may "create" "opportunities"}}<a class="outline" data-open href="/create?resource=opportunities&amp;opp_acc_fk={{con_acc_fk}}&amp;opp_con_fk={{$id}}">{{template "icon-add"}}Opportunity</a>{{end}}</div></div></header>
+{{if and (eq (query "tab") "edit") (may "edit" "contacts")}}<record-form></record-form>{{else if eq (query "tab") "activity"}}<activity-timeline></activity-timeline>{{else}}
+<div class="docgrid"><section class="docmain">
+<h4 class="sub first">Details</h4><dl data-edits="{{$edits}}" data-for="contacts/{{$id}}">{{range words "con_email con_phone con_title con_role con_acc_fk con_usr_owner_fk"}}{{template "field-line" (dict "route" "contacts" "row" $con "name" . "edits" $edits)}}{{end}}</dl>
+{{if resource "opportunities"}}<h4 class="sub">Opportunities</h4>{{range related "opp_con_fk" $id}}<a class="related" data-open href="/opportunities/{{opp_id}}"><span>{{opp_name}}</span><deal-stage></deal-stage><b>{{show "opp_amount" .opp_amount}}</b></a>{{else}}<p class="nil">No deals yet.</p>{{end}}{{end}}
+</section><aside class="docside">{{if resource "issues"}}{{template "issue-list" (dict "rows" (related "iss_con_fk" $id) "add" (printf "&iss_acc_fk=%v&iss_con_fk=%v" .con_acc_fk $id))}}{{end}}<record-side></record-side></aside></div>{{end}}</div>

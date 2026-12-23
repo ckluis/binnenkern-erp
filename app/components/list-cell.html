@@ -16,6 +16,16 @@
 {{else if eq $c.name "apv_most"}}<td class="num">{{if eq $v nil}}Any amount{{else}}{{exact "apv_most" $v}}{{end}}</td>
 {{else if and (eq $c.name "prl_active") $v}}<td>Yes</td>
 {{else if and (eq $c.name "prc_prd_fk") (not $v)}}<td class="quiet">{{if $row.prc_pgr_fk}}Whole group{{else}}Everything{{end}}</td>
+{{else if eq $c.name "opp_stage"}}<td><span class="stage"><i class="s{{choice $f $v}}"></i>{{label $v}}</span></td>
+{{else if and (eq $c.name "opp_amount" "acc_arr") (ne $v nil)}}<td class="num">{{show $c.name $v}}</td>
+{{else if eq $c.name "opp_closeDate"}}<td {{if and (lt $v (today 0)) (not (eq $row.opp_stage "closedWon" "closedLost"))}}class="doclate"{{end}}>{{date $v}}</td>
+{{else if and (eq $c.name "opp_nextStepDate") $v}}<td {{if and (lt $v (today 0)) (not (eq $row.opp_stage "closedWon" "closedLost"))}}class="doclate"{{end}}>{{date $v}}</td>
+{{else if eq $c.name "tsk_name"}}<td class="ticked">{{template "task-toggle" $row}}<a class="rowtitle" href="/tasks/{{$key}}">{{$v}}</a></td>
+{{else if eq $c.name "tsk_dueDate"}}<td {{if and (not $row.onHold) (not $row.tsk_done) (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</td>
+{{else if and (eq $c.name "tsk_stage") $row.tsk_done}}<td class="quiet">Done</td>
+{{else if eq $c.name "acc_name"}}<td><a class="rowtitle" href="/accounts/{{$key}}"><i class="mark m{{$key}}">{{first $v}}</i>{{$v}}</a></td>
+{{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
+{{else if and (eq $c.name "con_email" "con_phone") (eq (print $v) "[masked]")}}<td class="quiet">Only for sales</td>
 {{else if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
 {{else if eq $c.name "lot_expiry"}}<td {{if $v}}{{if le $v (today 30)}}class="doclate"{{end}}{{else}}class="nil"{{end}}>{{if $v}}{{fullDate $v}}{{else}}–{{end}}</td>
 {{else if eq $c.name "prb_severity"}}<td>{{template "problem-weight" $v}}</td>

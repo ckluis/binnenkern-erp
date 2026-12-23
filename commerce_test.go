@@ -30,7 +30,7 @@ func TestCommerce(t *testing.T) {
 		has(t, a.get("/"+r), `class="register"`)
 		has(t, a.get("/"+r+"/1"), `class="doc narrow"`)
 	}
-	has(t, a.get("/accounts/4"), "Enterprise support", "Open invoices", "New order for this account")
+	has(t, a.get("/accounts/4"), "Enterprise support", "Open invoices", "New order")
 	has(t, a.get("/opportunities/103"), "Sales order #1")
 	if s := a.rpc("tools/list", "{}"); strings.Contains(s, "update_payments") || strings.Contains(s, "create_payments") {
 		t.Fatal("direct financial writes advertised")

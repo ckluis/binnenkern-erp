@@ -11,15 +11,8 @@
 <main id="app" source="opportunities" live>
   <workspace-nav></workspace-nav>
   <section id="center">
-    <workspace-bar></workspace-bar>
-    <div id="content" data-region="collection" data-watch="opportunities accounts users tasks orders invoices">
-      <collection-toolbar></collection-toolbar>
-      {{if eq (query "mode") "board"}}
-        <opportunity-board select="selected"></opportunity-board>
-      {{else}}
-        <div class="scroll" data-scroll><opportunity-table select="selected"></opportunity-table></div>
-      {{end}}
-    </div>
+    <document-bar></document-bar>
+    <div id="content" data-region="collection" data-watch="opportunities accounts users tasks orders invoices"><document-register select="selected"></document-register></div>
   </section>
   <record-panel record="selected"></record-panel>
 </main>

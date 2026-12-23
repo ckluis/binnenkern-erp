@@ -167,7 +167,7 @@ func TestCollecting(t *testing.T) {
 	a.token = "buyer"
 	without(t, a.get("/suppliers/6"), "Open bills", "Record payment")
 	a.token = "admin"
-	has(t, a.get("/accounts/5"), "Statement, payments and reminders")
+	has(t, a.get("/accounts/5"), "<small>Statement</small>")
 	has(t, a.get("/accounts"), ">$17,890.26</a>")
 }
 
