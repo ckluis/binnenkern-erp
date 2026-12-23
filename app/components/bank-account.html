@@ -6,7 +6,7 @@
 {{$last := $start}}{{range $lines}}{{$last = .bkl_date}}{{end}}
 {{$rest := sum (difference .bnk_balance $books) $freeSum (difference 0.0 $openSum)}}{{$sure := len (ready "match_line" $open)}}
 <div class="ledgerhead bankhead"><div class="ledgername"><h1>{{bnk_name}}</h1><span class="quiet">{{.bnk_bank}} {{.bnk_number}}</span><div class="spacer"></div>
-{{if importable "bank_lines"}}<a class="primary" href="/import?resource=bank_lines&amp;bkl_bnk_fk={{$id}}">{{template "icon-in"}}Import statement</a>{{end}}
+{{if and (importable "bank_lines") (may "open" "import")}}<a class="primary" href="/import?resource=bank_lines&amp;bkl_bnk_fk={{$id}}">{{template "icon-in"}}Import statement</a>{{end}}
 <button type="button" class="outline" popovertarget="bank-print">{{template "icon-print"}}Print</button>
 <form popover id="bank-print" class="actionbox" method="get" action="/print/banks/{{$id}}"><strong>Print the reconciliation</strong><p>It lists what explains the difference between the bank and your books at the end of a month.</p><label>At the end of<select name="period">{{range periods "month" 12}}<option value="{{.}}">{{periodName .}}</option>{{end}}</select></label><div class="boxfoot"><button type="button" class="outline" popovertarget="bank-print" popovertargetaction="hide">Not now</button><button class="primary">Open print view</button></div></form>
 {{if may "edit" "banks"}}<a class="square" href="/banks/{{$id}}?tab=edit" aria-label="Edit bank account">{{template "icon-edit"}}</a>{{end}}</div>

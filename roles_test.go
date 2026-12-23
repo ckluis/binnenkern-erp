@@ -12,6 +12,9 @@ import (
 
 var href = regexp.MustCompile(`href="/app/([a-z_]+)([/?][^"]*)?"`)
 
+// A link that looks like a button, and one that lost its address.
+var button = regexp.MustCompile(`<a [^>]*class="(?:outline|primary|square|plainlink)[^>]*>`)
+
 // Every role works in the same screens. It never meets a link, a button or a
 // name it has no access to, and it can create what its job needs.
 func TestRoleScreens(t *testing.T) {
@@ -72,7 +75,7 @@ func TestRoleScreens(t *testing.T) {
 	pages["finance"] += " price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
 	pages["sales"] += " price_lists customer_groups"
-	pages["store"] += " price_lists prices"
+	pages["store"] += " price_lists prices import"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	closed := map[string]string{
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
@@ -127,6 +130,11 @@ func TestRoleScreens(t *testing.T) {
 					page := a.get(path)
 					if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") || strings.Contains(page, "no value") {
 						t.Fatalf("%s sees a plain or broken %s", token, path)
+					}
+					for _, m := range button.FindAllString(page, -1) {
+						if !strings.Contains(m, "href=") {
+							t.Fatalf("%s meets a button that goes nowhere on %s: %s", token, path, m)
+						}
 					}
 					for _, m := range href.FindAllStringSubmatch(page, -1) {
 						if m[1] == "export" {

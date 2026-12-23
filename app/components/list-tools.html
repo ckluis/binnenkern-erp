@@ -4,7 +4,7 @@
 {{if .columns}}<button type="button" class="outline" popovertarget="list-columns" aria-label="Columns">{{template "icon-board"}}<span>Columns</span></button>{{end}}
 {{$saved := false}}{{range savedViews $r}}{{if .active}}{{$saved = .}}{{end}}{{end}}
 <button type="button" class="outline" popovertarget="list-save" aria-label="Save view">{{template "icon-save"}}<span>{{if $saved}}View{{else}}Save view{{end}}</span></button>
-{{if importable $r}}<a class="outline" href="/import?resource={{$r}}" aria-label="Import" title="Add records from a CSV file">{{template "icon-in"}}<span>Import</span></a>{{end}}
+{{if and (importable $r) (may "open" "import")}}<a class="outline" href="/import?resource={{$r}}" aria-label="Import" title="Add records from a CSV file">{{template "icon-in"}}<span>Import</span></a>{{end}}
 <a class="outline" href="{{address (printf "/export/%s" $r)}}" download aria-label="Export" title="Download these rows and columns as a spreadsheet">{{template "icon-out"}}<span>Export</span></a>
 
 <div popover id="list-filter" class="actionbox listbox"><strong>Filter {{lower (title $r)}}</strong>
