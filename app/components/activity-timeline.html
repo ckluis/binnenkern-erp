@@ -1,12 +1,11 @@
 {{$items := activity .route .id}}{{$me := printf "/%s/%v" .route .id}}
 <section class="block history" id="activity"><h4>Activity</h4>
-{{if and (may "note" .route) (eq (query "tab") "activity")}}
-<form id="activityDraft" method="post" action="/actions/{{.route}}/{{.id}}" class="note">
+{{if may "note" .route}}
+<form method="post" action="/actions/{{.route}}/{{.id}}" class="note">
   <input type="hidden" name="_action" value="note">
-  <textarea name="_text" required maxlength="4000" aria-label="Activity details" placeholder="What happened? What comes next?"></textarea>
-  <button class="outline" name="_type" value="Note">Add note</button>
-  <button class="primary" name="_type" value="Call">Log call</button>
-<button type="reset" class="discard">Discard draft</button>
+  <textarea name="_text" required maxlength="4000" rows="1" aria-label="What happened" placeholder="Write a note, or what was said in a call"></textarea>
+  <div class="noteacts">
+<button type="reset" class="discard">Discard</button><button class="outline" name="_type" value="Call">{{template "icon-phone"}}Log call</button><button class="primary" name="_type" value="Note">Add note</button></div>
 </form>
 {{end}}
 {{range $i, $x := $items}}{{if eq $i 8}}<details class="earlier"><summary>Show all {{len $items}}</summary>{{end}}

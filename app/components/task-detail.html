@@ -1,7 +1,7 @@
 {{$task := .}}{{$id := .tsk_id}}{{$edits := edits "tasks" $id}}{{$late := and (not .onHold) (not .tsk_done) (lt .tsk_dueDate (today 0))}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">TSK-{{tsk_id}}</span><span class="docstate" data-state="{{if .tsk_done}}Completed{{else if .onHold}}On hold{{else}}Open{{end}}">{{if .tsk_done}}Completed{{else if .onHold}}On hold{{else}}{{tsk_stage}}{{end}}</span>{{if not .tsk_done}}<span class="{{if $late}}doclate{{else}}quiet{{end}}">Due {{date .tsk_dueDate}}</span>{{end}}</div>
 <div class="doctitle"><task-toggle></task-toggle><div><h1>{{tsk_name}}</h1><p>{{template "task-for" .}}</p></div>
-<div class="docactions"><record-tools></record-tools>{{template "document-actions" (dict "route" "tasks" "id" $id "only" "log_time")}}</div></div></header>
+<div class="docactions" data-keep="2"><record-tools></record-tools>{{template "document-actions" (dict "route" "tasks" "id" $id "only" "log_time")}}</div></div></header>
 {{if and (eq (query "tab") "edit") (may "edit" "tasks")}}<record-form></record-form>{{else if eq (query "tab") "activity"}}<activity-timeline></activity-timeline>{{else}}
 <div class="docgrid"><section class="docmain">{{if and .tsk_handoff (not .onHold)}}<accept-task></accept-task>{{end}}
 <h4 class="sub first">Details</h4><dl data-edits="{{$edits}}" data-for="tasks/{{$id}}">{{range words "tsk_stage tsk_dueDate tsk_start tsk_priority tsk_usr_owner_fk tsk_opp_fk tsk_prj_fk"}}{{if and $task.tsk_done (eq . "tsk_stage")}}{{continue}}{{end}}{{if eq . "tsk_opp_fk" "tsk_prj_fk"}}{{if not (resource (iff (eq . "tsk_opp_fk") "opportunities" "projects"))}}{{continue}}{{end}}{{end}}{{template "field-line" (dict "route" "tasks" "row" $task "name" . "edits" $edits "watch" $late)}}{{end}}

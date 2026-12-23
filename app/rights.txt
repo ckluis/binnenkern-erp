@@ -156,6 +156,7 @@ role buyer reads products
 role buyer reads suppliers
 role buyer creates suppliers
 role buyer changes suppliers
+role buyer writes notes on suppliers
 role buyer emails about suppliers
 role buyer reads supplier_prices
 role buyer creates supplier_prices
@@ -166,6 +167,7 @@ role buyer reads bins
 role buyer reads purchases
 role buyer creates purchases
 role buyer changes purchases
+role buyer writes notes on purchases
 role buyer emails about purchases
 role buyer reads purchase_lines with purchases
 role buyer reads quote_requests
@@ -631,6 +633,7 @@ role executive reads the report forecast
 role executive reads the report outcomes
 role executive reads the report renewals
 role finance starts at home
+role finance opens accounts
 role finance opens advances
 role finance opens aging
 role finance opens approval_limits
@@ -732,6 +735,7 @@ role finance opens works
 role finance opens workstations
 role finance reads users
 role finance reads accounts
+role finance writes notes on accounts
 role finance emails about accounts
 role finance reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
 role finance reads ledger
@@ -749,6 +753,7 @@ role finance creates rates
 role finance changes rates
 role finance reads products
 role finance reads suppliers
+role finance writes notes on suppliers
 role finance emails about suppliers
 role finance reads supplier_prices
 role finance reads company
@@ -766,6 +771,7 @@ role finance reads delivery_lines with deliveries
 role finance reads invoices
 role finance creates invoices
 role finance changes invoices
+role finance writes notes on invoices
 role finance emails about invoices
 role finance reads invoice_lines with invoices
 role finance reads recurring_invoices
@@ -796,6 +802,7 @@ role finance reads return_uses
 role finance reads bills
 role finance creates bills
 role finance changes bills
+role finance writes notes on bills
 role finance reads bill_lines with bills
 role finance reads recurring_bills
 role finance creates recurring_bills
@@ -1095,6 +1102,7 @@ role finance reads the figures of cash
 role finance reads the figures of sales
 role finance reads the figures of spending
 role fulfillment starts at home
+role fulfillment opens accounts
 role fulfillment opens advances
 role fulfillment opens asset_jobs
 role fulfillment opens asset_moves
@@ -1137,6 +1145,7 @@ role fulfillment opens warehouses
 role fulfillment opens works
 role fulfillment reads users
 role fulfillment reads accounts
+role fulfillment writes notes on accounts
 role fulfillment reads ledger
 role fulfillment reads terms
 role fulfillment reads term_lines with terms
@@ -1146,6 +1155,7 @@ role fulfillment reads products
 role fulfillment never sees prd_fee
 role fulfillment never sees prd_asc_fk
 role fulfillment reads suppliers
+role fulfillment writes notes on suppliers
 role fulfillment reads company
 role fulfillment reads warehouses
 role fulfillment creates warehouses
@@ -1154,6 +1164,7 @@ role fulfillment reads bins
 role fulfillment reads orders
 role fulfillment creates orders
 role fulfillment changes orders
+role fulfillment writes notes on orders
 role fulfillment emails about orders
 role fulfillment reads order_lines with orders
 role fulfillment reads deliveries
@@ -1367,8 +1378,11 @@ role fulfillment reads the report stock
 role fulfillment reads the report stock_on
 role manager reads users
 role manager reads accounts owned by acc_usr_owner_fk
+role manager writes notes on accounts
 role manager reads contacts owned by con_usr_owner_fk
+role manager writes notes on contacts
 role manager reads opportunities owned by opp_usr_owner_fk
+role manager writes notes on opportunities
 role manager reads tasks owned by tsk_usr_owner_fk
 role manager reads tax_codes
 role manager reads rates
@@ -1378,6 +1392,7 @@ role manager never sees cpy_bank_abroad
 role manager never sees cpy_terms
 role manager never sees cpy_note
 role manager reads leads owned by led_usr_owner_fk
+role manager writes notes on leads
 role manager reads time near by tim_usr_fk to team
 role manager never sees tim_pra_fk
 role manager never sees tim_price
@@ -1921,6 +1936,7 @@ role people runs update_personal
 role people runs withdraw_leave
 role people runs withdraw_offer
 role production starts at home
+role production opens accounts
 role production opens advances
 role production opens asset_jobs
 role production opens asset_moves
@@ -2077,6 +2093,7 @@ role production reads bom_leftovers with boms
 role production reads works
 role production creates works
 role production changes works
+role production writes notes on works
 role production emails about works
 role production reads work_materials with works
 role production reads work_operations with works
@@ -2248,6 +2265,7 @@ role production runs withdraw_leave
 role production reads the report stock
 role production reads the report stock_on
 role project_manager starts at home
+role project_manager opens accounts
 role project_manager opens advances
 role project_manager opens away
 role project_manager opens bills
@@ -2280,6 +2298,7 @@ role project_manager never sees acc_ahead
 role project_manager never sees acc_used
 role project_manager never sees acc_excess
 role project_manager never sees acc_held
+role project_manager writes notes on accounts
 role project_manager reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
 role project_manager creates tasks
 role project_manager changes tasks
@@ -2328,6 +2347,7 @@ role project_manager reads posting_lines with postings
 role project_manager reads projects
 role project_manager creates projects
 role project_manager changes projects
+role project_manager writes notes on projects
 role project_manager reads time
 role project_manager never sees tim_pra_fk
 role project_manager never sees tim_rate
@@ -2439,6 +2459,7 @@ role project_manager runs start_order_project
 role project_manager runs update_personal
 role project_manager runs withdraw_leave
 role quality starts at home
+role quality opens accounts
 role quality opens advances
 role quality opens away
 role quality opens check_plans
@@ -2673,6 +2694,7 @@ role quality reads inspection_decisions
 role quality reads problems
 role quality creates problems
 role quality changes problems
+role quality writes notes on problems
 role quality reads assets owned by ast_usr_fk
 role quality never sees ast_sup_fk
 role quality never sees ast_prd_fk
@@ -2777,8 +2799,11 @@ role quality runs use_rejected
 role quality runs withdraw_leave
 role rep reads users
 role rep reads accounts owned by acc_usr_owner_fk
+role rep writes notes on accounts
 role rep reads contacts owned by con_usr_owner_fk
+role rep writes notes on contacts
 role rep reads opportunities owned by opp_usr_owner_fk
+role rep writes notes on opportunities
 role rep reads tasks owned by tsk_usr_owner_fk
 role rep reads tax_codes
 role rep reads rates
@@ -2788,6 +2813,7 @@ role rep never sees cpy_bank_abroad
 role rep never sees cpy_terms
 role rep never sees cpy_note
 role rep reads leads owned by led_usr_owner_fk
+role rep writes notes on leads
 role rep reads time near by tim_usr_fk to team
 role rep never sees tim_pra_fk
 role rep never sees tim_price
@@ -2938,14 +2964,17 @@ role sales reads users
 role sales reads accounts
 role sales creates accounts
 role sales changes accounts
+role sales writes notes on accounts
 role sales emails about accounts
 role sales reads contacts
 role sales creates contacts
 role sales changes contacts
+role sales writes notes on contacts
 role sales emails about contacts
 role sales reads opportunities
 role sales creates opportunities
 role sales changes opportunities
+role sales writes notes on opportunities
 role sales emails about opportunities
 role sales reads tasks
 role sales creates tasks
@@ -2963,6 +2992,7 @@ role sales reads company
 role sales reads quotes
 role sales creates quotes
 role sales changes quotes
+role sales writes notes on quotes
 role sales emails about quotes
 role sales reads quote_lines with quotes
 role sales reads warehouses
@@ -2970,6 +3000,7 @@ role sales reads bins
 role sales reads orders
 role sales creates orders
 role sales changes orders
+role sales writes notes on orders
 role sales emails about orders
 role sales reads order_lines with orders
 role sales reads deliveries
@@ -2980,6 +3011,7 @@ role sales reads reservation_lines with reservations
 role sales reads leads
 role sales creates leads
 role sales changes leads
+role sales writes notes on leads
 role sales emails about leads
 role sales reads email_templates
 role sales creates email_templates
@@ -3373,6 +3405,7 @@ role store_manager reads the report till_sales
 role success starts at tasks
 role success reads users
 role success reads accounts owned by acc_usr_success_fk
+role success writes notes on accounts
 role success reads tasks owned by tsk_usr_owner_fk, queued {"Field":"tsk_handoff","Value":"pending","Assignee":"tsk_usr_success_fk","Due":"tsk_dueDate"}
 role success reads tax_codes
 role success reads rates
@@ -3531,10 +3564,12 @@ role support never sees acc_ahead
 role support never sees acc_used
 role support never sees acc_excess
 role support never sees acc_held
+role support writes notes on accounts
 role support emails about accounts
 role support reads contacts
 role support creates contacts
 role support changes contacts
+role support writes notes on contacts
 role support emails about contacts
 role support reads tasks owned by tsk_usr_owner_fk
 role support never sees tsk_opp_fk
@@ -3752,6 +3787,7 @@ role support runs unanswer_issue
 role support runs update_personal
 role support runs withdraw_leave
 role team starts at home
+role team opens accounts
 role team opens advances
 role team opens away
 role team opens create

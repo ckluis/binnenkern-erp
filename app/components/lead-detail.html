@@ -1,7 +1,7 @@
 {{$lead := .}}{{$s := .led_status}}{{$open := eq $s "New" "Contacted" "Qualified"}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">LED-{{led_id}}</span>{{template "document-state" (dict "route" "leads" "row" .)}}{{if and $open .led_next}}<span class="{{if lt .led_next (today 0)}}doclate{{else}}quiet{{end}}">{{if lt .led_next (today 0)}}Follow-up was due{{else}}Follow up{{end}} {{date .led_next}}</span>{{end}}</div>
 <div class="doctitle"><div><h1>{{led_company}}</h1><p>{{with .led_person}}{{.}}{{with $lead.led_title}}, {{.}}{{end}} · {{end}}{{led_source}} · Received {{date .led_date}}</p></div>
-<div class="docactions">{{if and $open (may "edit" "leads")}}<a class="outline" data-open href="/leads/{{led_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}{{range words "contact_lead qualify_lead convert_lead drop_lead reopen_lead"}}{{template "document-actions" (dict "route" "leads" "id" $lead.led_id "only" . "led_status" $s)}}{{end}}</div></div>
+<div class="docactions" data-keep="2">{{if and $open (may "edit" "leads")}}<a class="outline" data-open href="/leads/{{led_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}{{range words "contact_lead qualify_lead convert_lead drop_lead reopen_lead"}}{{template "document-actions" (dict "route" "leads" "id" $lead.led_id "only" . "led_status" $s)}}{{end}}</div></div>
 {{if ne $s "Dropped"}}{{template "document-steps" (dict "state" $s "steps" (words "New Contacted Qualified Converted"))}}{{end}}</header>
 {{if and (eq (query "tab") "edit") $open (may "edit" "leads")}}<record-form></record-form>{{else}}
 <div class="docgrid"><section class="docmain">

@@ -1,6 +1,6 @@
 {{$x := .}}{{$id := .dea_id}}{{$d := dealing $id}}{{$ask := and (eq $d.Way "Received") (eq $d.Status "Waiting")}}<div class="doc">{{with $d}}<header class="dochead"><div class="docid"><span class="docnum">DEA-{{.ID}}</span>{{template "dealing-state" .}}</div>
 <div class="doctitle"><div><h1>{{.Label}}</h1><p>{{if eq .Way "Received"}}{{.Company}} wrote this{{else}}Written here for {{.Company}}{{end}}{{with $x.dea_at}} · {{fullDate (slice . 0 10)}}{{end}}{{with $x.dea_usr_from_fk}} · {{recordTitle "users" .}}{{end}}</p></div>
-<div class="docactions">{{template "document-actions" (dict "route" "dealings" "id" $id)}}</div></div></header>
+<div class="docactions" data-keep="2">{{template "document-actions" (dict "route" "dealings" "id" $id)}}</div></div></header>
 <div class="docgrid"><section class="docmain">
 {{if $ask}}<p class="notes hold">{{with .Why}}It could not be booked here by itself: {{.}}{{else}}Check it and take it in. You can also decline it and tell {{$d.Company}} why.{{end}}{{if and .Why .Dated}} Take it in with another day, or solve this first.{{end}}</p>{{else if and .Why (ne .Status "Done")}}<p class="notes hold">{{.Why}}</p>{{end}}
 <h4 class="sub first">Documents</h4><div class="sheet"><table class="lines"><tbody>

@@ -1,5 +1,5 @@
 {{$r := .route}}{{$x := .row}}{{$n := .name}}{{if hasField $r $n}}{{$f := field $n}}{{$v := index $x $n}}{{$may := false}}{{range words .edits}}{{if eq . $n}}{{$may = true}}{{end}}{{end}}
-{{if or $may (ne $v nil)}}<dt {{if and $f.Own (ne $f.Description $f.Label)}}title="{{$f.Description}}"{{end}}>{{or (index . "label") $f.Label}}</dt><dd {{if $may}}data-name="{{$n}}" data-label="{{$f.Label}}"{{end}}>{{if or (eq $v nil) (eq (print $v) "")}}<span class="nil">–</span>
+{{if and (or $may (ne $v nil)) (or (not $f.Ref) (resource $f.Ref))}}<dt {{if and $f.Own (ne $f.Description $f.Label)}}title="{{$f.Description}}"{{end}}>{{or (index . "label") $f.Label}}</dt><dd {{if $may}}data-name="{{$n}}" data-label="{{$f.Label}}"{{end}}>{{if or (eq $v nil) (eq (print $v) "")}}<span class="nil">–</span>
 {{- else if eq $n "opp_stage"}}<span class="stage"><i class="s{{choice $f $v}}"></i>{{label $v}}</span>
 {{- else if and (eq $f.Ref "users") (hasField "users" "usr_name")}}<span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span>
 {{- else if $f.Ref}}{{if may "open" $f.Ref}}<a data-open href="/{{$f.Ref}}/{{$v}}">{{recordTitle $f.Ref $v}}</a>{{else}}{{recordTitle $f.Ref $v}}{{end}}

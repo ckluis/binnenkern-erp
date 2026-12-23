@@ -1,1 +1,1 @@
-{{define "sort"}}<a href="{{if eq (sortKey) .}}{{url "sort" (printf "-%s" .)}}{{else}}{{url "sort" .}}{{end}}">{{(field .).Label}}{{if eq (sortKey) .}} ↑{{else if eq (sortKey) (printf "-%s" .)}} ↓{{end}}</a>{{end}}
+{{define "sort"}}{{$s := sortedBy .}}<a href="{{$s.href}}" data-also="{{$s.also}}" title="Sort by this. Hold Shift to sort by several columns.">{{(field .).Label}}{{if $s.at}} {{if $s.down}}↓{{else}}↑{{end}}{{if $s.many}}<sup>{{$s.at}}</sup>{{end}}{{end}}</a>{{end}}

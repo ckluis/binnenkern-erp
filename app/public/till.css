@@ -1,54 +1,54 @@
 /* The till. One screen for keyboard, scanner and touch, without the sidebar. */
-#till{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:#f3f4f7}
+#till{height:100dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--fill)}
 #till :is(button,a.outline,a.primary){touch-action:manipulation}
-.tillbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:white;border-bottom:1px solid var(--rule);flex:none;min-height:54px}
+.tillbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--page);border-bottom:1px solid var(--rule);flex:none;min-height:54px}
 .tillbar .outline,.donedo a{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:7px}
 .tillname{display:flex;flex-direction:column;min-width:0;line-height:1.3}.tillname strong{font-size:14px}.tillname span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tillmenu{position:fixed;inset:58px 14px auto auto;width:320px;max-width:calc(100vw - 24px);max-height:70dvh;overflow:auto;padding:6px;border:1px solid var(--rule);border-radius:12px;box-shadow:0 16px 60px #1d214433}
 .tillmenu a{display:flex;flex-direction:column;padding:10px 12px;border-radius:8px}.tillmenu a:hover{background:var(--soft)}.tillmenu span{font-size:12px;color:var(--dim)}
 .big{font-size:15px!important;min-height:50px;padding:10px 18px!important;border-radius:9px!important}
-.primary.big,a.primary{background:linear-gradient(#6967df,#5755cb);color:white}
+.primary.big,a.primary{background:linear-gradient(var(--go),var(--go));color:white}
 
 .sell{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(350px,420px)}
 .tillswitch{position:absolute;opacity:0;pointer-events:none}
 .wares{display:flex;flex-direction:column;min-width:0;min-height:0;padding:14px;gap:11px}
-.enter{display:flex;gap:8px}.enter .input{flex:1;display:flex;align-items:center;gap:9px;padding:0 13px;height:48px;border-radius:10px;background:white}
-.enter .input:focus-within{border-color:#9391f1;box-shadow:0 0 0 3px #9391f133}
+.enter{display:flex;gap:8px}.enter .input{flex:1;display:flex;align-items:center;gap:9px;padding:0 13px;height:48px;border-radius:10px;background:var(--page)}
+.enter .input:focus-within{border-color:var(--violet-dot);box-shadow:0 0 0 3px #9391f133}
 .enter input{flex:1;min-width:0;border:0!important;outline:0!important;background:none!important;box-shadow:none!important;font-size:17px;padding:0!important;height:100%}
 .enter .outline{width:48px;border-radius:10px}
 .groups{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:none}
-.groups a{padding:8px 14px;border:1px solid var(--rule);border-radius:20px;background:white;white-space:nowrap;font-weight:500}.groups a[data-active=true]{background:#2b2d3a;border-color:#2b2d3a;color:white}
+.groups a{padding:8px 14px;border:1px solid var(--rule);border-radius:20px;background:var(--page);white-space:nowrap;font-weight:500}.groups a[data-active=true]{background:#2b2d3a;border-color:#2b2d3a;color:white}
 .tiles{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));grid-auto-rows:minmax(96px,max-content);gap:9px;align-content:start;padding-bottom:6px}
-.tile{display:grid;grid-template:1fr auto/1fr auto;gap:4px 8px;text-align:left;align-items:end;white-space:normal;background:white;border:1px solid var(--rule);border-radius:11px;padding:11px 12px;justify-content:stretch}
-.tile:hover{background:white;border-color:#a9a7ee}.tile:active{background:var(--tint)}
+.tile{display:grid;grid-template:1fr auto/1fr auto;gap:4px 8px;text-align:left;align-items:end;white-space:normal;background:var(--page);border:1px solid var(--rule);border-radius:11px;padding:11px 12px;justify-content:stretch}
+.tile:hover{background:var(--page);border-color:var(--lines)}.tile:active{background:var(--tint)}
 .tile strong{grid-column:1/-1;align-self:start;font-weight:560;line-height:1.32;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.tile span{font-weight:560}.tile small{font-size:11px}
-.tile[data-out] small{color:#b04027}
+.tile[data-out] small{color:var(--bad)}
 .tiles .docempty{grid-column:1/-1}
 .tillkeys{font-size:11px;flex:none}.tillkeys kbd:not(:first-child){margin-left:9px}.tillkeys kbd+kbd{margin-left:2px!important}
 @media(pointer:coarse){.tillkeys{display:none}}
 
-.ticket{display:flex;flex-direction:column;min-height:0;background:white;border-left:1px solid var(--rule)}
+.ticket{display:flex;flex-direction:column;min-height:0;background:var(--page);border-left:1px solid var(--rule)}
 .tickethead{padding:10px 14px;border-bottom:1px solid var(--rule)}
 .customer{display:flex;align-items:center;gap:10px;color:var(--dim)}.customer>:last-child{flex:1;min-width:0}.customer select,.customer input{width:100%;height:36px}
 .ticketlines{flex:1;min-height:0;overflow-y:auto}
 .ticketlines table{display:block;width:100%}.ticketlines tbody{display:block}
 .ticketlines tr{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:5px 10px;padding:10px 6px 10px 14px;border-bottom:1px solid var(--rule);align-items:center;cursor:default}
-.ticketlines tr[data-latest]{background:#f6f6ff;box-shadow:inset 3px 0 var(--brand)}
+.ticketlines tr[data-latest]{background:var(--haze);box-shadow:inset 3px 0 var(--brand)}
 .ticketlines td{display:block;padding:0!important;border:0!important;width:auto!important;max-width:none;overflow:visible}
 .ticketlines .what{grid-area:1/1}.ticketlines .sum{grid-area:1/2;text-align:right;align-self:start}.ticketlines .drop{grid-area:1/3;align-self:start}
 .ticketlines .many{grid-area:2/1;display:flex;gap:5px}.ticketlines .off{grid-area:2/2/3/4;justify-self:end;padding-right:9px!important}
-.ticketlines .nums{grid-area:3/1/4/4;display:none}.ticketlines tr:is([data-mark=Serial],[data-mark=Batch]) .nums{display:block}.nums input{width:calc(100% - 9px);border:1px solid #dfe1e7;border-radius:7px;height:32px;padding:4px 9px;font-size:12px}
+.ticketlines .nums{grid-area:3/1/4/4;display:none}.ticketlines tr:is([data-mark=Serial],[data-mark=Batch]) .nums{display:block}.nums input{width:calc(100% - 9px);border:1px solid var(--frame);border-radius:7px;height:32px;padding:4px 9px;font-size:12px}
 .what strong{display:block;white-space:normal;line-height:1.3}.what small{font-size:12px}.sum strong{font-size:14px}
-.many button{width:38px;height:36px;font-size:18px;padding:0}.many input{width:58px;height:36px;text-align:center;border:1px solid #dfe1e7;border-radius:7px;font-weight:560}
+.many button{width:38px;height:36px;font-size:18px;padding:0}.many input{width:58px;height:36px;text-align:center;border:1px solid var(--frame);border-radius:7px;font-weight:560}
 .ticketlines .off label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}.ticketlines .off input{width:52px;height:32px;padding:4px 6px;text-align:right}
 #till input[type=number]{appearance:textfield;-moz-appearance:textfield}#till input[type=number]::-webkit-inner-spin-button{display:none}
 .nothing{padding:60px 30px;text-align:center}.sell:is([data-state=open],[data-state=covered]) .nothing,.ticketlines:has(tbody [data-line]) .nothing{display:none}
 .ticketfoot{padding:11px 14px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);flex:none}
 .ticketfoot dl div{display:flex;justify-content:space-between;align-items:center;min-height:27px}.ticketfoot dt{color:var(--dim)}
-.ticketfoot .off dd{display:flex;align-items:center;gap:10px;color:var(--dim)}.ticketfoot .off input{width:62px;height:30px;text-align:right;padding:4px 7px;border:1px solid #dfe1e7;border-radius:7px;color:#22242a}
+.ticketfoot .off dd{display:flex;align-items:center;gap:10px;color:var(--dim)}.ticketfoot .off input{width:62px;height:30px;text-align:right;padding:4px 7px;border:1px solid var(--frame);border-radius:7px;color:var(--ink)}
 .ticketdo{display:flex;gap:8px;margin-top:9px}.ticketdo .outline{padding:0 14px;border-radius:9px}
 .pay{flex:1;min-height:58px;justify-content:space-between!important;padding:0 18px!important;font-size:16px;border-radius:10px!important}.pay strong{font-size:22px;letter-spacing:-.03em;font-weight:650}
-.refusal{color:#a93525;margin-bottom:7px}
+.refusal{color:var(--bad);margin-bottom:7px}
 .tillphone{display:none}
 
 .paybox{width:min(430px,calc(100vw - 20px));padding:20px;border:0;border-radius:16px;box-shadow:0 24px 80px #181c3340;max-height:calc(100dvh - 20px);overflow:auto}
@@ -58,14 +58,14 @@
 .paybox label{display:grid;gap:5px}.paybox label input{height:44px;padding:8px 11px;font-size:16px}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}.ways button{min-height:48px;font-size:15px;font-weight:550}
 .paybox table,.paybox tbody{display:block;width:100%}.paybox tr{display:grid;grid-template-columns:1fr 150px 36px;align-items:center;gap:8px;padding:5px 0}.paybox td{display:block;padding:0!important;border:0!important;width:auto!important;overflow:visible}
-.paybox td input{width:100%;height:46px;text-align:right;font-size:19px;font-weight:600;padding:6px 11px;border:1px solid #dfe1e7;border-radius:9px}.paybox td strong{font-size:15px}
-.notes{display:flex;flex-wrap:wrap;gap:7px}.notes button{border:1px solid #dfe1e7;border-radius:9px;min-height:42px;padding:0 15px;background:var(--soft);font-weight:550}
+.paybox td input{width:100%;height:46px;text-align:right;font-size:19px;font-weight:600;padding:6px 11px;border:1px solid var(--frame);border-radius:9px}.paybox td strong{font-size:15px}
+.notes{display:flex;flex-wrap:wrap;gap:7px}.notes button{border:1px solid var(--frame);border-radius:9px;min-height:42px;padding:0 15px;background:var(--soft);font-weight:550}
 .paysums div{display:flex;justify-content:space-between;align-items:baseline;min-height:26px}.paysums dt{color:var(--dim)}.paysums .change dd{font-size:24px;font-weight:660;letter-spacing:-.03em}
-.sell[data-state=covered] .paysums .left,.sell:not([data-state=covered]) .paysums .change{display:none}.paysums .left dd{font-size:18px;font-weight:620;color:#a3541c}
+.sell[data-state=covered] .paysums .left,.sell:not([data-state=covered]) .paysums .change{display:none}.paysums .left dd{font-size:18px;font-weight:620;color:var(--warn)}
 
 .tillstart,.tilldone{flex:1;overflow:auto;padding:clamp(24px,7vh,80px) 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .tillcards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px;width:100%}
-.tillcard{width:min(350px,100%);text-align:left;background:white;border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:13px;align-content:start}.tillcard h2{font-size:18px}.tillcard h2+p{margin-top:-10px}.tillcard>label{display:grid;gap:5px}.tillcard>label input{height:48px;font-size:20px;font-weight:600;padding:6px 12px}.tillcard[data-busy]{opacity:.7}
+.tillcard{width:min(350px,100%);text-align:left;background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:13px;align-content:start}.tillcard h2{font-size:18px}.tillcard h2+p{margin-top:-10px}.tillcard>label{display:grid;gap:5px}.tillcard>label input{height:48px;font-size:20px;font-weight:600;padding:6px 12px}.tillcard[data-busy]{opacity:.7}
 .tilldone small{font-size:16px}.tilldone .change{font-size:clamp(58px,13vw,104px);letter-spacing:-.055em;line-height:1;font-weight:680}.tilldone p{font-size:14px;margin:6px 0 24px}
 .donedo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.donedo kbd{background:#ffffff26;border-color:#ffffff40;color:white}
 
@@ -73,9 +73,9 @@
  .tillbar{padding:7px 9px;gap:6px}.tillbar .outline span{display:none}
  .sell{display:flex;flex-direction:column}.wares{padding:10px 10px 0;flex:1}.ticket{display:none;border:0;flex:1}
  .tillswitch:checked~.wares{display:none}.tillswitch:checked~.ticket{display:flex}
- .tillphone{display:block;flex:none;background:white;border-top:1px solid var(--rule);padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+ .tillphone{display:block;flex:none;background:var(--page);border-top:1px solid var(--rule);padding:8px 10px max(8px,env(safe-area-inset-bottom))}
  .tillphone label{display:flex;align-items:center;min-height:50px;gap:12px;padding:0 16px;border-radius:10px;cursor:pointer}
- .toticket{background:linear-gradient(#6967df,#5755cb);color:white}.toticket b{background:#ffffff2e;color:white;font-size:13px}.toticket strong{margin-left:auto;font-size:18px;font-weight:650}.toticket .go{opacity:.85}
+ .toticket{background:linear-gradient(var(--go),var(--go));color:white}.toticket b{background:#ffffff2e;color:white;font-size:13px}.toticket strong{margin-left:auto;font-size:18px;font-weight:650}.toticket .go{opacity:.85}
  .tillphone .toproducts,.tillswitch:checked~.tillphone .toticket{display:none}.tillswitch:checked~.tillphone .toproducts{display:flex;border:1px solid var(--rule);justify-content:center}
  .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tillkeys{display:none}
  .ticketfoot{padding-bottom:10px}
@@ -88,5 +88,5 @@ till-screen{display:contents}
 .what small,.what small span{font-family:inherit;color:var(--dim)}
 .paybox{position:fixed;inset:0;margin:auto!important;height:max-content!important}
 .paybox .primary.big,.tillcard .primary.big{width:100%}.ways button,.notes button{height:48px}
-#till :is(.tilldone .change,.paysums .change dd){color:#22242a}#till .paysums .left dd{color:#a3541c}
+#till :is(.tilldone .change,.paysums .change dd){color:var(--ink)}#till .paysums .left dd{color:var(--warn)}
 @media(max-width:719px){.paybox{margin:auto 0 0!important}}

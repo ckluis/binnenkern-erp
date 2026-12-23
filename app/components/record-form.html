@@ -3,6 +3,7 @@
 <form id="edit-{{$route}}" class="editor{{if eq $route "email_templates"}} texts{{else if eq $route "projects" "time" "tasks" "issues" "equipment" "works" "workstations" "tills" "problems" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "personal" "pay_components" "expense_categories" "cash_plans" "prices" "supplier_prices" "approval_limits"}} paired{{end}}" action="/actions/{{$route}}{{if $.id}}/{{$.id}}{{end}}" method="post" data-create="{{if $.id}}no{{else}}yes{{end}}"{{if eq $route "leads" "issues" "accounts" "projects" "employees" "products" "opportunities"}} data-then{{end}}>
   {{if $.id}}<h3>Edit {{noun $route}}</h3>{{end}}
   {{if and (eq $route "leave") (not $.id)}}{{range related "emp_usr_fk" (principal).User}}{{range related "lvr_emp_fk" .emp_id}}{{if ge .lvr_until (today 0)}}{{$a := allowance "leave" .lvr_id (iff (gt .lvr_from (today 0)) .lvr_from (today 0))}}<p class="across forabout">{{template "icon-plane"}}<span>{{lvr_name}} until {{fullDate .lvr_until}}: you have {{plain $a.left}} days now, and {{plain $a.end}} at the end with what is planned.</span></p>{{end}}{{end}}{{end}}{{end}}
+  {{range formParts $route $.id}}{{$more := .More}}{{if $more}}<details class="across morefields"><summary>More fields</summary><div>{{end}}
   {{range .Fields}}
     {{if or .Managed .Derived .Formula .Own}}{{continue}}{{end}}{{if $.id}}{{if fixed $route $.id .Name}}{{continue}}{{end}}{{end}}{{if or (eq .Name "ast_status" "ast_next" "ast_part" "ast_end" "job_status" "prd_asc_fk" "apl_active") (and (eq .Name "job_cost" "job_bil_fk" "job_adds" "job_months" "job_done" "job_work") (not $.id))}}{{if not (and $.id (eq .Name "prd_asc_fk" "apl_active"))}}{{continue}}{{end}}{{end}}
     {{if and (eq .Name "acc_company" "sup_company") (not allCompanies)}}{{continue}}{{end}}
@@ -38,7 +39,7 @@
     {{end}}
     {{if eq $route "projects" "time" "tasks" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs" "cash_plans" "price_lists" "prices" "customer_groups" "supplier_prices" "approval_limits" "rates"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
     {{end}}
-  {{end}}
+  {{end}}{{if $more}}</div></details>{{end}}{{end}}
   {{template "own-inputs" (dict "route" $route "id" $.id "row" $)}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}
   <button class="primary">{{if $.id}}Save changes{{else}}Create {{noun $route}}{{end}}</button>

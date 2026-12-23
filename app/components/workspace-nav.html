@@ -144,6 +144,7 @@
 <footer>
 <a class="support" href="/help">{{template "icon-help"}}{{tr "Help" "Help"}}</a>
 <feedback-box></feedback-box>
-<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>{{with (principal).Role}}{{if eq . "admin"}}Fieldwork workspace{{else}}{{title .}}{{end}}{{end}}</small></span></div>
+<div class="account"><i class="avatar">{{initials (record "users" (principal).User).usr_name}}</i><span>{{(record "users" (principal).User).usr_name}}<small>{{with (principal).Role}}{{if eq . "admin"}}Fieldwork workspace{{else}}{{title .}}{{end}}{{end}}</small></span><button type="button" class="square" popovertarget="themes" aria-label="Light or dark" title="Light or dark">{{template "icon-theme"}}</button></div>
+<div popover id="themes" class="actionbox moreacts themes"><button type="button" class="outline" data-theme-choice="">Like this device</button><button type="button" class="outline" data-theme-choice="light">Light</button><button type="button" class="outline" data-theme-choice="dark">Dark</button></div>
 {{if (signin).mine}}<form class="leave" data-plain method="post" action="/login"><a href="/my_access">Your sign-in</a><button name="do" value="leave">Sign out</button></form>{{end}}</footer>
 <template id="saved-link"><div class="viewline"><a></a><button aria-label="Remove shortcut">×</button></div></template>

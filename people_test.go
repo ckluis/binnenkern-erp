@@ -360,8 +360,7 @@ func TestPrivatePay(t *testing.T) {
 	a.token = "sam"
 	lacks(t, a.get("/export/salaries"), "Maya", "Elena", "Luis")
 	a.token = "people"
-	page := a.get("/projects")
-	lacks(t, page, "$")
+	lacks(t, a.do("GET", "/projects", "", 404), "$")
 	lacks(t, a.get("/api/projects"), "prj_spent", "prj_margin")
 	if !strings.Contains(a.get("/employees/8"), "Station Road") {
 		t.Fatal("personnel must see the file")

@@ -1,14 +1,15 @@
 {{$r := .route}}
 <div class="listtools">
 <button type="button" class="outline" popovertarget="list-filter" aria-label="Filter">{{template "icon-filter"}}<span>Filter</span></button>
-{{if .columns}}<button type="button" class="outline" popovertarget="list-columns" aria-label="Columns">{{template "icon-board"}}<span>Columns</span></button>{{end}}
+{{$sorts := sorting $r}}{{$groups := groupBy $r}}{{$group := ""}}{{range $groups}}{{if .active}}{{$group = .label}}{{end}}{{end}}
+{{if .columns}}<button type="button" class="outline" popovertarget="list-sort" aria-label="Sort and group">{{template "icon-sort"}}<span>{{if $group}}By {{lower $group}}{{else}}Sort{{end}}</span></button><button type="button" class="outline" popovertarget="list-columns" aria-label="Columns">{{template "icon-board"}}<span>Columns</span></button>{{end}}
 {{$saved := false}}{{range savedViews $r}}{{if .active}}{{$saved = .}}{{end}}{{end}}
 <button type="button" class="outline" popovertarget="list-save" aria-label="Save view">{{template "icon-save"}}<span>{{if $saved}}View{{else}}Save view{{end}}</span></button>
-{{if and (importable $r) (may "open" "import")}}<a class="outline" href="/import?resource={{$r}}" aria-label="Import" title="Add records from a CSV file">{{template "icon-in"}}<span>Import</span></a>{{end}}
-<a class="outline" href="{{address (printf "/export/%s" $r)}}" download aria-label="Export" title="Download these rows and columns as a spreadsheet">{{template "icon-out"}}<span>Export</span></a>
+<button type="button" class="outline" popovertarget="list-more" aria-label="More" title="More">{{template "icon-more"}}</button>
+<div popover id="list-more" class="moreacts">{{if and (importable $r) (may "open" "import")}}<a class="outline" href="/import?resource={{$r}}">{{template "icon-in"}}Import a CSV file</a>{{end}}<a class="outline" href="{{address (printf "/export/%s" $r)}}" download>{{template "icon-out"}}Export these rows</a></div>
 
-<div popover id="list-filter" class="actionbox listbox"><strong>Filter {{lower (title $r)}}</strong>
-{{range listFields $r}}{{$f := .field}}<details name="list-filter"><summary>{{.label}}</summary>
+<div popover id="list-filter" class="actionbox listbox"><strong>Filter {{lower (title $r)}}</strong><input type="search" data-narrow autofocus placeholder="Find a field" aria-label="Find a field" autocomplete="off">
+{{range listFields $r}}{{$f := .field}}<details name="list-filter" data-entry="{{.label}}"><summary>{{.label}}</summary>
 <form method="get" action="/{{$r}}">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}">
 {{if eq .kind "yesno"}}<input type="hidden" name="op" value="eq"><div class="choices"><button class="outline" name="value" value="true">Yes</button><button class="outline" name="value" value="false">No</button></div>
 {{else if eq .kind "choice"}}<select name="op" aria-label="{{.label}} comparison"><option value="eq">is any of</option><option value="not">is none of</option></select>
@@ -19,9 +20,14 @@
 {{if $f.Optional}}<form method="get" action="/{{$r}}" class="choices">{{template "list-keep" "filter op value"}}<input type="hidden" name="filter" value="{{.name}}"><button class="outline" name="op" value="missing">Empty</button><button class="outline" name="op" value="present">Filled in</button></form>{{end}}
 </details>{{end}}</div>
 
-{{if .columns}}<form popover id="list-columns" class="actionbox listbox" method="get" action="/{{$r}}"><strong>Columns</strong>{{template "list-keep" "cols"}}
-<div class="columnlist">{{range listFields $r}}<div><label class="check"><input type="checkbox" name="cols" value="{{.name}}" {{if .shown}}checked{{end}}> {{.label}}</label><button type="button" class="square" data-raise aria-label="Move {{.label}} up">↑</button></div>{{end}}</div>
+{{if .columns}}<form popover id="list-columns" class="actionbox listbox" method="get" action="/{{$r}}"><strong>Columns</strong>{{template "list-keep" "cols"}}<input type="search" data-narrow autofocus placeholder="Find a column" aria-label="Find a column" autocomplete="off">
+<div class="columnlist">{{range listFields $r}}<div data-entry="{{.label}}"><label class="check"><input type="checkbox" name="cols" value="{{.name}}" {{if .shown}}checked{{end}}> {{.label}}</label><button type="button" class="square" data-raise aria-label="Move {{.label}} up">↑</button></div>{{end}}</div>
 <div class="boxfoot">{{if query "cols"}}<a class="outline" href="{{url "cols" ""}}">Reset</a>{{end}}<button class="primary">Show</button></div></form>{{end}}
+
+{{if .columns}}<div popover id="list-sort" class="actionbox listbox"><input type="search" data-narrow autofocus placeholder="Find a field" aria-label="Find a field" autocomplete="off">
+{{if $groups}}<strong>Group by</strong><div class="picklist">{{if $group}}<a href="{{url "group" ""}}" data-entry="No groups">No groups</a>{{end}}{{range $groups}}<a href="{{.href}}" data-entry="{{.label}}" {{if .active}}aria-current="true"{{end}}><span>{{.label}}</span>{{if .active}}{{template "icon-check"}}{{end}}</a>{{end}}</div>{{end}}
+<strong>Sort by</strong><div class="picklist">{{range $sorts}}{{if .group}}{{continue}}{{end}}<div data-entry="{{.label}}" aria-current="true"><a href="{{.turn}}" title="Turn around"><span>{{.label}}</span><small>{{if .down}}highest first ↓{{else}}lowest first ↑{{end}}</small></a>{{if query "sort"}}<a class="square" href="{{.without}}" aria-label="Do not sort by {{.label}}">×</a>{{end}}</div>{{end}}
+{{range listFields $r}}{{$s := sortedBy .name}}{{if not $s.at}}<a href="{{$s.also}}" data-entry="{{.label}}"><span>{{.label}}</span></a>{{end}}{{end}}</div></div>{{end}}
 
 <div popover id="list-save" class="actionbox">
 {{if and $saved $saved.mine}}<form action="/views/{{$saved.id}}" method="post"><strong>{{$saved.name}}</strong>
