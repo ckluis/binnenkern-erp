@@ -60,7 +60,7 @@ func TestRoleScreens(t *testing.T) {
 		"plan":    "home inbox projects time timesheet tasks schedules invoices bills issues import search",
 		"team":    "home inbox projects time timesheet tasks search",
 		"support": "home inbox issues equipment service accounts contacts tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
-		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan assets locations asset_jobs asset_plans asset_moves",
+		"make":    "home inbox works boms workstations shop planning capacity production products movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan assets locations asset_jobs asset_plans asset_moves email",
 		"check":   "home inbox inspections check_plans problems quality lots recalls recall_notices scan products suppliers receipts movements works email email_templates schedules search",
 		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs salaries pay_components calendars schedules email email_templates",
 		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",

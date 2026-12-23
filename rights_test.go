@@ -1,7 +1,9 @@
 package erp_test
 
 import (
+	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,5 +31,31 @@ func TestRights(t *testing.T) {
 	}
 	if len(changes) > 0 {
 		t.Fatalf("the rights changed. If that is meant, save them again with\n  go run ../binnenkern/cmd/binnenkern rights -app app -save app/rights.txt\n%s", strings.Join(changes, "\n"))
+	}
+}
+
+// Whoever may write emails about a record can open the page to write them.
+func TestEmailRightsHaveTheirPage(t *testing.T) {
+	raw, e := os.ReadFile("app/app.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var app struct {
+		Policies map[string]struct{ Pages, Email []string }
+	}
+	if e = json.Unmarshal(raw, &app); e != nil {
+		t.Fatal(e)
+	}
+	n := 0
+	for role, p := range app.Policies {
+		if len(p.Email) == 0 {
+			continue
+		}
+		if n++; !slices.Contains(p.Pages, "email") {
+			t.Errorf("%s writes emails about %v and cannot open the page for it", role, p.Email)
+		}
+	}
+	if n < 5 {
+		t.Fatalf("only %d roles write emails", n)
 	}
 }
