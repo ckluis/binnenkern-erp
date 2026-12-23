@@ -93,6 +93,30 @@ func TestOwnFields(t *testing.T) {
 	}
 	has(t, a.get(fmt.Sprintf("/print/invoices/%v", euro["inv_id"])), "Half of it</dt><dd>€")
 
+	// The order takes over what the quotation says, unless more people would
+	// see it there.
+	for _, body := range []string{
+		`{"op":"add","resource":"quotes","kind":"text","label":"Site"}`, `{"op":"add","resource":"orders","kind":"text","label":"site"}`,
+		`{"op":"add","resource":"quotes","kind":"text","label":"Margin note","limited":true}`, `{"op":"add","resource":"orders","kind":"text","label":"Margin note"}`,
+		`{"op":"add","resource":"quotes","kind":"text","label":"Dock"}`, `{"op":"add","resource":"orders","kind":"number","label":"Dock"}`,
+	} {
+		own(200, body)
+	}
+	quote := a.add("quotes", `{"quo_name":"Dock lights","quo_acc_fk":1,"quo_until":"2099-01-01","quo_x_site":"Pier 4","quo_x_margin_note":"Thin","quo_x_dock":"Seven","quote_lines":[{"qul_prd_fk":1,"qul_quantity":1}]}`)
+	a.do("POST", "/api/actions/send_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	a.do("POST", "/api/actions/accept_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	for _, x := range records(t, a, "orders") {
+		if x["sor_quo_fk"] == float64(quote) {
+			if x["sor_x_site"] != "Pier 4" || x["sor_x_margin_note"] != nil || x["sor_x_dock"] != nil {
+				t.Fatal(x)
+			}
+			quote = 0
+		}
+	}
+	if quote != 0 {
+		t.Fatal("the quotation made no order")
+	}
+
 	// A role reads what it may read, and only an administrator changes fields.
 	secret := own(200, `{"op":"add","resource":"accounts","kind":"amount","label":"Yearly target","limited":true}`)
 	choice := own(200, `{"op":"add","resource":"accounts","kind":"choice","label":"Tier","choices":["Gold","Silver"],"required":true}`)
