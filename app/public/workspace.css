@@ -837,3 +837,15 @@ workspace-nav .leave :is(a,button):hover{background:#e9eaf0}
 .accesspage{max-width:1100px}#app .ac select{max-width:none}
 dl.facts{margin:0;display:grid;grid-template-columns:1fr;gap:8px;max-width:380px}.facts>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}.facts dt{color:var(--dim);margin:0}.facts dd{margin:0;white-space:nowrap;font-variant-numeric:tabular-nums}
 form:has([name=pay_bnk_fk] option[data-same]:checked) .got{display:none}
+/* On a phone a line is a small card, so that nothing hides at the side. */
+@media(max-width:640px){
+:is(.editing,.stack),:is(.editing,.stack) tbody{display:block}:is(.editing,.stack) thead{display:none}
+:is(.editing,.stack) tbody tr{display:flex;flex-wrap:wrap;position:relative;padding:4px 38px 8px 34px;border-bottom:1px solid var(--rule)}:is(.editing,.stack) tbody tr:last-child{border-bottom:0}
+#app :is(.editing,.stack) tbody td:is(:first-child,:last-child,:nth-child(n)){display:block;flex:1 1 30%;min-width:0;width:auto;border:0;text-align:left}
+#app :is(.editing,.stack) tbody td:is(.wide,.wholly,.done,.pick:not(.tax)){flex-basis:100%}
+:is(.editing,.stack) td[data-label]:before{content:attr(data-label);display:block;padding:7px 10px 0;font-size:11px;font-weight:400;text-align:left;color:var(--dim)}
+#app :is(.editing,.stack) tbody td:is(.grip,.drop){position:absolute;top:22px;width:30px;padding:0;text-align:center}#app .editing tbody .grip{left:4px}#app .editing tbody .drop{right:4px}.editing .drop button{opacity:1;padding:9px}
+.editing :is(input,select){height:34px;font-size:16px}#app .editing .num input{text-align:left;min-width:0;padding:0 10px}.editing output{min-height:34px;line-height:34px;min-width:0;font-size:15px}.editing .usual{text-align:left;margin:-2px 10px 4px}
+.stack tbody tr{padding:8px 14px 12px 38px}#app .stack tbody td:is(:first-child,:last-child,:nth-child(n)):not(.x){padding:0 8px 0 0;text-align:left!important}#app .stack tbody td.num{flex-basis:22%}.stack td[data-label]:before{padding:5px 0 1px}
+#app .stack tbody .grip:is(:first-child,:nth-child(n)):not(.x){text-align:center;left:6px;top:14px;padding:0}.stack td:is(.wholly,.wide):before{display:none!important}.stack :is(.wholly,.grip+.wide){font-weight:570;color:#22242a}.stack .wide~.wholly{order:2;font-weight:400;font-size:12px}.stack .done{order:3}#app .stack tbody td:is(.again,:has(>.nil)):is(:last-child,:nth-child(n)){display:none}.stack .done progress{display:block;width:100%;margin:2px 0 4px}
+}
