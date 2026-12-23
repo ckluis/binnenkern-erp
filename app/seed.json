@@ -112,6 +112,19 @@
       "cgr_fk": 1,
       "limit": 0,
       "limit_note": "New customer. Pays before delivery."
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "address": "Am Kaiserkai 12\n20457 Hamburg\nGermany",
+      "city": "Hamburg",
+      "currency": "EUR",
+      "email": "accounts@nordkai.example",
+      "industry": "Logistics",
+      "name": "Nordkai Logistik",
+      "owner": 1,
+      "segment": "Mid-market",
+      "ter_usual_fk": 1
     }
   ],
   "people": [
@@ -1149,6 +1162,38 @@
       "delivery": 8,
       "address": "410 West Kinzie Street\nChicago, IL 60654",
       "ter_fk": 1
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "account": 9,
+      "address": "Am Kaiserkai 12\n20457 Hamburg\nGermany",
+      "auto": false,
+      "currency": "EUR",
+      "due": "2026-12-04",
+      "issued": "2026-11-04",
+      "name": "Terminal onboarding",
+      "next": 4300,
+      "rte_fk": 4,
+      "status": "Open",
+      "ter_fk": 1,
+      "worth": 1.105
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "account": 9,
+      "address": "Am Kaiserkai 12\n20457 Hamburg\nGermany",
+      "auto": false,
+      "currency": "EUR",
+      "due": "2027-01-03",
+      "issued": "2026-12-04",
+      "name": "Terminal onboarding, second month",
+      "next": 4440,
+      "rte_fk": 5,
+      "status": "Open",
+      "ter_fk": 1,
+      "worth": 1.118
     }
   ],
   "purchases": [
@@ -1234,6 +1279,22 @@
       "status": "Received",
       "address": "700 Fifth Avenue\nSeattle, WA 98104",
       "dep_fk": 1
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "address": "8 quai Saint-Vincent\n69001 Lyon\nFrance",
+      "currency": "EUR",
+      "due": "2027-01-29",
+      "name": "Probe heads for spring",
+      "reclaim": false,
+      "requester": 3,
+      "rte_fk": 6,
+      "status": "Requested",
+      "supplier": 9,
+      "ter_fk": 1,
+      "whs_fk": 1,
+      "worth": 1.124
     }
   ],
   "bills": [
@@ -1319,6 +1380,48 @@
       "due": "2027-01-16",
       "reference": "HL-33018",
       "ter_fk": 1
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "auto": false,
+      "currency": "EUR",
+      "date": "2026-11-12",
+      "due": "2026-12-12",
+      "more_was": 0,
+      "name": "Sensor calibration",
+      "net_was": 0,
+      "next": 0,
+      "rebill": false,
+      "reclaim": false,
+      "reference": "AB-1107",
+      "rte_fk": 4,
+      "status": "Paid",
+      "supplier": 9,
+      "tax_was": 0,
+      "ter_fk": 1,
+      "worth": 1.105
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "auto": false,
+      "currency": "EUR",
+      "date": "2026-12-08",
+      "due": "2027-01-07",
+      "more_was": 0,
+      "name": "Probe heads",
+      "net_was": 0,
+      "next": 1200,
+      "rebill": false,
+      "reclaim": false,
+      "reference": "AB-1131",
+      "rte_fk": 5,
+      "status": "Open",
+      "supplier": 9,
+      "tax_was": 0,
+      "ter_fk": 1,
+      "worth": 1.118
     }
   ],
   "postings": [
@@ -1732,6 +1835,72 @@
       "status": "Posted",
       "date": "2026-12-17",
       "bill": 7
+    },
+    {
+      "id": 49,
+      "version": 1,
+      "date": "2026-11-04",
+      "invoice": 9,
+      "name": "Terminal onboarding",
+      "status": "Posted"
+    },
+    {
+      "id": 50,
+      "version": 1,
+      "date": "2026-12-04",
+      "invoice": 10,
+      "name": "Terminal onboarding, second month",
+      "status": "Posted"
+    },
+    {
+      "id": 51,
+      "version": 1,
+      "date": "2026-12-02",
+      "invoice": 9,
+      "name": "Terminal onboarding",
+      "payment": 7,
+      "status": "Posted"
+    },
+    {
+      "id": 52,
+      "version": 1,
+      "bill": 8,
+      "date": "2026-11-12",
+      "name": "Sensor calibration",
+      "status": "Posted"
+    },
+    {
+      "id": 53,
+      "version": 1,
+      "bill": 8,
+      "date": "2026-12-10",
+      "name": "Sensor calibration",
+      "payment": 8,
+      "status": "Posted"
+    },
+    {
+      "id": 54,
+      "version": 1,
+      "bill": 9,
+      "date": "2026-12-08",
+      "name": "Probe heads",
+      "status": "Posted"
+    },
+    {
+      "id": 55,
+      "version": 1,
+      "date": "2026-11-30",
+      "name": "Exchange rates",
+      "rvl_fk": 1,
+      "status": "Posted"
+    },
+    {
+      "id": 56,
+      "version": 1,
+      "date": "2026-12-01",
+      "name": "Exchange rates",
+      "rvl_fk": 1,
+      "status": "Posted"
     }
   ],
   "ledger": [
@@ -1839,6 +2008,14 @@
       "name": "Bank fees",
       "type": "Expense",
       "direct": false
+    },
+    {
+      "id": 1020,
+      "version": 1,
+      "currency": "EUR",
+      "direct": false,
+      "name": "Euro account",
+      "type": "Asset"
     }
   ],
   "products": [
@@ -2278,6 +2455,18 @@
       "address": "1200 Market Street\nPhiladelphia, PA 19107",
       "ter_usual_fk": 3,
       "email": "orders@marketstreetproperties.example"
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "address": "8 quai Saint-Vincent\n69001 Lyon\nFrance",
+      "category": "Sensors",
+      "city": "Lyon",
+      "currency": "EUR",
+      "email": "orders@atelierbrume.example",
+      "name": "Atelier Brume",
+      "reclaim": false,
+      "ter_usual_fk": 1
     }
   ],
   "order_lines": [
@@ -2800,6 +2989,66 @@
       "lac_fk": 4200,
       "dll_fk": 14,
       "txc_fk": 1
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "average": 0,
+      "currency": "EUR",
+      "day": "2026-11-04",
+      "discount": 0,
+      "inv_fk": 9,
+      "lac_fk": 4200,
+      "name": "Onboarding",
+      "position": 1,
+      "prd_fk": 5,
+      "price": 185,
+      "quantity": 40,
+      "rate": 0,
+      "state": "Open",
+      "stocked": false,
+      "txc_fk": 1,
+      "worth": 1.105
+    },
+    {
+      "id": 16,
+      "version": 1,
+      "average": 0,
+      "currency": "EUR",
+      "day": "2026-11-04",
+      "discount": 0,
+      "inv_fk": 9,
+      "lac_fk": 4200,
+      "name": "Training",
+      "position": 2,
+      "prd_fk": 10,
+      "price": 1450,
+      "quantity": 2,
+      "rate": 0,
+      "state": "Open",
+      "stocked": false,
+      "txc_fk": 1,
+      "worth": 1.105
+    },
+    {
+      "id": 17,
+      "version": 1,
+      "average": 0,
+      "currency": "EUR",
+      "day": "2026-12-04",
+      "discount": 0,
+      "inv_fk": 10,
+      "lac_fk": 4200,
+      "name": "Onboarding",
+      "position": 1,
+      "prd_fk": 5,
+      "price": 185,
+      "quantity": 24,
+      "rate": 0,
+      "state": "Open",
+      "stocked": false,
+      "txc_fk": 1,
+      "worth": 1.118
     }
   ],
   "purchase_lines": [
@@ -2945,6 +3194,24 @@
       "quantity": 1,
       "price": 2480,
       "lac_fk": 6200
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "currency": "EUR",
+      "lac_fk": 6000,
+      "name": "Probe heads, stainless",
+      "position": 1,
+      "price": 46,
+      "pur_fk": 9,
+      "quantity": 80,
+      "rate": 0,
+      "reclaim": false,
+      "state": "Requested",
+      "stocked": false,
+      "sup_fk": 9,
+      "txc_fk": 1,
+      "worth": 1.124
     }
   ],
   "bill_lines": [
@@ -3082,6 +3349,48 @@
       "quantity": 1,
       "price": 540.0,
       "lac_fk": 1270
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "bil_fk": 8,
+      "currency": "EUR",
+      "lac_fk": 6100,
+      "markup": 0,
+      "name": "Calibration of 60 sensors",
+      "net_step": 0,
+      "position": 1,
+      "price": 32.5,
+      "quantity": 60,
+      "rate": 0,
+      "rebill": false,
+      "reclaim": false,
+      "state": "Paid",
+      "stock": false,
+      "tax_step": 0,
+      "txc_fk": 1,
+      "worth": 1.105
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "bil_fk": 9,
+      "currency": "EUR",
+      "lac_fk": 6000,
+      "markup": 0,
+      "name": "Probe heads, stainless",
+      "net_step": 0,
+      "position": 1,
+      "price": 48,
+      "quantity": 25,
+      "rate": 0,
+      "rebill": false,
+      "reclaim": false,
+      "state": "Open",
+      "stock": false,
+      "tax_step": 0,
+      "txc_fk": 1,
+      "worth": 1.118
     }
   ],
   "payments": [
@@ -3152,6 +3461,46 @@
       "amount": 34424.0,
       "advance": 0,
       "pyr_fk": 1
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "account": 9,
+      "advance": 0,
+      "amount": 6000,
+      "bank": 3,
+      "currency": "EUR",
+      "date": "2026-12-02",
+      "direction": "Received",
+      "due": 10300,
+      "due_home": 11381.5,
+      "held": "EUR",
+      "invoice": 9,
+      "lac_fk": 1020,
+      "reference": "SEPA-88120",
+      "rte_fk": 5,
+      "status": "Posted",
+      "worth": 1.118
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "advance": 0,
+      "amount": 1950,
+      "bank": 3,
+      "bill": 8,
+      "currency": "EUR",
+      "date": "2026-12-10",
+      "direction": "Sent",
+      "due": 1950,
+      "due_home": 2154.75,
+      "held": "EUR",
+      "lac_fk": 1020,
+      "reference": "SEPA-90311",
+      "rte_fk": 5,
+      "status": "Posted",
+      "supplier": 9,
+      "worth": 1.118
     }
   ],
   "posting_lines": [
@@ -4354,6 +4703,319 @@
       "lac_fk": 2000,
       "debit": 0.0,
       "credit": 900.0
+    },
+    {
+      "id": 129,
+      "version": 1,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-11-04",
+      "debit": 11381.5,
+      "foreign": 10300,
+      "jrn_fk": 49,
+      "lac_fk": 1100,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 130,
+      "version": 1,
+      "credit": 11381.5,
+      "day": "2026-11-04",
+      "debit": 0,
+      "jrn_fk": 49,
+      "lac_fk": 4200,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 131,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-11-04",
+      "debit": 0,
+      "jrn_fk": 49,
+      "lac_fk": 2200,
+      "net": 11381.5,
+      "position": 3,
+      "settles": false,
+      "txc_fk": 1
+    },
+    {
+      "id": 132,
+      "version": 1,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-12-04",
+      "debit": 4963.92,
+      "foreign": 4440,
+      "jrn_fk": 50,
+      "lac_fk": 1100,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 133,
+      "version": 1,
+      "credit": 4963.92,
+      "day": "2026-12-04",
+      "debit": 0,
+      "jrn_fk": 50,
+      "lac_fk": 4200,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 134,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-12-04",
+      "debit": 0,
+      "jrn_fk": 50,
+      "lac_fk": 2200,
+      "net": 4963.92,
+      "position": 3,
+      "settles": false,
+      "txc_fk": 1
+    },
+    {
+      "id": 135,
+      "version": 1,
+      "bkl_cleared_fk": 12,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-12-02",
+      "debit": 6708,
+      "foreign": 6000,
+      "held": "EUR",
+      "jrn_fk": 51,
+      "lac_fk": 1020,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 136,
+      "version": 1,
+      "credit": 6630,
+      "currency": "EUR",
+      "day": "2026-12-02",
+      "debit": 0,
+      "foreign": -6000,
+      "jrn_fk": 51,
+      "lac_fk": 1100,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 137,
+      "version": 1,
+      "credit": 78,
+      "day": "2026-12-02",
+      "debit": 0,
+      "jrn_fk": 51,
+      "lac_fk": 7100,
+      "net": 0,
+      "position": 3,
+      "settles": false
+    },
+    {
+      "id": 138,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-11-12",
+      "debit": 2154.75,
+      "jrn_fk": 52,
+      "lac_fk": 6100,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 139,
+      "version": 1,
+      "credit": 2154.75,
+      "currency": "EUR",
+      "day": "2026-11-12",
+      "debit": 0,
+      "foreign": -1950,
+      "jrn_fk": 52,
+      "lac_fk": 2000,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 140,
+      "version": 1,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-12-10",
+      "debit": 2154.75,
+      "foreign": 1950,
+      "jrn_fk": 53,
+      "lac_fk": 2000,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 141,
+      "version": 1,
+      "credit": 2180.1,
+      "currency": "EUR",
+      "day": "2026-12-10",
+      "debit": 0,
+      "foreign": -1950,
+      "held": "EUR",
+      "jrn_fk": 53,
+      "lac_fk": 1020,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 142,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-12-10",
+      "debit": 25.35,
+      "jrn_fk": 53,
+      "lac_fk": 7100,
+      "net": 0,
+      "position": 3,
+      "settles": false
+    },
+    {
+      "id": 143,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-12-08",
+      "debit": 1341.6,
+      "jrn_fk": 54,
+      "lac_fk": 6000,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 144,
+      "version": 1,
+      "credit": 1341.6,
+      "currency": "EUR",
+      "day": "2026-12-08",
+      "debit": 0,
+      "foreign": -1200,
+      "jrn_fk": 54,
+      "lac_fk": 2000,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 145,
+      "version": 1,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-11-30",
+      "debit": 133.9,
+      "jrn_fk": 55,
+      "lac_fk": 1100,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 146,
+      "version": 1,
+      "credit": 25.35,
+      "currency": "EUR",
+      "day": "2026-11-30",
+      "debit": 0,
+      "jrn_fk": 55,
+      "lac_fk": 2000,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 147,
+      "version": 1,
+      "credit": 133.9,
+      "day": "2026-11-30",
+      "debit": 0,
+      "jrn_fk": 55,
+      "lac_fk": 7150,
+      "net": 0,
+      "position": 3,
+      "settles": false
+    },
+    {
+      "id": 148,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-11-30",
+      "debit": 25.35,
+      "jrn_fk": 55,
+      "lac_fk": 7150,
+      "net": 0,
+      "position": 4,
+      "settles": false
+    },
+    {
+      "id": 149,
+      "version": 1,
+      "credit": 133.9,
+      "currency": "EUR",
+      "day": "2026-12-01",
+      "debit": 0,
+      "jrn_fk": 56,
+      "lac_fk": 1100,
+      "net": 0,
+      "position": 1,
+      "settles": false
+    },
+    {
+      "id": 150,
+      "version": 1,
+      "credit": 0,
+      "currency": "EUR",
+      "day": "2026-12-01",
+      "debit": 25.35,
+      "jrn_fk": 56,
+      "lac_fk": 2000,
+      "net": 0,
+      "position": 2,
+      "settles": false
+    },
+    {
+      "id": 151,
+      "version": 1,
+      "credit": 0,
+      "day": "2026-12-01",
+      "debit": 133.9,
+      "jrn_fk": 56,
+      "lac_fk": 7150,
+      "net": 0,
+      "position": 3,
+      "settles": false
+    },
+    {
+      "id": 152,
+      "version": 1,
+      "credit": 25.35,
+      "day": "2026-12-01",
+      "debit": 0,
+      "jrn_fk": 56,
+      "lac_fk": 7150,
+      "net": 0,
+      "position": 4,
+      "settles": false
     }
   ],
   "movements": [
@@ -5495,6 +6157,22 @@
       "until": "2027-01-19",
       "address": "22 Fish Pier Road\nBoston, MA 02210",
       "deal": 101
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "account": 9,
+      "address": "Am Kaiserkai 12\n20457 Hamburg\nGermany",
+      "currency": "EUR",
+      "date": "2026-12-16",
+      "name": "Cold room pilot",
+      "owner": 2,
+      "rte_fk": 6,
+      "sent": "2026-12-16",
+      "status": "Sent",
+      "ter_fk": 1,
+      "until": "2027-01-15",
+      "worth": 1.124
     }
   ],
   "quote_lines": [
@@ -5664,6 +6342,40 @@
       "lac_fk": 4200,
       "prd_fk": 3,
       "txc_fk": 1
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "currency": "EUR",
+      "day": "2026-12-16",
+      "discount": 0,
+      "lac_fk": 4000,
+      "name": "Cold room monitoring kit",
+      "position": 1,
+      "prd_fk": 11,
+      "price": 1380,
+      "quantity": 6,
+      "quo_fk": 6,
+      "rate": 8.25,
+      "txc_fk": 2,
+      "worth": 1.124
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "currency": "EUR",
+      "day": "2026-12-16",
+      "discount": 0,
+      "lac_fk": 4200,
+      "name": "Onboarding",
+      "position": 2,
+      "prd_fk": 5,
+      "price": 185,
+      "quantity": 16,
+      "quo_fk": 6,
+      "rate": 0,
+      "txc_fk": 1,
+      "worth": 1.124
     }
   ],
   "reminders": [
@@ -5734,6 +6446,17 @@
       "account": 1010,
       "start": "2026-11-30",
       "opening": 0.0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "account": 1020,
+      "bank": "First Harbor Bank",
+      "currency": "EUR",
+      "name": "Euro account",
+      "number": "···· 7702",
+      "opening": 0,
+      "start": "2026-10-31"
     }
   ],
   "bank_lines": [
@@ -5866,6 +6589,42 @@
       "reference": "WAGES-2026-11",
       "after": 232466.82,
       "batch": "checking-december.csv"
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "amount": 6000,
+      "bank": 3,
+      "currency": "EUR",
+      "date": "2026-12-02",
+      "rte_fk": 5,
+      "status": "Matched",
+      "text": "NORDKAI LOGISTIK SEPA-88120",
+      "worth": 1.118
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "amount": -1950,
+      "bank": 3,
+      "currency": "EUR",
+      "date": "2026-12-10",
+      "rte_fk": 5,
+      "status": "Open",
+      "text": "ATELIER BRUME SEPA-90311",
+      "worth": 1.118
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "amount": -12.5,
+      "bank": 3,
+      "currency": "EUR",
+      "date": "2026-12-11",
+      "rte_fk": 5,
+      "status": "Open",
+      "text": "ACCOUNT FEE",
+      "worth": 1.118
     }
   ],
   "tax_codes": [
@@ -14951,6 +15710,127 @@
       "amount": 1860.0,
       "next": "2027-01-15",
       "every": "Quarter"
+    }
+  ],
+  "rates": [
+    {
+      "id": 2,
+      "version": 1,
+      "currency": "EUR",
+      "from": "2026-09-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.08
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "currency": "EUR",
+      "from": "2026-10-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.09
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "currency": "EUR",
+      "from": "2026-11-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.105
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "currency": "EUR",
+      "from": "2026-11-30",
+      "note": "Monthly rate from our bank",
+      "worth": 1.118
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "currency": "EUR",
+      "from": "2026-12-15",
+      "note": "Monthly rate from our bank",
+      "worth": 1.124
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "currency": "GBP",
+      "from": "2026-09-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.27
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "currency": "GBP",
+      "from": "2026-10-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.285
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "currency": "GBP",
+      "from": "2026-11-01",
+      "note": "Monthly rate from our bank",
+      "worth": 1.29
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "currency": "GBP",
+      "from": "2026-11-30",
+      "note": "Monthly rate from our bank",
+      "worth": 1.302
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "currency": "GBP",
+      "from": "2026-12-15",
+      "note": "Monthly rate from our bank",
+      "worth": 1.31
+    }
+  ],
+  "revaluation_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "currency": "EUR",
+      "day": "2026-11-30",
+      "foreign": 10300,
+      "home": 11381.5,
+      "lac_fk": 1100,
+      "position": 1,
+      "rte_fk": 5,
+      "rvl_fk": 1,
+      "worth": 1.118
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "currency": "EUR",
+      "day": "2026-11-30",
+      "foreign": -1950,
+      "home": -2154.75,
+      "lac_fk": 2000,
+      "position": 2,
+      "rte_fk": 5,
+      "rvl_fk": 1,
+      "worth": 1.118
+    }
+  ],
+  "revaluations": [
+    {
+      "id": 1,
+      "version": 1,
+      "after": 1,
+      "back": "2026-12-01",
+      "date": "2026-11-30",
+      "name": "Exchange rates",
+      "status": "Posted"
     }
   ]
 }

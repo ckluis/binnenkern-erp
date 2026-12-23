@@ -269,7 +269,7 @@ func TestManufacturing(t *testing.T) {
 	before := a.one("/api/products/7")["prd_coming"]
 	a.perform("buy_planned", "suppliers", "6", `,"purchase_lines":[{"pul_prd_fk":7,"pul_quantity":16,"pul_price":410}]`, 200)
 	is("products/7", "prd_coming", before.(float64)+16)
-	has(t, a.get("/purchases/9"), "Sensor gateway", "Requested")
+	has(t, a.get("/purchases/10"), "Sensor gateway", "Requested")
 
 	// The other screens show the same orders.
 	as("make")

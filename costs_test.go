@@ -314,7 +314,7 @@ func TestSalesFigures(t *testing.T) {
 	// they are looked at.
 	booked := 0.0
 	for _, l := range a.all("ledger") {
-		if l["lac_type"] == "Income" {
+		if l["lac_type"] == "Income" && l["lac_id"].(float64) < 7000 {
 			booked -= a.held(int(l["lac_id"].(float64)))
 		}
 	}
@@ -330,8 +330,8 @@ func TestSalesFigures(t *testing.T) {
 		equal(t, "sales by "+by, sum, total)
 	}
 	f := look("sales?period=2026-12")
-	equal(t, "the month before", *f.Measures[0].Before, 41894)
-	has(t, a.get("/sales_figures?period=2026-12"), "+89%", "Orbit Labs", "Next to the period before")
+	equal(t, "the month before", *f.Measures[0].Before, 53275.5)
+	has(t, a.get("/sales_figures?period=2026-12"), "+58%", "Orbit Labs", "Next to the period before")
 	has(t, a.get("/sales_figures?period=2026-12&customer=4&by=product"), "Clear all", "Orbit Labs")
 	has(t, a.get("/api/analyses/sales?period=2026&format=csv"), "Customer,", "Orbit Labs")
 
@@ -339,7 +339,7 @@ func TestSalesFigures(t *testing.T) {
 	spent := 0.0
 	for _, x := range a.all("bills") {
 		if s := x["bil_status"]; s == "Open" || s == "Paid" || s == "Credited" {
-			spent += x["bil_subtotal"].(float64)
+			spent += x["bil_net_home"].(float64)
 		}
 	}
 	got := *look("spending?period=2026").Measures[0].Now
@@ -383,7 +383,7 @@ func TestExpectedCash(t *testing.T) {
 	}
 	p := look("")
 	today := time.Now().Format("2006-01-02")
-	equal(t, "opening", p.Opening, a.held(1000)+a.held(1010)+a.held(1030)+a.held(1040))
+	equal(t, "opening", p.Opening, a.held(1000)+a.held(1010)+a.held(1020)+a.held(1030)+a.held(1040))
 	at := p.Opening
 	for i, b := range p.Buckets {
 		at += b.In - b.Out
@@ -395,7 +395,7 @@ func TestExpectedCash(t *testing.T) {
 	open := 0.0
 	for _, x := range a.all("invoices") {
 		if x["inv_status"] == "Open" {
-			open += x["inv_balance"].(float64)
+			open += x["inv_balance_home"].(float64)
 		}
 	}
 	far := look("by=month&count=24")

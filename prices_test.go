@@ -260,7 +260,7 @@ func TestQuoteRequests(t *testing.T) {
 	// One request can be split over two suppliers. The first one also gets the
 	// shipping, once.
 	a.does("order_offer", "supplier_quotes", second, `"purchase_lines":[{"pul_sql_fk":12,"pul_quantity":6}]`, 200)
-	order := 9
+	order := 10
 	a.holds("purchases", order, map[string]any{"pur_sup_fk": 2, "pur_sqo_fk": second, "pur_amount": 2280, "pur_usr_fk": 3, "pur_status": "Requested"})
 	a.holds("quote_requests", id, map[string]any{"rfq_status": "Sent", "rfq_ordered": 6, "rfq_remaining": 6})
 	a.does("order_offer", "supplier_quotes", first, `"pur_due":"2027-01-11"`, 200)

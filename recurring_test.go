@@ -247,7 +247,7 @@ func TestProposedReminders(t *testing.T) {
 	has(t, text, "Meridian")
 	lacks(t, text, "Harbor Foods")
 	reminders := len(a.rows("reminders"))
-	has(t, a.post("/api/schedules", 200, "name", "payment_reminders", "do", "run"), `"done":[{},{},{}]`)
+	has(t, a.post("/api/schedules", 200, "name", "payment_reminders", "do", "run"), `"done":[{},{},{},{}]`)
 	has(t, a.get("/aging?scope=to_remind"), "Harbor Foods", "Meridian", "Arcwell")
 	if len(a.rows("reminders")) != reminders {
 		t.Fatal("a reminder was written without a person")

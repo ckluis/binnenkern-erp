@@ -170,22 +170,22 @@ func TestRoleScreens(t *testing.T) {
 	a.token = "buyer"
 	page := a.get("/create?resource=purchases")
 	has(t, page, "Request purchase", "Professional services")
-	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Spare tablets","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 200), `"pur_id":9`, `"pur_usr_fk":2`, `"pur_amount":2800`)
-	has(t, a.do("PATCH", "/api/purchases/9", `{"pur_version":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":5,"pul_price":700}]}`, 200), `"pur_amount":3500`)
-	has(t, a.get("/purchases/9"), "A colleague must approve this", "Save changes")
-	a.do("POST", "/api/actions/approve_purchase", `{"id":9,"version":2}`, 403)
+	has(t, a.do("POST", "/api/purchases", `{"pur_name":"Spare tablets","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":4,"pul_price":700}]}`, 200), `"pur_id":10`, `"pur_usr_fk":2`, `"pur_amount":2800`)
+	has(t, a.do("PATCH", "/api/purchases/10", `{"pur_version":1,"purchase_lines":[{"pul_prd_fk":8,"pul_quantity":5,"pul_price":700}]}`, 200), `"pur_amount":3500`)
+	has(t, a.get("/purchases/10"), "A colleague must approve this", "Save changes")
+	a.do("POST", "/api/actions/approve_purchase", `{"id":10,"version":2}`, 403)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1}`, 403)
 	a.do("POST", "/api/postings", `{"jrn_name":"Mine"}`, 403)
 	a.do("PATCH", "/api/products/8", `{"prd_version":1,"prd_price":1}`, 403)
 	a.token = "lead"
-	a.do("PATCH", "/api/purchases/9", `{"pur_version":2,"pur_name":"Changed"}`, 422)
-	a.do("POST", "/api/actions/approve_purchase", `{"id":9,"version":2}`, 200)
+	a.do("PATCH", "/api/purchases/10", `{"pur_version":2,"pur_name":"Changed"}`, 422)
+	a.do("POST", "/api/actions/approve_purchase", `{"id":10,"version":2}`, 200)
 
 	// Fulfillment drafts and receives, without a view of the bill.
 	a.token = "ops"
-	has(t, a.do("POST", "/api/actions/receive_purchase/preview", `{"id":9,"version":3}`, 200), `"problem":""`)
-	a.do("POST", "/api/actions/receive_purchase", `{"id":9,"version":3,"rcp_date":"2026-12-21"}`, 200)
-	page = a.get("/purchases/9")
+	has(t, a.do("POST", "/api/actions/receive_purchase/preview", `{"id":10,"version":3}`, 200), `"problem":""`)
+	a.do("POST", "/api/actions/receive_purchase", `{"id":10,"version":3,"rcp_date":"2026-12-21"}`, 200)
+	page = a.get("/purchases/10")
 	if strings.Contains(page, "BIL-") || strings.Contains(page, "JRN-") {
 		t.Fatal("fulfillment sees the bill")
 	}
@@ -195,7 +195,7 @@ func TestRoleScreens(t *testing.T) {
 
 	// Finance posts entries but does not write orders.
 	a.token = "finance"
-	has(t, a.get("/bills/8"), "Spare tablets")
+	has(t, a.get("/bills/10"), "Spare tablets")
 	a.do("POST", "/api/postings", `{"jrn_name":"Bank fee","posting_lines":[{"jln_lac_fk":6100,"jln_debit":12},{"jln_lac_fk":1000,"jln_credit":12}]}`, 200)
 	a.do("POST", "/api/orders", `{"sor_name":"Mine","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`, 403)
 	has(t, a.get("/ledger"), "In balance")
