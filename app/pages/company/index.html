@@ -10,7 +10,8 @@
 <body>
 <div id="app"><workspace-nav></workspace-nav><section id="center"><document-bar></document-bar>
 <main id="content" source="company" live>{{$us := single "company"}}
-<div class="doc narrow"><header class="dochead"><h1>Company</h1><p>These details head every quotation, order, invoice, credit note and purchase you print.</p></header>
+<div class="doc narrow">{{template "company-start" $us}}<header class="dochead"><h1>Company</h1><p>These details head every quotation, order, invoice, credit note and purchase you print.</p></header>
 {{if or (may "edit" "company") (and (not $us) (may "create" "company"))}}{{if $us}}{{template "record-form" $us}}{{else}}{{template "record-form" (dict "route" "company" "id" 0)}}{{end}}
-{{else if $us}}<p><strong>{{$us.cpy_name}}</strong></p><p class="notes">{{coalesce $us.cpy_address}}</p>{{end}}</div>
+{{else if $us}}<p><strong>{{$us.cpy_name}}</strong></p><p class="notes">{{coalesce $us.cpy_address}}</p>{{end}}
+{{template "company-others" $us}}</div>
 </main></section></div></body></html>

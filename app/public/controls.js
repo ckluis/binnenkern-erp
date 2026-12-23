@@ -3,8 +3,10 @@
  const app=document.querySelector('#app'),sidebar=app?.querySelector('workspace-nav')
  if(!sidebar)return
  const toggle=app.querySelector('[data-sidebar]'),mobile=matchMedia('(max-width:899px)')
- function read(k){try{return JSON.parse(localStorage.getItem('bk:'+k))}catch{return null}}
- function store(k,value){try{localStorage.setItem('bk:'+k,JSON.stringify(value))}catch{}}
+ // Another company has favorites of its own.
+ const base=document.querySelector('script[data-base]')?.dataset.base||'/app',own=base==='/app'?'':base+':'
+ function read(k){try{return JSON.parse(localStorage.getItem('bk:'+own+k))}catch{return null}}
+ function store(k,value){try{localStorage.setItem('bk:'+own+k,JSON.stringify(value))}catch{}}
  function menu(open){
   app.classList.toggle('mobile',mobile.matches&&open)
   app.classList.toggle('collapsed',!mobile.matches&&!open)
@@ -22,6 +24,29 @@
   if(e.key==='Escape')menuIfMobile()
 
  })
+ // A long menu shows the group of this page, and those that somebody opened.
+ function groups(){
+  const heads=[...sidebar.querySelectorAll(':scope>h5')].map(head=>{
+   const links=[];for(let x=head.nextElementSibling;x&&x.matches('a');x=x.nextElementSibling)links.push(x)
+   return {head,links}
+  }).filter(g=>g.links.length)
+  if(heads.reduce((n,g)=>n+g.links.length,0)<30)return
+  const kept=read('groups')||{}
+  for(const {head,links} of heads){
+   const name=head.textContent,here=links.some(a=>a.matches('.current,[aria-current=page]')||new URL(a.href).pathname===location.pathname)
+   const button=document.createElement('button');button.type='button';button.textContent=name
+   const badge=document.createElement('b');badge.title='Something waits here';button.append(badge)
+   head.replaceChildren(button);head.className='group'
+   const show=open=>{
+    button.setAttribute('aria-expanded',String(open))
+    for(const a of links)a.hidden=!open
+    badge.hidden=open||!links.some(a=>a.querySelector('b')?.textContent.trim())
+   }
+   button.onclick=()=>{const open=button.getAttribute('aria-expanded')!=='true';kept[name]=open;store('groups',kept);show(open)}
+   show(here||(kept[name]??false))
+   document.addEventListener('bk-refresh',()=>show(button.getAttribute('aria-expanded')==='true'))
+  }
+ }
  function menuIfMobile(){if(app.classList.contains('mobile'))menu(false)}
  document.addEventListener('bk-search',menuIfMobile)
  function bookmarks(){
@@ -45,7 +70,7 @@
    link.classList.toggle('current',link.href===active.href||!to.search&&(!exact&&active.pathname===to.pathname||active.pathname.startsWith(to.pathname+'/')))
   }
  }
- bookmarks()
+ bookmarks();groups()
  document.addEventListener('bk-refresh',bookmarks)
  // The order of the column boxes is the order of the columns.
  document.addEventListener('click',e=>{

@@ -1,0 +1,17 @@
+{{$period := query "period"}}{{if not $period}}{{$period = "current"}}{{end}}{{$view := "income"}}{{if eq (query "view") "balance"}}{{$view = "balance"}}{{end}}
+{{$all := across $view $period}}{{$r := report $view $period}}{{$p := $r.period}}{{$ledger := rows "ledger"}}{{$many := gt (len $all) 1}}
+{{$name := periodName $p}}{{if not $name}}{{$name = "All dates"}}{{end}}{{if eq $view "balance"}}{{$end := ""}}{{if $r.until}}{{$end = printf "..%s" $r.until}}{{end}}{{if $end}}{{$name = periodName $end}}{{else}}{{$name = "To date"}}{{end}}{{end}}
+{{$spend := where $ledger "lac_type" "eq" "Expense"}}{{$income := where $ledger "lac_type" "eq" "Income"}}
+<div class="ledgerhead"><div class="ledgername"><h1>All companies</h1><nav class="seg" aria-label="Report"><a href="/companies?period={{$p}}" data-active="{{eq $view "income"}}" {{if eq $view "income"}}aria-current="page"{{end}}>Profit &amp; loss</a><a href="/companies?view=balance&amp;period={{$p}}" data-active="{{eq $view "balance"}}" {{if eq $view "balance"}}aria-current="page"{{end}}>Balance sheet</a></nav><div class="spacer"></div>{{template "period-picker" (dict "at" $p "keep" (dict "view" (query "view")))}}</div>
+{{if $many}}<p class="notes">{{$name}}, in US dollars. What your companies sold to each other is still in them.</p>{{else}}<p class="notes">There is one company you can open. Another one gets a column here.</p>{{end}}</div>
+<div class="scroll" data-scroll><table class="register trial statement sidebyside"><thead><tr><th>Account</th><th>Name</th>{{range $all}}<th class="num"><a href="{{.Address}}{{$view}}?period={{$p}}">{{.Name}}</a></th>{{end}}{{if $many}}<th class="num">Together</th>{{end}}</tr></thead>
+{{if eq $view "income"}}
+<tbody>{{template "company-rows" (dict "title" "Income" "label" "Total income" "accounts" $income "all" $all "set" "now" "credit" true "many" $many "earned" nil)}}</tbody>
+<tbody>{{template "company-rows" (dict "title" "Cost of sales" "label" "Total cost of sales" "accounts" (where $spend "lac_direct" "eq" true) "all" $all "set" "now" "credit" false "many" $many "earned" nil)}}</tbody>
+<tbody>{{template "company-rows" (dict "title" "Expenses" "label" "Total expenses" "accounts" (where $spend "lac_direct" "eq" false) "all" $all "set" "now" "credit" false "many" $many "earned" nil)}}</tbody>
+<tfoot>{{template "company-total" (dict "label" "Net income" "nets" ($all.Nets "now" $income $spend) "credit" true "many" $many "class" "")}}</tfoot>
+{{else}}{{$equity := where $ledger "lac_type" "eq" "Equity"}}{{$owe := where $ledger "lac_type" "eq" "Liability"}}
+<tbody>{{template "company-rows" (dict "title" "Assets" "label" "Total assets" "accounts" (where $ledger "lac_type" "eq" "Asset") "all" $all "set" "now" "credit" false "many" $many "earned" nil)}}</tbody>
+<tbody>{{template "company-rows" (dict "title" "Liabilities" "label" "Total liabilities" "accounts" $owe "all" $all "set" "now" "credit" true "many" $many "earned" nil)}}</tbody>
+<tbody>{{template "company-rows" (dict "title" "Equity" "label" "Total equity" "accounts" $equity "all" $all "set" "now" "credit" true "many" $many "earned" $income "spent" $spend)}}</tbody>
+<tfoot>{{template "company-total" (dict "label" "Liabilities and equity" "nets" ($all.Nets "now" $owe $equity $income $spend) "credit" true "many" $many "class" "")}}</tfoot>{{end}}</table></div>

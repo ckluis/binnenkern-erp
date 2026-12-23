@@ -1,0 +1,5 @@
+{{$s := .}}<tr class="group"><th colspan="2" scope="rowgroup">{{.title}}</th>{{range .all}}<th></th>{{end}}{{if .many}}<th></th>{{end}}</tr>
+{{range .accounts}}{{$n := $s.all.Nets $s.set .lac_id}}{{if $n.Any}}<tr><td><a class="docnum" href="/ledger/{{lac_id}}">{{lac_id}}</a></td><td>{{lac_name}}</td>{{range $n.Each}}<td class="num">{{template "company-amount" (dict "n" . "credit" $s.credit)}}</td>{{end}}{{if $s.many}}<td class="num whole">{{template "company-amount" (dict "n" $n.Sum "credit" $s.credit)}}</td>{{end}}</tr>{{end}}{{end}}
+{{if .earned}}{{$n := .all.Nets .set .earned .spent}}<tr><td></td><td>Earnings to date</td>{{range $n.Each}}<td class="num">{{template "company-amount" (dict "n" . "credit" true)}}</td>{{end}}{{if .many}}<td class="num whole">{{template "company-amount" (dict "n" $n.Sum "credit" true)}}</td>{{end}}</tr>
+{{template "company-total" (dict "label" .label "nets" (.all.Nets .set .accounts .earned .spent) "credit" .credit "many" .many "class" "subtotal")}}
+{{else}}{{template "company-total" (dict "label" .label "nets" (.all.Nets .set .accounts) "credit" .credit "many" .many "class" "subtotal")}}{{end}}

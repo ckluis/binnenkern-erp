@@ -1,4 +1,6 @@
-<div class="pinned"><div class="brand"><i></i>Fieldwork</div>
+<div class="pinned">{{$offices := companies}}{{if $offices}}<button type="button" class="brand offices" popovertarget="offices" title="Choose a company"><i></i><span>{{range $offices}}{{if .Here}}{{.Name}}{{end}}{{end}}</span>{{template "icon-down"}}</button>
+<div popover id="offices" class="moreacts officelist"><small>Companies</small>{{range $offices}}<a class="outline" href="{{.Address}}" {{if .Here}}aria-current="true"{{end}}><span>{{.Name}}</span>{{if .Here}}{{template "icon-check"}}{{end}}</a>{{end}}{{if may "open" "companies"}}<hr><a class="outline" href="/companies">{{template "icon-reports"}}All companies together</a>{{end}}{{if addsCompany}}<a class="outline" href="/company#companies">{{template "icon-add"}}Add a company</a>{{end}}</div>
+{{else}}<div class="brand"><i></i>Fieldwork</div>{{end}}
 <a class="find" data-commands aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k" href="/search">{{template "icon-search"}}{{tr "Search" "Search"}} <kbd>⌘ K</kbd></a>
 {{if may "open" "home"}}<a href="/home">{{template "icon-home"}}{{tr "Home" "Home"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}</div>
@@ -116,6 +118,7 @@
 {{if may "open" "ledger"}}<a href="/ledger">{{template "icon-accounts"}}Accounts &amp; balances</a>{{end}}
 {{if may "open" "income"}}<a href="/income">{{template "icon-reports"}}Profit &amp; loss</a>{{end}}
 {{if may "open" "balance"}}<a href="/balance">{{template "icon-board"}}Balance sheet</a>{{end}}
+{{if and $offices (may "open" "companies")}}<a href="/companies">{{template "icon-accounts"}}All companies</a>{{end}}
 {{if may "open" "cash"}}<a href="/cash">{{template "icon-pay"}}Expected cash</a>{{end}}
 {{if may "open" "budgets"}}<a href="/budgets?scope=active">{{template "icon-credit"}}Budgets</a>{{end}}
 {{if may "open" "deferrals"}}<a href="/deferrals">{{template "icon-calendar"}}Costs over months</a>{{end}}

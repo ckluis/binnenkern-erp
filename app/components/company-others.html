@@ -1,0 +1,5 @@
+{{$list := companies}}{{if or $list addsCompany}}<section class="block companybox" id="companies"><h2>{{if $list}}Your companies{{else}}Do you have another company?{{end}}</h2>
+{{if $list}}<ul>{{range $list}}<li><a href="{{.Address}}">{{.Name}}</a>{{if .Here}}<small>You are here</small>{{end}}</li>{{end}}</ul>{{end}}
+{{if addsCompany}}{{if not $list}}<p class="notes">Keep its books here too. It gets its own numbers, ledger, stock and bank accounts, and shares your customers, suppliers, products and people.</p>{{end}}
+<form method="post" action="/api/companies" data-visit="company"><label><span>Name</span><input name="name" required maxlength="120" autocomplete="off" placeholder="Such as Harbor Tools Inc."></label><button class="primary">Add a company</button></form>
+{{else if $list}}<p class="notes">Add another one from the first company.</p>{{end}}</section>{{end}}
