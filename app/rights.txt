@@ -3463,6 +3463,7 @@ role sales opens opportunities
 role sales opens options
 role sales opens orders
 role sales opens outcomes
+role sales opens outsiders
 role sales opens packages
 role sales opens packings
 role sales opens payslips
@@ -4156,6 +4157,7 @@ role support opens issues
 role support opens leave
 role support opens lots
 role support opens me
+role support opens outsiders
 role support opens payslips
 role support opens problems
 role support opens recall_notices
@@ -4688,6 +4690,8 @@ action accept_inspection needs ins_open eq 0
 action accept_inspection needs ins_failed eq 0
 action accept_quote needs quo_status eq Sent
 action accept_quote needs quo_until gte today
+action accept_quote can go without quo_con_accept_fk
+action accept_quote can go without quo_reference
 action accept_work needs tsk_done eq false
 action accept_work needs tsk_stage eq Triage
 action activate_bom needs bom_status eq Draft Retired
@@ -6020,3 +6024,94 @@ lock books closes adu_date through per_end of periods closed
 lock books closes tsl_date through per_end of periods closed
 lock books closes trt_date through per_end of periods closed
 lock books closes csh_date through per_end of periods closed
+portal lets sales invite people
+portal lets support invite people
+portal names terms
+portal shows quotes by quo_acc_fk in sent_out [{"Field":"quo_status","Op":"not","Values":["Draft"]}]
+portal shows quo_address
+portal shows quo_amount
+portal shows quo_date
+portal shows quo_notes
+portal shows quo_reference
+portal shows quo_subtotal
+portal shows quo_tax
+portal shows quo_ter_fk
+portal shows quo_until
+portal shows qul_amount
+portal shows qul_discount
+portal shows qul_name
+portal shows qul_price
+portal shows qul_quantity
+portal shows qul_unit
+portal prints quotes
+portal takes messages about quotes
+portal runs accept_quote with {"quo_con_accept_fk":"{contact}"} and ["quo_reference"]
+portal runs decline_quote with null and ["quo_reason"]
+portal shows orders by sor_acc_fk in placed [{"Field":"sor_status","Op":"eq","Values":["Booked","Released","Delivered","Closed"]}]
+portal shows sor_address
+portal shows sor_amount
+portal shows sor_booked
+portal shows sor_due
+portal shows sor_reference
+portal shows sor_subtotal
+portal shows sor_tax
+portal shows sor_ter_fk
+portal shows sol_amount
+portal shows sol_delivered
+portal shows sol_discount
+portal shows sol_name
+portal shows sol_price
+portal shows sol_quantity
+portal shows sol_unit
+portal prints orders
+portal shows deliveries by dlv_acc_fk in sent_out [{"Field":"dlv_status","Op":"eq","Values":["Delivered"]}]
+portal shows dlv_date
+portal shows dlv_sor_fk
+portal shows dll_name
+portal shows dll_numbers
+portal shows dll_quantity
+portal shows dll_unit
+portal prints deliveries
+portal shows invoices by inv_acc_fk in issued [{"Field":"inv_status","Op":"eq","Values":["Open","Paid","Credited"]}]
+portal shows inv_address
+portal shows inv_amount
+portal shows inv_balance
+portal shows inv_credited
+portal shows inv_due
+portal shows inv_issued
+portal shows inv_paid
+portal shows inv_subtotal
+portal shows inv_tax
+portal shows inv_ter_fk
+portal shows inv_used
+portal shows ivl_amount
+portal shows ivl_discount
+portal shows ivl_name
+portal shows ivl_price
+portal shows ivl_quantity
+portal shows ivl_unit
+portal prints invoices
+portal shows credits by crd_acc_fk in posted [{"Field":"crd_status","Op":"eq","Values":["Posted"]}]
+portal shows crd_address
+portal shows crd_amount
+portal shows crd_date
+portal shows crd_refunded
+portal shows crd_subtotal
+portal shows crd_tax
+portal shows crl_amount
+portal shows crl_discount
+portal shows crl_name
+portal shows crl_price
+portal shows crl_quantity
+portal shows crl_unit
+portal prints credits
+portal shows issues by iss_acc_fk in from_customers [{"Field":"iss_source","Op":"eq","Values":["Email","Phone","Visit","Website"]}]
+portal shows iss_date
+portal shows iss_dlv_fk
+portal shows iss_sor_fk
+portal shows iss_type
+portal takes messages about issues
+portal makes issues with {"iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}
+portal shows the statement receivable
+everybody makes leads with the form contact and {"led_company":"{company}","led_email":"{address}","led_need":"{text}","led_person":"{name}","led_phone":"{phone}","led_source":"Website","led_usr_owner_fk":1}
+everybody makes issues with the form support and {"iss_address":"{address}","iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}

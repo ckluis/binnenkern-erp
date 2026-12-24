@@ -1444,6 +1444,28 @@
           "Op": "present"
         }
       ],
+      "placed": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released",
+            "Delivered",
+            "Closed"
+          ]
+        }
+      ],
+      "under_way": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        }
+      ],
       "pickable": [
         {
           "Field": "sor_status",
@@ -2766,6 +2788,15 @@
           "Field": "crd_company",
           "Op": "present"
         }
+      ],
+      "posted": [
+        {
+          "Field": "crd_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
       ]
     },
     "receipts": {
@@ -2908,6 +2939,15 @@
           "Values": [
             "Sent",
             "Declined"
+          ]
+        }
+      ],
+      "sent_out": [
+        {
+          "Field": "quo_status",
+          "Op": "not",
+          "Values": [
+            "Draft"
           ]
         }
       ]
@@ -4348,6 +4388,18 @@
           "Op": "eq",
           "Values": [
             "Missed"
+          ]
+        }
+      ],
+      "from_customers": [
+        {
+          "Field": "iss_source",
+          "Op": "eq",
+          "Values": [
+            "Email",
+            "Phone",
+            "Visit",
+            "Website"
           ]
         }
       ]
@@ -8186,6 +8238,17 @@
           "Op": "eq",
           "Values": [
             "true"
+          ]
+        }
+      ]
+    },
+    "deliveries": {
+      "sent_out": [
+        {
+          "Field": "dlv_status",
+          "Op": "eq",
+          "Values": [
+            "Delivered"
           ]
         }
       ]
@@ -15195,6 +15258,14 @@
       "Description": "Record that the customer agreed. This drafts a sales order with the same lines, and wins the linked deal at this amount.",
       "Resource": "quotes",
       "Scope": "open",
+      "Inputs": [
+        "quo_con_accept_fk",
+        "quo_reference"
+      ],
+      "Optional": [
+        "quo_con_accept_fk",
+        "quo_reference"
+      ],
       "Set": {
         "quo_status": "Accepted"
       }
@@ -20904,7 +20975,8 @@
         "sales_figures",
         "dealings",
         "reports",
-        "dashboards"
+        "dashboards",
+        "outsiders"
       ],
       "Create": [
         "quotes",
@@ -21514,7 +21586,8 @@
         "recall_notices",
         "scan",
         "reports",
-        "dashboards"
+        "dashboards",
+        "outsiders"
       ],
       "Create": [
         "issues",
@@ -24065,7 +24138,8 @@
               "sor_address": "$quo_address",
               "sor_ter_fk": "$quo_ter_fk",
               "sor_txc_fk": "$quo_txc_fk",
-              "sor_prl_fk": "$quo_prl_fk"
+              "sor_prl_fk": "$quo_prl_fk",
+              "sor_reference": "$quo_reference"
             },
             "Lines": [
               {
@@ -41151,6 +41225,617 @@
       "assistant": {
         "Label": "Sales assistant",
         "Note": "Reads the deals and tasks of the people you choose."
+      }
+    }
+  },
+  "Portal": {
+    "Title": "Fieldwork customer portal",
+    "Text": "Your quotations, orders, invoices and questions in one place.",
+    "Style": "signin.css",
+    "People": "contacts",
+    "Address": "con_email",
+    "Party": "con_acc_fk",
+    "Stewards": [
+      "sales",
+      "support"
+    ],
+    "Open": [
+      "terms"
+    ],
+    "Records": [
+      {
+        "Resource": "quotes",
+        "Party": "quo_acc_fk",
+        "Label": "Quotations",
+        "One": "Quotation",
+        "Text": "A quotation appears here as soon as we send it.",
+        "Scope": "sent_out",
+        "Views": [
+          {
+            "Label": "Accepted",
+            "Scope": "accepted"
+          },
+          {
+            "Label": "Expired",
+            "Scope": "expired"
+          }
+        ],
+        "Waits": {
+          "Label": "Quotations to answer",
+          "Scope": "open"
+        },
+        "Order": "quo_date",
+        "Columns": [
+          "quo_date",
+          "quo_until",
+          "quo_amount"
+        ],
+        "Fields": [
+          "quo_date",
+          "quo_until",
+          "quo_ter_fk",
+          "quo_reference",
+          "quo_address",
+          "quo_notes"
+        ],
+        "Names": {
+          "quo_date": "Date",
+          "quo_until": "Valid until",
+          "quo_notes": "Notes",
+          "quo_reference": "Your reference",
+          "quo_tax": "Tax",
+          "qul_name": "Item",
+          "qul_unit": "Unit"
+        },
+        "State": "quo_status",
+        "States": {
+          "Accepted": {
+            "Label": "Accepted",
+            "Tone": "good"
+          },
+          "Declined": {
+            "Label": "Declined",
+            "Tone": "off"
+          }
+        },
+        "Marks": [
+          {
+            "Scope": "open",
+            "Label": "Waiting for you",
+            "Tone": "wait"
+          },
+          {
+            "Scope": "expired",
+            "Label": "Expired",
+            "Tone": "off"
+          }
+        ],
+        "Lines": {
+          "Resource": "quote_lines",
+          "Columns": [
+            "qul_name",
+            "qul_quantity",
+            "qul_unit",
+            "qul_price",
+            "qul_discount",
+            "qul_amount"
+          ]
+        },
+        "Totals": [
+          "quo_subtotal",
+          "quo_tax",
+          "quo_amount"
+        ],
+        "Print": true,
+        "Actions": [
+          {
+            "Action": "accept_quote",
+            "Label": "Accept quotation",
+            "Text": "You order these items at these prices and terms.",
+            "Values": {
+              "quo_con_accept_fk": "{contact}"
+            },
+            "Inputs": [
+              {
+                "Name": "quo_reference",
+                "Label": "Your order number",
+                "Hint": "We put it on the order and the delivery note.",
+                "Optional": true,
+                "Limit": 64
+              }
+            ],
+            "Done": "Thank you for your order. We confirm it shortly."
+          },
+          {
+            "Action": "decline_quote",
+            "Label": "Decline",
+            "Text": "Tell us what does not fit. We are happy to change the quotation.",
+            "Inputs": [
+              {
+                "Name": "quo_reason",
+                "Label": "What does not fit?",
+                "Kind": "long",
+                "Limit": 250
+              }
+            ],
+            "Done": "Thank you for telling us.",
+            "Quiet": true
+          }
+        ],
+        "Talk": true,
+        "Owner": "quo_usr_owner_fk"
+      },
+      {
+        "Resource": "orders",
+        "Party": "sor_acc_fk",
+        "Label": "Orders",
+        "One": "Order",
+        "Text": "An order appears here once we have confirmed it.",
+        "Scope": "placed",
+        "Views": [
+          {
+            "Label": "Under way",
+            "Scope": "under_way"
+          },
+          {
+            "Label": "Delivered",
+            "Scope": "delivered"
+          }
+        ],
+        "Order": "sor_booked",
+        "Columns": [
+          "sor_booked",
+          "sor_due",
+          "sor_amount"
+        ],
+        "Fields": [
+          "sor_booked",
+          "sor_due",
+          "sor_reference",
+          "sor_ter_fk",
+          "sor_address"
+        ],
+        "Names": {
+          "sor_booked": "Ordered",
+          "sor_due": "Planned delivery",
+          "sor_reference": "Your reference",
+          "sor_tax": "Tax",
+          "sol_name": "Item",
+          "sol_unit": "Unit",
+          "sol_delivered": "Delivered"
+        },
+        "State": "sor_status",
+        "States": {
+          "Booked": {
+            "Label": "Confirmed"
+          },
+          "Released": {
+            "Label": "In preparation"
+          },
+          "Delivered": {
+            "Label": "Delivered",
+            "Tone": "good"
+          },
+          "Closed": {
+            "Label": "Closed",
+            "Tone": "off"
+          }
+        },
+        "Marks": [
+          {
+            "Scope": "partial",
+            "Label": "Partly delivered"
+          }
+        ],
+        "Lines": {
+          "Resource": "order_lines",
+          "Columns": [
+            "sol_name",
+            "sol_quantity",
+            "sol_unit",
+            "sol_delivered",
+            "sol_price",
+            "sol_discount",
+            "sol_amount"
+          ]
+        },
+        "Totals": [
+          "sor_subtotal",
+          "sor_tax",
+          "sor_amount"
+        ],
+        "Links": [
+          "sor_quo_fk"
+        ],
+        "Print": true
+      },
+      {
+        "Resource": "deliveries",
+        "Party": "dlv_acc_fk",
+        "Label": "Deliveries",
+        "One": "Delivery",
+        "Text": "A delivery appears here when the goods have left us.",
+        "Scope": "sent_out",
+        "Order": "dlv_date",
+        "Columns": [
+          "dlv_date",
+          "dlv_sor_fk"
+        ],
+        "Fields": [
+          "dlv_date",
+          "dlv_sor_fk"
+        ],
+        "Names": {
+          "dlv_date": "Delivered",
+          "dlv_sor_fk": "Order",
+          "dll_name": "Item",
+          "dll_unit": "Unit",
+          "dll_numbers": "Serial or batch numbers"
+        },
+        "State": "dlv_status",
+        "States": {
+          "Delivered": {
+            "Label": "Delivered",
+            "Tone": "good"
+          }
+        },
+        "Lines": {
+          "Resource": "delivery_lines",
+          "Columns": [
+            "dll_name",
+            "dll_quantity",
+            "dll_unit",
+            "dll_numbers"
+          ]
+        },
+        "Links": [
+          "dlv_sor_fk"
+        ],
+        "Print": true
+      },
+      {
+        "Resource": "invoices",
+        "Party": "inv_acc_fk",
+        "Label": "Invoices",
+        "One": "Invoice",
+        "Text": "You have no invoices yet.",
+        "Scope": "issued",
+        "Views": [
+          {
+            "Label": "To pay",
+            "Scope": "open"
+          },
+          {
+            "Label": "Overdue",
+            "Scope": "overdue"
+          },
+          {
+            "Label": "Paid",
+            "Scope": "paid"
+          }
+        ],
+        "Order": "inv_issued",
+        "Columns": [
+          "inv_issued",
+          "inv_due",
+          "inv_amount",
+          "inv_balance"
+        ],
+        "Fields": [
+          "inv_issued",
+          "inv_due",
+          "inv_ter_fk",
+          "inv_address"
+        ],
+        "Names": {
+          "inv_issued": "Date",
+          "inv_due": "Pay by",
+          "inv_balance": "Still to pay",
+          "inv_tax": "Tax",
+          "ivl_name": "Item",
+          "ivl_unit": "Unit"
+        },
+        "State": "inv_status",
+        "States": {
+          "Open": {
+            "Label": "To pay",
+            "Tone": "wait"
+          },
+          "Paid": {
+            "Label": "Paid",
+            "Tone": "good"
+          },
+          "Credited": {
+            "Label": "Credited",
+            "Tone": "off"
+          }
+        },
+        "Marks": [
+          {
+            "Scope": "overdue",
+            "Label": "Overdue",
+            "Tone": "bad"
+          }
+        ],
+        "Lines": {
+          "Resource": "invoice_lines",
+          "Columns": [
+            "ivl_name",
+            "ivl_quantity",
+            "ivl_unit",
+            "ivl_price",
+            "ivl_discount",
+            "ivl_amount"
+          ]
+        },
+        "Totals": [
+          "inv_subtotal",
+          "inv_tax",
+          "inv_amount",
+          "inv_paid",
+          "inv_credited",
+          "inv_used",
+          "inv_balance"
+        ],
+        "Links": [
+          "inv_sor_fk",
+          "inv_dlv_fk"
+        ],
+        "Print": true
+      },
+      {
+        "Resource": "credits",
+        "Party": "crd_acc_fk",
+        "Label": "Credit notes",
+        "One": "Credit note",
+        "Text": "You have no credit notes.",
+        "Scope": "posted",
+        "Order": "crd_date",
+        "Columns": [
+          "crd_date",
+          "crd_amount"
+        ],
+        "Fields": [
+          "crd_date",
+          "crd_address"
+        ],
+        "Names": {
+          "crd_date": "Date",
+          "crd_tax": "Tax",
+          "crl_name": "Item",
+          "crl_unit": "Unit"
+        },
+        "State": "crd_status",
+        "States": {
+          "Posted": {
+            "Label": "Credited",
+            "Tone": "good"
+          }
+        },
+        "Lines": {
+          "Resource": "credit_lines",
+          "Columns": [
+            "crl_name",
+            "crl_quantity",
+            "crl_unit",
+            "crl_price",
+            "crl_discount",
+            "crl_amount"
+          ]
+        },
+        "Totals": [
+          "crd_subtotal",
+          "crd_tax",
+          "crd_amount",
+          "crd_refunded"
+        ],
+        "Links": [
+          "crd_inv_fk"
+        ],
+        "Print": true
+      },
+      {
+        "Resource": "issues",
+        "Party": "iss_acc_fk",
+        "Label": "Support",
+        "One": "Issue",
+        "Text": "Do you have a question, or does something not work? Tell us.",
+        "Scope": "from_customers",
+        "Views": [
+          {
+            "Label": "Open",
+            "Scope": "active"
+          },
+          {
+            "Label": "Solved",
+            "Scope": "finished"
+          }
+        ],
+        "Waits": {
+          "Label": "Questions from us",
+          "Scope": "waiting"
+        },
+        "Order": "iss_date",
+        "Columns": [
+          "iss_date",
+          "iss_type"
+        ],
+        "Fields": [
+          "iss_date",
+          "iss_type",
+          "iss_sor_fk",
+          "iss_dlv_fk"
+        ],
+        "Names": {
+          "iss_sor_fk": "Order",
+          "iss_dlv_fk": "Delivery"
+        },
+        "State": "iss_status",
+        "States": {
+          "Open": {
+            "Label": "With us"
+          },
+          "Waiting": {
+            "Label": "Waiting for you",
+            "Tone": "wait"
+          },
+          "Solved": {
+            "Label": "Solved",
+            "Tone": "good"
+          },
+          "Closed": {
+            "Label": "Closed",
+            "Tone": "off"
+          }
+        },
+        "Links": [
+          "iss_sor_fk",
+          "iss_dlv_fk"
+        ],
+        "Talk": true,
+        "Owner": "iss_usr_fk",
+        "New": {
+          "Title": "Ask for help",
+          "Text": "Tell us what happened and what you expected. We answer here and by email.",
+          "Button": "Send",
+          "Done": "Thank you. We have your message and get back to you here.",
+          "Talk": true,
+          "Values": {
+            "iss_name": "{subject}",
+            "iss_text": "{text}",
+            "iss_type": "{kind}",
+            "iss_source": "Website"
+          },
+          "Inputs": [
+            {
+              "Name": "subject",
+              "Label": "What is it about?",
+              "Limit": 120
+            },
+            {
+              "Name": "kind",
+              "Label": "Kind",
+              "Choices": [
+                "Question",
+                "Problem",
+                "Request",
+                "Warranty"
+              ]
+            },
+            {
+              "Name": "text",
+              "Label": "What happened?",
+              "Kind": "long",
+              "Limit": 5000
+            }
+          ]
+        },
+        "About": {
+          "orders": "iss_sor_fk",
+          "deliveries": "iss_dlv_fk"
+        }
+      }
+    ],
+    "Statement": {
+      "Statement": "receivable",
+      "Label": "Statement",
+      "Text": "Everything we invoiced, and what you paid.",
+      "Print": true
+    },
+    "Forms": {
+      "contact": {
+        "Title": "Talk to us",
+        "Text": "Tell us what you are looking for. We call or write back.",
+        "Button": "Send",
+        "Done": "Thank you. We have your message and get back to you soon.",
+        "Opens": "leads",
+        "Values": {
+          "led_person": "{name}",
+          "led_company": "{company}",
+          "led_email": "{address}",
+          "led_phone": "{phone}",
+          "led_need": "{text}",
+          "led_source": "Website",
+          "led_usr_owner_fk": 1
+        },
+        "Inputs": [
+          {
+            "Name": "name",
+            "Label": "Your name",
+            "Limit": 160
+          },
+          {
+            "Name": "company",
+            "Label": "Company",
+            "Limit": 160
+          },
+          {
+            "Name": "address",
+            "Label": "Email",
+            "Kind": "email"
+          },
+          {
+            "Name": "phone",
+            "Label": "Phone",
+            "Kind": "phone",
+            "Optional": true,
+            "Limit": 60
+          },
+          {
+            "Name": "text",
+            "Label": "What do you need?",
+            "Kind": "long",
+            "Limit": 1000
+          }
+        ]
+      },
+      "support": {
+        "Title": "Get help",
+        "Text": "Are you a customer with a sign-in? Then ask in the customer portal, where you also see the answer.",
+        "Button": "Send",
+        "Done": "Thank you. We answer by email.",
+        "Opens": "issues",
+        "Talk": true,
+        "Values": {
+          "iss_name": "{subject}",
+          "iss_text": "{text}",
+          "iss_type": "{kind}",
+          "iss_source": "Website",
+          "iss_address": "{address}"
+        },
+        "Inputs": [
+          {
+            "Name": "name",
+            "Label": "Your name",
+            "Limit": 160
+          },
+          {
+            "Name": "address",
+            "Label": "Email",
+            "Kind": "email"
+          },
+          {
+            "Name": "subject",
+            "Label": "What is it about?",
+            "Limit": 120
+          },
+          {
+            "Name": "kind",
+            "Label": "Kind",
+            "Choices": [
+              "Question",
+              "Problem",
+              "Request",
+              "Warranty"
+            ]
+          },
+          {
+            "Name": "text",
+            "Label": "What happened?",
+            "Kind": "long",
+            "Limit": 5000
+          }
+        ]
       }
     }
   },
