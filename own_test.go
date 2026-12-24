@@ -261,6 +261,8 @@ func TestOwnLists(t *testing.T) {
 	has(t, a.get("/x_vehicles"), "Transit", "Kangoo", "VEH-1")
 	has(t, a.get("/x_vehicles?group=x0a_x_fuel"), "Diesel", "Power")
 	has(t, a.get("/export/x_vehicles"), "VEH-1,Transit", "Diesel")
+	has(t, a.get("/x_vehicles?mode=board"), `class="board workboard ownboard"`, `data-put="x0a_x_fuel=Diesel"`, "VEH-1", `data-key-for="x0a_x_fuel"`, "By fuel")
+	has(t, a.get("/x_vehicles?mode=calendar&month=2027-01"), "January 2027", `data-put="x0a_x_next_check=2027-01-11"`, "Transit", `draggable="true"`)
 	has(t, a.get("/api/commands?q=kang"), `"number":"VEH-2"`)
 	has(t, a.get("/x_vehicles/1"), "VEH-1", "Transit", "Upkeep", "Archive", "Discussion", "Files")
 	has(t, a.get("/x_vehicles/1?tab=edit"), `name="x0a_name"`)
@@ -302,6 +304,9 @@ func TestOwnLists(t *testing.T) {
 		t.Fatal("the form of sales", x)
 	}
 	a.token = "admin"
+	a.do("POST", "/api/own-lists", `{"op":"change","list":"x_vehicles","opens":"board","lanes":"x0a_x_fuel","day":"x0a_x_next_check"}`, 200)
+	has(t, a.get("/own_lists?list=x_vehicles"), "Opens as", `value="board" selected`, "Day in the calendar")
+	has(t, a.get("/x_vehicles"), "ownboard")
 	has(t, a.get("/own_versions"), "Vehicles", "Go back to this")
 	a.do("POST", "/api/layouts", `{"op":"reset","resource":"accounts"}`, 200)
 	if strings.Contains(a.get("/create?resource=accounts"), "Money matters") {

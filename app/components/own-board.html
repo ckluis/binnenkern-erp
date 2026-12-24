@@ -1,0 +1,8 @@
+{{$r := .route}}{{$b := listBoard $r .rows}}{{with $b}}<div class="board workboard ownboard" data-scroll data-collection data-keys="{{$b.keys}}">
+{{range $lane := $b.lanes}}<section aria-label="{{.label}}" data-put="{{.put}}" data-put-label="{{.label}}" {{if $b.words}}data-text{{end}}>
+<header><span class="stage" title="{{.label}}">{{.label}}</span><b>{{.count}}</b><div class="spacer"></div>{{if and .add (may "create" $r)}}<a data-open href="{{.add}}" title="Add {{noun $r}}" aria-label="Add {{noun $r}}: {{.label}}">{{template "icon-add"}}</a>{{end}}</header>
+{{range .cards}}<div class="card taskcard" {{if .moves}}draggable="true"{{end}} data-key="{{.id}}">
+<small class="cardtop"><span class="docnum">{{code $r}}-{{.id}}</span></small><a data-open href="/{{$r}}/{{.id}}"><strong>{{.title}}</strong></a>
+{{with .details}}<dl class="cardfields">{{range .}}<div><dt>{{.label}}</dt><dd title="{{.text}}">{{.text}}</dd></div>{{end}}</dl>{{end}}
+{{if .moves}}<button type="button" class="square cardmove" data-key-for="{{$b.field}}" title="Change {{lower $b.label}}" aria-label="Change {{lower $b.label}}: {{.title}}">{{template "icon-right"}}</button>{{end}}</div>{{else}}<p class="nil">Nothing here</p>{{end}}
+{{if .more}}<p class="nil"><a href="{{.more}}">Show all {{.count}}</a></p>{{end}}</section>{{end}}</div>{{end}}

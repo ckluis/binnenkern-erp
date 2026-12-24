@@ -1,7 +1,7 @@
 {{$r := .route}}
 <div class="listtools">
 <button type="button" class="outline" popovertarget="list-filter" aria-label="Filter">{{template "icon-filter"}}<span>Filter</span></button>
-{{$sorts := sorting $r}}{{$groups := groupBy $r}}{{$group := ""}}{{range $groups}}{{if .active}}{{$group = .label}}{{end}}{{end}}
+{{$sorts := sorting $r}}{{$groups := groupBy $r}}{{$group := ""}}{{range $groups}}{{if .active}}{{$group = .label}}{{end}}{{end}}{{$board := .by}}{{with .by}}{{$group = .}}{{end}}
 {{if .columns}}<button type="button" class="outline" popovertarget="list-sort" aria-label="Sort and group">{{template "icon-sort"}}<span>{{if $group}}By {{lower $group}}{{else}}Sort{{end}}</span></button><button type="button" class="outline" popovertarget="list-columns" aria-label="Columns">{{template "icon-board"}}<span>Columns</span></button>{{end}}
 {{$saved := false}}{{range savedViews $r}}{{if .active}}{{$saved = .}}{{end}}{{end}}
 <button type="button" class="outline" popovertarget="list-save" aria-label="Save view">{{template "icon-save"}}<span>{{if $saved}}View{{else}}Save view{{end}}</span></button>
@@ -25,7 +25,7 @@
 <div class="boxfoot">{{if query "cols"}}<a class="outline" href="{{url "cols" ""}}">Reset</a>{{end}}<button class="primary">Show</button></div></form>{{end}}
 
 {{if .columns}}<div popover id="list-sort" class="actionbox listbox"><input type="search" data-narrow autofocus placeholder="Find a field" aria-label="Find a field" autocomplete="off">
-{{if $groups}}<strong>Group by</strong><div class="picklist">{{if $group}}<a href="{{url "group" ""}}" data-entry="No groups">No groups</a>{{end}}{{range $groups}}<a href="{{.href}}" data-entry="{{.label}}" {{if .active}}aria-current="true"{{end}}><span>{{.label}}</span>{{if .active}}{{template "icon-check"}}{{end}}</a>{{end}}</div>{{end}}
+{{if $groups}}<strong>Group by</strong><div class="picklist">{{if and $group (not $board)}}<a href="{{url "group" ""}}" data-entry="No groups">No groups</a>{{end}}{{range $groups}}{{$on := eq .label $group}}<a href="{{.href}}" data-entry="{{.label}}" {{if $on}}aria-current="true"{{end}}><span>{{.label}}</span>{{if $on}}{{template "icon-check"}}{{end}}</a>{{end}}</div>{{end}}
 <strong>Sort by</strong><div class="picklist">{{range $sorts}}{{if .group}}{{continue}}{{end}}<div data-entry="{{.label}}" aria-current="true"><a href="{{.turn}}" title="Turn around"><span>{{.label}}</span><small>{{if .down}}highest first ↓{{else}}lowest first ↑{{end}}</small></a>{{if query "sort"}}<a class="square" href="{{.without}}" aria-label="Do not sort by {{.label}}">×</a>{{end}}</div>{{end}}
 {{range listFields $r}}{{$s := sortedBy .name}}{{if not $s.at}}<a href="{{$s.also}}" data-entry="{{.label}}"><span>{{.label}}</span></a>{{end}}{{end}}</div></div>{{end}}
 
