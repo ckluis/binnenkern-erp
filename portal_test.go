@@ -11,6 +11,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -66,8 +67,8 @@ var (
 // the other one, of a third, or of what the company keeps to itself.
 func TestCustomerPortal(t *testing.T) {
 	apart(t)
-	ahead := time.Duration(0)
-	o := bk.Options{Now: func() time.Time { return clock().Add(ahead) }, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
+	var ahead atomic.Int64
+	o := bk.Options{Now: func() time.Time { return clock().Add(time.Duration(ahead.Load())) }, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}, {Login: "support", User: 5, Role: "support", Secret: "support", Purposes: []string{"support", "sales"}}, {Login: "stock", User: 3, Role: "fulfillment", Secret: "stock"}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
@@ -210,7 +211,7 @@ func TestCustomerPortal(t *testing.T) {
 				if want == 404 {
 					for _, do := range []string{"accept_quote", "decline_quote", "message", "reopen_issue"} {
 						// Nobody writes more than a few times an hour.
-						ahead += 2 * time.Minute
+						ahead.Add(int64(2 * time.Minute))
 						x.c.do("POST", "/portal/"+about, 404, "do", do, "version", "1", "text", "x", "quo_reason", "x")
 					}
 				}
@@ -293,7 +294,7 @@ func TestCustomerPortal(t *testing.T) {
 		if page = ann.do("GET", mine, 200); strings.Contains(page, "Is the plug in?") {
 			break
 		}
-		ahead += 5 * time.Second
+		ahead.Add(int64(5 * time.Second))
 		time.Sleep(50 * time.Millisecond)
 	}
 	has(t, page, "Is the plug in?", "Waiting for you", "Priya Nair")
@@ -308,7 +309,7 @@ func TestCustomerPortal(t *testing.T) {
 	send := func(name string, form ...string) {
 		t.Helper()
 		key := portalKey.FindStringSubmatch(stranger.do("GET", "/portal/form/"+name, 200))[1]
-		ahead += 10 * time.Second
+		ahead.Add(int64(10 * time.Second))
 		stranger.do("POST", "/portal/form/"+name, 303, append([]string{"form", key}, form...)...)
 		has(t, stranger.do("GET", stranger.to, 200), "Thank you")
 	}
