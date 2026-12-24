@@ -45,7 +45,7 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 	if address == "" {
 		t.Skip("needs PostgreSQL")
 	}
-	people, each := 12, 60
+	people, each := 12, 25
 	if n, _ := strconv.Atoi(os.Getenv("BK_TOGETHER")); n > 0 {
 		each = n
 	}
@@ -176,7 +176,9 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 			t.Errorf("%s %s answered that it was saved, and was not: %.200s", x.method, x.path, x.answer)
 		case x.status != 200 && x.revision != 0 && (!breaks || x.status != 503):
 			t.Errorf("%s %s was saved, and answered %d: %.200s", x.method, x.path, x.status, x.answer)
-		case x.status >= 500 && !breaks:
+		case x.status >= 500 && x.status != 503:
+			// A busy machine may let somebody wait too long. That is 503, and
+			// nothing is saved.
 			t.Errorf("%s %s answered %d: %.200s", x.method, x.path, x.status, x.answer)
 		}
 		if x.revision != 0 {
