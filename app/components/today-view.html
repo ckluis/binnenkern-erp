@@ -14,6 +14,7 @@
       {{with where $sorted "tsk_dueDate" "lt" (today 0)}}<h4 class="late">Overdue ({{len .}})</h4>{{range .}}<task-row></task-row>{{end}}{{end}}
       {{with where $sorted "tsk_dueDate" "eq" (today 0)}}<h4>Today ({{len .}})</h4>{{range .}}<task-row></task-row>{{end}}{{end}}
       {{with where $sorted "tsk_dueDate" "gte" (today 1)}}<h4>Upcoming ({{len .}})</h4>{{range .}}<task-row></task-row>{{end}}{{end}}
+      {{with where $sorted "tsk_dueDate" "missing"}}<h4>Any time ({{len .}})</h4>{{range top 20 .}}<task-row></task-row>{{end}}{{end}}
       {{if not $tasks}}All caught up.{{end}}</section>
     <section><h3>Open opportunities</h3>{{range $deals}}<a class="related" data-key="{{opp_id}}" data-open href="/opportunities/{{opp_id}}">{{opp_name}}<div class="spacer"></div><close-date></close-date></a>{{end}}</section>
   </div>

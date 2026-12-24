@@ -1,0 +1,7 @@
+<i class="statemark" data-kind="{{.}}" aria-hidden="true"></i>
+{{define "task-state"}}<span class="stage">{{if .onHold}}<i class="statemark" data-kind="Backlog" aria-hidden="true"></i>On hold{{else}}{{template "state-mark" .tsk_stage}}{{$name := ""}}{{if hasField "tasks" "tsk_tst_fk"}}{{with .tsk_tst_fk}}{{$name = recordTitle "states" .}}{{end}}{{end}}{{or $name .tsk_stage}}{{end}}</span>{{end}}
+{{define "task-priority"}}<span class="urgency" data-priority="{{.}}" title="Priority: {{.}}"><i aria-hidden="true"></i><span>{{.}}</span></span>{{end}}
+{{define "task-labels"}}{{with .}}{{range chosen "tasks" "tsk_labels" .}}<span class="chip"><i data-color="{{.row.lbl_color}}" aria-hidden="true"></i>{{.name}}</span>{{end}}{{end}}{{end}}
+{{define "task-due"}}{{with .tsk_dueDate}}<span {{if and (not $.onHold) (not $.tsk_done) (lt . (today 0))}}class="doclate"{{end}}>{{date .}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}
+{{define "face"}}{{if .}}{{$name := recordTitle "users" .}}<i class="avatar a{{.}}" title="{{$name}}">{{initials $name}}</i>{{else}}<i class="avatar nobody" title="Nobody yet"></i>{{end}}{{end}}
+{{define "health"}}{{with .}}<span class="docstate health" data-state="{{.}}">{{.}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}

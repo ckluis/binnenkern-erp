@@ -1,6 +1,11 @@
 role assistant reads users
 role assistant reads opportunities owned by opp_usr_owner_fk
-role assistant reads tasks owned by tsk_usr_owner_fk
+role assistant reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role assistant reads teams not in private groups of others
+role assistant reads team_members not in private groups of others
+role assistant reads states not in private groups of others
+role assistant reads labels
+role assistant reads cycles not in private groups of others
 role assistant reads tax_codes
 role assistant reads rates
 role assistant reads company
@@ -738,7 +743,13 @@ role finance reads users
 role finance reads accounts
 role finance writes notes on accounts
 role finance emails about accounts
-role finance reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
+role finance reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
+role finance reads teams not in private groups of others
+role finance reads team_members not in private groups of others
+role finance reads states not in private groups of others
+role finance reads labels
+role finance reads cycles not in private groups of others
+role finance reads milestones
 role finance reads ledger
 role finance creates ledger
 role finance changes ledger
@@ -1384,7 +1395,12 @@ role manager reads contacts owned by con_usr_owner_fk
 role manager writes notes on contacts
 role manager reads opportunities owned by opp_usr_owner_fk
 role manager writes notes on opportunities
-role manager reads tasks owned by tsk_usr_owner_fk
+role manager reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role manager reads teams not in private groups of others
+role manager reads team_members not in private groups of others
+role manager reads states not in private groups of others
+role manager reads labels
+role manager reads cycles not in private groups of others
 role manager reads tax_codes
 role manager reads rates
 role manager reads company
@@ -1478,6 +1494,7 @@ role manager runs approve_claim
 role manager runs approve_hours
 role manager runs approve_leave
 role manager runs cancel_claim
+role manager runs cancel_task
 role manager runs complete_task
 role manager runs contact_lead
 role manager runs convert_lead
@@ -1494,6 +1511,7 @@ role manager runs qualify_lead
 role manager runs remind_hours
 role manager runs reopen_deal
 role manager runs reopen_lead
+role manager runs reopen_task
 role manager runs return_claim
 role manager runs return_hours
 role manager runs skip_task
@@ -1758,7 +1776,7 @@ role people opens search
 role people opens time
 role people opens timesheets
 role people reads users
-role people reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
+role people reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
 role people never sees tsk_opp_fk
 role people never sees tsk_amount
 role people never sees tsk_inv_fk
@@ -1766,6 +1784,12 @@ role people never sees tsk_invoiced
 role people never sees tsk_handoff
 role people never sees tsk_usr_success_fk
 role people never sees tsk_acceptedAt
+role people reads teams not in private groups of others
+role people reads team_members not in private groups of others
+role people reads states not in private groups of others
+role people reads labels
+role people reads cycles not in private groups of others
+role people reads milestones
 role people reads ledger
 role people reads tax_codes
 role people reads rates
@@ -2271,21 +2295,27 @@ role project_manager opens advances
 role project_manager opens away
 role project_manager opens bills
 role project_manager opens create
+role project_manager opens cycles
 role project_manager opens employee_tasks
 role project_manager opens employees
 role project_manager opens expense_claims
 role project_manager opens home
 role project_manager opens import
 role project_manager opens inbox
+role project_manager opens initiatives
 role project_manager opens invoices
 role project_manager opens issues
+role project_manager opens labels
 role project_manager opens leave
 role project_manager opens me
+role project_manager opens milestones
 role project_manager opens payslips
 role project_manager opens projects
+role project_manager opens roadmap
 role project_manager opens schedules
 role project_manager opens search
 role project_manager opens tasks
+role project_manager opens teams
 role project_manager opens time
 role project_manager opens timesheet
 role project_manager opens timesheets
@@ -2300,9 +2330,30 @@ role project_manager never sees acc_used
 role project_manager never sees acc_excess
 role project_manager never sees acc_held
 role project_manager writes notes on accounts
-role project_manager reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
+role project_manager reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
 role project_manager creates tasks
 role project_manager changes tasks
+role project_manager reads teams not in private groups of others
+role project_manager creates teams
+role project_manager changes teams
+role project_manager reads team_members not in private groups of others
+role project_manager creates team_members
+role project_manager changes team_members
+role project_manager reads states not in private groups of others
+role project_manager creates states
+role project_manager changes states
+role project_manager reads labels
+role project_manager creates labels
+role project_manager changes labels
+role project_manager reads cycles not in private groups of others
+role project_manager changes cycles
+role project_manager reads milestones
+role project_manager creates milestones
+role project_manager changes milestones
+role project_manager reads initiatives
+role project_manager creates initiatives
+role project_manager changes initiatives
+role project_manager reads project_updates
 role project_manager reads ledger
 role project_manager reads terms
 role project_manager reads term_lines with terms
@@ -2432,6 +2483,7 @@ role project_manager reads payslips near by psl_emp_fk to self, in final [{"Fiel
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
+role project_manager runs accept_work
 role project_manager runs activate_project
 role project_manager runs approve_advance
 role project_manager runs approve_claim
@@ -2441,18 +2493,27 @@ role project_manager runs bill_issue
 role project_manager runs bill_project
 role project_manager runs cancel_claim
 role project_manager runs cancel_project
+role project_manager runs cancel_task
 role project_manager runs complete_project
 role project_manager runs complete_task
 role project_manager runs decline_advance
 role project_manager runs decline_leave
+role project_manager runs decline_work
+role project_manager runs end_cycle
 role project_manager runs finish_task
 role project_manager runs hand_in_claim
 role project_manager runs hand_in_hours
 role project_manager runs hold_project
+role project_manager runs later_work
 role project_manager runs log_issue_time
 role project_manager runs log_time
+role project_manager runs reach_milestone
 role project_manager runs remind_hours
+role project_manager runs reopen_milestone
 role project_manager runs reopen_project
+role project_manager runs reopen_task
+role project_manager runs report_initiative
+role project_manager runs report_project
 role project_manager runs return_claim
 role project_manager runs return_hours
 role project_manager runs skip_task
@@ -2805,7 +2866,12 @@ role rep reads contacts owned by con_usr_owner_fk
 role rep writes notes on contacts
 role rep reads opportunities owned by opp_usr_owner_fk
 role rep writes notes on opportunities
-role rep reads tasks owned by tsk_usr_owner_fk
+role rep reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role rep reads teams not in private groups of others
+role rep reads team_members not in private groups of others
+role rep reads states not in private groups of others
+role rep reads labels
+role rep reads cycles not in private groups of others
 role rep reads tax_codes
 role rep reads rates
 role rep reads company
@@ -2899,6 +2965,7 @@ role rep runs approve_claim
 role rep runs approve_hours
 role rep runs approve_leave
 role rep runs cancel_claim
+role rep runs cancel_task
 role rep runs complete_task
 role rep runs contact_lead
 role rep runs convert_lead
@@ -2915,6 +2982,7 @@ role rep runs qualify_lead
 role rep runs remind_hours
 role rep runs reopen_deal
 role rep runs reopen_lead
+role rep runs reopen_task
 role rep runs return_claim
 role rep runs return_hours
 role rep runs skip_task
@@ -2977,9 +3045,15 @@ role sales creates opportunities
 role sales changes opportunities
 role sales writes notes on opportunities
 role sales emails about opportunities
-role sales reads tasks
+role sales reads tasks not in private groups of others
 role sales creates tasks
 role sales changes tasks
+role sales reads teams not in private groups of others
+role sales reads team_members not in private groups of others
+role sales reads states not in private groups of others
+role sales reads labels
+role sales reads cycles not in private groups of others
+role sales reads milestones
 role sales reads ledger
 role sales reads terms
 role sales reads term_lines with terms
@@ -3159,6 +3233,7 @@ role sales runs approve_leave
 role sales runs book_order
 role sales runs cancel_claim
 role sales runs cancel_order
+role sales runs cancel_task
 role sales runs complete_task
 role sales runs contact_lead
 role sales runs convert_lead
@@ -3181,6 +3256,7 @@ role sales runs reopen_deal
 role sales runs reopen_issue
 role sales runs reopen_lead
 role sales runs reopen_order
+role sales runs reopen_task
 role sales runs reserve_order
 role sales runs return_claim
 role sales runs return_hours
@@ -3407,7 +3483,12 @@ role success starts at tasks
 role success reads users
 role success reads accounts owned by acc_usr_success_fk
 role success writes notes on accounts
-role success reads tasks owned by tsk_usr_owner_fk, queued {"Field":"tsk_handoff","Value":"pending","Assignee":"tsk_usr_success_fk","Due":"tsk_dueDate"}
+role success reads tasks owned by tsk_usr_owner_fk, queued {"Field":"tsk_handoff","Value":"pending","Assignee":"tsk_usr_success_fk","Due":"tsk_dueDate"}, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role success reads teams not in private groups of others
+role success reads team_members not in private groups of others
+role success reads states not in private groups of others
+role success reads labels
+role success reads cycles not in private groups of others
 role success reads tax_codes
 role success reads rates
 role success reads company
@@ -3500,6 +3581,7 @@ role success runs approve_claim
 role success runs approve_hours
 role success runs approve_leave
 role success runs cancel_claim
+role success runs cancel_task
 role success runs complete_task
 role success runs decline_advance
 role success runs decline_leave
@@ -3507,6 +3589,7 @@ role success runs finish_task
 role success runs hand_in_claim
 role success runs hand_in_hours
 role success runs remind_hours
+role success runs reopen_task
 role success runs return_claim
 role success runs return_hours
 role success runs skip_task
@@ -3572,7 +3655,7 @@ role support creates contacts
 role support changes contacts
 role support writes notes on contacts
 role support emails about contacts
-role support reads tasks owned by tsk_usr_owner_fk
+role support reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
 role support never sees tsk_opp_fk
 role support never sees tsk_amount
 role support never sees tsk_inv_fk
@@ -3582,6 +3665,12 @@ role support never sees tsk_usr_success_fk
 role support never sees tsk_acceptedAt
 role support creates tasks
 role support changes tasks
+role support reads teams not in private groups of others
+role support reads team_members not in private groups of others
+role support reads states not in private groups of others
+role support reads labels
+role support reads cycles not in private groups of others
+role support reads milestones
 role support reads tax_codes
 role support reads rates
 role support reads products
@@ -3759,6 +3848,7 @@ role support runs approve_hours
 role support runs approve_leave
 role support runs assign_issue
 role support runs cancel_claim
+role support runs cancel_task
 role support runs close_issue
 role support runs complete_task
 role support runs decline_advance
@@ -3775,6 +3865,7 @@ role support runs open_maintenance
 role support runs remind_hours
 role support runs renew_agreement
 role support runs reopen_issue
+role support runs reopen_task
 role support runs report_problem
 role support runs restore_equipment
 role support runs retire_equipment
@@ -3792,17 +3883,23 @@ role team opens accounts
 role team opens advances
 role team opens away
 role team opens create
+role team opens cycles
 role team opens employee_tasks
 role team opens employees
 role team opens expense_claims
 role team opens home
 role team opens inbox
+role team opens initiatives
+role team opens labels
 role team opens leave
 role team opens me
+role team opens milestones
 role team opens payslips
 role team opens projects
+role team opens roadmap
 role team opens search
 role team opens tasks
+role team opens teams
 role team opens time
 role team opens timesheet
 role team opens timesheets
@@ -3826,7 +3923,7 @@ role team never sees acc_ahead
 role team never sees acc_used
 role team never sees acc_excess
 role team never sees acc_held
-role team reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}]
+role team reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
 role team never sees tsk_opp_fk
 role team never sees tsk_amount
 role team never sees tsk_inv_fk
@@ -3836,6 +3933,25 @@ role team never sees tsk_usr_success_fk
 role team never sees tsk_acceptedAt
 role team creates tasks
 role team changes tasks
+role team reads teams not in private groups of others
+role team creates teams
+role team changes teams
+role team reads team_members not in private groups of others
+role team creates team_members
+role team changes team_members
+role team reads states not in private groups of others
+role team creates states
+role team changes states
+role team reads labels
+role team creates labels
+role team changes labels
+role team reads cycles not in private groups of others
+role team changes cycles
+role team reads milestones
+role team creates milestones
+role team changes milestones
+role team reads initiatives
+role team reads project_updates
 role team reads tax_codes
 role team reads rates
 role team reads products
@@ -3958,19 +4074,29 @@ role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_sta
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
+role team runs accept_work
 role team runs approve_advance
 role team runs approve_claim
 role team runs approve_hours
 role team runs approve_leave
 role team runs cancel_claim
+role team runs cancel_task
 role team runs complete_task
 role team runs decline_advance
 role team runs decline_leave
+role team runs decline_work
+role team runs end_cycle
 role team runs finish_task
 role team runs hand_in_claim
 role team runs hand_in_hours
+role team runs later_work
 role team runs log_time
+role team runs reach_milestone
 role team runs remind_hours
+role team runs reopen_milestone
+role team runs reopen_task
+role team runs report_initiative
+role team runs report_project
 role team runs return_claim
 role team runs return_hours
 role team runs skip_task
@@ -3982,6 +4108,8 @@ action accept_inspection needs ins_open eq 0
 action accept_inspection needs ins_failed eq 0
 action accept_quote needs quo_status eq Sent
 action accept_quote needs quo_until gte today
+action accept_work needs tsk_done eq false
+action accept_work needs tsk_stage eq Triage
 action activate_bom needs bom_status eq Draft Retired
 action activate_project needs prj_status eq Planned On hold
 action add_cash needs shf_status eq Open
@@ -4044,6 +4172,7 @@ action cancel_purchase needs pur_received eq 0
 action cancel_purchase needs pur_waiting eq 0
 action cancel_run needs pyr_status eq Draft
 action cancel_sent needs rcp_status eq On the way
+action cancel_task needs tsk_done eq false
 action cancel_transfer needs trf_status to be "Draft"
 action cancel_work needs wor_status eq Planned Released
 action cancel_work needs wor_issued eq 0
@@ -4114,6 +4243,8 @@ action decline_quote needs quo_status to be "Sent"
 action decline_request needs sqo_status eq Asked Answered
 action decline_request needs sqo_request eq Sent
 action decline_request can go without sqo_reason
+action decline_work needs tsk_done eq false
+action decline_work needs tsk_stage eq Triage
 action deliver_order needs sor_status eq Released
 action deliver_order needs sor_answer not Declined
 action drop_cash needs shf_status eq Open
@@ -4123,6 +4254,8 @@ action drop_sale needs tsl_status to be "Parked"
 action end_agreement needs eqp_status eq In use
 action end_agreement needs eqp_svl_fk present
 action end_bills needs rbl_status eq Active Paused
+action end_cycle needs cyc_closed eq false
+action end_cycle needs cyc_from lte today
 action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
 action enter_bill needs bil_status eq Open
@@ -4162,6 +4295,8 @@ action keep_employee needs emp_status eq Leaving
 action keep_prices needs sqo_status eq Answered Ordered
 action keep_prices needs sqo_kept missing
 action keep_prices needs sqo_products not 0
+action later_work needs tsk_done eq false
+action later_work needs tsk_stage eq Triage
 action log_issue_time needs iss_status not Closed
 action log_issue_time can go without tim_note
 action log_issue_time chooses tim_prd_fk from {"Scope":"hourly"}
@@ -4241,6 +4376,7 @@ action prepare_run needs pyr_status eq Draft
 action prepare_run needs pyr_slips eq 0
 action propose_reminder needs acc_remind missing
 action qualify_lead needs led_status eq New Contacted
+action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
 action recall_lot needs lot_open eq false
 action receive_line needs bkl_status eq Open
@@ -4303,6 +4439,7 @@ action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
 action reopen_issue needs iss_status eq Waiting Solved Closed
 action reopen_lead needs led_status eq Dropped
+action reopen_milestone needs mls_reached eq true
 action reopen_order needs sor_status to be "Booked"
 action reopen_period needs per_status to be "Closed"
 action reopen_problem needs prb_status eq Closed
@@ -4311,16 +4448,19 @@ action reopen_request needs rfq_status eq Ordered Closed
 action reopen_request needs rfq_remaining not 0
 action reopen_request needs rfq_asked not 0
 action reopen_run needs pyr_status eq Approved
+action reopen_task needs tsk_done eq true
 action repeat_bill needs bil_pur_fk missing
 action repeat_bill needs bil_status not Draft
 action repeat_invoice needs inv_sor_fk missing
 action repeat_invoice needs inv_status not Draft
 action replan_work needs wor_status eq Planned Released In progress
+action report_initiative needs ini_status eq Planned Active
 action report_job needs ast_status eq In use
 action report_job can go without job_text
 action report_job can go without job_due
 action report_problem needs iss_status eq Open Waiting
 action report_problem can go without prb_text
+action report_project needs prj_status eq Planned Active On hold
 action reserve_order needs sor_status eq Booked Released
 action reserve_order needs sor_unreserved not 0
 action reserve_work needs wor_status eq Released In progress

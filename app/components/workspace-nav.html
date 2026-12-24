@@ -19,6 +19,9 @@
 {{if may "open" "projects"}}<a href="/projects">{{template "icon-board"}}Projects<b data-region="projects-late" title="Past their end">{{with tally "projects" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheet"}}<a href="/timesheet">{{template "icon-calendar"}}Timesheet</a>{{end}}
 {{if may "open" "time"}}<a href="/time">{{template "icon-clock"}}Hours</a>{{end}}
+{{if may "open" "teams"}}<a href="/teams">{{template "icon-people"}}Teams<b data-region="triage" title="In triage">{{with tally "tasks" "triage"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "teams"}}{{range orderBy (scope (rows "teams") "teams" "active") "tem_name"}}{{$in := false}}{{range related "tmb_tem_fk" .tem_id}}{{if and .tmb_active (same .tmb_usr_fk (principal).User)}}{{$in = true}}{{end}}{{end}}{{if $in}}<a class="subnav" href="/teams/{{tem_id}}">{{if .tem_private}}{{template "icon-lock"}}{{else}}{{template "icon-board"}}{{end}}{{tem_name}}</a>{{end}}{{end}}{{end}}
+{{if may "open" "roadmap"}}<a href="/roadmap">{{template "icon-map"}}Roadmap</a>{{end}}
 {{template "own-links" (menuLists "Projects")}}
 {{if or (menuLists "People") (may "open" "employees") (may "open" "away")}}<h5>People</h5>{{end}}
 {{if may "open" "me"}}<a href="/me">{{template "icon-person"}}My page</a>{{end}}
@@ -161,3 +164,4 @@
 <div popover id="themes" class="actionbox moreacts themes"><button type="button" class="outline" data-theme-choice="">Like this device</button><button type="button" class="outline" data-theme-choice="light">Light</button><button type="button" class="outline" data-theme-choice="dark">Dark</button></div>
 {{if (signin).mine}}<form class="leave" data-plain method="post" action="/login"><a href="/my_access">Your sign-in</a><button name="do" value="leave">Sign out</button></form>{{end}}</footer>
 <template id="saved-link"><div class="viewline"><a></a><button aria-label="Remove shortcut">×</button></div></template>
+{{define "icon-map"}}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h9M8 12h11M5 18h8"/></svg>{{end}}

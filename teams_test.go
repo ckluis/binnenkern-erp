@@ -1,0 +1,192 @@
+package erp_test
+
+import (
+	"fmt"
+	"os"
+	"testing"
+	"time"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+// teamwork opens the ERP with people inside and outside the teams. The clock
+// stands on Wednesday 23 December 2026 until a test moves it.
+func teamwork(t *testing.T) (*suite, *time.Time) {
+	t.Helper()
+	at := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: func() time.Time { return at }}
+	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	for _, x := range []bk.Identity{{Role: "admin", User: 1}, {Role: "project_manager", User: 2}, {Role: "support", User: 3}, {Role: "team", User: 4}, {Role: "rep", User: 5}} {
+		x.Login, x.Secret = x.Role, x.Role
+		o.Identities = append(o.Identities, x)
+	}
+	a := open(t, o)
+	a.token = "admin"
+	return a, &at
+}
+
+// change edits a record at the version it has now.
+func (a *suite) change(route string, id int, prefix, values string, status int) string {
+	a.t.Helper()
+	return a.do("PATCH", fmt.Sprintf("/api/%s/%d", route, id), fmt.Sprintf(`{"%s_version":%v,%s}`, prefix, a.row(route, id)[prefix+"_version"], values), status)
+}
+
+// Support reports a mistake to the team that can repair it, and keeps reading
+// the task when somebody else does the work.
+func TestTriage(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	a.token = "support"
+	id := a.add("tasks", `{"tsk_name":"Alarm repeats at night","tsk_tem_fk":1,"tsk_about":"issues/1"}`)
+	a.holds("tasks", id, map[string]any{"tsk_stage": "Triage", "tsk_usr_owner_fk": nil, "tsk_usr_asked_fk": 3, "tsk_done": false})
+	a.do("GET", "/app/teams/1", "", 404)
+	a.does("accept_work", "tasks", id, "", 403)
+
+	a.token = "team"
+	page := a.get("/app/teams/1?tab=triage")
+	has(t, page, "Alarm repeats at night", "App closes when the phone turns", "Accept", "Not now", "Decline")
+	a.token = "project_manager"
+	has(t, a.get("/app/inbox"), "New work for the team", "Alarm repeats at night")
+	a.token = "team"
+	a.does("accept_work", "tasks", id, "", 200)
+	a.holds("tasks", id, map[string]any{"tsk_stage": "To do", "tsk_tst_fk": 3})
+	a.does("accept_work", "tasks", id, "", 409)
+	a.change("tasks", id, "tsk", `"tsk_usr_owner_fk":4,"tsk_tst_fk":4`, 200)
+	a.holds("tasks", id, map[string]any{"tsk_stage": "In progress", "tsk_begun": "2026-12-23"})
+	without(t, a.get("/app/teams/1?tab=triage"), "Alarm repeats at night")
+
+	a.token = "support"
+	a.holds("tasks", id, map[string]any{"tsk_usr_owner_fk": 4})
+	has(t, a.get("/app/issues/1"), "Alarm repeats at night", "In progress")
+	has(t, a.get(fmt.Sprintf("/app/tasks/%d", id)), "Alarm repeats at night", "Asked by")
+	// The other work of that team stays with the team.
+	a.do("GET", "/api/tasks/274", "", 404)
+
+	a.token = "team"
+	a.does("later_work", "tasks", 275, "", 200)
+	a.holds("tasks", 275, map[string]any{"tsk_stage": "Backlog", "tsk_done": false})
+	a.does("decline_work", "tasks", 276, "", 200)
+	a.holds("tasks", 276, map[string]any{"tsk_stage": "Cancelled", "tsk_done": true, "tsk_ended": "2026-12-23"})
+	a.does("reopen_task", "tasks", 276, "", 200)
+	a.holds("tasks", 276, map[string]any{"tsk_stage": "To do", "tsk_done": false, "tsk_ended": nil})
+
+	// Whoever is in the team plans at once.
+	own := a.add("tasks", `{"tsk_name":"Own idea","tsk_tem_fk":1}`)
+	a.holds("tasks", own, map[string]any{"tsk_stage": "To do", "tsk_usr_owner_fk": 4})
+}
+
+// Steps belong to one team, labels and people change for many tasks at once,
+// and what a task waits for shows until it is done.
+func TestTeamTasks(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	a.token = "project_manager"
+	a.change("tasks", 264, "tsk", `"tsk_tst_fk":12`, 422)
+	out := a.do("POST", "/api/tasks/each", fmt.Sprintf(`{"rows":[{"id":264,"version":%v},{"id":265,"version":%v}],"values":{"tsk_labels":{"add":[4]}}}`, a.row("tasks", 264)["tsk_version"], a.row("tasks", 265)["tsk_version"]), 200)
+	has(t, out, `"failed":[]`)
+	has(t, a.get("/app/tasks?where=tsk_labels:eq:4"), "TSK-264", "TSK-265")
+
+	tie := func(id, other int, kind, more string, status int) string {
+		return a.do("POST", "/api/relations/tasks", fmt.Sprintf(`{"id":%d,"other":"%d","kind":%q%s}`, id, other, kind, more), status)
+	}
+	tie(264, 265, "Blocked by", "", 200)
+	a.holds("tasks", 264, map[string]any{"tsk_blocked": true})
+	has(t, a.get("/app/tasks/265"), "Blocks", "TSK-264")
+	tie(265, 264, "Blocked by", "", 422)
+	a.does("complete_task", "tasks", 265, "", 200)
+	a.holds("tasks", 264, map[string]any{"tsk_blocked": false})
+	a.does("reopen_task", "tasks", 265, "", 200)
+	a.holds("tasks", 264, map[string]any{"tsk_blocked": true})
+	tie(264, 265, "Blocked by", `,"remove":true`, 200)
+	a.holds("tasks", 264, map[string]any{"tsk_blocked": false})
+
+	// The last sub-task finishes the task above it, as the team wants.
+	for _, id := range []int{258, 259} {
+		a.holds("tasks", 256, map[string]any{"tsk_done": false})
+		a.does("complete_task", "tasks", id, "", 200)
+	}
+	a.holds("tasks", 256, map[string]any{"tsk_done": true, "tsk_stage": "Done"})
+	a.change("tasks", 256, "tsk", `"tsk_tsk_above_fk":258`, 422)
+
+	// Every page of the team opens, and shows its own words for the steps.
+	for _, tab := range []string{"", "?tab=board", "?tab=backlog", "?tab=cycles", "?tab=projects", "?tab=setup", "?by=person", "?by=priority"} {
+		without(t, a.get("/app/teams/1"+tab), "no value")
+	}
+	has(t, a.get("/app/teams/1?tab=board"), "Ready to release", `data-put="tsk_tst_fk=6"`)
+	has(t, a.get("/app/roadmap"), "Warehouses that run themselves", "Cold room monitoring", "Without initiative")
+}
+
+// A private team stays with its members, for every role but the administrator.
+func TestPrivateTeam(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	secret := a.add("tasks", `{"tsk_name":"Plan the new prices","tsk_tem_fk":3}`)
+	path := fmt.Sprintf("/api/tasks/%d", secret)
+	for role, status := range map[string]int{"project_manager": 200, "team": 404, "support": 404, "rep": 404} {
+		a.token = role
+		a.do("GET", path, "", status)
+	}
+	a.token = "team"
+	a.do("GET", "/app/teams/3", "", 404)
+	without(t, a.get("/app/teams")+a.get("/app/tasks")+a.get("/app/home"), "Leadership", "Plan the new prices")
+	a.do("POST", "/api/tasks", `{"tsk_name":"Look inside","tsk_tem_fk":3}`, 422)
+
+	// Who joins sees it at once, and who leaves does not.
+	a.token = "admin"
+	line := a.add("team_members", `{"tmb_tem_fk":3,"tmb_usr_fk":4}`)
+	a.token = "team"
+	a.do("GET", path, "", 200)
+	a.token = "admin"
+	a.change("team_members", line, "tmb", `"tmb_active":false`, 200)
+	a.token = "team"
+	a.do("GET", path, "", 404)
+}
+
+// A cycle ends on its day. What is open moves on, and its totals stay.
+func TestCycles(t *testing.T) {
+	apart(t)
+	a, clock := teamwork(t)
+	a.token = "project_manager"
+	has(t, a.get("/app/cycles/3"), "4 of 12", "9 of 30", "5 days left", "<polyline")
+	a.does("end_cycle", "cycles", 3, "", 200)
+	a.holds("cycles", 3, map[string]any{"cyc_closed": true, "cyc_count": 12, "cyc_done": 4, "cyc_moved": 8, "cyc_points": 30})
+	a.holds("tasks", 264, map[string]any{"tsk_cyc_fk": 4})
+	a.holds("tasks", 257, map[string]any{"tsk_cyc_fk": 3})
+	has(t, a.get("/app/cycles/3"), "Ended", "4 of 12", "Moved to the next one")
+	a.does("end_cycle", "cycles", 3, "", 409)
+	// A task of another team does not fit in it.
+	a.change("tasks", 285, "tsk", `"tsk_cyc_fk":4`, 422)
+
+	// The next ones appear by themselves.
+	*clock = time.Date(2027, 1, 12, 12, 0, 0, 0, time.UTC)
+	a.token = "admin"
+	a.does("end_cycle", "cycles", 4, "", 200)
+	if n := len(a.rows("cycles")); n < 6 {
+		t.Fatalf("after two cycles only %d are planned", n)
+	}
+}
+
+// Milestones and updates show how a project and its initiative stand.
+func TestProjectNews(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	a.token = "project_manager"
+	a.does("reach_milestone", "milestones", 2, "", 200)
+	a.holds("milestones", 2, map[string]any{"mls_reached": true})
+	a.does("reopen_milestone", "milestones", 2, "", 200)
+	a.does("report_project", "projects", 2, `"pup_health":"Off track","pup_text":"The gateway is late."`, 200)
+	a.holds("projects", 2, map[string]any{"prj_health": "Off track", "prj_reported": "2026-12-23"})
+	has(t, a.get("/app/projects/2"), "The gateway is late.", "Off track")
+	has(t, a.get("/app/roadmap"), "Off track")
+	a.does("report_initiative", "initiatives", 1, `"pup_health":"At risk","pup_text":"One project is late."`, 200)
+	has(t, a.get("/app/initiatives/1"), "One project is late.", "At risk", "Cold room monitoring")
+	a.token = "support"
+	a.does("report_project", "projects", 2, `"pup_health":"On track","pup_text":"Fine."`, 403)
+}

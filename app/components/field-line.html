@@ -9,5 +9,9 @@
 {{- else if and $f.Own (eq $f.Limit 4000)}}<span class="prose">{{$v}}</span>
 {{- else if $f.Own}}{{$kind := $f.Own.Kind}}{{if eq $kind "email"}}<a href="mailto:{{$v}}">{{$v}}</a>{{else if eq $kind "phone"}}<a href="tel:{{$v}}">{{$v}}</a>{{else if eq $kind "web"}}<a href="{{$v}}" target="_blank" rel="noopener noreferrer">{{$v}}</a>{{else}}{{cell $f $x}}{{end}}
 {{- else if eq $n "opp_amount" "acc_arr" "led_amount"}}{{show $n $v}}
+{{- else if eq $n "tsk_stage"}}{{template "task-state" $x}}
+{{- else if eq $n "tsk_tst_fk"}}{{template "task-state" $x}}
+{{- else if eq $n "tsk_priority"}}{{template "task-priority" $v}}
+{{- else if eq $n "tsk_labels"}}{{template "task-labels" $v}}
 {{- else if eq $n "opp_closeDate" "tsk_dueDate" "led_next"}}<span {{if and (index . "watch") (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</span>
 {{- else}}{{cell $f $x}}{{end}}{{if $may}}<button type="button" data-edit-field aria-label="Edit {{lower $f.Label}}" title="Edit">{{template "icon-edit"}}</button>{{end}}</dd>{{end}}{{end}}

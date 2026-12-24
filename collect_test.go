@@ -133,7 +133,10 @@ func TestCollecting(t *testing.T) {
 	a.statementsAgree()
 
 	// Reminders name only what is overdue, and the wording follows the count.
-	a.do("POST", "/api/actions/remind_account", `{"id":4,"version":1,"rmd_until":"2099-01-01"}`, 409)
+	if today <= "2027-01-04" {
+		// Their only open invoice is due on that day.
+		a.do("POST", "/api/actions/remind_account", `{"id":4,"version":1,"rmd_until":"2099-01-01"}`, 409)
+	}
 	a.do("POST", "/api/actions/remind_account/each", `{"rows":[{"id":7,"version":1},{"id":2,"version":1}],"rmd_until":"2099-01-01"}`, 200)
 	has(t, a.get("/api/reminders/3"), `"rmd_level":3`, `"rmd_amount":6400`, `"rmd_name":"Meridian"`)
 	has(t, a.get("/api/reminders/4"), `"rmd_level":1`, `"rmd_amount":5800`)

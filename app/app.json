@@ -603,6 +603,21 @@
     },
     "dealings": {
       "": "-dea_id"
+    },
+    "teams": {
+      "": "tem_name"
+    },
+    "labels": {
+      "": "lbl_name"
+    },
+    "cycles": {
+      "": "-cyc_from"
+    },
+    "initiatives": {
+      "": "ini_date"
+    },
+    "milestones": {
+      "": "mls_date"
     }
   },
   "FeedbackWorkflows": {
@@ -627,7 +642,11 @@
     "inspection-sheet": "Checklist",
     "till-screen": "Till screen",
     "shift-detail": "Till session",
-    "till-report": "Till figures"
+    "till-report": "Till figures",
+    "team-detail": "Team page",
+    "cycle-detail": "Cycle",
+    "task-lanes": "Board of a team",
+    "road-map": "Roadmap"
   },
   "Aliases": {
     "/app/": "/opportunities",
@@ -841,6 +860,13 @@
           ]
         },
         {
+          "Field": "tsk_stage",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
           "Field": "tsk_amount",
           "Op": "present"
         },
@@ -860,6 +886,146 @@
             "Paid",
             "Credited"
           ]
+        }
+      ],
+      "team_work": [
+        {
+          "Field": "tsk_tem_fk",
+          "Op": "present"
+        }
+      ],
+      "triage": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "Triage"
+          ]
+        }
+      ],
+      "backlog": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "Backlog"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "To do",
+            "In progress",
+            "Review"
+          ]
+        }
+      ],
+      "doing": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "In progress",
+            "Review"
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_blocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ],
+      "cancelled": [
+        {
+          "Field": "tsk_stage",
+          "Op": "eq",
+          "Values": [
+            "Cancelled"
+          ]
+        }
+      ],
+      "untaken": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_usr_owner_fk",
+          "Op": "missing"
+        }
+      ],
+      "undated": [
+        {
+          "Field": "tsk_done",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "tsk_dueDate",
+          "Op": "missing"
         }
       ]
     },
@@ -3532,6 +3698,45 @@
           "Values": [
             "Active",
             "On hold"
+          ]
+        }
+      ],
+      "at_risk": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active",
+            "On hold"
+          ]
+        },
+        {
+          "Field": "prj_health",
+          "Op": "eq",
+          "Values": [
+            "At risk",
+            "Off track"
+          ]
+        }
+      ],
+      "quiet": [
+        {
+          "Field": "prj_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        },
+        {
+          "Field": "prj_health",
+          "Op": "present"
+        },
+        {
+          "Field": "prj_reported",
+          "Op": "lt",
+          "Values": [
+            "last13days"
           ]
         }
       ]
@@ -7675,6 +7880,191 @@
           "Op": "eq",
           "Values": [
             "Done"
+          ]
+        }
+      ]
+    },
+    "teams": {
+      "active": [
+        {
+          "Field": "tem_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "cycling": [
+        {
+          "Field": "tem_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tem_weeks",
+          "Op": "present"
+        }
+      ]
+    },
+    "team_members": {
+      "here": [
+        {
+          "Field": "tmb_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "states": {
+      "used": [
+        {
+          "Field": "tst_used",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "labels": {
+      "used": [
+        {
+          "Field": "lbl_used",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "cycles": {
+      "open": [
+        {
+          "Field": "cyc_closed",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "cyc_closed",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "over": [
+        {
+          "Field": "cyc_closed",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "cyc_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "running": [
+        {
+          "Field": "cyc_closed",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "cyc_from",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "milestones": {
+      "open": [
+        {
+          "Field": "mls_reached",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "reached": [
+        {
+          "Field": "mls_reached",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "mls_reached",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "mls_date",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "initiatives": {
+      "open": [
+        {
+          "Field": "ini_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Active"
+          ]
+        }
+      ],
+      "active": [
+        {
+          "Field": "ini_status",
+          "Op": "eq",
+          "Values": [
+            "Active"
+          ]
+        }
+      ],
+      "completed": [
+        {
+          "Field": "ini_status",
+          "Op": "eq",
+          "Values": [
+            "Completed"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "ini_status",
+          "Op": "eq",
+          "Values": [
+            "Completed",
+            "Cancelled"
           ]
         }
       ]
@@ -12521,6 +12911,205 @@
       "Fields": [
         "dea_status",
         "dea_why"
+      ]
+    },
+    {
+      "Title": "Work in teams",
+      "Terms": [
+        "how do teams work",
+        "create a team",
+        "new team",
+        "team states"
+      ],
+      "Resource": "teams",
+      "Answer": "Open Teams and choose New team. A team has its own steps for work, its own cycles and its own backlog. A private team and its work are only visible to members.",
+      "ResultFields": [
+        "tem_name",
+        "tem_open"
+      ]
+    },
+    {
+      "Title": "Work in cycles",
+      "Terms": [
+        "cycle",
+        "cycles",
+        "sprint",
+        "sprints"
+      ],
+      "Resource": "cycles",
+      "Answer": "Set the weeks in a cycle on the page of a team. Cycles are then ready ahead of time. When one ends, its open tasks move to the next one and the cycle keeps what was finished.",
+      "ResultFields": [
+        "cyc_name",
+        "cyc_from",
+        "cyc_until"
+      ]
+    },
+    {
+      "Title": "Change several tasks with one key",
+      "Terms": [
+        "keyboard shortcuts for tasks",
+        "change many tasks",
+        "change status of tasks"
+      ],
+      "Resource": "teams",
+      "Answer": "Tick the tasks, or go to one with J and K. Then press S for the status, A for the person, P for the priority, L for labels, N for points, D for the day or Y for the cycle. Undo is in the message that follows.",
+      "ResultFields": [
+        "tem_name",
+        "tem_open"
+      ]
+    },
+    {
+      "Title": "Plan milestones and initiatives",
+      "Terms": [
+        "project milestones",
+        "roadmap",
+        "initiative",
+        "initiatives"
+      ],
+      "Resource": "projects",
+      "Answer": "Milestones are days on the timeline of a project. An initiative brings several projects together. The roadmap shows both.",
+      "ResultFields": [
+        "prj_name",
+        "prj_end"
+      ]
+    },
+    {
+      "Title": "Accept new work for a team",
+      "Terms": [
+        "accept_work",
+        "accept new work",
+        "work in triage"
+      ],
+      "Tool": "act_accept_work",
+      "Answer": "Open the triage of your team and choose Accept,. The task goes to the first planned step. On a list you can do it for several tasks at once.",
+      "Link": "/teams",
+      "Fields": [
+        "tsk_stage"
+      ]
+    },
+    {
+      "Title": "Keep new work for later",
+      "Terms": [
+        "later_work",
+        "keep new work for later",
+        "triage not now"
+      ],
+      "Tool": "act_later_work",
+      "Answer": "Choose Not now, or press B. The task goes to the backlog of the team.",
+      "Link": "/teams",
+      "Fields": [
+        "tsk_stage"
+      ]
+    },
+    {
+      "Title": "Decline new work",
+      "Terms": [
+        "decline_work",
+        "decline new work",
+        "triage decline"
+      ],
+      "Tool": "act_decline_work",
+      "Answer": "Choose Decline, or press R. The task is closed as cancelled, and the person who asked can see that.",
+      "Link": "/teams",
+      "Fields": [
+        "tsk_stage"
+      ]
+    },
+    {
+      "Title": "Cancel a task",
+      "Terms": [
+        "cancel_task",
+        "cancel a task",
+        "task no longer needed"
+      ],
+      "Tool": "act_cancel_task",
+      "Answer": "Choose Cancel task. It leaves the open work and does not count as finished.",
+      "Link": "/tasks",
+      "Fields": [
+        "tsk_stage"
+      ]
+    },
+    {
+      "Title": "Open a finished task again",
+      "Terms": [
+        "reopen_task",
+        "open a finished task again",
+        "reopen a task"
+      ],
+      "Tool": "act_reopen_task",
+      "Answer": "Choose Open again on a task that is done or cancelled.",
+      "Link": "/tasks?scope=done",
+      "Fields": [
+        "tsk_done"
+      ]
+    },
+    {
+      "Title": "End a cycle",
+      "Terms": [
+        "end_cycle",
+        "end a cycle",
+        "close the sprint"
+      ],
+      "Tool": "act_end_cycle",
+      "Answer": "A cycle ends by itself after its last day. To end it sooner, open the cycle and choose End the cycle. Open tasks move to the next one.",
+      "Link": "/cycles?scope=open",
+      "Fields": [
+        "cyc_closed"
+      ]
+    },
+    {
+      "Title": "Mark a milestone as reached",
+      "Terms": [
+        "reach_milestone",
+        "mark a milestone as reached",
+        "project milestone reached"
+      ],
+      "Tool": "act_reach_milestone",
+      "Answer": "Open the project and tick the milestone, or choose Reached.",
+      "Link": "/milestones?scope=open",
+      "Fields": [
+        "mls_reached"
+      ]
+    },
+    {
+      "Title": "A milestone was not reached after all",
+      "Terms": [
+        "reopen_milestone",
+        "milestone was not reached after all"
+      ],
+      "Tool": "act_reopen_milestone",
+      "Answer": "Open the milestone and choose Not reached yet.",
+      "Link": "/milestones?scope=reached",
+      "Fields": [
+        "mls_reached"
+      ]
+    },
+    {
+      "Title": "Report on a project",
+      "Terms": [
+        "report_project",
+        "report on a project",
+        "write a project update"
+      ],
+      "Tool": "act_report_project",
+      "Answer": "Open the project and choose Write an update. Say whether it is on track and what comes next. The list of projects and the roadmap show the last one.",
+      "Link": "/projects?scope=open",
+      "Fields": [
+        "prj_health"
+      ]
+    },
+    {
+      "Title": "Report on an initiative",
+      "Terms": [
+        "report_initiative",
+        "report on an initiative",
+        "write an initiative update"
+      ],
+      "Tool": "act_report_initiative",
+      "Answer": "Open the initiative and choose Write an update.",
+      "Link": "/initiatives?scope=open",
+      "Fields": [
+        "ini_health"
       ]
     }
   ],
@@ -18424,6 +19013,118 @@
         "dea_status": "Declined",
         "dea_usr_taken_fk": "$me"
       }
+    },
+    "accept_work": {
+      "Label": "Accept",
+      "Description": "The team takes this work. It goes to the first planned step.",
+      "Resource": "tasks",
+      "Scope": "triage",
+      "Refusal": "This task is not waiting in triage.",
+      "Set": {
+        "tsk_stage": "To do"
+      },
+      "Batch": true
+    },
+    "later_work": {
+      "Label": "Not now",
+      "Description": "Keep it in the backlog until the team plans it.",
+      "Resource": "tasks",
+      "Scope": "triage",
+      "Refusal": "This task is not waiting in triage.",
+      "Set": {
+        "tsk_stage": "Backlog"
+      },
+      "Batch": true
+    },
+    "decline_work": {
+      "Label": "Decline",
+      "Description": "The team will not do this. The task is closed as cancelled.",
+      "Resource": "tasks",
+      "Scope": "triage",
+      "Refusal": "This task is not waiting in triage.",
+      "Set": {
+        "tsk_stage": "Cancelled"
+      },
+      "Batch": true
+    },
+    "cancel_task": {
+      "Label": "Cancel task",
+      "Description": "Nobody will do this any more. It does not count as finished work.",
+      "Resource": "tasks",
+      "Scope": "open",
+      "Set": {
+        "tsk_stage": "Cancelled"
+      },
+      "Batch": true
+    },
+    "reopen_task": {
+      "Label": "Open again",
+      "Description": "Put a finished or cancelled task back on the list.",
+      "Resource": "tasks",
+      "Scope": "done",
+      "Set": {
+        "tsk_done": false
+      }
+    },
+    "end_cycle": {
+      "Label": "End the cycle",
+      "Description": "Keep what was finished, and move the open tasks to the next cycle.",
+      "Resource": "cycles",
+      "Scope": "running",
+      "Refusal": "Only a cycle that has started and is not over yet can end.",
+      "Set": {
+        "cyc_closed": true
+      }
+    },
+    "reach_milestone": {
+      "Label": "Reached",
+      "Description": "Mark this milestone as reached.",
+      "Resource": "milestones",
+      "Scope": "open",
+      "Set": {
+        "mls_reached": true
+      }
+    },
+    "reopen_milestone": {
+      "Label": "Not reached yet",
+      "Description": "The milestone is not there after all.",
+      "Resource": "milestones",
+      "Scope": "reached",
+      "Set": {
+        "mls_reached": false
+      }
+    },
+    "report_project": {
+      "Label": "Write an update",
+      "Description": "Tell everyone how the project stands. The health shows in the list and on the roadmap.",
+      "Resource": "projects",
+      "Scope": "open",
+      "Inputs": [
+        "pup_health",
+        "pup_text"
+      ],
+      "Creates": {
+        "Create": "project_updates",
+        "Values": {
+          "pup_prj_fk": "$prj_id"
+        }
+      }
+    },
+    "report_initiative": {
+      "Label": "Write an update",
+      "Description": "Tell everyone how the initiative stands.",
+      "Resource": "initiatives",
+      "Scope": "open",
+      "Inputs": [
+        "pup_health",
+        "pup_text"
+      ],
+      "Creates": {
+        "Create": "project_updates",
+        "Values": {
+          "pup_ini_fk": "$ini_id"
+        }
+      }
     }
   },
   "Policies": {
@@ -18436,7 +19137,12 @@
         "leads": "led_usr_owner_fk"
       },
       "Shared": [
-        "users"
+        "users",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles"
       ],
       "Actions": [
         "complete_task",
@@ -18449,7 +19155,9 @@
         "qualify_lead",
         "convert_lead",
         "drop_lead",
-        "reopen_lead"
+        "reopen_lead",
+        "cancel_task",
+        "reopen_task"
       ],
       "Reports": [
         "pipeline"
@@ -18459,7 +19167,16 @@
         "accounts",
         "contacts",
         "leads"
-      ]
+      ],
+      "Inside": [
+        "tasks"
+      ],
+      "Near": {
+        "tasks": {
+          "Field": "tsk_usr_asked_fk",
+          "Reach": "self"
+        }
+      }
     },
     "manager": {
       "Owner": {
@@ -18470,7 +19187,12 @@
         "leads": "led_usr_owner_fk"
       },
       "Shared": [
-        "users"
+        "users",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles"
       ],
       "Actions": [
         "complete_task",
@@ -18483,7 +19205,9 @@
         "qualify_lead",
         "convert_lead",
         "drop_lead",
-        "reopen_lead"
+        "reopen_lead",
+        "cancel_task",
+        "reopen_task"
       ],
       "Reports": [
         "pipeline",
@@ -18494,7 +19218,16 @@
         "accounts",
         "contacts",
         "leads"
-      ]
+      ],
+      "Inside": [
+        "tasks"
+      ],
+      "Near": {
+        "tasks": {
+          "Field": "tsk_usr_asked_fk",
+          "Reach": "self"
+        }
+      }
     },
     "success": {
       "Owner": {
@@ -18502,11 +19235,18 @@
         "tasks": "tsk_usr_owner_fk"
       },
       "Shared": [
-        "users"
+        "users",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles"
       ],
       "Actions": [
         "accept_handoff",
-        "complete_task"
+        "complete_task",
+        "cancel_task",
+        "reopen_task"
       ],
       "Reports": [
         "renewals"
@@ -18522,7 +19262,16 @@
       },
       "Notes": [
         "accounts"
-      ]
+      ],
+      "Inside": [
+        "tasks"
+      ],
+      "Near": {
+        "tasks": {
+          "Field": "tsk_usr_asked_fk",
+          "Reach": "self"
+        }
+      }
     },
     "executive": {
       "Shared": [
@@ -18544,11 +19293,25 @@
         "tasks": "tsk_usr_owner_fk"
       },
       "Shared": [
-        "users"
+        "users",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles"
       ],
       "Reports": [
         "pipeline"
-      ]
+      ],
+      "Inside": [
+        "tasks"
+      ],
+      "Near": {
+        "tasks": {
+          "Field": "tsk_usr_asked_fk",
+          "Reach": "self"
+        }
+      }
     },
     "fulfillment": {
       "Home": "home",
@@ -18874,7 +19637,13 @@
         "rates",
         "currency_days",
         "revaluations",
-        "dealings"
+        "dealings",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones"
       ],
       "Actions": [
         "collect_invoice",
@@ -19146,7 +19915,7 @@
         "sales"
       ],
       "Only": {
-        "tasks": "project_work"
+        "tasks": "project_work team_work"
       },
       "Figures": {
         "sales": "",
@@ -19362,7 +20131,13 @@
         "price_lists",
         "prices",
         "customer_groups",
-        "dealings"
+        "dealings",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones"
       ],
       "Actions": [
         "send_quote",
@@ -19392,7 +20167,9 @@
         "date_order",
         "settle_notice",
         "take_dealing",
-        "decline_dealing"
+        "decline_dealing",
+        "cancel_task",
+        "reopen_task"
       ],
       "Reports": [
         "pipeline",
@@ -19530,10 +20307,18 @@
         "projects",
         "tasks",
         "products",
-        "accounts"
+        "accounts",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones",
+        "initiatives",
+        "project_updates"
       ],
       "Only": {
-        "tasks": "project_work"
+        "tasks": "project_work team_work"
       },
       "Hidden": {
         "projects": [
@@ -19612,7 +20397,17 @@
       },
       "Actions": [
         "log_time",
-        "complete_task"
+        "complete_task",
+        "accept_work",
+        "later_work",
+        "decline_work",
+        "cancel_task",
+        "reopen_task",
+        "end_cycle",
+        "reach_milestone",
+        "reopen_milestone",
+        "report_project",
+        "report_initiative"
       ],
       "Pages": [
         "home",
@@ -19623,15 +20418,32 @@
         "time",
         "search",
         "create",
-        "accounts"
+        "accounts",
+        "teams",
+        "cycles",
+        "labels",
+        "roadmap",
+        "initiatives",
+        "milestones"
       ],
       "Create": [
         "time",
-        "tasks"
+        "tasks",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "milestones"
       ],
       "Edit": [
         "time",
-        "tasks"
+        "tasks",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones"
       ],
       "Near": {
         "time": {
@@ -19672,7 +20484,15 @@
         "bill_parts",
         "issues",
         "equipment",
-        "service_levels"
+        "service_levels",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones",
+        "initiatives",
+        "project_updates"
       ],
       "Actions": [
         "activate_project",
@@ -19685,7 +20505,17 @@
         "log_time",
         "complete_task",
         "log_issue_time",
-        "bill_issue"
+        "bill_issue",
+        "accept_work",
+        "later_work",
+        "decline_work",
+        "cancel_task",
+        "reopen_task",
+        "end_cycle",
+        "reach_milestone",
+        "reopen_milestone",
+        "report_project",
+        "report_initiative"
       ],
       "Pages": [
         "home",
@@ -19701,21 +20531,40 @@
         "import",
         "schedules",
         "issues",
-        "accounts"
+        "accounts",
+        "teams",
+        "cycles",
+        "labels",
+        "roadmap",
+        "initiatives",
+        "milestones"
       ],
       "Create": [
         "projects",
         "time",
         "tasks",
-        "issues"
+        "issues",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "milestones",
+        "initiatives"
       ],
       "Edit": [
         "projects",
         "time",
-        "tasks"
+        "tasks",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones",
+        "initiatives"
       ],
       "Only": {
-        "tasks": "project_work"
+        "tasks": "project_work team_work"
       },
       "Hidden": {
         "products": [
@@ -19775,7 +20624,13 @@
         "recalls",
         "recall_notices",
         "suppliers",
-        "works"
+        "works",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones"
       ],
       "Owner": {
         "tasks": "tsk_usr_owner_fk"
@@ -19898,7 +20753,9 @@
         "complete_task",
         "report_problem",
         "settle_notice",
-        "mark_notice_sent"
+        "mark_notice_sent",
+        "cancel_task",
+        "reopen_task"
       ],
       "Pages": [
         "home",
@@ -19959,11 +20816,18 @@
         "time": {
           "Field": "tim_usr_fk",
           "Reach": "team"
+        },
+        "tasks": {
+          "Field": "tsk_usr_asked_fk",
+          "Reach": "self"
         }
       },
       "Notes": [
         "accounts",
         "contacts"
+      ],
+      "Inside": [
+        "tasks"
       ]
     },
     "production": {
@@ -20732,7 +21596,13 @@
         "pay_components",
         "salaries",
         "pay_runs",
-        "payslips"
+        "payslips",
+        "teams",
+        "team_members",
+        "states",
+        "labels",
+        "cycles",
+        "milestones"
       ],
       "Pages": [
         "home",
@@ -20764,7 +21634,7 @@
         "email_templates"
       ],
       "Only": {
-        "tasks": "project_work"
+        "tasks": "project_work team_work"
       },
       "Actions": [
         "start_employee",
@@ -27077,6 +27947,30 @@
           }
         }
       ]
+    },
+    "report_project_health": {
+      "Resource": "projects",
+      "On": "report_project",
+      "Steps": [
+        {
+          "Set": {
+            "prj_health": "$new.project_updates.pup_health",
+            "prj_reported": "$new.project_updates.pup_date"
+          }
+        }
+      ]
+    },
+    "report_initiative_health": {
+      "Resource": "initiatives",
+      "On": "report_initiative",
+      "Steps": [
+        {
+          "Set": {
+            "ini_health": "$new.project_updates.pup_health",
+            "ini_reported": "$new.project_updates.pup_date"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -28686,6 +29580,66 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_decline_dealing"
+    },
+    "accept_work": {
+      "question": "Accept new work for a team",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_accept_work"
+    },
+    "later_work": {
+      "question": "Keep new work for later",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_later_work"
+    },
+    "decline_work": {
+      "question": "Decline new work",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_decline_work"
+    },
+    "cancel_task": {
+      "question": "Cancel a task",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_cancel_task"
+    },
+    "reopen_task": {
+      "question": "Open a finished task again",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_reopen_task"
+    },
+    "end_cycle": {
+      "question": "End a cycle",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_end_cycle"
+    },
+    "reach_milestone": {
+      "question": "Mark a milestone as reached",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_reach_milestone"
+    },
+    "reopen_milestone": {
+      "question": "A milestone was not reached after all",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_reopen_milestone"
+    },
+    "report_project": {
+      "question": "Report on a project",
+      "role": "team",
+      "expect": "available",
+      "tool": "act_report_project"
+    },
+    "report_initiative": {
+      "question": "Report on an initiative",
+      "role": "project_manager",
+      "expect": "available",
+      "tool": "act_report_initiative"
     }
   },
   "Stewards": {
@@ -28915,6 +29869,7 @@
         "open",
         "today",
         "late",
+        "untaken",
         "done"
       ],
       "List": [
@@ -28922,35 +29877,73 @@
         "tsk_stage",
         "tsk_dueDate",
         "tsk_priority",
+        "tsk_labels",
         "tsk_usr_owner_fk"
       ],
       "Actions": [
         "accept_handoff",
+        "accept_work",
         "complete_task",
+        "later_work",
+        "decline_work",
+        "reopen_task",
+        "cancel_task",
         "log_time"
       ],
       "Inline": [
         "tsk_name",
+        "tsk_tst_fk",
         "tsk_stage",
         "tsk_dueDate",
         "tsk_priority",
         "tsk_usr_owner_fk",
+        "tsk_labels",
+        "tsk_points",
+        "tsk_cyc_fk",
+        "tsk_mls_fk",
+        "tsk_prj_fk",
+        "tsk_tem_fk",
+        "tsk_tsk_above_fk",
         "tsk_start",
         "tsk_estimate",
         "tsk_note"
       ],
       "Short": [
         "tsk_name",
-        "tsk_dueDate",
+        "tsk_tem_fk",
         "tsk_usr_owner_fk",
-        "tsk_priority"
+        "tsk_dueDate",
+        "tsk_priority",
+        "tsk_labels"
       ],
       "Unasked": [
-        "tsk_about"
+        "tsk_about",
+        "tsk_stage",
+        "tsk_tst_fk"
       ],
       "Later": [
         "tsk_done"
-      ]
+      ],
+      "Keys": {
+        "s": "tsk_tst_fk",
+        "a": "tsk_usr_owner_fk",
+        "p": "tsk_priority",
+        "l": "tsk_labels",
+        "n": "tsk_points",
+        "d": "tsk_dueDate",
+        "y": "tsk_cyc_fk",
+        "t": "tsk_tem_fk"
+      },
+      "Usual": {
+        "tsk_points": [
+          1,
+          2,
+          3,
+          5,
+          8,
+          13
+        ]
+      }
     },
     "accounts": {
       "Value": "acc_arr",
@@ -30167,6 +31160,7 @@
         "open",
         "active",
         "late",
+        "at_risk",
         "over_budget",
         "to_invoice",
         "completed"
@@ -30177,6 +31171,7 @@
         "prj_status",
         "prj_usr_owner_fk",
         "prj_end",
+        "prj_health",
         "prj_progress",
         "prj_hours",
         "prj_spent",
@@ -30193,6 +31188,7 @@
       "Party": "prj_acc_fk",
       "Actions": [
         "activate_project",
+        "report_project",
         "bill_project",
         "complete_project",
         "hold_project",
@@ -30206,7 +31202,9 @@
         "prj_end",
         "prj_budget_hours",
         "prj_budget",
-        "prj_note"
+        "prj_note",
+        "prj_tem_fk",
+        "prj_ini_fk"
       ],
       "Unasked": [
         "prj_status"
@@ -32218,6 +33216,205 @@
       "Actions": [
         "take_dealing",
         "decline_dealing"
+      ]
+    },
+    "teams": {
+      "Title": "tem_name",
+      "List": [
+        "tem_name",
+        "tem_usr_lead_fk",
+        "tem_open",
+        "tem_waiting",
+        "tem_weeks"
+      ],
+      "Views": [
+        "active"
+      ],
+      "Inline": [
+        "tem_name",
+        "tem_usr_lead_fk",
+        "tem_note",
+        "tem_weeks",
+        "tem_day",
+        "tem_gap",
+        "tem_ahead"
+      ],
+      "Short": [
+        "tem_name",
+        "tem_note",
+        "tem_usr_lead_fk",
+        "tem_private"
+      ],
+      "Quick": [
+        "tem_name"
+      ],
+      "Later": [
+        "tem_active"
+      ]
+    },
+    "team_members": {
+      "Named": "{tmb_usr_fk}",
+      "List": [
+        "tmb_usr_fk",
+        "tmb_tem_fk"
+      ],
+      "Inline": [
+        "tmb_active"
+      ]
+    },
+    "states": {
+      "Title": "tst_name",
+      "List": [
+        "tst_name",
+        "tst_kind",
+        "tst_tem_fk"
+      ],
+      "Inline": [
+        "tst_name",
+        "tst_kind",
+        "tst_place",
+        "tst_used"
+      ],
+      "Later": [
+        "tst_used"
+      ]
+    },
+    "labels": {
+      "Title": "lbl_name",
+      "List": [
+        "lbl_name",
+        "lbl_color",
+        "lbl_note",
+        "lbl_used"
+      ],
+      "Views": [
+        "used"
+      ],
+      "Inline": [
+        "lbl_name",
+        "lbl_color",
+        "lbl_note",
+        "lbl_used"
+      ],
+      "Quick": [
+        "lbl_name",
+        "lbl_color"
+      ],
+      "Later": [
+        "lbl_used"
+      ],
+      "Keys": {
+        "o": "lbl_color"
+      }
+    },
+    "task_ties": {
+      "Named": "{tre_tsk_from_fk}, {tre_tsk_to_fk}"
+    },
+    "cycles": {
+      "Title": "cyc_name",
+      "Due": "cyc_until",
+      "List": [
+        "cyc_name",
+        "cyc_tem_fk",
+        "cyc_from",
+        "cyc_until",
+        "cyc_count",
+        "cyc_done",
+        "cyc_moved"
+      ],
+      "Views": [
+        "open",
+        "closed"
+      ],
+      "Inline": [
+        "cyc_name",
+        "cyc_goal",
+        "cyc_from",
+        "cyc_until"
+      ],
+      "Actions": [
+        "end_cycle"
+      ]
+    },
+    "milestones": {
+      "Title": "mls_name",
+      "Due": "mls_date",
+      "List": [
+        "mls_name",
+        "mls_prj_fk",
+        "mls_date",
+        "mls_progress",
+        "mls_reached"
+      ],
+      "Views": [
+        "open",
+        "late",
+        "reached"
+      ],
+      "Inline": [
+        "mls_name",
+        "mls_date",
+        "mls_note"
+      ],
+      "Short": [
+        "mls_name",
+        "mls_prj_fk",
+        "mls_date",
+        "mls_note"
+      ],
+      "Later": [
+        "mls_reached"
+      ],
+      "Actions": [
+        "reach_milestone",
+        "reopen_milestone"
+      ]
+    },
+    "initiatives": {
+      "Title": "ini_name",
+      "State": "ini_status",
+      "Due": "ini_date",
+      "List": [
+        "ini_name",
+        "ini_status",
+        "ini_health",
+        "ini_usr_owner_fk",
+        "ini_date",
+        "ini_progress"
+      ],
+      "Views": [
+        "open",
+        "active",
+        "completed"
+      ],
+      "Inline": [
+        "ini_name",
+        "ini_status",
+        "ini_usr_owner_fk",
+        "ini_date",
+        "ini_note"
+      ],
+      "Short": [
+        "ini_name",
+        "ini_note",
+        "ini_usr_owner_fk",
+        "ini_date"
+      ],
+      "Actions": [
+        "report_initiative"
+      ],
+      "Quick": [
+        "ini_name"
+      ]
+    },
+    "project_updates": {
+      "Named": "{pup_health}, {pup_date}",
+      "List": [
+        "pup_text",
+        "pup_health",
+        "pup_prj_fk",
+        "pup_usr_fk",
+        "pup_date"
       ]
     }
   },
@@ -36619,6 +37816,33 @@
         "Ahead": 2
       },
       {
+        "Name": "triage",
+        "Label": "New work for the team",
+        "Resource": "tasks",
+        "Scope": "triage",
+        "Actions": [
+          "accept_work",
+          "later_work",
+          "decline_work"
+        ],
+        "Roles": [
+          "project_manager",
+          "admin"
+        ],
+        "Detail": "tsk_tem_fk"
+      },
+      {
+        "Name": "projects_quiet",
+        "Label": "Projects without an update",
+        "Resource": "projects",
+        "Scope": "quiet",
+        "Actions": [
+          "report_project"
+        ],
+        "Owner": "prj_usr_owner_fk",
+        "Detail": "prj_acc_fk"
+      },
+      {
         "Name": "handoffs",
         "Label": "Handoffs to accept",
         "Resource": "tasks",
@@ -38216,7 +39440,8 @@
       "expense_claims": "exc_usr_own_fk",
       "leave": "lea_usr_own_fk",
       "timesheets": "tms_usr_fk",
-      "quote_requests": "rfq_usr_fk"
+      "quote_requests": "rfq_usr_fk",
+      "initiatives": "ini_usr_owner_fk"
     }
   },
   "Files": {
@@ -38845,6 +40070,18 @@
           "people"
         ],
         "Result": "/timesheets?scope=this_week"
+      },
+      "cycles_over": {
+        "Label": "End of a cycle",
+        "Description": "Closes a cycle on the day after its last one, moves open tasks to the next cycle and prepares a new one.",
+        "Resource": "cycles",
+        "Scope": "over",
+        "Do": "end_cycle",
+        "Every": "day",
+        "Roles": [
+          "project_manager"
+        ],
+        "Result": "/teams"
       }
     }
   },
@@ -38859,7 +40096,14 @@
     "projects": {
       "Start": "prj_start",
       "End": "prj_end",
-      "Done": "closed"
+      "Done": "closed",
+      "Marks": {
+        "Resource": "milestones",
+        "Link": "mls_prj_fk",
+        "Date": "mls_date",
+        "Done": "reached"
+      },
+      "Group": "prj_ini_fk"
     },
     "works": {
       "Start": "wor_start",
@@ -39907,6 +41151,148 @@
           }
         }
       ]
+    }
+  },
+  "Stages": {
+    "tasks": {
+      "State": "tsk_tst_fk",
+      "Stage": "tsk_stage",
+      "Group": "tsk_tem_fk",
+      "Of": "tst_tem_fk",
+      "Name": "tst_name",
+      "Kind": "tst_kind",
+      "Order": "tst_place",
+      "Done": "tsk_done",
+      "Finished": [
+        "Done",
+        "Cancelled"
+      ],
+      "Opens": "To do",
+      "Started": "tsk_begun",
+      "Active": [
+        "In progress",
+        "Review"
+      ],
+      "Ended": "tsk_ended",
+      "Outside": {
+        "Flag": "tem_triage",
+        "Kind": "Triage",
+        "Owner": "tsk_usr_owner_fk"
+      },
+      "First": [
+        {
+          "Name": "Triage",
+          "Kind": "Triage"
+        },
+        {
+          "Name": "Backlog",
+          "Kind": "Backlog"
+        },
+        {
+          "Name": "To do",
+          "Kind": "To do"
+        },
+        {
+          "Name": "In progress",
+          "Kind": "In progress"
+        },
+        {
+          "Name": "Review",
+          "Kind": "Review"
+        },
+        {
+          "Name": "Done",
+          "Kind": "Done"
+        },
+        {
+          "Name": "Cancelled",
+          "Kind": "Cancelled"
+        }
+      ]
+    }
+  },
+  "Circles": {
+    "teams": {
+      "Private": "tem_private",
+      "Members": "team_members",
+      "Of": "tmb_tem_fk",
+      "Who": "tmb_usr_fk",
+      "Active": "tmb_active",
+      "Records": {
+        "states": "tst_tem_fk",
+        "tasks": "tsk_tem_fk",
+        "cycles": "cyc_tem_fk"
+      },
+      "Creator": true
+    }
+  },
+  "Relations": {
+    "tasks": {
+      "List": "task_ties",
+      "From": "tre_tsk_from_fk",
+      "To": "tre_tsk_to_fk",
+      "Kind": "tre_kind",
+      "Blocked": "tsk_blocked",
+      "Done": "tsk_done",
+      "Kinds": [
+        {
+          "Name": "Blocks",
+          "Inverse": "Blocked by",
+          "Straight": true,
+          "Holds": true
+        },
+        {
+          "Name": "Duplicate of",
+          "Inverse": "Duplicated by",
+          "Straight": true,
+          "Stage": "Cancelled"
+        },
+        {
+          "Name": "Related to"
+        }
+      ]
+    }
+  },
+  "Trees": {
+    "tasks": {
+      "Parent": "tsk_tsk_above_fk",
+      "Upward": "tem_up",
+      "Downward": "tem_down",
+      "Same": [
+        "tsk_tem_fk",
+        "tsk_prj_fk",
+        "tsk_cyc_fk",
+        "tsk_mls_fk"
+      ]
+    }
+  },
+  "Rounds": {
+    "cycles": {
+      "Group": "cyc_tem_fk",
+      "Number": "cyc_number",
+      "Name": "cyc_name",
+      "From": "cyc_from",
+      "Until": "cyc_until",
+      "Closed": "cyc_closed",
+      "Weeks": "tem_weeks",
+      "Day": "tem_day",
+      "Gap": "tem_gap",
+      "Ahead": "tem_ahead",
+      "Work": "tasks",
+      "Link": "tsk_cyc_fk",
+      "Stay": [
+        "Triage",
+        "Backlog"
+      ],
+      "Points": "tsk_points",
+      "Totals": {
+        "Count": "cyc_count",
+        "Done": "cyc_done",
+        "Moved": "cyc_moved",
+        "Points": "cyc_points",
+        "DonePoints": "cyc_points_done",
+        "MovedPoints": "cyc_points_moved"
+      }
     }
   }
 }

@@ -1,5 +1,5 @@
 {{if .onHold}}<span>On hold</span>{{else}}<div class="milestone">
-<a data-open class="related" href="/tasks/{{tsk_id}}">{{tsk_name}} · {{if .tsk_done}}Done{{else}}Due {{date .tsk_dueDate}}{{end}}</a>
+<a data-open class="related" href="/tasks/{{tsk_id}}">{{tsk_name}} · {{if .tsk_done}}Done{{else}}{{with .tsk_dueDate}}Due {{date .}}{{end}}{{end}}</a>
 {{if eq .tsk_handoff "accepted"}}<p>Accepted by {{.links.tsk_usr_success_fk.usr_name}} · {{date .tsk_acceptedAt}}</p>
 {{else}}<form class="mini" method="post" action="/api/actions/accept_handoff">
 <input type="hidden" name="id" value="{{tsk_id}}"><input type="hidden" name="version" value="{{tsk_version}}">

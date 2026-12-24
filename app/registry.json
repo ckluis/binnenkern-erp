@@ -790,8 +790,17 @@
         "name": "tsk_usr_owner_fk",
         "type": "integer",
         "label": "Owner",
-        "description": "Person who does the work.",
-        "default": "$me"
+        "description": "Person who does the work. Empty when nobody has taken it.",
+        "default": "$me",
+        "optional": true
+      },
+      {
+        "name": "tsk_usr_asked_fk",
+        "label": "Asked by",
+        "type": "integer",
+        "description": "Person who wrote the task down. They can keep reading it, whoever does the work.",
+        "default": "$me",
+        "optional": true
       },
       {
         "name": "tsk_start",
@@ -805,7 +814,8 @@
         "name": "tsk_dueDate",
         "type": "date",
         "label": "Due",
-        "description": "Calendar date the owner should complete this action."
+        "description": "Day it should be finished. Empty for work without a day.",
+        "optional": true
       },
       {
         "name": "tsk_tsk_after_fk",
@@ -844,11 +854,15 @@
         "name": "tsk_stage",
         "label": "Stage",
         "type": "string",
-        "description": "Where the work stands. Finished tasks count as done.",
+        "description": "Where the work stands. A task of a team shows the word the team uses for it.",
         "enum": [
+          "Triage",
+          "Backlog",
           "To do",
           "In progress",
-          "Review"
+          "Review",
+          "Done",
+          "Cancelled"
         ],
         "default": "To do"
       },
@@ -878,6 +892,95 @@
         "limit": 1000
       },
       {
+        "name": "tsk_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that does the work. Its states and cycles apply.",
+        "optional": true
+      },
+      {
+        "name": "tsk_tst_fk",
+        "label": "Status",
+        "type": "integer",
+        "description": "Step of the team where the work stands.",
+        "optional": true,
+        "fits": "used",
+        "agrees": {
+          "tsk_tem_fk": "tst_tem_fk"
+        }
+      },
+      {
+        "name": "tsk_labels",
+        "label": "Labels",
+        "type": "string",
+        "description": "What the task is about.",
+        "optional": true,
+        "many": "labels",
+        "fits": "used"
+      },
+      {
+        "name": "tsk_points",
+        "label": "Points",
+        "type": "number",
+        "description": "How large the work is, compared to other tasks.",
+        "optional": true,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "tsk_tsk_above_fk",
+        "label": "Part of",
+        "type": "integer",
+        "description": "Larger task this one belongs to.",
+        "optional": true,
+        "key": "above"
+      },
+      {
+        "name": "tsk_cyc_fk",
+        "label": "Cycle",
+        "type": "integer",
+        "description": "Cycle in which the team plans to do it.",
+        "optional": true,
+        "agrees": {
+          "tsk_tem_fk": "cyc_tem_fk"
+        },
+        "fits": "open"
+      },
+      {
+        "name": "tsk_mls_fk",
+        "label": "Milestone",
+        "type": "integer",
+        "description": "Milestone of the project it is needed for.",
+        "optional": true,
+        "agrees": {
+          "tsk_prj_fk": "mls_prj_fk"
+        }
+      },
+      {
+        "name": "tsk_blocked",
+        "label": "Blocked",
+        "type": "boolean",
+        "description": "Yes while another task has to be done first.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "tsk_begun",
+        "label": "Started on",
+        "type": "date",
+        "description": "Day the work first started.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsk_ended",
+        "label": "Finished on",
+        "type": "date",
+        "description": "Day the task was closed.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "tsk_hours",
         "label": "Hours",
         "type": "number",
@@ -897,7 +1000,7 @@
         "name": "tsk_finished",
         "label": "Finished",
         "type": "number",
-        "description": "1 once the task is done.",
+        "description": "1 once the task is closed.",
         "minimum": 0,
         "formula": "tsk_done * 1"
       },
@@ -962,6 +1065,704 @@
         "type": "integer",
         "label": "Version",
         "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      }
+    ]
+  },
+  {
+    "route": "teams",
+    "table": "team_tem",
+    "fields": [
+      {
+        "name": "tem_id",
+        "label": "Team ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tem_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tem_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call the team.",
+        "limit": 60,
+        "unique": true
+      },
+      {
+        "name": "tem_note",
+        "label": "What the team does",
+        "type": "string",
+        "description": "Helps others to know what to send here.",
+        "optional": true,
+        "limit": 1000
+      },
+      {
+        "name": "tem_usr_lead_fk",
+        "label": "Lead",
+        "type": "integer",
+        "description": "Person who looks after the plan of the team.",
+        "optional": true,
+        "default": "$me"
+      },
+      {
+        "name": "tem_private",
+        "label": "Private",
+        "type": "boolean",
+        "description": "Only members see the team and its work.",
+        "default": false
+      },
+      {
+        "name": "tem_triage",
+        "label": "New work waits in triage",
+        "type": "boolean",
+        "description": "Tasks from people outside the team wait until a member accepts them.",
+        "default": false
+      },
+      {
+        "name": "tem_up",
+        "label": "Finish the task above",
+        "type": "boolean",
+        "description": "A task is done when the last one below it is done.",
+        "default": false
+      },
+      {
+        "name": "tem_down",
+        "label": "Finish the tasks below",
+        "type": "boolean",
+        "description": "What is open below a task ends together with it.",
+        "default": false
+      },
+      {
+        "name": "tem_weeks",
+        "label": "Weeks in a cycle",
+        "type": "integer",
+        "description": "How long each cycle takes. Empty when the team does not work in cycles.",
+        "optional": true,
+        "minimum": 1,
+        "maximum": 8
+      },
+      {
+        "name": "tem_day",
+        "label": "Cycles start on",
+        "type": "string",
+        "description": "Day of the week on which a cycle begins.",
+        "enum": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "default": "Monday"
+      },
+      {
+        "name": "tem_gap",
+        "label": "Weeks between cycles",
+        "type": "integer",
+        "description": "Room between two cycles, for example to plan. Empty for none.",
+        "optional": true,
+        "minimum": 0,
+        "maximum": 4
+      },
+      {
+        "name": "tem_ahead",
+        "label": "Cycles planned ahead",
+        "type": "integer",
+        "description": "How many cycles are ready to be filled.",
+        "optional": true,
+        "minimum": 1,
+        "maximum": 6,
+        "default": 2
+      },
+      {
+        "name": "tem_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a team that no longer takes work.",
+        "default": true
+      },
+      {
+        "name": "tem_open",
+        "label": "Open tasks",
+        "type": "number",
+        "description": "Tasks of the team that are not finished.",
+        "minimum": 0,
+        "formula": "sum(tsk_open)"
+      },
+      {
+        "name": "tem_waiting",
+        "label": "In triage",
+        "type": "number",
+        "description": "Tasks that nobody accepted yet.",
+        "minimum": 0,
+        "formula": "sum(tsk_open, triage)"
+      }
+    ]
+  },
+  {
+    "route": "team_members",
+    "table": "team_member_tmb",
+    "fields": [
+      {
+        "name": "tmb_id",
+        "label": "Membership ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tmb_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tmb_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team the person belongs to."
+      },
+      {
+        "name": "tmb_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who belongs to the team.",
+        "within": [
+          "tmb_tem_fk"
+        ]
+      },
+      {
+        "name": "tmb_active",
+        "label": "In the team",
+        "type": "boolean",
+        "description": "No once somebody has left.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "states",
+    "table": "task_state_tst",
+    "fields": [
+      {
+        "name": "tst_id",
+        "label": "State ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tst_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tst_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the team calls this step.",
+        "limit": 40
+      },
+      {
+        "name": "tst_kind",
+        "label": "Counts as",
+        "type": "string",
+        "description": "What the step means to everybody else.",
+        "enum": [
+          "Triage",
+          "Backlog",
+          "To do",
+          "In progress",
+          "Review",
+          "Done",
+          "Cancelled"
+        ]
+      },
+      {
+        "name": "tst_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that works with this step."
+      },
+      {
+        "name": "tst_place",
+        "label": "Order",
+        "type": "integer",
+        "description": "Place among the steps that count as the same.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "tst_used",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a step that nobody should choose any more.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "labels",
+    "table": "label_lbl",
+    "fields": [
+      {
+        "name": "lbl_id",
+        "label": "Label ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lbl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lbl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Short word that says what a task is about.",
+        "limit": 40,
+        "unique": true
+      },
+      {
+        "name": "lbl_color",
+        "label": "Color",
+        "type": "string",
+        "description": "Color of the dot in lists.",
+        "enum": [
+          "Grey",
+          "Blue",
+          "Green",
+          "Amber",
+          "Red",
+          "Purple",
+          "Pink"
+        ],
+        "default": "Grey"
+      },
+      {
+        "name": "lbl_note",
+        "label": "Meaning",
+        "type": "string",
+        "description": "When to use this label.",
+        "optional": true,
+        "limit": 200
+      },
+      {
+        "name": "lbl_used",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a label that nobody should choose any more.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "task_ties",
+    "table": "task_relation_tre",
+    "fields": [
+      {
+        "name": "tre_id",
+        "label": "Relation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tre_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tre_tsk_from_fk",
+        "label": "Task",
+        "type": "integer",
+        "description": "Task the relation starts from."
+      },
+      {
+        "name": "tre_tsk_to_fk",
+        "label": "Other task",
+        "type": "integer",
+        "description": "Task it leads to."
+      },
+      {
+        "name": "tre_kind",
+        "label": "Relation",
+        "type": "string",
+        "description": "How the two belong together.",
+        "enum": [
+          "Blocks",
+          "Duplicate of",
+          "Related to"
+        ]
+      }
+    ]
+  },
+  {
+    "route": "cycles",
+    "table": "cycle_cyc",
+    "fields": [
+      {
+        "name": "cyc_id",
+        "label": "Cycle ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cyc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cyc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the cycle.",
+        "limit": 80
+      },
+      {
+        "name": "cyc_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that works in this cycle."
+      },
+      {
+        "name": "cyc_number",
+        "label": "Number",
+        "type": "integer",
+        "description": "Counts the cycles of the team.",
+        "minimum": 1
+      },
+      {
+        "name": "cyc_from",
+        "label": "Start",
+        "type": "date",
+        "description": "First day."
+      },
+      {
+        "name": "cyc_until",
+        "label": "End",
+        "type": "date",
+        "description": "Last day."
+      },
+      {
+        "name": "cyc_goal",
+        "label": "Goal",
+        "type": "string",
+        "description": "What should be there at the end.",
+        "optional": true,
+        "limit": 400
+      },
+      {
+        "name": "cyc_closed",
+        "label": "Ended",
+        "type": "boolean",
+        "description": "Yes once the cycle is over and open work has moved on.",
+        "default": false
+      },
+      {
+        "name": "cyc_count",
+        "label": "Tasks",
+        "type": "integer",
+        "description": "Tasks in the cycle when it ended.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cyc_done",
+        "label": "Finished",
+        "type": "integer",
+        "description": "Tasks that were finished when it ended.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cyc_moved",
+        "label": "Moved on",
+        "type": "integer",
+        "description": "Tasks that were still open and moved on.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cyc_points",
+        "label": "Points",
+        "type": "number",
+        "description": "Points in the cycle when it ended.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cyc_points_done",
+        "label": "Points finished",
+        "type": "number",
+        "description": "Points that were finished when it ended.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cyc_points_moved",
+        "label": "Points moved on",
+        "type": "number",
+        "description": "Points that moved on.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "milestones",
+    "table": "milestone_mls",
+    "fields": [
+      {
+        "name": "mls_id",
+        "label": "Milestone ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mls_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mls_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What is ready on that day.",
+        "limit": 120
+      },
+      {
+        "name": "mls_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the milestone belongs to.",
+        "key": "project"
+      },
+      {
+        "name": "mls_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day it should be reached.",
+        "optional": true
+      },
+      {
+        "name": "mls_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "How to tell that it is reached.",
+        "optional": true,
+        "limit": 1000
+      },
+      {
+        "name": "mls_reached",
+        "label": "Reached",
+        "type": "boolean",
+        "description": "Yes once it is there.",
+        "default": false
+      },
+      {
+        "name": "mls_finished",
+        "label": "Tasks done",
+        "type": "number",
+        "description": "Finished tasks for the milestone.",
+        "minimum": 0,
+        "formula": "sum(tsk_finished, finished)"
+      },
+      {
+        "name": "mls_left",
+        "label": "Tasks left",
+        "type": "number",
+        "description": "Tasks for the milestone that are not finished.",
+        "minimum": 0,
+        "formula": "sum(tsk_open)"
+      },
+      {
+        "name": "mls_progress",
+        "label": "Progress %",
+        "type": "number",
+        "description": "Share of its tasks that is done.",
+        "minimum": 0,
+        "formula": "ratio(mls_finished, mls_finished + mls_left) * 100"
+      }
+    ]
+  },
+  {
+    "route": "initiatives",
+    "table": "initiative_ini",
+    "fields": [
+      {
+        "name": "ini_id",
+        "label": "Initiative ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ini_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ini_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Goal that several projects work towards.",
+        "limit": 120
+      },
+      {
+        "name": "ini_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Planned until the first project starts.",
+        "enum": [
+          "Planned",
+          "Active",
+          "Completed",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "ini_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who answers for the goal.",
+        "default": "$me",
+        "key": "owner"
+      },
+      {
+        "name": "ini_date",
+        "label": "Target",
+        "type": "date",
+        "description": "Day the goal should be reached.",
+        "optional": true
+      },
+      {
+        "name": "ini_note",
+        "label": "Why and what",
+        "type": "string",
+        "description": "What changes for customers or for us when it is done.",
+        "optional": true,
+        "limit": 2000
+      },
+      {
+        "name": "ini_health",
+        "label": "Health",
+        "type": "string",
+        "description": "As the last update says.",
+        "enum": [
+          "On track",
+          "At risk",
+          "Off track"
+        ],
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ini_reported",
+        "label": "Last update",
+        "type": "date",
+        "description": "Day of the last update.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ini_finished",
+        "label": "Tasks done",
+        "type": "number",
+        "description": "Finished tasks in all its projects.",
+        "minimum": 0,
+        "formula": "sum(prj_finished)"
+      },
+      {
+        "name": "ini_left",
+        "label": "Tasks left",
+        "type": "number",
+        "description": "Open tasks in all its projects.",
+        "minimum": 0,
+        "formula": "sum(prj_left)"
+      },
+      {
+        "name": "ini_progress",
+        "label": "Progress %",
+        "type": "number",
+        "description": "Share of the tasks that is done.",
+        "minimum": 0,
+        "formula": "ratio(ini_finished, ini_finished + ini_left) * 100"
+      }
+    ]
+  },
+  {
+    "route": "project_updates",
+    "table": "project_update_pup",
+    "fields": [
+      {
+        "name": "pup_id",
+        "label": "Update ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pup_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pup_health",
+        "label": "Health",
+        "type": "string",
+        "description": "Whether the plan still holds.",
+        "enum": [
+          "On track",
+          "At risk",
+          "Off track"
+        ],
+        "default": "On track"
+      },
+      {
+        "name": "pup_text",
+        "label": "Update",
+        "type": "string",
+        "description": "What happened, what comes next and where help is needed.",
+        "limit": 4000
+      },
+      {
+        "name": "pup_prj_fk",
+        "label": "Project",
+        "type": "integer",
+        "description": "Project the update is about.",
+        "optional": true,
+        "key": "project"
+      },
+      {
+        "name": "pup_ini_fk",
+        "label": "Initiative",
+        "type": "integer",
+        "description": "Initiative the update is about.",
+        "optional": true
+      },
+      {
+        "name": "pup_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Who wrote it.",
+        "default": "$me",
+        "key": "author"
+      },
+      {
+        "name": "pup_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day it was written.",
+        "default": "$today"
       }
     ]
   },
@@ -14621,6 +15422,41 @@
         "limit": 1000
       },
       {
+        "name": "prj_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that does most of the work.",
+        "optional": true
+      },
+      {
+        "name": "prj_ini_fk",
+        "label": "Initiative",
+        "type": "integer",
+        "description": "Larger goal the project helps to reach.",
+        "optional": true
+      },
+      {
+        "name": "prj_health",
+        "label": "Health",
+        "type": "string",
+        "description": "As the last update says.",
+        "enum": [
+          "On track",
+          "At risk",
+          "Off track"
+        ],
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "prj_reported",
+        "label": "Last update",
+        "type": "date",
+        "description": "Day of the last update.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "prj_opp_fk",
         "label": "Deal",
         "type": "integer",
@@ -14759,7 +15595,7 @@
         "type": "number",
         "description": "Finished tasks of the project.",
         "minimum": 0,
-        "formula": "sum(tsk_finished)"
+        "formula": "sum(tsk_finished, finished)"
       },
       {
         "name": "prj_left",

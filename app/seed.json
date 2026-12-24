@@ -427,9 +427,11 @@
       "due": "2026-12-09",
       "priority": "Normal",
       "done": true,
-      "stage": "Review",
+      "stage": "Done",
       "estimate": 12,
-      "start": "2026-12-07"
+      "start": "2026-12-07",
+      "tem_fk": 2,
+      "tst_fk": 14
     },
     {
       "id": 221,
@@ -440,10 +442,12 @@
       "due": "2026-12-15",
       "priority": "Normal",
       "done": true,
-      "stage": "Review",
+      "stage": "Done",
       "estimate": 16,
       "after": 220,
-      "start": "2026-12-10"
+      "start": "2026-12-10",
+      "tem_fk": 2,
+      "tst_fk": 14
     },
     {
       "id": 222,
@@ -458,7 +462,10 @@
       "estimate": 40,
       "after": 221,
       "note": "Grind the old anchors flat and mark the rows. The forklift lane stays free.",
-      "start": "2026-12-16"
+      "start": "2026-12-16",
+      "tem_fk": 2,
+      "tst_fk": 12,
+      "mls_fk": 1
     },
     {
       "id": 223,
@@ -472,7 +479,10 @@
       "stage": "To do",
       "estimate": 72,
       "after": 222,
-      "start": "2026-12-28"
+      "start": "2026-12-28",
+      "tem_fk": 2,
+      "tst_fk": 11,
+      "mls_fk": 2
     },
     {
       "id": 224,
@@ -486,7 +496,10 @@
       "stage": "To do",
       "estimate": 12,
       "after": 223,
-      "start": "2027-01-18"
+      "start": "2027-01-18",
+      "tem_fk": 2,
+      "tst_fk": 11,
+      "mls_fk": 3
     },
     {
       "id": 225,
@@ -499,7 +512,10 @@
       "done": false,
       "stage": "To do",
       "estimate": 4,
-      "after": 224
+      "after": 224,
+      "tem_fk": 2,
+      "tst_fk": 11,
+      "mls_fk": 3
     },
     {
       "id": 230,
@@ -510,7 +526,7 @@
       "due": "2026-12-04",
       "priority": "Normal",
       "done": true,
-      "stage": "Review",
+      "stage": "Done",
       "estimate": 20,
       "start": "2026-11-30"
     },
@@ -565,7 +581,7 @@
       "due": "2026-12-08",
       "priority": "Normal",
       "done": true,
-      "stage": "Review",
+      "stage": "Done",
       "estimate": 18,
       "amount": 4000.0,
       "start": "2026-12-01"
@@ -594,7 +610,7 @@
       "due": "2026-12-02",
       "priority": "Normal",
       "done": true,
-      "stage": "Review",
+      "stage": "Done",
       "estimate": 18,
       "start": "2026-11-16"
     },
@@ -707,6 +723,405 @@
       "due": "2026-12-23",
       "priority": "High",
       "done": false
+    },
+    {
+      "id": 256,
+      "version": 1,
+      "name": "Alarms for the night shift",
+      "priority": "High",
+      "done": false,
+      "stage": "In progress",
+      "tem_fk": 1,
+      "tst_fk": 4,
+      "blocked": false,
+      "owner": 4,
+      "cyc_fk": 3,
+      "labels": "2,6",
+      "note": "When a cold room gets too warm, whoever is on duty hears about it within a minute, also when the office is empty.",
+      "begun": "2026-12-14",
+      "project": 2,
+      "mls_fk": 5,
+      "due": "2026-12-23"
+    },
+    {
+      "id": 257,
+      "version": 1,
+      "name": "Send an alarm by text message",
+      "priority": "High",
+      "done": true,
+      "stage": "Done",
+      "tem_fk": 1,
+      "tst_fk": 7,
+      "blocked": false,
+      "owner": 4,
+      "points": 3,
+      "cyc_fk": 3,
+      "labels": "2",
+      "above": 256,
+      "ended": "2026-12-16",
+      "begun": "2026-12-14",
+      "project": 2,
+      "mls_fk": 5
+    },
+    {
+      "id": 258,
+      "version": 1,
+      "name": "Call the second person after five minutes",
+      "priority": "High",
+      "done": false,
+      "stage": "Review",
+      "tem_fk": 1,
+      "tst_fk": 5,
+      "blocked": false,
+      "owner": 5,
+      "points": 5,
+      "cyc_fk": 3,
+      "labels": "2",
+      "above": 256,
+      "begun": "2026-12-17",
+      "project": 2,
+      "mls_fk": 5
+    },
+    {
+      "id": 259,
+      "version": 1,
+      "name": "Show who took the alarm",
+      "priority": "Normal",
+      "done": false,
+      "stage": "In progress",
+      "tem_fk": 1,
+      "tst_fk": 4,
+      "blocked": false,
+      "owner": 4,
+      "points": 3,
+      "cyc_fk": 3,
+      "labels": "2,5",
+      "above": 256,
+      "begun": "2026-12-21",
+      "project": 2,
+      "mls_fk": 5
+    },
+    {
+      "id": 260,
+      "version": 1,
+      "name": "Temperature jumps to zero when a sensor restarts",
+      "priority": "High",
+      "done": true,
+      "stage": "Done",
+      "tem_fk": 1,
+      "tst_fk": 7,
+      "blocked": false,
+      "owner": 5,
+      "points": 2,
+      "cyc_fk": 3,
+      "labels": "1,6",
+      "ended": "2026-12-17",
+      "begun": "2026-12-15"
+    },
+    {
+      "id": 261,
+      "version": 1,
+      "name": "Sign-in page is slow on old phones",
+      "priority": "Normal",
+      "done": true,
+      "stage": "Done",
+      "tem_fk": 1,
+      "tst_fk": 7,
+      "blocked": false,
+      "owner": 4,
+      "points": 2,
+      "cyc_fk": 3,
+      "labels": "1,5",
+      "ended": "2026-12-18",
+      "begun": "2026-12-17"
+    },
+    {
+      "id": 262,
+      "version": 1,
+      "name": "Export measurements to a spreadsheet",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Review",
+      "tem_fk": 1,
+      "tst_fk": 6,
+      "blocked": false,
+      "owner": 5,
+      "points": 3,
+      "cyc_fk": 3,
+      "labels": "2,4",
+      "begun": "2026-12-16"
+    },
+    {
+      "id": 263,
+      "version": 1,
+      "name": "Keep a year of measurements",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 1,
+      "tst_fk": 3,
+      "blocked": false,
+      "owner": 2,
+      "points": 5,
+      "cyc_fk": 3,
+      "labels": "3,6"
+    },
+    {
+      "id": 264,
+      "version": 1,
+      "name": "Chart shows the wrong hour after midnight",
+      "priority": "High",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 1,
+      "tst_fk": 3,
+      "blocked": false,
+      "owner": 4,
+      "points": 1,
+      "cyc_fk": 3,
+      "labels": "1"
+    },
+    {
+      "id": 265,
+      "version": 1,
+      "name": "Names for rooms instead of numbers",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 1,
+      "tst_fk": 3,
+      "blocked": false,
+      "points": 2,
+      "cyc_fk": 3,
+      "labels": "4"
+    },
+    {
+      "id": 266,
+      "version": 1,
+      "name": "Dark mode in the control room",
+      "priority": "Low",
+      "done": true,
+      "stage": "Done",
+      "tem_fk": 1,
+      "tst_fk": 7,
+      "blocked": false,
+      "owner": 2,
+      "points": 2,
+      "cyc_fk": 3,
+      "labels": "3",
+      "ended": "2026-12-21",
+      "begun": "2026-12-18"
+    },
+    {
+      "id": 267,
+      "version": 1,
+      "name": "Move the map to the new layout",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 1,
+      "tst_fk": 3,
+      "blocked": true,
+      "owner": 5,
+      "points": 8,
+      "cyc_fk": 4,
+      "labels": "3"
+    },
+    {
+      "id": 268,
+      "version": 1,
+      "name": "Agree on the new layout with the crew",
+      "priority": "Normal",
+      "done": false,
+      "stage": "In progress",
+      "tem_fk": 1,
+      "tst_fk": 4,
+      "blocked": false,
+      "owner": 2,
+      "points": 2,
+      "cyc_fk": 3,
+      "begun": "2026-12-21"
+    },
+    {
+      "id": 269,
+      "version": 1,
+      "name": "Battery warning a week ahead",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 1,
+      "tst_fk": 3,
+      "blocked": false,
+      "owner": 5,
+      "points": 3,
+      "cyc_fk": 4,
+      "labels": "2,6"
+    },
+    {
+      "id": 270,
+      "version": 1,
+      "name": "Several warehouses in one account",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Backlog",
+      "tem_fk": 1,
+      "tst_fk": 2,
+      "blocked": false,
+      "points": 13,
+      "labels": "2,4"
+    },
+    {
+      "id": 271,
+      "version": 1,
+      "name": "Print a report for the food inspection",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Backlog",
+      "tem_fk": 1,
+      "tst_fk": 2,
+      "blocked": false,
+      "points": 5,
+      "labels": "4"
+    },
+    {
+      "id": 272,
+      "version": 1,
+      "name": "Try voice messages for alarms",
+      "priority": "Low",
+      "done": false,
+      "stage": "Backlog",
+      "tem_fk": 1,
+      "tst_fk": 2,
+      "blocked": false,
+      "labels": "2"
+    },
+    {
+      "id": 273,
+      "version": 1,
+      "name": "Link the door sensors",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Backlog",
+      "tem_fk": 1,
+      "tst_fk": 2,
+      "blocked": false,
+      "owner": 2,
+      "points": 8,
+      "labels": "6"
+    },
+    {
+      "id": 274,
+      "version": 1,
+      "name": "App closes when the phone turns",
+      "priority": "High",
+      "done": false,
+      "stage": "Triage",
+      "tem_fk": 1,
+      "tst_fk": 1,
+      "blocked": false,
+      "labels": "1,5",
+      "note": "Seen twice on the phones of the crew at Lakeside."
+    },
+    {
+      "id": 275,
+      "version": 1,
+      "name": "Show the weather next to the room",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Triage",
+      "tem_fk": 1,
+      "tst_fk": 1,
+      "blocked": false
+    },
+    {
+      "id": 276,
+      "version": 1,
+      "name": "Alarm sound is too quiet in the loading bay",
+      "priority": "High",
+      "done": false,
+      "stage": "Triage",
+      "tem_fk": 1,
+      "tst_fk": 1,
+      "blocked": false,
+      "labels": "4"
+    },
+    {
+      "id": 277,
+      "version": 1,
+      "name": "Second app for visitors",
+      "priority": "Low",
+      "done": true,
+      "stage": "Cancelled",
+      "tem_fk": 1,
+      "tst_fk": 8,
+      "blocked": false,
+      "labels": "2",
+      "ended": "2026-12-15"
+    },
+    {
+      "id": 278,
+      "version": 1,
+      "name": "Alarm twice for the same room",
+      "priority": "Normal",
+      "done": true,
+      "stage": "Cancelled",
+      "tem_fk": 1,
+      "tst_fk": 8,
+      "blocked": false,
+      "owner": 4,
+      "labels": "1",
+      "ended": "2026-12-17"
+    },
+    {
+      "id": 285,
+      "version": 1,
+      "name": "Checklist for the van",
+      "priority": "Normal",
+      "done": false,
+      "stage": "Backlog",
+      "tem_fk": 2,
+      "tst_fk": 10,
+      "blocked": false,
+      "owner": 3
+    },
+    {
+      "id": 286,
+      "version": 1,
+      "name": "Order wider ramps",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 2,
+      "tst_fk": 11,
+      "blocked": false,
+      "owner": 3,
+      "due": "2026-12-29"
+    },
+    {
+      "id": 295,
+      "version": 1,
+      "name": "Plan pay for next year",
+      "priority": "High",
+      "done": false,
+      "stage": "In progress",
+      "tem_fk": 3,
+      "tst_fk": 19,
+      "blocked": false,
+      "owner": 1,
+      "begun": "2026-12-18",
+      "due": "2026-12-30"
+    },
+    {
+      "id": 296,
+      "version": 1,
+      "name": "Look for a second project manager",
+      "priority": "Normal",
+      "done": false,
+      "stage": "To do",
+      "tem_fk": 3,
+      "tst_fk": 18,
+      "blocked": false,
+      "owner": 2
     }
   ],
   "events": [
@@ -7254,7 +7669,11 @@
       "price": 128000.0,
       "budget_hours": 160,
       "budget": 88000.0,
-      "note": "Forty new racking bays and a second control licence. The hall stays open during the work, so noisy jobs happen before nine."
+      "note": "Forty new racking bays and a second control licence. The hall stays open during the work, so noisy jobs happen before nine.",
+      "ini_fk": 1,
+      "tem_fk": 2,
+      "health": "At risk",
+      "reported": "2026-12-18"
     },
     {
       "id": 2,
@@ -7273,7 +7692,11 @@
       "rhythm": "Every month",
       "budget_hours": 80,
       "budget": 9000.0,
-      "note": "Sensors in six cold rooms, with alarms to the night shift."
+      "note": "Sensors in six cold rooms, with alarms to the night shift.",
+      "ini_fk": 1,
+      "tem_fk": 1,
+      "health": "On track",
+      "reported": "2026-12-17"
     },
     {
       "id": 3,
@@ -15832,6 +16255,546 @@
       "date": "2026-11-30",
       "name": "Exchange rates",
       "status": "Posted"
+    }
+  ],
+  "teams": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Product",
+      "note": "Builds the control app and the sensors behind it. Send us bugs and wishes of customers.",
+      "usr_lead_fk": 2,
+      "private": false,
+      "triage": true,
+      "up": true,
+      "down": false,
+      "weeks": 2,
+      "day": "Monday",
+      "ahead": 2,
+      "active": true
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Installation",
+      "note": "Plans and does the work at the customer.",
+      "usr_lead_fk": 3,
+      "private": false,
+      "triage": false,
+      "up": false,
+      "down": false,
+      "day": "Monday",
+      "ahead": 2,
+      "active": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Leadership",
+      "note": "Hiring, prices and other things that are not ready to share.",
+      "usr_lead_fk": 1,
+      "private": true,
+      "triage": false,
+      "up": false,
+      "down": false,
+      "day": "Monday",
+      "ahead": 2,
+      "active": true
+    }
+  ],
+  "team_members": [
+    {
+      "id": 1,
+      "version": 1,
+      "tem_fk": 1,
+      "usr_fk": 2,
+      "active": true
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "tem_fk": 1,
+      "usr_fk": 4,
+      "active": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "tem_fk": 1,
+      "usr_fk": 5,
+      "active": true
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "tem_fk": 1,
+      "usr_fk": 1,
+      "active": true
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "tem_fk": 2,
+      "usr_fk": 3,
+      "active": true
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "tem_fk": 2,
+      "usr_fk": 2,
+      "active": true
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "tem_fk": 3,
+      "usr_fk": 1,
+      "active": true
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "tem_fk": 3,
+      "usr_fk": 2,
+      "active": true
+    }
+  ],
+  "states": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Triage",
+      "kind": "Triage",
+      "tem_fk": 1,
+      "place": 0,
+      "used": true
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Backlog",
+      "kind": "Backlog",
+      "tem_fk": 1,
+      "place": 1,
+      "used": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "To do",
+      "kind": "To do",
+      "tem_fk": 1,
+      "place": 2,
+      "used": true
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "In progress",
+      "kind": "In progress",
+      "tem_fk": 1,
+      "place": 3,
+      "used": true
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "In review",
+      "kind": "Review",
+      "tem_fk": 1,
+      "place": 4,
+      "used": true
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Ready to release",
+      "kind": "Review",
+      "tem_fk": 1,
+      "place": 5,
+      "used": true
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "name": "Done",
+      "kind": "Done",
+      "tem_fk": 1,
+      "place": 6,
+      "used": true
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "name": "Cancelled",
+      "kind": "Cancelled",
+      "tem_fk": 1,
+      "place": 7,
+      "used": true
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "name": "Triage",
+      "kind": "Triage",
+      "tem_fk": 2,
+      "place": 0,
+      "used": true
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "name": "Ideas",
+      "kind": "Backlog",
+      "tem_fk": 2,
+      "place": 1,
+      "used": true
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "name": "Planned",
+      "kind": "To do",
+      "tem_fk": 2,
+      "place": 2,
+      "used": true
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "name": "On site",
+      "kind": "In progress",
+      "tem_fk": 2,
+      "place": 3,
+      "used": true
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "name": "Handover",
+      "kind": "Review",
+      "tem_fk": 2,
+      "place": 4,
+      "used": true
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "name": "Done",
+      "kind": "Done",
+      "tem_fk": 2,
+      "place": 5,
+      "used": true
+    },
+    {
+      "id": 15,
+      "version": 1,
+      "name": "Cancelled",
+      "kind": "Cancelled",
+      "tem_fk": 2,
+      "place": 6,
+      "used": true
+    },
+    {
+      "id": 16,
+      "version": 1,
+      "name": "Triage",
+      "kind": "Triage",
+      "tem_fk": 3,
+      "place": 0,
+      "used": true
+    },
+    {
+      "id": 17,
+      "version": 1,
+      "name": "Backlog",
+      "kind": "Backlog",
+      "tem_fk": 3,
+      "place": 1,
+      "used": true
+    },
+    {
+      "id": 18,
+      "version": 1,
+      "name": "To do",
+      "kind": "To do",
+      "tem_fk": 3,
+      "place": 2,
+      "used": true
+    },
+    {
+      "id": 19,
+      "version": 1,
+      "name": "In progress",
+      "kind": "In progress",
+      "tem_fk": 3,
+      "place": 3,
+      "used": true
+    },
+    {
+      "id": 20,
+      "version": 1,
+      "name": "Review",
+      "kind": "Review",
+      "tem_fk": 3,
+      "place": 4,
+      "used": true
+    },
+    {
+      "id": 21,
+      "version": 1,
+      "name": "Done",
+      "kind": "Done",
+      "tem_fk": 3,
+      "place": 5,
+      "used": true
+    },
+    {
+      "id": 22,
+      "version": 1,
+      "name": "Cancelled",
+      "kind": "Cancelled",
+      "tem_fk": 3,
+      "place": 6,
+      "used": true
+    }
+  ],
+  "labels": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Bug",
+      "color": "Red",
+      "note": "Something does not work as it should.",
+      "used": true
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Feature",
+      "color": "Purple",
+      "used": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Improvement",
+      "color": "Blue",
+      "used": true
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Customer request",
+      "color": "Green",
+      "note": "A customer asked for it.",
+      "used": true
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Mobile",
+      "color": "Amber",
+      "used": true
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "name": "Sensors",
+      "color": "Grey",
+      "used": true
+    }
+  ],
+  "cycles": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Cycle 1",
+      "tem_fk": 1,
+      "number": 1,
+      "from": "2026-11-16",
+      "until": "2026-11-29",
+      "closed": true,
+      "count": 11,
+      "done": 8,
+      "moved": 3,
+      "points": 29,
+      "points_done": 20,
+      "points_moved": 9
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Cycle 2",
+      "tem_fk": 1,
+      "number": 2,
+      "from": "2026-11-30",
+      "until": "2026-12-13",
+      "closed": true,
+      "count": 12,
+      "done": 10,
+      "moved": 2,
+      "points": 31,
+      "points_done": 26,
+      "points_moved": 5
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Cycle 3",
+      "tem_fk": 1,
+      "number": 3,
+      "from": "2026-12-14",
+      "until": "2026-12-27",
+      "goal": "Alarms reach the night shift within a minute.",
+      "closed": false
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Cycle 4",
+      "tem_fk": 1,
+      "number": 4,
+      "from": "2026-12-28",
+      "until": "2027-01-10",
+      "closed": false
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Cycle 5",
+      "tem_fk": 1,
+      "number": 5,
+      "from": "2027-01-11",
+      "until": "2027-01-24",
+      "closed": false
+    }
+  ],
+  "initiatives": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Warehouses that run themselves",
+      "status": "Active",
+      "owner": 1,
+      "date": "2027-03-31",
+      "note": "Customers see every bay and every sensor in one place, and people walk less.",
+      "health": "On track",
+      "reported": "2026-12-18"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Service without surprises",
+      "status": "Planned",
+      "owner": 2,
+      "date": "2027-06-30",
+      "note": "We know about a fault before the customer calls."
+    }
+  ],
+  "milestones": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Floor ready",
+      "project": 1,
+      "date": "2026-12-23",
+      "reached": false
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Racking up",
+      "project": 1,
+      "date": "2027-01-15",
+      "reached": false,
+      "note": "All forty bays stand and are checked."
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Hand over",
+      "project": 1,
+      "date": "2027-01-29",
+      "reached": false
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "First two rooms measured",
+      "project": 2,
+      "date": "2026-12-11",
+      "reached": true
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Alarms live",
+      "project": 2,
+      "date": "2027-01-08",
+      "reached": false
+    }
+  ],
+  "project_updates": [
+    {
+      "id": 1,
+      "version": 1,
+      "health": "On track",
+      "text": "The layout is agreed and the material is on its way. Next week we prepare the floor.",
+      "project": 1,
+      "author": 2,
+      "date": "2026-12-11"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "health": "At risk",
+      "text": "The old anchors take longer to grind than planned, so the floor may be a day late. Sam gets a second machine on Monday. If that works, the racking still starts on 28 December.",
+      "project": 1,
+      "author": 2,
+      "date": "2026-12-18"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "health": "On track",
+      "text": "Two rooms are measured and the first sensor sends data. Alarms to the night shift are being tested this week.",
+      "project": 2,
+      "author": 1,
+      "date": "2026-12-17"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "health": "On track",
+      "text": "Both projects moved on this week. The one risk is the floor in Lakeside, which has a plan.",
+      "ini_fk": 1,
+      "author": 1,
+      "date": "2026-12-18"
+    }
+  ],
+  "task_ties": [
+    {
+      "id": 1,
+      "version": 1,
+      "tsk_from_fk": 268,
+      "tsk_to_fk": 267,
+      "kind": "Blocks"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "tsk_from_fk": 278,
+      "tsk_to_fk": 260,
+      "kind": "Duplicate of"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "tsk_from_fk": 258,
+      "tsk_to_fk": 259,
+      "kind": "Related to"
     }
   ]
 }

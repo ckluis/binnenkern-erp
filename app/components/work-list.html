@@ -1,0 +1,28 @@
+{{$team := index . "team"}}{{$by := or (index . "by") "state"}}{{$rows := .rows}}{{$new := or (index . "new") ""}}{{$keys := keys "tasks"}}
+<div class="worklist" data-collection data-keys="{{$keys}}">
+{{if eq $by "person"}}
+{{range orderBy (rows "users") "usr_name"}}{{$mine := where $rows "tsk_usr_owner_fk" "eq" .usr_id}}{{if $mine}}{{template "work-group" (dict "rows" $mine "put" (printf "tsk_usr_owner_fk=%v" .usr_id) "label" .usr_name "face" .usr_id "kind" "" "new" (iff $new (printf "%s&tsk_usr_owner_fk=%v" $new .usr_id) "") "team" $team)}}{{end}}{{end}}
+{{with where $rows "tsk_usr_owner_fk" "missing"}}{{template "work-group" (dict "rows" . "put" "tsk_usr_owner_fk=" "label" "Nobody yet" "face" 0 "kind" "" "new" "" "team" $team)}}{{end}}
+{{else if eq $by "priority"}}
+{{range words "High Normal Low"}}{{with where $rows "tsk_priority" "eq" .}}{{$p := (index . 0).tsk_priority}}{{template "work-group" (dict "rows" . "put" (printf "tsk_priority=%s" $p) "label" $p "kind" "" "new" (iff $new (printf "%s&tsk_priority=%s" $new $p) "") "team" $team)}}{{end}}{{end}}
+{{else if and (eq $by "state") $team}}
+{{range states "tasks" $team}}{{$s := .}}{{$here := where $rows "tsk_tst_fk" "eq" .tst_id}}{{if or $here (and $new (eq .tst_kind "To do" "In progress"))}}{{template "work-group" (dict "rows" $here "put" (printf "tsk_tst_fk=%v" .tst_id) "label" .tst_name "kind" .tst_kind "new" (iff (and $new (not (eq .tst_kind "Done" "Cancelled"))) (printf "%s&tsk_tst_fk=%v" $new .tst_id) "") "team" $team)}}{{end}}{{end}}
+{{with where $rows "tsk_tst_fk" "missing"}}{{template "work-group" (dict "rows" . "put" "" "label" "No status" "kind" "Backlog" "new" "" "team" $team)}}{{end}}
+{{else}}
+{{range list "Triage" "Backlog" "To do" "In progress" "Review" "Done" "Cancelled"}}{{$k := .}}{{with where $rows "tsk_stage" "eq" $k}}{{template "work-group" (dict "rows" . "put" (printf "tsk_stage=%s" $k) "label" $k "kind" $k "new" "" "team" $team)}}{{end}}{{end}}
+{{end}}
+{{if not $rows}}<p class="docempty">{{or (index . "empty") "Nothing here."}}</p>{{end}}
+{{template "list-selection" (dict "route" "tasks" "amount" "")}}</div>
+{{define "work-group"}}{{$g := .}}<section class="workgroup" {{with .put}}data-put="{{.}}" data-put-label="{{$g.label}}"{{end}} aria-label="{{.label}}">
+<header>{{if .kind}}{{template "state-mark" .kind}}{{else if ne (print (coalesce (index . "face") "x")) "x"}}{{template "face" (index . "face")}}{{else}}{{template "task-priority" .label}}{{end}}{{if or .kind (ne (print (coalesce (index . "face") "x")) "x")}}<h3>{{.label}}</h3>{{end}}<b>{{len .rows}}</b>{{$points := total .rows "tsk_points"}}{{if gt $points 0.0}}<small>{{plain $points}} points</small>{{end}}<div class="spacer"></div>{{if and .new (may "create" "tasks")}}<a data-open href="{{printf "/create?resource=tasks%s" .new}}" title="New task" aria-label="New task: {{.label}}">{{template "icon-add"}}</a>{{end}}</header>
+{{$shown := 0}}{{range $p := words "High Normal Low"}}{{range orderBy (where $g.rows "tsk_priority" "eq" $p) "tsk_dueDate"}}{{if lt $shown 100}}{{$shown = position $shown}}{{template "work-row" (dict "task" . "team" $g.team)}}{{end}}{{end}}{{end}}
+{{if gt (len .rows) 100}}<p class="nil">First 100 shown. <a href="/tasks{{with .team}}?where=tsk_tem_fk:eq:{{.}}{{end}}">See all</a></p>{{end}}</section>{{end}}
+{{define "work-row"}}{{$t := .task}}{{$team := .team}}<div class="workrow{{if $t.tsk_done}} finished{{end}}" data-key="{{$t.tsk_id}}" draggable="true">
+<input type="checkbox" data-pick value="{{$t.tsk_id}}:{{$t.tsk_version}}" data-runs="{{runs "tasks" $t.tsk_id}}" aria-label="Select TSK-{{$t.tsk_id}}">
+<button type="button" class="bare" data-key-for="tsk_priority" aria-label="Priority: {{$t.tsk_priority}}">{{template "task-priority" $t.tsk_priority}}</button>
+<span class="docnum">TSK-{{$t.tsk_id}}</span>
+<button type="button" class="bare" data-key-for="tsk_tst_fk" aria-label="Status: {{$t.tsk_stage}}">{{template "state-mark" $t.tsk_stage}}</button>
+<a class="worktitle" data-open href="/tasks/{{$t.tsk_id}}"><span>{{$t.tsk_name}}</span>{{with $t.tsk_tsk_above_fk}}<small>{{recordTitle "tasks" .}}</small>{{end}}</a>
+{{if and $t.tsk_blocked (not $t.tsk_done)}}<span class="chip stuck">Blocked</span>{{end}}<span class="workinfo">{{template "task-labels" $t.tsk_labels}}{{if and $t.tsk_tem_fk (not $team)}}<span class="chip">{{recordTitle "teams" $t.tsk_tem_fk}}</span>{{end}}{{with $t.tsk_prj_fk}}<span class="chip wideonly">{{recordTitle "projects" .}}</span>{{end}}</span>
+{{if $t.tsk_dueDate}}<small class="workdue">{{template "task-due" $t}}</small>{{end}}{{with $t.tsk_points}}<span class="points" title="{{plain .}} points">{{plain .}}</span>{{end}}
+<button type="button" class="bare" data-key-for="tsk_usr_owner_fk" aria-label="Person: {{with $t.tsk_usr_owner_fk}}{{recordTitle "users" .}}{{else}}nobody yet{{end}}">{{template "face" $t.tsk_usr_owner_fk}}</button></div>{{end}}

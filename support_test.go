@@ -188,14 +188,18 @@ func TestSupport(t *testing.T) {
 	a.perform("bill_issue", "issues", id, `,"inv_until":"`+day(0)+`"`, 200)
 	has(t, a.get("/invoices?scope=draft"), "The alarm is silent")
 	a.perform("bill_issue", "issues", id, `,"inv_until":"`+day(0)+`"`, 409)
-	found := false
+	found, worth := false, 400.0
+	if day(0) >= "2027-01-01" {
+		// From then on Sam has a price of their own, 125 for an hour.
+		worth = 250
+	}
 	for _, x := range a.rows("invoices") {
 		if x["inv_name"] == "The alarm is silent" {
-			found = x["inv_net"] == 400.0 || x["inv_amount"] == 400.0
+			found = x["inv_net"] == worth || x["inv_amount"] == worth
 		}
 	}
 	if !found {
-		t.Fatal("two hours do not cost 400")
+		t.Fatalf("two hours do not cost %v", worth)
 	}
 	a.do("POST", "/api/actions/solve_issue", `{"id":1,"version":1,"iss_solution":"x"}`, 403)
 

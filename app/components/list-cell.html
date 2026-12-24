@@ -21,8 +21,14 @@
 {{else if eq $c.name "opp_closeDate"}}<td {{if and (lt $v (today 0)) (not (eq $row.opp_stage "closedWon" "closedLost"))}}class="doclate"{{end}}>{{date $v}}</td>
 {{else if and (eq $c.name "opp_nextStepDate") $v}}<td {{if and (lt $v (today 0)) (not (eq $row.opp_stage "closedWon" "closedLost"))}}class="doclate"{{end}}>{{date $v}}</td>
 {{else if eq $c.name "tsk_name"}}<td class="ticked">{{template "task-toggle" $row}}<a class="rowtitle" href="/tasks/{{$key}}">{{$v}}</a></td>
-{{else if eq $c.name "tsk_dueDate"}}<td {{if and (not $row.onHold) (not $row.tsk_done) (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</td>
-{{else if and (eq $c.name "tsk_stage") $row.tsk_done}}<td class="quiet">Done</td>
+{{else if eq $c.name "tsk_dueDate"}}<td>{{template "task-due" $row}}</td>
+{{else if eq $c.name "tsk_stage" "tsk_tst_fk"}}<td>{{template "task-state" $row}}</td>
+{{else if eq $c.name "tsk_priority"}}<td>{{template "task-priority" $v}}</td>
+{{else if eq $c.name "tsk_labels"}}<td class="labelcell">{{template "task-labels" $v}}</td>
+{{else if eq $c.name "prj_health" "ini_health" "pup_health"}}<td>{{template "health" $v}}</td>
+{{else if eq $c.name "lbl_name"}}<td><a class="rowtitle" href="/labels/{{$key}}"><span class="chip"><i data-color="{{$row.lbl_color}}" aria-hidden="true"></i>{{$v}}</span></a></td>
+{{else if eq $c.name "mls_progress"}}<td class="num share">{{if or $row.mls_finished $row.mls_left}}<progress max="100" value="{{printf "%.0f" $v}}" aria-hidden="true"></progress>{{printf "%.0f" $v}}%{{else}}<span class="nil">–</span>{{end}}</td>
+{{else if eq $c.name "ini_progress"}}<td class="num share">{{if or $row.ini_finished $row.ini_left}}<progress max="100" value="{{printf "%.0f" $v}}" aria-hidden="true"></progress>{{printf "%.0f" $v}}%{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if eq $c.name "acc_name"}}<td><a class="rowtitle" href="/accounts/{{$key}}"><i class="mark m{{$key}}">{{first $v}}</i>{{$v}}</a></td>
 {{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
 {{else if and (eq $c.name "con_email" "con_phone") (eq (print $v) "[masked]")}}<td class="quiet">Only for sales</td>
@@ -43,7 +49,7 @@
 {{else if and (eq $c.name $p.State) (ne $r "payments")}}<td>{{template "document-state" (dict "route" $r "row" $row)}}</td>
 {{else if eq $v nil}}<td {{if eq $c.kind "number"}}class="num nil"{{else}}class="nil"{{end}}>–</td>
 {{else if eq $c.kind "link"}}{{if eq $f.Ref "accounts"}}<td><i class="mark m{{$v}}">{{first (recordTitle "accounts" $v)}}</i>{{recordTitle "accounts" $v}}</td>
-{{else if eq $f.Ref "price_lists" "product_groups" "customer_groups" "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "tills" "tenders" "shifts" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations" "employees" "departments" "leave_types" "expense_categories"}}<td>{{cell $f $row}}</td>
+{{else if eq $f.Ref "price_lists" "product_groups" "customer_groups" "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "tills" "tenders" "shifts" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations" "employees" "departments" "leave_types" "expense_categories" "teams" "cycles" "milestones" "initiatives" "states"}}<td>{{cell $f $row}}</td>
 {{else}}<td class="docnum">{{with prefix $f.Ref}}{{.}}-{{end}}{{$v}}</td>{{end}}
 {{else if eq $c.kind "date"}}<td {{if and (eq $c.name $p.Due) (eq (index $row $p.State) "Open" "Planned" "Active" "On hold" "Released" "In progress") (lt $v (today 0))}}class="doclate"{{end}}>{{date $v}}</td>
 {{else if eq $c.kind "number"}}{{$void := or (and (eq $c.name "inv_balance") (ne $row.inv_status "Open")) (and (eq $c.name "bil_balance") (ne $row.bil_status "Open")) (and (eq $c.name "txr_net") (eq $row.txr_status "Draft"))}}{{if or $void (and (eq $v 0.0) (ne $c.name $p.Value))}}<td class="num nil">–</td>{{else}}<td class="num{{if and (eq $c.name "prd_onhand") (gt $row.prd_short 0.0)}} doclate{{end}}">{{if eq $c.name "prd_average"}}{{exact "prd_worth" $v}}{{else}}{{cell $f $row}}{{end}}</td>{{end}}
