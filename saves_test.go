@@ -28,7 +28,7 @@ func TestSavesPerSecond(t *testing.T) {
 	if n, _ := strconv.Atoi(os.Getenv("BK_SCALE")); n > 0 {
 		grow(t, filepath.Join(dir, "seed.json"), n, n)
 	}
-	o := bk.Options{SaveApart: os.Getenv("BK_APART") != "", HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
+	o := bk.Options{SaveApart: os.Getenv("BK_APART") == "1", HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase, o.CheckOnly = true, true
 		x, e := bk.Open(o)
