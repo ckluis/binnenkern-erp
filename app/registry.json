@@ -3659,6 +3659,14 @@
         ]
       },
       {
+        "name": "bin_place",
+        "label": "Shelf",
+        "type": "string",
+        "description": "Where in the warehouse it lies, such as A-04-2. Pick lists follow the order of the shelves.",
+        "limit": 40,
+        "optional": true
+      },
+      {
         "name": "bin_onhand",
         "label": "On hand",
         "type": "number",
@@ -4074,6 +4082,46 @@
         "type": "number",
         "description": "Units kept for this order.",
         "formula": "sum(sol_reserved)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_pck_fk",
+        "label": "Open pick list",
+        "type": "integer",
+        "description": "The pick list somebody works on now.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sor_to_pick",
+        "label": "To pick",
+        "type": "number",
+        "description": "Units still to pick or deliver.",
+        "formula": "sum(sol_to_pick)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_asked",
+        "label": "On a pick list",
+        "type": "number",
+        "description": "Units on an open pick list.",
+        "formula": "sum(pck_asked, open)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_picking",
+        "label": "Not picked yet",
+        "type": "number",
+        "description": "Units on a pick list that nobody finished.",
+        "formula": "sum(pck_asked, busy)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_picks",
+        "label": "Being picked",
+        "type": "number",
+        "description": "One when there is an open pick list.",
+        "formula": "ratio(sor_asked, sor_asked)",
         "minimum": 0
       },
       {
@@ -4544,6 +4592,57 @@
         "minimum": 0
       },
       {
+        "name": "sol_to_pick",
+        "label": "To pick",
+        "type": "number",
+        "description": "Still to deliver and kept in stock.",
+        "formula": "sol_remaining * sol_stocked",
+        "minimum": 0
+      },
+      {
+        "name": "sol_asked",
+        "label": "On a pick list",
+        "type": "number",
+        "description": "On a pick list that is still open.",
+        "formula": "sum(pkl_asked, open)",
+        "minimum": 0
+      },
+      {
+        "name": "sol_got",
+        "label": "Picked",
+        "type": "number",
+        "description": "Picked and ready to ship.",
+        "formula": "sum(pkl_picked, picked)",
+        "minimum": 0
+      },
+      {
+        "name": "sol_picks",
+        "label": "Being picked",
+        "type": "number",
+        "description": "One when the order has an open pick list.",
+        "derived": true,
+        "optional": true,
+        "follows": "sol_sor_fk.sor_picks",
+        "minimum": 0
+      },
+      {
+        "name": "sol_next",
+        "label": "Next to deliver",
+        "type": "number",
+        "description": "What the next delivery takes: what was picked, or all that is left when nobody picks.",
+        "formula": "max(sol_remaining - (sol_remaining - sol_got) * sol_stocked * sol_picks, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "sol_numbers",
+        "label": "Numbers picked",
+        "type": "string",
+        "description": "Batches or serial numbers on the pick list.",
+        "limit": 8000,
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "sol_making",
         "label": "Being made",
         "type": "number",
@@ -4664,6 +4763,22 @@
         "type": "date",
         "description": "Date the customer received the goods or service.",
         "default": "$today"
+      },
+      {
+        "name": "dlv_carrier",
+        "label": "Carrier",
+        "type": "string",
+        "description": "Who brings the goods.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "dlv_tracking",
+        "label": "Tracking number",
+        "type": "string",
+        "description": "Number to follow the shipment with.",
+        "limit": 80,
+        "optional": true
       },
       {
         "name": "dlv_cost",
@@ -13619,6 +13734,556 @@
     ]
   },
   {
+    "route": "picks",
+    "table": "stock_pick_pck",
+    "fields": [
+      {
+        "name": "pck_id",
+        "label": "Pick list ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pck_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pck_name",
+        "label": "Description",
+        "type": "string",
+        "description": "Copied from the order.",
+        "limit": 256,
+        "derived": true,
+        "from": "pck_sor_fk.sor_name"
+      },
+      {
+        "name": "pck_status",
+        "label": "Status",
+        "type": "string",
+        "description": "How far it is.",
+        "enum": [
+          "To pick",
+          "Picking",
+          "Picked",
+          "Shipped",
+          "Cancelled"
+        ],
+        "default": "To pick"
+      },
+      {
+        "name": "pck_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "The order the goods are for."
+      },
+      {
+        "name": "pck_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who gets the goods."
+      },
+      {
+        "name": "pck_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods are.",
+        "default": 1
+      },
+      {
+        "name": "pck_due",
+        "label": "Promised for",
+        "type": "date",
+        "description": "Day the customer expects the goods.",
+        "optional": true,
+        "derived": true,
+        "follows": "pck_sor_fk.sor_due"
+      },
+      {
+        "name": "pck_date",
+        "label": "Made on",
+        "type": "date",
+        "description": "Day the list was made.",
+        "default": "$today"
+      },
+      {
+        "name": "pck_usr_fk",
+        "label": "Picker",
+        "type": "integer",
+        "description": "Who picks it.",
+        "optional": true
+      },
+      {
+        "name": "pck_done",
+        "label": "Picked on",
+        "type": "date",
+        "description": "Day the last item was picked.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pck_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "The delivery it became.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pck_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What the picker or packer should know.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "pck_asked",
+        "label": "Units to pick",
+        "type": "number",
+        "description": "Units on the list.",
+        "formula": "sum(pkl_units)",
+        "minimum": 0
+      },
+      {
+        "name": "pck_picked",
+        "label": "Picked",
+        "type": "number",
+        "description": "Units picked so far.",
+        "formula": "sum(pkl_got)",
+        "minimum": 0
+      },
+      {
+        "name": "pck_short",
+        "label": "Not picked",
+        "type": "number",
+        "description": "Units still on the shelf.",
+        "formula": "pck_asked - pck_picked",
+        "minimum": 0
+      },
+      {
+        "name": "pck_loose",
+        "label": "Not packed",
+        "type": "number",
+        "description": "Picked units that are in no package.",
+        "formula": "sum(pkl_loose)",
+        "minimum": 0
+      },
+      {
+        "name": "pck_packages",
+        "label": "Packages",
+        "type": "number",
+        "description": "How many packages there are.",
+        "formula": "sum(pkg_one, packed)",
+        "minimum": 0
+      },
+      {
+        "name": "pck_weight",
+        "label": "Weight",
+        "type": "number",
+        "description": "Kilograms of all packages.",
+        "formula": "sum(pkg_gross, packed)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "pick_lines",
+    "table": "stock_pick_line_pkl",
+    "fields": [
+      {
+        "name": "pkl_id",
+        "label": "Pick line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pkl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pkl_pck_fk",
+        "label": "Pick list",
+        "type": "integer",
+        "description": "The list this line belongs to."
+      },
+      {
+        "name": "pkl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "pkl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Status of the pick list.",
+        "enum": [
+          "To pick",
+          "Picking",
+          "Picked",
+          "Shipped",
+          "Cancelled"
+        ],
+        "default": "To pick",
+        "derived": true,
+        "from": "pkl_pck_fk.pck_status"
+      },
+      {
+        "name": "pkl_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "The order line the goods are for.",
+        "derived": true
+      },
+      {
+        "name": "pkl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What to pick.",
+        "derived": true
+      },
+      {
+        "name": "pkl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer ordered.",
+        "limit": 160,
+        "derived": true
+      },
+      {
+        "name": "pkl_place",
+        "label": "Shelf",
+        "type": "string",
+        "description": "Where it lay when the list was made.",
+        "limit": 40,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pkl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "pkl_sol_fk.sol_unit"
+      },
+      {
+        "name": "pkl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "default": 1,
+        "derived": true,
+        "from": "pkl_sol_fk.sol_size",
+        "minimum": 0
+      },
+      {
+        "name": "pkl_asked",
+        "label": "To pick",
+        "type": "number",
+        "description": "How many to pick.",
+        "derived": true,
+        "minimum": 0
+      },
+      {
+        "name": "pkl_picked",
+        "label": "Picked",
+        "type": "number",
+        "description": "How many were picked.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "pkl_missing",
+        "label": "Missing",
+        "type": "number",
+        "description": "How many are not picked.",
+        "formula": "pkl_asked - pkl_picked",
+        "refusal": "You picked more than the order asks for.",
+        "minimum": 0
+      },
+      {
+        "name": "pkl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that were picked, such as B-12 x 10. Leave it empty to take what expires first.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "pkl_units",
+        "label": "Units to pick",
+        "type": "number",
+        "description": "In the unit the product is counted in.",
+        "formula": "pkl_asked * pkl_size",
+        "minimum": 0
+      },
+      {
+        "name": "pkl_got",
+        "label": "Units picked",
+        "type": "number",
+        "description": "In the unit the product is counted in.",
+        "formula": "pkl_picked * pkl_size",
+        "minimum": 0
+      },
+      {
+        "name": "pkl_packed",
+        "label": "Packed",
+        "type": "number",
+        "description": "How many are in a package.",
+        "formula": "sum(pgl_quantity, packed)",
+        "minimum": 0
+      },
+      {
+        "name": "pkl_loose",
+        "label": "Not packed",
+        "type": "number",
+        "description": "Picked and in no package yet.",
+        "formula": "pkl_picked - pkl_packed",
+        "refusal": "Some of it is packed already. Unpack it first.",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "packages",
+    "table": "stock_package_pkg",
+    "fields": [
+      {
+        "name": "pkg_id",
+        "label": "Package ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pkg_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pkg_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether the goods are still in it.",
+        "enum": [
+          "Packed",
+          "Unpacked"
+        ],
+        "default": "Packed"
+      },
+      {
+        "name": "pkg_pck_fk",
+        "label": "Pick list",
+        "type": "integer",
+        "description": "Where the goods come from."
+      },
+      {
+        "name": "pkg_state",
+        "label": "Status of the pick list",
+        "type": "string",
+        "description": "Whether the goods have left.",
+        "enum": [
+          "To pick",
+          "Picking",
+          "Picked",
+          "Shipped",
+          "Cancelled"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "pkg_pck_fk.pck_status"
+      },
+      {
+        "name": "pkg_sor_fk",
+        "label": "Sales order",
+        "type": "integer",
+        "description": "The order it is for."
+      },
+      {
+        "name": "pkg_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who gets it."
+      },
+      {
+        "name": "pkg_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What the goods are packed in.",
+        "enum": [
+          "Box",
+          "Envelope",
+          "Pallet",
+          "Crate",
+          "Roll"
+        ],
+        "default": "Box"
+      },
+      {
+        "name": "pkg_date",
+        "label": "Packed on",
+        "type": "date",
+        "description": "Day it was packed.",
+        "default": "$today"
+      },
+      {
+        "name": "pkg_weight",
+        "label": "Weight on the scale",
+        "type": "number",
+        "description": "Kilograms on the scale. Leave it empty to use the weight of the goods.",
+        "optional": true,
+        "minimum": 0
+      },
+      {
+        "name": "pkg_tracking",
+        "label": "Tracking number",
+        "type": "string",
+        "description": "Number the carrier gave this package.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "pkg_net",
+        "label": "Weight of the goods",
+        "type": "number",
+        "description": "Kilograms of the products in it.",
+        "formula": "sum(pgl_weight)",
+        "minimum": 0
+      },
+      {
+        "name": "pkg_gross",
+        "label": "Weight",
+        "type": "number",
+        "description": "Kilograms, weighed or calculated.",
+        "formula": "max(pkg_weight, pkg_net * (1 - given(pkg_weight)))",
+        "minimum": 0
+      },
+      {
+        "name": "pkg_one",
+        "label": "Counts as",
+        "type": "number",
+        "description": "One for every package.",
+        "default": 1,
+        "derived": true,
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "package_lines",
+    "table": "stock_package_line_pgl",
+    "fields": [
+      {
+        "name": "pgl_id",
+        "label": "Package line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pgl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pgl_pkg_fk",
+        "label": "Package",
+        "type": "integer",
+        "description": "The package this line belongs to."
+      },
+      {
+        "name": "pgl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "pgl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Status of the package.",
+        "enum": [
+          "Packed",
+          "Unpacked"
+        ],
+        "default": "Packed",
+        "derived": true,
+        "from": "pgl_pkg_fk.pkg_status"
+      },
+      {
+        "name": "pgl_pkl_fk",
+        "label": "Pick line",
+        "type": "integer",
+        "description": "The picked line the goods come from."
+      },
+      {
+        "name": "pgl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What is in it."
+      },
+      {
+        "name": "pgl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What is in it.",
+        "limit": 160
+      },
+      {
+        "name": "pgl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "pgl_pkl_fk.pkl_unit"
+      },
+      {
+        "name": "pgl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "default": 1,
+        "derived": true,
+        "from": "pgl_pkl_fk.pkl_size",
+        "minimum": 0
+      },
+      {
+        "name": "pgl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many are in it.",
+        "minimum": 0
+      },
+      {
+        "name": "pgl_each",
+        "label": "Weight of one",
+        "type": "number",
+        "description": "Kilograms of one unit.",
+        "default": 0,
+        "derived": true,
+        "from": "pgl_prd_fk.prd_weight",
+        "minimum": 0
+      },
+      {
+        "name": "pgl_weight",
+        "label": "Weight",
+        "type": "number",
+        "description": "Kilograms of this line.",
+        "formula": "pgl_quantity * pgl_size * pgl_each",
+        "minimum": 0
+      }
+    ]
+  },
+  {
     "route": "periods",
     "table": "accounting_period_per",
     "fields": [
@@ -15138,7 +15803,8 @@
         "description": "A removed view is hidden from every list."
       }
     ]
-  },  {
+  },
+  {
     "route": "kept_reports",
     "table": "report_rpt",
     "fields": [
@@ -15244,7 +15910,6 @@
       }
     ]
   },
-
   {
     "route": "inbox_marks",
     "table": "inbox_mark_ibm",

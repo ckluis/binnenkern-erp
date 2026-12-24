@@ -636,6 +636,12 @@
     },
     "options": {
       "": "opt_name"
+    },
+    "picks": {
+      "": "pck_due,pck_id"
+    },
+    "packages": {
+      "": "-pkg_id"
     }
   },
   "FeedbackWorkflows": {
@@ -1360,6 +1366,13 @@
           "Values": [
             "Declined"
           ]
+        },
+        {
+          "Field": "sor_picking",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "declined": [
@@ -1429,6 +1442,36 @@
         {
           "Field": "sor_company",
           "Op": "present"
+        }
+      ],
+      "pickable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_answer",
+          "Op": "not",
+          "Values": [
+            "Declined"
+          ]
+        },
+        {
+          "Field": "sor_to_pick",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "sor_picks",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -8146,6 +8189,175 @@
           ]
         }
       ]
+    },
+    "picks": {
+      "to_pick": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "To pick"
+          ]
+        }
+      ],
+      "picking": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "Picking"
+          ]
+        }
+      ],
+      "picked": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "Picked"
+          ]
+        }
+      ],
+      "shipped": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "Shipped"
+          ]
+        }
+      ],
+      "busy": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "To pick",
+            "Picking"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "To pick",
+            "Picking",
+            "Picked"
+          ]
+        }
+      ],
+      "pickable": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "To pick",
+            "Picking"
+          ]
+        },
+        {
+          "Field": "pck_picked",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "packable": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "Picked"
+          ]
+        },
+        {
+          "Field": "pck_loose",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "unpacked": [
+        {
+          "Field": "pck_status",
+          "Op": "eq",
+          "Values": [
+            "Picked"
+          ]
+        },
+        {
+          "Field": "pck_packages",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "pick_lines": {
+      "open": [
+        {
+          "Field": "pkl_state",
+          "Op": "eq",
+          "Values": [
+            "To pick",
+            "Picking",
+            "Picked"
+          ]
+        }
+      ],
+      "picked": [
+        {
+          "Field": "pkl_state",
+          "Op": "eq",
+          "Values": [
+            "Picked"
+          ]
+        }
+      ]
+    },
+    "packages": {
+      "packed": [
+        {
+          "Field": "pkg_status",
+          "Op": "eq",
+          "Values": [
+            "Packed"
+          ]
+        }
+      ],
+      "unpackable": [
+        {
+          "Field": "pkg_status",
+          "Op": "eq",
+          "Values": [
+            "Packed"
+          ]
+        },
+        {
+          "Field": "pkg_state",
+          "Op": "eq",
+          "Values": [
+            "Picked",
+            "Picking"
+          ]
+        }
+      ]
+    },
+    "package_lines": {
+      "packed": [
+        {
+          "Field": "pgl_state",
+          "Op": "eq",
+          "Values": [
+            "Packed"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13305,6 +13517,56 @@
         "prd_fam_fk",
         "fam_opt_one_fk"
       ]
+    },
+    {
+      "Title": "Pick an order",
+      "Terms": [
+        "pick an order",
+        "pick list",
+        "picking",
+        "pick_order",
+        "collect goods for an order"
+      ],
+      "Tool": "act_pick_order",
+      "Answer": "Release the order and choose Pick. The list shows what is in stock, in the order of the shelves, and those goods are kept for the order. Count or scan while you walk, then choose Done picking. What you could not find stays on the order.",
+      "Link": "/picks",
+      "Fields": [
+        "pck_status",
+        "pkl_picked"
+      ]
+    },
+    {
+      "Title": "Pack and ship",
+      "Terms": [
+        "pack an order",
+        "packing slip",
+        "shipping label",
+        "tracking number",
+        "pack_pick",
+        "ship an order"
+      ],
+      "Tool": "act_pack_pick",
+      "Answer": "On a picked list, choose Pack to put goods in a box or on a pallet. Do it again for the next one. Every package has a label with its number, weight and contents. Then choose Ship: the delivery takes what was picked and the invoice follows.",
+      "Link": "/picks?scope=picked",
+      "Fields": [
+        "pkg_kind",
+        "pkg_weight"
+      ]
+    },
+    {
+      "Title": "Shelf of a product",
+      "Terms": [
+        "shelf",
+        "bin location",
+        "where is it in the warehouse",
+        "set_place"
+      ],
+      "Tool": "act_set_place",
+      "Answer": "Open the product and choose Shelf next to the warehouse. Pick lists are sorted by shelf, so give shelves names that sort in the order you walk, such as A-04-2.",
+      "Link": "/products",
+      "Fields": [
+        "bin_place"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -14113,12 +14375,191 @@
         "sor_answer": "Your other company has not agreed to this order yet. It can be released once the purchase there is approved."
       }
     },
+    "pick_order": {
+      "Label": "Pick",
+      "Description": "Make a pick list of what is in stock for this order, and keep those goods for it.",
+      "Resource": "orders",
+      "Scope": "pickable",
+      "Batch": true,
+      "Refusals": {
+        "sor_picks": "This order has a pick list already.",
+        "sor_to_pick": "Nothing on this order comes from stock.",
+        "sor_answer": "Your other company cancelled its purchase. Close this order."
+      },
+      "Creates": {
+        "Create": "picks",
+        "Values": {
+          "pck_status": "To pick",
+          "pck_sor_fk": "$sor_id",
+          "pck_acc_fk": "$sor_acc_fk",
+          "pck_whs_fk": "$sor_whs_fk"
+        },
+        "Lines": [
+          {
+            "Into": "pick_lines",
+            "Each": "order_lines",
+            "Nonzero": "pkl_asked",
+            "Upto": [
+              "$sol_reserved",
+              "$sol_bin_fk.bin_free"
+            ],
+            "Per": "$sol_size",
+            "Values": {
+              "pkl_sol_fk": "$sol_id",
+              "pkl_prd_fk": "$sol_prd_fk",
+              "pkl_name": "$sol_name",
+              "pkl_asked": "$sol_to_pick",
+              "pkl_place": "$sol_bin_fk.bin_place"
+            }
+          }
+        ]
+      }
+    },
+    "start_pick": {
+      "Label": "Start picking",
+      "Description": "Put your name on this pick list and start the walk.",
+      "Resource": "picks",
+      "Require": {
+        "pck_status": "To pick"
+      },
+      "Set": {
+        "pck_status": "Picking",
+        "pck_usr_fk": "$me"
+      },
+      "Batch": true
+    },
+    "finish_pick": {
+      "Label": "Done picking",
+      "Description": "Everything you could find is in the cart. Pack it, or ship it as it is.",
+      "Resource": "picks",
+      "Scope": "pickable",
+      "Refusals": {
+        "pck_picked": "Nothing is picked yet. Enter what you took from the shelf."
+      },
+      "Set": {
+        "pck_status": "Picked",
+        "pck_done": "$today"
+      }
+    },
+    "repeat_pick": {
+      "Label": "Pick again",
+      "Description": "Go back to picking, to add or change something.",
+      "Resource": "picks",
+      "Require": {
+        "pck_status": "Picked"
+      },
+      "Set": {
+        "pck_status": "Picking"
+      }
+    },
+    "cancel_pick": {
+      "Label": "Cancel pick list",
+      "Description": "Put the goods back. They stay reserved for the order.",
+      "Resource": "picks",
+      "Scope": "open",
+      "Set": {
+        "pck_status": "Cancelled"
+      },
+      "Batch": true
+    },
+    "pack_pick": {
+      "Label": "Pack",
+      "Description": "Put picked goods in a box or on a pallet.",
+      "Resource": "picks",
+      "Scope": "packable",
+      "Refusals": {
+        "pck_loose": "Everything is packed."
+      },
+      "Inputs": [
+        "pkg_kind",
+        "pkg_weight",
+        "pkg_tracking"
+      ],
+      "Optional": [
+        "pkg_weight",
+        "pkg_tracking"
+      ],
+      "Creates": {
+        "Create": "packages",
+        "Values": {
+          "pkg_status": "Packed",
+          "pkg_pck_fk": "$pck_id",
+          "pkg_sor_fk": "$pck_sor_fk",
+          "pkg_acc_fk": "$pck_acc_fk"
+        },
+        "Lines": [
+          {
+            "Into": "package_lines",
+            "Each": "pick_lines",
+            "Inputs": [
+              "pgl_quantity"
+            ],
+            "Nonzero": "pgl_quantity",
+            "Values": {
+              "pgl_pkl_fk": "$pkl_id",
+              "pgl_prd_fk": "$pkl_prd_fk",
+              "pgl_name": "$pkl_name",
+              "pgl_quantity": "$pkl_loose"
+            }
+          }
+        ]
+      }
+    },
+    "track_package": {
+      "Label": "Tracking number",
+      "Description": "Note the number of the carrier, or what the scale says.",
+      "Resource": "packages",
+      "Require": {
+        "pkg_status": "Packed"
+      },
+      "Inputs": [
+        "pkg_tracking",
+        "pkg_weight"
+      ],
+      "Optional": [
+        "pkg_tracking",
+        "pkg_weight"
+      ],
+      "Suggest": {
+        "pkg_tracking": "$pkg_tracking",
+        "pkg_weight": "$pkg_weight"
+      }
+    },
+    "unpack_package": {
+      "Label": "Unpack",
+      "Description": "Take the goods out again, to pack them another way.",
+      "Resource": "packages",
+      "Scope": "unpackable",
+      "Refusals": {
+        "pkg_status": "This is unpacked already.",
+        "pkg_state": "The goods have left already."
+      },
+      "Set": {
+        "pkg_status": "Unpacked"
+      }
+    },
+    "set_place": {
+      "Label": "Change shelf",
+      "Description": "Say where in the warehouse this product lies.",
+      "Resource": "bins",
+      "Inputs": [
+        "bin_place"
+      ],
+      "Optional": [
+        "bin_place"
+      ],
+      "Suggest": {
+        "bin_place": "$bin_place"
+      }
+    },
     "deliver_order": {
       "Label": "Deliver",
       "Description": "Record what the customer received, in full or in part. This takes goods out of stock, issues an invoice and posts the sale and its cost.",
       "Resource": "orders",
       "Inputs": [
-        "dlv_date"
+        "dlv_date",
+        "dlv_carrier",
+        "dlv_tracking"
       ],
       "Creates": {
         "Create": "deliveries",
@@ -14142,8 +14583,8 @@
               "dll_sol_fk": "$sol_id",
               "dll_prd_fk": "$sol_prd_fk",
               "dll_name": "$sol_name",
-              "dll_quantity": "$sol_remaining",
-              "dll_numbers": null
+              "dll_quantity": "$sol_next",
+              "dll_numbers": "$sol_numbers"
             },
             "Upto": [
               "$sol_reserved",
@@ -14156,8 +14597,13 @@
       "Batch": true,
       "Scope": "deliverable",
       "Refusals": {
-        "sor_answer": "Your other company cancelled its purchase. Close this order."
-      }
+        "sor_answer": "Your other company cancelled its purchase. Close this order.",
+        "sor_picking": "Somebody is picking this order. Finish the pick list first."
+      },
+      "Optional": [
+        "dlv_carrier",
+        "dlv_tracking"
+      ]
     },
     "approve_purchase": {
       "Description": "Approve the purchase as a different person from the one who asked. The amount has to be within your approval limit.",
@@ -19524,6 +19970,8 @@
         "packings",
         "suppliers",
         "deliveries",
+        "picks",
+        "packages",
         "receipts",
         "counts",
         "movements",
@@ -19563,6 +20011,15 @@
         "cancel_order",
         "release_order",
         "deliver_order",
+        "pick_order",
+        "start_pick",
+        "finish_pick",
+        "repeat_pick",
+        "cancel_pick",
+        "pack_pick",
+        "track_package",
+        "unpack_package",
+        "set_place",
         "receive_purchase",
         "close_order",
         "count_stock",
@@ -19605,6 +20062,9 @@
         "families",
         "packings",
         "deliveries",
+        "picks",
+        "walk",
+        "packages",
         "receipts",
         "credits",
         "returns",
@@ -19642,6 +20102,7 @@
       ],
       "Edit": [
         "orders",
+        "picks",
         "transfers",
         "warehouses",
         "lots",
@@ -19756,6 +20217,8 @@
         "accounts",
         "suppliers",
         "deliveries",
+        "picks",
+        "packages",
         "receipts",
         "products",
         "options",
@@ -19973,6 +20436,8 @@
         "families",
         "packings",
         "deliveries",
+        "picks",
+        "packages",
         "receipts",
         "returns",
         "payments",
@@ -20335,6 +20800,8 @@
         "users",
         "company",
         "deliveries",
+        "picks",
+        "packages",
         "terms",
         "tax_codes",
         "warehouses",
@@ -20411,6 +20878,8 @@
         "families",
         "packings",
         "deliveries",
+        "picks",
+        "packages",
         "search",
         "create",
         "reservations",
@@ -20718,6 +21187,8 @@
         "invoices",
         "orders",
         "deliveries",
+        "picks",
+        "packages",
         "credits",
         "payments",
         "credit_uses",
@@ -20869,6 +21340,8 @@
         "packings",
         "orders",
         "deliveries",
+        "picks",
+        "packages",
         "projects",
         "company",
         "email_templates",
@@ -21599,6 +22072,8 @@
         "workstations",
         "orders",
         "deliveries",
+        "picks",
+        "packages",
         "accounts",
         "equipment",
         "issues",
@@ -22319,7 +22794,8 @@
         "count_stock",
         "send_transfer",
         "receive_transfer",
-        "cancel_transfer"
+        "cancel_transfer",
+        "set_place"
       ],
       "Reports": [
         "till_sales",
@@ -22611,6 +23087,26 @@
                 "eqp_quantity": "$number.quantity"
               }
             }
+          }
+        },
+        {
+          "Of": "$sor_pck_fk",
+          "When": "picked",
+          "Set": {
+            "pck_status": "Shipped",
+            "pck_dlv_fk": "$new.deliveries"
+          }
+        },
+        {
+          "Of": "order_lines",
+          "Each": "order_lines",
+          "Set": {
+            "sol_numbers": null
+          }
+        },
+        {
+          "Set": {
+            "sor_pck_fk": null
           }
         }
       ]
@@ -24656,6 +25152,18 @@
               }
             ],
             "Filled": true
+          }
+        },
+        {
+          "Of": "$sor_pck_fk",
+          "When": "open",
+          "Set": {
+            "pck_status": "Cancelled"
+          }
+        },
+        {
+          "Set": {
+            "sor_pck_fk": null
           }
         }
       ]
@@ -28314,6 +28822,75 @@
           }
         }
       ]
+    },
+    "pick_order_stock": {
+      "Resource": "orders",
+      "On": "pick_order",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "reservations",
+            "Filled": true,
+            "Values": {
+              "rsv_name": "$sor_name",
+              "rsv_status": "Reserved",
+              "rsv_sor_fk": "$sor_id"
+            },
+            "Lines": [
+              {
+                "Into": "reservation_lines",
+                "Each": "order_lines",
+                "Nonzero": "rsl_quantity",
+                "Upto": [
+                  "$sol_bin_fk.bin_free"
+                ],
+                "Values": {
+                  "rsl_sol_fk": "$sol_id",
+                  "rsl_name": "$sol_name",
+                  "rsl_quantity": "$sol_unreserved"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Set": {
+            "sor_pck_fk": "$new.picks"
+          }
+        }
+      ]
+    },
+    "finish_pick_numbers": {
+      "Resource": "picks",
+      "On": "finish_pick",
+      "Steps": [
+        {
+          "Each": "pick_lines",
+          "Of": "$pkl_sol_fk",
+          "Set": {
+            "sol_numbers": "$pkl_numbers"
+          }
+        }
+      ]
+    },
+    "cancel_pick_order": {
+      "Resource": "picks",
+      "On": "cancel_pick",
+      "Steps": [
+        {
+          "Of": "$pkl_sol_fk",
+          "Each": "pick_lines",
+          "Set": {
+            "sol_numbers": null
+          }
+        },
+        {
+          "Of": "$pck_sor_fk",
+          "Set": {
+            "sor_pck_fk": null
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -30382,6 +30959,7 @@
         "book_order",
         "allow_order",
         "release_order",
+        "pick_order",
         "deliver_order",
         "reserve_order",
         "make_order",
@@ -30740,7 +31318,9 @@
         "dlv_name",
         "dlv_acc_fk",
         "dlv_date",
-        "dlv_whs_from_fk"
+        "dlv_whs_from_fk",
+        "dlv_carrier",
+        "dlv_tracking"
       ],
       "Totals": [
         "dlv_cost"
@@ -33897,6 +34477,90 @@
         "fam_opt_two_fk",
         "fam_price"
       ]
+    },
+    "picks": {
+      "Title": "pck_name",
+      "State": "pck_status",
+      "Due": "pck_due",
+      "Views": [
+        "to_pick",
+        "picking",
+        "picked",
+        "shipped"
+      ],
+      "List": [
+        "pck_due",
+        "pck_name",
+        "pck_acc_fk",
+        "pck_status",
+        "pck_usr_fk",
+        "pck_asked",
+        "pck_picked",
+        "pck_packages"
+      ],
+      "Columns": [
+        "pck_name",
+        "pck_sor_fk",
+        "pck_acc_fk",
+        "pck_whs_fk",
+        "pck_due",
+        "pck_usr_fk",
+        "pck_note"
+      ],
+      "Actions": [
+        "start_pick",
+        "finish_pick",
+        "pack_pick",
+        "repeat_pick",
+        "cancel_pick"
+      ],
+      "Party": "pck_acc_fk"
+    },
+    "pick_lines": {
+      "Title": "pkl_name",
+      "Columns": [
+        "pkl_place",
+        "pkl_name",
+        "pkl_asked",
+        "pkl_picked",
+        "pkl_numbers"
+      ]
+    },
+    "packages": {
+      "Named": "{pkg_kind} for {pkg_acc_fk}",
+      "State": "pkg_status",
+      "List": [
+        "pkg_date",
+        "pkg_kind",
+        "pkg_acc_fk",
+        "pkg_sor_fk",
+        "pkg_gross",
+        "pkg_tracking",
+        "pkg_status"
+      ],
+      "Views": [
+        "packed"
+      ],
+      "Columns": [
+        "pkg_kind",
+        "pkg_acc_fk",
+        "pkg_sor_fk",
+        "pkg_date",
+        "pkg_tracking"
+      ],
+      "Actions": [
+        "track_package",
+        "unpack_package"
+      ],
+      "Party": "pkg_acc_fk"
+    },
+    "package_lines": {
+      "Title": "pgl_name",
+      "Columns": [
+        "pgl_name",
+        "pgl_quantity",
+        "pgl_weight"
+      ]
     }
   },
   "Quality": {
@@ -35752,6 +36416,70 @@
         "Draft",
         "Active"
       ]
+    },
+    "pck_status": {
+      "Resource": "picks",
+      "Allowed": {
+        "": [
+          "To pick"
+        ],
+        "To pick": [
+          "Picking",
+          "Picked",
+          "Cancelled"
+        ],
+        "Picking": [
+          "Picked",
+          "Cancelled"
+        ],
+        "Picked": [
+          "Shipped",
+          "Picking",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Picking": [
+          "start_pick",
+          "repeat_pick"
+        ],
+        "Picked": "finish_pick",
+        "Shipped": "deliver_order",
+        "Cancelled": [
+          "cancel_pick",
+          "close_order"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true,
+      "Editable": [
+        "To pick",
+        "Picking"
+      ],
+      "Frozen": [
+        "pck_sor_fk",
+        "pck_acc_fk",
+        "pck_whs_fk",
+        "pck_date",
+        "pck_usr_fk",
+        "pck_note"
+      ]
+    },
+    "pkg_status": {
+      "Resource": "packages",
+      "Allowed": {
+        "": [
+          "Packed"
+        ],
+        "Packed": [
+          "Unpacked"
+        ]
+      },
+      "Via": {
+        "Unpacked": "unpack_package"
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true
     }
   },
   "Lines": {
@@ -36077,6 +36805,18 @@
       "Parent": "options",
       "Link": "opv_opt_fk",
       "Position": "opv_position",
+      "Minimum": 1
+    },
+    "pick_lines": {
+      "Parent": "picks",
+      "Link": "pkl_pck_fk",
+      "Position": "pkl_position",
+      "Minimum": 1
+    },
+    "package_lines": {
+      "Parent": "packages",
+      "Link": "pgl_pkg_fk",
+      "Position": "pgl_position",
       "Minimum": 1
     }
   },
@@ -37331,6 +38071,16 @@
       "Component": "print-request",
       "Paper": "Letter",
       "Name": "sqo_sup_fk"
+    },
+    "picks": {
+      "Component": "print-pick",
+      "Paper": "Letter",
+      "Name": "pck_name"
+    },
+    "packages": {
+      "Component": "print-package",
+      "Paper": "Letter",
+      "Name": "pkg_acc_fk"
     }
   },
   "Statements": {
@@ -38619,6 +39369,45 @@
         "Value": "sor_amount"
       },
       {
+        "Name": "orders_to_pick",
+        "Label": "Orders to pick",
+        "Resource": "orders",
+        "Scope": "pickable",
+        "Actions": [
+          "pick_order"
+        ],
+        "Detail": "sor_acc_fk",
+        "Roles": [
+          "fulfillment",
+          "admin"
+        ]
+      },
+      {
+        "Name": "picks_to_do",
+        "Label": "Pick lists to pick",
+        "Resource": "picks",
+        "Scope": "busy",
+        "Actions": [
+          "start_pick"
+        ],
+        "Detail": "pck_acc_fk",
+        "Roles": [
+          "fulfillment",
+          "admin"
+        ]
+      },
+      {
+        "Name": "picks_to_ship",
+        "Label": "Picked and ready to ship",
+        "Resource": "picks",
+        "Scope": "picked",
+        "Detail": "pck_acc_fk",
+        "Roles": [
+          "fulfillment",
+          "admin"
+        ]
+      },
+      {
         "Name": "orders_to_deliver",
         "Label": "Orders to deliver",
         "Resource": "orders",
@@ -39637,6 +40426,11 @@
         "Label": "To release",
         "Resource": "orders",
         "Scope": "booked"
+      },
+      {
+        "Label": "To pick",
+        "Resource": "picks",
+        "Scope": "busy"
       },
       {
         "Label": "To deliver",

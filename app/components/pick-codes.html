@@ -1,0 +1,3 @@
+{{$x := .}}{{$own := false}}{{with record "order_lines" .pkl_sol_fk}}{{$own = .sol_pun_fk}}{{end}}{{if $own}}{{with record "packings" $own}}{{pun_barcode}}{{end}}{{else}}{{with .pkl_prd_fk}}{{with record "products" .}}{{prd_code}}
+{{prd_barcode}}{{end}}{{range related "pun_prd_fk" .}}{{with .pun_barcode}}
+{{.}} x {{end}}{{if .pun_barcode}}{{plain .pun_size}}{{end}}{{end}}{{end}}{{end}}

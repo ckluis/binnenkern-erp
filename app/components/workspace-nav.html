@@ -108,6 +108,7 @@
 {{if may "open" "lots"}}<a href="/lots?scope=in_stock">{{template "icon-tag"}}Batches &amp; serials</a>{{end}}
 {{if may "open" "scan"}}<a href="/scan">{{template "icon-scan"}}Scan</a>{{end}}
 {{if may "open" "reorder"}}<a href="/reorder">{{template "icon-tasks"}}Reorder</a>{{end}}
+{{if may "open" "picks"}}<a href="/picks?scope=busy">{{template "icon-check"}}Picking<b data-region="picks" title="To pick">{{with tally "picks" "busy"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "reservations"}}<a href="/reservations">{{template "icon-star"}}Reservations</a>{{end}}
 {{if may "open" "transfers"}}<a href="/transfers">{{template "icon-right"}}Transfers<b data-region="transit" title="In transit">{{with tally "transfers" "in_transit"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "movements"}}<a href="/movements">{{template "icon-list"}}Movements</a>{{end}}
