@@ -13971,21 +13971,108 @@
       ]
     },
     {
+      "Title": "Start a pick list",
+      "Terms": [
+        "start_pick",
+        "start picking",
+        "begin a pick list"
+      ],
+      "Tool": "act_start_pick",
+      "Answer": "Open the pick list and choose Start picking. It puts your name on the list, so others see who is walking.",
+      "Link": "/picks",
+      "Fields": [
+        "pck_status",
+        "pck_usr_fk"
+      ]
+    },
+    {
+      "Title": "Finish a pick list",
+      "Terms": [
+        "finish_pick",
+        "done picking",
+        "finish picking"
+      ],
+      "Tool": "act_finish_pick",
+      "Answer": "Enter or scan what you took, then choose Done picking. What you could not find stays on the order. After that, pack the goods or deliver them as they are.",
+      "Link": "/picks",
+      "Fields": [
+        "pck_status",
+        "pkl_picked"
+      ]
+    },
+    {
+      "Title": "Change a finished pick list",
+      "Terms": [
+        "repeat_pick",
+        "pick again",
+        "reopen a pick list"
+      ],
+      "Tool": "act_repeat_pick",
+      "Answer": "Choose Pick again on a picked list. You can change the quantities until the goods have left.",
+      "Link": "/picks?scope=picked",
+      "Fields": [
+        "pck_status",
+        "pkl_picked"
+      ]
+    },
+    {
+      "Title": "Cancel a pick list",
+      "Terms": [
+        "cancel_pick",
+        "cancel a pick list",
+        "stop picking"
+      ],
+      "Tool": "act_cancel_pick",
+      "Answer": "Choose Cancel pick list and put the goods back on their shelves. They stay reserved for the order, and you can pick it again.",
+      "Link": "/picks",
+      "Fields": [
+        "pck_status"
+      ]
+    },
+    {
       "Title": "Pack and ship",
       "Terms": [
         "pack an order",
         "packing slip",
         "shipping label",
-        "tracking number",
         "pack_pick",
         "ship an order"
       ],
       "Tool": "act_pack_pick",
-      "Answer": "On a picked list, choose Pack to put goods in a box or on a pallet. Do it again for the next one. Every package has a label with its number, weight and contents. Then choose Ship: the delivery takes what was picked and the invoice follows.",
+      "Answer": "On a picked list, choose Pack to put goods in a box or on a pallet. Do it again for the next one. Every package has a label with its number, weight and contents. Then choose Deliver: the delivery takes what was picked and the invoice follows.",
       "Link": "/picks?scope=picked",
       "Fields": [
         "pkg_kind",
         "pkg_weight"
+      ]
+    },
+    {
+      "Title": "Add a tracking number",
+      "Terms": [
+        "track_package",
+        "tracking number",
+        "weight of a package"
+      ],
+      "Tool": "act_track_package",
+      "Answer": "Open the package and choose Tracking number. Note the number of the carrier and what the scale says.",
+      "Link": "/packages",
+      "Fields": [
+        "pkg_tracking",
+        "pkg_weight"
+      ]
+    },
+    {
+      "Title": "Unpack a package",
+      "Terms": [
+        "unpack_package",
+        "unpack a package",
+        "pack goods another way"
+      ],
+      "Tool": "act_unpack_package",
+      "Answer": "Open the package and choose Unpack. The goods go back to the pick list, ready for another box. A package that has left cannot be unpacked.",
+      "Link": "/packages",
+      "Fields": [
+        "pkg_status"
       ]
     },
     {
@@ -31352,6 +31439,60 @@
       "role": "sales",
       "expect": "available",
       "tool": "act_lose_member"
+    },
+    "pick_order": {
+      "question": "Pick an order",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_pick_order"
+    },
+    "start_pick": {
+      "question": "Start picking",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_start_pick"
+    },
+    "finish_pick": {
+      "question": "Done picking",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_finish_pick"
+    },
+    "repeat_pick": {
+      "question": "Pick again",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_repeat_pick"
+    },
+    "cancel_pick": {
+      "question": "Cancel a pick list",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_cancel_pick"
+    },
+    "pack_pick": {
+      "question": "Pack an order",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_pack_pick"
+    },
+    "track_package": {
+      "question": "Tracking number",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_track_package"
+    },
+    "unpack_package": {
+      "question": "Unpack a package",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_unpack_package"
+    },
+    "set_place": {
+      "question": "Shelf of a product",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_set_place"
     }
   },
   "Stewards": {
