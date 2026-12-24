@@ -58,6 +58,17 @@ func TestMailboxes(t *testing.T) {
 	a.token = "admin"
 	has(t, a.get("/app/conversations/11"), "belongs to others")
 	without(t, a.get("/app/conversations/11")+a.get("/api/conversations/11")+a.get("/export/conversations"), "Renewal in spring", "look at the usage")
+
+	// Nor can one open it from outside. Letting oneself in is heard inside.
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_share":"everything"`, 403), "Only somebody in this mailbox")
+	without(t, a.get("/app/mailboxes/5"), `value="everything"`)
+	a.do("POST", "/api/mailboxes", `{"mbx_name":"Copy","mbx_address":"PRIYA.Nair@fieldwork.example"}`, 422)
+	in := a.add("mailbox_members", `{"mbm_mbx_fk":5,"mbm_usr_fk":1}`)
+	a.change("mailbox_members", in, "mbm", `"mbm_active":false`, 200)
+	a.token = "buyer"
+	has(t, a.get("/app/inbox"), "out of this mailbox")
+	has(t, a.get("/app/mailboxes/5"), "Alex Morgan joined, and now reads everything")
+	a.token = "admin"
 	a.post("/api/mailbox", 404, "do", "done", "id", "11")
 	a.do("GET", "/api/discussions?about=conversations/11", "", 404)
 

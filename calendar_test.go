@@ -1,12 +1,16 @@
 package erp_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"mime/quotedprintable"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -16,7 +20,14 @@ import (
 )
 
 func calendarSuite(t *testing.T, people ...bk.Identity) *suite {
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	a, _ := calendarOffice(t, people...)
+	return a
+}
+
+// calendarOffice also tells where the emails go.
+func calendarOffice(t *testing.T, people ...bk.Identity) (*suite, string) {
+	outbox := t.TempDir()
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Address: "https://fieldwork.example", Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -27,7 +38,7 @@ func calendarSuite(t *testing.T, people ...bk.Identity) *suite {
 		o.InitDatabase = false
 	}
 	o.Identities = people
-	return open(t, o)
+	return open(t, o), outbox
 }
 
 type planned struct {
@@ -187,7 +198,7 @@ func (a *suite) outside(method, path string, form url.Values) (int, string) {
 
 func TestCalendarBooking(t *testing.T) {
 	apart(t)
-	a := calendarSuite(t, bk.Identity{Login: "maya", User: 2, Role: "fulfillment", Secret: "maya"}, bk.Identity{Login: "sam", User: 3, Role: "support", Secret: "sam", Purposes: []string{"sales"}})
+	a, outbox := calendarOffice(t, bk.Identity{Login: "maya", User: 2, Role: "fulfillment", Secret: "maya"}, bk.Identity{Login: "sam", User: 3, Role: "support", Secret: "sam", Purposes: []string{"sales"}})
 	code, page := a.outside("GET", "/portal/meet/maya-chen?zone=Europe/Berlin", nil)
 	if code != http.StatusOK {
 		t.Fatal(code, page)
@@ -215,6 +226,30 @@ func TestCalendarBooking(t *testing.T) {
 	if code, page = a.outside("POST", "/portal/meet/maya-chen", form); code != 303 {
 		t.Fatal(code, page)
 	}
+	// The address that was typed confirms it. Before that nothing is planned.
+	_, page = a.outside("GET", "/portal/meet/maya-chen", nil)
+	has(t, page, "at=")
+	a.token = "maya"
+	without(t, a.get("/app/calendar?date="+when[:10]), "Rosa")
+	letters, _ := filepath.Glob(filepath.Join(outbox, "*.eml"))
+	if len(letters) != 1 {
+		t.Fatal(letters)
+	}
+	raw, _ := os.ReadFile(letters[0])
+	raw, _ = io.ReadAll(quotedprintable.NewReader(bytes.NewReader(raw)))
+	without(t, string(raw), "Rosa", "alert")
+	link := regexp.MustCompile(`https://fieldwork\.example(/portal/meet/maya-chen/confirm)\?key=(\S+)`).FindSubmatch(raw)
+	if link == nil {
+		t.Fatal(string(raw))
+	}
+	if code, page = a.outside("GET", string(link[1])+"?key="+string(link[2]), nil); code != 200 {
+		t.Fatal(code, page)
+	}
+	has(t, page, "Confirm this time")
+	if code, page = a.outside("POST", string(link[1]), url.Values{"key": {string(link[2])}}); code != 200 {
+		t.Fatal(code, page)
+	}
+	has(t, page, "this time is yours")
 	// The next one finds it taken.
 	_, page = a.outside("GET", "/portal/meet/maya-chen", nil)
 	without(t, page, url.QueryEscape(when), "at="+when)
