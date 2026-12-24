@@ -1,6 +1,8 @@
 role assistant reads users
 role assistant reads opportunities owned by opp_usr_owner_fk
 role assistant reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role assistant creates tasks
+role assistant changes tasks
 role assistant reads teams not in private groups of others
 role assistant reads team_members not in private groups of others
 role assistant reads states not in private groups of others
@@ -96,17 +98,28 @@ role assistant reads channels not in private groups of others
 role assistant creates channels
 role assistant changes channels
 role assistant reads channel_members not in private groups of others
+role assistant runs accept_work
+role assistant runs accept_work only as a member
 role assistant runs approve_advance
 role assistant runs approve_claim
 role assistant runs approve_hours
 role assistant runs approve_leave
 role assistant runs cancel_claim
+role assistant runs cancel_task
+role assistant runs complete_task
 role assistant runs decline_advance
 role assistant runs decline_leave
+role assistant runs decline_work
+role assistant runs decline_work only as a member
+role assistant runs end_cycle
+role assistant runs end_cycle only as a member
 role assistant runs finish_task
 role assistant runs hand_in_claim
 role assistant runs hand_in_hours
+role assistant runs later_work
+role assistant runs later_work only as a member
 role assistant runs remind_hours
+role assistant runs reopen_task
 role assistant runs return_claim
 role assistant runs return_hours
 role assistant runs skip_task
@@ -121,6 +134,7 @@ role buyer opens away
 role buyer opens budgets
 role buyer opens channels
 role buyer opens create
+role buyer opens cycles
 role buyer opens dealings
 role buyer opens email
 role buyer opens email_templates
@@ -153,10 +167,27 @@ role buyer opens stock
 role buyer opens supplier_prices
 role buyer opens supplier_quotes
 role buyer opens suppliers
+role buyer opens tasks
+role buyer opens teams
 role buyer opens timesheets
 role buyer opens warehouses
 role buyer opens works
 role buyer reads users
+role buyer reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role buyer never sees tsk_opp_fk
+role buyer never sees tsk_amount
+role buyer never sees tsk_inv_fk
+role buyer never sees tsk_invoiced
+role buyer never sees tsk_handoff
+role buyer never sees tsk_usr_success_fk
+role buyer never sees tsk_acceptedAt
+role buyer creates tasks
+role buyer changes tasks
+role buyer reads teams not in private groups of others
+role buyer reads team_members not in private groups of others
+role buyer reads states not in private groups of others
+role buyer reads labels
+role buyer reads cycles not in private groups of others
 role buyer reads ledger
 role buyer reads terms
 role buyer reads term_lines with terms
@@ -294,6 +325,8 @@ role buyer reads channels not in private groups of others
 role buyer creates channels
 role buyer changes channels
 role buyer reads channel_members not in private groups of others
+role buyer runs accept_work
+role buyer runs accept_work only as a member
 role buyer runs add_freight
 role buyer runs answer_request
 role buyer runs approve_advance
@@ -307,15 +340,21 @@ role buyer runs buy_planned
 role buyer runs cancel_claim
 role buyer runs cancel_landed
 role buyer runs cancel_purchase
+role buyer runs cancel_task
 role buyer runs close_problem
 role buyer runs close_purchase
 role buyer runs close_request
 role buyer runs close_work
+role buyer runs complete_task
 role buyer runs date_purchase
 role buyer runs decline_advance
 role buyer runs decline_dealing
 role buyer runs decline_leave
 role buyer runs decline_request
+role buyer runs decline_work
+role buyer runs decline_work only as a member
+role buyer runs end_cycle
+role buyer runs end_cycle only as a member
 role buyer runs extend_request
 role buyer runs finish_task
 role buyer runs finish_work
@@ -323,6 +362,8 @@ role buyer runs hand_in_claim
 role buyer runs hand_in_hours
 role buyer runs issue_materials
 role buyer runs keep_prices
+role buyer runs later_work
+role buyer runs later_work only as a member
 role buyer runs make_product
 role buyer runs move_purchase
 role buyer runs order_offer
@@ -331,6 +372,7 @@ role buyer runs outsource_product
 role buyer runs release_work
 role buyer runs remind_hours
 role buyer runs reopen_request
+role buyer runs reopen_task
 role buyer runs replan_work
 role buyer runs report_job
 role buyer runs return_claim
@@ -354,6 +396,7 @@ role cashier opens advances
 role cashier opens away
 role cashier opens channels
 role cashier opens create
+role cashier opens cycles
 role cashier opens email
 role cashier opens employee_tasks
 role cashier opens employees
@@ -368,6 +411,8 @@ role cashier opens sales
 role cashier opens scan
 role cashier opens search
 role cashier opens shifts
+role cashier opens tasks
+role cashier opens teams
 role cashier opens till
 role cashier opens timesheets
 role cashier reads users
@@ -386,6 +431,21 @@ role cashier never sees acc_used
 role cashier never sees acc_excess
 role cashier never sees acc_held
 role cashier creates accounts
+role cashier reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role cashier never sees tsk_opp_fk
+role cashier never sees tsk_amount
+role cashier never sees tsk_inv_fk
+role cashier never sees tsk_invoiced
+role cashier never sees tsk_handoff
+role cashier never sees tsk_usr_success_fk
+role cashier never sees tsk_acceptedAt
+role cashier creates tasks
+role cashier changes tasks
+role cashier reads teams not in private groups of others
+role cashier reads team_members not in private groups of others
+role cashier reads states not in private groups of others
+role cashier reads labels
+role cashier reads cycles not in private groups of others
 role cashier reads tax_codes
 role cashier reads rates
 role cashier reads products
@@ -518,24 +578,35 @@ role cashier reads channels not in private groups of others
 role cashier creates channels
 role cashier changes channels
 role cashier reads channel_members not in private groups of others
+role cashier runs accept_work
+role cashier runs accept_work only as a member
 role cashier runs add_cash
 role cashier runs approve_advance
 role cashier runs approve_claim
 role cashier runs approve_hours
 role cashier runs approve_leave
 role cashier runs cancel_claim
+role cashier runs cancel_task
 role cashier runs close_shift
+role cashier runs complete_task
 role cashier runs decline_advance
 role cashier runs decline_leave
+role cashier runs decline_work
+role cashier runs decline_work only as a member
 role cashier runs drop_cash
 role cashier runs drop_sale
+role cashier runs end_cycle
+role cashier runs end_cycle only as a member
 role cashier runs finish_task
 role cashier runs hand_in_claim
 role cashier runs hand_in_hours
+role cashier runs later_work
+role cashier runs later_work only as a member
 role cashier runs open_till
 role cashier runs pay_out
 role cashier runs pay_sale
 role cashier runs remind_hours
+role cashier runs reopen_task
 role cashier runs return_claim
 role cashier runs return_hours
 role cashier runs return_sale
@@ -545,6 +616,21 @@ role cashier runs withdraw_leave
 role executive reads users
 role executive reads accounts
 role executive reads opportunities
+role executive reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role executive never sees tsk_opp_fk
+role executive never sees tsk_amount
+role executive never sees tsk_inv_fk
+role executive never sees tsk_invoiced
+role executive never sees tsk_handoff
+role executive never sees tsk_usr_success_fk
+role executive never sees tsk_acceptedAt
+role executive creates tasks
+role executive changes tasks
+role executive reads teams not in private groups of others
+role executive reads team_members not in private groups of others
+role executive reads states not in private groups of others
+role executive reads labels
+role executive reads cycles not in private groups of others
 role executive reads quotas
 role executive reads tax_codes
 role executive reads rates
@@ -637,17 +723,28 @@ role executive reads channels not in private groups of others
 role executive creates channels
 role executive changes channels
 role executive reads channel_members not in private groups of others
+role executive runs accept_work
+role executive runs accept_work only as a member
 role executive runs approve_advance
 role executive runs approve_claim
 role executive runs approve_hours
 role executive runs approve_leave
 role executive runs cancel_claim
+role executive runs cancel_task
+role executive runs complete_task
 role executive runs decline_advance
 role executive runs decline_leave
+role executive runs decline_work
+role executive runs decline_work only as a member
+role executive runs end_cycle
+role executive runs end_cycle only as a member
 role executive runs finish_task
 role executive runs hand_in_claim
 role executive runs hand_in_hours
+role executive runs later_work
+role executive runs later_work only as a member
 role executive runs remind_hours
+role executive runs reopen_task
 role executive runs return_claim
 role executive runs return_hours
 role executive runs skip_task
@@ -684,6 +781,7 @@ role finance opens company
 role finance opens create
 role finance opens credits
 role finance opens customer_groups
+role finance opens cycles
 role finance opens dealings
 role finance opens deferrals
 role finance opens deliveries
@@ -746,8 +844,10 @@ role finance opens spending
 role finance opens stock
 role finance opens supplier_quotes
 role finance opens suppliers
+role finance opens tasks
 role finance opens tax_codes
 role finance opens tax_returns
+role finance opens teams
 role finance opens tenders
 role finance opens terms
 role finance opens till_report
@@ -763,6 +863,8 @@ role finance reads accounts
 role finance writes notes on accounts
 role finance emails about accounts
 role finance reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
+role finance creates tasks
+role finance changes tasks
 role finance reads teams not in private groups of others
 role finance reads team_members not in private groups of others
 role finance reads states not in private groups of others
@@ -1017,6 +1119,8 @@ role finance reads channels not in private groups of others
 role finance creates channels
 role finance changes channels
 role finance reads channel_members not in private groups of others
+role finance runs accept_work
+role finance runs accept_work only as a member
 role finance runs add_freight
 role finance runs allow_order
 role finance runs approve_advance
@@ -1035,6 +1139,7 @@ role finance runs cancel_claim
 role finance runs cancel_invoice
 role finance runs cancel_job
 role finance runs cancel_landed
+role finance runs cancel_task
 role finance runs close_again
 role finance runs close_budget
 role finance runs close_work
@@ -1042,13 +1147,18 @@ role finance runs collect_account
 role finance runs collect_invoice
 role finance runs collect_return
 role finance runs complete_project
+role finance runs complete_task
 role finance runs copy_budget
 role finance runs cover_claim
 role finance runs credit_invoice
 role finance runs decline_advance
 role finance runs decline_dealing
 role finance runs decline_leave
+role finance runs decline_work
+role finance runs decline_work only as a member
 role finance runs end_bills
+role finance runs end_cycle
+role finance runs end_cycle only as a member
 role finance runs end_deferral
 role finance runs end_invoices
 role finance runs enter_bill
@@ -1058,6 +1168,8 @@ role finance runs finish_task
 role finance runs freight_bill
 role finance runs hand_in_claim
 role finance runs hand_in_hours
+role finance runs later_work
+role finance runs later_work only as a member
 role finance runs make_bill
 role finance runs make_invoice
 role finance runs mark_reminder_sent
@@ -1085,6 +1197,7 @@ role finance runs remit_return
 role finance runs remove_asset
 role finance runs reopen_budget
 role finance runs reopen_project
+role finance runs reopen_task
 role finance runs repeat_bill
 role finance runs repeat_invoice
 role finance runs report_job
@@ -1147,6 +1260,7 @@ role fulfillment opens away
 role fulfillment opens channels
 role fulfillment opens create
 role fulfillment opens credits
+role fulfillment opens cycles
 role fulfillment opens dealings
 role fulfillment opens deliveries
 role fulfillment opens email
@@ -1175,6 +1289,8 @@ role fulfillment opens scan
 role fulfillment opens search
 role fulfillment opens stock
 role fulfillment opens suppliers
+role fulfillment opens tasks
+role fulfillment opens teams
 role fulfillment opens timesheets
 role fulfillment opens transfers
 role fulfillment opens warehouses
@@ -1182,6 +1298,21 @@ role fulfillment opens works
 role fulfillment reads users
 role fulfillment reads accounts
 role fulfillment writes notes on accounts
+role fulfillment reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role fulfillment never sees tsk_opp_fk
+role fulfillment never sees tsk_amount
+role fulfillment never sees tsk_inv_fk
+role fulfillment never sees tsk_invoiced
+role fulfillment never sees tsk_handoff
+role fulfillment never sees tsk_usr_success_fk
+role fulfillment never sees tsk_acceptedAt
+role fulfillment creates tasks
+role fulfillment changes tasks
+role fulfillment reads teams not in private groups of others
+role fulfillment reads team_members not in private groups of others
+role fulfillment reads states not in private groups of others
+role fulfillment reads labels
+role fulfillment reads cycles not in private groups of others
 role fulfillment reads ledger
 role fulfillment reads terms
 role fulfillment reads term_lines with terms
@@ -1367,6 +1498,8 @@ role fulfillment reads channels not in private groups of others
 role fulfillment creates channels
 role fulfillment changes channels
 role fulfillment reads channel_members not in private groups of others
+role fulfillment runs accept_work
+role fulfillment runs accept_work only as a member
 role fulfillment runs approve_advance
 role fulfillment runs approve_claim
 role fulfillment runs approve_hours
@@ -1375,20 +1508,28 @@ role fulfillment runs block_lot
 role fulfillment runs book_order
 role fulfillment runs cancel_claim
 role fulfillment runs cancel_order
+role fulfillment runs cancel_task
 role fulfillment runs cancel_transfer
 role fulfillment runs close_order
+role fulfillment runs complete_task
 role fulfillment runs count_stock
 role fulfillment runs date_order
 role fulfillment runs decline_advance
 role fulfillment runs decline_dealing
 role fulfillment runs decline_leave
+role fulfillment runs decline_work
+role fulfillment runs decline_work only as a member
 role fulfillment runs deliver_order
+role fulfillment runs end_cycle
+role fulfillment runs end_cycle only as a member
 role fulfillment runs expire_lot
 role fulfillment runs finish_task
 role fulfillment runs hand_in_claim
 role fulfillment runs hand_in_hours
 role fulfillment runs inspect_order
 role fulfillment runs issue_materials
+role fulfillment runs later_work
+role fulfillment runs later_work only as a member
 role fulfillment runs make_order
 role fulfillment runs move_asset
 role fulfillment runs move_order
@@ -1401,6 +1542,7 @@ role fulfillment runs release_lot
 role fulfillment runs release_order
 role fulfillment runs remind_hours
 role fulfillment runs reopen_order
+role fulfillment runs reopen_task
 role fulfillment runs report_job
 role fulfillment runs reserve_order
 role fulfillment runs return_claim
@@ -1424,6 +1566,8 @@ role manager writes notes on contacts
 role manager reads opportunities owned by opp_usr_owner_fk
 role manager writes notes on opportunities
 role manager reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role manager creates tasks
+role manager changes tasks
 role manager reads teams not in private groups of others
 role manager reads team_members not in private groups of others
 role manager reads states not in private groups of others
@@ -1521,6 +1665,8 @@ role manager reads channels not in private groups of others
 role manager creates channels
 role manager changes channels
 role manager reads channel_members not in private groups of others
+role manager runs accept_work
+role manager runs accept_work only as a member
 role manager runs approve_advance
 role manager runs approve_claim
 role manager runs approve_hours
@@ -1532,10 +1678,16 @@ role manager runs contact_lead
 role manager runs convert_lead
 role manager runs decline_advance
 role manager runs decline_leave
+role manager runs decline_work
+role manager runs decline_work only as a member
 role manager runs drop_lead
+role manager runs end_cycle
+role manager runs end_cycle only as a member
 role manager runs finish_task
 role manager runs hand_in_claim
 role manager runs hand_in_hours
+role manager runs later_work
+role manager runs later_work only as a member
 role manager runs log_call
 role manager runs lose_deal
 role manager runs move_deal
@@ -1559,6 +1711,7 @@ role operator opens assets
 role operator opens away
 role operator opens channels
 role operator opens create
+role operator opens cycles
 role operator opens employee_tasks
 role operator opens employees
 role operator opens expense_claims
@@ -1571,9 +1724,26 @@ role operator opens payslips
 role operator opens scan
 role operator opens search
 role operator opens shop
+role operator opens tasks
+role operator opens teams
 role operator opens timesheets
 role operator opens works
 role operator reads users
+role operator reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role operator never sees tsk_opp_fk
+role operator never sees tsk_amount
+role operator never sees tsk_inv_fk
+role operator never sees tsk_invoiced
+role operator never sees tsk_handoff
+role operator never sees tsk_usr_success_fk
+role operator never sees tsk_acceptedAt
+role operator creates tasks
+role operator changes tasks
+role operator reads teams not in private groups of others
+role operator reads team_members not in private groups of others
+role operator reads states not in private groups of others
+role operator reads labels
+role operator reads cycles not in private groups of others
 role operator reads tax_codes
 role operator reads rates
 role operator reads products
@@ -1757,22 +1927,33 @@ role operator creates channels
 role operator changes channels
 role operator reads channel_members not in private groups of others
 role operator runs accept_inspection
+role operator runs accept_work
+role operator runs accept_work only as a member
 role operator runs approve_advance
 role operator runs approve_claim
 role operator runs approve_hours
 role operator runs approve_leave
 role operator runs cancel_claim
+role operator runs cancel_task
+role operator runs complete_task
 role operator runs correct_work
 role operator runs decline_advance
 role operator runs decline_leave
+role operator runs decline_work
+role operator runs decline_work only as a member
+role operator runs end_cycle
+role operator runs end_cycle only as a member
 role operator runs finish_task
 role operator runs finish_work
 role operator runs hand_in_claim
 role operator runs hand_in_hours
 role operator runs issue_materials
+role operator runs later_work
+role operator runs later_work only as a member
 role operator runs log_work
 role operator runs reject_inspection
 role operator runs remind_hours
+role operator runs reopen_task
 role operator runs report_job
 role operator runs return_claim
 role operator runs return_hours
@@ -1790,6 +1971,7 @@ role people opens calendars
 role people opens channels
 role people opens checklists
 role people opens create
+role people opens cycles
 role people opens departments
 role people opens email
 role people opens email_templates
@@ -1811,6 +1993,8 @@ role people opens person_rates
 role people opens salaries
 role people opens schedules
 role people opens search
+role people opens tasks
+role people opens teams
 role people opens time
 role people opens timesheets
 role people reads users
@@ -1822,6 +2006,8 @@ role people never sees tsk_invoiced
 role people never sees tsk_handoff
 role people never sees tsk_usr_success_fk
 role people never sees tsk_acceptedAt
+role people creates tasks
+role people changes tasks
 role people reads teams not in private groups of others
 role people reads team_members not in private groups of others
 role people reads states not in private groups of others
@@ -1971,6 +2157,8 @@ role people reads channels not in private groups of others
 role people creates channels
 role people changes channels
 role people reads channel_members not in private groups of others
+role people runs accept_work
+role people runs accept_work only as a member
 role people runs add_payslip
 role people runs approve_advance
 role people runs approve_claim
@@ -1979,20 +2167,29 @@ role people runs approve_leave
 role people runs approve_run
 role people runs cancel_claim
 role people runs cancel_run
+role people runs cancel_task
 role people runs close_employment
+role people runs complete_task
 role people runs decline_advance
 role people runs decline_leave
+role people runs decline_work
+role people runs decline_work only as a member
+role people runs end_cycle
+role people runs end_cycle only as a member
 role people runs finish_task
 role people runs give_notice
 role people runs grant_leave
 role people runs hand_in_claim
 role people runs hand_in_hours
 role people runs keep_employee
+role people runs later_work
+role people runs later_work only as a member
 role people runs open_week
 role people runs prepare_run
 role people runs redo_payslip
 role people runs remind_hours
 role people runs reopen_run
+role people runs reopen_task
 role people runs return_claim
 role people runs return_hours
 role people runs skip_payslip
@@ -2016,6 +2213,7 @@ role production opens capacity
 role production opens channels
 role production opens check_plans
 role production opens create
+role production opens cycles
 role production opens email
 role production opens employee_tasks
 role production opens employees
@@ -2040,6 +2238,8 @@ role production opens schedules
 role production opens search
 role production opens shop
 role production opens stock
+role production opens tasks
+role production opens teams
 role production opens timesheets
 role production opens warehouses
 role production opens works
@@ -2064,6 +2264,21 @@ role production never sees acc_ahead
 role production never sees acc_used
 role production never sees acc_excess
 role production never sees acc_held
+role production reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role production never sees tsk_opp_fk
+role production never sees tsk_amount
+role production never sees tsk_inv_fk
+role production never sees tsk_invoiced
+role production never sees tsk_handoff
+role production never sees tsk_usr_success_fk
+role production never sees tsk_acceptedAt
+role production creates tasks
+role production changes tasks
+role production reads teams not in private groups of others
+role production reads team_members not in private groups of others
+role production reads states not in private groups of others
+role production reads labels
+role production reads cycles not in private groups of others
 role production reads tax_codes
 role production reads rates
 role production reads products
@@ -2276,6 +2491,8 @@ role production creates channels
 role production changes channels
 role production reads channel_members not in private groups of others
 role production runs accept_inspection
+role production runs accept_work
+role production runs accept_work only as a member
 role production runs activate_bom
 role production runs approve_advance
 role production runs approve_claim
@@ -2284,14 +2501,20 @@ role production runs approve_leave
 role production runs block_lot
 role production runs cancel_claim
 role production runs cancel_job
+role production runs cancel_task
 role production runs cancel_work
 role production runs check_product
 role production runs close_problem
 role production runs close_work
+role production runs complete_task
 role production runs correct_work
 role production runs count_stock
 role production runs decline_advance
 role production runs decline_leave
+role production runs decline_work
+role production runs decline_work only as a member
+role production runs end_cycle
+role production runs end_cycle only as a member
 role production runs expire_lot
 role production runs finish_job
 role production runs finish_task
@@ -2299,6 +2522,8 @@ role production runs finish_work
 role production runs hand_in_claim
 role production runs hand_in_hours
 role production runs issue_materials
+role production runs later_work
+role production runs later_work only as a member
 role production runs log_work
 role production runs make_order
 role production runs make_product
@@ -2310,6 +2535,7 @@ role production runs release_lot
 role production runs release_work
 role production runs remind_hours
 role production runs reopen_problem
+role production runs reopen_task
 role production runs replan_work
 role production runs report_job
 role production runs reserve_work
@@ -2579,6 +2805,7 @@ role quality opens away
 role quality opens channels
 role quality opens check_plans
 role quality opens create
+role quality opens cycles
 role quality opens email
 role quality opens email_templates
 role quality opens employee_tasks
@@ -2602,6 +2829,8 @@ role quality opens scan
 role quality opens schedules
 role quality opens search
 role quality opens suppliers
+role quality opens tasks
+role quality opens teams
 role quality opens timesheets
 role quality opens works
 role quality reads users
@@ -2624,6 +2853,21 @@ role quality never sees acc_ahead
 role quality never sees acc_used
 role quality never sees acc_excess
 role quality never sees acc_held
+role quality reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role quality never sees tsk_opp_fk
+role quality never sees tsk_amount
+role quality never sees tsk_inv_fk
+role quality never sees tsk_invoiced
+role quality never sees tsk_handoff
+role quality never sees tsk_usr_success_fk
+role quality never sees tsk_acceptedAt
+role quality creates tasks
+role quality changes tasks
+role quality reads teams not in private groups of others
+role quality reads team_members not in private groups of others
+role quality reads states not in private groups of others
+role quality reads labels
+role quality reads cycles not in private groups of others
 role quality reads tax_codes
 role quality reads rates
 role quality reads products
@@ -2884,28 +3128,39 @@ role quality creates channels
 role quality changes channels
 role quality reads channel_members not in private groups of others
 role quality runs accept_inspection
+role quality runs accept_work
+role quality runs accept_work only as a member
 role quality runs approve_advance
 role quality runs approve_claim
 role quality runs approve_hours
 role quality runs approve_leave
 role quality runs block_lot
 role quality runs cancel_claim
+role quality runs cancel_task
 role quality runs check_product
 role quality runs close_problem
 role quality runs close_recall
+role quality runs complete_task
 role quality runs decline_advance
 role quality runs decline_leave
+role quality runs decline_work
+role quality runs decline_work only as a member
+role quality runs end_cycle
+role quality runs end_cycle only as a member
 role quality runs expire_lot
 role quality runs finish_task
 role quality runs hand_in_claim
 role quality runs hand_in_hours
 role quality runs inspect_order
+role quality runs later_work
+role quality runs later_work only as a member
 role quality runs mark_notice_sent
 role quality runs recall_lot
 role quality runs reject_inspection
 role quality runs release_lot
 role quality runs remind_hours
 role quality runs reopen_problem
+role quality runs reopen_task
 role quality runs return_claim
 role quality runs return_hours
 role quality runs scrap_rejected
@@ -2924,6 +3179,8 @@ role rep writes notes on contacts
 role rep reads opportunities owned by opp_usr_owner_fk
 role rep writes notes on opportunities
 role rep reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role rep creates tasks
+role rep changes tasks
 role rep reads teams not in private groups of others
 role rep reads team_members not in private groups of others
 role rep reads states not in private groups of others
@@ -3021,6 +3278,8 @@ role rep reads channels not in private groups of others
 role rep creates channels
 role rep changes channels
 role rep reads channel_members not in private groups of others
+role rep runs accept_work
+role rep runs accept_work only as a member
 role rep runs approve_advance
 role rep runs approve_claim
 role rep runs approve_hours
@@ -3032,10 +3291,16 @@ role rep runs contact_lead
 role rep runs convert_lead
 role rep runs decline_advance
 role rep runs decline_leave
+role rep runs decline_work
+role rep runs decline_work only as a member
 role rep runs drop_lead
+role rep runs end_cycle
+role rep runs end_cycle only as a member
 role rep runs finish_task
 role rep runs hand_in_claim
 role rep runs hand_in_hours
+role rep runs later_work
+role rep runs later_work only as a member
 role rep runs log_call
 role rep runs lose_deal
 role rep runs move_deal
@@ -3059,6 +3324,7 @@ role sales opens channels
 role sales opens contacts
 role sales opens create
 role sales opens customer_groups
+role sales opens cycles
 role sales opens dealings
 role sales opens deliveries
 role sales opens email
@@ -3090,6 +3356,7 @@ role sales opens sales_figures
 role sales opens scan
 role sales opens search
 role sales opens tasks
+role sales opens teams
 role sales opens timesheets
 role sales reads users
 role sales reads accounts
@@ -3292,6 +3559,8 @@ role sales creates channels
 role sales changes channels
 role sales reads channel_members not in private groups of others
 role sales runs accept_quote
+role sales runs accept_work
+role sales runs accept_work only as a member
 role sales runs approve_advance
 role sales runs approve_claim
 role sales runs approve_hours
@@ -3308,10 +3577,16 @@ role sales runs decline_advance
 role sales runs decline_dealing
 role sales runs decline_leave
 role sales runs decline_quote
+role sales runs decline_work
+role sales runs decline_work only as a member
 role sales runs drop_lead
+role sales runs end_cycle
+role sales runs end_cycle only as a member
 role sales runs finish_task
 role sales runs hand_in_claim
 role sales runs hand_in_hours
+role sales runs later_work
+role sales runs later_work only as a member
 role sales runs log_call
 role sales runs lose_deal
 role sales runs move_deal
@@ -3347,6 +3622,7 @@ role store_manager opens away
 role store_manager opens cash_moves
 role store_manager opens channels
 role store_manager opens create
+role store_manager opens cycles
 role store_manager opens email
 role store_manager opens email_templates
 role store_manager opens employee_tasks
@@ -3370,6 +3646,8 @@ role store_manager opens scan
 role store_manager opens search
 role store_manager opens shifts
 role store_manager opens stock
+role store_manager opens tasks
+role store_manager opens teams
 role store_manager opens tenders
 role store_manager opens till
 role store_manager opens till_report
@@ -3385,6 +3663,21 @@ role store_manager never sees acc_health
 role store_manager never sees acc_healthReason
 role store_manager never sees acc_reviewDate
 role store_manager creates accounts
+role store_manager reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role store_manager never sees tsk_opp_fk
+role store_manager never sees tsk_amount
+role store_manager never sees tsk_inv_fk
+role store_manager never sees tsk_invoiced
+role store_manager never sees tsk_handoff
+role store_manager never sees tsk_usr_success_fk
+role store_manager never sees tsk_acceptedAt
+role store_manager creates tasks
+role store_manager changes tasks
+role store_manager reads teams not in private groups of others
+role store_manager reads team_members not in private groups of others
+role store_manager reads states not in private groups of others
+role store_manager reads labels
+role store_manager reads cycles not in private groups of others
 role store_manager reads tax_codes
 role store_manager reads rates
 role store_manager reads products
@@ -3519,27 +3812,38 @@ role store_manager reads channels not in private groups of others
 role store_manager creates channels
 role store_manager changes channels
 role store_manager reads channel_members not in private groups of others
+role store_manager runs accept_work
+role store_manager runs accept_work only as a member
 role store_manager runs add_cash
 role store_manager runs approve_advance
 role store_manager runs approve_claim
 role store_manager runs approve_hours
 role store_manager runs approve_leave
 role store_manager runs cancel_claim
+role store_manager runs cancel_task
 role store_manager runs cancel_transfer
 role store_manager runs close_shift
+role store_manager runs complete_task
 role store_manager runs count_stock
 role store_manager runs decline_advance
 role store_manager runs decline_leave
+role store_manager runs decline_work
+role store_manager runs decline_work only as a member
 role store_manager runs drop_cash
 role store_manager runs drop_sale
+role store_manager runs end_cycle
+role store_manager runs end_cycle only as a member
 role store_manager runs finish_task
 role store_manager runs hand_in_claim
 role store_manager runs hand_in_hours
+role store_manager runs later_work
+role store_manager runs later_work only as a member
 role store_manager runs open_till
 role store_manager runs pay_out
 role store_manager runs pay_sale
 role store_manager runs receive_transfer
 role store_manager runs remind_hours
+role store_manager runs reopen_task
 role store_manager runs return_claim
 role store_manager runs return_hours
 role store_manager runs return_sale
@@ -3555,6 +3859,8 @@ role success reads users
 role success reads accounts owned by acc_usr_success_fk
 role success writes notes on accounts
 role success reads tasks owned by tsk_usr_owner_fk, queued {"Field":"tsk_handoff","Value":"pending","Assignee":"tsk_usr_success_fk","Due":"tsk_dueDate"}, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
+role success creates tasks
+role success changes tasks
 role success reads teams not in private groups of others
 role success reads team_members not in private groups of others
 role success reads states not in private groups of others
@@ -3651,6 +3957,8 @@ role success creates channels
 role success changes channels
 role success reads channel_members not in private groups of others
 role success runs accept_handoff
+role success runs accept_work
+role success runs accept_work only as a member
 role success runs approve_advance
 role success runs approve_claim
 role success runs approve_hours
@@ -3660,9 +3968,15 @@ role success runs cancel_task
 role success runs complete_task
 role success runs decline_advance
 role success runs decline_leave
+role success runs decline_work
+role success runs decline_work only as a member
+role success runs end_cycle
+role success runs end_cycle only as a member
 role success runs finish_task
 role success runs hand_in_claim
 role success runs hand_in_hours
+role success runs later_work
+role success runs later_work only as a member
 role success runs remind_hours
 role success runs reopen_task
 role success runs return_claim
@@ -3679,6 +3993,7 @@ role support opens calendars
 role support opens channels
 role support opens contacts
 role support opens create
+role support opens cycles
 role support opens deliveries
 role support opens email
 role support opens email_templates
@@ -3703,6 +4018,7 @@ role support opens search
 role support opens service
 role support opens service_levels
 role support opens tasks
+role support opens teams
 role support opens time
 role support opens timesheet
 role support opens timesheets
@@ -3921,6 +4237,8 @@ role support reads channels not in private groups of others
 role support creates channels
 role support changes channels
 role support reads channel_members not in private groups of others
+role support runs accept_work
+role support runs accept_work only as a member
 role support runs answer_issue
 role support runs approve_advance
 role support runs approve_claim
@@ -3933,11 +4251,17 @@ role support runs close_issue
 role support runs complete_task
 role support runs decline_advance
 role support runs decline_leave
+role support runs decline_work
+role support runs decline_work only as a member
 role support runs end_agreement
+role support runs end_cycle
+role support runs end_cycle only as a member
 role support runs escalate_issue
 role support runs finish_task
 role support runs hand_in_claim
 role support runs hand_in_hours
+role support runs later_work
+role support runs later_work only as a member
 role support runs log_issue_time
 role support runs mark_notice_sent
 role support runs merge_issue

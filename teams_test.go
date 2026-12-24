@@ -23,7 +23,7 @@ func teamwork(t *testing.T) (*suite, *time.Time) {
 		x.Close()
 		o.InitDatabase = false
 	}
-	for _, x := range []bk.Identity{{Role: "admin", User: 1}, {Role: "project_manager", User: 2}, {Role: "support", User: 3}, {Role: "team", User: 4}, {Role: "rep", User: 5}} {
+	for _, x := range []bk.Identity{{Role: "admin", User: 1}, {Role: "project_manager", User: 2}, {Role: "support", User: 3}, {Role: "team", User: 4}, {Role: "rep", User: 5}, {Role: "fulfillment", User: 5}} {
 		x.Login, x.Secret = x.Role, x.Role
 		o.Identities = append(o.Identities, x)
 	}
@@ -46,11 +46,15 @@ func TestTriage(t *testing.T) {
 	a.token = "support"
 	id := a.add("tasks", `{"tsk_name":"Alarm repeats at night","tsk_tem_fk":1,"tsk_about":"issues/1"}`)
 	a.holds("tasks", id, map[string]any{"tsk_stage": "Triage", "tsk_usr_owner_fk": nil, "tsk_usr_asked_fk": 3, "tsk_done": false})
-	a.do("GET", "/app/teams/1", "", 404)
-	a.does("accept_work", "tasks", id, "", 403)
+	page := a.get("/app/teams/1?tab=triage")
+	has(t, page, "You are not in this team", "Alarm repeats at night")
+	without(t, page, "App closes when the phone turns", `data-hotkey="v"`)
+	has(t, a.does("accept_work", "tasks", id, "", 403), "Only members of the team decide")
+	a.change("tasks", id, "tsk", `"tsk_stage":"To do"`, 403)
+	a.do("POST", "/api/teams", `{"tem_name":"Mine"}`, 403)
 
 	a.token = "team"
-	page := a.get("/app/teams/1?tab=triage")
+	page = a.get("/app/teams/1?tab=triage")
 	has(t, page, "Alarm repeats at night", "App closes when the phone turns", "Accept", "Not now", "Decline")
 	a.token = "project_manager"
 	has(t, a.get("/app/inbox"), "New work for the team", "Alarm repeats at night")
@@ -80,6 +84,32 @@ func TestTriage(t *testing.T) {
 	// Whoever is in the team plans at once.
 	own := a.add("tasks", `{"tsk_name":"Own idea","tsk_tem_fk":1}`)
 	a.holds("tasks", own, map[string]any{"tsk_stage": "To do", "tsk_usr_owner_fk": 4})
+}
+
+// Somebody of the warehouse who joins a team works in it like everybody else,
+// and sees nothing of the money behind the work.
+func TestEveryRoleInItsTeam(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	for _, role := range []string{"fulfillment", "support"} {
+		user := map[string]int{"fulfillment": 5, "support": 3}[role]
+		a.token = role
+		team := 1 // the warehouse is in it
+		if user == 3 {
+			team = 2
+		}
+		page := a.get(fmt.Sprintf("/app/teams/%d", team))
+		has(t, page, fmt.Sprintf(`href="/app/teams/%d"`, team))
+		without(t, page, "You are not in this team")
+		mine := a.add("tasks", fmt.Sprintf(`{"tsk_name":"Planned at once","tsk_tem_fk":%d}`, team))
+		a.holds("tasks", mine, map[string]any{"tsk_stage": "To do", "tsk_usr_owner_fk": user})
+		has(t, a.get(fmt.Sprintf("/app/tasks/%d", mine)), "Planned at once")
+	}
+	a.token = "fulfillment"
+	has(t, a.get("/app/teams/1?tab=triage"), "App closes when the phone turns", `data-hotkey="v"`)
+	a.does("accept_work", "tasks", 276, "", 200)
+	a.holds("tasks", 276, map[string]any{"tsk_stage": "To do"})
+	a.do("GET", "/api/teams/3", "", 404)
 }
 
 // Steps belong to one team, labels and people change for many tasks at once,

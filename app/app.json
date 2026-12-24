@@ -9156,6 +9156,7 @@
     {
       "Title": "Overdue amounts by age",
       "Terms": [
+        "overdue amounts by age",
         "aging",
         "ageing",
         "overdue by age",
@@ -40638,14 +40639,20 @@
       "calendars",
       "rates",
       "channels",
-      "channel_members"
+      "channel_members",
+      "teams",
+      "team_members",
+      "states",
+      "labels",
+      "cycles"
     ],
     "Only": {
       "employees": "here"
     },
     "Owner": {
       "employee_tasks": "etk_usr_fk",
-      "assets": "ast_usr_fk"
+      "assets": "ast_usr_fk",
+      "tasks": "tsk_usr_owner_fk"
     },
     "Near": {
       "personal": {
@@ -40684,6 +40691,10 @@
         "Field": "psl_emp_fk",
         "Reach": "self",
         "Scope": "final"
+      },
+      "tasks": {
+        "Field": "tsk_usr_asked_fk",
+        "Reach": "self"
       }
     },
     "Hidden": {
@@ -40756,6 +40767,15 @@
         "ast_bil_fk",
         "ast_rcp_fk",
         "ast_prd_fk"
+      ],
+      "tasks": [
+        "tsk_amount",
+        "tsk_inv_fk",
+        "tsk_invoiced",
+        "tsk_opp_fk",
+        "tsk_handoff",
+        "tsk_usr_success_fk",
+        "tsk_acceptedAt"
       ]
     },
     "Pages": [
@@ -40768,19 +40788,24 @@
       "expense_claims",
       "advances",
       "payslips",
-      "channels"
+      "channels",
+      "tasks",
+      "teams",
+      "cycles"
     ],
     "Create": [
       "leave",
       "expense_claims",
       "advances",
-      "channels"
+      "channels",
+      "tasks"
     ],
     "Edit": [
       "leave",
       "expense_claims",
       "advances",
-      "channels"
+      "channels",
+      "tasks"
     ],
     "Actions": [
       "finish_task",
@@ -40798,8 +40823,36 @@
       "return_claim",
       "cancel_claim",
       "approve_advance",
-      "decline_advance"
-    ]
+      "decline_advance",
+      "complete_task",
+      "cancel_task",
+      "reopen_task",
+      "accept_work",
+      "later_work",
+      "decline_work",
+      "end_cycle"
+    ],
+    "Inside": [
+      "tasks"
+    ],
+    "Gates": {
+      "accept_work": {
+        "Inside": true,
+        "Explanation": "Only members of the team decide about its new work."
+      },
+      "later_work": {
+        "Inside": true,
+        "Explanation": "Only members of the team decide about its new work."
+      },
+      "decline_work": {
+        "Inside": true,
+        "Explanation": "Only members of the team decide about its new work."
+      },
+      "end_cycle": {
+        "Inside": true,
+        "Explanation": "Only members of the team can end its cycle."
+      }
+    }
   },
   "Envelopes": {
     "budget": {

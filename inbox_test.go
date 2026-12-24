@@ -90,13 +90,13 @@ func TestInbox(t *testing.T) {
 	a := open(t, o)
 	// Every role finds its own work, and nothing it cannot do.
 	for token, want := range map[string]string{
-		"ops":     "discussions orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive batches_expiring materials_to_send employee_tasks leave_to_decide hours_to_hand_in hours_to_approve claims_to_approve",
-		"buyer":   "purchases_to_approve materials_to_send reorder claims_returned",
-		"finance": "projects_to_bill orders_held purchases_to_approve invoices_late reminders_to_write bills_to_post bills_to_number bills_to_pay landed_to_post refunds_to_send refunds_to_collect bank_lines tax_to_file assets_to_start warranties_ending hours_to_hand_in claims_to_approve claims_to_book advances_to_pay",
+		"ops":     "discussions my_tasks orders_to_book orders_to_release orders_to_deliver goods_to_receive transfers_to_send transfers_to_receive batches_expiring materials_to_send employee_tasks leave_to_decide hours_to_hand_in hours_to_approve claims_to_approve",
+		"buyer":   "my_tasks purchases_to_approve materials_to_send reorder claims_returned",
+		"finance": "my_tasks projects_to_bill orders_held purchases_to_approve invoices_late reminders_to_write bills_to_post bills_to_number bills_to_pay landed_to_post refunds_to_send refunds_to_collect bank_lines tax_to_file assets_to_start warranties_ending hours_to_hand_in claims_to_approve claims_to_book advances_to_pay",
 		"sales":   "discussions my_tasks leads_new leads_due late_deals quotes_to_send quotes_expired orders_to_book leave_to_decide hours_to_approve hours_missing claims_to_approve advances_to_approve",
-		"make":    "clocks_forgotten rejected_goods works_to_release jobs_to_take warranties_ending hours_to_hand_in",
-		"check":   "rejected_goods problems_to_take batches_expiring hours_to_hand_in",
-		"shop":    "work_running claims_returned",
+		"make":    "my_tasks clocks_forgotten rejected_goods works_to_release jobs_to_take warranties_ending hours_to_hand_in",
+		"check":   "my_tasks rejected_goods problems_to_take batches_expiring hours_to_hand_in",
+		"shop":    "my_tasks work_running claims_returned",
 	} {
 		a.token = token
 		box := a.inbox()

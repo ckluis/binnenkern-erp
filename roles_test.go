@@ -70,10 +70,10 @@ func TestRoleScreens(t *testing.T) {
 	}
 	// Everyone has a page of their own, and nobody else gets to the pay.
 	for token := range pages {
-		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels"
+		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles"
 	}
 	for _, token := range []string{"plan", "team"} {
-		pages[token] += " teams cycles labels milestones initiatives roadmap"
+		pages[token] += " labels milestones initiatives roadmap"
 	}
 	pages["finance"] += " price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
@@ -85,8 +85,8 @@ func TestRoleScreens(t *testing.T) {
 		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
 		"people":  "leads quotes orders invoices bills purchases suppliers payments postings ledger income company banks stock works projects issues",
 		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
-		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet tasks check_plans quality recall_notices asset_categories asset_register disposals deferrals",
-		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet tasks recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
+		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet check_plans quality recall_notices asset_categories asset_register disposals deferrals",
+		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
 		"finance": "leads outcomes opportunities contacts forecast today reorder timesheet recall_notices check_plans",
 		"plan":    "email opportunities contacts quotes orders products suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes lots inspections problems recalls quality scan",
 		"team":    "email opportunities contacts quotes orders invoices bills products suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment lots inspections problems recalls quality scan",
