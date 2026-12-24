@@ -41,7 +41,7 @@ func TestOwnFields(t *testing.T) {
 		return x.Field
 	}
 	var list struct {
-		Resources []struct{ Route string }
+		Resources []struct{ Route, Of string }
 	}
 	if e := json.Unmarshal([]byte(a.get("/api/own-fields")), &list); e != nil || len(list.Resources) < 15 {
 		t.Fatal(e, list)
@@ -49,6 +49,10 @@ func TestOwnFields(t *testing.T) {
 	imports := " accounts contacts leads suppliers products equipment assets employees "
 	for _, x := range list.Resources {
 		r := x.Route
+		if x.Of != "" {
+			// Lines come with their document.
+			continue
+		}
 		name := own(200, fmt.Sprintf(`{"op":"add","resource":%q,"kind":"text","label":"House mark","group":"Our own","listed":true,"late":true}`, r))
 		rows := records(t, a, r)
 		if len(rows) == 0 {
@@ -150,6 +154,70 @@ func records(t *testing.T, a *suite, route string) []map[string]any {
 		t.Fatal(route, e)
 	}
 	return page.Items
+}
+
+// The lines of documents have fields of an administrator as well. They go along
+// from a quotation to its order, delivery and invoice, on paper and into files,
+// and they keep to rules.
+func TestOwnLines(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	if o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{
+		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
+		{Login: "seller", User: 1, Role: "sales", Purposes: []string{"sales"}, Secret: "sales"},
+	}
+	a := open(t, o)
+	a.token = "admin"
+	own := func(body string) { t.Helper(); a.do("POST", "/api/own-fields", body, 200) }
+	own(`{"op":"add","resource":"quote_lines","kind":"choice","label":"Finish","choices":["Matt","Gloss"],"printed":true,"also":["order_lines","delivery_lines","invoice_lines"]}`)
+	own(`{"op":"add","resource":"quote_lines","kind":"text","label":"Engraving","needed":"when","when":[{"field":"qul_x_finish","op":"eq","values":["Gloss"]}]}`)
+	own(`{"op":"add","resource":"quote_lines","kind":"text","label":"Secret note","limited":true}`)
+	has(t, a.get("/own_fields?of=quote_lines&field=qul_x_engraving"), "Needed when Finish is Gloss", "data-own-rules", "Only when")
+	has(t, a.get("/own_fields?of=quote_lines&field=new"), "Also on", "Order lines")
+
+	const line = `{"quo_name":"Name plates","quo_acc_fk":1,"quo_until":"2099-01-01","quote_lines":[{"qul_prd_fk":1,"qul_quantity":2%s}]}`
+	has(t, a.do("POST", "/api/quotes", fmt.Sprintf(line, `,"qul_x_finish":"Gloss"`), 422), "Fill in Engraving")
+	quote := a.add("quotes", fmt.Sprintf(line, `,"qul_x_finish":"Gloss","qul_x_engraving":"Pier 4","qul_x_secret_note":"Thin"`))
+	page := a.get(fmt.Sprintf("/quotes/%d", quote))
+	has(t, page, "Finish", "Gloss", "Pier 4", "Secret note")
+	has(t, a.get("/create?resource=quotes"), `name="quote_lines[0][qul_x_finish]"`, `data-rules="quotes"`)
+	has(t, a.get(fmt.Sprintf("/print/quotes/%d", quote)), "<p>Finish: Gloss</p>")
+	has(t, a.get("/export/quotes?_lines=quote_lines&q=Name%20plates"), "Finish", "Gloss", "Pier 4")
+	has(t, a.get("/quotes"), "/export/quotes?_lines=quote_lines")
+	a.token = "sales"
+	for _, path := range []string{fmt.Sprintf("/quotes/%d", quote), "/create?resource=quotes", "/export/quotes?_lines=quote_lines", "/api/quote_lines"} {
+		if text := a.get(path); strings.Contains(text, "Secret note") || strings.Contains(text, "secret_note") || !strings.Contains(text, "Gloss") {
+			t.Fatal(path, "for sales")
+		}
+	}
+	a.token = "admin"
+
+	a.do("POST", "/api/actions/send_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	a.do("POST", "/api/actions/accept_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	found := 0
+	for _, x := range records(t, a, "order_lines") {
+		if x["sol_x_finish"] == "Gloss" {
+			found = int(x["sol_sor_fk"].(float64))
+		}
+	}
+	if found == 0 {
+		t.Fatal("the order does not have it")
+	}
+	for _, step := range []string{"book_order", "release_order"} {
+		a.do("POST", "/api/actions/"+step, fmt.Sprintf(`{"id":%d,"version":%s}`, found, a.version("orders", found, "sor")), 200)
+	}
+	a.do("POST", "/api/actions/deliver_order", fmt.Sprintf(`{"id":%d,"version":%s,"dlv_date":"2026-12-21"}`, found, a.version("orders", found, "sor")), 200)
+	has(t, a.get("/api/delivery_lines"), `"dll_x_finish":"Gloss"`)
+	has(t, a.get("/api/invoice_lines"), `"ivl_x_finish":"Gloss"`)
+	has(t, a.get("/reports?on=order_lines"), "Finish")
 }
 
 // An administrator adds a list, and people work with it like with any other:
