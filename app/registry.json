@@ -14791,6 +14791,13 @@
         "type": "boolean",
         "description": "The author took the message back.",
         "default": false
+      },
+      {
+        "name": "msg_msg_under_fk",
+        "label": "Answer to",
+        "type": "integer",
+        "description": "Message this one stands under.",
+        "optional": true
       }
     ]
   },
@@ -27346,6 +27353,152 @@
         "limit": 40,
         "derived": true,
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "channels",
+    "table": "channel_chn",
+    "fields": [
+      {
+        "name": "chn_id",
+        "label": "Channel ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "chn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "chn_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call the channel.",
+        "limit": 60
+      },
+      {
+        "name": "chn_note",
+        "label": "What it is for",
+        "type": "string",
+        "description": "Helps others to know what belongs here.",
+        "optional": true,
+        "limit": 300
+      },
+      {
+        "name": "chn_private",
+        "label": "Private",
+        "type": "boolean",
+        "description": "Only members find and read the channel.",
+        "default": false
+      },
+      {
+        "name": "chn_direct",
+        "label": "Direct message",
+        "type": "boolean",
+        "description": "The room belongs to exactly its people.",
+        "default": false
+      },
+      {
+        "name": "chn_key",
+        "label": "People of a direct message",
+        "type": "string",
+        "description": "Who a direct message belongs to, so the same people find the same one.",
+        "optional": true,
+        "limit": 120
+      },
+      {
+        "name": "chn_archived",
+        "label": "Archived",
+        "type": "boolean",
+        "description": "Everything stays readable, and nobody writes here any more.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "route": "channel_members",
+    "table": "channel_member_cmb",
+    "fields": [
+      {
+        "name": "cmb_id",
+        "label": "Membership ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cmb_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cmb_chn_fk",
+        "label": "Channel",
+        "type": "integer",
+        "description": "Channel the person is in."
+      },
+      {
+        "name": "cmb_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who is in the channel.",
+        "within": [
+          "cmb_chn_fk"
+        ]
+      },
+      {
+        "name": "cmb_active",
+        "label": "In the channel",
+        "type": "boolean",
+        "description": "No once somebody has left.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "reactions",
+    "table": "reaction_rct",
+    "fields": [
+      {
+        "name": "rct_id",
+        "label": "Reaction ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rct_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rct_msg_fk",
+        "label": "Message",
+        "type": "integer",
+        "description": "Message the sign stands under."
+      },
+      {
+        "name": "rct_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who put it there."
+      },
+      {
+        "name": "rct_sign",
+        "label": "Sign",
+        "type": "string",
+        "description": "What the person wants to say without a message.",
+        "enum": [
+          "\ud83d\udc4d",
+          "\u2764\ufe0f",
+          "\ud83d\ude04",
+          "\ud83c\udf89",
+          "\ud83d\udc40",
+          "\u2705"
+        ]
       }
     ]
   }

@@ -618,6 +618,9 @@
     },
     "milestones": {
       "": "mls_date"
+    },
+    "channels": {
+      "": "chn_name"
     }
   },
   "FeedbackWorkflows": {
@@ -8068,6 +8071,33 @@
           ]
         }
       ]
+    },
+    "channels": {
+      "open": [
+        {
+          "Field": "chn_direct",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "chn_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "archive": [
+        {
+          "Field": "chn_archived",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13111,6 +13141,33 @@
       "Fields": [
         "ini_health"
       ]
+    },
+    {
+      "Title": "Write to a colleague",
+      "Terms": [
+        "write to a colleague",
+        "send a message to a colleague",
+        "chat with somebody",
+        "direct message",
+        "talk in a channel",
+        "make a channel"
+      ],
+      "Resource": "channels",
+      "Answer": "Open Messages. Choose a channel, or press the plus sign next to People to write to one or more colleagues. Only the people in a direct message read it.",
+      "Link": "/channels"
+    },
+    {
+      "Title": "Share a record in a chat",
+      "Terms": [
+        "share an order",
+        "share a record",
+        "send an order to a colleague",
+        "show a purchase to somebody",
+        "post a record in a channel"
+      ],
+      "Resource": "channels",
+      "Answer": "Press Share on the record and choose a channel or a person. You can also type # and its number in a message. Everybody sees of it what their role allows.",
+      "Link": "/channels"
     }
   ],
   "IdentityResource": "users",
@@ -33416,6 +33473,42 @@
         "pup_usr_fk",
         "pup_date"
       ]
+    },
+    "channels": {
+      "Title": "chn_name",
+      "List": [
+        "chn_name",
+        "chn_note",
+        "chn_private"
+      ],
+      "Inline": [
+        "chn_name",
+        "chn_note",
+        "chn_private",
+        "chn_archived"
+      ],
+      "Short": [
+        "chn_name",
+        "chn_note",
+        "chn_private"
+      ],
+      "Quick": [
+        "chn_name"
+      ],
+      "Unasked": [
+        "chn_direct",
+        "chn_key"
+      ],
+      "Later": [
+        "chn_archived"
+      ]
+    },
+    "channel_members": {
+      "Named": "{cmb_usr_fk}",
+      "List": [
+        "cmb_usr_fk",
+        "cmb_chn_fk"
+      ]
     }
   },
   "Quality": {
@@ -39407,7 +39500,8 @@
       "Author": "msg_usr_fk",
       "At": "msg_at",
       "Edited": "msg_edited",
-      "Removed": "msg_removed"
+      "Removed": "msg_removed",
+      "Under": "msg_msg_under_fk"
     },
     "Mentions": {
       "Resource": "mentions",
@@ -39442,6 +39536,19 @@
       "timesheets": "tms_usr_fk",
       "quote_requests": "rfq_usr_fk",
       "initiatives": "ini_usr_owner_fk"
+    },
+    "Reactions": {
+      "Resource": "reactions",
+      "Message": "rct_msg_fk",
+      "Person": "rct_usr_fk",
+      "Sign": "rct_sign"
+    },
+    "Rooms": {
+      "Resource": "channels",
+      "Name": "chn_name",
+      "Direct": "chn_direct",
+      "Key": "chn_key",
+      "Archived": "chn_archived"
     }
   },
   "Files": {
@@ -40529,7 +40636,9 @@
       "expense_categories",
       "tax_codes",
       "calendars",
-      "rates"
+      "rates",
+      "channels",
+      "channel_members"
     ],
     "Only": {
       "employees": "here"
@@ -40658,17 +40767,20 @@
       "timesheets",
       "expense_claims",
       "advances",
-      "payslips"
+      "payslips",
+      "channels"
     ],
     "Create": [
       "leave",
       "expense_claims",
-      "advances"
+      "advances",
+      "channels"
     ],
     "Edit": [
       "leave",
       "expense_claims",
-      "advances"
+      "advances",
+      "channels"
     ],
     "Actions": [
       "finish_task",
@@ -41223,6 +41335,14 @@
         "tasks": "tsk_tem_fk",
         "cycles": "cyc_tem_fk"
       },
+      "Creator": true
+    },
+    "channels": {
+      "Private": "chn_private",
+      "Members": "channel_members",
+      "Of": "cmb_chn_fk",
+      "Who": "cmb_usr_fk",
+      "Active": "cmb_active",
       "Creator": true
     }
   },

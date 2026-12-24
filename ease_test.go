@@ -272,6 +272,8 @@ func TestHelp(t *testing.T) {
 		{"finance", "how+do+I+close+the+month", "Close a period", `/periods"`},
 		{"finance", "supplier+sent+a+wrong+invoice", "Enter the invoice of a supplier", `/bills"`},
 		{"support", "reply+to+a+customer", "Answer a customer", `/issues"`},
+		{"fulfillment", "write+to+a+colleague", "Write to a colleague", `/channels"`},
+		{"sales", "share+an+order", "Share a record in a chat", `/channels"`},
 		{"sales", "give+a+discount", "Give a customer other prices", ""},
 	} {
 		a.token = x[0]

@@ -26,6 +26,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Leads:** note who asked, what they need and when to follow up. Log a contact, qualify the lead and turn it into a deal. The app makes the account and the contact with it, or uses the ones you have, and warns when you may know the company already. A dropped lead keeps its reason.
 - **CRM:** accounts, contacts, a deal pipeline, tasks, customer success and a forecast. A deal is lost only with a reason. *Wins & losses* shows the reasons, the competitors and which sources bring in deals.
 - **Discussions:** talk about any record on the record itself. Mention a colleague and it reaches their inbox. Mention a record and it shows where it was named. Only people who can open the record can read along.
+- **Channels and messages:** talk in open and private channels, or directly with up to eight people. Messages arrive at once, and you see who is there and who is writing. Answer below a message, put a sign on it, or mute a channel.
+- **Records in a chat:** share an order, a purchase or a task with one click, or type # and its number. Everybody sees of it what their role allows. Whoever may approve a purchase does it right there, and the card changes for the others.
 - **One field to choose or add:** type part of a name to find a customer, supplier or product. If it is not there, add it from the same field and go on with your document.
 - **Nothing lost:** a button on a page with unsaved changes saves them first and says so. Errors name the field and what is wrong with it.
 - **Help:** ask *how do I receive goods* and get the steps with a link to the right page. Each role reads only about its own work.
