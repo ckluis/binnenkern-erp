@@ -274,10 +274,13 @@ func contents(t *testing.T, db *sql.DB) map[string]string {
 	out := map[string]string{}
 	for _, name := range strings.Fields(names) {
 		var text string
-		if e := db.QueryRow(`SELECT coalesce(string_agg(x,E'\n' ORDER BY x),'') FROM (SELECT (to_jsonb(t)-'recorded'-'definition'-'ticket'-'next_attempt')::text x FROM bk_fieldwork."` + name + `" t) y`).Scan(&text); e != nil {
+		if e := db.QueryRow(`SELECT coalesce(string_agg(x,E'\n'),'') FROM (SELECT (to_jsonb(t)-'recorded'-'definition'-'ticket'-'next_attempt')::text x FROM bk_fieldwork."` + name + `" t) y`).Scan(&text); e != nil {
 			t.Fatal(name, e)
 		}
-		out[name] = timeless(text)
+		// The order must not depend on the times, which differ.
+		lines := strings.Split(timeless(text), "\n")
+		slices.Sort(lines)
+		out[name] = strings.Join(lines, "\n")
 	}
 	return out
 }
