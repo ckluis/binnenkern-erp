@@ -133,8 +133,8 @@ func TestScale(t *testing.T) {
 	for _, name := range []string{"orders_month", "orders_customers", "products_sold", "invoiced_month", "unpaid_customers", "bills_due"} {
 		measure("report "+name, "finance", 3, get("/app/reports?report="+name))
 	}
-	measure("own report over all lines", "admin", 3, get("/app/reports?on=order_lines&by=sol_prd_fk&by=sol_sor_fk.sor_date:quarter&sum=sol_amount:sum"))
-	measure("own report, narrowed", "admin", 3, get("/app/reports?on=orders&by=sor_date:month&sum=sor_total:med&where=sor_total:gt:500&compare=year&dated=sor_date&period=last12Months"))
+	measure("own report over all lines", "admin", 3, get("/app/reports?on=order_lines&by=sol_prd_fk&by=sol_sor_fk.sor_booked:quarter&sum=sol_amount:sum"))
+	measure("own report, narrowed", "admin", 3, get("/app/reports?on=orders&by=sor_booked:month&sum=sor_net_home:med&where=sor_net_home:gt:500&compare=year&dated=sor_booked&period=last12Months"))
 	measure("dashboard money", "finance", 3, get("/app/dashboards?board=money"))
 	measure("dashboard selling", "admin", 3, get("/app/dashboards?board=selling"))
 	// No other page may be left out: one that reads a whole list shows here.
