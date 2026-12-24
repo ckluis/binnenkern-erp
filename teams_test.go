@@ -2,7 +2,9 @@ package erp_test
 
 import (
 	"fmt"
+	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -166,6 +168,23 @@ func TestPrivateTeam(t *testing.T) {
 	a.token = "team"
 	a.do("GET", "/app/teams/3", "", 404)
 	without(t, a.get("/app/teams")+a.get("/app/tasks")+a.get("/app/home"), "Leadership", "Plan the new prices")
+	// Nor does a search for work to relate to tell that it exists.
+	other := func() string {
+		r := httptest.NewRequest("POST", "http://localhost/query/references", strings.NewReader("resource=tasks&relates=264&kind=Blocked+by&q=new+prices"))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Authorization", "Bearer "+a.token)
+		w := httptest.NewRecorder()
+		a.h.ServeHTTP(w, r)
+		if w.Code != 200 {
+			t.Fatal(w.Code, w.Body)
+		}
+		return w.Body.String()
+	}
+	has(t, a.get("/app/tasks/264"), `data-relates="264"`)
+	without(t, other(), "Plan the new prices")
+	a.token = "project_manager"
+	has(t, other(), "Plan the new prices", fmt.Sprintf(`"number":"TSK-%d"`, secret))
+	a.token = "team"
 	a.do("POST", "/api/tasks", `{"tsk_name":"Look inside","tsk_tem_fk":3}`, 422)
 
 	// Who joins sees it at once, and who leaves does not.
