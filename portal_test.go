@@ -257,7 +257,7 @@ func TestCustomerPortal(t *testing.T) {
 	}
 	// The order shows once somebody here has confirmed it.
 	ann.do("GET", fmt.Sprintf("/portal/orders/%d", order), 404)
-	has(t, a.do("GET", fmt.Sprintf("/quotes/%d", quote), "", 200), "Accepted by Ann Test", "Ref PO-778")
+	has(t, a.do("GET", fmt.Sprintf("/quotes/%d", quote), "", 200), "Accepted by Ann Test", "Ref PO-778", "<strong>Ann Test</strong>")
 	a.do("POST", "/api/actions/book_order", fmt.Sprintf(`{"id":%d,"version":%v}`, order, row("orders", order)["sor_version"]), 200)
 	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/%d", order), 200), "Confirmed", "PO-778", fmt.Sprintf("QUO-%d", quote))
 
