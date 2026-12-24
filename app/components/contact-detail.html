@@ -3,7 +3,7 @@
 <div class="doctitle"><i class="avatar big">{{initials .con_name}}</i><div><h1>{{con_name}}</h1><p>{{with .con_title}}{{.}} at {{end}}{{if may "open" "accounts"}}<a data-open href="/accounts/{{con_acc_fk}}">{{recordTitle "accounts" .con_acc_fk}}</a>{{else}}{{recordTitle "accounts" .con_acc_fk}}{{end}}</p></div>
 <div class="docactions" data-keep="2"><record-tools></record-tools>{{if may "create" "opportunities"}}<a class="outline" data-open href="/create?resource=opportunities&amp;opp_acc_fk={{con_acc_fk}}&amp;opp_con_fk={{$id}}">{{template "icon-add"}}Opportunity</a>{{end}}</div></div></header>
 {{if and (eq (query "tab") "edit") (may "edit" "contacts")}}<record-form></record-form>{{else if eq (query "tab") "activity"}}<activity-timeline></activity-timeline>{{else}}
-<div class="docgrid"><section class="docmain">
+<div class="docgrid"><section class="docmain">{{template "record-twins" (dict "route" .route "id" .id)}}
 {{if laidOut "contacts"}}{{template "laid-parts" (dict "route" .route "id" .id "row" . "side" false "without" "")}}{{else}}<h4 class="sub first">Details</h4><dl data-edits="{{$edits}}" data-for="contacts/{{$id}}">{{range words "con_email con_phone con_title con_role con_acc_fk con_usr_owner_fk"}}{{template "field-line" (dict "route" "contacts" "row" $con "name" . "edits" $edits)}}{{end}}</dl>{{end}}
 {{with outsider $id}}<h4 class="sub">Customer portal</h4><a class="related" href="{{.href}}"><span>{{if eq .state "none"}}No access. Invite {{$con.con_name}} to see quotations, orders and invoices.{{else}}Signs in as {{.address}}{{end}}</span><b>{{.label}}</b></a>{{end}}
 {{template "own-fields" (dict "route" .route "id" .id "row" .)}}

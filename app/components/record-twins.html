@@ -1,0 +1,2 @@
+{{$r := .route}}{{$id := .id}}{{if and (mayMerge $r) (may "open" "merge")}}{{with twins $r $id}}<div class="reason twins">{{template "icon-merge"}}<div><strong>{{if gt (len .) 1}}These may be the same{{else}}This may be the same{{end}}</strong>
+{{range .}}{{$other := index . (fieldname $r "id")}}<a class="related" href="/merge?resource={{$r}}&amp;keep={{$id}}&amp;other={{$other}}"><span>{{recordTitle $r $other}}</span><small>{{code $r}}-{{$other}}, compare</small></a>{{end}}</div></div>{{end}}{{end}}
