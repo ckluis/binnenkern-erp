@@ -965,6 +965,14 @@
         "derived": true
       },
       {
+        "name": "tsk_added",
+        "label": "Added on",
+        "type": "date",
+        "description": "The day somebody wrote the task down. Reports use it to tell how long work waits.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "tsk_begun",
         "label": "Started on",
         "type": "date",
@@ -15001,7 +15009,113 @@
         "description": "A removed view is hidden from every list."
       }
     ]
+  },  {
+    "route": "kept_reports",
+    "table": "report_rpt",
+    "fields": [
+      {
+        "name": "rpt_id",
+        "label": "Report ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rpt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rpt_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people see in the list.",
+        "limit": 80
+      },
+      {
+        "name": "rpt_query",
+        "label": "What it counts",
+        "type": "string",
+        "description": "The records, groups, numbers and chart of the report.",
+        "limit": 4000
+      },
+      {
+        "name": "rpt_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Employee who made it."
+      },
+      {
+        "name": "rpt_shared",
+        "label": "Shared with",
+        "type": "string",
+        "description": "Roles that see it, or a star for everyone. Empty keeps it private.",
+        "limit": 500,
+        "optional": true
+      },
+      {
+        "name": "rpt_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "A removed one is hidden from everybody.",
+        "default": false
+      }
+    ]
   },
+  {
+    "route": "kept_dashboards",
+    "table": "dashboard_dsh",
+    "fields": [
+      {
+        "name": "dsh_id",
+        "label": "Dashboard ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dsh_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dsh_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people see in the list.",
+        "limit": 80
+      },
+      {
+        "name": "dsh_tiles",
+        "label": "Reports on it",
+        "type": "string",
+        "description": "The reports in their order, each with its width.",
+        "limit": 4000
+      },
+      {
+        "name": "dsh_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Employee who made it."
+      },
+      {
+        "name": "dsh_shared",
+        "label": "Shared with",
+        "type": "string",
+        "description": "Roles that see it, or a star for everyone. Empty keeps it private.",
+        "limit": 500,
+        "optional": true
+      },
+      {
+        "name": "dsh_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "A removed one is hidden from everybody.",
+        "default": false
+      }
+    ]
+  },
+
   {
     "route": "inbox_marks",
     "table": "inbox_mark_ibm",

@@ -132,6 +132,12 @@
         "Terms": [
           "Hoe sluit ik een deal af"
         ]
+      },
+      "Dashboards": {
+        "Label": "Dashboards"
+      },
+      "Reports": {
+        "Label": "Rapporten"
       }
     },
     "de": {
@@ -19532,7 +19538,9 @@
         "locations",
         "asset_moves",
         "dealings",
-        "accounts"
+        "accounts",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "orders",
@@ -19950,7 +19958,9 @@
         "rates",
         "revaluations",
         "dealings",
-        "accounts"
+        "accounts",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "postings",
@@ -20163,7 +20173,9 @@
         "landed_costs",
         "budgets",
         "spending",
-        "dealings"
+        "dealings",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "purchases",
@@ -20318,7 +20330,9 @@
         "price_lists",
         "customer_groups",
         "sales_figures",
-        "dealings"
+        "dealings",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "quotes",
@@ -20543,7 +20557,9 @@
         "labels",
         "roadmap",
         "initiatives",
-        "milestones"
+        "milestones",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "time",
@@ -20657,7 +20673,9 @@
         "labels",
         "roadmap",
         "initiatives",
-        "milestones"
+        "milestones",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "projects",
@@ -20903,7 +20921,9 @@
         "problems",
         "recalls",
         "recall_notices",
-        "scan"
+        "scan",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "issues",
@@ -21195,7 +21215,9 @@
         "locations",
         "asset_moves",
         "email",
-        "accounts"
+        "accounts",
+        "reports",
+        "dashboards"
       ],
       "Reports": [
         "stock",
@@ -21676,7 +21698,9 @@
         "email",
         "email_templates",
         "schedules",
-        "accounts"
+        "accounts",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "check_plans",
@@ -21769,7 +21793,9 @@
         "calendars",
         "schedules",
         "email",
-        "email_templates"
+        "email_templates",
+        "reports",
+        "dashboards"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -22171,7 +22197,9 @@
         "email_templates",
         "price_lists",
         "prices",
-        "import"
+        "import",
+        "reports",
+        "dashboards"
       ],
       "Create": [
         "sales",
@@ -41570,6 +41598,7 @@
         "Cancelled"
       ],
       "Opens": "To do",
+      "Added": "tsk_added",
       "Started": "tsk_begun",
       "Active": [
         "In progress",
@@ -41702,6 +41731,398 @@
         "Points": "cyc_points",
         "DonePoints": "cyc_points_done",
         "MovedPoints": "cyc_points_moved"
+      }
+    }
+  },
+  "OwnReports": {
+    "Resource": "kept_reports",
+    "Name": "rpt_name",
+    "Query": "rpt_query",
+    "Owner": "rpt_usr_fk",
+    "Shared": "rpt_shared",
+    "Removed": "rpt_removed",
+    "Page": "reports",
+    "Ready": {
+      "cycle_time": {
+        "Name": "Days from start to finish",
+        "Query": "on=tasks&scope=finished&by=tsk_ended:week&sum=tsk_begun..tsk_ended:med&sum=tsk_begun..tsk_ended:avg&sum=count&chart=line&dated=tsk_ended&period=last90Days",
+        "About": "How long work takes once somebody begins, by the week it was finished."
+      },
+      "cycle_teams": {
+        "Name": "Days from start to finish by team",
+        "Query": "on=tasks&scope=finished&by=tsk_tem_fk&sum=tsk_begun..tsk_ended:med&sum=tsk_begun..tsk_ended:max&sum=count&dated=tsk_ended&period=last90Days",
+        "About": "The usual and the longest time per team."
+      },
+      "lead_time": {
+        "Name": "Days from request to finish",
+        "Query": "on=tasks&scope=finished&by=tsk_ended:week&sum=tsk_added..tsk_ended:med&sum=tsk_added..tsk_begun:med&sum=count&chart=line&dated=tsk_ended&period=last90Days",
+        "About": "The whole wait of whoever asked, with the days before the work began."
+      },
+      "work_finished": {
+        "Name": "Work finished per week",
+        "Query": "on=tasks&scope=finished&by=tsk_ended:week&by=tsk_tem_fk&dated=tsk_ended&period=last90Days",
+        "About": "Finished tasks per week and team."
+      },
+      "work_open": {
+        "Name": "Open work by person",
+        "Query": "on=tasks&scope=open&by=tsk_usr_owner_fk&by=tsk_stage",
+        "About": "What everybody has on their list, by stage."
+      },
+      "pipeline": {
+        "Name": "Open deals by stage",
+        "Query": "on=opportunities&scope=open&by=opp_stage&sum=opp_amount:sum&sum=count",
+        "About": "The value of the deals that are still open."
+      },
+      "won_source": {
+        "Name": "Won deals by source",
+        "Query": "on=opportunities&scope=won&by=opp_source&sum=opp_amount:sum&sum=count",
+        "About": "Which sources bring in deals that are won."
+      },
+      "lost_reason": {
+        "Name": "Reasons for lost deals",
+        "Query": "on=opportunities&scope=lost&by=opp_lossReason",
+        "About": "Why deals were lost."
+      },
+      "leads_source": {
+        "Name": "Leads by source",
+        "Query": "on=leads&by=led_source&by=led_status&dated=led_date&period=last12Months",
+        "About": "New leads of a year, and what became of them."
+      },
+      "orders_month": {
+        "Name": "Orders per month",
+        "Query": "on=orders&by=sor_booked:month&sum=sor_net_home:sum&sum=count&dated=sor_booked&period=last12Months&chart=column",
+        "About": "Booked orders without tax."
+      },
+      "orders_customers": {
+        "Name": "Largest customers",
+        "Query": "on=orders&by=sor_acc_fk&sum=sor_net_home:sum&sum=count&dated=sor_booked&period=last12Months&limit=10",
+        "About": "Ten customers with the highest orders of a year."
+      },
+      "products_sold": {
+        "Name": "Best selling products",
+        "Query": "on=order_lines&by=sol_prd_fk&sum=sol_home:sum&sum=sol_quantity:sum&dated=sol_sor_fk.sor_booked&period=last12Months&limit=10",
+        "About": "Ten products with the highest orders of a year."
+      },
+      "invoiced_month": {
+        "Name": "Invoiced per month",
+        "Query": "on=invoices&scope=issued&by=inv_issued:month&sum=inv_net_home:sum&dated=inv_issued&period=last12Months&chart=column",
+        "About": "Income on invoices, without tax."
+      },
+      "unpaid_customers": {
+        "Name": "Unpaid by customer",
+        "Query": "on=invoices&scope=open&by=inv_acc_fk&sum=inv_balance_home:sum&sum=count&limit=10",
+        "About": "Who still has invoices to pay."
+      },
+      "bills_due": {
+        "Name": "Bills to pay per week",
+        "Query": "on=bills&scope=open&by=bil_due:week&sum=bil_balance_home:sum&chart=column",
+        "About": "When bills are due."
+      },
+      "bought": {
+        "Name": "Purchases by supplier",
+        "Query": "on=purchases&by=pur_sup_fk&sum=pur_home:sum&sum=count&limit=10",
+        "About": "The suppliers with the largest purchases."
+      },
+      "stock_group": {
+        "Name": "Stock value by product group",
+        "Query": "on=products&scope=stocked&by=prd_pgr_fk&sum=prd_worth:sum",
+        "About": "What the stock is worth in the books."
+      },
+      "hours_project": {
+        "Name": "Hours by project",
+        "Query": "on=time&by=tim_prj_fk&by=tim_billable&sum=tim_hours:sum&dated=tim_date&period=last90Days&limit=10",
+        "About": "Logged hours, and how much of it is billed."
+      },
+      "hours_week": {
+        "Name": "Hours per week",
+        "Query": "on=time&by=tim_date:week&by=tim_usr_fk&sum=tim_hours:sum&dated=tim_date&period=last90Days",
+        "About": "Who logged how much."
+      },
+      "issues_month": {
+        "Name": "Issues per month",
+        "Query": "on=issues&by=iss_date:month&by=iss_type&dated=iss_date&period=last12Months",
+        "About": "What customers report."
+      },
+      "issues_days": {
+        "Name": "Days to solve an issue",
+        "Query": "on=issues&by=iss_type&sum=iss_date..iss_solved:med&sum=iss_date..iss_solved:max&sum=count&dated=iss_date&period=last12Months",
+        "About": "From the report to the solution."
+      },
+      "works_month": {
+        "Name": "Work orders finished",
+        "Query": "on=works&scope=finished&by=wor_ended:month&sum=wor_start..wor_ended:avg&sum=count&dated=wor_ended&period=last12Months&chart=column",
+        "About": "How long an order takes on the floor."
+      },
+      "problem_causes": {
+        "Name": "Causes of quality problems",
+        "Query": "on=problems&by=prb_cause&by=prb_severity&dated=prb_date&period=last12Months",
+        "About": "What goes wrong, and how badly."
+      },
+      "till_day": {
+        "Name": "Till sales per day",
+        "Query": "on=sales&scope=paid&by=tsl_date:day&sum=tsl_subtotal:sum&dated=tsl_date&period=last30Days&chart=column",
+        "About": "Sales in the shop without tax."
+      },
+      "till_products": {
+        "Name": "Best sellers in the shop",
+        "Query": "on=sale_lines&scope=sold&by=tsn_prd_fk&sum=tsn_amount:sum&dated=tsn_sold&period=last90Days&limit=10",
+        "About": "Products sold at the till."
+      },
+      "away_kind": {
+        "Name": "Days of leave",
+        "Query": "on=leave&scope=approved&by=lea_from:month&by=lea_lvt_fk&sum=lea_days:sum&dated=lea_from&period=thisYear",
+        "About": "Leave that was approved, by kind."
+      },
+      "people_department": {
+        "Name": "People by department",
+        "Query": "on=employees&by=emp_dep_fk",
+        "About": "How many people work in each department."
+      }
+    },
+    "Boards": {
+      "Resource": "kept_dashboards",
+      "Name": "dsh_name",
+      "Tiles": "dsh_tiles",
+      "Owner": "dsh_usr_fk",
+      "Shared": "dsh_shared",
+      "Removed": "dsh_removed",
+      "Page": "dashboards",
+      "Ready": {
+        "work": {
+          "Name": "How long work takes",
+          "Tiles": [
+            {
+              "report": "cycle_time",
+              "wide": 2
+            },
+            {
+              "report": "lead_time",
+              "wide": 2
+            },
+            {
+              "report": "cycle_teams",
+              "wide": 2
+            },
+            {
+              "report": "work_finished",
+              "wide": 2
+            },
+            {
+              "report": "work_open",
+              "wide": 4
+            }
+          ],
+          "Roles": [
+            "team",
+            "project_manager",
+            "support",
+            "quality",
+            "production"
+          ]
+        },
+        "selling": {
+          "Name": "Sales",
+          "Tiles": [
+            {
+              "report": "pipeline",
+              "wide": 2
+            },
+            {
+              "report": "orders_month",
+              "wide": 2
+            },
+            {
+              "report": "orders_customers",
+              "wide": 2
+            },
+            {
+              "report": "products_sold",
+              "wide": 2
+            },
+            {
+              "report": "leads_source",
+              "wide": 2
+            },
+            {
+              "report": "won_source",
+              "wide": 1
+            },
+            {
+              "report": "lost_reason",
+              "wide": 1
+            }
+          ],
+          "Roles": [
+            "sales"
+          ]
+        },
+        "money": {
+          "Name": "Money",
+          "Tiles": [
+            {
+              "report": "invoiced_month",
+              "wide": 2
+            },
+            {
+              "report": "unpaid_customers",
+              "wide": 2
+            },
+            {
+              "report": "bills_due",
+              "wide": 2
+            },
+            {
+              "report": "bought",
+              "wide": 2
+            },
+            {
+              "report": "stock_group",
+              "wide": 4
+            }
+          ],
+          "Roles": [
+            "finance"
+          ]
+        },
+        "service": {
+          "Name": "Support",
+          "Tiles": [
+            {
+              "report": "issues_month",
+              "wide": 2
+            },
+            {
+              "report": "issues_days",
+              "wide": 2
+            },
+            {
+              "report": "work_open",
+              "wide": 2
+            },
+            {
+              "report": "hours_project",
+              "wide": 2
+            }
+          ],
+          "Roles": [
+            "support"
+          ]
+        },
+        "floor": {
+          "Name": "Production and quality",
+          "Tiles": [
+            {
+              "report": "works_month",
+              "wide": 2
+            },
+            {
+              "report": "problem_causes",
+              "wide": 2
+            },
+            {
+              "report": "stock_group",
+              "wide": 4
+            }
+          ],
+          "Roles": [
+            "production",
+            "quality"
+          ]
+        },
+        "buying": {
+          "Name": "Purchasing",
+          "Tiles": [
+            {
+              "report": "bought",
+              "wide": 2
+            },
+            {
+              "report": "stock_group",
+              "wide": 2
+            }
+          ],
+          "Roles": [
+            "buyer",
+            "fulfillment"
+          ]
+        },
+        "shop": {
+          "Name": "Shop",
+          "Tiles": [
+            {
+              "report": "till_day",
+              "wide": 4
+            },
+            {
+              "report": "till_products",
+              "wide": 2
+            },
+            {
+              "report": "stock_group",
+              "wide": 2
+            }
+          ],
+          "Roles": [
+            "store_manager"
+          ]
+        },
+        "staff": {
+          "Name": "People",
+          "Tiles": [
+            {
+              "report": "away_kind",
+              "wide": 2
+            },
+            {
+              "report": "people_department",
+              "wide": 2
+            },
+            {
+              "report": "hours_week",
+              "wide": 4
+            }
+          ],
+          "Roles": [
+            "people"
+          ]
+        },
+        "overview": {
+          "Name": "Overview",
+          "Tiles": [
+            {
+              "report": "invoiced_month",
+              "wide": 2
+            },
+            {
+              "report": "orders_month",
+              "wide": 2
+            },
+            {
+              "report": "pipeline",
+              "wide": 2
+            },
+            {
+              "report": "unpaid_customers",
+              "wide": 2
+            },
+            {
+              "report": "cycle_time",
+              "wide": 2
+            },
+            {
+              "report": "work_open",
+              "wide": 2
+            },
+            {
+              "report": "issues_month",
+              "wide": 2
+            },
+            {
+              "report": "hours_project",
+              "wide": 2
+            }
+          ]
+        }
       }
     }
   }

@@ -80,6 +80,12 @@ func TestRoleScreens(t *testing.T) {
 	pages["sales"] += " price_lists customer_groups"
 	pages["store"] += " price_lists prices import"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
+	for token := range pages {
+		if token == "till" || token == "shop" {
+			continue
+		}
+		pages[token] += " reports dashboards"
+	}
 	closed := map[string]string{
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
 		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
@@ -119,6 +125,8 @@ func TestRoleScreens(t *testing.T) {
 					may[p] = true
 				}
 				seen := map[string]bool{}
+				// Every choice in a report is a link to another one.
+				reports := 0
 				queue := []string{}
 				for _, p := range strings.Fields(list) {
 					queue = append(queue, "/"+p)
@@ -157,6 +165,11 @@ func TestRoleScreens(t *testing.T) {
 						}
 						if !may[m[1]] {
 							t.Fatalf("%s meets a link to %s on %s", token, m[0], path)
+						}
+						if m[1] == "reports" {
+							if reports++; reports > 200 || reports%5 > 0 {
+								continue
+							}
 						}
 						if m[1] != "help" && m[1] != "work" && !strings.Contains(m[2], "sort=") {
 							link, _, _ := strings.Cut(m[2], "#")

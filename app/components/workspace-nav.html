@@ -3,6 +3,8 @@
 {{else}}<div class="brand"><i></i>Fieldwork</div>{{end}}
 <a class="find" data-commands aria-haspopup="dialog" aria-keyshortcuts="Meta+k Control+k" href="/search">{{template "icon-search"}}{{tr "Search" "Search"}} <kbd>⌘ K</kbd></a>
 {{if may "open" "home"}}<a href="/home">{{template "icon-home"}}{{tr "Home" "Home"}}</a>{{end}}
+{{if may "open" "dashboards"}}<a href="/dashboards">{{template "icon-chart"}}{{tr "Dashboards" "Dashboards"}}</a>{{end}}
+{{if may "open" "reports"}}<a href="/reports">{{template "icon-reports"}}{{tr "Reports" "Reports"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "channels"}}<a href="/channels">{{template "icon-chat"}}{{tr "Messages" "Messages"}}{{with unread}}<b data-region="chat-count" data-watch="messages" title="{{if .forMe}}For you{{else}}Channels with something new{{end}}" {{if not .forMe}}data-calm{{end}}>{{with or .forMe .rooms}}{{.}}{{end}}</b>{{end}}</a>{{end}}</div>
 {{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
