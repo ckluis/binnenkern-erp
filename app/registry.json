@@ -2166,6 +2166,37 @@
         "default": "each"
       },
       {
+        "name": "prd_pun_sell_fk",
+        "label": "Usually sold in",
+        "type": "integer",
+        "description": "The unit that quotations and orders start with.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "prd_id": "pun_prd_fk"
+        }
+      },
+      {
+        "name": "prd_pun_buy_fk",
+        "label": "Usually bought in",
+        "type": "integer",
+        "description": "The unit that purchases start with.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "prd_id": "pun_prd_fk"
+        }
+      },
+      {
+        "name": "prd_pack",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many are in the unit it is usually bought in.",
+        "optional": true,
+        "derived": true,
+        "follows": "prd_pun_buy_fk.pun_size"
+      },
+      {
         "name": "prd_weight",
         "label": "Weight",
         "type": "number",
@@ -2458,7 +2489,7 @@
         "label": "Needed for orders",
         "type": "number",
         "description": "Booked and released orders, and released work, still need this much.",
-        "formula": "sum(sol_remaining, needed) + sum(wom_remaining, needed)",
+        "formula": "sum(sol_due, needed) + sum(wom_remaining, needed)",
         "minimum": 0
       },
       {
@@ -2466,7 +2497,7 @@
         "label": "On the way",
         "type": "number",
         "description": "Open purchases and released work still bring this much.",
-        "formula": "sum(pul_remaining, coming) + sum(wor_remaining, coming)",
+        "formula": "sum(pul_due, coming) + sum(wor_remaining, coming)",
         "minimum": 0
       },
       {
@@ -2509,6 +2540,14 @@
         "minimum": 0
       },
       {
+        "name": "prd_packs",
+        "label": "Order",
+        "type": "number",
+        "description": "What to buy, in the unit it is usually bought in.",
+        "minimum": 0,
+        "formula": "up(ratio(prd_suggest, prd_pack)) + prd_suggest * (1 - given(prd_pack))"
+      },
+      {
         "name": "prd_estimate",
         "label": "Expected price",
         "type": "number",
@@ -2518,11 +2557,20 @@
         "minimum": 0
       },
       {
+        "name": "prd_quote",
+        "label": "Price to expect",
+        "type": "number",
+        "description": "What one of the unit it is usually bought in costs.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "prd_estimate * (prd_pack + 1 - given(prd_pack))"
+      },
+      {
         "name": "prd_outlay",
         "label": "Expected cost",
         "type": "number",
         "description": "What buying the suggested units costs.",
-        "formula": "prd_suggest * prd_estimate",
+        "formula": "prd_packs * prd_quote",
         "unit": "USD",
         "minimum": 0
       }
@@ -2680,6 +2728,28 @@
         "description": "What the price is for."
       },
       {
+        "name": "spr_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "A price for one box, for example. Empty is the unit the product is counted in, and then the price also counts for every other unit.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "spr_prd_fk": "pun_prd_fk"
+        },
+        "none": "spr_prd_fk.prd_unit"
+      },
+      {
+        "name": "spr_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many are in that unit.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "spr_pun_fk.pun_size"
+      },
+      {
         "name": "spr_currency",
         "label": "Currency",
         "type": "string",
@@ -2726,8 +2796,17 @@
         "within": [
           "spr_sup_fk",
           "spr_prd_fk",
+          "spr_pun_fk",
           "spr_from"
         ]
+      },
+      {
+        "name": "spr_units",
+        "label": "From units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "spr_least * spr_size"
       },
       {
         "name": "spr_price",
@@ -3214,6 +3293,47 @@
         "default": 1
       },
       {
+        "name": "qul_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "qul_prd_fk": "pun_prd_fk"
+        },
+        "none": "qul_prd_fk.prd_unit",
+        "from": "qul_prd_fk.prd_pun_sell_fk"
+      },
+      {
+        "name": "qul_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "qul_pun_fk.pun_size"
+      },
+      {
+        "name": "qul_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "qul_pun_fk.pun_name, qul_prd_fk.prd_unit"
+      },
+      {
+        "name": "qul_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "qul_quantity * qul_size"
+      },
+      {
         "name": "qul_prc_fk",
         "label": "List price",
         "type": "integer",
@@ -3222,14 +3342,16 @@
           "match": {
             "prc_prl_fk": "qul_prl_fk",
             "prc_prd_fk": "qul_prd_fk",
-            "prc_pgr_fk": "qul_pgr_fk"
+            "prc_pgr_fk": "qul_pgr_fk",
+            "prc_pun_fk": "qul_pun_fk"
           },
           "wide": [
             "prc_prd_fk",
+            "prc_pun_fk",
             "prc_pgr_fk"
           ],
           "upto": {
-            "prc_least": "qul_quantity"
+            "prc_units": "qul_quantity * qul_size"
           },
           "latest": {
             "prc_from": "qul_day"
@@ -3244,12 +3366,23 @@
         "optional": true
       },
       {
+        "name": "qul_prc_size",
+        "label": "Units in the price",
+        "type": "number",
+        "description": "How many units the listed price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "quiet": true,
+        "from": "qul_prc_fk.prc_size"
+      },
+      {
         "name": "qul_price",
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "minimum": 0,
-        "from": "qul_prc_fk.prc_price, qul_prd_fk.prd_price",
+        "from": "qul_prc_fk.prc_price * qul_size / qul_prc_size, qul_pun_fk.pun_price, qul_prd_fk.prd_price * qul_size",
         "currencyField": "qul_currency"
       },
       {
@@ -4050,6 +4183,47 @@
         "default": 1
       },
       {
+        "name": "sol_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "sol_prd_fk": "pun_prd_fk"
+        },
+        "none": "sol_prd_fk.prd_unit",
+        "from": "sol_prd_fk.prd_pun_sell_fk"
+      },
+      {
+        "name": "sol_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "sol_pun_fk.pun_size"
+      },
+      {
+        "name": "sol_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "sol_pun_fk.pun_name, sol_prd_fk.prd_unit"
+      },
+      {
+        "name": "sol_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "sol_quantity * sol_size"
+      },
+      {
         "name": "sol_prc_fk",
         "label": "List price",
         "type": "integer",
@@ -4058,14 +4232,16 @@
           "match": {
             "prc_prl_fk": "sol_prl_fk",
             "prc_prd_fk": "sol_prd_fk",
-            "prc_pgr_fk": "sol_pgr_fk"
+            "prc_pgr_fk": "sol_pgr_fk",
+            "prc_pun_fk": "sol_pun_fk"
           },
           "wide": [
             "prc_prd_fk",
+            "prc_pun_fk",
             "prc_pgr_fk"
           ],
           "upto": {
-            "prc_least": "sol_quantity"
+            "prc_units": "sol_quantity * sol_size"
           },
           "latest": {
             "prc_from": "sol_day"
@@ -4080,12 +4256,23 @@
         "optional": true
       },
       {
+        "name": "sol_prc_size",
+        "label": "Units in the price",
+        "type": "number",
+        "description": "How many units the listed price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "quiet": true,
+        "from": "sol_prc_fk.prc_size"
+      },
+      {
         "name": "sol_price",
         "label": "Unit price",
         "type": "number",
         "description": "Price of one unit before discount and tax.",
         "minimum": 0,
-        "from": "sol_prc_fk.prc_price, sol_prd_fk.prd_price",
+        "from": "sol_prc_fk.prc_price * sol_size / sol_prc_size, sol_pun_fk.pun_price, sol_prd_fk.prd_price * sol_size",
         "currencyField": "sol_currency"
       },
       {
@@ -4188,6 +4375,14 @@
         "formula": "sol_quantity - sol_delivered"
       },
       {
+        "name": "sol_due",
+        "label": "To deliver in units",
+        "type": "number",
+        "description": "What is still to deliver, in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "sol_remaining * sol_size"
+      },
+      {
         "name": "sol_open",
         "label": "Not invoiced",
         "type": "number",
@@ -4219,7 +4414,7 @@
         "label": "Not reserved",
         "type": "number",
         "description": "Units still to deliver that nothing is kept for.",
-        "formula": "(sol_remaining - sol_reserved) * sol_stocked",
+        "formula": "(sol_due - sol_reserved) * sol_stocked",
         "minimum": 0
       },
       {
@@ -4260,7 +4455,7 @@
         "type": "number",
         "description": "Units that still need an inspection.",
         "minimum": 0,
-        "formula": "max(sol_quantity - sol_covered, 0) * given(sol_cpl_fk)"
+        "formula": "max(sol_units - sol_covered, 0) * given(sol_cpl_fk)"
       },
       {
         "name": "sol_ready",
@@ -4268,7 +4463,7 @@
         "type": "number",
         "description": "Keeps goods without an inspection from leaving.",
         "minimum": 0,
-        "formula": "(sol_checked - sol_delivered) * given(sol_cpl_fk)",
+        "formula": "(sol_checked - sol_delivered * sol_size) * given(sol_cpl_fk)",
         "refusal": "These goods need an inspection before they leave. Accept it first, then deliver."
       }
     ]
@@ -4411,6 +4606,34 @@
         "minimum": 0
       },
       {
+        "name": "dll_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "dll_sol_fk.sol_size"
+      },
+      {
+        "name": "dll_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "dll_sol_fk.sol_unit"
+      },
+      {
+        "name": "dll_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "dll_quantity * dll_size"
+      },
+      {
         "name": "dll_numbers",
         "label": "Numbers",
         "type": "string",
@@ -4433,7 +4656,7 @@
         "label": "Taken from reserved",
         "type": "number",
         "description": "Part of this delivery that was reserved.",
-        "formula": "min(dll_quantity, dll_ready)",
+        "formula": "min(dll_units, dll_ready)",
         "minimum": 0
       },
       {
@@ -4459,7 +4682,7 @@
         "type": "number",
         "description": "Units that left stock.",
         "minimum": 0,
-        "formula": "dll_quantity * dll_stocked"
+        "formula": "dll_units * dll_stocked"
       },
       {
         "name": "dll_cost",
@@ -4476,7 +4699,7 @@
         "type": "number",
         "description": "Units that came back into stock.",
         "minimum": 0,
-        "formula": "sum(crl_taken)"
+        "formula": "ratio(sum(crl_taken), dll_size)"
       }
     ]
   },
@@ -5050,6 +5273,34 @@
         "default": 1
       },
       {
+        "name": "ivl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "ivl_dll_fk.dll_size"
+      },
+      {
+        "name": "ivl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "ivl_dll_fk.dll_unit, ivl_prd_fk.prd_unit"
+      },
+      {
+        "name": "ivl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "ivl_quantity * ivl_size"
+      },
+      {
         "name": "ivl_prc_fk",
         "label": "List price",
         "type": "integer",
@@ -5065,7 +5316,7 @@
             "prc_pgr_fk"
           ],
           "upto": {
-            "prc_least": "ivl_quantity"
+            "prc_units": "ivl_quantity"
           },
           "latest": {
             "prc_from": "ivl_day"
@@ -5194,7 +5445,7 @@
         "label": "Cost",
         "type": "number",
         "description": "What the goods from stock had cost.",
-        "formula": "ivl_quantity * ivl_average * ivl_stocked",
+        "formula": "ivl_units * ivl_average * ivl_stocked",
         "minimum": 0,
         "unit": "USD"
       },
@@ -6211,6 +6462,34 @@
         "minimum": 0
       },
       {
+        "name": "crl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "crl_ivl_fk.ivl_size"
+      },
+      {
+        "name": "crl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "crl_ivl_fk.ivl_unit"
+      },
+      {
+        "name": "crl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "crl_quantity * crl_size"
+      },
+      {
         "name": "crl_returned",
         "label": "Back in stock",
         "type": "number",
@@ -6389,7 +6668,7 @@
         "type": "number",
         "description": "Units added to stock.",
         "minimum": 0,
-        "formula": "crl_returned * crl_stocked"
+        "formula": "crl_returned * crl_size * crl_stocked"
       },
       {
         "name": "crl_cost",
@@ -7017,6 +7296,47 @@
         "default": 1
       },
       {
+        "name": "pul_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "pul_prd_fk": "pun_prd_fk"
+        },
+        "none": "pul_prd_fk.prd_unit",
+        "from": "pul_prd_fk.prd_pun_buy_fk"
+      },
+      {
+        "name": "pul_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "pul_pun_fk.pun_size"
+      },
+      {
+        "name": "pul_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "pul_pun_fk.pun_name, pul_prd_fk.prd_unit"
+      },
+      {
+        "name": "pul_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "pul_quantity * pul_size"
+      },
+      {
         "name": "pul_spr_fk",
         "label": "Agreed price",
         "type": "integer",
@@ -7024,10 +7344,11 @@
         "infer": {
           "match": {
             "spr_sup_fk": "pul_sup_fk",
-            "spr_prd_fk": "pul_prd_fk"
+            "spr_prd_fk": "pul_prd_fk",
+            "spr_pun_fk": "pul_pun_fk"
           },
           "upto": {
-            "spr_least": "pul_quantity"
+            "spr_units": "pul_quantity * pul_size"
           },
           "latest": {
             "spr_from": "$today"
@@ -7036,10 +7357,24 @@
             "spr_until": "$today"
           },
           "always": true,
-          "look": true
+          "look": true,
+          "wide": [
+            "spr_pun_fk"
+          ]
         },
         "derived": true,
         "optional": true
+      },
+      {
+        "name": "pul_spr_size",
+        "label": "Units in the price",
+        "type": "number",
+        "description": "How many units the listed price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "quiet": true,
+        "from": "pul_spr_fk.spr_size"
       },
       {
         "name": "pul_price",
@@ -7047,7 +7382,7 @@
         "type": "number",
         "description": "Cost of one unit, including any tax the supplier charges.",
         "minimum": 0,
-        "from": "pul_spr_fk.spr_price, pul_prd_fk.prd_cost",
+        "from": "pul_spr_fk.spr_price * pul_size / pul_spr_size, pul_prd_fk.prd_cost * pul_size",
         "currencyField": "pul_currency"
       },
       {
@@ -7156,7 +7491,7 @@
         "type": "number",
         "description": "Units received so far.",
         "minimum": 0,
-        "formula": "sum(rcl_quantity)"
+        "formula": "ratio(sum(rcl_units), pul_size)"
       },
       {
         "name": "pul_remaining",
@@ -7165,6 +7500,14 @@
         "description": "Units still to receive.",
         "minimum": 0,
         "formula": "pul_quantity - pul_received"
+      },
+      {
+        "name": "pul_due",
+        "label": "To receive in units",
+        "type": "number",
+        "description": "What is still to come, in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "pul_remaining * pul_size"
       },
       {
         "name": "pul_waiting",
@@ -7385,11 +7728,52 @@
         "default": 1
       },
       {
+        "name": "rql_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "rql_prd_fk": "pun_prd_fk"
+        },
+        "none": "rql_prd_fk.prd_unit",
+        "from": "rql_prd_fk.prd_pun_buy_fk"
+      },
+      {
+        "name": "rql_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "rql_pun_fk.pun_size"
+      },
+      {
+        "name": "rql_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "rql_pun_fk.pun_name, rql_prd_fk.prd_unit"
+      },
+      {
+        "name": "rql_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "rql_quantity * rql_size"
+      },
+      {
         "name": "rql_ordered",
         "label": "Ordered",
         "type": "number",
         "description": "How much is on a purchase.",
-        "formula": "sum(pul_quantity, live)",
+        "formula": "ratio(sum(pul_units, live), rql_size)",
         "minimum": 0
       },
       {
@@ -7838,6 +8222,25 @@
         "default": 1
       },
       {
+        "name": "sql_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "The unit we asked for.",
+        "optional": true,
+        "derived": true,
+        "from": "sql_rql_fk.rql_pun_fk"
+      },
+      {
+        "name": "sql_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "sql_rql_fk.rql_unit"
+      },
+      {
         "name": "sql_price",
         "label": "Price",
         "type": "number",
@@ -8259,6 +8662,34 @@
         "minimum": 0
       },
       {
+        "name": "rcl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "rcl_pul_fk.pul_size"
+      },
+      {
+        "name": "rcl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "rcl_pul_fk.pul_unit"
+      },
+      {
+        "name": "rcl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "rcl_quantity * rcl_size"
+      },
+      {
         "name": "rcl_waiting",
         "label": "On the way",
         "type": "number",
@@ -8440,7 +8871,7 @@
         "type": "number",
         "description": "Units that went into stock.",
         "minimum": 0,
-        "formula": "rcl_quantity * rcl_stocked"
+        "formula": "rcl_units * rcl_stocked"
       },
       {
         "name": "rcl_check",
@@ -8483,6 +8914,14 @@
         "description": "Units that have not been credited.",
         "minimum": 0,
         "formula": "rcl_quantity - rcl_credited"
+      },
+      {
+        "name": "rcl_units_left",
+        "label": "Left in units",
+        "type": "number",
+        "description": "What was received and not sent back, in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "rcl_left * rcl_size"
       },
       {
         "name": "rcl_returnable",
@@ -8742,11 +9181,21 @@
         "label": "Quantity",
         "type": "number",
         "description": "How much was received and not sent back.",
-        "follows": "lcl_rcl_fk.rcl_left",
+        "follows": "lcl_rcl_fk.rcl_units_left",
         "derived": true,
         "optional": true,
         "keep": true,
         "while": "draft"
+      },
+      {
+        "name": "lcl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many units the price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "lcl_rcl_fk.rcl_size"
       },
       {
         "name": "lcl_price",
@@ -8775,7 +9224,7 @@
         "label": "Value",
         "type": "number",
         "description": "Quantity times price.",
-        "formula": "lcl_quantity * lcl_price",
+        "formula": "ratio(lcl_quantity * lcl_price, lcl_size)",
         "minimum": 0,
         "unit": "USD"
       },
@@ -9330,6 +9779,34 @@
         "minimum": 0
       },
       {
+        "name": "rtl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "rtl_rcl_fk.rcl_size"
+      },
+      {
+        "name": "rtl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "rtl_rcl_fk.rcl_unit"
+      },
+      {
+        "name": "rtl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "rtl_quantity * rtl_size"
+      },
+      {
         "name": "rtl_returned",
         "label": "Sent back",
         "type": "number",
@@ -9540,7 +10017,7 @@
         "type": "number",
         "description": "Units that left stock.",
         "minimum": 0,
-        "formula": "rtl_returned * rtl_stocked"
+        "formula": "rtl_returned * rtl_size * rtl_stocked"
       },
       {
         "name": "rtl_cost",
@@ -10456,6 +10933,15 @@
         "description": "Number of units.",
         "minimum": 0,
         "default": 1
+      },
+      {
+        "name": "bll_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words.",
+        "limit": 40,
+        "optional": true,
+        "derived": true
       },
       {
         "name": "bll_price",
@@ -12765,7 +13251,7 @@
         "label": "Units",
         "type": "number",
         "description": "Units on all lines.",
-        "formula": "sum(tfl_quantity)",
+        "formula": "sum(tfl_units)",
         "minimum": 0
       }
     ]
@@ -12820,6 +13306,46 @@
         "description": "Units that move.",
         "default": 1,
         "minimum": 0
+      },
+      {
+        "name": "tfl_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "tfl_prd_fk": "pun_prd_fk"
+        },
+        "none": "tfl_prd_fk.prd_unit"
+      },
+      {
+        "name": "tfl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "tfl_pun_fk.pun_size"
+      },
+      {
+        "name": "tfl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "tfl_pun_fk.pun_name, tfl_prd_fk.prd_unit"
+      },
+      {
+        "name": "tfl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "tfl_quantity * tfl_size"
       },
       {
         "name": "tfl_numbers",
@@ -17044,6 +17570,46 @@
         "default": 1
       },
       {
+        "name": "bml_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "bml_prd_fk": "pun_prd_fk"
+        },
+        "none": "bml_prd_fk.prd_unit"
+      },
+      {
+        "name": "bml_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "bml_pun_fk.pun_size"
+      },
+      {
+        "name": "bml_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "bml_pun_fk.pun_name, bml_prd_fk.prd_unit"
+      },
+      {
+        "name": "bml_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "bml_quantity * bml_size"
+      },
+      {
         "name": "bml_scrap",
         "label": "Scrap %",
         "type": "number",
@@ -17075,7 +17641,7 @@
         "type": "number",
         "description": "For one finished unit, without scrap.",
         "minimum": 0,
-        "formula": "ratio(bml_quantity, bml_batch)"
+        "formula": "ratio(bml_units, bml_batch)"
       },
       {
         "name": "bml_per",
@@ -17083,7 +17649,7 @@
         "type": "number",
         "description": "For one finished unit.",
         "minimum": 0,
-        "formula": "ratio(bml_quantity * (100 + bml_scrap) / 100, bml_batch)"
+        "formula": "ratio(bml_units * (100 + bml_scrap) / 100, bml_batch)"
       }
     ]
   },
@@ -25384,6 +25950,74 @@
     ]
   },
   {
+    "route": "packings",
+    "table": "product_unit_pun",
+    "fields": [
+      {
+        "name": "pun_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pun_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pun_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "The product that comes in this unit."
+      },
+      {
+        "name": "pun_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call it, such as Box of 12.",
+        "limit": 40,
+        "within": [
+          "pun_prd_fk"
+        ]
+      },
+      {
+        "name": "pun_size",
+        "label": "Holds",
+        "type": "number",
+        "description": "How many of the unit the product is counted in, such as 12 pieces in a box.",
+        "minimum": 0.001,
+        "refusal": "A unit holds more than zero. Enter how many are inside."
+      },
+      {
+        "name": "pun_barcode",
+        "label": "Barcode",
+        "type": "string",
+        "description": "The number under the bar code on this unit. A scanner then counts everything inside.",
+        "limit": 48,
+        "optional": true,
+        "unique": true,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9\\-]{3,47}$"
+      },
+      {
+        "name": "pun_price",
+        "label": "Own price",
+        "type": "number",
+        "description": "What this unit costs the customer. Leave it empty to charge for everything inside.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pun_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off to stop offering it. Documents keep it.",
+        "default": true
+      }
+    ]
+  },
+  {
     "route": "price_lists",
     "table": "price_list_prl",
     "fields": [
@@ -25526,6 +26160,28 @@
         "optional": true
       },
       {
+        "name": "prc_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "A price for one box, for example. Empty is the unit the product is counted in, and then the price also counts for every other unit.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "prc_prd_fk": "pun_prd_fk"
+        },
+        "none": "prc_prd_fk.prd_unit"
+      },
+      {
+        "name": "prc_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many are in that unit.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "prc_pun_fk.pun_size"
+      },
+      {
         "name": "prc_pgr_fk",
         "label": "Product group",
         "type": "integer",
@@ -25542,9 +26198,18 @@
         "within": [
           "prc_prl_fk",
           "prc_prd_fk",
+          "prc_pun_fk",
           "prc_pgr_fk",
           "prc_from"
         ]
+      },
+      {
+        "name": "prc_units",
+        "label": "From units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "prc_least * prc_size"
       },
       {
         "name": "prc_price",
@@ -26583,6 +27248,46 @@
         "default": 1
       },
       {
+        "name": "tsn_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "tsn_prd_fk": "pun_prd_fk"
+        },
+        "none": "tsn_prd_fk.prd_unit"
+      },
+      {
+        "name": "tsn_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "tsn_pun_fk.pun_size"
+      },
+      {
+        "name": "tsn_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "tsn_pun_fk.pun_name, tsn_prd_fk.prd_unit"
+      },
+      {
+        "name": "tsn_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "tsn_quantity * tsn_size"
+      },
+      {
         "name": "tsn_prc_fk",
         "label": "List price",
         "type": "integer",
@@ -26591,14 +27296,16 @@
           "match": {
             "prc_prl_fk": "tsn_prl_fk",
             "prc_prd_fk": "tsn_prd_fk",
-            "prc_pgr_fk": "tsn_pgr_fk"
+            "prc_pgr_fk": "tsn_pgr_fk",
+            "prc_pun_fk": "tsn_pun_fk"
           },
           "wide": [
             "prc_prd_fk",
+            "prc_pun_fk",
             "prc_pgr_fk"
           ],
           "upto": {
-            "prc_least": "tsn_quantity"
+            "prc_units": "tsn_quantity * tsn_size"
           },
           "latest": {
             "prc_from": "tsn_day"
@@ -26613,6 +27320,17 @@
         "optional": true
       },
       {
+        "name": "tsn_prc_size",
+        "label": "Units in the price",
+        "type": "number",
+        "description": "How many units the listed price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "quiet": true,
+        "from": "tsn_prc_fk.prc_size"
+      },
+      {
         "name": "tsn_price",
         "label": "Price",
         "type": "number",
@@ -26620,7 +27338,7 @@
         "derived": true,
         "unit": "USD",
         "minimum": 0,
-        "from": "tsn_prc_fk.prc_price, tsn_prd_fk.prd_price"
+        "from": "tsn_prc_fk.prc_price * tsn_size / tsn_prc_size, tsn_pun_fk.pun_price, tsn_prd_fk.prd_price * tsn_size"
       },
       {
         "name": "tsn_percent",
@@ -26761,7 +27479,7 @@
         "type": "number",
         "description": "Units that leave the warehouse.",
         "minimum": 0,
-        "formula": "tsn_quantity * tsn_stocked"
+        "formula": "tsn_units * tsn_stocked"
       },
       {
         "name": "tsn_cost",
@@ -27165,6 +27883,34 @@
         "minimum": 0
       },
       {
+        "name": "trl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "trl_tsn_fk.tsn_size"
+      },
+      {
+        "name": "trl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "trl_tsn_fk.tsn_unit"
+      },
+      {
+        "name": "trl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "trl_quantity * trl_size"
+      },
+      {
         "name": "trl_shelf",
         "label": "Back on the shelf",
         "type": "number",
@@ -27294,7 +28040,7 @@
         "type": "number",
         "description": "Units that go back to the warehouse.",
         "minimum": 0,
-        "formula": "trl_shelf * trl_stocked"
+        "formula": "trl_shelf * trl_size * trl_stocked"
       },
       {
         "name": "trl_cost",

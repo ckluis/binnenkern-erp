@@ -1,6 +1,6 @@
 {{$shift := .shift}}{{$sale := .sale}}{{$group := query "group"}}{{$ways := orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{$who := ""}}{{if $sale}}{{with $sale.tsl_acc_fk}}{{$who = .}}{{end}}{{end}}
 <form id="tillform" class="sell" action="/actions/sales{{if $sale}}/{{$sale.tsl_id}}{{end}}" method="post" data-calculate="sales" data-once data-sounds
- data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount"
+ data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-packs="packings" data-packed="tsn_pun_fk" data-each="tsn_size" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount"
  {{if $sale}}data-record="{{$sale.tsl_id}}"{{else}}data-keep="till" data-create="yes"{{end}}>
 {{if $sale}}<input type="hidden" name="tsl_version" value="{{$sale.tsl_version}}">{{end}}<input type="hidden" name="tsl_til_fk" value="{{$shift.shf_til_fk}}">
 <input type="checkbox" id="showticket" class="tillswitch" aria-label="Show the ticket">

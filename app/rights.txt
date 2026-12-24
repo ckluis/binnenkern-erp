@@ -150,6 +150,7 @@ role buyer opens leave
 role buyer opens lots
 role buyer opens me
 role buyer opens movements
+role buyer opens packings
 role buyer opens payslips
 role buyer opens planning
 role buyer opens problems
@@ -318,6 +319,7 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer reads packings
 role buyer reads dealings
 role buyer never sees dea_lines
 role buyer never sees dea_content
@@ -404,6 +406,7 @@ role cashier opens expense_claims
 role cashier opens inbox
 role cashier opens leave
 role cashier opens me
+role cashier opens packings
 role cashier opens payslips
 role cashier opens products
 role cashier opens sale_returns
@@ -459,6 +462,7 @@ role cashier never sees prd_cost
 role cashier never sees prd_average
 role cashier never sees prd_worth
 role cashier never sees prd_estimate
+role cashier never sees prd_quote
 role cashier never sees prd_outlay
 role cashier reads company
 role cashier reads warehouses
@@ -545,6 +549,7 @@ role cashier reads payslip_lines with payslips
 role cashier never sees pyl_lac_fk
 role cashier never sees pyl_lac_owed_fk
 role cashier reads product_groups
+role cashier reads packings
 role cashier reads tenders
 role cashier never sees tnd_lac_fk
 role cashier reads tills
@@ -808,6 +813,7 @@ role finance opens lots
 role finance opens me
 role finance opens movements
 role finance opens orders
+role finance opens packings
 role finance opens pay_runs
 role finance opens payments
 role finance opens payslips
@@ -1089,6 +1095,7 @@ role finance never sees pyl_lac_owed_fk
 role finance reads product_groups
 role finance creates product_groups
 role finance changes product_groups
+role finance reads packings
 role finance reads price_lists
 role finance creates price_lists
 role finance changes price_lists
@@ -1277,6 +1284,7 @@ role fulfillment opens lots
 role fulfillment opens me
 role fulfillment opens movements
 role fulfillment opens orders
+role fulfillment opens packings
 role fulfillment opens payslips
 role fulfillment opens problems
 role fulfillment opens products
@@ -1491,6 +1499,7 @@ role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
+role fulfillment reads packings
 role fulfillment reads dealings
 role fulfillment never sees dea_lines
 role fulfillment never sees dea_content
@@ -1762,6 +1771,7 @@ role operator never sees prd_cost
 role operator never sees prd_average
 role operator never sees prd_worth
 role operator never sees prd_estimate
+role operator never sees prd_quote
 role operator never sees prd_outlay
 role operator reads company
 role operator reads warehouses
@@ -1922,6 +1932,8 @@ role operator reads payslips near by psl_emp_fk to self, in final [{"Field":"psl
 role operator reads payslip_lines with payslips
 role operator never sees pyl_lac_fk
 role operator never sees pyl_lac_owed_fk
+role operator reads packings
+role operator never sees pun_price
 role operator reads channels not in private groups of others
 role operator creates channels
 role operator changes channels
@@ -2028,6 +2040,7 @@ role people never sees prd_sup_fk
 role people never sees prd_cost
 role people never sees prd_worth
 role people never sees prd_estimate
+role people never sees prd_quote
 role people never sees prd_outlay
 role people reads company
 role people reads email_templates
@@ -2153,6 +2166,8 @@ role people emails about payslips
 role people reads payslip_lines with payslips
 role people never sees pyl_lac_fk
 role people never sees pyl_lac_owed_fk
+role people reads packings
+role people never sees pun_price
 role people reads channels not in private groups of others
 role people creates channels
 role people changes channels
@@ -2226,6 +2241,7 @@ role production opens locations
 role production opens lots
 role production opens me
 role production opens movements
+role production opens packings
 role production opens payslips
 role production opens planning
 role production opens problems
@@ -2486,6 +2502,8 @@ role production reads payslips near by psl_emp_fk to self, in final [{"Field":"p
 role production reads payslip_lines with payslips
 role production never sees pyl_lac_fk
 role production never sees pyl_lac_owed_fk
+role production reads packings
+role production never sees pun_price
 role production reads channels not in private groups of others
 role production creates channels
 role production changes channels
@@ -2757,6 +2775,7 @@ role project_manager reads payslips near by psl_emp_fk to self, in final [{"Fiel
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
+role project_manager reads packings
 role project_manager reads channels not in private groups of others
 role project_manager creates channels
 role project_manager changes channels
@@ -2818,6 +2837,7 @@ role quality opens leave
 role quality opens lots
 role quality opens me
 role quality opens movements
+role quality opens packings
 role quality opens payslips
 role quality opens problems
 role quality opens products
@@ -3123,6 +3143,8 @@ role quality reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role quality reads payslip_lines with payslips
 role quality never sees pyl_lac_fk
 role quality never sees pyl_lac_owed_fk
+role quality reads packings
+role quality never sees pun_price
 role quality reads channels not in private groups of others
 role quality creates channels
 role quality changes channels
@@ -3344,6 +3366,7 @@ role sales opens me
 role sales opens opportunities
 role sales opens orders
 role sales opens outcomes
+role sales opens packings
 role sales opens payslips
 role sales opens price_lists
 role sales opens products
@@ -3548,6 +3571,7 @@ role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
+role sales reads packings
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
@@ -3635,6 +3659,7 @@ role store_manager opens leave
 role store_manager opens lots
 role store_manager opens me
 role store_manager opens movements
+role store_manager opens packings
 role store_manager opens payslips
 role store_manager opens price_lists
 role store_manager opens prices
@@ -3786,6 +3811,9 @@ role store_manager never sees pyl_lac_owed_fk
 role store_manager reads product_groups
 role store_manager creates product_groups
 role store_manager changes product_groups
+role store_manager reads packings
+role store_manager creates packings
+role store_manager changes packings
 role store_manager reads price_lists
 role store_manager reads prices
 role store_manager reads tenders
@@ -4076,6 +4104,7 @@ role support never sees prd_cost
 role support never sees prd_average
 role support never sees prd_worth
 role support never sees prd_estimate
+role support never sees prd_quote
 role support never sees prd_outlay
 role support reads suppliers
 role support never sees sup_ter_usual_fk
@@ -4233,6 +4262,7 @@ role support reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role support reads payslip_lines with payslips
 role support never sees pyl_lac_fk
 role support never sees pyl_lac_owed_fk
+role support reads packings
 role support reads channels not in private groups of others
 role support creates channels
 role support changes channels
@@ -4371,6 +4401,7 @@ role team never sees prd_cost
 role team never sees prd_average
 role team never sees prd_worth
 role team never sees prd_estimate
+role team never sees prd_quote
 role team never sees prd_outlay
 role team reads company
 role team never sees cpy_bank
@@ -4479,6 +4510,8 @@ role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_sta
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
+role team reads packings
+role team never sees pun_price
 role team reads channels not in private groups of others
 role team creates channels
 role team changes channels

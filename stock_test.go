@@ -24,7 +24,7 @@ func (a *suite) placesAgree() {
 	held, reserved, kept := map[any]float64{}, map[any]float64{}, map[any]float64{}
 	for _, x := range a.list("order_lines") {
 		n := x["sol_reserved"].(float64)
-		if n > x["sol_remaining"].(float64) {
+		if n > x["sol_due"].(float64) {
 			a.t.Fatalf("order line %v reserved more than it needs", x["sol_id"])
 		}
 		if n > 0 {

@@ -621,6 +621,9 @@
     },
     "channels": {
       "": "chn_name"
+    },
+    "packings": {
+      "": "pun_prd_fk,pun_size"
     }
   },
   "FeedbackWorkflows": {
@@ -8098,6 +8101,17 @@
           ]
         }
       ]
+    },
+    "packings": {
+      "active": [
+        {
+          "Field": "pun_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13183,6 +13197,21 @@
       "Resource": "channels",
       "Answer": "Press Share on the record and choose a channel or a person. You can also type # and its number in a message. Everybody sees of it what their role allows.",
       "Link": "/channels"
+    },
+    {
+      "Title": "Sell or buy by the box",
+      "Terms": [
+        "unit of measure",
+        "sell by the box",
+        "units of a product",
+        "boxes and pieces"
+      ],
+      "Answer": "Add a unit on the product, such as Box of 12, and say how many are in it. Every line of a quotation, order, purchase, transfer or bill of materials can then choose it. Stock keeps counting pieces. The unit can have its own price and barcode, and a product can always start with it.",
+      "Link": "/packings",
+      "Fields": [
+        "pun_size",
+        "pun_price"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -13856,7 +13885,7 @@
         "units": {
           "Resource": "sale_lines",
           "Date": "tsn_sold",
-          "Sum": "tsn_quantity",
+          "Sum": "tsn_units",
           "Groups": [
             "tsn_prd_fk"
           ]
@@ -14026,7 +14055,8 @@
             "Upto": [
               "$sol_reserved",
               "$sol_bin_fk.bin_free"
-            ]
+            ],
+            "Per": "$sol_size"
           }
         ]
       },
@@ -15463,10 +15493,11 @@
             "Values": {
               "pul_prd_fk": "$prd_id",
               "pul_name": "$prd_name",
-              "pul_quantity": "$prd_suggest",
-              "pul_price": "$prd_estimate",
+              "pul_quantity": "$prd_packs",
+              "pul_price": "$prd_quote",
               "pul_txc_fk": "$prd_txc_buy_fk",
-              "pul_lac_fk": "$prd_lac_buy_fk"
+              "pul_lac_fk": "$prd_lac_buy_fk",
+              "pul_pun_fk": "$prd_pun_buy_fk"
             }
           }
         ]
@@ -16429,7 +16460,8 @@
               "bml_prd_fk": "$bml_prd_fk",
               "bml_quantity": "$bml_quantity",
               "bml_scrap": "$bml_scrap",
-              "bml_whole": "$bml_whole"
+              "bml_whole": "$bml_whole",
+              "bml_pun_fk": "$bml_pun_fk"
             }
           },
           {
@@ -16561,10 +16593,11 @@
             "Values": {
               "pul_prd_fk": "$prd_id",
               "pul_name": "$prd_name",
-              "pul_quantity": "$prd_suggest",
-              "pul_price": "$prd_estimate",
+              "pul_quantity": "$prd_packs",
+              "pul_price": "$prd_quote",
               "pul_txc_fk": "$prd_txc_buy_fk",
-              "pul_lac_fk": "$prd_lac_buy_fk"
+              "pul_lac_fk": "$prd_lac_buy_fk",
+              "pul_pun_fk": "$prd_pun_buy_fk"
             }
           }
         ]
@@ -18798,7 +18831,8 @@
               "pul_prd_fk": "$sql_prd_fk",
               "pul_name": "$sql_name",
               "pul_quantity": "$sql_orderable",
-              "pul_price": "$sql_price"
+              "pul_price": "$sql_price",
+              "pul_pun_fk": "$sql_pun_fk"
             }
           },
           {
@@ -19392,6 +19426,7 @@
         "purchases",
         "accounts",
         "products",
+        "packings",
         "suppliers",
         "deliveries",
         "receipts",
@@ -19471,6 +19506,7 @@
         "purchases",
         "suppliers",
         "products",
+        "packings",
         "deliveries",
         "receipts",
         "credits",
@@ -19623,6 +19659,7 @@
         "deliveries",
         "receipts",
         "products",
+        "packings",
         "counts",
         "movements",
         "users",
@@ -19831,6 +19868,7 @@
         "credits",
         "bills",
         "products",
+        "packings",
         "deliveries",
         "receipts",
         "returns",
@@ -20014,6 +20052,7 @@
         "suppliers",
         "receipts",
         "products",
+        "packings",
         "users",
         "ledger",
         "returns",
@@ -20099,6 +20138,7 @@
         "receipts",
         "returns",
         "products",
+        "packings",
         "search",
         "create",
         "import",
@@ -20177,6 +20217,7 @@
         "accounts",
         "opportunities",
         "products",
+        "packings",
         "ledger",
         "users",
         "company",
@@ -20253,6 +20294,7 @@
         "quotes",
         "orders",
         "products",
+        "packings",
         "deliveries",
         "search",
         "create",
@@ -20379,6 +20421,7 @@
         "projects",
         "tasks",
         "products",
+        "packings",
         "accounts",
         "teams",
         "team_members",
@@ -20438,6 +20481,7 @@
           "prd_average",
           "prd_worth",
           "prd_estimate",
+          "prd_quote",
           "prd_outlay",
           "prd_lac_fk",
           "prd_lac_buy_fk",
@@ -20465,6 +20509,9 @@
           "acc_used",
           "acc_excess",
           "acc_held"
+        ],
+        "packings": [
+          "pun_price"
         ]
       },
       "Actions": [
@@ -20532,6 +20579,7 @@
         "tasks",
         "time",
         "products",
+        "packings",
         "accounts",
         "ledger",
         "company",
@@ -20686,6 +20734,7 @@
         "calendars",
         "service_levels",
         "products",
+        "packings",
         "orders",
         "deliveries",
         "projects",
@@ -20739,6 +20788,7 @@
           "prd_average",
           "prd_worth",
           "prd_estimate",
+          "prd_quote",
           "prd_outlay",
           "prd_lac_fk",
           "prd_lac_buy_fk",
@@ -20916,6 +20966,7 @@
         "movements",
         "reservations",
         "products",
+        "packings",
         "users",
         "calendars",
         "company",
@@ -21062,6 +21113,9 @@
         ],
         "asset_jobs": [
           "job_bil_fk"
+        ],
+        "packings": [
+          "pun_price"
         ]
       },
       "Actions": [
@@ -21120,6 +21174,7 @@
         "capacity",
         "production",
         "products",
+        "packings",
         "movements",
         "stock",
         "warehouses",
@@ -21185,6 +21240,7 @@
         "warehouses",
         "bins",
         "products",
+        "packings",
         "users",
         "boms",
         "calendars",
@@ -21216,6 +21272,7 @@
           "prd_average",
           "prd_worth",
           "prd_estimate",
+          "prd_quote",
           "prd_outlay",
           "prd_sup_fk",
           "prd_fee",
@@ -21328,6 +21385,9 @@
         "output_lines": [
           "oul_price",
           "oul_value"
+        ],
+        "packings": [
+          "pun_price"
         ]
       },
       "Actions": [
@@ -21370,6 +21430,7 @@
         "recalls",
         "recall_notices",
         "products",
+        "packings",
         "suppliers",
         "warehouses",
         "bins",
@@ -21569,6 +21630,9 @@
         "delivery_lines": [
           "dll_average",
           "dll_cost"
+        ],
+        "packings": [
+          "pun_price"
         ]
       },
       "Actions": [
@@ -21602,6 +21666,7 @@
         "recall_notices",
         "scan",
         "products",
+        "packings",
         "suppliers",
         "receipts",
         "movements",
@@ -21643,6 +21708,7 @@
         "projects",
         "tasks",
         "products",
+        "packings",
         "assets",
         "asset_categories",
         "locations",
@@ -21813,6 +21879,7 @@
           "prd_cost",
           "prd_worth",
           "prd_estimate",
+          "prd_quote",
           "prd_outlay"
         ],
         "tasks": [
@@ -21864,6 +21931,9 @@
           "asc_lac_expense_fk",
           "asc_rate",
           "asc_value"
+        ],
+        "packings": [
+          "pun_price"
         ]
       }
     },
@@ -21871,6 +21941,7 @@
       "Home": "till",
       "Shared": [
         "products",
+        "packings",
         "product_groups",
         "tenders",
         "tills",
@@ -21901,6 +21972,7 @@
           "prd_average",
           "prd_worth",
           "prd_estimate",
+          "prd_quote",
           "prd_outlay",
           "prd_lac_fk",
           "prd_lac_buy_fk",
@@ -21975,6 +22047,7 @@
         "sale_returns",
         "shifts",
         "products",
+        "packings",
         "accounts",
         "search",
         "inbox",
@@ -21997,6 +22070,7 @@
       "Home": "home",
       "Shared": [
         "products",
+        "packings",
         "product_groups",
         "tenders",
         "tills",
@@ -22082,6 +22156,7 @@
         "tenders",
         "product_groups",
         "products",
+        "packings",
         "accounts",
         "stock",
         "movements",
@@ -22104,6 +22179,7 @@
         "tills",
         "product_groups",
         "products",
+        "packings",
         "transfers",
         "email_templates"
       ],
@@ -22112,6 +22188,7 @@
         "tills",
         "product_groups",
         "products",
+        "packings",
         "transfers",
         "email_templates"
       ],
@@ -22331,7 +22408,7 @@
               "eqp_status": "In use",
               "eqp_acc_fk": "$sor_acc_fk",
               "eqp_prd_fk": "$dll_prd_fk",
-              "eqp_quantity": "$dll_quantity",
+              "eqp_quantity": "$dll_units",
               "eqp_dlv_fk": "$new.deliveries",
               "eqp_sold": "$new.deliveries.dlv_date"
             },
@@ -22440,7 +22517,8 @@
                   "bll_rate": "$rcl_rate",
                   "bll_txc_fk": "$rcl_txc_fk",
                   "bll_stock": "$rcl_stocked",
-                  "bll_discount": "$rcl_discount"
+                  "bll_discount": "$rcl_discount",
+                  "bll_unit": "$rcl_unit"
                 }
               }
             ]
@@ -22510,7 +22588,7 @@
               "ast_name": "$rcl_name",
               "ast_status": "Draft",
               "ast_asc_fk": "$rcl_asc_fk",
-              "ast_quantity": "$rcl_quantity",
+              "ast_quantity": "$rcl_units",
               "ast_bought": "$new.receipts.rcp_date",
               "ast_start": "$new.receipts.rcp_date",
               "ast_price": "$rcl_expense",
@@ -23315,7 +23393,8 @@
                   "sol_discount": "$qul_discount",
                   "sol_rate": "$qul_rate",
                   "sol_lac_fk": "$qul_lac_fk",
-                  "sol_txc_fk": "$qul_txc_fk"
+                  "sol_txc_fk": "$qul_txc_fk",
+                  "sol_pun_fk": "$qul_pun_fk"
                 }
               }
             ]
@@ -24147,14 +24226,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$trf_date",
-              "mov_out": "$tfl_quantity",
+              "mov_out": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24164,14 +24243,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": 2,
               "mov_date": "$trf_date",
-              "mov_in": "$tfl_quantity",
+              "mov_in": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24187,14 +24266,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": 2,
               "mov_date": "$trf_arrived",
-              "mov_out": "$tfl_quantity",
+              "mov_out": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24204,14 +24283,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": "$trf_whs_to_fk",
               "mov_date": "$trf_arrived",
-              "mov_in": "$tfl_quantity",
+              "mov_in": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24227,14 +24306,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$trf_date",
-              "mov_out": "$tfl_quantity",
+              "mov_out": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24244,14 +24323,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": "$trf_whs_to_fk",
               "mov_date": "$trf_date",
-              "mov_in": "$tfl_quantity",
+              "mov_in": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24272,14 +24351,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": 2,
               "mov_date": "$today",
-              "mov_out": "$tfl_quantity",
+              "mov_out": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -24289,14 +24368,14 @@
           "Create": {
             "Create": "movements",
             "Each": "transfer_lines",
-            "If": "$tfl_quantity",
+            "If": "$tfl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$tfl_prd_fk",
               "mov_whs_fk": "$trf_whs_from_fk",
               "mov_date": "$today",
-              "mov_in": "$tfl_quantity",
+              "mov_in": "$tfl_units",
               "mov_trf_fk": "$trf_id",
               "mov_numbers": "$tfl_numbers"
             }
@@ -27317,7 +27396,8 @@
               "spr_prd_fk": "$sql_prd_fk",
               "spr_least": "$sql_quantity",
               "spr_price": "$sql_price",
-              "spr_until": "$sqo_valid"
+              "spr_until": "$sqo_valid",
+              "spr_pun_fk": "$sql_pun_fk"
             }
           }
         }
@@ -27862,7 +27942,8 @@
                   "bll_rate": "$rcl_rate",
                   "bll_txc_fk": "$rcl_txc_fk",
                   "bll_stock": "$rcl_stocked",
-                  "bll_discount": "$rcl_discount"
+                  "bll_discount": "$rcl_discount",
+                  "bll_unit": "$rcl_unit"
                 }
               }
             ]
@@ -27932,7 +28013,7 @@
               "ast_name": "$rcl_name",
               "ast_status": "Draft",
               "ast_asc_fk": "$rcl_asc_fk",
-              "ast_quantity": "$rcl_quantity",
+              "ast_quantity": "$rcl_units",
               "ast_bought": "$rcp_date",
               "ast_start": "$rcp_date",
               "ast_price": "$rcl_expense",
@@ -30398,6 +30479,7 @@
         "sol_prd_fk",
         "sol_name",
         "sol_quantity",
+        "sol_pun_fk",
         "sol_price",
         "sol_discount",
         "sol_txc_fk",
@@ -30424,6 +30506,7 @@
         "pul_prd_fk",
         "pul_name",
         "pul_quantity",
+        "pul_pun_fk",
         "pul_price",
         "pul_discount",
         "pul_txc_fk",
@@ -30778,6 +30861,7 @@
         "qul_prd_fk",
         "qul_name",
         "qul_quantity",
+        "qul_pun_fk",
         "qul_price",
         "qul_discount",
         "qul_txc_fk",
@@ -31020,6 +31104,7 @@
         "tfl_prd_fk",
         "tfl_name",
         "tfl_quantity",
+        "tfl_pun_fk",
         "tfl_numbers"
       ]
     },
@@ -31508,6 +31593,7 @@
       "Columns": [
         "bml_prd_fk",
         "bml_quantity",
+        "bml_pun_fk",
         "bml_scrap",
         "bml_whole"
       ]
@@ -32931,6 +33017,7 @@
       "List": [
         "prc_prl_fk",
         "prc_prd_fk",
+        "prc_pun_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -32941,6 +33028,7 @@
       "Columns": [
         "prc_prl_fk",
         "prc_prd_fk",
+        "prc_pun_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -32979,6 +33067,7 @@
       "List": [
         "spr_sup_fk",
         "spr_prd_fk",
+        "spr_pun_fk",
         "spr_code",
         "spr_least",
         "spr_price",
@@ -32988,6 +33077,7 @@
       "Columns": [
         "spr_sup_fk",
         "spr_prd_fk",
+        "spr_pun_fk",
         "spr_code",
         "spr_least",
         "spr_price",
@@ -33036,7 +33126,8 @@
       "Columns": [
         "rql_prd_fk",
         "rql_name",
-        "rql_quantity"
+        "rql_quantity",
+        "rql_pun_fk"
       ]
     },
     "request_suppliers": {
@@ -33523,6 +33614,37 @@
       "List": [
         "cmb_usr_fk",
         "cmb_chn_fk"
+      ]
+    },
+    "packings": {
+      "Title": "pun_name",
+      "List": [
+        "pun_prd_fk",
+        "pun_name",
+        "pun_size",
+        "pun_barcode",
+        "pun_price",
+        "pun_active"
+      ],
+      "Columns": [
+        "pun_name",
+        "pun_size",
+        "pun_barcode",
+        "pun_price"
+      ],
+      "Views": [
+        "active"
+      ],
+      "Quick": [
+        "pun_prd_fk",
+        "pun_name",
+        "pun_size"
+      ],
+      "Inline": [
+        "pun_name",
+        "pun_size",
+        "pun_barcode",
+        "pun_price"
       ]
     }
   },
@@ -36167,6 +36289,7 @@
       "accounts",
       "contacts",
       "products",
+      "packings",
       "product_groups",
       "suppliers",
       "supplier_prices",
@@ -36188,6 +36311,7 @@
         "acc_svl_fk"
       ],
       "products": [
+        "prd_pun_buy_fk",
         "prd_cpl_receipt_fk",
         "prd_cpl_work_fk",
         "prd_cpl_delivery_fk",
@@ -36326,7 +36450,8 @@
                   "pul_quantity": "$sol_quantity",
                   "pul_price": "$sol_price",
                   "pul_discount": "$sol_discount",
-                  "pul_txc_fk": "$sol_txc_fk"
+                  "pul_txc_fk": "$sol_txc_fk",
+                  "pul_pun_fk": "$sol_pun_fk"
                 }
               }
             ]
@@ -36358,7 +36483,8 @@
                   "sol_name": "$pul_name",
                   "sol_quantity": "$pul_quantity",
                   "sol_price": "$pul_price",
-                  "sol_discount": "$pul_discount"
+                  "sol_discount": "$pul_discount",
+                  "sol_pun_fk": "$pul_pun_fk"
                 }
               }
             ]
@@ -36455,7 +36581,9 @@
                   "rcl_discount": "$ivl_discount",
                   "rcl_txc_fk": "$ivl_txc_fk",
                   "rcl_rate": "$ivl_rate",
-                  "rcl_numbers": "$ivl_dll_fk.dll_numbers"
+                  "rcl_numbers": "$ivl_dll_fk.dll_numbers",
+                  "rcl_size": "$ivl_size",
+                  "rcl_unit": "$ivl_unit"
                 }
               }
             ]
@@ -36486,7 +36614,8 @@
                   "bll_quantity": "$ivl_quantity",
                   "bll_price": "$ivl_price",
                   "bll_discount": "$ivl_discount",
-                  "bll_txc_fk": "$ivl_txc_fk"
+                  "bll_txc_fk": "$ivl_txc_fk",
+                  "bll_unit": "$ivl_unit"
                 }
               }
             ]
@@ -37744,6 +37873,7 @@
       "Fields": [
         "prc_prl_fk",
         "prc_prd_fk",
+        "prc_pun_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -37754,6 +37884,7 @@
       "Key": [
         "prc_prl_fk",
         "prc_prd_fk",
+        "prc_pun_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_from"
@@ -37776,6 +37907,10 @@
         ],
         "prc_percent": [
           "Discount"
+        ],
+        "prc_pun_fk": [
+          "Unit",
+          "UOM"
         ]
       }
     },
@@ -37784,6 +37919,7 @@
       "Fields": [
         "spr_sup_fk",
         "spr_prd_fk",
+        "spr_pun_fk",
         "spr_least",
         "spr_price",
         "spr_code",
@@ -37793,6 +37929,7 @@
       "Key": [
         "spr_sup_fk",
         "spr_prd_fk",
+        "spr_pun_fk",
         "spr_least",
         "spr_from"
       ],
@@ -37816,6 +37953,10 @@
         "spr_code": [
           "Supplier number",
           "Supplier SKU"
+        ],
+        "spr_pun_fk": [
+          "Unit",
+          "UOM"
         ]
       }
     },
@@ -37846,6 +37987,44 @@
         ],
         "rte_note": [
           "Source"
+        ]
+      }
+    },
+    "packings": {
+      "Label": "Import units",
+      "Fields": [
+        "pun_prd_fk",
+        "pun_name",
+        "pun_size",
+        "pun_barcode",
+        "pun_price"
+      ],
+      "Key": [
+        "pun_prd_fk",
+        "pun_name"
+      ],
+      "Names": {
+        "pun_prd_fk": [
+          "Item",
+          "Article",
+          "SKU"
+        ],
+        "pun_name": [
+          "Unit",
+          "Package",
+          "UOM"
+        ],
+        "pun_size": [
+          "Conversion",
+          "Pieces",
+          "Factor"
+        ],
+        "pun_barcode": [
+          "EAN",
+          "UPC"
+        ],
+        "pun_price": [
+          "Price"
         ]
       }
     }
@@ -40337,7 +40516,7 @@
       "Usual": "prd_bom_usual_fk",
       "Lines": "bom_lines",
       "Part": "bml_prd_fk",
-      "Quantity": "bml_quantity",
+      "Quantity": "bml_units",
       "Extra": "bml_scrap",
       "Whole": "bml_whole",
       "Price": "prd_estimate",
@@ -40367,7 +40546,7 @@
           "Resource": "order_lines",
           "Scope": "needed",
           "Item": "sol_prd_fk",
-          "Quantity": "sol_remaining",
+          "Quantity": "sol_due",
           "Date": "sol_sor_fk.sor_due, sol_sor_fk.sor_booked",
           "About": "sol_sor_fk"
         },
@@ -40385,7 +40564,7 @@
           "Resource": "purchase_lines",
           "Scope": "coming",
           "Item": "pul_prd_fk",
-          "Quantity": "pul_remaining",
+          "Quantity": "pul_due",
           "Date": "pul_pur_fk.pur_due",
           "About": "pul_pur_fk"
         },
@@ -40530,6 +40709,11 @@
     {
       "Resource": "products",
       "Field": "prd_barcode"
+    },
+    {
+      "Resource": "packings",
+      "Field": "pun_barcode",
+      "About": "pun_prd_fk"
     },
     {
       "Resource": "lots",
@@ -41017,7 +41201,7 @@
           "Date": "ivl_inv_fk.inv_issued",
           "Sums": {
             "net": "ivl_home",
-            "quantity": "ivl_quantity",
+            "quantity": "ivl_units",
             "cost": "ivl_cost"
           },
           "By": {
@@ -41034,7 +41218,7 @@
           "Date": "crl_crd_fk.crd_date",
           "Sums": {
             "net": "-crl_home",
-            "quantity": "-crl_quantity",
+            "quantity": "-crl_units",
             "cost": "-crl_cost"
           },
           "By": {
@@ -41050,7 +41234,7 @@
           "Date": "tsn_tsl_fk.tsl_date",
           "Sums": {
             "net": "tsn_amount",
-            "quantity": "tsn_quantity",
+            "quantity": "tsn_units",
             "cost": "tsn_cost"
           },
           "By": {
@@ -41067,7 +41251,7 @@
           "Date": "trl_trt_fk.trt_date",
           "Sums": {
             "net": "-trl_amount",
-            "quantity": "-trl_quantity",
+            "quantity": "-trl_units",
             "cost": "-trl_cost"
           },
           "By": {
