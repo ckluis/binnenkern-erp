@@ -14,7 +14,7 @@ import (
 // is, forms that start short, lists in groups and pages that never just stop.
 func TestComfort(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {

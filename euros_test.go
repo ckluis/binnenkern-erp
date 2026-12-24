@@ -102,7 +102,7 @@ func TestDealingsInEuros(t *testing.T) {
 // The first dealing makes the partner, in the currency of the document.
 func TestDealingsMakeAPartnerInEuros(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -143,7 +143,7 @@ func TestWorkInEuros(t *testing.T) {
 	lacks(t, b.get("/app/payslips/1"), "$")
 
 	// This customer has prices in dollars, and the books are in euros.
-	inv := b.add("invoices", `{"inv_name":"Advice","inv_acc_fk":1,"inv_issued":"`+time.Now().UTC().Format(time.DateOnly)+`","invoice_lines":[{"ivl_prd_fk":3,"ivl_quantity":2,"ivl_price":180}]}`)
+	inv := b.add("invoices", `{"inv_name":"Advice","inv_acc_fk":1,"inv_issued":"`+clock().UTC().Format(time.DateOnly)+`","invoice_lines":[{"ivl_prd_fk":3,"ivl_quantity":2,"ivl_price":180}]}`)
 	b.does("post_invoice", "invoices", inv, "", 200)
 	b.holds("invoices", inv, map[string]any{"inv_currency": "USD", "inv_worth": .8, "inv_amount": 360, "inv_home": 288})
 	has(t, b.get(fmt.Sprintf("/app/invoices/%d", inv)), "1 USD = 0.8 EUR", "$360.00", "€288.00")

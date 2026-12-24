@@ -166,7 +166,7 @@ func TestUpgradeToInbox(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	a.placesAgree()
 	has(t, a.get("/invoices"), "Late ones")
 	box := a.inbox()
@@ -174,7 +174,7 @@ func TestUpgradeToInbox(t *testing.T) {
 		t.Fatalf("inbox %+v", box)
 	}
 	a.mark("snooze", "invoices_late/5", "2099-01-01")
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	if box = a.inbox(); box.has("invoices_late/5") || len(box.Snoozed) != 1 {
 		t.Fatal("the item did not stay put off")
 	}

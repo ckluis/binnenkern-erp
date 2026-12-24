@@ -7,7 +7,6 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
-	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -45,7 +44,7 @@ func (a *suite) peopleAgree() {
 }
 
 func openPeople(t *testing.T) *suite {
-	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := bk.Open(o)
@@ -263,7 +262,7 @@ func TestPayroll(t *testing.T) {
 	a.do("POST", "/api/pay_components", `{"pac_name":"Unknown","pac_code":"unknown","pac_kind":"Deduction","pac_rule":"height * 2"}`, 422)
 	has(t, a.get("/pay_components?salary=6000&hours=40&share=1"), "$4,860.00", "no built-in tax tables")
 	a.made("salaries", "sal", `{"sal_emp_fk":3,"sal_from":"2027-01-01","sal_amount":6000}`)
-	has(t, a.get("/create?resource=pay_runs"), `value="`+time.Now().Format("2006-01")+`-01"`)
+	has(t, a.get("/create?resource=pay_runs"), `value="`+clock().Format("2006-01")+`-01"`)
 	run := a.made("pay_runs", "pyr", `{"pyr_name":"January 2027","pyr_from":"2027-01-01","pyr_until":"2027-01-31","pyr_date":"2027-01-29"}`)
 	a.perform("approve_run", "pay_runs", run, "", 409)
 	a.perform("prepare_run", "pay_runs", run, "", 200)
@@ -376,7 +375,7 @@ func TestUpgradeToPeople(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if !first {
 			if x := a.rows("employees"); len(x) != 1 || x[0]["emp_status"] != "Active" {
 				t.Fatal(x)

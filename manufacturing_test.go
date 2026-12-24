@@ -50,7 +50,7 @@ func (a *suite) workAgrees() {
 // stock and in the ledger.
 func TestManufacturing(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := bk.Open(o)
@@ -71,7 +71,7 @@ func TestManufacturing(t *testing.T) {
 	}
 	a := open(t, o)
 	as := func(who string) { a.token = who }
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	is := func(path string, pairs ...any) {
 		t.Helper()
 		before := a.token
@@ -299,9 +299,9 @@ func TestUpgradeToManufacturing(t *testing.T) {
 	}
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if first {
 			has(t, a.get("/orders"), "Old order")
 			for _, p := range []string{"/home", "/works", "/works?mode=board", "/works?mode=plan", "/boms", "/workstations", "/shop", "/planning", "/capacity", "/production", "/products/8", "/orders/6", "/purchases/1", "/reservations", "/stock", "/reorder", "/inbox"} {
@@ -334,7 +334,7 @@ func (a *suite) passed(work string, units int) {
 	defer func() { a.token = token }()
 	for _, x := range a.rows("work_operations") {
 		if fmt.Sprint(x["wop_wor_fk"]) == work {
-			a.perform("log_work", "works", work, fmt.Sprintf(`,"wtm_wop_fk":%v,"wtm_date":"%s","wtm_hours":0,"wtm_good":%d,"wtm_rejected":0,"wtm_final":false`, x["wop_id"], time.Now().UTC().Format(time.DateOnly), units), 200)
+			a.perform("log_work", "works", work, fmt.Sprintf(`,"wtm_wop_fk":%v,"wtm_date":"%s","wtm_hours":0,"wtm_good":%d,"wtm_rejected":0,"wtm_final":false`, x["wop_id"], clock().UTC().Format(time.DateOnly), units), 200)
 		}
 	}
 }

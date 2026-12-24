@@ -14,7 +14,7 @@ import (
 // record: its form, page, list, export and import, and on paper.
 func TestOwnFields(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -157,7 +157,7 @@ func records(t *testing.T, a *suite, route string) []map[string]any {
 // ways. The form of a record goes the way the administrator arranges it.
 func TestOwnLists(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {

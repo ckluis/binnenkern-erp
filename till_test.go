@@ -15,7 +15,7 @@ import (
 // finance. Set BK_COMMERCE_DB to repeat the same steps on PostgreSQL.
 func shop(t *testing.T) *suite {
 	t.Helper()
-	o := bk.Options{HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := bk.Open(o)

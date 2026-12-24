@@ -18,7 +18,7 @@ import (
 // see it.
 func TestProjects(t *testing.T) {
 	apart(t)
-	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -36,7 +36,7 @@ func TestProjects(t *testing.T) {
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 	}
-	day := func(days int) string { return time.Now().UTC().AddDate(0, 0, days).Format(time.DateOnly) }
+	day := func(days int) string { return clock().UTC().AddDate(0, 0, days).Format(time.DateOnly) }
 	a := open(t, o)
 
 	// From a won deal, once.
@@ -90,7 +90,7 @@ func TestProjects(t *testing.T) {
 	lacks(t, a.get("/tasks"), "Reconfirm close date")
 	a.do("GET", "/api/invoices", "", 404)
 	a.perform("log_time", "tasks", first, `,"tim_date":"`+day(0)+`","tim_hours":2.5,"tim_note":"Cables"`, 200)
-	monday := time.Now().UTC()
+	monday := clock().UTC()
 	for monday.Weekday() != time.Monday {
 		monday = monday.AddDate(0, 0, -1)
 	}
@@ -220,7 +220,7 @@ func TestUpgradeToProjects(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if first {
 			has(t, a.get("/tasks"), "Call about the visit", "To do")
 			for _, page := range []string{"/home", "/projects", "/timesheet", "/tasks?mode=board", "/tasks?mode=plan", "/invoices", "/bills/1", "/orders/1"} {
@@ -228,7 +228,7 @@ func TestUpgradeToProjects(t *testing.T) {
 			}
 			id := idIn(t, a.do("POST", "/api/projects", `{"prj_name":"First one","prj_acc_fk":1,"prj_prd_fk":3}`, 200))
 			a.do("POST", "/api/time", `{"tim_usr_fk":1,"tim_prj_fk":`+id+`,"tim_hours":2}`, 200)
-			a.perform("bill_project", "projects", id, `,"inv_until":"`+time.Now().UTC().Format(time.DateOnly)+`"`, 200)
+			a.perform("bill_project", "projects", id, `,"inv_until":"`+clock().UTC().Format(time.DateOnly)+`"`, 200)
 			continue
 		}
 		has(t, a.get("/projects"), "First one", "Planned")

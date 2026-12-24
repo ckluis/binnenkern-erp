@@ -19,7 +19,7 @@ import (
 // as well, so each one is tried in an application that closes nothing else.
 func TestClosedMonths(t *testing.T) {
 	apart(t)
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	// Each step prepares what it needs and ends with the record itself, which
 	// gives the status it is told to expect.
 	steps := map[string]func(a *suite, status int) string{
@@ -117,7 +117,7 @@ func TestClosedMonths(t *testing.T) {
 				rules, seed := read("app.json"), read("seed.json")
 				rules["Locks"].(map[string]any)["books"].(map[string]any)["Dates"] = []string{field}
 				if status == 422 {
-					seed["periods"].([]any)[0].(map[string]any)["end"] = time.Now().UTC().AddDate(0, 0, 7).Format(time.DateOnly)
+					seed["periods"].([]any)[0].(map[string]any)["end"] = clock().UTC().AddDate(0, 0, 7).Format(time.DateOnly)
 				}
 				for name, x := range map[string]any{"app.json": rules, "seed.json": seed, "registry.json": nil} {
 					b, e := json.Marshal(x)
@@ -131,7 +131,7 @@ func TestClosedMonths(t *testing.T) {
 						t.Fatal(e)
 					}
 				}
-				a := open(t, bk.Options{HoldSchedules: true, Dir: dir})
+				a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: dir})
 				if answer := step(a, status); (status == 422) != strings.Contains(answer, "closed through") {
 					t.Fatal(answer)
 				}

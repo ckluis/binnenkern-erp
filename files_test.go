@@ -59,7 +59,7 @@ var mailLink = regexp.MustCompile(`href="/app/email\?about=([a-z]+)/`)
 func TestCorrespondence(t *testing.T) {
 	apart(t)
 	outbox := t.TempDir()
-	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -158,14 +158,14 @@ func TestUpgradeToFiles(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/orders/1"), "Before the upgrade", "No emails about this yet")
 	has(t, a.get("/contacts/201"), "elena.brooks@northwind.example")
 	// There is no template and no general address yet.
 	has(t, a.get("/email?about=quotes/1"), "Quotation QUO-1: Fleet tablets", "Elena Brooks", "Keep email")
 	a.attach("orders/1", "note.txt", "Ring twice", 200)
 	a.email(200, "about", "quotes/1", "to", "a@b.example", "subject", "Hello", "body", "Hello", "document", "yes")
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	if a.get("/attachment/1") != "Ring twice" {
 		t.Fatal("the file is gone")
 	}

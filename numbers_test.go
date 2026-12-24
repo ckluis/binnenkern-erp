@@ -52,7 +52,7 @@ func (a *suite) newest(route, key string) string {
 }
 
 func openQuality(t *testing.T) *suite {
-	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := bk.Open(o)
@@ -244,7 +244,7 @@ func TestNumbers(t *testing.T) {
 func TestQuality(t *testing.T) {
 	apart(t)
 	a := openQuality(t)
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	as := func(token string) { a.token = token }
 	free := func() float64 {
 		for _, x := range a.rows("bins") {
@@ -391,7 +391,7 @@ func TestQuality(t *testing.T) {
 func TestSupplierWork(t *testing.T) {
 	apart(t)
 	a := openQuality(t)
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	as := func(token string) { a.token = token }
 	as("admin")
 	stock, progress, owed := a.account(1200), a.account(1250), a.account(2050)
@@ -450,7 +450,7 @@ func TestUpgradeToNumbers(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if !first {
 			if a.lot("GW-A2")["lot_onhand"] != 0.0 || a.lot("GW-A3")["lot_onhand"] != 1.0 {
 				t.Fatal("the numbers are gone")

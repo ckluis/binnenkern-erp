@@ -11,7 +11,7 @@ import (
 // leaves nothing in the books, the stock or somebody's list.
 func TestUndoneDocuments(t *testing.T) {
 	apart(t)
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app"})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app"})
 	number := func(route, id, key string) float64 { return a.entry(route, id)[key].(float64) }
 
 	// first finds a record that has these values.

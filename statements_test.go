@@ -80,7 +80,7 @@ func (a *suite) statementsAgree() {
 
 func TestStatementsAndClosing(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)
@@ -159,7 +159,7 @@ func TestUpgradeToPeriods(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/ledger/5000"), `"lac_direct":true`)
 	has(t, a.get("/api/ledger/6000"), `"lac_direct":false`)
 	has(t, a.get("/periods"), "Nothing is closed yet", "Next: October 2026")
@@ -167,6 +167,6 @@ func TestUpgradeToPeriods(t *testing.T) {
 	a.statementsAgree()
 	a.do("POST", "/api/periods", `{"per_end":"2026-10-31"}`, 200)
 	a.do("POST", "/api/postings", `{"jrn_name":"Late","jrn_date":"2026-10-30","posting_lines":[{"jln_lac_fk":6000,"jln_debit":1},{"jln_lac_fk":1000,"jln_credit":1}]}`, 422)
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/periods"), "Oct 31, 2026")
 }

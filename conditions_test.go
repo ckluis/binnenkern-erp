@@ -18,7 +18,7 @@ import (
 // also when somebody presses the same button twice.
 func TestActionConditions(t *testing.T) {
 	apart(t)
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "admin", User: 5, Role: "admin", Secret: "admin"}}})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "admin", User: 5, Role: "admin", Secret: "admin"}}})
 	a.token = "admin"
 	for _, x := range []struct{ action, route, id, more string }{
 		// Nothing can be done with these any more, or not yet.

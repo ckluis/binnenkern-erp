@@ -60,7 +60,7 @@ func (b *browser) do(method, path string, status int, form ...string) string {
 // a password, finds the way to its own sign-in and out, and nothing else.
 func TestPeoplePage(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := bk.Open(o)

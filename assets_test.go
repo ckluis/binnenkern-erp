@@ -335,7 +335,7 @@ func TestUpgradeToAssets(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if !first {
 			if x := a.entry("assets", "1"); x["ast_status"] != "In use" || x["ast_value"] != 5000.0 {
 				t.Fatal(x)

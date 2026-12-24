@@ -48,7 +48,7 @@ func (a *suite) talk(status int, pairs ...string) string {
 
 func selling(t *testing.T) *suite {
 	t.Helper()
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -186,7 +186,7 @@ func TestUpgradeToLeads(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/opportunities/102"), "No reason recorded")
 	has(t, a.get("/outcomes"), "never recorded")
 	has(t, a.get("/orders/1"), "Nobody has written here yet")
@@ -194,7 +194,7 @@ func TestUpgradeToLeads(t *testing.T) {
 	a.do("PATCH", "/api/opportunities/102", `{"opp_version":`+a.version("opportunities", 102, "opp")+`,"opp_name":"Fleet telemetry 2"}`, 200)
 	a.run("reopen_deal", "opportunities", 102, `,"opp_closeDate":"2027-03-01"`, 200)
 	a.do("POST", "/api/leads", `{"led_company":"New Co","led_source":"Website","led_usr_owner_fk":1}`, 200)
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/leads"), "New Co")
 	a.statementsAgree()
 	a.placesAgree()

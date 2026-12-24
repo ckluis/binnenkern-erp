@@ -12,7 +12,7 @@ import (
 
 func easy(t *testing.T, now ...func() time.Time) *suite {
 	t.Helper()
-	o := bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -48,7 +48,7 @@ func (a *suite) says(path string, pairs ...any) {
 func TestWorkPutRight(t *testing.T) {
 	apart(t)
 	a := easy(t)
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	for product, n := range map[string]int{"13": 40, "14": 40, "15": 40, "16": 40} {
 		a.do("POST", "/api/actions/count_stock", fmt.Sprintf(`{"id":%s,"version":%v,"cnt_whs_fk":1,"cnt_quantity":%d,"cnt_price":5,"cnt_date":"%s","cnt_reason":"Count"}`, product, a.one("/api/products/" + product)["prd_version"], n, today), 200)
 	}
@@ -115,7 +115,7 @@ func TestWorkPutRight(t *testing.T) {
 func TestForgottenClock(t *testing.T) {
 	apart(t)
 	later := time.Duration(0)
-	a := easy(t, func() time.Time { return time.Now().Add(later) })
+	a := easy(t, func() time.Time { return clock().Add(later) })
 	clock := ""
 	for _, x := range a.rows("work_operations") {
 		if x["wop_wor_fk"] == 3.0 {
@@ -199,7 +199,7 @@ func TestTheirInvoiceWithTax(t *testing.T) {
 	a.token = "buyer"
 	a.perform("approve_purchase", "purchases", order, "", 200)
 	a.token = "admin"
-	a.perform("receive_purchase", "purchases", order, `,"rcp_date":"`+time.Now().UTC().Format(time.DateOnly)+`"`, 200)
+	a.perform("receive_purchase", "purchases", order, `,"rcp_date":"`+clock().UTC().Format(time.DateOnly)+`"`, 200)
 	bill := a.newest("bills", "bil_id")
 	a.says("bills/"+bill, "bil_subtotal", 90, "bil_tax", 9)
 	tax, stock, advice := a.account(1300), a.account(5100), a.account(6100)

@@ -10,7 +10,6 @@ import (
 	"testing"
 
 	bk "github.com/ckluis/binnenkern/framework"
-	"time"
 )
 
 // pair opens a workspace with two companies that know each other.
@@ -18,7 +17,7 @@ func pair(t *testing.T) (a, b *suite, customer, supplier int) { return pairIn(t,
 
 // pairIn does the same with books in another currency in the second one.
 func pairIn(t *testing.T, books, rate string) (a, b *suite, customer, supplier int) {
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -358,12 +357,12 @@ func TestDealingsMoney(t *testing.T) {
 	b.does("refund_return", "returns", ret, pays(25), 200)
 	a.holds("payments", a.last("payments", "pay"), map[string]any{"pay_crd_fk": crd, "pay_amount": 25})
 	b.is("payments of the buyer", b.last("payments", "pay"), paid+2)
-	near := a.cells("balance", time.Now().Format("2006"), "2000")
+	near := a.cells("balance", clock().Format("2006"), "2000")
 	if near[2] != -near[1] && math.Abs(near[2]+near[1]) > .011 {
 		t.Errorf("the buyer owes nobody else, and yet %v", near)
 	}
 	// Only the bill that the buyer made void still differs.
-	has(t, a.get("/app/companies?view=balance&period="+time.Now().Format("2006")), "$30.00 on invoices for goods on the way, or that the buyer has not booked</span><a")
+	has(t, a.get("/app/companies?view=balance&period="+clock().Format("2006")), "$30.00 on invoices for goods on the way, or that the buyer has not booked</span><a")
 
 	// Closed on one side is closed on the other, and a draft needs no purchase.
 	sor, pur = order(3)

@@ -7,7 +7,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -15,7 +14,7 @@ import (
 // workspace opens the example company as people see it, in PostgreSQL when a database is given.
 func workspace(t *testing.T) *suite {
 	t.Helper()
-	o := bk.Options{HoldSchedules: true, Dir: copied(t, "app/seed.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: copied(t, "app/seed.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -382,7 +381,7 @@ func TestExpectedCash(t *testing.T) {
 		return p
 	}
 	p := look("")
-	today := time.Now().Format("2006-01-02")
+	today := clock().Format("2006-01-02")
 	equal(t, "opening", p.Opening, a.held(1000)+a.held(1010)+a.held(1020)+a.held(1030)+a.held(1040))
 	at := p.Opening
 	for i, b := range p.Buckets {

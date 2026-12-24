@@ -52,8 +52,8 @@ func ownID(t *testing.T, prefix, text string) string {
 // follow the agreement of the customer.
 func TestSupport(t *testing.T) {
 	apart(t)
-	now := time.Now().UTC()
-	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
+	now := clock().UTC()
+	o := bk.Options{Now: clock, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
 		Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example", Incoming: mailSecret}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -266,7 +266,7 @@ func TestUpgradeToSupport(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		if first {
 			has(t, a.get("/tasks"), "Call about the racks")
 			has(t, a.get("/api/time"), "Old hours")
@@ -277,7 +277,7 @@ func TestUpgradeToSupport(t *testing.T) {
 			level := ownID(t, "svl", a.do("POST", "/api/service_levels", `{"svl_name":"Office","svl_cal_fk":`+hours+`,"service_targets":[{"svt_priority":"Normal","svt_answer":8,"svt_solve":40}]}`, 200))
 			id := idIn(t, a.do("POST", "/api/issues", `{"iss_name":"First issue","iss_acc_fk":1,"iss_svl_fk":`+level+`}`, 200))
 			has(t, a.get("/issues/"+id), "First answer")
-			a.perform("log_issue_time", "issues", id, `,"tim_date":"`+time.Now().UTC().Format(time.DateOnly)+`","tim_hours":1,"tim_prd_fk":3`, 200)
+			a.perform("log_issue_time", "issues", id, `,"tim_date":"`+clock().UTC().Format(time.DateOnly)+`","tim_hours":1,"tim_prd_fk":3`, 200)
 			continue
 		}
 		has(t, a.get("/issues"), "First issue")

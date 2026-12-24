@@ -66,7 +66,7 @@ func (a *suite) moved(account, from, want float64) {
 
 func TestSupplierReturns(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	o.InitDatabase = o.DatabaseURL != ""
 	if o.InitDatabase {
 		x, e := bk.Open(o)
@@ -216,7 +216,7 @@ func TestUpgradeSupplierReturns(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	a.stockAgrees()
 	a.payablesAgree()
 	has(t, a.get("/api/ledger/1300"), "Tax to reclaim")

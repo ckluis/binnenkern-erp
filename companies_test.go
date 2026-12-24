@@ -23,7 +23,7 @@ func (a *suite) within(word string) *suite {
 // Two companies share customers and products, and nothing else.
 func TestCompanies(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)

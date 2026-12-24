@@ -19,7 +19,7 @@ func trade(t *testing.T) (*suite, func(string)) {
 	if seed, e := os.ReadFile("app/seed.json"); e != nil || os.WriteFile(filepath.Join(dir, "seed.json"), seed, 0o600) != nil {
 		t.Fatal(e)
 	}
-	o := bk.Options{HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {

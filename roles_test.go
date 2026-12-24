@@ -19,7 +19,7 @@ var button = regexp.MustCompile(`<a [^>]*class="(?:outline|primary|square|plainl
 // name it has no access to, and it can create what its job needs.
 func TestRoleScreens(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {

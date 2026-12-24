@@ -109,7 +109,7 @@ func (a *suite) taxAgrees() {
 
 func TestTermsBillsAndTax(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -235,7 +235,7 @@ func TestUpgradeToTerms(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	for _, k := range [][2]string{{"invoices", "inv"}, {"bills", "bil"}} {
 		now := a.list(k[0])
 		if len(now) != len(old.Rows[k[0]]) {
@@ -255,7 +255,7 @@ func TestUpgradeToTerms(t *testing.T) {
 	a.bankAgrees()
 	a.do("POST", "/api/tax_returns", `{"txr_name":"All","txr_until":"2026-11-30"}`, 200)
 	a.do("POST", "/api/actions/file_return", `{"id":1,"version":1,"txr_filed":"2026-12-21"}`, 200)
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/tax_returns/1"), `"txr_net":3652.38`)
 	a.balancesAgree()
 }

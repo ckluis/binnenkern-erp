@@ -15,7 +15,7 @@ permissions:
 
 # A newer push contains everything of an older one.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.ref }}-${{ inputs.days || 0 }}
   cancel-in-progress: true
 
 jobs:

@@ -60,7 +60,7 @@ func (a *suite) perform(name, route, id, more string, status int) string {
 // server was started, and post them when they may.
 func TestRecurring(t *testing.T) {
 	apart(t)
-	o := bk.Options{Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -76,7 +76,7 @@ func TestRecurring(t *testing.T) {
 		{Login: "purchasing", User: 2, Role: "buyer", Secret: "buyer"},
 		{Login: "admin", User: 1, Role: "admin", Secret: "admin"},
 	}
-	day := func(months, days int) string { return time.Now().UTC().AddDate(0, months, days).Format(time.DateOnly) }
+	day := func(months, days int) string { return clock().UTC().AddDate(0, months, days).Format(time.DateOnly) }
 	engine, e := bk.Open(o)
 	if e != nil {
 		t.Fatal(e)
@@ -177,7 +177,7 @@ func TestRecurring(t *testing.T) {
 // a bill.
 func TestInvoiceWithoutOrder(t *testing.T) {
 	apart(t)
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "controller", User: 4, Role: "finance", Secret: "finance"}}})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", Identities: []bk.Identity{{Login: "controller", User: 4, Role: "finance", Secret: "finance"}}})
 	a.token = "finance"
 	new := func(lines string, status int) string {
 		return a.do("POST", "/api/invoices", `{"inv_name":"Training day","inv_acc_fk":4,"inv_issued":"2026-12-20","invoice_lines":[`+lines+`]}`, status)
@@ -239,7 +239,7 @@ func (a *suite) line(invoice, name string) string {
 func TestProposedReminders(t *testing.T) {
 	apart(t)
 	outbox := t.TempDir()
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, Identities: []bk.Identity{
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, Identities: []bk.Identity{
 		{Login: "controller", User: 4, Role: "finance", Secret: "finance", Purposes: []string{"sales"}},
 		{Login: "seller", User: 1, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}})
 	a.token = "finance"
@@ -255,7 +255,7 @@ func TestProposedReminders(t *testing.T) {
 	has(t, a.perform("skip_reminder", "accounts", "5", "", 200), `"acc_id":5`)
 	list := ""
 	for _, id := range []string{"2", "7"} {
-		a.perform("remind_account", "accounts", id, `,"rmd_until":"`+time.Now().AddDate(0, 0, 7).Format(time.DateOnly)+`"`, 200)
+		a.perform("remind_account", "accounts", id, `,"rmd_until":"`+clock().AddDate(0, 0, 7).Format(time.DateOnly)+`"`, 200)
 	}
 	for _, x := range a.rows("reminders")[reminders:] {
 		if x["rmd_sent"] != nil {
@@ -297,7 +297,7 @@ func TestUpgradeToRecurring(t *testing.T) {
 	file := filepath.Join(t.TempDir(), "state.json")
 	os.WriteFile(file, data, 0600)
 	for _, first := range []bool{true, false} {
-		a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+		a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 		has(t, a.get("/api/invoices/1"), `"inv_status":"Open"`, `"inv_sor_fk":2`, `"inv_balance":56000`)
 		if first {
 			has(t, a.get("/reminders?scope=to_send"), "Nothing matches")
@@ -309,7 +309,7 @@ func TestUpgradeToRecurring(t *testing.T) {
 			has(t, a.get("/reminders?scope=to_send"), "Meridian")
 			continue
 		}
-		a.perform("remind_account", "accounts", "7", `,"rmd_until":"`+time.Now().AddDate(0, 0, 7).Format(time.DateOnly)+`"`, 200)
+		a.perform("remind_account", "accounts", "7", `,"rmd_until":"`+clock().AddDate(0, 0, 7).Format(time.DateOnly)+`"`, 200)
 	}
 }
 func lacks(t *testing.T, s string, words ...string) {

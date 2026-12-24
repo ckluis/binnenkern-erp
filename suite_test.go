@@ -10,6 +10,7 @@ import (
 	"os"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -125,3 +126,11 @@ func without(t *testing.T, s string, words ...string) {
 		}
 	}
 }
+
+// clock starts at noon on the day the example data was made for, so that a test
+// that passes today also passes next year.
+func clock() time.Time {
+	return time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC).Add(time.Since(began))
+}
+
+var began = time.Now()

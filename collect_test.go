@@ -79,7 +79,7 @@ func (a *suite) balancesAgree() {
 
 func TestCollecting(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)
@@ -98,7 +98,7 @@ func TestCollecting(t *testing.T) {
 	}
 	a := open(t, o)
 	a.token = "finance"
-	today := time.Now().UTC().Format(time.DateOnly)
+	today := clock().UTC().Format(time.DateOnly)
 	a.balancesAgree()
 	a.statementsAgree()
 
@@ -154,7 +154,7 @@ func TestCollecting(t *testing.T) {
 	a.do("POST", "/api/reminders", `{"rmd_name":"Mine","rmd_acc_fk":1}`, 403)
 
 	// A statement prints for one customer or for several.
-	has(t, a.get("/app/print/accounts/5?period=2026"), "Opening balance", "Payment ACH-1", "$17,890.26", "Still open today")
+	has(t, a.get("/app/print/accounts/5?period="+today[:4]), "Opening balance", "Payment ACH-1", "$17,890.26", "Still open today")
 	has(t, a.get("/app/print/accounts/5?period=2026-11"), "November 2026", "$8,000.00")
 	has(t, a.get("/app/print/accounts?where=acc_id:eq:1&where=acc_id:eq:4"), "Northwind", "Orbit Labs", "Unused credit CRD-2")
 
@@ -186,14 +186,14 @@ func TestUpgradeToCollecting(t *testing.T) {
 	if e = os.WriteFile(file, b, 0o600); e != nil {
 		t.Fatal(e)
 	}
-	a := open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/payments/1"), `"pay_acc_fk":null`)
 	has(t, a.get("/payments"), "Orbit Labs", "INV-2")
 	a.balancesAgree()
 	a.statementsAgree()
 	a.do("POST", "/api/actions/collect_account", `{"id":4,"version":2,"pay_amount":51000,"pay_date":"2026-12-21","pay_reference":"NEW-1"}`, 200)
 	a.do("POST", "/api/actions/settle_supplier", `{"id":6,"version":2,"pay_amount":11825,"pay_date":"2026-12-21","pay_reference":"NEW-2"}`, 200)
-	a = open(t, bk.Options{HoldSchedules: true, Dir: "app", File: file})
+	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/invoices/1"), `"inv_status":"Paid"`, `"inv_paid":56000`)
 	a.balancesAgree()
 	a.statementsAgree()
