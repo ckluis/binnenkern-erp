@@ -645,6 +645,21 @@
     },
     "pay_hours": {
       "": "-phr_week"
+    },
+    "openings": {
+      "": "-jop_id"
+    },
+    "applicants": {
+      "": "-cnd_date",
+      "expired": "cnd_keep"
+    },
+    "interviews": {
+      "": "-itv_date",
+      "planned": "itv_date",
+      "to_write": "itv_date"
+    },
+    "job_offers": {
+      "": "-jof_id"
     }
   },
   "FeedbackWorkflows": {
@@ -6701,6 +6716,22 @@
             "true"
           ]
         }
+      ],
+      "for_joining": [
+        {
+          "Field": "chl_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "chl_kind",
+          "Op": "eq",
+          "Values": [
+            "Joining"
+          ]
+        }
       ]
     },
     "employee_tasks": {
@@ -8916,6 +8947,549 @@
           "Op": "eq",
           "Values": [
             "false"
+          ]
+        }
+      ]
+    },
+    "openings": {
+      "open": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "on_hold": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "On hold"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Filled",
+            "Closed"
+          ]
+        }
+      ],
+      "running": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Open",
+            "On hold"
+          ]
+        }
+      ],
+      "to_open": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "On hold"
+          ]
+        }
+      ],
+      "to_reopen": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Filled",
+            "Closed"
+          ]
+        }
+      ],
+      "published": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "jop_public",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "jop_private",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "jop_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "expired": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "jop_public",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "jop_private",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "jop_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "filled": [
+        {
+          "Field": "jop_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "On hold"
+          ]
+        },
+        {
+          "Field": "jop_left",
+          "Op": "lte",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "applicants": {
+      "open": [
+        {
+          "Field": "cnd_active",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "new": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "New"
+          ]
+        }
+      ],
+      "shortlisted": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Shortlisted"
+          ]
+        }
+      ],
+      "interviewing": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Interview"
+          ]
+        }
+      ],
+      "offered": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Offer"
+          ]
+        }
+      ],
+      "hired": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Hired"
+          ]
+        }
+      ],
+      "turned_down": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Turned down",
+            "Withdrew"
+          ]
+        }
+      ],
+      "to_meet": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Shortlisted",
+            "Interview"
+          ]
+        }
+      ],
+      "to_offer": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Shortlisted",
+            "Interview",
+            "Offer"
+          ]
+        },
+        {
+          "Field": "cnd_offers",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_advance": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Interview"
+          ]
+        },
+        {
+          "Field": "cnd_planned",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "cnd_offers",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_reopen": [
+        {
+          "Field": "cnd_status",
+          "Op": "eq",
+          "Values": [
+            "Turned down",
+            "Withdrew"
+          ]
+        },
+        {
+          "Field": "cnd_forgotten",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "leftover": [
+        {
+          "Field": "cnd_active",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "cnd_opening",
+          "Op": "eq",
+          "Values": [
+            "Filled",
+            "Closed"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "cnd_closed",
+          "Op": "present"
+        },
+        {
+          "Field": "cnd_forgotten",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "expired": [
+        {
+          "Field": "cnd_closed",
+          "Op": "present"
+        },
+        {
+          "Field": "cnd_forgotten",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "cnd_keep",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "expiring": [
+        {
+          "Field": "cnd_closed",
+          "Op": "present"
+        },
+        {
+          "Field": "cnd_forgotten",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "cnd_keep",
+          "Op": "lte",
+          "Values": [
+            "in30days"
+          ]
+        }
+      ]
+    },
+    "interviews": {
+      "planned": [
+        {
+          "Field": "itv_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "itv_stage",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Shortlisted",
+            "Interview",
+            "Offer"
+          ]
+        }
+      ],
+      "today": [
+        {
+          "Field": "itv_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "itv_stage",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Shortlisted",
+            "Interview",
+            "Offer"
+          ]
+        },
+        {
+          "Field": "itv_date",
+          "Op": "eq",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_write": [
+        {
+          "Field": "itv_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "itv_stage",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Shortlisted",
+            "Interview",
+            "Offer"
+          ]
+        },
+        {
+          "Field": "itv_date",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "itv_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ],
+      "ahead": [
+        {
+          "Field": "itv_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ]
+    },
+    "job_offers": {
+      "draft": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "sent": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "jof_paid",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        },
+        {
+          "Field": "jof_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_hire": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Accepted"
+          ]
+        },
+        {
+          "Field": "jof_emp_fk",
+          "Op": "missing"
+        }
+      ],
+      "running": [
+        {
+          "Field": "jof_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Sent"
+          ]
+        }
+      ],
+      "to_withdraw": [
+        {
+          "Field": "jof_live",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "jof_emp_fk",
+          "Op": "missing"
+        }
+      ]
+    },
+    "opening_members": {
+      "active": [
+        {
+          "Field": "jom_active",
+          "Op": "eq",
+          "Values": [
+            "true"
           ]
         }
       ]
@@ -14742,6 +15316,261 @@
         "sal_wage",
         "psl_worked"
       ]
+    },
+    {
+      "Title": "Look for a new colleague",
+      "Terms": [
+        "add a job opening",
+        "new vacancy",
+        "post a job",
+        "recruiting",
+        "open a job"
+      ],
+      "Tool": "act_open_opening",
+      "Answer": "Choose New job opening, describe the job and open it. While it is open it stands on the website, where everybody can apply. The page of the job has the address to share.",
+      "Link": "/openings",
+      "Fields": [
+        "jop_public",
+        "jop_until"
+      ]
+    },
+    {
+      "Title": "Who sees applicants",
+      "Terms": [
+        "hiring team",
+        "who can read applications",
+        "let somebody see the applicants",
+        "confidential job"
+      ],
+      "Answer": "Personnel sees every applicant. Everybody else sees only the applicants for jobs where they are in the hiring team. The hiring manager and every interviewer join it by themselves. Nobody outside personnel sees salaries and offers. A confidential job is hidden from personnel too, unless they are in its team.",
+      "Link": "/openings",
+      "Fields": [
+        "jom_usr_fk",
+        "jop_private"
+      ]
+    },
+    {
+      "Title": "Choose between applicants",
+      "Terms": [
+        "sort applicants",
+        "application stages",
+        "move an applicant",
+        "shortlist an applicant"
+      ],
+      "Tool": "act_shortlist_applicant",
+      "Answer": "Open the job and drag applicants on its board, or use the buttons on their page. Every stage asks for what it needs, such as a day for the interview or the reason for turning somebody down.",
+      "Link": "/applicants?mode=board",
+      "Fields": [
+        "cnd_status"
+      ]
+    },
+    {
+      "Title": "Interview somebody",
+      "Terms": [
+        "schedule an interview",
+        "interview feedback",
+        "score an applicant",
+        "plan an interview"
+      ],
+      "Tool": "act_plan_interview",
+      "Answer": "Plan one interview for each person who should give a score. They find it in the inbox, and write down the score, their advice and notes afterwards. The page of the applicant shows the average.",
+      "Link": "/interviews",
+      "Fields": [
+        "itv_score",
+        "itv_notes"
+      ]
+    },
+    {
+      "Title": "Offer somebody a job",
+      "Terms": [
+        "job offer",
+        "offer letter",
+        "employment offer",
+        "make an offer to an applicant"
+      ],
+      "Tool": "act_make_offer",
+      "Answer": "Make an offer from the page of the applicant and complete its terms. Print it as a letter, then mark it as sent. Once the applicant accepts, choose Hire.",
+      "Link": "/job_offers",
+      "Fields": [
+        "jof_salary",
+        "jof_until"
+      ]
+    },
+    {
+      "Title": "Turn an applicant into an employee",
+      "Terms": [
+        "add a new hire",
+        "onboard a new hire",
+        "new employee from applicant",
+        "hire an applicant"
+      ],
+      "Tool": "act_hire_applicant",
+      "Answer": "Choose Hire on the accepted offer. It adds the employee with the job, manager, contract, pay and contact details, and starts the checklist with the first steps. The tasks go to the inbox of whoever does them.",
+      "Link": "/job_offers?scope=to_hire",
+      "Fields": [
+        "jof_chl_fk"
+      ]
+    },
+    {
+      "Title": "How long applicants are kept",
+      "Terms": [
+        "delete an applicant",
+        "data protection of applicants",
+        "privacy of applicants",
+        "retention of applications",
+        "delete the personal data of an applicant"
+      ],
+      "Tool": "act_forget_applicant",
+      "Answer": "Each job says for how many months applicants are kept after the decision. Then a daily job deletes the name, contact details, files, emails and notes. Only the job, stage and dates stay. You can also do it at once on the page of a closed application. It cannot be undone.",
+      "Link": "/applicants?scope=expired",
+      "Fields": [
+        "jop_months",
+        "cnd_keep"
+      ]
+    },
+    {
+      "Title": "Take a job off the website for a while",
+      "Terms": [
+        "pause a job opening",
+        "put a job on hold"
+      ],
+      "Tool": "act_hold_opening",
+      "Answer": "Choose Put on hold on the page of the job. Nobody can apply meanwhile, and the applicants stay. Open the job again when you go on.",
+      "Link": "/openings?scope=open"
+    },
+    {
+      "Title": "A job is filled",
+      "Terms": [
+        "job is taken",
+        "mark a job as filled"
+      ],
+      "Tool": "act_fill_opening",
+      "Answer": "Choose Mark as filled once everybody you need is hired. The inbox tells you when that is so. Then answer the applicants who are left.",
+      "Link": "/openings?scope=open"
+    },
+    {
+      "Title": "Stop looking for somebody",
+      "Terms": [
+        "cancel a job opening",
+        "close a job opening"
+      ],
+      "Tool": "act_close_opening",
+      "Answer": "Choose Close on the page of the job. It leaves the website. Applicants without a decision show up in the inbox.",
+      "Link": "/openings?scope=open"
+    },
+    {
+      "Title": "Look for somebody again",
+      "Terms": [
+        "reopen a job opening",
+        "look for people again"
+      ],
+      "Tool": "act_reopen_opening",
+      "Answer": "Choose Look again on a job that was filled or closed. It becomes a draft that you can change and open.",
+      "Link": "/openings?scope=ended"
+    },
+    {
+      "Title": "Turn down somebody who applied",
+      "Terms": [
+        "reject an applicant",
+        "decline an application",
+        "turn down an applicant"
+      ],
+      "Tool": "act_turn_down_applicant",
+      "Answer": "Choose Turn down and give the reason. This closes the application and writes to nobody. Use Write an email on the same page to tell the applicant.",
+      "Link": "/applicants?scope=interviewing"
+    },
+    {
+      "Title": "An applicant does not want the job any more",
+      "Terms": [
+        "applicant pulled out",
+        "an applicant withdrew"
+      ],
+      "Tool": "act_withdraw_applicant",
+      "Answer": "Choose Withdrew on the page of the applicant. If there is an offer that counts, mark the offer as declined instead.",
+      "Link": "/applicants"
+    },
+    {
+      "Title": "Give an applicant another chance",
+      "Terms": [
+        "reopen an application",
+        "consider an applicant again"
+      ],
+      "Tool": "act_reopen_applicant",
+      "Answer": "Choose Consider again on a closed application. It goes back to the shortlist. This works until the personal data is deleted.",
+      "Link": "/applicants?scope=turned_down"
+    },
+    {
+      "Title": "Keep somebody for a later job",
+      "Terms": [
+        "talent pool",
+        "keep applicant data longer",
+        "keep an applicant longer"
+      ],
+      "Tool": "act_keep_applicant",
+      "Answer": "Ask the applicant first. Then choose Keep longer on the closed application and enter the months.",
+      "Link": "/applicants?scope=turned_down"
+    },
+    {
+      "Title": "After an interview",
+      "Terms": [
+        "interview notes",
+        "give interview feedback",
+        "write down how an interview went"
+      ],
+      "Tool": "act_finish_interview",
+      "Answer": "Choose Write down how it went in the inbox or on the page of the interview. Give a score from 1 to 5, your advice and your notes.",
+      "Link": "/interviews?scope=planned"
+    },
+    {
+      "Title": "An interview does not take place",
+      "Terms": [
+        "call off an interview",
+        "cancel an interview"
+      ],
+      "Tool": "act_cancel_interview",
+      "Answer": "Choose Cancel on the interview. To move it, edit the day and the time instead.",
+      "Link": "/interviews?scope=planned"
+    },
+    {
+      "Title": "Send the offer to the applicant",
+      "Terms": [
+        "send offer letter",
+        "send a job offer"
+      ],
+      "Tool": "act_send_job_offer",
+      "Answer": "Give the offer a pay, print it and send it. Then choose Mark as sent. The inbox reminds you when no answer comes.",
+      "Link": "/job_offers?scope=draft"
+    },
+    {
+      "Title": "The applicant said yes",
+      "Terms": [
+        "offer accepted",
+        "a job offer was accepted"
+      ],
+      "Tool": "act_accept_job_offer",
+      "Answer": "Choose Accepted on the offer. Then choose Hire to add the employee.",
+      "Link": "/job_offers?scope=sent"
+    },
+    {
+      "Title": "The applicant said no",
+      "Terms": [
+        "offer declined",
+        "a job offer was declined"
+      ],
+      "Tool": "act_decline_job_offer",
+      "Answer": "Choose Declined on the offer. The application closes with it. To change the terms instead, take the offer back and make another one.",
+      "Link": "/job_offers?scope=sent"
+    },
+    {
+      "Title": "Change or take back an offer",
+      "Terms": [
+        "cancel a job offer",
+        "change an offer that was sent",
+        "take back a job offer"
+      ],
+      "Tool": "act_withdraw_job_offer",
+      "Answer": "Choose Take back. The applicant returns to the shortlist, and you can make another offer.",
+      "Link": "/job_offers"
     }
   ],
   "IdentityResource": "users",
@@ -21127,6 +21956,304 @@
           "Scope": "open"
         }
       }
+    },
+    "open_opening": {
+      "Label": "Open the job",
+      "Description": "Take in applicants. If it is on the website, everybody can apply from now on.",
+      "Resource": "openings",
+      "Scope": "to_open",
+      "Set": {
+        "jop_status": "Open"
+      }
+    },
+    "hold_opening": {
+      "Label": "Put on hold",
+      "Description": "Take the job off the website for now. The applicants stay.",
+      "Resource": "openings",
+      "Scope": "open",
+      "Set": {
+        "jop_status": "On hold"
+      }
+    },
+    "fill_opening": {
+      "Label": "Mark as filled",
+      "Description": "Everybody you need is hired. It leaves the website.",
+      "Resource": "openings",
+      "Scope": "filled",
+      "Set": {
+        "jop_status": "Filled"
+      }
+    },
+    "close_opening": {
+      "Label": "Close",
+      "Description": "Stop looking. It leaves the website, and applicants without a decision show up in the inbox.",
+      "Resource": "openings",
+      "Scope": "running",
+      "Set": {
+        "jop_status": "Closed"
+      }
+    },
+    "reopen_opening": {
+      "Label": "Look again",
+      "Description": "Go back to a draft, so that you can open the job once more.",
+      "Resource": "openings",
+      "Scope": "to_reopen",
+      "Set": {
+        "jop_status": "Draft"
+      }
+    },
+    "shortlist_applicant": {
+      "Label": "Shortlist",
+      "Description": "Keep this applicant for a closer look.",
+      "Resource": "applicants",
+      "Scope": "new",
+      "Set": {
+        "cnd_status": "Shortlisted"
+      },
+      "Batch": true
+    },
+    "plan_interview": {
+      "Label": "Plan an interview",
+      "Description": "Set a day and somebody who talks to the applicant. That person joins the hiring team and finds it in the inbox.",
+      "Resource": "applicants",
+      "Scope": "to_meet",
+      "Inputs": [
+        "itv_name",
+        "itv_usr_fk",
+        "itv_date",
+        "itv_time",
+        "itv_minutes",
+        "itv_kind",
+        "itv_place"
+      ],
+      "Optional": [
+        "itv_place"
+      ],
+      "Set": {
+        "cnd_status": "Interview"
+      },
+      "Creates": {
+        "Create": "interviews",
+        "Values": {
+          "itv_cnd_fk": "$cnd_id"
+        }
+      }
+    },
+    "make_offer": {
+      "Label": "Make an offer",
+      "Description": "Draft an offer with the terms of the job. The applicant hears nothing until you send it.",
+      "Resource": "applicants",
+      "Scope": "to_offer",
+      "Inputs": [
+        "jof_start",
+        "jof_salary",
+        "jof_wage",
+        "jof_until"
+      ],
+      "Optional": [
+        "jof_salary",
+        "jof_wage"
+      ],
+      "Suggest": {
+        "jof_salary": "$cnd_jop_fk.jop_least"
+      },
+      "Set": {
+        "cnd_status": "Offer"
+      },
+      "Creates": {
+        "Create": "job_offers",
+        "Values": {
+          "jof_cnd_fk": "$cnd_id"
+        }
+      }
+    },
+    "turn_down_applicant": {
+      "Label": "Turn down",
+      "Description": "Close the application, and say why. The applicant hears nothing until you write.",
+      "Resource": "applicants",
+      "Scope": "to_offer",
+      "Inputs": [
+        "cnd_reason",
+        "cnd_remark"
+      ],
+      "Optional": [
+        "cnd_remark"
+      ],
+      "Set": {
+        "cnd_status": "Turned down"
+      },
+      "Batch": true
+    },
+    "withdraw_applicant": {
+      "Label": "Withdrew",
+      "Description": "The applicant does not want the job any more.",
+      "Resource": "applicants",
+      "Scope": "to_offer",
+      "Inputs": [
+        "cnd_reason",
+        "cnd_remark"
+      ],
+      "Optional": [
+        "cnd_reason",
+        "cnd_remark"
+      ],
+      "Set": {
+        "cnd_status": "Withdrew"
+      }
+    },
+    "reopen_applicant": {
+      "Label": "Consider again",
+      "Description": "Bring a closed application back to the shortlist.",
+      "Resource": "applicants",
+      "Scope": "to_reopen",
+      "Set": {
+        "cnd_status": "Shortlisted"
+      }
+    },
+    "keep_applicant": {
+      "Label": "Keep longer",
+      "Description": "Change how many months the personal data stays. Ask the applicant first.",
+      "Resource": "applicants",
+      "Scope": "closed",
+      "Inputs": [
+        "cnd_months"
+      ],
+      "Suggest": {
+        "cnd_months": "$cnd_months"
+      }
+    },
+    "forget_applicant": {
+      "Label": "Delete personal data",
+      "Description": "Delete the name, the contact details, the files, the emails and all notes. Only the job, the stage and the dates stay, for reports. This cannot be undone.",
+      "Resource": "applicants",
+      "Scope": "closed",
+      "Set": {
+        "cnd_forgotten": true
+      },
+      "Forgets": {
+        "Fields": [
+          "cnd_name",
+          "cnd_email",
+          "cnd_phone",
+          "cnd_link",
+          "cnd_text",
+          "cnd_emp_fk",
+          "cnd_from",
+          "cnd_wish",
+          "cnd_remark"
+        ],
+        "With": {
+          "interviews": {
+            "Link": "itv_cnd_fk",
+            "Fields": [
+              "itv_name",
+              "itv_place",
+              "itv_notes"
+            ]
+          },
+          "job_offers": {
+            "Link": "jof_cnd_fk",
+            "Fields": [
+              "jof_text",
+              "jof_remark"
+            ]
+          }
+        }
+      }
+    },
+    "finish_interview": {
+      "Label": "Write down how it went",
+      "Description": "Give a score and your notes. The hiring team reads them.",
+      "Resource": "interviews",
+      "Scope": "ahead",
+      "Inputs": [
+        "itv_score",
+        "itv_advice",
+        "itv_notes"
+      ],
+      "Set": {
+        "itv_status": "Done"
+      }
+    },
+    "cancel_interview": {
+      "Label": "Cancel",
+      "Description": "This interview does not take place.",
+      "Resource": "interviews",
+      "Scope": "ahead",
+      "Set": {
+        "itv_status": "Cancelled"
+      }
+    },
+    "send_job_offer": {
+      "Label": "Mark as sent",
+      "Description": "The offer has gone out. From now on you wait for an answer.",
+      "Resource": "job_offers",
+      "Scope": "ready",
+      "Set": {
+        "jof_status": "Sent"
+      }
+    },
+    "accept_job_offer": {
+      "Label": "Accepted",
+      "Description": "The applicant said yes.",
+      "Resource": "job_offers",
+      "Scope": "sent",
+      "Set": {
+        "jof_status": "Accepted"
+      }
+    },
+    "decline_job_offer": {
+      "Label": "Declined",
+      "Description": "The applicant said no. This closes the application.",
+      "Resource": "job_offers",
+      "Scope": "sent",
+      "Inputs": [
+        "jof_remark"
+      ],
+      "Optional": [
+        "jof_remark"
+      ],
+      "Set": {
+        "jof_status": "Declined"
+      }
+    },
+    "withdraw_job_offer": {
+      "Label": "Take back",
+      "Description": "The offer does not count any more. You can make another one.",
+      "Resource": "job_offers",
+      "Scope": "to_withdraw",
+      "Set": {
+        "jof_status": "Withdrawn"
+      }
+    },
+    "hire_applicant": {
+      "Label": "Hire",
+      "Description": "Add the employee with the job, the contract and the pay of the offer, and start the first steps.",
+      "Resource": "job_offers",
+      "Scope": "to_hire",
+      "Inputs": [
+        "emp_start",
+        "emp_email"
+      ],
+      "Optional": [
+        "emp_email"
+      ],
+      "Suggest": {
+        "emp_start": "$jof_start"
+      },
+      "Creates": {
+        "Create": "employees",
+        "Values": {
+          "emp_name": "$jof_cnd_fk.cnd_name",
+          "emp_job": "$jof_job",
+          "emp_dep_fk": "$jof_dep_fk",
+          "emp_emp_manager_fk": "$jof_emp_manager_fk",
+          "emp_contract": "$jof_contract",
+          "emp_contract_end": "$jof_end",
+          "emp_trial": "$jof_trial",
+          "emp_hours": "$jof_hours"
+        }
+      }
     }
   },
   "Policies": {
@@ -23899,7 +25026,12 @@
         "cycles",
         "milestones",
         "articles",
-        "article_votes"
+        "article_votes",
+        "openings",
+        "opening_members",
+        "applicants",
+        "interviews",
+        "job_offers"
       ],
       "Pages": [
         "home",
@@ -23930,7 +25062,11 @@
         "email",
         "email_templates",
         "reports",
-        "dashboards"
+        "dashboards",
+        "openings",
+        "applicants",
+        "interviews",
+        "job_offers"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -23966,7 +25102,27 @@
         "cancel_run",
         "add_payslip",
         "redo_payslip",
-        "skip_payslip"
+        "skip_payslip",
+        "open_opening",
+        "hold_opening",
+        "fill_opening",
+        "close_opening",
+        "reopen_opening",
+        "shortlist_applicant",
+        "plan_interview",
+        "make_offer",
+        "turn_down_applicant",
+        "withdraw_applicant",
+        "reopen_applicant",
+        "keep_applicant",
+        "forget_applicant",
+        "finish_interview",
+        "cancel_interview",
+        "send_job_offer",
+        "accept_job_offer",
+        "decline_job_offer",
+        "withdraw_job_offer",
+        "hire_applicant"
       ],
       "Create": [
         "employees",
@@ -23987,7 +25143,12 @@
         "payslips",
         "calendars",
         "articles",
-        "article_topics"
+        "article_topics",
+        "openings",
+        "opening_members",
+        "applicants",
+        "interviews",
+        "job_offers"
       ],
       "Edit": [
         "employees",
@@ -24008,10 +25169,16 @@
         "payslips",
         "calendars",
         "articles",
-        "article_topics"
+        "article_topics",
+        "openings",
+        "opening_members",
+        "applicants",
+        "interviews",
+        "job_offers"
       ],
       "Email": [
-        "payslips"
+        "payslips",
+        "applicants"
       ],
       "Hidden": {
         "projects": [
@@ -30479,6 +31646,269 @@
           }
         }
       ]
+    },
+    "open_opening_date": {
+      "Resource": "openings",
+      "On": "open_opening",
+      "Steps": [
+        {
+          "Set": {
+            "jop_opened": "$today",
+            "jop_ended": null
+          }
+        }
+      ]
+    },
+    "fill_opening_date": {
+      "Resource": "openings",
+      "On": "fill_opening",
+      "Steps": [
+        {
+          "Set": {
+            "jop_ended": "$today"
+          }
+        }
+      ]
+    },
+    "close_opening_date": {
+      "Resource": "openings",
+      "On": "close_opening",
+      "Steps": [
+        {
+          "Set": {
+            "jop_ended": "$today"
+          }
+        }
+      ]
+    },
+    "reopen_opening_date": {
+      "Resource": "openings",
+      "On": "reopen_opening",
+      "Steps": [
+        {
+          "Set": {
+            "jop_ended": null
+          }
+        }
+      ]
+    },
+    "turn_down_date": {
+      "Resource": "applicants",
+      "On": "turn_down_applicant",
+      "Steps": [
+        {
+          "Set": {
+            "cnd_closed": "$today"
+          }
+        }
+      ]
+    },
+    "withdraw_date": {
+      "Resource": "applicants",
+      "On": "withdraw_applicant",
+      "Steps": [
+        {
+          "Set": {
+            "cnd_closed": "$today"
+          }
+        }
+      ]
+    },
+    "reopen_applicant_clean": {
+      "Resource": "applicants",
+      "On": "reopen_applicant",
+      "Steps": [
+        {
+          "Set": {
+            "cnd_closed": null,
+            "cnd_reason": null,
+            "cnd_remark": null
+          }
+        }
+      ]
+    },
+    "send_job_offer_date": {
+      "Resource": "job_offers",
+      "On": "send_job_offer",
+      "Steps": [
+        {
+          "Set": {
+            "jof_sent": "$today"
+          }
+        }
+      ]
+    },
+    "accept_job_offer_date": {
+      "Resource": "job_offers",
+      "On": "accept_job_offer",
+      "Steps": [
+        {
+          "Set": {
+            "jof_answered": "$today"
+          }
+        }
+      ]
+    },
+    "decline_job_offer_date": {
+      "Resource": "job_offers",
+      "On": "decline_job_offer",
+      "Steps": [
+        {
+          "Set": {
+            "jof_answered": "$today"
+          }
+        },
+        {
+          "Of": "$jof_cnd_fk",
+          "When": "open",
+          "Set": {
+            "cnd_status": "Withdrew",
+            "cnd_closed": "$today"
+          }
+        }
+      ]
+    },
+    "withdraw_job_offer_back": {
+      "Resource": "job_offers",
+      "On": "withdraw_job_offer",
+      "Steps": [
+        {
+          "Of": "$jof_cnd_fk",
+          "When": "offered",
+          "Set": {
+            "cnd_status": "Shortlisted"
+          }
+        }
+      ]
+    },
+    "hire_first_steps": {
+      "Resource": "job_offers",
+      "On": "hire_applicant",
+      "Steps": [
+        {
+          "Set": {
+            "jof_emp_fk": "$new.employees"
+          }
+        },
+        {
+          "Of": "$jof_cnd_fk",
+          "When": "open",
+          "Set": {
+            "cnd_status": "Hired",
+            "cnd_closed": "$today",
+            "cnd_emp_hired_fk": "$new.employees"
+          }
+        },
+        {
+          "Of": "$new.employees.emp_prs_fk",
+          "Set": {
+            "prs_email": "$jof_cnd_fk.cnd_email",
+            "prs_phone": "$jof_cnd_fk.cnd_phone"
+          }
+        },
+        {
+          "Create": {
+            "Create": "salaries",
+            "If": "$jof_paid",
+            "Values": {
+              "sal_emp_fk": "$new.employees",
+              "sal_from": "$new.employees.emp_start",
+              "sal_amount": "$jof_salary",
+              "sal_wage": "$jof_wage",
+              "sal_hours": "$jof_hours",
+              "sal_note": "As offered"
+            }
+          }
+        },
+        {
+          "If": "$jof_chl_fk",
+          "Create": {
+            "Create": "checklist_runs",
+            "Values": {
+              "clr_chl_fk": "$jof_chl_fk",
+              "clr_emp_fk": "$new.employees",
+              "clr_date": "$new.employees.emp_start",
+              "clr_usr_fk": "$jof_usr_fk"
+            }
+          }
+        },
+        {
+          "If": "$jof_chl_fk",
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$jof_chl_fk"
+            },
+            "If": "$cll_personnel",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$new.employees",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_fk"
+            }
+          }
+        },
+        {
+          "If": "$jof_chl_fk",
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$jof_chl_fk"
+            },
+            "If": "$cll_manager",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$new.employees",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_manager_fk"
+            }
+          }
+        },
+        {
+          "If": "$jof_chl_fk",
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$jof_chl_fk"
+            },
+            "If": "$cll_employee",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$new.employees",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$new.checklist_runs.clr_usr_employee_fk"
+            }
+          }
+        },
+        {
+          "If": "$jof_chl_fk",
+          "Create": {
+            "Create": "employee_tasks",
+            "Each": "checklist_lines",
+            "Match": {
+              "cll_chl_fk": "$jof_chl_fk"
+            },
+            "If": "$cll_other",
+            "Values": {
+              "etk_name": "$cll_name",
+              "etk_emp_fk": "$new.employees",
+              "etk_clr_fk": "$new.checklist_runs",
+              "etk_date": "$new.checklist_runs.clr_date",
+              "etk_days": "$cll_days",
+              "etk_usr_fk": "$cll_usr_fk"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -32280,6 +33710,126 @@
       "role": "fulfillment",
       "expect": "available",
       "tool": "act_set_place"
+    },
+    "open_opening": {
+      "question": "Open a job",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_open_opening"
+    },
+    "hold_opening": {
+      "question": "Put a job on hold",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_hold_opening"
+    },
+    "fill_opening": {
+      "question": "Mark a job as filled",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_fill_opening"
+    },
+    "close_opening": {
+      "question": "Close a job opening",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_close_opening"
+    },
+    "reopen_opening": {
+      "question": "Look for people again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reopen_opening"
+    },
+    "shortlist_applicant": {
+      "question": "Shortlist an applicant",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_shortlist_applicant"
+    },
+    "plan_interview": {
+      "question": "Plan an interview",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_plan_interview"
+    },
+    "make_offer": {
+      "question": "Make an offer to an applicant",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_make_offer"
+    },
+    "turn_down_applicant": {
+      "question": "Turn down an applicant",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_turn_down_applicant"
+    },
+    "withdraw_applicant": {
+      "question": "An applicant withdrew",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_applicant"
+    },
+    "reopen_applicant": {
+      "question": "Consider an applicant again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reopen_applicant"
+    },
+    "keep_applicant": {
+      "question": "Keep an applicant longer",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_keep_applicant"
+    },
+    "forget_applicant": {
+      "question": "Delete the personal data of an applicant",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_forget_applicant"
+    },
+    "finish_interview": {
+      "question": "Write down how an interview went",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_finish_interview"
+    },
+    "cancel_interview": {
+      "question": "Cancel an interview",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_interview"
+    },
+    "send_job_offer": {
+      "question": "Send a job offer",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_send_job_offer"
+    },
+    "accept_job_offer": {
+      "question": "A job offer was accepted",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_accept_job_offer"
+    },
+    "decline_job_offer": {
+      "question": "A job offer was declined",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_job_offer"
+    },
+    "withdraw_job_offer": {
+      "question": "Take back a job offer",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_job_offer"
+    },
+    "hire_applicant": {
+      "question": "Hire an applicant",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_hire_applicant"
     }
   },
   "Stewards": {
@@ -36632,6 +38182,224 @@
         "phr_psl_fk",
         "phr_status"
       ]
+    },
+    "openings": {
+      "Title": "jop_name",
+      "State": "jop_status",
+      "Due": "jop_until",
+      "Views": [
+        "open",
+        "draft",
+        "on_hold",
+        "ended"
+      ],
+      "List": [
+        "jop_name",
+        "jop_dep_fk",
+        "jop_place",
+        "jop_status",
+        "jop_new",
+        "jop_active",
+        "jop_hired",
+        "jop_places",
+        "jop_until"
+      ],
+      "Columns": [
+        "jop_name",
+        "jop_dep_fk",
+        "jop_emp_manager_fk",
+        "jop_usr_manager_fk",
+        "jop_usr_fk",
+        "jop_places",
+        "jop_place",
+        "jop_contract",
+        "jop_hours",
+        "jop_from",
+        "jop_least",
+        "jop_most",
+        "jop_pay",
+        "jop_text",
+        "jop_public",
+        "jop_until",
+        "jop_private",
+        "jop_months"
+      ],
+      "Actions": [
+        "open_opening",
+        "hold_opening",
+        "fill_opening",
+        "close_opening"
+      ],
+      "Short": [
+        "jop_name",
+        "jop_dep_fk",
+        "jop_usr_manager_fk",
+        "jop_places",
+        "jop_place",
+        "jop_text"
+      ],
+      "Unasked": [
+        "jop_status"
+      ]
+    },
+    "opening_members": {
+      "Named": "{jom_usr_fk}",
+      "List": [
+        "jom_usr_fk",
+        "jom_jop_fk",
+        "jom_active"
+      ]
+    },
+    "applicants": {
+      "Title": "cnd_name",
+      "State": "cnd_status",
+      "Views": [
+        "new",
+        "shortlisted",
+        "interviewing",
+        "offered",
+        "hired",
+        "turned_down",
+        "leftover",
+        "expired"
+      ],
+      "List": [
+        "cnd_name",
+        "cnd_jop_fk",
+        "cnd_status",
+        "cnd_score",
+        "cnd_source",
+        "cnd_date",
+        "cnd_usr_fk"
+      ],
+      "Columns": [
+        "cnd_name",
+        "cnd_jop_fk",
+        "cnd_email",
+        "cnd_phone",
+        "cnd_link",
+        "cnd_text",
+        "cnd_source",
+        "cnd_emp_fk",
+        "cnd_from",
+        "cnd_wish",
+        "cnd_date",
+        "cnd_usr_fk"
+      ],
+      "Actions": [
+        "shortlist_applicant",
+        "plan_interview",
+        "make_offer",
+        "turn_down_applicant",
+        "withdraw_applicant",
+        "reopen_applicant",
+        "keep_applicant",
+        "forget_applicant"
+      ],
+      "Short": [
+        "cnd_name",
+        "cnd_jop_fk",
+        "cnd_email",
+        "cnd_phone",
+        "cnd_source",
+        "cnd_text"
+      ],
+      "Unasked": [
+        "cnd_status",
+        "cnd_reason",
+        "cnd_remark",
+        "cnd_months"
+      ]
+    },
+    "interviews": {
+      "Title": "itv_name",
+      "State": "itv_status",
+      "Due": "itv_date",
+      "Views": [
+        "planned",
+        "today",
+        "to_write",
+        "done"
+      ],
+      "List": [
+        "itv_name",
+        "itv_cnd_fk",
+        "itv_usr_fk",
+        "itv_date",
+        "itv_time",
+        "itv_kind",
+        "itv_status",
+        "itv_score",
+        "itv_advice"
+      ],
+      "Columns": [
+        "itv_cnd_fk",
+        "itv_name",
+        "itv_usr_fk",
+        "itv_date",
+        "itv_time",
+        "itv_minutes",
+        "itv_kind",
+        "itv_place"
+      ],
+      "Actions": [
+        "finish_interview",
+        "cancel_interview"
+      ],
+      "Unasked": [
+        "itv_status",
+        "itv_score",
+        "itv_advice",
+        "itv_notes"
+      ]
+    },
+    "job_offers": {
+      "Title": "jof_job",
+      "State": "jof_status",
+      "Value": "jof_salary",
+      "Due": "jof_until",
+      "Views": [
+        "draft",
+        "sent",
+        "late",
+        "to_hire"
+      ],
+      "List": [
+        "jof_cnd_fk",
+        "jof_job",
+        "jof_status",
+        "jof_salary",
+        "jof_wage",
+        "jof_start",
+        "jof_until"
+      ],
+      "Columns": [
+        "jof_cnd_fk",
+        "jof_job",
+        "jof_dep_fk",
+        "jof_emp_manager_fk",
+        "jof_start",
+        "jof_contract",
+        "jof_end",
+        "jof_trial",
+        "jof_hours",
+        "jof_salary",
+        "jof_wage",
+        "jof_text",
+        "jof_until",
+        "jof_chl_fk"
+      ],
+      "Actions": [
+        "send_job_offer",
+        "accept_job_offer",
+        "hire_applicant",
+        "decline_job_offer",
+        "withdraw_job_offer"
+      ],
+      "Unasked": [
+        "jof_status",
+        "jof_remark"
+      ]
     }
   },
   "Quality": {
@@ -38556,6 +40324,180 @@
       },
       "ActionOnly": true,
       "WorkflowOnly": true
+    },
+    "jop_status": {
+      "Resource": "openings",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Open",
+          "Closed"
+        ],
+        "Open": [
+          "On hold",
+          "Filled",
+          "Closed"
+        ],
+        "On hold": [
+          "Open",
+          "Filled",
+          "Closed"
+        ],
+        "Filled": [
+          "Draft"
+        ],
+        "Closed": [
+          "Draft"
+        ]
+      },
+      "Via": {
+        "Open": "open_opening",
+        "On hold": "hold_opening",
+        "Filled": "fill_opening",
+        "Closed": "close_opening",
+        "Draft": "reopen_opening"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft",
+        "Open",
+        "On hold"
+      ]
+    },
+    "cnd_status": {
+      "Resource": "applicants",
+      "Allowed": {
+        "": [
+          "New"
+        ],
+        "New": [
+          "Shortlisted",
+          "Interview",
+          "Offer",
+          "Turned down",
+          "Withdrew"
+        ],
+        "Shortlisted": [
+          "Interview",
+          "Offer",
+          "Turned down",
+          "Withdrew"
+        ],
+        "Interview": [
+          "Offer",
+          "Turned down",
+          "Withdrew"
+        ],
+        "Offer": [
+          "Hired",
+          "Shortlisted",
+          "Turned down",
+          "Withdrew"
+        ],
+        "Turned down": [
+          "Shortlisted"
+        ],
+        "Withdrew": [
+          "Shortlisted"
+        ]
+      },
+      "Via": {
+        "Shortlisted": [
+          "shortlist_applicant",
+          "reopen_applicant",
+          "withdraw_job_offer"
+        ],
+        "Interview": "plan_interview",
+        "Offer": "make_offer",
+        "Turned down": "turn_down_applicant",
+        "Withdrew": [
+          "withdraw_applicant",
+          "decline_job_offer"
+        ],
+        "Hired": "hire_applicant"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "New",
+        "Shortlisted",
+        "Interview",
+        "Offer"
+      ]
+    },
+    "itv_status": {
+      "Resource": "interviews",
+      "Allowed": {
+        "": [
+          "Planned"
+        ],
+        "Planned": [
+          "Done",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Done": "finish_interview",
+        "Cancelled": "cancel_interview"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Planned"
+      ],
+      "Frozen": [
+        "itv_cnd_fk",
+        "itv_usr_fk",
+        "itv_date",
+        "itv_time",
+        "itv_minutes",
+        "itv_kind"
+      ]
+    },
+    "jof_status": {
+      "Resource": "job_offers",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Sent",
+          "Withdrawn"
+        ],
+        "Sent": [
+          "Accepted",
+          "Declined",
+          "Withdrawn"
+        ],
+        "Accepted": [
+          "Withdrawn"
+        ]
+      },
+      "Via": {
+        "Sent": "send_job_offer",
+        "Accepted": "accept_job_offer",
+        "Declined": "decline_job_offer",
+        "Withdrawn": "withdraw_job_offer"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "jof_cnd_fk",
+        "jof_job",
+        "jof_dep_fk",
+        "jof_emp_manager_fk",
+        "jof_start",
+        "jof_contract",
+        "jof_end",
+        "jof_trial",
+        "jof_hours",
+        "jof_salary",
+        "jof_wage",
+        "jof_text",
+        "jof_until"
+      ]
     }
   },
   "Lines": {
@@ -40182,6 +42124,11 @@
       "Component": "print-package",
       "Paper": "Letter",
       "Name": "pkg_acc_fk"
+    },
+    "job_offers": {
+      "Component": "print-offer",
+      "Paper": "Letter",
+      "Name": "jof_job"
     }
   },
   "Statements": {
@@ -42411,6 +44358,113 @@
         ],
         "Due": "emp_trial",
         "Detail": "emp_job"
+      },
+      {
+        "Name": "applicants_new",
+        "Label": "New applicants",
+        "Resource": "applicants",
+        "Scope": "new",
+        "Actions": [
+          "shortlist_applicant"
+        ],
+        "Owner": "cnd_usr_fk",
+        "Due": "cnd_date",
+        "Detail": "cnd_jop_fk"
+      },
+      {
+        "Name": "interviews_planned",
+        "Label": "Interviews",
+        "Resource": "interviews",
+        "Scope": "planned",
+        "Actions": [
+          "finish_interview"
+        ],
+        "Owner": "itv_usr_fk",
+        "Due": "itv_date",
+        "Detail": "itv_cnd_fk"
+      },
+      {
+        "Name": "applicants_to_decide",
+        "Label": "Applicants to decide about",
+        "Resource": "applicants",
+        "Scope": "to_advance",
+        "Actions": [
+          "make_offer",
+          "turn_down_applicant"
+        ],
+        "Owner": "cnd_usr_fk",
+        "Detail": "cnd_jop_fk"
+      },
+      {
+        "Name": "job_offers_late",
+        "Label": "Offers without an answer",
+        "Resource": "job_offers",
+        "Scope": "late",
+        "Actions": [
+          "accept_job_offer",
+          "decline_job_offer"
+        ],
+        "Owner": "jof_usr_fk",
+        "Due": "jof_until",
+        "Detail": "jof_cnd_fk"
+      },
+      {
+        "Name": "people_to_hire",
+        "Label": "Accepted offers",
+        "Resource": "job_offers",
+        "Scope": "to_hire",
+        "Actions": [
+          "hire_applicant"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "jof_start",
+        "Detail": "jof_cnd_fk"
+      },
+      {
+        "Name": "applicants_left",
+        "Label": "Applicants for a closed job",
+        "Resource": "applicants",
+        "Scope": "leftover",
+        "Actions": [
+          "turn_down_applicant"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Detail": "cnd_jop_fk"
+      },
+      {
+        "Name": "openings_filled",
+        "Label": "Jobs that are filled",
+        "Resource": "openings",
+        "Scope": "filled",
+        "Actions": [
+          "fill_opening"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Detail": "jop_dep_fk"
+      },
+      {
+        "Name": "openings_expired",
+        "Label": "Jobs that left the website",
+        "Resource": "openings",
+        "Scope": "expired",
+        "Actions": [
+          "close_opening"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "jop_until",
+        "Detail": "jop_dep_fk"
       }
     ]
   },
@@ -42851,6 +44905,17 @@
         "Resource": "employees",
         "Scope": "contract_ends",
         "Alert": true
+      },
+      {
+        "Label": "Jobs to fill",
+        "Resource": "openings",
+        "Scope": "open"
+      },
+      {
+        "Label": "New applicants",
+        "Resource": "applicants",
+        "Scope": "new",
+        "Alert": true
       }
     ],
     "store_manager": [
@@ -43008,7 +45073,11 @@
       "quote_requests": "rfq_usr_fk",
       "initiatives": "ini_usr_owner_fk",
       "documents": "doc_usr_owner_fk",
-      "articles": "art_usr_owner_fk"
+      "articles": "art_usr_owner_fk",
+      "openings": "jop_usr_fk",
+      "applicants": "cnd_usr_fk",
+      "interviews": "itv_usr_fk",
+      "job_offers": "jof_usr_fk"
     },
     "Reactions": {
       "Resource": "reactions",
@@ -43067,7 +45136,8 @@
       "accounts": "acc_email",
       "suppliers": "sup_email",
       "leads": "led_email",
-      "employees": "emp_email"
+      "employees": "emp_email",
+      "applicants": "cnd_email"
     },
     "People": {
       "Resource": "contacts",
@@ -43276,6 +45346,13 @@
       "conversations": {
         "Subject": "",
         "Body": ""
+      },
+      "applicants": {
+        "Words": {
+          "job": "cnd_jop_fk"
+        },
+        "Subject": "Your application: {job}",
+        "Body": "Hello,\n\nThank you for your application. We would like to get to know you. When would be a good time for a first talk?\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {
@@ -44102,6 +46179,84 @@
             "Limit": 5000
           }
         ]
+      },
+      "jobs": {
+        "Brand": "Fieldwork",
+        "Title": "Apply for this job",
+        "Button": "Send",
+        "Done": "Thank you. We have your application and get back to you soon.",
+        "Text": "We use what you send only to fill this job, and delete it some time after the decision.",
+        "Opens": "applicants",
+        "About": {
+          "Resource": "openings",
+          "Scope": "published",
+          "Link": "cnd_jop_fk",
+          "Label": "Open jobs",
+          "Intro": "Come and work with us. Choose a job to read more and apply.",
+          "None": "There are no open jobs at the moment. Have a look again later.",
+          "Columns": [
+            "jop_place",
+            "jop_contract",
+            "jop_hours",
+            "jop_pay",
+            "jop_from",
+            "jop_until"
+          ],
+          "Names": {
+            "jop_pay": "Pay"
+          },
+          "Text": "jop_text"
+        },
+        "Files": {
+          "Label": "Your CV",
+          "Kinds": [
+            "pdf",
+            "docx",
+            "odt"
+          ],
+          "Most": 2,
+          "Size": 5,
+          "Optional": true
+        },
+        "Values": {
+          "cnd_name": "{name}",
+          "cnd_email": "{address}",
+          "cnd_phone": "{phone}",
+          "cnd_link": "{link}",
+          "cnd_text": "{text}",
+          "cnd_source": "Website"
+        },
+        "Inputs": [
+          {
+            "Name": "name",
+            "Label": "Your name",
+            "Limit": 160
+          },
+          {
+            "Name": "address",
+            "Label": "Email",
+            "Kind": "email"
+          },
+          {
+            "Name": "phone",
+            "Label": "Phone",
+            "Kind": "phone",
+            "Optional": true,
+            "Limit": 60
+          },
+          {
+            "Name": "link",
+            "Label": "Profile or website",
+            "Optional": true,
+            "Limit": 300
+          },
+          {
+            "Name": "text",
+            "Label": "Why this job?",
+            "Kind": "long",
+            "Limit": 5000
+          }
+        ]
       }
     }
   },
@@ -44395,6 +46550,18 @@
           "project_manager"
         ],
         "Result": "/teams"
+      },
+      "forget_applicants": {
+        "Label": "Delete the data of applicants",
+        "Description": "Deletes the personal data of applicants when the months of their job opening are over. It cannot be undone. Pause it if you want to do this by hand.",
+        "Resource": "applicants",
+        "Scope": "expired",
+        "Do": "forget_applicant",
+        "Every": "day",
+        "Roles": [
+          "people"
+        ],
+        "Result": "/applicants?scope=turned_down"
       }
     }
   },
@@ -45046,6 +47213,13 @@
       ],
       "timesheets": [
         "tms_contract"
+      ],
+      "openings": [
+        "jop_least",
+        "jop_most"
+      ],
+      "applicants": [
+        "cnd_wish"
       ]
     },
     "Pages": [
@@ -45068,7 +47242,10 @@
       "meetings",
       "booking_pages",
       "conversations",
-      "mailboxes"
+      "mailboxes",
+      "openings",
+      "applicants",
+      "interviews"
     ],
     "Create": [
       "leave",
@@ -45120,10 +47297,18 @@
       "accept_work",
       "later_work",
       "decline_work",
-      "end_cycle"
+      "end_cycle",
+      "shortlist_applicant",
+      "plan_interview",
+      "finish_interview",
+      "cancel_interview"
     ],
     "Inside": [
-      "tasks"
+      "tasks",
+      "openings",
+      "opening_members",
+      "applicants",
+      "interviews"
     ],
     "Gates": {
       "accept_work": {
@@ -45141,6 +47326,14 @@
       "end_cycle": {
         "Inside": true,
         "Explanation": "Only members of the team can end its cycle."
+      },
+      "finish_interview": {
+        "Person": "itv_usr_fk",
+        "Explanation": "Only the interviewer or personnel does this."
+      },
+      "cancel_interview": {
+        "Person": "itv_usr_fk",
+        "Explanation": "Only the interviewer or personnel does this."
       }
     }
   },
@@ -45717,6 +47910,18 @@
       "Active": "mbm_active",
       "Records": {
         "conversations": "cnv_mbx_fk"
+      }
+    },
+    "openings": {
+      "Private": "jop_private",
+      "Members": "opening_members",
+      "Of": "jom_jop_fk",
+      "Who": "jom_usr_fk",
+      "Active": "jom_active",
+      "Records": {
+        "applicants": "cnd_jop_fk",
+        "interviews": "itv_jop_fk",
+        "job_offers": "jof_jop_fk"
       }
     }
   },

@@ -24648,7 +24648,8 @@
         "type": "integer",
         "description": "Where they work.",
         "fits": "active",
-        "optional": true
+        "optional": true,
+        "loose": true
       },
       {
         "name": "emp_emp_manager_fk",
@@ -25074,6 +25075,1039 @@
         "description": "1 if so.",
         "minimum": 0,
         "formula": "is(cll_who, Someone else)"
+      }
+    ]
+  },
+  {
+    "route": "openings",
+    "table": "opening_jop",
+    "fields": [
+      {
+        "name": "jop_id",
+        "label": "Job opening ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "jop_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "jop_name",
+        "label": "Job",
+        "type": "string",
+        "description": "What everybody calls the job, such as Field engineer.",
+        "limit": 120
+      },
+      {
+        "name": "jop_status",
+        "label": "Status",
+        "type": "string",
+        "description": "People can apply on the website while it is open.",
+        "enum": [
+          "Draft",
+          "Open",
+          "On hold",
+          "Filled",
+          "Closed"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "jop_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "Where the person will work.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "jop_emp_manager_fk",
+        "label": "Reports to",
+        "type": "integer",
+        "description": "Manager of the new employee.",
+        "fits": "here",
+        "optional": true
+      },
+      {
+        "name": "jop_usr_manager_fk",
+        "label": "Hiring manager",
+        "type": "integer",
+        "description": "Helps to choose, and belongs to the hiring team.",
+        "default": "$me"
+      },
+      {
+        "name": "jop_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Answers the applicants, and belongs to the hiring team.",
+        "default": "$me"
+      },
+      {
+        "name": "jop_jom_manager_fk",
+        "label": "Hiring manager in the team",
+        "type": "integer",
+        "description": "Lets the hiring manager see the applicants.",
+        "infer": {
+          "match": {
+            "jom_jop_fk": "jop_id",
+            "jom_usr_fk": "jop_usr_manager_fk"
+          },
+          "always": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jop_jom_fk",
+        "label": "Recruiter in the team",
+        "type": "integer",
+        "description": "Lets the person who looks after the job see the applicants.",
+        "infer": {
+          "match": {
+            "jom_jop_fk": "jop_id",
+            "jom_usr_fk": "jop_usr_fk"
+          },
+          "always": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jop_private",
+        "label": "Confidential",
+        "type": "boolean",
+        "description": "Only the hiring team and administrators know about it. It never shows on the website.",
+        "default": false
+      },
+      {
+        "name": "jop_places",
+        "label": "People to hire",
+        "type": "integer",
+        "description": "How many people you are looking for.",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 999
+      },
+      {
+        "name": "jop_place",
+        "label": "Place",
+        "type": "string",
+        "description": "Where the work is, such as Chicago or From home.",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "jop_contract",
+        "label": "Contract",
+        "type": "string",
+        "description": "Kind of contract. Offers start with it.",
+        "enum": [
+          "Permanent",
+          "Fixed term",
+          "Hourly",
+          "Freelance",
+          "Intern"
+        ],
+        "default": "Permanent"
+      },
+      {
+        "name": "jop_hours",
+        "label": "Hours a week",
+        "type": "number",
+        "description": "Offers start with it.",
+        "default": 40,
+        "minimum": 0,
+        "maximum": 80
+      },
+      {
+        "name": "jop_from",
+        "label": "Start",
+        "type": "date",
+        "description": "When the work can begin.",
+        "optional": true
+      },
+      {
+        "name": "jop_least",
+        "label": "Salary from",
+        "type": "number",
+        "description": "What you want to pay a month at least. Only personnel sees it.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "jop_most",
+        "label": "Salary up to",
+        "type": "number",
+        "description": "What you can pay a month at most. Only personnel sees it.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "jop_pay",
+        "label": "Pay on the website",
+        "type": "string",
+        "description": "What applicants read, such as 4,000 to 4,800 a month.",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "jop_text",
+        "label": "About the job",
+        "type": "string",
+        "description": "What the person does, what they need and what you offer. Applicants read it.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "jop_public",
+        "label": "On the website",
+        "type": "boolean",
+        "description": "Everybody can read about the job and apply while it is open.",
+        "default": true
+      },
+      {
+        "name": "jop_until",
+        "label": "Apply until",
+        "type": "date",
+        "description": "Last day on the website.",
+        "default": "$in60days"
+      },
+      {
+        "name": "jop_months",
+        "label": "Keep applicants for",
+        "type": "integer",
+        "description": "Months until the personal data of somebody is deleted, counted from the day you closed their application. Ask what the law allows and requires where you are.",
+        "default": 12,
+        "minimum": 1,
+        "maximum": 120
+      },
+      {
+        "name": "jop_opened",
+        "label": "Open since",
+        "type": "date",
+        "description": "Day the job was opened.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jop_ended",
+        "label": "Closed on",
+        "type": "date",
+        "description": "Day the job was filled or closed.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jop_applicants",
+        "label": "Applicants",
+        "type": "number",
+        "description": "Everybody who applied.",
+        "minimum": 0,
+        "formula": "sum(cnd_one)"
+      },
+      {
+        "name": "jop_new",
+        "label": "New",
+        "type": "number",
+        "description": "Applicants nobody has looked at.",
+        "minimum": 0,
+        "formula": "sum(cnd_new)"
+      },
+      {
+        "name": "jop_active",
+        "label": "In progress",
+        "type": "number",
+        "description": "Applicants without a decision.",
+        "minimum": 0,
+        "formula": "sum(cnd_active)"
+      },
+      {
+        "name": "jop_hired",
+        "label": "Hired",
+        "type": "number",
+        "description": "People hired for this job.",
+        "minimum": 0,
+        "formula": "sum(cnd_hired)"
+      },
+      {
+        "name": "jop_left",
+        "label": "Still to hire",
+        "type": "number",
+        "description": "People you are still looking for.",
+        "formula": "jop_places - jop_hired"
+      }
+    ]
+  },
+  {
+    "route": "opening_members",
+    "table": "opening_member_jom",
+    "fields": [
+      {
+        "name": "jom_id",
+        "label": "Place in the hiring team ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "jom_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "jom_jop_fk",
+        "label": "Job opening",
+        "type": "integer",
+        "description": "Job the person helps to fill."
+      },
+      {
+        "name": "jom_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Sees the applicants for this job.",
+        "within": [
+          "jom_jop_fk"
+        ]
+      },
+      {
+        "name": "jom_active",
+        "label": "In the team",
+        "type": "boolean",
+        "description": "No once somebody should not see the applicants any more.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "applicants",
+    "table": "applicant_cnd",
+    "fields": [
+      {
+        "name": "cnd_id",
+        "label": "Applicant ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cnd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cnd_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Full name.",
+        "limit": 160
+      },
+      {
+        "name": "cnd_jop_fk",
+        "label": "Job opening",
+        "type": "integer",
+        "description": "Job this person applied for."
+      },
+      {
+        "name": "cnd_status",
+        "label": "Stage",
+        "type": "string",
+        "description": "How far the application is.",
+        "enum": [
+          "New",
+          "Shortlisted",
+          "Interview",
+          "Offer",
+          "Hired",
+          "Turned down",
+          "Withdrew"
+        ],
+        "default": "New"
+      },
+      {
+        "name": "cnd_email",
+        "label": "Email",
+        "type": "string",
+        "description": "Private address of the applicant.",
+        "limit": 254,
+        "optional": true
+      },
+      {
+        "name": "cnd_phone",
+        "label": "Phone",
+        "type": "string",
+        "description": "Private number of the applicant.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "cnd_link",
+        "label": "Profile or website",
+        "type": "string",
+        "description": "Address of a page about the applicant.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "cnd_text",
+        "label": "Why this job",
+        "type": "string",
+        "description": "What the applicant wrote.",
+        "limit": 5000,
+        "optional": true
+      },
+      {
+        "name": "cnd_source",
+        "label": "Found through",
+        "type": "string",
+        "description": "How this person came to you.",
+        "enum": [
+          "Website",
+          "Recommended",
+          "Job board",
+          "Agency",
+          "Event",
+          "We asked",
+          "Other"
+        ],
+        "default": "Other"
+      },
+      {
+        "name": "cnd_emp_fk",
+        "label": "Recommended by",
+        "type": "integer",
+        "description": "Employee who knows this person.",
+        "fits": "here",
+        "optional": true
+      },
+      {
+        "name": "cnd_from",
+        "label": "Can start on",
+        "type": "date",
+        "description": "First day that suits the applicant.",
+        "optional": true
+      },
+      {
+        "name": "cnd_wish",
+        "label": "Asks for",
+        "type": "number",
+        "description": "Salary a month the applicant asks for. Only personnel sees it.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "cnd_date",
+        "label": "Applied on",
+        "type": "date",
+        "description": "Day the application came in.",
+        "default": "$today"
+      },
+      {
+        "name": "cnd_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Answers this applicant.",
+        "from": "cnd_jop_fk.jop_usr_fk",
+        "optional": true
+      },
+      {
+        "name": "cnd_opening",
+        "label": "The job is",
+        "type": "string",
+        "description": "State of the job opening.",
+        "enum": [
+          "Draft",
+          "Open",
+          "On hold",
+          "Filled",
+          "Closed"
+        ],
+        "follows": "cnd_jop_fk.jop_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cnd_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why it did not work out.",
+        "enum": [
+          "Experience does not fit",
+          "Skills do not fit",
+          "Pay does not fit",
+          "Hours or place do not fit",
+          "Somebody else fits better",
+          "Did not reply",
+          "Took another job",
+          "Other"
+        ],
+        "optional": true
+      },
+      {
+        "name": "cnd_remark",
+        "label": "More about the reason",
+        "type": "string",
+        "description": "What you want to remember. The person may ask to read it.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "cnd_closed",
+        "label": "Closed on",
+        "type": "date",
+        "description": "Day of the decision.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cnd_months",
+        "label": "Keep for",
+        "type": "integer",
+        "description": "Months until the personal data is deleted.",
+        "minimum": 1,
+        "maximum": 120,
+        "from": "cnd_jop_fk.jop_months",
+        "default": 12
+      },
+      {
+        "name": "cnd_keep",
+        "label": "Delete on",
+        "type": "date",
+        "description": "Day the personal data is deleted.",
+        "ends": {
+          "from": "cnd_closed",
+          "months": "cnd_months"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cnd_forgotten",
+        "label": "Personal data deleted",
+        "type": "boolean",
+        "description": "Only what counts for reports is left.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "cnd_emp_hired_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who this person became here.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "cnd_one",
+        "label": "Applications",
+        "type": "number",
+        "description": "Counts this application.",
+        "minimum": 0,
+        "formula": "1 + 0"
+      },
+      {
+        "name": "cnd_new",
+        "label": "Is new",
+        "type": "number",
+        "description": "1 until somebody has looked at it.",
+        "minimum": 0,
+        "formula": "is(cnd_status, New)"
+      },
+      {
+        "name": "cnd_active",
+        "label": "In progress",
+        "type": "number",
+        "description": "1 until there is a decision.",
+        "minimum": 0,
+        "formula": "is(cnd_status, New) + is(cnd_status, Shortlisted) + is(cnd_status, Interview) + is(cnd_status, Offer)"
+      },
+      {
+        "name": "cnd_hired",
+        "label": "Was hired",
+        "type": "number",
+        "description": "1 for somebody who was hired.",
+        "minimum": 0,
+        "formula": "is(cnd_status, Hired)"
+      },
+      {
+        "name": "cnd_planned",
+        "label": "Interviews ahead",
+        "type": "number",
+        "description": "Interviews that are planned.",
+        "minimum": 0,
+        "formula": "sum(itv_planned)"
+      },
+      {
+        "name": "cnd_judged",
+        "label": "Interviews done",
+        "type": "number",
+        "description": "Interviews with a score.",
+        "minimum": 0,
+        "formula": "sum(itv_judged)"
+      },
+      {
+        "name": "cnd_score",
+        "label": "Score",
+        "type": "number",
+        "description": "Average of the interviews, from 1 to 5.",
+        "minimum": 0,
+        "formula": "ratio(sum(itv_points), cnd_judged)"
+      },
+      {
+        "name": "cnd_offers",
+        "label": "Offers that count",
+        "type": "number",
+        "description": "Offers that nobody declined or took back.",
+        "minimum": 0,
+        "formula": "sum(jof_live)"
+      }
+    ]
+  },
+  {
+    "route": "interviews",
+    "table": "interview_itv",
+    "fields": [
+      {
+        "name": "itv_id",
+        "label": "Interview ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "itv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "itv_cnd_fk",
+        "label": "Applicant",
+        "type": "integer",
+        "description": "Who you talk to."
+      },
+      {
+        "name": "itv_jop_fk",
+        "label": "Job opening",
+        "type": "integer",
+        "description": "Job it is about.",
+        "follows": "itv_cnd_fk.cnd_jop_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "itv_name",
+        "label": "Interview",
+        "type": "string",
+        "description": "What this talk is for, such as First talk or Trial task.",
+        "limit": 120,
+        "default": "First talk"
+      },
+      {
+        "name": "itv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Done once somebody wrote down how it went.",
+        "enum": [
+          "Planned",
+          "Done",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "itv_usr_fk",
+        "label": "Interviewer",
+        "type": "integer",
+        "description": "Talks to the applicant, and joins the hiring team. Plan one for each person who should give a score.",
+        "default": "$me"
+      },
+      {
+        "name": "itv_jom_fk",
+        "label": "Place in the hiring team",
+        "type": "integer",
+        "description": "Lets the interviewer see the applicant.",
+        "infer": {
+          "match": {
+            "jom_jop_fk": "itv_jop_fk",
+            "jom_usr_fk": "itv_usr_fk"
+          },
+          "always": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "itv_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day of the interview.",
+        "default": "$in7days"
+      },
+      {
+        "name": "itv_time",
+        "label": "Time",
+        "type": "string",
+        "description": "Start, such as 14:00.",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5,
+        "default": "10:00"
+      },
+      {
+        "name": "itv_minutes",
+        "label": "Minutes",
+        "type": "integer",
+        "description": "How long it takes.",
+        "default": 60,
+        "minimum": 5,
+        "maximum": 600
+      },
+      {
+        "name": "itv_kind",
+        "label": "How",
+        "type": "string",
+        "description": "How you meet.",
+        "enum": [
+          "Phone",
+          "Video",
+          "In person",
+          "Trial task"
+        ],
+        "default": "Video"
+      },
+      {
+        "name": "itv_place",
+        "label": "Room or link",
+        "type": "string",
+        "description": "Where to go, or what to open.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "itv_score",
+        "label": "Score",
+        "type": "integer",
+        "description": "From 1, does not fit, to 5, fits very well.",
+        "minimum": 1,
+        "maximum": 5,
+        "optional": true
+      },
+      {
+        "name": "itv_advice",
+        "label": "Advice",
+        "type": "string",
+        "description": "What you would do next.",
+        "enum": [
+          "Go on",
+          "Not sure",
+          "Stop"
+        ],
+        "optional": true
+      },
+      {
+        "name": "itv_notes",
+        "label": "Notes",
+        "type": "string",
+        "description": "What you heard and saw. Write only what matters for the job. The person may ask to read it.",
+        "limit": 5000,
+        "optional": true
+      },
+      {
+        "name": "itv_stage",
+        "label": "Application is",
+        "type": "string",
+        "description": "Stage of the application.",
+        "enum": [
+          "New",
+          "Shortlisted",
+          "Interview",
+          "Offer",
+          "Hired",
+          "Turned down",
+          "Withdrew"
+        ],
+        "follows": "itv_cnd_fk.cnd_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "itv_planned",
+        "label": "Is planned",
+        "type": "number",
+        "description": "1 until it took place.",
+        "minimum": 0,
+        "formula": "is(itv_status, Planned)"
+      },
+      {
+        "name": "itv_judged",
+        "label": "Has a score",
+        "type": "number",
+        "description": "1 with a score.",
+        "minimum": 0,
+        "formula": "given(itv_score)"
+      },
+      {
+        "name": "itv_points",
+        "label": "Points",
+        "type": "number",
+        "description": "The score, or zero.",
+        "minimum": 0,
+        "formula": "itv_score + 0"
+      }
+    ]
+  },
+  {
+    "route": "job_offers",
+    "table": "job_offer_jof",
+    "fields": [
+      {
+        "name": "jof_id",
+        "label": "Job offer ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "jof_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "jof_cnd_fk",
+        "label": "Applicant",
+        "type": "integer",
+        "description": "Who gets the offer."
+      },
+      {
+        "name": "jof_jop_fk",
+        "label": "Job opening",
+        "type": "integer",
+        "description": "Job it is about.",
+        "follows": "jof_cnd_fk.cnd_jop_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jof_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A draft is only for you.",
+        "enum": [
+          "Draft",
+          "Sent",
+          "Accepted",
+          "Declined",
+          "Withdrawn"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "jof_job",
+        "label": "Job",
+        "type": "string",
+        "description": "As it stands in the offer.",
+        "limit": 120,
+        "from": "jof_jop_fk.jop_name"
+      },
+      {
+        "name": "jof_dep_fk",
+        "label": "Department",
+        "type": "integer",
+        "description": "Where the person will work.",
+        "fits": "active",
+        "from": "jof_jop_fk.jop_dep_fk",
+        "optional": true
+      },
+      {
+        "name": "jof_emp_manager_fk",
+        "label": "Reports to",
+        "type": "integer",
+        "description": "Manager of the new employee.",
+        "fits": "here",
+        "from": "jof_jop_fk.jop_emp_manager_fk",
+        "optional": true
+      },
+      {
+        "name": "jof_start",
+        "label": "First day",
+        "type": "date",
+        "description": "Day the work begins.",
+        "default": "$in30days"
+      },
+      {
+        "name": "jof_contract",
+        "label": "Contract",
+        "type": "string",
+        "description": "Kind of contract.",
+        "enum": [
+          "Permanent",
+          "Fixed term",
+          "Hourly",
+          "Freelance",
+          "Intern"
+        ],
+        "default": "Permanent",
+        "from": "jof_jop_fk.jop_contract"
+      },
+      {
+        "name": "jof_end",
+        "label": "Contract until",
+        "type": "date",
+        "description": "For a contract with an end.",
+        "optional": true
+      },
+      {
+        "name": "jof_trial",
+        "label": "Trial period until",
+        "type": "date",
+        "description": "Day to decide about staying by.",
+        "optional": true
+      },
+      {
+        "name": "jof_hours",
+        "label": "Hours a week",
+        "type": "number",
+        "description": "Hours in the contract.",
+        "default": 40,
+        "minimum": 0,
+        "maximum": 80,
+        "from": "jof_jop_fk.jop_hours"
+      },
+      {
+        "name": "jof_salary",
+        "label": "Salary a month",
+        "type": "number",
+        "description": "Before deductions.",
+        "default": 0,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "jof_wage",
+        "label": "Pay per hour",
+        "type": "number",
+        "description": "For somebody who is paid by the hour.",
+        "default": 0,
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "jof_text",
+        "label": "What else you offer",
+        "type": "string",
+        "description": "Holidays, a car, training or a bonus. It stands in the letter.",
+        "limit": 3000,
+        "optional": true
+      },
+      {
+        "name": "jof_until",
+        "label": "Answer by",
+        "type": "date",
+        "description": "Last day to accept.",
+        "default": "$in14days"
+      },
+      {
+        "name": "jof_joining",
+        "label": "Kind of checklist",
+        "type": "string",
+        "description": "Always the ones for joining.",
+        "enum": [
+          "Joining"
+        ],
+        "default": "Joining",
+        "derived": true
+      },
+      {
+        "name": "jof_inuse",
+        "label": "Checklist in use",
+        "type": "boolean",
+        "description": "Always yes.",
+        "default": true,
+        "derived": true
+      },
+      {
+        "name": "jof_chl_usual_fk",
+        "label": "Usual first steps",
+        "type": "integer",
+        "description": "The checklist for joining that is in use.",
+        "infer": {
+          "match": {
+            "chl_kind": "jof_joining",
+            "chl_active": "jof_inuse"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jof_chl_fk",
+        "label": "First steps",
+        "type": "integer",
+        "description": "Checklist that starts when the person is hired.",
+        "fits": "for_joining",
+        "from": "jof_chl_usual_fk.chl_id",
+        "optional": true
+      },
+      {
+        "name": "jof_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Gets the answer, and looks after the first steps.",
+        "default": "$me"
+      },
+      {
+        "name": "jof_sent",
+        "label": "Sent on",
+        "type": "date",
+        "description": "Day the offer went out.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jof_answered",
+        "label": "Answered on",
+        "type": "date",
+        "description": "Day of the answer.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jof_remark",
+        "label": "What they said",
+        "type": "string",
+        "description": "Why the offer was declined.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "jof_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who this person became here.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "jof_paid",
+        "label": "Has a pay",
+        "type": "number",
+        "description": "The salary and the pay per hour together.",
+        "minimum": 0,
+        "formula": "jof_salary + jof_wage"
+      },
+      {
+        "name": "jof_live",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 unless it was declined or taken back.",
+        "minimum": 0,
+        "formula": "is(jof_status, Draft) + is(jof_status, Sent) + is(jof_status, Accepted)"
       }
     ]
   },

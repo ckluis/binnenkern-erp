@@ -71,6 +71,13 @@ role assistant never sees emp_prs_fk
 role assistant never sees emp_open
 role assistant never sees emp_assets
 role assistant reads personal near by prs_emp_fk to self
+role assistant reads openings as a member of its group, not in private groups of others
+role assistant never sees jop_least
+role assistant never sees jop_most
+role assistant reads opening_members as a member of its group, not in private groups of others
+role assistant reads applicants as a member of its group, not in private groups of others
+role assistant never sees cnd_wish
+role assistant reads interviews as a member of its group, not in private groups of others
 role assistant reads employee_tasks owned by etk_usr_fk
 role assistant reads leave_types
 role assistant reads leave_rights near by lvr_emp_fk to team
@@ -133,6 +140,8 @@ role assistant runs approve_claim
 role assistant runs approve_hours
 role assistant runs approve_leave
 role assistant runs cancel_claim
+role assistant runs cancel_interview
+role assistant runs cancel_interview only as its itv_usr_fk
 role assistant runs cancel_task
 role assistant runs complete_task
 role assistant runs decline_advance
@@ -141,21 +150,26 @@ role assistant runs decline_work
 role assistant runs decline_work only as a member
 role assistant runs end_cycle
 role assistant runs end_cycle only as a member
+role assistant runs finish_interview
+role assistant runs finish_interview only as its itv_usr_fk
 role assistant runs finish_task
 role assistant runs hand_in_claim
 role assistant runs hand_in_hours
 role assistant runs later_work
 role assistant runs later_work only as a member
+role assistant runs plan_interview
 role assistant runs remind_hours
 role assistant runs reopen_task
 role assistant runs return_claim
 role assistant runs return_hours
+role assistant runs shortlist_applicant
 role assistant runs skip_task
 role assistant runs update_personal
 role assistant runs withdraw_leave
 role assistant reads the report pipeline
 role buyer starts at home
 role buyer opens advances
+role buyer opens applicants
 role buyer opens approval_limits
 role buyer opens articles
 role buyer opens assets
@@ -180,6 +194,7 @@ role buyer opens home
 role buyer opens import
 role buyer opens inbox
 role buyer opens inspections
+role buyer opens interviews
 role buyer opens landed_costs
 role buyer opens leave
 role buyer opens lots
@@ -187,6 +202,7 @@ role buyer opens mailboxes
 role buyer opens me
 role buyer opens meetings
 role buyer opens movements
+role buyer opens openings
 role buyer opens options
 role buyer opens packings
 role buyer opens payslips
@@ -335,6 +351,13 @@ role buyer never sees emp_prs_fk
 role buyer never sees emp_open
 role buyer never sees emp_assets
 role buyer reads personal near by prs_emp_fk to self
+role buyer reads openings as a member of its group, not in private groups of others
+role buyer never sees jop_least
+role buyer never sees jop_most
+role buyer reads opening_members as a member of its group, not in private groups of others
+role buyer reads applicants as a member of its group, not in private groups of others
+role buyer never sees cnd_wish
+role buyer reads interviews as a member of its group, not in private groups of others
 role buyer reads employee_tasks owned by etk_usr_fk
 role buyer reads leave_types
 role buyer reads leave_rights near by lvr_emp_fk to team
@@ -410,6 +433,8 @@ role buyer runs ask_again
 role buyer runs ask_supplier
 role buyer runs buy_planned
 role buyer runs cancel_claim
+role buyer runs cancel_interview
+role buyer runs cancel_interview only as its itv_usr_fk
 role buyer runs cancel_landed
 role buyer runs cancel_purchase
 role buyer runs cancel_task
@@ -428,6 +453,8 @@ role buyer runs decline_work only as a member
 role buyer runs end_cycle
 role buyer runs end_cycle only as a member
 role buyer runs extend_request
+role buyer runs finish_interview
+role buyer runs finish_interview only as its itv_usr_fk
 role buyer runs finish_task
 role buyer runs finish_work
 role buyer runs hand_in_claim
@@ -441,6 +468,7 @@ role buyer runs move_purchase
 role buyer runs order_offer
 role buyer runs order_stock
 role buyer runs outsource_product
+role buyer runs plan_interview
 role buyer runs release_work
 role buyer runs remind_hours
 role buyer runs reopen_request
@@ -453,6 +481,7 @@ role buyer runs return_materials
 role buyer runs return_receipt
 role buyer runs send_request
 role buyer runs set_reorder
+role buyer runs shortlist_applicant
 role buyer runs skip_task
 role buyer runs take_dealing
 role buyer runs take_problem
@@ -465,6 +494,7 @@ role buyer reads the figures of spending
 role cashier starts at till
 role cashier opens accounts
 role cashier opens advances
+role cashier opens applicants
 role cashier opens articles
 role cashier opens away
 role cashier opens booking_pages
@@ -480,10 +510,12 @@ role cashier opens employees
 role cashier opens expense_claims
 role cashier opens families
 role cashier opens inbox
+role cashier opens interviews
 role cashier opens leave
 role cashier opens mailboxes
 role cashier opens me
 role cashier opens meetings
+role cashier opens openings
 role cashier opens options
 role cashier opens packings
 role cashier opens payslips
@@ -604,6 +636,13 @@ role cashier never sees emp_prs_fk
 role cashier never sees emp_open
 role cashier never sees emp_assets
 role cashier reads personal near by prs_emp_fk to self
+role cashier reads openings as a member of its group, not in private groups of others
+role cashier never sees jop_least
+role cashier never sees jop_most
+role cashier reads opening_members as a member of its group, not in private groups of others
+role cashier reads applicants as a member of its group, not in private groups of others
+role cashier never sees cnd_wish
+role cashier reads interviews as a member of its group, not in private groups of others
 role cashier reads employee_tasks owned by etk_usr_fk
 role cashier reads leave_types
 role cashier reads leave_rights near by lvr_emp_fk to team
@@ -703,6 +742,8 @@ role cashier runs approve_claim
 role cashier runs approve_hours
 role cashier runs approve_leave
 role cashier runs cancel_claim
+role cashier runs cancel_interview
+role cashier runs cancel_interview only as its itv_usr_fk
 role cashier runs cancel_task
 role cashier runs close_shift
 role cashier runs complete_task
@@ -714,6 +755,8 @@ role cashier runs drop_cash
 role cashier runs drop_sale
 role cashier runs end_cycle
 role cashier runs end_cycle only as a member
+role cashier runs finish_interview
+role cashier runs finish_interview only as its itv_usr_fk
 role cashier runs finish_task
 role cashier runs hand_in_claim
 role cashier runs hand_in_hours
@@ -722,17 +765,20 @@ role cashier runs later_work only as a member
 role cashier runs open_till
 role cashier runs pay_out
 role cashier runs pay_sale
+role cashier runs plan_interview
 role cashier runs remind_hours
 role cashier runs reopen_task
 role cashier runs return_claim
 role cashier runs return_hours
 role cashier runs return_sale
+role cashier runs shortlist_applicant
 role cashier runs skip_task
 role cashier runs update_personal
 role cashier runs withdraw_leave
 role executive starts at home
 role executive opens accounts
 role executive opens advances
+role executive opens applicants
 role executive opens articles
 role executive opens away
 role executive opens booking_pages
@@ -750,11 +796,13 @@ role executive opens expense_claims
 role executive opens forecast
 role executive opens home
 role executive opens inbox
+role executive opens interviews
 role executive opens leads
 role executive opens leave
 role executive opens mailboxes
 role executive opens me
 role executive opens meetings
+role executive opens openings
 role executive opens opportunities
 role executive opens outcomes
 role executive opens payslips
@@ -847,6 +895,13 @@ role executive never sees emp_prs_fk
 role executive never sees emp_open
 role executive never sees emp_assets
 role executive reads personal near by prs_emp_fk to self
+role executive reads openings as a member of its group, not in private groups of others
+role executive never sees jop_least
+role executive never sees jop_most
+role executive reads opening_members as a member of its group, not in private groups of others
+role executive reads applicants as a member of its group, not in private groups of others
+role executive never sees cnd_wish
+role executive reads interviews as a member of its group, not in private groups of others
 role executive reads employee_tasks owned by etk_usr_fk
 role executive reads leave_types
 role executive reads leave_rights near by lvr_emp_fk to team
@@ -912,6 +967,8 @@ role executive runs approve_claim
 role executive runs approve_hours
 role executive runs approve_leave
 role executive runs cancel_claim
+role executive runs cancel_interview
+role executive runs cancel_interview only as its itv_usr_fk
 role executive runs cancel_task
 role executive runs complete_task
 role executive runs decline_advance
@@ -920,15 +977,19 @@ role executive runs decline_work
 role executive runs decline_work only as a member
 role executive runs end_cycle
 role executive runs end_cycle only as a member
+role executive runs finish_interview
+role executive runs finish_interview only as its itv_usr_fk
 role executive runs finish_task
 role executive runs hand_in_claim
 role executive runs hand_in_hours
 role executive runs later_work
 role executive runs later_work only as a member
+role executive runs plan_interview
 role executive runs remind_hours
 role executive runs reopen_task
 role executive runs return_claim
 role executive runs return_hours
+role executive runs shortlist_applicant
 role executive runs skip_task
 role executive runs update_personal
 role executive runs withdraw_leave
@@ -940,6 +1001,7 @@ role finance starts at home
 role finance opens accounts
 role finance opens advances
 role finance opens aging
+role finance opens applicants
 role finance opens approval_limits
 role finance opens articles
 role finance opens asset_categories
@@ -987,6 +1049,7 @@ role finance opens import
 role finance opens inbox
 role finance opens income
 role finance opens inspections
+role finance opens interviews
 role finance opens invoice_parts
 role finance opens invoices
 role finance opens issues
@@ -999,6 +1062,7 @@ role finance opens mailboxes
 role finance opens me
 role finance opens meetings
 role finance opens movements
+role finance opens openings
 role finance opens options
 role finance opens orders
 role finance opens packages
@@ -1258,6 +1322,13 @@ role finance never sees emp_prs_fk
 role finance never sees emp_open
 role finance never sees emp_assets
 role finance reads personal near by prs_emp_fk to self
+role finance reads openings as a member of its group, not in private groups of others
+role finance never sees jop_least
+role finance never sees jop_most
+role finance reads opening_members as a member of its group, not in private groups of others
+role finance reads applicants as a member of its group, not in private groups of others
+role finance never sees cnd_wish
+role finance reads interviews as a member of its group, not in private groups of others
 role finance reads employee_tasks owned by etk_usr_fk
 role finance reads leave_types
 role finance reads leave_rights near by lvr_emp_fk to team
@@ -1369,6 +1440,8 @@ role finance runs book_depreciation
 role finance runs book_line
 role finance runs cancel_bill
 role finance runs cancel_claim
+role finance runs cancel_interview
+role finance runs cancel_interview only as its itv_usr_fk
 role finance runs cancel_invoice
 role finance runs cancel_job
 role finance runs cancel_landed
@@ -1396,6 +1469,8 @@ role finance runs end_deferral
 role finance runs end_invoices
 role finance runs enter_bill
 role finance runs file_return
+role finance runs finish_interview
+role finance runs finish_interview only as its itv_usr_fk
 role finance runs finish_job
 role finance runs finish_task
 role finance runs freight_bill
@@ -1414,6 +1489,7 @@ role finance runs pause_invoices
 role finance runs pay_advance
 role finance runs pay_claim
 role finance runs pay_run
+role finance runs plan_interview
 role finance runs post_bill
 role finance runs post_invoice
 role finance runs post_landed
@@ -1449,6 +1525,7 @@ role finance runs set_limit
 role finance runs settle_bill
 role finance runs settle_line
 role finance runs settle_supplier
+role finance runs shortlist_applicant
 role finance runs skip_reminder
 role finance runs skip_task
 role finance runs split_asset
@@ -1485,6 +1562,7 @@ role finance reads the figures of spending
 role fulfillment starts at home
 role fulfillment opens accounts
 role fulfillment opens advances
+role fulfillment opens applicants
 role fulfillment opens articles
 role fulfillment opens asset_jobs
 role fulfillment opens asset_moves
@@ -1511,6 +1589,7 @@ role fulfillment opens families
 role fulfillment opens home
 role fulfillment opens inbox
 role fulfillment opens inspections
+role fulfillment opens interviews
 role fulfillment opens leave
 role fulfillment opens locations
 role fulfillment opens lots
@@ -1518,6 +1597,7 @@ role fulfillment opens mailboxes
 role fulfillment opens me
 role fulfillment opens meetings
 role fulfillment opens movements
+role fulfillment opens openings
 role fulfillment opens options
 role fulfillment opens orders
 role fulfillment opens packages
@@ -1721,6 +1801,13 @@ role fulfillment never sees emp_prs_fk
 role fulfillment never sees emp_open
 role fulfillment never sees emp_assets
 role fulfillment reads personal near by prs_emp_fk to self
+role fulfillment reads openings as a member of its group, not in private groups of others
+role fulfillment never sees jop_least
+role fulfillment never sees jop_most
+role fulfillment reads opening_members as a member of its group, not in private groups of others
+role fulfillment reads applicants as a member of its group, not in private groups of others
+role fulfillment never sees cnd_wish
+role fulfillment reads interviews as a member of its group, not in private groups of others
 role fulfillment reads employee_tasks owned by etk_usr_fk
 role fulfillment reads leave_types
 role fulfillment reads leave_rights near by lvr_emp_fk to team
@@ -1792,6 +1879,8 @@ role fulfillment runs approve_leave
 role fulfillment runs block_lot
 role fulfillment runs book_order
 role fulfillment runs cancel_claim
+role fulfillment runs cancel_interview
+role fulfillment runs cancel_interview only as its itv_usr_fk
 role fulfillment runs cancel_order
 role fulfillment runs cancel_pick
 role fulfillment runs cancel_task
@@ -1809,6 +1898,8 @@ role fulfillment runs deliver_order
 role fulfillment runs end_cycle
 role fulfillment runs end_cycle only as a member
 role fulfillment runs expire_lot
+role fulfillment runs finish_interview
+role fulfillment runs finish_interview only as its itv_usr_fk
 role fulfillment runs finish_pick
 role fulfillment runs finish_task
 role fulfillment runs hand_in_claim
@@ -1824,6 +1915,7 @@ role fulfillment runs move_purchase
 role fulfillment runs move_transfer
 role fulfillment runs pack_pick
 role fulfillment runs pick_order
+role fulfillment runs plan_interview
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
@@ -1841,6 +1933,7 @@ role fulfillment runs return_receipt
 role fulfillment runs return_transfer
 role fulfillment runs send_transfer
 role fulfillment runs set_place
+role fulfillment runs shortlist_applicant
 role fulfillment runs skip_task
 role fulfillment runs start_pick
 role fulfillment runs take_dealing
@@ -1855,6 +1948,7 @@ role fulfillment reads the report stock_on
 role manager starts at home
 role manager opens accounts
 role manager opens advances
+role manager opens applicants
 role manager opens articles
 role manager opens away
 role manager opens booking_pages
@@ -1873,11 +1967,13 @@ role manager opens expense_claims
 role manager opens forecast
 role manager opens home
 role manager opens inbox
+role manager opens interviews
 role manager opens leads
 role manager opens leave
 role manager opens mailboxes
 role manager opens me
 role manager opens meetings
+role manager opens openings
 role manager opens opportunities
 role manager opens outcomes
 role manager opens payslips
@@ -1968,6 +2064,13 @@ role manager never sees emp_prs_fk
 role manager never sees emp_open
 role manager never sees emp_assets
 role manager reads personal near by prs_emp_fk to self
+role manager reads openings as a member of its group, not in private groups of others
+role manager never sees jop_least
+role manager never sees jop_most
+role manager reads opening_members as a member of its group, not in private groups of others
+role manager reads applicants as a member of its group, not in private groups of others
+role manager never sees cnd_wish
+role manager reads interviews as a member of its group, not in private groups of others
 role manager reads employee_tasks owned by etk_usr_fk
 role manager reads leave_types
 role manager reads leave_rights near by lvr_emp_fk to team
@@ -2038,6 +2141,8 @@ role manager runs approve_hours
 role manager runs approve_leave
 role manager runs call_forecast
 role manager runs cancel_claim
+role manager runs cancel_interview
+role manager runs cancel_interview only as its itv_usr_fk
 role manager runs cancel_task
 role manager runs complete_task
 role manager runs contact_lead
@@ -2049,6 +2154,8 @@ role manager runs decline_work only as a member
 role manager runs drop_lead
 role manager runs end_cycle
 role manager runs end_cycle only as a member
+role manager runs finish_interview
+role manager runs finish_interview only as its itv_usr_fk
 role manager runs finish_task
 role manager runs hand_in_claim
 role manager runs hand_in_hours
@@ -2058,6 +2165,7 @@ role manager runs later_work only as a member
 role manager runs log_call
 role manager runs lose_deal
 role manager runs move_deal
+role manager runs plan_interview
 role manager runs qualify_lead
 role manager runs remind_hours
 role manager runs reopen_deal
@@ -2065,6 +2173,7 @@ role manager runs reopen_lead
 role manager runs reopen_task
 role manager runs return_claim
 role manager runs return_hours
+role manager runs shortlist_applicant
 role manager runs skip_task
 role manager runs update_personal
 role manager runs win_deal
@@ -2074,6 +2183,7 @@ role manager reads the report pipeline
 role manager reads its own deals
 role operator starts at shop
 role operator opens advances
+role operator opens applicants
 role operator opens articles
 role operator opens asset_jobs
 role operator opens assets
@@ -2090,11 +2200,13 @@ role operator opens employees
 role operator opens expense_claims
 role operator opens inbox
 role operator opens inspections
+role operator opens interviews
 role operator opens leave
 role operator opens lots
 role operator opens mailboxes
 role operator opens me
 role operator opens meetings
+role operator opens openings
 role operator opens payslips
 role operator opens scan
 role operator opens search
@@ -2275,6 +2387,13 @@ role operator never sees emp_prs_fk
 role operator never sees emp_open
 role operator never sees emp_assets
 role operator reads personal near by prs_emp_fk to self
+role operator reads openings as a member of its group, not in private groups of others
+role operator never sees jop_least
+role operator never sees jop_most
+role operator reads opening_members as a member of its group, not in private groups of others
+role operator reads applicants as a member of its group, not in private groups of others
+role operator never sees cnd_wish
+role operator reads interviews as a member of its group, not in private groups of others
 role operator reads employee_tasks owned by etk_usr_fk
 role operator reads leave_types
 role operator reads leave_rights near by lvr_emp_fk to team
@@ -2346,6 +2465,8 @@ role operator runs approve_claim
 role operator runs approve_hours
 role operator runs approve_leave
 role operator runs cancel_claim
+role operator runs cancel_interview
+role operator runs cancel_interview only as its itv_usr_fk
 role operator runs cancel_task
 role operator runs complete_task
 role operator runs correct_work
@@ -2355,6 +2476,8 @@ role operator runs decline_work
 role operator runs decline_work only as a member
 role operator runs end_cycle
 role operator runs end_cycle only as a member
+role operator runs finish_interview
+role operator runs finish_interview only as its itv_usr_fk
 role operator runs finish_task
 role operator runs finish_work
 role operator runs hand_in_claim
@@ -2363,12 +2486,14 @@ role operator runs issue_materials
 role operator runs later_work
 role operator runs later_work only as a member
 role operator runs log_work
+role operator runs plan_interview
 role operator runs reject_inspection
 role operator runs remind_hours
 role operator runs reopen_task
 role operator runs report_job
 role operator runs return_claim
 role operator runs return_hours
+role operator runs shortlist_applicant
 role operator runs skip_task
 role operator runs start_work
 role operator runs stop_work
@@ -2378,6 +2503,7 @@ role operator runs update_personal
 role operator runs withdraw_leave
 role people starts at home
 role people opens advances
+role people opens applicants
 role people opens articles
 role people opens away
 role people opens booking_pages
@@ -2400,12 +2526,15 @@ role people opens expense_claims
 role people opens home
 role people opens import
 role people opens inbox
+role people opens interviews
+role people opens job_offers
 role people opens leave
 role people opens leave_rights
 role people opens leave_types
 role people opens mailboxes
 role people opens me
 role people opens meetings
+role people opens openings
 role people opens pay_components
 role people opens pay_runs
 role people opens payslips
@@ -2530,6 +2659,22 @@ role people reads checklists
 role people creates checklists
 role people changes checklists
 role people reads checklist_lines with checklists
+role people reads openings not in private groups of others
+role people creates openings
+role people changes openings
+role people reads opening_members not in private groups of others
+role people creates opening_members
+role people changes opening_members
+role people reads applicants not in private groups of others
+role people creates applicants
+role people changes applicants
+role people emails about applicants
+role people reads interviews not in private groups of others
+role people creates interviews
+role people changes interviews
+role people reads job_offers not in private groups of others
+role people creates job_offers
+role people changes job_offers
 role people reads checklist_runs
 role people reads employee_tasks
 role people creates employee_tasks
@@ -2619,6 +2764,7 @@ role people reads mailboxes not in private groups of others
 role people changes mailboxes
 role people reads mailbox_members not in private groups of others
 role people reads conversations not in private groups of others
+role people runs accept_job_offer
 role people runs accept_work
 role people runs accept_work only as a member
 role people runs add_payslip
@@ -2628,42 +2774,62 @@ role people runs approve_hours
 role people runs approve_leave
 role people runs approve_run
 role people runs cancel_claim
+role people runs cancel_interview
 role people runs cancel_run
 role people runs cancel_task
 role people runs close_employment
+role people runs close_opening
 role people runs complete_task
 role people runs decline_advance
+role people runs decline_job_offer
 role people runs decline_leave
 role people runs decline_work
 role people runs decline_work only as a member
 role people runs end_cycle
 role people runs end_cycle only as a member
+role people runs fill_opening
+role people runs finish_interview
 role people runs finish_task
+role people runs forget_applicant
 role people runs give_notice
 role people runs grant_leave
 role people runs hand_in_claim
 role people runs hand_in_hours
+role people runs hire_applicant
+role people runs hold_opening
+role people runs keep_applicant
 role people runs keep_employee
 role people runs later_work
 role people runs later_work only as a member
+role people runs make_offer
+role people runs open_opening
 role people runs open_week
+role people runs plan_interview
 role people runs prepare_run
 role people runs redo_payslip
 role people runs remind_hours
+role people runs reopen_applicant
+role people runs reopen_opening
 role people runs reopen_run
 role people runs reopen_task
 role people runs return_claim
 role people runs return_hours
+role people runs send_job_offer
+role people runs shortlist_applicant
 role people runs skip_payslip
 role people runs skip_task
 role people runs start_checklist
 role people runs start_employee
+role people runs turn_down_applicant
 role people runs update_personal
+role people runs withdraw_applicant
+role people runs withdraw_job_offer
 role people runs withdraw_leave
 role people runs withdraw_offer
 role production starts at home
 role production opens accounts
 role production opens advances
+role production opens applicants
 role production opens articles
 role production opens asset_jobs
 role production opens asset_moves
@@ -2690,6 +2856,7 @@ role production opens families
 role production opens home
 role production opens inbox
 role production opens inspections
+role production opens interviews
 role production opens leave
 role production opens locations
 role production opens lots
@@ -2697,6 +2864,7 @@ role production opens mailboxes
 role production opens me
 role production opens meetings
 role production opens movements
+role production opens openings
 role production opens options
 role production opens packings
 role production opens payslips
@@ -2937,6 +3105,13 @@ role production never sees emp_prs_fk
 role production never sees emp_open
 role production never sees emp_assets
 role production reads personal near by prs_emp_fk to self
+role production reads openings as a member of its group, not in private groups of others
+role production never sees jop_least
+role production never sees jop_most
+role production reads opening_members as a member of its group, not in private groups of others
+role production reads applicants as a member of its group, not in private groups of others
+role production never sees cnd_wish
+role production reads interviews as a member of its group, not in private groups of others
 role production reads employee_tasks owned by etk_usr_fk
 role production reads leave_types
 role production reads leave_rights near by lvr_emp_fk to team
@@ -3008,6 +3183,8 @@ role production runs approve_hours
 role production runs approve_leave
 role production runs block_lot
 role production runs cancel_claim
+role production runs cancel_interview
+role production runs cancel_interview only as its itv_usr_fk
 role production runs cancel_job
 role production runs cancel_task
 role production runs cancel_work
@@ -3024,6 +3201,8 @@ role production runs decline_work only as a member
 role production runs end_cycle
 role production runs end_cycle only as a member
 role production runs expire_lot
+role production runs finish_interview
+role production runs finish_interview only as its itv_usr_fk
 role production runs finish_job
 role production runs finish_task
 role production runs finish_work
@@ -3038,6 +3217,7 @@ role production runs make_product
 role production runs move_asset
 role production runs open_plan_job
 role production runs outsource_product
+role production runs plan_interview
 role production runs reject_inspection
 role production runs release_lot
 role production runs release_work
@@ -3054,6 +3234,7 @@ role production runs return_materials
 role production runs revise_bom
 role production runs scrap_rejected
 role production runs set_cost
+role production runs shortlist_applicant
 role production runs skip_task
 role production runs start_work
 role production runs stop_work
@@ -3073,6 +3254,7 @@ role production reads the report stock_on
 role project_manager starts at home
 role project_manager opens accounts
 role project_manager opens advances
+role project_manager opens applicants
 role project_manager opens articles
 role project_manager opens away
 role project_manager opens bills
@@ -3091,6 +3273,7 @@ role project_manager opens home
 role project_manager opens import
 role project_manager opens inbox
 role project_manager opens initiatives
+role project_manager opens interviews
 role project_manager opens invoices
 role project_manager opens issues
 role project_manager opens labels
@@ -3099,6 +3282,7 @@ role project_manager opens mailboxes
 role project_manager opens me
 role project_manager opens meetings
 role project_manager opens milestones
+role project_manager opens openings
 role project_manager opens payslips
 role project_manager opens projects
 role project_manager opens reports
@@ -3255,6 +3439,13 @@ role project_manager never sees emp_prs_fk
 role project_manager never sees emp_open
 role project_manager never sees emp_assets
 role project_manager reads personal near by prs_emp_fk to self
+role project_manager reads openings as a member of its group, not in private groups of others
+role project_manager never sees jop_least
+role project_manager never sees jop_most
+role project_manager reads opening_members as a member of its group, not in private groups of others
+role project_manager reads applicants as a member of its group, not in private groups of others
+role project_manager never sees cnd_wish
+role project_manager reads interviews as a member of its group, not in private groups of others
 role project_manager reads employee_tasks owned by etk_usr_fk
 role project_manager reads leave_types
 role project_manager reads leave_rights near by lvr_emp_fk to team
@@ -3328,6 +3519,8 @@ role project_manager runs approve_leave
 role project_manager runs bill_issue
 role project_manager runs bill_project
 role project_manager runs cancel_claim
+role project_manager runs cancel_interview
+role project_manager runs cancel_interview only as its itv_usr_fk
 role project_manager runs cancel_project
 role project_manager runs cancel_task
 role project_manager runs complete_project
@@ -3336,6 +3529,8 @@ role project_manager runs decline_advance
 role project_manager runs decline_leave
 role project_manager runs decline_work
 role project_manager runs end_cycle
+role project_manager runs finish_interview
+role project_manager runs finish_interview only as its itv_usr_fk
 role project_manager runs finish_task
 role project_manager runs hand_in_claim
 role project_manager runs hand_in_hours
@@ -3343,6 +3538,7 @@ role project_manager runs hold_project
 role project_manager runs later_work
 role project_manager runs log_issue_time
 role project_manager runs log_time
+role project_manager runs plan_interview
 role project_manager runs reach_milestone
 role project_manager runs remind_hours
 role project_manager runs reopen_milestone
@@ -3352,6 +3548,7 @@ role project_manager runs report_initiative
 role project_manager runs report_project
 role project_manager runs return_claim
 role project_manager runs return_hours
+role project_manager runs shortlist_applicant
 role project_manager runs skip_task
 role project_manager runs start_order_project
 role project_manager runs update_personal
@@ -3359,6 +3556,7 @@ role project_manager runs withdraw_leave
 role quality starts at home
 role quality opens accounts
 role quality opens advances
+role quality opens applicants
 role quality opens articles
 role quality opens away
 role quality opens booking_pages
@@ -3379,12 +3577,14 @@ role quality opens families
 role quality opens home
 role quality opens inbox
 role quality opens inspections
+role quality opens interviews
 role quality opens leave
 role quality opens lots
 role quality opens mailboxes
 role quality opens me
 role quality opens meetings
 role quality opens movements
+role quality opens openings
 role quality opens options
 role quality opens packings
 role quality opens payslips
@@ -3674,6 +3874,13 @@ role quality never sees emp_prs_fk
 role quality never sees emp_open
 role quality never sees emp_assets
 role quality reads personal near by prs_emp_fk to self
+role quality reads openings as a member of its group, not in private groups of others
+role quality never sees jop_least
+role quality never sees jop_most
+role quality reads opening_members as a member of its group, not in private groups of others
+role quality reads applicants as a member of its group, not in private groups of others
+role quality never sees cnd_wish
+role quality reads interviews as a member of its group, not in private groups of others
 role quality reads employee_tasks owned by etk_usr_fk
 role quality reads leave_types
 role quality reads leave_rights near by lvr_emp_fk to team
@@ -3749,6 +3956,8 @@ role quality runs approve_hours
 role quality runs approve_leave
 role quality runs block_lot
 role quality runs cancel_claim
+role quality runs cancel_interview
+role quality runs cancel_interview only as its itv_usr_fk
 role quality runs cancel_task
 role quality runs check_product
 role quality runs close_problem
@@ -3761,6 +3970,8 @@ role quality runs decline_work only as a member
 role quality runs end_cycle
 role quality runs end_cycle only as a member
 role quality runs expire_lot
+role quality runs finish_interview
+role quality runs finish_interview only as its itv_usr_fk
 role quality runs finish_task
 role quality runs hand_in_claim
 role quality runs hand_in_hours
@@ -3768,6 +3979,7 @@ role quality runs inspect_order
 role quality runs later_work
 role quality runs later_work only as a member
 role quality runs mark_notice_sent
+role quality runs plan_interview
 role quality runs recall_lot
 role quality runs reject_inspection
 role quality runs release_lot
@@ -3778,6 +3990,7 @@ role quality runs return_claim
 role quality runs return_hours
 role quality runs scrap_rejected
 role quality runs settle_notice
+role quality runs shortlist_applicant
 role quality runs skip_task
 role quality runs take_problem
 role quality runs track_product
@@ -3787,6 +4000,7 @@ role quality runs withdraw_leave
 role rep starts at home
 role rep opens accounts
 role rep opens advances
+role rep opens applicants
 role rep opens articles
 role rep opens away
 role rep opens booking_pages
@@ -3805,11 +4019,13 @@ role rep opens expense_claims
 role rep opens forecast
 role rep opens home
 role rep opens inbox
+role rep opens interviews
 role rep opens leads
 role rep opens leave
 role rep opens mailboxes
 role rep opens me
 role rep opens meetings
+role rep opens openings
 role rep opens opportunities
 role rep opens payslips
 role rep opens reports
@@ -3899,6 +4115,13 @@ role rep never sees emp_prs_fk
 role rep never sees emp_open
 role rep never sees emp_assets
 role rep reads personal near by prs_emp_fk to self
+role rep reads openings as a member of its group, not in private groups of others
+role rep never sees jop_least
+role rep never sees jop_most
+role rep reads opening_members as a member of its group, not in private groups of others
+role rep reads applicants as a member of its group, not in private groups of others
+role rep never sees cnd_wish
+role rep reads interviews as a member of its group, not in private groups of others
 role rep reads employee_tasks owned by etk_usr_fk
 role rep reads leave_types
 role rep reads leave_rights near by lvr_emp_fk to team
@@ -3965,6 +4188,8 @@ role rep runs approve_hours
 role rep runs approve_leave
 role rep runs call_forecast
 role rep runs cancel_claim
+role rep runs cancel_interview
+role rep runs cancel_interview only as its itv_usr_fk
 role rep runs cancel_task
 role rep runs complete_task
 role rep runs contact_lead
@@ -3976,6 +4201,8 @@ role rep runs decline_work only as a member
 role rep runs drop_lead
 role rep runs end_cycle
 role rep runs end_cycle only as a member
+role rep runs finish_interview
+role rep runs finish_interview only as its itv_usr_fk
 role rep runs finish_task
 role rep runs hand_in_claim
 role rep runs hand_in_hours
@@ -3985,6 +4212,7 @@ role rep runs later_work only as a member
 role rep runs log_call
 role rep runs lose_deal
 role rep runs move_deal
+role rep runs plan_interview
 role rep runs qualify_lead
 role rep runs remind_hours
 role rep runs reopen_deal
@@ -3992,6 +4220,7 @@ role rep runs reopen_lead
 role rep runs reopen_task
 role rep runs return_claim
 role rep runs return_hours
+role rep runs shortlist_applicant
 role rep runs skip_task
 role rep runs update_personal
 role rep runs win_deal
@@ -4001,6 +4230,7 @@ role rep reads its own deals
 role sales starts at home
 role sales opens accounts
 role sales opens advances
+role sales opens applicants
 role sales opens articles
 role sales opens away
 role sales opens booking_pages
@@ -4027,6 +4257,7 @@ role sales opens forecast
 role sales opens home
 role sales opens import
 role sales opens inbox
+role sales opens interviews
 role sales opens issues
 role sales opens leads
 role sales opens leave
@@ -4035,6 +4266,7 @@ role sales opens mailboxes
 role sales opens me
 role sales opens meetings
 role sales opens merge
+role sales opens openings
 role sales opens opportunities
 role sales opens options
 role sales opens orders
@@ -4233,6 +4465,13 @@ role sales never sees emp_prs_fk
 role sales never sees emp_open
 role sales never sees emp_assets
 role sales reads personal near by prs_emp_fk to self
+role sales reads openings as a member of its group, not in private groups of others
+role sales never sees jop_least
+role sales never sees jop_most
+role sales reads opening_members as a member of its group, not in private groups of others
+role sales reads applicants as a member of its group, not in private groups of others
+role sales never sees cnd_wish
+role sales reads interviews as a member of its group, not in private groups of others
 role sales reads employee_tasks owned by etk_usr_fk
 role sales reads leave_types
 role sales reads leave_rights near by lvr_emp_fk to team
@@ -4322,6 +4561,8 @@ role sales runs approve_leave
 role sales runs book_order
 role sales runs call_forecast
 role sales runs cancel_claim
+role sales runs cancel_interview
+role sales runs cancel_interview only as its itv_usr_fk
 role sales runs cancel_order
 role sales runs cancel_task
 role sales runs complete_task
@@ -4338,6 +4579,8 @@ role sales runs drop_lead
 role sales runs end_cycle
 role sales runs end_cycle only as a member
 role sales runs finish_campaign
+role sales runs finish_interview
+role sales runs finish_interview only as its itv_usr_fk
 role sales runs finish_task
 role sales runs hand_in_claim
 role sales runs hand_in_hours
@@ -4355,6 +4598,7 @@ role sales runs move_deal
 role sales runs move_order
 role sales runs place_account
 role sales runs place_lead
+role sales runs plan_interview
 role sales runs qualify_lead
 role sales runs reach_member
 role sales runs remind_hours
@@ -4369,6 +4613,7 @@ role sales runs return_hours
 role sales runs revise_quote
 role sales runs send_quote
 role sales runs settle_notice
+role sales runs shortlist_applicant
 role sales runs skip_task
 role sales runs start_campaign
 role sales runs start_deal_project
@@ -4385,6 +4630,7 @@ role sales reads its own sales
 role store_manager starts at home
 role store_manager opens accounts
 role store_manager opens advances
+role store_manager opens applicants
 role store_manager opens articles
 role store_manager opens away
 role store_manager opens booking_pages
@@ -4405,12 +4651,14 @@ role store_manager opens families
 role store_manager opens home
 role store_manager opens import
 role store_manager opens inbox
+role store_manager opens interviews
 role store_manager opens leave
 role store_manager opens lots
 role store_manager opens mailboxes
 role store_manager opens me
 role store_manager opens meetings
 role store_manager opens movements
+role store_manager opens openings
 role store_manager opens options
 role store_manager opens packings
 role store_manager opens payslips
@@ -4539,6 +4787,13 @@ role store_manager never sees emp_prs_fk
 role store_manager never sees emp_open
 role store_manager never sees emp_assets
 role store_manager reads personal near by prs_emp_fk to self
+role store_manager reads openings as a member of its group, not in private groups of others
+role store_manager never sees jop_least
+role store_manager never sees jop_most
+role store_manager reads opening_members as a member of its group, not in private groups of others
+role store_manager reads applicants as a member of its group, not in private groups of others
+role store_manager never sees cnd_wish
+role store_manager reads interviews as a member of its group, not in private groups of others
 role store_manager reads employee_tasks owned by etk_usr_fk
 role store_manager reads leave_types
 role store_manager reads leave_rights near by lvr_emp_fk to team
@@ -4637,6 +4892,8 @@ role store_manager runs approve_claim
 role store_manager runs approve_hours
 role store_manager runs approve_leave
 role store_manager runs cancel_claim
+role store_manager runs cancel_interview
+role store_manager runs cancel_interview only as its itv_usr_fk
 role store_manager runs cancel_task
 role store_manager runs cancel_transfer
 role store_manager runs close_shift
@@ -4650,6 +4907,8 @@ role store_manager runs drop_cash
 role store_manager runs drop_sale
 role store_manager runs end_cycle
 role store_manager runs end_cycle only as a member
+role store_manager runs finish_interview
+role store_manager runs finish_interview only as its itv_usr_fk
 role store_manager runs finish_task
 role store_manager runs hand_in_claim
 role store_manager runs hand_in_hours
@@ -4658,6 +4917,7 @@ role store_manager runs later_work only as a member
 role store_manager runs open_till
 role store_manager runs pay_out
 role store_manager runs pay_sale
+role store_manager runs plan_interview
 role store_manager runs receive_transfer
 role store_manager runs remind_hours
 role store_manager runs reopen_task
@@ -4666,6 +4926,7 @@ role store_manager runs return_hours
 role store_manager runs return_sale
 role store_manager runs send_transfer
 role store_manager runs set_place
+role store_manager runs shortlist_applicant
 role store_manager runs skip_task
 role store_manager runs update_personal
 role store_manager runs withdraw_leave
@@ -4747,6 +5008,13 @@ role success never sees emp_prs_fk
 role success never sees emp_open
 role success never sees emp_assets
 role success reads personal near by prs_emp_fk to self
+role success reads openings as a member of its group, not in private groups of others
+role success never sees jop_least
+role success never sees jop_most
+role success reads opening_members as a member of its group, not in private groups of others
+role success reads applicants as a member of its group, not in private groups of others
+role success never sees cnd_wish
+role success reads interviews as a member of its group, not in private groups of others
 role success reads employee_tasks owned by etk_usr_fk
 role success reads leave_types
 role success reads leave_rights near by lvr_emp_fk to team
@@ -4814,6 +5082,8 @@ role success runs approve_claim
 role success runs approve_hours
 role success runs approve_leave
 role success runs cancel_claim
+role success runs cancel_interview
+role success runs cancel_interview only as its itv_usr_fk
 role success runs cancel_task
 role success runs complete_task
 role success runs decline_advance
@@ -4822,15 +5092,19 @@ role success runs decline_work
 role success runs decline_work only as a member
 role success runs end_cycle
 role success runs end_cycle only as a member
+role success runs finish_interview
+role success runs finish_interview only as its itv_usr_fk
 role success runs finish_task
 role success runs hand_in_claim
 role success runs hand_in_hours
 role success runs later_work
 role success runs later_work only as a member
+role success runs plan_interview
 role success runs remind_hours
 role success runs reopen_task
 role success runs return_claim
 role success runs return_hours
+role success runs shortlist_applicant
 role success runs skip_task
 role success runs update_personal
 role success runs withdraw_leave
@@ -4838,6 +5112,7 @@ role success reads the report renewals
 role support starts at home
 role support opens accounts
 role support opens advances
+role support opens applicants
 role support opens articles
 role support opens away
 role support opens booking_pages
@@ -4860,6 +5135,7 @@ role support opens expense_claims
 role support opens home
 role support opens import
 role support opens inbox
+role support opens interviews
 role support opens issues
 role support opens leave
 role support opens lots
@@ -4867,6 +5143,7 @@ role support opens mailboxes
 role support opens me
 role support opens meetings
 role support opens merge
+role support opens openings
 role support opens outsiders
 role support opens payslips
 role support opens problems
@@ -5078,6 +5355,13 @@ role support never sees emp_prs_fk
 role support never sees emp_open
 role support never sees emp_assets
 role support reads personal near by prs_emp_fk to self
+role support reads openings as a member of its group, not in private groups of others
+role support never sees jop_least
+role support never sees jop_most
+role support reads opening_members as a member of its group, not in private groups of others
+role support reads applicants as a member of its group, not in private groups of others
+role support never sees cnd_wish
+role support reads interviews as a member of its group, not in private groups of others
 role support reads employee_tasks owned by etk_usr_fk
 role support reads leave_types
 role support reads leave_rights near by lvr_emp_fk to team
@@ -5154,6 +5438,8 @@ role support runs approve_hours
 role support runs approve_leave
 role support runs assign_issue
 role support runs cancel_claim
+role support runs cancel_interview
+role support runs cancel_interview only as its itv_usr_fk
 role support runs cancel_task
 role support runs close_issue
 role support runs complete_task
@@ -5165,6 +5451,8 @@ role support runs end_agreement
 role support runs end_cycle
 role support runs end_cycle only as a member
 role support runs escalate_issue
+role support runs finish_interview
+role support runs finish_interview only as its itv_usr_fk
 role support runs finish_task
 role support runs hand_in_claim
 role support runs hand_in_hours
@@ -5174,6 +5462,7 @@ role support runs log_issue_time
 role support runs mark_notice_sent
 role support runs merge_issue
 role support runs open_maintenance
+role support runs plan_interview
 role support runs remind_hours
 role support runs renew_agreement
 role support runs reopen_issue
@@ -5184,6 +5473,7 @@ role support runs retire_equipment
 role support runs return_claim
 role support runs return_hours
 role support runs settle_notice
+role support runs shortlist_applicant
 role support runs skip_task
 role support runs solve_issue
 role support runs take_issue
@@ -5193,6 +5483,7 @@ role support runs withdraw_leave
 role team starts at home
 role team opens accounts
 role team opens advances
+role team opens applicants
 role team opens articles
 role team opens away
 role team opens booking_pages
@@ -5209,12 +5500,14 @@ role team opens expense_claims
 role team opens home
 role team opens inbox
 role team opens initiatives
+role team opens interviews
 role team opens labels
 role team opens leave
 role team opens mailboxes
 role team opens me
 role team opens meetings
 role team opens milestones
+role team opens openings
 role team opens payslips
 role team opens projects
 role team opens reports
@@ -5375,6 +5668,13 @@ role team never sees emp_prs_fk
 role team never sees emp_open
 role team never sees emp_assets
 role team reads personal near by prs_emp_fk to self
+role team reads openings as a member of its group, not in private groups of others
+role team never sees jop_least
+role team never sees jop_most
+role team reads opening_members as a member of its group, not in private groups of others
+role team reads applicants as a member of its group, not in private groups of others
+role team never sees cnd_wish
+role team reads interviews as a member of its group, not in private groups of others
 role team reads employee_tasks owned by etk_usr_fk
 role team reads leave_types
 role team reads leave_rights near by lvr_emp_fk to team
@@ -5445,6 +5745,8 @@ role team runs approve_claim
 role team runs approve_hours
 role team runs approve_leave
 role team runs cancel_claim
+role team runs cancel_interview
+role team runs cancel_interview only as its itv_usr_fk
 role team runs cancel_task
 role team runs complete_task
 role team runs decline_advance
@@ -5453,12 +5755,15 @@ role team runs decline_work
 role team runs decline_work only as a member
 role team runs end_cycle
 role team runs end_cycle only as a member
+role team runs finish_interview
+role team runs finish_interview only as its itv_usr_fk
 role team runs finish_task
 role team runs hand_in_claim
 role team runs hand_in_hours
 role team runs later_work
 role team runs later_work only as a member
 role team runs log_time
+role team runs plan_interview
 role team runs reach_milestone
 role team runs remind_hours
 role team runs reopen_milestone
@@ -5467,6 +5772,7 @@ role team runs report_initiative
 role team runs report_project
 role team runs return_claim
 role team runs return_hours
+role team runs shortlist_applicant
 role team runs skip_task
 role team runs update_personal
 role team runs withdraw_leave
@@ -5474,6 +5780,7 @@ action accept_handoff needs tsk_handoff to be "pending"
 action accept_inspection needs ins_status eq Open
 action accept_inspection needs ins_open eq 0
 action accept_inspection needs ins_failed eq 0
+action accept_job_offer needs jof_status eq Sent
 action accept_quote needs quo_status eq Sent
 action accept_quote needs quo_until gte today
 action accept_quote can go without quo_con_accept_fk
@@ -5535,6 +5842,7 @@ action call_forecast can go without qta_call
 action call_forecast can go without qta_note
 action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
+action cancel_interview needs itv_status eq Planned
 action cancel_invoice needs inv_status to be "Draft"
 action cancel_job needs job_status eq Open In progress
 action cancel_landed needs lco_status to be "Draft"
@@ -5565,6 +5873,7 @@ action close_employment needs emp_status eq Leaving
 action close_employment needs emp_assets eq 0
 action close_employment needs emp_end lte today
 action close_issue needs iss_status eq Solved
+action close_opening needs jop_status eq Draft Open On hold
 action close_order needs sor_status to be "Released"
 action close_problem needs prb_status eq Open In progress
 action close_problem can go without prb_why
@@ -5611,6 +5920,8 @@ action decline_advance needs adv_status eq Asked
 action decline_advance needs the manager {"Person":"adv_emp_fk","Also":["people"]}
 action decline_dealing needs dea_status eq Waiting
 action decline_dealing needs dea_way eq Received
+action decline_job_offer needs jof_status eq Sent
+action decline_job_offer can go without jof_remark
 action decline_leave needs lea_status eq Asked
 action decline_leave needs the manager {"Person":"lea_emp_fk","Also":["people"]}
 action decline_quote needs quo_status to be "Sent"
@@ -5648,7 +5959,10 @@ action extend_request needs rfq_status to be "Sent"
 action file_return needs txr_status eq Draft
 action file_return needs txr_until lt today
 action file_return can go without txr_reference
+action fill_opening needs jop_status eq Open On hold
+action fill_opening needs jop_left lte 0
 action finish_campaign needs cpg_status eq Running
+action finish_interview needs itv_status eq Planned
 action finish_job needs job_status eq Open In progress
 action finish_job can go without job_work
 action finish_job can go without job_bil_fk
@@ -5659,6 +5973,9 @@ action finish_task needs etk_status eq Open
 action finish_task can go without etk_note
 action finish_work needs wor_status eq Released In progress
 action finish_work can go without out_numbers
+action forget_applicant needs cnd_closed present
+action forget_applicant needs cnd_forgotten eq false
+action forget_applicant forgets {"Fields":["cnd_name","cnd_email","cnd_phone","cnd_link","cnd_text","cnd_emp_fk","cnd_from","cnd_wish","cnd_remark"],"With":{"interviews":{"Link":"itv_cnd_fk","Fields":["itv_name","itv_place","itv_notes"]},"job_offers":{"Link":"jof_cnd_fk","Fields":["jof_text","jof_remark"]}}}
 action freight_bill needs bil_status eq Open Paid Credited
 action freight_bill needs bil_loose not 0
 action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
@@ -5667,6 +5984,10 @@ action give_notice can go without emp_reason
 action grant_leave needs emp_here not 0
 action hand_in_claim needs exc_status eq Draft
 action hand_in_hours needs tms_status eq Open
+action hire_applicant needs jof_status eq Accepted
+action hire_applicant needs jof_emp_fk missing
+action hire_applicant can go without emp_email
+action hold_opening needs jop_status eq Open
 action hold_project needs prj_status eq Active
 action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
@@ -5675,6 +5996,8 @@ action invite_lead chooses cpm_cpg_fk from {"Scope":"open"}
 action issue_materials needs wor_status eq Released In progress
 action judge_deal needs opp_stage not closedWon closedLost
 action judge_deal can go without opp_forecast
+action keep_applicant needs cnd_closed present
+action keep_applicant needs cnd_forgotten eq false
 action keep_employee needs emp_status eq Leaving
 action keep_prices needs sqo_status eq Answered Ordered
 action keep_prices needs sqo_kept missing
@@ -5694,6 +6017,10 @@ action lose_deal can go without opp_lostTo
 action lose_deal can go without opp_lossNote
 action make_bill needs rbl_status eq Active
 action make_invoice needs rin_status eq Active
+action make_offer needs cnd_status eq New Shortlisted Interview Offer
+action make_offer needs cnd_offers eq 0
+action make_offer can go without jof_salary
+action make_offer can go without jof_wage
 action make_order needs sor_status eq Booked Released
 action make_order needs sor_to_make not 0
 action make_product needs prd_bom_usual_fk present
@@ -5716,6 +6043,7 @@ action move_purchase chooses pur_whs_fk from {"Scope":"places","First":true}
 action move_transfer needs trf_status to be "Draft"
 action open_maintenance needs eqp_status eq In use
 action open_maintenance needs eqp_every present
+action open_opening needs jop_status eq Draft On hold
 action open_plan_job needs apl_active eq true
 action open_plan_job needs apl_state eq In use
 action open_till needs til_active eq true
@@ -5760,6 +6088,8 @@ action pick_order needs sor_picks eq 0
 action place_account needs acc_usr_area_fk present
 action place_lead needs led_status eq New Contacted Qualified
 action place_lead needs led_usr_area_fk present
+action plan_interview needs cnd_status eq New Shortlisted Interview
+action plan_interview can go without itv_place
 action post_bill needs bil_status eq Draft
 action post_bill needs bil_amount not 0
 action post_invoice needs inv_status eq Draft
@@ -5830,11 +6160,14 @@ action remit_return chooses pay_bnk_fk from {"First":true}
 action remove_asset needs ast_status eq Draft
 action renew_agreement needs eqp_status eq In use
 action renew_agreement needs eqp_svl_fk present
+action reopen_applicant needs cnd_status eq Turned down Withdrew
+action reopen_applicant needs cnd_forgotten eq false
 action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
 action reopen_issue needs iss_status eq Waiting Solved Closed
 action reopen_lead needs led_status eq Dropped
 action reopen_milestone needs mls_reached eq true
+action reopen_opening needs jop_status eq Filled Closed
 action reopen_order needs sor_status to be "Booked"
 action reopen_period needs per_status to be "Closed"
 action reopen_problem needs prb_status eq Closed
@@ -5908,6 +6241,8 @@ action scrap_rejected needs ins_undecided not 0
 action scrap_rejected can go without ind_numbers
 action sell_asset needs ast_status eq In use
 action sell_asset can go without dsp_reason
+action send_job_offer needs jof_status eq Draft
+action send_job_offer needs jof_paid not 0
 action send_quote needs quo_status eq Draft
 action send_quote needs quo_until gte today
 action send_request needs rfq_status to be "Draft"
@@ -5930,6 +6265,7 @@ action settle_notice needs rcn_status eq Open
 action settle_supplier can go without pay_bnk_fk
 action settle_supplier can go without pay_got
 action settle_supplier chooses pay_bnk_fk from {"First":true}
+action shortlist_applicant needs cnd_status eq New
 action skip_payslip needs psl_status eq Draft
 action skip_payslip needs psl_skipped eq false
 action skip_reminder needs acc_remind present
@@ -5982,6 +6318,9 @@ action track_package can go without pkg_weight
 action track_product needs prd_stocked eq true
 action track_product can go without prd_prefix
 action track_product can go without prd_shelf
+action turn_down_applicant needs cnd_status eq New Shortlisted Interview Offer
+action turn_down_applicant needs cnd_offers eq 0
+action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
@@ -6031,6 +6370,12 @@ action void_invoice needs inv_paid eq 0
 action void_invoice needs inv_credited eq 0
 action void_invoice needs inv_used eq 0
 action win_deal needs opp_stage not closedWon closedLost
+action withdraw_applicant needs cnd_status eq New Shortlisted Interview Offer
+action withdraw_applicant needs cnd_offers eq 0
+action withdraw_applicant can go without cnd_reason
+action withdraw_applicant can go without cnd_remark
+action withdraw_job_offer needs jof_live eq 1
+action withdraw_job_offer needs jof_emp_fk missing
 action withdraw_leave needs lea_status eq Asked Approved
 action withdraw_offer needs emp_status eq Joining
 action withdraw_order needs sor_status eq Draft
@@ -6140,6 +6485,36 @@ state bom_status freezes bom_bom_before_fk
 state bom_status reaches Active through "activate_bom"
 state bom_status reaches Retired through ["retire_bom","activate_bom"]
 state bom_status changes only through actions
+state cnd_status goes from  to New
+state cnd_status goes from Interview to Offer
+state cnd_status goes from Interview to Turned down
+state cnd_status goes from Interview to Withdrew
+state cnd_status goes from New to Shortlisted
+state cnd_status goes from New to Interview
+state cnd_status goes from New to Offer
+state cnd_status goes from New to Turned down
+state cnd_status goes from New to Withdrew
+state cnd_status goes from Offer to Hired
+state cnd_status goes from Offer to Shortlisted
+state cnd_status goes from Offer to Turned down
+state cnd_status goes from Offer to Withdrew
+state cnd_status goes from Shortlisted to Interview
+state cnd_status goes from Shortlisted to Offer
+state cnd_status goes from Shortlisted to Turned down
+state cnd_status goes from Shortlisted to Withdrew
+state cnd_status goes from Turned down to Shortlisted
+state cnd_status goes from Withdrew to Shortlisted
+state cnd_status can be edited in New
+state cnd_status can be edited in Shortlisted
+state cnd_status can be edited in Interview
+state cnd_status can be edited in Offer
+state cnd_status reaches Hired through "hire_applicant"
+state cnd_status reaches Interview through "plan_interview"
+state cnd_status reaches Offer through "make_offer"
+state cnd_status reaches Shortlisted through ["shortlist_applicant","reopen_applicant","withdraw_job_offer"]
+state cnd_status reaches Turned down through "turn_down_applicant"
+state cnd_status reaches Withdrew through ["withdraw_applicant","decline_job_offer"]
+state cnd_status changes only through actions
 state cnt_status goes from  to Posted
 state cnt_status changes only through actions
 state cnt_status starts only through a workflow
@@ -6297,6 +6672,19 @@ state iss_status reaches Open through ["reopen_issue","unanswer_issue"]
 state iss_status reaches Solved through "solve_issue"
 state iss_status reaches Waiting through "answer_issue"
 state iss_status changes only through actions
+state itv_status goes from  to Planned
+state itv_status goes from Planned to Done
+state itv_status goes from Planned to Cancelled
+state itv_status can be edited in Planned
+state itv_status freezes itv_cnd_fk
+state itv_status freezes itv_usr_fk
+state itv_status freezes itv_date
+state itv_status freezes itv_time
+state itv_status freezes itv_minutes
+state itv_status freezes itv_kind
+state itv_status reaches Cancelled through "cancel_interview"
+state itv_status reaches Done through "finish_interview"
+state itv_status changes only through actions
 state job_status goes from  to Open
 state job_status goes from In progress to Done
 state job_status goes from In progress to Cancelled
@@ -6324,6 +6712,52 @@ state job_status reaches Cancelled through "cancel_job"
 state job_status reaches Done through "finish_job"
 state job_status reaches In progress through "take_job"
 state job_status changes only through actions
+state jof_status goes from  to Draft
+state jof_status goes from Accepted to Withdrawn
+state jof_status goes from Draft to Sent
+state jof_status goes from Draft to Withdrawn
+state jof_status goes from Sent to Accepted
+state jof_status goes from Sent to Declined
+state jof_status goes from Sent to Withdrawn
+state jof_status can be edited in Draft
+state jof_status freezes jof_cnd_fk
+state jof_status freezes jof_job
+state jof_status freezes jof_dep_fk
+state jof_status freezes jof_emp_manager_fk
+state jof_status freezes jof_start
+state jof_status freezes jof_contract
+state jof_status freezes jof_end
+state jof_status freezes jof_trial
+state jof_status freezes jof_hours
+state jof_status freezes jof_salary
+state jof_status freezes jof_wage
+state jof_status freezes jof_text
+state jof_status freezes jof_until
+state jof_status reaches Accepted through "accept_job_offer"
+state jof_status reaches Declined through "decline_job_offer"
+state jof_status reaches Sent through "send_job_offer"
+state jof_status reaches Withdrawn through "withdraw_job_offer"
+state jof_status changes only through actions
+state jop_status goes from  to Draft
+state jop_status goes from Closed to Draft
+state jop_status goes from Draft to Open
+state jop_status goes from Draft to Closed
+state jop_status goes from Filled to Draft
+state jop_status goes from On hold to Open
+state jop_status goes from On hold to Filled
+state jop_status goes from On hold to Closed
+state jop_status goes from Open to On hold
+state jop_status goes from Open to Filled
+state jop_status goes from Open to Closed
+state jop_status can be edited in Draft
+state jop_status can be edited in Open
+state jop_status can be edited in On hold
+state jop_status reaches Closed through "close_opening"
+state jop_status reaches Draft through "reopen_opening"
+state jop_status reaches Filled through "fill_opening"
+state jop_status reaches On hold through "hold_opening"
+state jop_status reaches Open through "open_opening"
+state jop_status changes only through actions
 state jpa_status goes from  to Posted
 state jpa_status changes only through actions
 state jpa_status starts only through a workflow
@@ -6933,4 +7367,6 @@ portal makes issues with {"iss_name":"{subject}","iss_source":"Website","iss_tex
 portal shows the published texts of articles in customers [{"Field":"art_live","Op":"present","Values":null},{"Field":"art_archived","Op":"eq","Values":["false"]},{"Field":"art_outside","Op":"eq","Values":["true"]}]
 portal shows the statement receivable
 everybody makes leads with the form contact and {"led_company":"{company}","led_email":"{address}","led_need":"{text}","led_person":"{name}","led_phone":"{phone}","led_source":"Website","led_usr_owner_fk":1}
+everybody makes applicants with the form jobs and {"cnd_email":"{address}","cnd_link":"{link}","cnd_name":"{name}","cnd_phone":"{phone}","cnd_source":"Website","cnd_text":"{text}"}
+everybody sees openings in published [{"Field":"jop_status","Op":"eq","Values":["Open"]},{"Field":"jop_public","Op":"eq","Values":["true"]},{"Field":"jop_private","Op":"eq","Values":["false"]},{"Field":"jop_until","Op":"gte","Values":["today"]}] with ["jop_place","jop_contract","jop_hours","jop_pay","jop_from","jop_until","jop_text"]
 everybody makes issues with the form support and {"iss_address":"{address}","iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}

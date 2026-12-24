@@ -33,9 +33,11 @@
 {{range $teams}}<a class="subnav" href="/teams/{{tem_id}}">{{if .tem_private}}{{template "icon-lock"}}{{else}}{{template "icon-board"}}{{end}}{{tem_name}}</a>{{end}}
 {{if may "open" "roadmap"}}<a href="/roadmap">{{template "icon-map"}}Roadmap</a>{{end}}
 {{template "own-links" (menuLists "Projects")}}
-{{if or (menuLists "People") (may "open" "employees") (may "open" "away")}}<h5>People</h5>{{end}}
+{{if or (menuLists "People") (may "open" "employees") (may "open" "away") (may "open" "openings")}}<h5>People</h5>{{end}}
 {{if may "open" "me"}}<a href="/me">{{template "icon-person"}}My page</a>{{end}}
 {{if may "open" "employees"}}<a href="/employees">{{template "icon-people"}}Employees</a>{{end}}
+{{if and (may "open" "openings") (or (may "create" "openings") (rows "openings"))}}<a href="/openings">{{template "icon-search"}}Job openings</a>
+<a href="/applicants?mode=board">{{template "icon-person"}}Applicants<b data-region="applicants-new" title="New">{{with tally "applicants" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "away"}}<a href="/away">{{template "icon-calendar"}}Who is away</a>{{end}}
 {{if may "open" "leave"}}<a href="/leave">{{template "icon-plane"}}Leave<b data-region="leave-asked" title="Not decided yet">{{with tally "leave" "asked"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheets"}}<a href="/timesheets">{{template "icon-check"}}Timesheets<b data-region="hours-in" title="Handed in">{{with tally "timesheets" "handed_in"}}{{.}}{{end}}</b></a>{{end}}

@@ -1,0 +1,16 @@
+{{$x := .}}{{$us := single "company"}}{{$who := record "applicants" .jof_cnd_fk}}{{template "print-head" (dict "name" "Job offer" "number" .number "mark" (iff (eq .jof_status "Draft") "Draft" (iff (eq .jof_status "Withdrawn") "Withdrawn" "")))}}
+<section data-columns="3 2" class="parties"><div><h2>For</h2><strong>{{recordTitle "applicants" .jof_cnd_fk}}</strong>{{with $who}}{{with .cnd_email}}<p class="address">{{.}}</p>{{end}}{{end}}</div><dl><dt>Date</dt><dd>{{fullDate (coalesce .jof_sent (today 0))}}</dd><dt>Answer by</dt><dd>{{fullDate .jof_until}}</dd></dl></section>
+<p class="address">Hello {{recordTitle "applicants" .jof_cnd_fk}},
+
+We are happy to offer you a job{{with $us}} at {{.cpy_name}}{{end}} as {{jof_job}}, with these terms:</p>
+<table class="items"><tbody><tr><td>First day</td><td>{{fullDate .jof_start}}</td></tr><tr><td>Contract</td><td>{{jof_contract}}{{with .jof_end}} until {{fullDate .}}{{end}}</td></tr>{{with .jof_trial}}<tr><td>Trial period</td><td>Until {{fullDate .}}</td></tr>{{end}}{{with .jof_dep_fk}}<tr><td>Department</td><td>{{recordTitle "departments" .}}</td></tr>{{end}}{{with .jof_emp_manager_fk}}<tr><td>You report to</td><td>{{recordTitle "employees" .}}</td></tr>{{end}}<tr><td>Hours</td><td>{{plain .jof_hours}} a week</td></tr>{{if gt .jof_salary 0.0}}<tr><td>Salary before deductions</td><td>{{exact "jof_salary" .jof_salary}} a month</td></tr>{{end}}{{if gt .jof_wage 0.0}}<tr><td>Pay before deductions</td><td>{{exact "jof_wage" .jof_wage}} an hour</td></tr>{{end}}</tbody></table>
+{{with .jof_text}}<h3>What else we offer</h3><p class="address">{{.}}</p>{{end}}
+<p class="address">Please let us know by {{fullDate .jof_until}} whether you accept. We look forward to working with you.
+
+Kind regards{{with .jof_usr_fk}},
+{{recordTitle "users" .}}{{end}}</p>
+<section data-columns="1 1" class="parties bk-keep"><div><h2>For the company</h2><p class="address">
+
+Date and signature</p></div><div><h2>I accept this offer</h2><p class="address">
+
+Date and signature</p></div></section>
