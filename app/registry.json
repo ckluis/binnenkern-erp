@@ -14798,6 +14798,13 @@
         "type": "integer",
         "description": "Message this one stands under.",
         "optional": true
+      },
+      {
+        "name": "msg_rule",
+        "label": "Automation",
+        "type": "string",
+        "description": "Automation that wrote it. Without one, a person did.",
+        "optional": true
       }
     ]
   },
@@ -15272,6 +15279,125 @@
         "label": "Reasons",
         "type": "string",
         "description": "Why records were not done.",
+        "limit": 4000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "automations",
+    "table": "automation_aut",
+    "fields": [
+      {
+        "name": "aut_id",
+        "label": "Automation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "aut_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "aut_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the administrator calls it.",
+        "limit": 80
+      },
+      {
+        "name": "aut_on",
+        "label": "On",
+        "type": "boolean",
+        "description": "No while it is switched off."
+      },
+      {
+        "name": "aut_rule",
+        "label": "Rule",
+        "type": "string",
+        "description": "What starts it, which conditions count and what it does.",
+        "limit": 16000
+      },
+      {
+        "name": "aut_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Person who saved it last. Its messages carry this name.",
+        "optional": true
+      },
+      {
+        "name": "aut_since",
+        "label": "Since",
+        "type": "date",
+        "description": "Day it was switched on. Dates before then do not count.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "automation_runs",
+    "table": "automation_run_aur",
+    "fields": [
+      {
+        "name": "aur_id",
+        "label": "Automation run ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "aur_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "aur_aut_fk",
+        "label": "Automation",
+        "type": "integer",
+        "description": "Automation that ran."
+      },
+      {
+        "name": "aur_about",
+        "label": "Record",
+        "type": "string",
+        "description": "Record it ran for. Empty when it only adds something new.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "aur_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What became of it.",
+        "enum": [
+          "Waiting",
+          "Done",
+          "Skipped",
+          "Failed"
+        ]
+      },
+      {
+        "name": "aur_at",
+        "label": "At",
+        "type": "string",
+        "description": "UTC time of the last change.",
+        "limit": 40
+      },
+      {
+        "name": "aur_through",
+        "label": "Through",
+        "type": "string",
+        "description": "Automations that led to this run.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "aur_detail",
+        "label": "Detail",
+        "type": "string",
+        "description": "What it did, or why it could not.",
         "limit": 4000,
         "optional": true
       }
