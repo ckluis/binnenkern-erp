@@ -344,3 +344,208 @@ func TestCustomerPortal(t *testing.T) {
 	}
 	ann.do("GET", fmt.Sprintf("/portal/issues/%d", issue+1), 404)
 }
+
+// A customer orders from their own prices, sees the order at once, and people
+// here book it under the same rules as every other order.
+func TestCustomerOrders(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
+		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}}
+	if o.DatabaseURL != "" {
+		o.File, o.InitDatabase = "", true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	a.token = "admin"
+	staff := &browser{t: t, h: a.h, cookies: map[string]string{}, bearer: "sales"}
+	enter := func(name string, account int) (*customer, int) {
+		t.Helper()
+		login := strings.ToLower(name) + "@customer.example"
+		contact := a.add("contacts", fmt.Sprintf(`{"con_name":%q,"con_email":%q,"con_acc_fk":%d,"con_usr_owner_fk":2}`, name+" Test", login, account))
+		link := portalWays.FindStringSubmatch(staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite"))
+		c := &customer{t: t, h: a.h, cookies: map[string]string{}}
+		c.do("POST", "/portal/join", 200, "key", link[1], "password", "seven quiet harbour lamps")
+		c.do("POST", "/portal/login", 303, "login", login, "password", "seven quiet harbour lamps")
+		return c, contact
+	}
+	// Northwind has an agreement, and Harbor Foods pays another price.
+	ann, first := enter("Ann", 1)
+	bob, second := enter("Bob", 2)
+	secret := a.add("products", `{"prd_name":"Secret prototype","prd_code":"SECRET-1","prd_price":9999}`)
+
+	page := ann.do("GET", "/portal/orders/order", 200)
+	has(t, page, "Rugged tablet", "$985.00", "Temperature sensor", `name="i8"`)
+	without(t, page, "Secret prototype", "Control box", "Enterprise support", "$1,120.00")
+	page = bob.do("GET", "/portal/orders/order?q=tablet", 200)
+	has(t, page, "Rugged tablet")
+	without(t, page, "$985.00", "Temperature sensor", "Northwind")
+	without(t, ann.do("GET", "/portal/orders/order?q=SECRET", 200), "Secret prototype", "9,999")
+
+	hidden := regexp.MustCompile(`<input type="hidden" name="([^"]+)" value="([^"]*)"`)
+	check := func(c *customer, query string) []string {
+		t.Helper()
+		out := []string{"do", "order"}
+		page = c.do("GET", "/portal/orders/order?"+query, 200)
+		for _, m := range hidden.FindAllStringSubmatch(page, -1) {
+			out = append(out, m[1], m[2])
+		}
+		return out
+	}
+	// More of one thing costs less, by the same agreement.
+	form := check(ann, fmt.Sprintf("go=check&i8=120&i%d=1", secret))
+	has(t, page, "$940.00", "$112,800.00", "One product cannot be ordered here")
+	without(t, page, "Secret")
+	count := a.last("orders", "sor")
+	more := append(slices.Clone(form), "reference", "PO-1", "day", "2027-01-11", "text", "Before noon", "sor_acc_fk", "2", "sol_price", "1", "sor_status", "Released", "sor_con_ordered_fk", fmt.Sprint(second), "sor_ter_fk", "2")
+	ann.do("POST", "/portal/orders", 303, more...)
+	order := a.last("orders", "sor")
+	at := fmt.Sprintf("/portal/orders/%d", order)
+	if order != count+1 || ann.to != at+"?done=order" {
+		t.Fatal(order, count, ann.to)
+	}
+	x := a.row("orders", order)
+	if x["sor_acc_fk"] != 1.0 || x["sor_con_ordered_fk"] != float64(first) || x["sor_status"] != "Draft" || x["sor_subtotal"] != 112800.0 || x["sor_reference"] != "PO-1" || x["sor_wish"] != "Before noon" || x["sor_due"] != "2027-01-11" || x["sor_name"] != "Rugged tablet" || x["sor_ter_fk"] != 1.0 {
+		t.Fatal(x)
+	}
+	// The same page orders once.
+	ann.do("POST", "/portal/orders", 303, more...)
+	if a.last("orders", "sor") != order || ann.to != at+"?done=order" {
+		t.Fatal("ordered twice", ann.to)
+	}
+	page = ann.do("GET", ann.to, 200)
+	has(t, page, "Thank you for your order", "Waiting for our confirmation", "Before noon", "Withdraw the order")
+	without(t, page, at+"/pdf")
+	ann.do("GET", at+"/pdf", 404)
+	bob.do("GET", at, 404)
+	bob.do("POST", at, 404, "do", "withdraw_order", "version", "1")
+	without(t, bob.do("GET", fmt.Sprintf("/portal/orders/order?from=%d", order), 200), "$940.00", "Look at your order", "Before noon")
+	has(t, staff.do("GET", fmt.Sprintf("/orders/%d", order), 200), "in the portal by Ann Test", "Before noon")
+
+	// A page that shows an old price, or asks for something else, orders nothing.
+	form = check(ann, "go=check&i6=2")
+	ann.do("POST", "/portal/orders", 409, append(slices.Clone(form), "i8", "1")...)
+	a.do("PATCH", "/api/products/6", fmt.Sprintf(`{"prd_version":%v,"prd_price":155}`, a.row("products", 6)["prd_version"]), 200)
+	has(t, ann.do("POST", "/portal/orders", 409, form...), "changed in the meantime", "$155.00")
+	form = check(ann, "go=check&i6=2")
+	ann.do("POST", "/portal/orders", 422, append(slices.Clone(form), "day", "2020-01-01")...)
+	ann.do("POST", "/portal/orders", 422, append(slices.Clone(form), "day", "soon")...)
+	for _, bad := range []string{"-1", "1e9", "NaN", "Inf", "0.00001", "many", "1,000"} {
+		without(t, ann.do("GET", "/portal/orders/order?go=check&i6="+url.QueryEscape(bad), 200), "Send the order")
+		ann.do("POST", "/portal/orders", 422, "do", "order", "i6", bad)
+	}
+	ann.do("POST", "/portal/orders", 422, "do", "order", fmt.Sprintf("i%d", secret), "1")
+	without(t, ann.do("GET", "/portal/orders/order?go=check&i6u999=1", 200), "Send the order")
+	box := a.add("packings", `{"pun_prd_fk":8,"pun_name":"case","pun_size":10}`)
+	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/order?go=check&i8u%d=1", box), 200), "case", "$9,850.00")
+	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/order?go=check&i6u%d=1", box), 200), "cannot be ordered here now")
+	ann.do("POST", "/portal/orders", 404, "do", "message")
+	if a.last("orders", "sor") != order {
+		t.Fatal("something was ordered")
+	}
+
+	// The limit of the customer holds the order, as it does for every other one.
+	a.does("set_limit", "accounts", 1, `"acc_limit":1000`, 200)
+	a.does("book_order", "orders", order, "", 200)
+	a.does("release_order", "orders", order, "", 409)
+	page = ann.do("GET", at, 200)
+	has(t, page, "Confirmed", at+"/pdf")
+	without(t, page, "Withdraw the order", "limit", "hold")
+	ann.do("POST", at, 422, "do", "cancel_order", "version", fmt.Sprint(a.row("orders", order)["sor_version"]))
+	ann.do("POST", at, 409, "do", "withdraw_order", "version", fmt.Sprint(a.row("orders", order)["sor_version"]))
+	a.does("allow_order", "orders", order, `"sor_allowed_note":"Agreed"`, 200)
+	a.does("release_order", "orders", order, "", 200)
+
+	// Order 6 has a line that customers cannot order themselves.
+	form = check(ann, "from=6")
+	has(t, page, "Rugged tablet", "Onboarding cannot be ordered here")
+	ann.do("POST", "/portal/orders", 303, form...)
+	form = check(ann, "go=check&i8=1&i9=2")
+	ann.do("POST", "/portal/orders", 303, form...)
+	again := a.last("orders", "sor")
+	at = fmt.Sprintf("/portal/orders/%d", again)
+	if x = a.row("orders", again); x["sor_name"] != "Rugged tablet and 1 more" {
+		t.Fatal(x["sor_name"])
+	}
+	ann.do("POST", at, 303, "do", "withdraw_order", "version", "1")
+	has(t, ann.do("GET", at, 200), "Cancelled", "Order again")
+	// What people here draft stays inside.
+	draft := a.add("orders", `{"sor_name":"Not yet","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1}]}`)
+	ann.do("GET", fmt.Sprintf("/portal/orders/%d", draft), 404)
+	without(t, ann.do("GET", fmt.Sprintf("/portal/orders/order?from=%d", draft), 200), "Look at your order")
+}
+
+// Customers read what was published for them, and nothing else about it.
+func TestCustomerHelp(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"),
+		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
+	if o.DatabaseURL != "" {
+		o.File, o.InitDatabase = "", true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	a.token = "admin"
+	staff := &browser{t: t, h: a.h, cookies: map[string]string{}, bearer: "admin"}
+	contact := a.add("contacts", `{"con_name":"Ann Test","con_email":"ann@customer.example","con_acc_fk":1,"con_usr_owner_fk":2}`)
+	link := portalWays.FindStringSubmatch(staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite"))
+	ann := &customer{t: t, h: a.h, cookies: map[string]string{}}
+	ann.do("POST", "/portal/join", 200, "key", link[1], "password", "seven quiet harbour lamps")
+	ann.do("GET", "/portal/articles", 303)
+	ann.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
+
+	page := ann.do("GET", "/portal/articles", 200)
+	has(t, page, "A gateway loses its connection", "Devices", "Orders and delivery")
+	// One is for colleagues, and one was never published.
+	without(t, page, "Who may give a discount", "Plan a training", "Swap a label printer")
+	for _, id := range []int{6, 7, 8, 99} {
+		ann.do("GET", fmt.Sprintf("/portal/articles/%d", id), 404)
+	}
+	without(t, ann.do("GET", "/portal/articles?q=discount", 200), "Who may give")
+	has(t, ann.do("GET", "/portal/articles?like=the+gateway+lost+its+connection", 200), "A gateway loses its connection")
+
+	upload := func(about, name string) int {
+		t.Helper()
+		var b strings.Builder
+		b.WriteString("--x\r\nContent-Disposition: form-data; name=\"about\"\r\n\r\n" + about + "\r\n--x\r\nContent-Disposition: form-data; name=\"file\"; filename=\"" + name + "\"\r\nContent-Type: text/plain\r\n\r\nwords of " + name + "\r\n--x--\r\n")
+		r := httptest.NewRequest("POST", "http://localhost/api/attachments", strings.NewReader(b.String()))
+		r.Header.Set("Authorization", "Bearer admin")
+		r.Header.Set("Accept", "application/json")
+		r.Header.Set("Content-Type", "multipart/form-data; boundary=x")
+		w := httptest.NewRecorder()
+		a.h.ServeHTTP(w, r)
+		if w.Code >= 400 {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		return a.last("files", "fil")
+	}
+	write := func(what string) { t.Helper(); a.do("POST", "/api/texts", what, 200) }
+	id := a.add("articles", `{"art_name":"Clean the lens","art_outside":true}`)
+	about := fmt.Sprintf("articles/%d", id)
+	shown, other := upload(about, "shown.txt"), upload(about, "other.txt")
+	write(fmt.Sprintf(`{"about":%q,"steps":[{"key":"aaaaaa","text":"Ask @Priya Nair about SOR-1 or ART-1, not ART-7. **Soft** cloth <b>"},{"key":"bbbbbb","text":"SOR-2"},{"key":"cccccc","kind":"file","text":"%d"}]}`, about, shown))
+	at := fmt.Sprintf("/portal/articles/%d", id)
+	ann.do("GET", at, 404)
+	write(fmt.Sprintf(`{"about":%q,"do":"publish"}`, about))
+	write(fmt.Sprintf(`{"about":%q,"steps":[{"key":"dddddd","text":"A secret plan"}]}`, about))
+	page = ann.do("GET", at, 200)
+	has(t, page, "<strong>Soft</strong>", "&lt;b&gt;", "shown.txt", `<a href="/portal/articles/1">A gateway loses its connection</a>`, fmt.Sprintf("%s/file/%d", at, shown))
+	without(t, page, "secret plan", "other.txt", "bk-person", "bk-card", "bk-record", "Warehouse expansion", "Who may give", "/attachment/", `href="/orders`)
+	without(t, ann.do("GET", "/portal/articles?q=secret+plan", 200), "Clean the lens")
+	has(t, ann.do("GET", fmt.Sprintf("%s/file/%d", at, shown), 200), "words of shown.txt")
+	ann.do("GET", fmt.Sprintf("%s/file/%d", at, other), 404)
+	ann.do("GET", fmt.Sprintf("/portal/articles/1/file/%d", shown), 404)
+	ann.do("POST", at, 404, "do", "publish")
+	a.do("PATCH", "/api/"+about, fmt.Sprintf(`{"art_version":%v,"art_outside":false}`, a.row("articles", id)["art_version"]), 200)
+	ann.do("GET", at, 404)
+	ann.do("GET", fmt.Sprintf("%s/file/%d", at, shown), 404)
+}

@@ -5697,6 +5697,8 @@ action void_invoice needs inv_used eq 0
 action win_deal needs opp_stage not closedWon closedLost
 action withdraw_leave needs lea_status eq Asked Approved
 action withdraw_offer needs emp_status eq Joining
+action withdraw_order needs sor_status eq Draft
+action withdraw_order needs sor_con_ordered_fk present
 state adu_status goes from  to Posted
 state adu_status changes only through actions
 state adu_status starts only through a workflow
@@ -6344,8 +6346,10 @@ state sor_status freezes sor_ter_fk
 state sor_status freezes sor_txc_fk
 state sor_status freezes sor_prj_fk
 state sor_status freezes sor_prl_fk
+state sor_status freezes sor_con_ordered_fk
+state sor_status freezes sor_wish
 state sor_status reaches Booked through "book_order"
-state sor_status reaches Cancelled through "cancel_order"
+state sor_status reaches Cancelled through ["cancel_order","withdraw_order"]
 state sor_status reaches Closed through "close_order"
 state sor_status reaches Delivered through "deliver_order"
 state sor_status reaches Released through "release_order"
@@ -6520,6 +6524,7 @@ portal shows sor_reference
 portal shows sor_subtotal
 portal shows sor_tax
 portal shows sor_ter_fk
+portal shows sor_wish
 portal shows sol_amount
 portal shows sol_delivered
 portal shows sol_discount
@@ -6528,6 +6533,17 @@ portal shows sol_price
 portal shows sol_quantity
 portal shows sol_unit
 portal prints orders
+portal shows orders in ordered_here [{"Field":"sor_con_ordered_fk","Op":"present","Values":null}]
+portal orders products in orderable [{"Field":"prd_outside","Op":"eq","Values":["true"]}] with {"sor_due":"{day}","sor_name":"{items}","sor_reference":"{reference}","sor_wish":"{text}"}
+portal shows prd_code
+portal shows sol_amount
+portal shows sol_amount
+portal shows sol_discount
+portal shows sol_name
+portal shows sol_price
+portal shows sol_quantity
+portal shows sol_unit
+portal runs withdraw_order with null and null
 portal shows deliveries by dlv_acc_fk in sent_out [{"Field":"dlv_status","Op":"eq","Values":["Delivered"]}]
 portal shows dlv_carrier
 portal shows dlv_date
@@ -6578,6 +6594,7 @@ portal shows iss_sor_fk
 portal shows iss_type
 portal takes messages about issues
 portal makes issues with {"iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}
+portal shows the published texts of articles in customers [{"Field":"art_live","Op":"present","Values":null},{"Field":"art_archived","Op":"eq","Values":["false"]},{"Field":"art_outside","Op":"eq","Values":["true"]}]
 portal shows the statement receivable
 everybody makes leads with the form contact and {"led_company":"{company}","led_email":"{address}","led_need":"{text}","led_person":"{name}","led_phone":"{phone}","led_source":"Website","led_usr_owner_fk":1}
 everybody makes issues with the form support and {"iss_address":"{address}","iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}

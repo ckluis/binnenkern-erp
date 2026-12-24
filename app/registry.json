@@ -2368,6 +2368,13 @@
         "once": true
       },
       {
+        "name": "prd_outside",
+        "type": "boolean",
+        "label": "Customers can order it",
+        "description": "Shown in the customer portal with the price of each customer. Other products cannot be ordered there.",
+        "default": false
+      },
+      {
         "name": "prd_unit",
         "label": "Sold by",
         "type": "string",
@@ -4060,6 +4067,24 @@
         "description": "Purchase order number of the customer.",
         "limit": 64,
         "optional": true
+      },
+      {
+        "name": "sor_con_ordered_fk",
+        "type": "integer",
+        "label": "Ordered by",
+        "description": "Person at the customer who sent the order from the portal.",
+        "optional": true,
+        "agrees": {
+          "sor_acc_fk": "con_acc_fk"
+        }
+      },
+      {
+        "name": "sor_wish",
+        "type": "string",
+        "label": "Message from the customer",
+        "description": "What the customer wrote with the order.",
+        "optional": true,
+        "limit": 1000
       },
       {
         "name": "sor_address",
@@ -30055,7 +30080,7 @@
         "name": "art_outside",
         "label": "For customers",
         "type": "boolean",
-        "description": "Support may send this article to customers.",
+        "description": "Customers read this article in their portal once it is published, and support may send it.",
         "default": false
       },
       {

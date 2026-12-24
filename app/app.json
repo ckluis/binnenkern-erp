@@ -1507,6 +1507,25 @@
             "0"
           ]
         }
+      ],
+      "ordered_here": [
+        {
+          "Field": "sor_con_ordered_fk",
+          "Op": "present"
+        }
+      ],
+      "from_portal": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "sor_con_ordered_fk",
+          "Op": "present"
+        }
       ]
     },
     "invoices": {
@@ -2778,6 +2797,15 @@
       "counter": [
         {
           "Field": "prd_counter",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "orderable": [
+        {
+          "Field": "prd_outside",
           "Op": "eq",
           "Values": [
             "true"
@@ -9222,6 +9250,20 @@
       ]
     },
     {
+      "Title": "Withdraw an order from the portal",
+      "Terms": [
+        "withdraw an order",
+        "customer takes back an order",
+        "withdraw_order"
+      ],
+      "Tool": "act_withdraw_order",
+      "Answer": "A customer can take back an order that they sent from the portal, until somebody here confirms it. Then it is cancelled.",
+      "Link": "/orders",
+      "Fields": [
+        "sor_status"
+      ]
+    },
+    {
       "Title": "Void an invoice",
       "Terms": [
         "void an invoice",
@@ -15420,6 +15462,15 @@
         "sor_status": "Cancelled"
       },
       "Batch": true
+    },
+    "withdraw_order": {
+      "Label": "Withdraw order",
+      "Description": "Take back an order that a customer sent from the portal, before anybody confirmed it.",
+      "Resource": "orders",
+      "Scope": "from_portal",
+      "Set": {
+        "sor_status": "Cancelled"
+      }
     },
     "collect_invoice": {
       "Label": "Record payment",
@@ -30108,6 +30159,12 @@
       "expect": "available",
       "tool": "act_cancel_order"
     },
+    "withdraw_order": {
+      "question": "Withdraw an order from the portal",
+      "role": "admin",
+      "expect": "available",
+      "tool": "act_withdraw_order"
+    },
     "cancel_purchase": {
       "question": "Cancel a purchase",
       "role": "buyer",
@@ -32098,6 +32155,7 @@
       "State": "sor_status",
       "Value": "sor_amount",
       "Views": [
+        "from_portal",
         "draft",
         "booked",
         "held",
@@ -32353,7 +32411,8 @@
         "stocked",
         "low",
         "tracked",
-        "held"
+        "held",
+        "orderable"
       ],
       "List": [
         "prd_name",
@@ -32392,7 +32451,8 @@
         "prd_reorder",
         "prd_lot",
         "prd_sup_fk",
-        "prd_days"
+        "prd_days",
+        "prd_outside"
       ],
       "Short": [
         "prd_name",
@@ -36063,7 +36123,10 @@
         "Booked": "book_order",
         "Released": "release_order",
         "Delivered": "deliver_order",
-        "Cancelled": "cancel_order",
+        "Cancelled": [
+          "cancel_order",
+          "withdraw_order"
+        ],
         "Closed": "close_order"
       },
       "ActionOnly": true,
@@ -36081,7 +36144,9 @@
         "sor_ter_fk",
         "sor_txc_fk",
         "sor_prj_fk",
-        "sor_prl_fk"
+        "sor_prl_fk",
+        "sor_con_ordered_fk",
+        "sor_wish"
       ]
     },
     "inv_status": {
@@ -40776,7 +40841,7 @@
         "Actions": [
           "book_order"
         ],
-        "Detail": "sor_acc_fk"
+        "Detail": "sor_acc_fk sor_con_ordered_fk"
       },
       {
         "Name": "orders_to_release",
@@ -42809,9 +42874,13 @@
         "Party": "sor_acc_fk",
         "Label": "Orders",
         "One": "Order",
-        "Text": "An order appears here once we have confirmed it.",
+        "Text": "An order appears here as soon as you send it, or once we have confirmed it.",
         "Scope": "placed",
         "Views": [
+          {
+            "Label": "Not confirmed yet",
+            "Scope": "from_portal"
+          },
           {
             "Label": "Under way",
             "Scope": "under_way"
@@ -42832,7 +42901,8 @@
           "sor_due",
           "sor_reference",
           "sor_ter_fk",
-          "sor_address"
+          "sor_address",
+          "sor_wish"
         ],
         "Names": {
           "sor_booked": "Ordered",
@@ -42841,10 +42911,16 @@
           "sor_tax": "Tax",
           "sol_name": "Item",
           "sol_unit": "Unit",
-          "sol_delivered": "Delivered"
+          "sol_delivered": "Delivered",
+          "sor_wish": "Your message",
+          "sol_quantity": "Quantity",
+          "prd_code": "Code"
         },
         "State": "sor_status",
         "States": {
+          "Draft": {
+            "Label": "Waiting for our confirmation"
+          },
           "Booked": {
             "Label": "Confirmed"
           },
@@ -42857,6 +42933,10 @@
           },
           "Closed": {
             "Label": "Closed",
+            "Tone": "off"
+          },
+          "Cancelled": {
+            "Label": "Cancelled",
             "Tone": "off"
           }
         },
@@ -42886,7 +42966,71 @@
         "Links": [
           "sor_quo_fk"
         ],
-        "Print": true
+        "Print": true,
+        "Actions": [
+          {
+            "Action": "withdraw_order",
+            "Label": "Withdraw the order",
+            "Text": "We have not confirmed it yet, so you can still take it back.",
+            "Done": "The order is withdrawn.",
+            "Quiet": true
+          }
+        ],
+        "Shop": {
+          "Title": "Order products",
+          "Text": "These are your prices, without tax.",
+          "Button": "Send the order",
+          "Done": "Thank you for your order. We look at it and confirm it here.",
+          "Values": {
+            "sor_name": "{items}",
+            "sor_reference": "{reference}",
+            "sor_due": "{day}",
+            "sor_wish": "{text}"
+          },
+          "Inputs": [
+            {
+              "Name": "reference",
+              "Label": "Your order number",
+              "Hint": "We put it on the delivery note and the invoice.",
+              "Optional": true,
+              "Limit": 64
+            },
+            {
+              "Name": "day",
+              "Label": "When do you need it?",
+              "Hint": "We confirm the day.",
+              "Kind": "date",
+              "Optional": true
+            },
+            {
+              "Name": "text",
+              "Label": "Message",
+              "Kind": "long",
+              "Optional": true,
+              "Limit": 1000
+            }
+          ],
+          "Placed": "ordered_here",
+          "Contact": "sor_con_ordered_fk",
+          "Item": "sol_prd_fk",
+          "Scope": "orderable",
+          "Fields": [
+            "prd_code"
+          ],
+          "Quantity": "sol_quantity",
+          "Unit": "sol_pun_fk",
+          "Per": "sol_unit",
+          "Price": "sol_amount",
+          "Columns": [
+            "sol_name",
+            "sol_quantity",
+            "sol_unit",
+            "sol_price",
+            "sol_discount",
+            "sol_amount"
+          ],
+          "Again": "Order again"
+        }
       },
       {
         "Resource": "deliveries",
@@ -43182,6 +43326,14 @@
       "Label": "Statement",
       "Text": "Everything we invoiced, and what you paid.",
       "Print": true
+    },
+    "Help": {
+      "Resource": "articles",
+      "Label": "Help",
+      "Text": "Answers to what customers ask us most.",
+      "Scope": "customers",
+      "Topic": "art_atp_fk",
+      "Note": "atp_note"
     },
     "Forms": {
       "contact": {
