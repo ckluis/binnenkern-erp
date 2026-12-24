@@ -10,6 +10,7 @@
 {{if may "open" "calendar"}}<a href="/calendar">{{template "icon-calendar"}}{{tr "Calendar" "Calendar"}}</a>{{end}}
 {{if may "open" "channels"}}<a href="/channels">{{template "icon-chat"}}{{tr "Messages" "Messages"}}{{with unread}}<b data-region="chat-count" data-watch="messages" title="{{if .forMe}}For you{{else}}Channels with something new{{end}}" {{if not .forMe}}data-calm{{end}}>{{with or .forMe .rooms}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "documents"}}<a href="/documents">{{template "icon-note"}}{{tr "Documents" "Documents"}}</a>{{end}}
+{{if may "open" "canvases"}}<a href="/canvases">{{template "icon-canvas"}}{{tr "Canvases" "Canvases"}}</a>{{end}}
 {{if may "open" "articles"}}<a href="/articles">{{template "icon-book"}}{{tr "Knowledge base" "Knowledge base"}}</a>{{end}}</div>
 {{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast") (may "open" "territories") (may "open" "campaigns")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
 {{if may "open" "today"}}<a href="/today">{{template "icon-check"}}{{tr "My day" "My day"}}</a>{{end}}

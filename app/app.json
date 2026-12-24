@@ -8846,6 +8846,49 @@
         }
       ]
     },
+    "canvases": {
+      "current": [
+        {
+          "Field": "cvs_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "cvs_template",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "templates": [
+        {
+          "Field": "cvs_template",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "cvs_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "archive": [
+        {
+          "Field": "cvs_archived",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
     "articles": {
       "published": [
         {
@@ -14719,6 +14762,54 @@
       "Resource": "folders",
       "Answer": "Make a private folder in Documents and add the people who may open it. What is in it is not found by anybody else.",
       "Link": "/documents"
+    },
+    {
+      "Title": "Draw together on a canvas",
+      "Terms": [
+        "canvas",
+        "whiteboard",
+        "sticky notes",
+        "draw a diagram",
+        "mind map",
+        "flow chart"
+      ],
+      "Resource": "canvases",
+      "Answer": "Open Canvases and choose New canvas. Press N for a note, R for a box, F for a frame, and drag from the dots of one piece to another for a line. Colleagues draw on it at the same time, and it is saved by itself.",
+      "Link": "/canvases"
+    },
+    {
+      "Title": "Put a record on a canvas",
+      "Terms": [
+        "card on a canvas",
+        "customer on a canvas",
+        "order on a canvas",
+        "tasks on a canvas"
+      ],
+      "Resource": "canvases",
+      "Answer": "Press C on the canvas and type a name or number. The card stays up to date with the record. Whoever may not open the record sees only its number.",
+      "Link": "/canvases"
+    },
+    {
+      "Title": "Make a task from a note",
+      "Terms": [
+        "note to task",
+        "turn a note into a task",
+        "tasks from a workshop"
+      ],
+      "Resource": "canvases",
+      "Answer": "Choose the note on the canvas, then Turn into and Task. The first line becomes the name of the task, and its card takes the place of the note.",
+      "Link": "/canvases"
+    },
+    {
+      "Title": "Draw about a customer or a project",
+      "Terms": [
+        "canvas on a customer",
+        "canvas for a project",
+        "account map"
+      ],
+      "Resource": "canvases",
+      "Answer": "Open the customer or the project and choose + Canvas beside it. Everybody who can open that record opens the canvas, and nobody else.",
+      "Link": "/canvases?scope=records"
     },
     {
       "Title": "Answer an email",
@@ -38040,6 +38131,38 @@
         "doc_start"
       ]
     },
+    "canvases": {
+      "Title": "cvs_name",
+      "List": [
+        "cvs_name",
+        "cvs_fld_fk",
+        "cvs_usr_owner_fk"
+      ],
+      "Views": [
+        "current",
+        "templates",
+        "archive"
+      ],
+      "Inline": [
+        "cvs_name",
+        "cvs_fld_fk",
+        "cvs_usr_owner_fk"
+      ],
+      "Short": [
+        "cvs_name",
+        "cvs_fld_fk",
+        "cvs_about"
+      ],
+      "Quick": [
+        "cvs_name"
+      ],
+      "Later": [
+        "cvs_archived",
+        "cvs_template",
+        "cvs_changed",
+        "cvs_usr_last_fk"
+      ]
+    },
     "article_topics": {
       "Title": "atp_name",
       "List": [
@@ -45083,6 +45206,7 @@
       "quote_requests": "rfq_usr_fk",
       "initiatives": "ini_usr_owner_fk",
       "documents": "doc_usr_owner_fk",
+      "canvases": "cvs_usr_owner_fk",
       "articles": "art_usr_owner_fk",
       "openings": "jop_usr_fk",
       "applicants": "cnd_usr_fk",
@@ -47075,6 +47199,7 @@
       "folders",
       "folder_members",
       "documents",
+      "canvases",
       "article_topics",
       "articles",
       "mailboxes",
@@ -47247,6 +47372,7 @@
       "teams",
       "cycles",
       "documents",
+      "canvases",
       "articles",
       "calendar",
       "meetings",
@@ -47264,6 +47390,7 @@
       "channels",
       "tasks",
       "documents",
+      "canvases",
       "folders",
       "folder_members",
       "article_votes",
@@ -47277,6 +47404,7 @@
       "channels",
       "tasks",
       "documents",
+      "canvases",
       "folders",
       "folder_members",
       "article_votes",
@@ -47908,7 +48036,8 @@
       "Who": "flm_usr_fk",
       "Active": "flm_active",
       "Records": {
-        "documents": "doc_fld_fk"
+        "documents": "doc_fld_fk",
+        "canvases": "cvs_fld_fk"
       },
       "Creator": true
     },
@@ -48564,8 +48693,36 @@
       "Text": "edi_text"
     }
   },
+  "Canvas": {
+    "On": {
+      "canvases": {
+        "At": "cvs_changed",
+        "By": "cvs_usr_last_fk",
+        "Copy": "cvs_cvs_from_fk"
+      }
+    },
+    "Pieces": {
+      "Resource": "pieces",
+      "About": "pie_about",
+      "Key": "pie_key",
+      "Kind": "pie_kind",
+      "Text": "pie_text",
+      "X": "pie_x",
+      "Y": "pie_y",
+      "Width": "pie_width",
+      "Height": "pie_height",
+      "Color": "pie_color",
+      "Record": "pie_record",
+      "From": "pie_from",
+      "To": "pie_to",
+      "Place": "pie_place",
+      "Author": "pie_usr_fk",
+      "At": "pie_at"
+    }
+  },
   "Tied": {
-    "documents": "doc_about"
+    "documents": "doc_about",
+    "canvases": "cvs_about"
   },
   "Keepers": {
     "channels": {

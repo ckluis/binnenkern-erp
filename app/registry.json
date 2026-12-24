@@ -31245,6 +31245,232 @@
     ]
   },
   {
+    "route": "canvases",
+    "table": "canvas_cvs",
+    "fields": [
+      {
+        "name": "cvs_id",
+        "label": "Canvas ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cvs_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cvs_name",
+        "label": "Title",
+        "type": "string",
+        "description": "What the canvas is about.",
+        "limit": 160,
+        "default": "Untitled"
+      },
+      {
+        "name": "cvs_fld_fk",
+        "label": "Folder",
+        "type": "integer",
+        "description": "Where the canvas is kept. Everybody opens what is in no private folder.",
+        "optional": true
+      },
+      {
+        "name": "cvs_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record the canvas is about. Only people who can open that record open the canvas.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "cvs_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who looks after the canvas.",
+        "default": "$me",
+        "key": "owner"
+      },
+      {
+        "name": "cvs_template",
+        "label": "Template",
+        "type": "boolean",
+        "description": "New canvases can start with what is on this one.",
+        "default": false
+      },
+      {
+        "name": "cvs_archived",
+        "label": "Archived",
+        "type": "boolean",
+        "description": "Kept, and out of the way.",
+        "default": false
+      },
+      {
+        "name": "cvs_cvs_from_fk",
+        "label": "Started from",
+        "type": "integer",
+        "description": "Canvas this one began as a copy of.",
+        "optional": true
+      },
+      {
+        "name": "cvs_changed",
+        "label": "Changed at",
+        "type": "string",
+        "description": "UTC time somebody last drew on it.",
+        "optional": true
+      },
+      {
+        "name": "cvs_usr_last_fk",
+        "label": "Changed by",
+        "type": "integer",
+        "description": "Person who last drew on it.",
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "pieces",
+    "table": "piece_pie",
+    "fields": [
+      {
+        "name": "pie_id",
+        "label": "Piece ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pie_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pie_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record on whose canvas the piece is.",
+        "any": true
+      },
+      {
+        "name": "pie_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Name of the piece within its canvas.",
+        "limit": 20
+      },
+      {
+        "name": "pie_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What the piece is.",
+        "enum": [
+          "note",
+          "text",
+          "box",
+          "oval",
+          "frame",
+          "line",
+          "record",
+          "file"
+        ]
+      },
+      {
+        "name": "pie_text",
+        "label": "Text",
+        "type": "string",
+        "description": "What was written, with a few marks.",
+        "limit": 4000,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        },
+        "optional": true
+      },
+      {
+        "name": "pie_x",
+        "label": "Left",
+        "type": "integer",
+        "description": "Distance from the middle of the canvas to the left side."
+      },
+      {
+        "name": "pie_y",
+        "label": "Top",
+        "type": "integer",
+        "description": "Distance from the middle of the canvas to the upper side."
+      },
+      {
+        "name": "pie_width",
+        "label": "Width",
+        "type": "integer",
+        "description": "How wide the piece is."
+      },
+      {
+        "name": "pie_height",
+        "label": "Height",
+        "type": "integer",
+        "description": "How high the piece is."
+      },
+      {
+        "name": "pie_color",
+        "label": "Color",
+        "type": "string",
+        "description": "Color of the piece.",
+        "enum": [
+          "yellow",
+          "orange",
+          "pink",
+          "violet",
+          "blue",
+          "green",
+          "white"
+        ]
+      },
+      {
+        "name": "pie_record",
+        "label": "Card of",
+        "type": "string",
+        "description": "Record that a card shows.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "pie_from",
+        "label": "From",
+        "type": "string",
+        "description": "Key of the piece where a line starts.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "pie_to",
+        "label": "To",
+        "type": "string",
+        "description": "Key of the piece where a line ends.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "pie_place",
+        "label": "Place",
+        "type": "number",
+        "description": "Order from the back to the front."
+      },
+      {
+        "name": "pie_usr_fk",
+        "label": "Changed by",
+        "type": "integer",
+        "description": "Person who last changed the piece."
+      },
+      {
+        "name": "pie_at",
+        "label": "Changed at",
+        "type": "string",
+        "description": "UTC time of the last change."
+      }
+    ]
+  },
+  {
     "route": "article_topics",
     "table": "article_topic_atp",
     "fields": [
