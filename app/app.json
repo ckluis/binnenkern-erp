@@ -642,6 +642,9 @@
     },
     "packages": {
       "": "-pkg_id"
+    },
+    "pay_hours": {
+      "": "-phr_week"
     }
   },
   "FeedbackWorkflows": {
@@ -3956,6 +3959,13 @@
             "Paid",
             "Credited"
           ]
+        },
+        {
+          "Field": "tim_sheet",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
         }
       ],
       "invoiced": [
@@ -3980,6 +3990,39 @@
         }
       ],
       "unapproved": [
+        {
+          "Field": "tim_sheet",
+          "Op": "not",
+          "Values": [
+            "Approved"
+          ]
+        }
+      ],
+      "to_approve": [
+        {
+          "Field": "tim_billable",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tim_value",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tim_invoiced",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
         {
           "Field": "tim_sheet",
           "Op": "not",
@@ -6905,6 +6948,124 @@
             "weekStart"
           ]
         }
+      ],
+      "returnable": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Handed in",
+            "Approved"
+          ]
+        },
+        {
+          "Field": "tms_invoiced",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tms_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "sent_back": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "tms_answer",
+          "Op": "present"
+        }
+      ],
+      "to_hand_in": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "tms_due",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tms_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "tms_answer",
+          "Op": "missing"
+        }
+      ],
+      "to_pay": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "tms_contract",
+          "Op": "eq",
+          "Values": [
+            "Hourly"
+          ]
+        },
+        {
+          "Field": "tms_hours",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "tms_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "unpaid_open": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Handed in"
+          ]
+        },
+        {
+          "Field": "tms_contract",
+          "Op": "eq",
+          "Values": [
+            "Hourly"
+          ]
+        },
+        {
+          "Field": "tms_hours",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "expense_categories": {
@@ -8718,6 +8879,43 @@
           "Op": "eq",
           "Values": [
             "true"
+          ]
+        }
+      ]
+    },
+    "pay_hours": {
+      "counted": [
+        {
+          "Field": "phr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Approved",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "phr_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "final": [
+        {
+          "Field": "phr_status",
+          "Op": "eq",
+          "Values": [
+            "Approved",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "phr_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
           ]
         }
       ]
@@ -12644,7 +12842,7 @@
         "approve timesheet"
       ],
       "Tool": "act_approve_hours",
-      "Answer": "The manager of the person approves the hours of a week. They cannot change after that.",
+      "Answer": "The manager of the person approves the hours of a week, one by one or several weeks at once. They cannot change after that. Only approved hours can go on an invoice or a payslip.",
       "Link": "/timesheets?scope=handed_in",
       "Fields": [
         "tms_status"
@@ -12658,7 +12856,7 @@
         "reject timesheet"
       ],
       "Tool": "act_return_hours",
-      "Answer": "Choose Send back and say what to change. The person can edit the hours again.",
+      "Answer": "Choose Send back and say what to change. The person finds the week in the inbox and can edit the hours again. This is not possible while hours of the week are on an invoice or a payslip. Cancel the draft first.",
       "Link": "/timesheets?scope=handed_in",
       "Fields": [
         "tms_answer"
@@ -14512,6 +14710,37 @@
         "bkp_word",
         "bkp_length",
         "bkp_notice"
+      ]
+    },
+    {
+      "Title": "Hours that are not on the invoice",
+      "Terms": [
+        "hours are missing on the invoice",
+        "waits for approval",
+        "unapproved hours",
+        "why can I not invoice these hours"
+      ],
+      "Answer": "An invoice only takes hours of weeks that a manager approved. The project shows how much waits for approval. Approve the timesheets, then draft the invoice again.",
+      "Link": "/time?scope=to_approve",
+      "Fields": [
+        "prj_waiting",
+        "iss_waiting_hours"
+      ]
+    },
+    {
+      "Title": "Pay somebody by the hour",
+      "Terms": [
+        "hourly wage",
+        "hourly employee",
+        "pay per hour",
+        "pay hours from timesheets",
+        "freelancer pay"
+      ],
+      "Answer": "Give the employee an Hourly contract before the first week, and a salary with a pay per hour. Make the payslips then takes every approved week that no payslip has paid. Hours that are approved later go along with the next pay run.",
+      "Link": "/salaries",
+      "Fields": [
+        "sal_wage",
+        "psl_worked"
       ]
     }
   ],
@@ -17586,7 +17815,7 @@
     },
     "bill_project": {
       "Label": "Draft invoice",
-      "Description": "Draft an invoice for hours up to a day, purchases to pass on and finished tasks with an amount. Each is billed once. Cancel the draft to take them back.",
+      "Description": "Draft an invoice for approved hours up to a day, purchases to pass on and finished tasks with an amount. Each is billed once. Cancel the draft to take them back.",
       "Resource": "projects",
       "Scope": "to_invoice",
       "Inputs": [
@@ -17825,7 +18054,7 @@
     },
     "bill_issue": {
       "Label": "Draft invoice",
-      "Description": "Draft an invoice for the hours up to a day. Each hour is billed once. Cancel the draft to take them back.",
+      "Description": "Draft an invoice for the approved hours up to a day. Each hour is billed once. Cancel the draft to take them back.",
       "Resource": "issues",
       "Scope": "to_invoice",
       "Inputs": [
@@ -19539,7 +19768,7 @@
     },
     "approve_hours": {
       "Label": "Approve",
-      "Description": "Accept these hours as they are.",
+      "Description": "Accept these hours as they are. From then on they count for invoices and payslips.",
       "Resource": "timesheets",
       "Scope": "handed_in",
       "Above": {
@@ -19552,13 +19781,14 @@
         "tms_status": "Approved",
         "tms_usr_by_fk": "$me",
         "tms_approved": "$today"
-      }
+      },
+      "Batch": true
     },
     "return_hours": {
       "Label": "Send back",
-      "Description": "Open the hours again, and say what to change.",
+      "Description": "Open the hours again, and say what to change. Hours that are on an invoice or a payslip stay as they are.",
       "Resource": "timesheets",
-      "Scope": "fixed",
+      "Scope": "returnable",
       "Above": {
         "Person": "tms_usr_fk",
         "Also": [
@@ -22299,6 +22529,7 @@
           "prj_billed",
           "prj_drafted",
           "prj_ready",
+          "prj_waiting",
           "prj_margin",
           "prj_income",
           "prj_forecast",
@@ -22647,6 +22878,7 @@
           "prj_billed",
           "prj_drafted",
           "prj_ready",
+          "prj_waiting",
           "prj_margin",
           "prj_income",
           "prj_forecast",
@@ -23659,6 +23891,7 @@
         "salaries",
         "pay_runs",
         "payslips",
+        "pay_hours",
         "teams",
         "team_members",
         "states",
@@ -23795,6 +24028,7 @@
           "prj_billed",
           "prj_drafted",
           "prj_ready",
+          "prj_waiting",
           "prj_margin",
           "prj_income",
           "prj_forecast",
@@ -28646,6 +28880,21 @@
               "psl_emp_fk": "$emp_id"
             }
           }
+        },
+        {
+          "Create": {
+            "Create": "pay_hours",
+            "Each": "timesheets",
+            "Scope": "to_pay",
+            "Until": {
+              "tms_week": "pyr_until"
+            },
+            "Values": {
+              "phr_tms_fk": "$tms_id",
+              "phr_pyr_fk": "$pyr_id",
+              "phr_emp_fk": "$tms_emp_fk"
+            }
+          }
         }
       ]
     },
@@ -30179,6 +30428,54 @@
           "Of": "$pck_sor_fk",
           "Set": {
             "sor_pck_fk": null
+          }
+        }
+      ]
+    },
+    "redo_payslip_hours": {
+      "Resource": "payslips",
+      "On": "redo_payslip",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "pay_hours",
+            "Each": "timesheets",
+            "Scope": "to_pay",
+            "Until": {
+              "tms_week": "psl_until"
+            },
+            "Match": {
+              "tms_emp_fk": "$psl_emp_fk"
+            },
+            "Values": {
+              "phr_tms_fk": "$tms_id",
+              "phr_pyr_fk": "$psl_pyr_fk",
+              "phr_emp_fk": "$tms_emp_fk"
+            }
+          }
+        }
+      ]
+    },
+    "add_payslip_hours": {
+      "Resource": "pay_runs",
+      "On": "add_payslip",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "pay_hours",
+            "Each": "timesheets",
+            "Scope": "to_pay",
+            "Until": {
+              "tms_week": "pyr_until"
+            },
+            "Match": {
+              "tms_emp_fk": "$new.payslips.psl_emp_fk"
+            },
+            "Values": {
+              "phr_tms_fk": "$tms_id",
+              "phr_pyr_fk": "$pyr_id",
+              "phr_emp_fk": "$tms_emp_fk"
+            }
           }
         }
       ]
@@ -33595,6 +33892,7 @@
       "Value": "tim_hours",
       "Views": [
         "week",
+        "to_approve",
         "to_invoice",
         "invoiced",
         "not_billed"
@@ -34951,6 +35249,7 @@
         "sal_emp_fk",
         "sal_from",
         "sal_amount",
+        "sal_wage",
         "sal_hours",
         "sal_note"
       ],
@@ -34958,6 +35257,7 @@
         "sal_emp_fk",
         "sal_from",
         "sal_amount",
+        "sal_wage",
         "sal_hours",
         "sal_note"
       ]
@@ -36320,6 +36620,17 @@
       "Columns": [
         "mep_usr_fk",
         "mep_con_fk"
+      ]
+    },
+    "pay_hours": {
+      "Title": "phr_name",
+      "Value": "phr_hours",
+      "List": [
+        "phr_emp_fk",
+        "phr_week",
+        "phr_hours",
+        "phr_psl_fk",
+        "phr_status"
       ]
     }
   },
@@ -39005,6 +39316,13 @@
         "pac_code": "base",
         "pac_rule": "salary * share",
         "pac_place": 10
+      },
+      {
+        "pac_id": 90,
+        "pac_name": "Hours worked",
+        "pac_code": "hours_worked",
+        "pac_rule": "worked * wage",
+        "pac_place": 15
       }
     ],
     "tenders": [
@@ -40668,6 +40986,7 @@
         "sal_emp_fk",
         "sal_from",
         "sal_amount",
+        "sal_wage",
         "sal_hours",
         "sal_note"
       ],
@@ -41880,13 +42199,25 @@
         "Name": "hours_to_hand_in",
         "Label": "Hours to hand in",
         "Resource": "timesheets",
-        "Scope": "late",
+        "Scope": "to_hand_in",
         "Actions": [
           "hand_in_hours"
         ],
         "Owner": "tms_usr_fk",
         "Due": "tms_until",
         "Detail": "tms_hours"
+      },
+      {
+        "Name": "hours_sent_back",
+        "Label": "Hours sent back",
+        "Resource": "timesheets",
+        "Scope": "sent_back",
+        "Actions": [
+          "hand_in_hours"
+        ],
+        "Owner": "tms_usr_fk",
+        "Due": "tms_until",
+        "Detail": "tms_answer"
       },
       {
         "Name": "hours_to_approve",
@@ -44535,7 +44866,9 @@
       "Names": {
         "salary": "psl_salary",
         "hours": "psl_hours",
-        "share": "psl_share"
+        "share": "psl_share",
+        "wage": "psl_wage",
+        "worked": "psl_worked"
       },
       "Totals": {
         "gross": "earnings",
@@ -44624,6 +44957,11 @@
       "tasks": {
         "Field": "tsk_usr_asked_fk",
         "Reach": "self"
+      },
+      "pay_hours": {
+        "Field": "phr_emp_fk",
+        "Reach": "self",
+        "Scope": "final"
       }
     },
     "Hidden": {
@@ -44705,6 +45043,9 @@
         "tsk_handoff",
         "tsk_usr_success_fk",
         "tsk_acceptedAt"
+      ],
+      "timesheets": [
+        "tms_contract"
       ]
     },
     "Pages": [

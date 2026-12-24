@@ -206,6 +206,81 @@ func TestTimesheets(t *testing.T) {
 	has(t, a.get("/timesheets/"+week), "What was done", "By day")
 }
 
+// Somebody paid by the hour gets the approved weeks, each of them once.
+func TestPaidHours(t *testing.T) {
+	apart(t)
+	a := openPeople(t)
+	a.token = "admin"
+	who := a.made("users", "usr", `{"usr_name":"Ada Novak"}`)
+	a.token = "people"
+	id := a.made("employees", "emp", `{"emp_name":"Ada Novak","emp_status":"Joining","emp_usr_fk":`+who+`,"emp_emp_manager_fk":2,"emp_start":"2026-11-30","emp_contract":"Hourly","emp_hours":16,"emp_writes":true}`)
+	a.perform("start_employee", "employees", id, "", 200)
+	a.made("salaries", "sal", `{"sal_emp_fk":`+id+`,"sal_from":"2026-11-30","sal_wage":25}`)
+	a.token = "admin"
+	hours := func(day, n string) string {
+		a.made("time", "tim", `{"tim_usr_fk":`+who+`,"tim_prj_fk":1,"tim_date":"`+day+`","tim_hours":`+n+`}`)
+		for _, x := range a.rows("timesheets") {
+			if fmt.Sprint(x["tms_usr_fk"]) == who && x["tms_week"] == day {
+				return fmt.Sprint(x["tms_id"])
+			}
+		}
+		t.Fatal("no timesheet for ", day)
+		return ""
+	}
+	first, second := hours("2026-11-30", "8"), hours("2026-12-07", "6")
+	a.perform("hand_in_hours", "timesheets", first, "", 200)
+	a.perform("hand_in_hours", "timesheets", second, "", 200)
+	a.token = "maya"
+	a.perform("approve_hours", "timesheets", first, "", 200)
+	a.token = "people"
+	run := a.made("pay_runs", "pyr", `{"pyr_name":"December again","pyr_from":"2026-12-01","pyr_until":"2026-12-31","pyr_date":"2026-12-31"}`)
+	a.perform("prepare_run", "pay_runs", run, "", 200)
+	slip := func(run string) map[string]any {
+		t.Helper()
+		for _, x := range a.rows("payslips") {
+			if fmt.Sprint(x["psl_pyr_fk"]) == run && fmt.Sprint(x["psl_emp_fk"]) == id && x["psl_skipped"] == false {
+				return x
+			}
+		}
+		t.Fatal("no payslip")
+		return nil
+	}
+	a.is("hours that are approved", slip(run)["psl_worked"], 8)
+	a.is("pay for them", slip(run)["psl_gross"], 200)
+	has(t, a.get("/pay_runs/"+run), "not approved yet", "week of Dec 7")
+	has(t, a.get(fmt.Sprint("/payslips/", slip(run)["psl_id"])), "8 hours at $25.00", "Hours worked")
+
+	// A week on a payslip stays as it is. A payslip that is left out frees it.
+	a.perform("return_hours", "timesheets", first, `,"tms_answer":"Too late"`, 409)
+	has(t, a.get("/timesheets/"+first), "8 hours are on a payslip")
+	a.token = "maya"
+	a.perform("approve_hours", "timesheets", second, "", 200)
+	a.token = "people"
+	a.perform("redo_payslip", "payslips", fmt.Sprint(slip(run)["psl_id"]), "", 200)
+	a.is("hours after making it again", slip(run)["psl_worked"], 14)
+	a.is("pay after making it again", slip(run)["psl_gross"], 350)
+	a.perform("skip_payslip", "payslips", fmt.Sprint(slip(run)["psl_id"]), "", 200)
+	a.is("hours that wait again", a.entry("timesheets", first)["tms_paid"], 0)
+	a.perform("add_payslip", "pay_runs", run, `,"psl_emp_fk":`+id, 200)
+	a.is("hours on one more payslip", slip(run)["psl_worked"], 14)
+	a.perform("approve_run", "pay_runs", run, "", 200)
+
+	next := a.made("pay_runs", "pyr", `{"pyr_name":"January 2027","pyr_from":"2027-01-01","pyr_until":"2027-01-31","pyr_date":"2027-01-29"}`)
+	a.perform("prepare_run", "pay_runs", next, "", 200)
+	a.is("nothing is paid twice", slip(next)["psl_worked"], 0)
+	a.token = "admin"
+	a.peopleAgree()
+
+	// A cancelled run gives its hours back.
+	a.token = "people"
+	a.perform("reopen_run", "pay_runs", run, "", 200)
+	a.perform("cancel_run", "pay_runs", run, "", 200)
+	a.is("hours of a cancelled run", a.entry("timesheets", second)["tms_paid"], 0)
+	a.perform("return_hours", "timesheets", second, `,"tms_answer":"Which site?"`, 200)
+	a.token = "sam"
+	lacks(t, a.get("/api/pay_hours"), "Ada")
+}
+
 func TestExpenses(t *testing.T) {
 	apart(t)
 	a := openPeople(t)

@@ -17406,9 +17406,18 @@
         "name": "prj_ready",
         "label": "Ready to invoice",
         "type": "number",
-        "description": "Hours, purchases and finished tasks that no invoice has yet.",
+        "description": "Approved hours, purchases and finished tasks that no invoice has yet.",
         "minimum": 0,
         "formula": "sum(tim_value, to_invoice) + sum(bll_charge, to_invoice) + sum(tsk_amount, to_invoice)",
+        "unit": "USD"
+      },
+      {
+        "name": "prj_waiting",
+        "label": "Waits for approval",
+        "type": "number",
+        "description": "Hours to bill that a manager has not approved yet.",
+        "minimum": 0,
+        "formula": "sum(tim_value, to_approve)",
         "unit": "USD"
       },
       {
@@ -17417,7 +17426,7 @@
         "type": "number",
         "description": "Invoiced, on drafts and ready to invoice, less what was spent.",
         "signed": true,
-        "formula": "prj_billed + prj_drafted + prj_ready - prj_spent",
+        "formula": "prj_billed + prj_drafted + prj_ready + prj_waiting - prj_spent",
         "unit": "USD"
       },
       {
@@ -17425,7 +17434,7 @@
         "label": "Expected income",
         "type": "number",
         "description": "The agreed price, or what was earned so far if that is more.",
-        "formula": "max(prj_price, prj_billed + prj_drafted + prj_ready)",
+        "formula": "max(prj_price, prj_billed + prj_drafted + prj_ready + prj_waiting)",
         "unit": "USD"
       },
       {
@@ -18548,9 +18557,18 @@
         "name": "iss_ready",
         "label": "Ready to invoice",
         "type": "number",
-        "description": "Hours that no invoice has yet.",
+        "description": "Approved hours that no invoice has yet.",
         "minimum": 0,
         "formula": "sum(tim_value, to_invoice)",
+        "unit": "USD"
+      },
+      {
+        "name": "iss_waiting_hours",
+        "label": "Waits for approval",
+        "type": "number",
+        "description": "Hours to bill that a manager has not approved yet.",
+        "minimum": 0,
+        "formula": "sum(tim_value, to_approve)",
         "unit": "USD"
       }
     ]
@@ -25718,6 +25736,22 @@
         "from": "tms_emp_fk.emp_writes"
       },
       {
+        "name": "tms_contract",
+        "label": "Contract",
+        "type": "string",
+        "description": "Contract of the person when the week was opened. Hours of somebody paid by the hour go to the payslip.",
+        "enum": [
+          "Permanent",
+          "Fixed term",
+          "Hourly",
+          "Freelance",
+          "Intern"
+        ],
+        "optional": true,
+        "derived": true,
+        "from": "tms_emp_fk.emp_contract"
+      },
+      {
         "name": "tms_hours",
         "label": "Hours",
         "type": "number",
@@ -25732,6 +25766,22 @@
         "description": "Hours of the contract that are not written. Days away are not taken off.",
         "minimum": 0,
         "formula": "max(tms_expected - tms_hours, 0)"
+      },
+      {
+        "name": "tms_invoiced",
+        "label": "Hours on an invoice",
+        "type": "number",
+        "description": "Hours of the week that a customer is billed for.",
+        "minimum": 0,
+        "formula": "sum(tim_hours, invoiced)"
+      },
+      {
+        "name": "tms_paid",
+        "label": "Hours on a payslip",
+        "type": "number",
+        "description": "Hours of the week that are paid by the hour.",
+        "minimum": 0,
+        "formula": "sum(phr_hours, counted)"
       },
       {
         "name": "tms_answer",
@@ -26561,9 +26611,19 @@
         "name": "sal_amount",
         "label": "Salary a month",
         "type": "number",
-        "description": "Before deductions.",
+        "description": "Before deductions. Zero for somebody who is only paid by the hour.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "sal_wage",
+        "label": "Pay per hour",
+        "type": "number",
+        "description": "For somebody who is paid by the hour. It pays the approved hours of timesheets, on top of a salary if there is one.",
+        "default": 0,
+        "minimum": 0,
+        "unit": "USD"
       },
       {
         "name": "sal_hours",
@@ -26894,6 +26954,25 @@
         "from": "psl_sal_fk.sal_hours"
       },
       {
+        "name": "psl_wage",
+        "label": "Pay per hour",
+        "type": "number",
+        "description": "Rules use it as wage.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0,
+        "from": "psl_sal_fk.sal_wage"
+      },
+      {
+        "name": "psl_worked",
+        "label": "Approved hours",
+        "type": "number",
+        "description": "Hours of approved weeks that this payslip pays. Rules use it as worked.",
+        "minimum": 0,
+        "formula": "sum(phr_hours)"
+      },
+      {
         "name": "psl_share",
         "label": "Part of the month",
         "type": "number",
@@ -27109,6 +27188,119 @@
           "Cancelled"
         ],
         "follows": "pyl_psl_fk.psl_status",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "pay_hours",
+    "table": "pay_hours_phr",
+    "fields": [
+      {
+        "name": "phr_id",
+        "label": "Paid week ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "phr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "phr_tms_fk",
+        "label": "Timesheet",
+        "type": "integer",
+        "description": "Approved week that is paid."
+      },
+      {
+        "name": "phr_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "Pay run it goes with."
+      },
+      {
+        "name": "phr_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose hours they are."
+      },
+      {
+        "name": "phr_psl_fk",
+        "label": "Payslip",
+        "type": "integer",
+        "description": "Payslip the hours are on.",
+        "optional": true,
+        "derived": true,
+        "infer": {
+          "match": {
+            "psl_pyr_fk": "phr_pyr_fk",
+            "psl_emp_fk": "phr_emp_fk",
+            "psl_skipped": "phr_unpaid"
+          },
+          "always": true,
+          "look": true
+        }
+      },
+      {
+        "name": "phr_unpaid",
+        "label": "Without pay",
+        "type": "boolean",
+        "description": "Always no. It keeps the hours off a payslip that is left out.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "phr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the person.",
+        "optional": true,
+        "derived": true,
+        "from": "phr_tms_fk.tms_name"
+      },
+      {
+        "name": "phr_week",
+        "label": "Week from",
+        "type": "date",
+        "description": "Monday of the week.",
+        "optional": true,
+        "derived": true,
+        "from": "phr_tms_fk.tms_week"
+      },
+      {
+        "name": "phr_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Approved hours of the week.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "phr_tms_fk.tms_hours"
+      },
+      {
+        "name": "phr_status",
+        "label": "Payslip is",
+        "type": "string",
+        "description": "State of the payslip.",
+        "enum": [
+          "Draft",
+          "Approved",
+          "Paid",
+          "Cancelled"
+        ],
+        "follows": "phr_psl_fk.psl_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "phr_skipped",
+        "label": "Left out",
+        "type": "boolean",
+        "description": "The payslip is left out, so the hours wait for the next one.",
+        "follows": "phr_psl_fk.psl_skipped",
         "optional": true,
         "derived": true
       }

@@ -122,7 +122,10 @@ func TestProjects(t *testing.T) {
 	a.perform("post_bill", "bills", bill, "", 200)
 	page = a.get("/api/projects/" + deal)
 	// 11.5 hours at 95 cost 1092.50 and bring 1725.
-	has(t, page, `"prj_hours":11.5`, `"prj_labor":1092.5`, `"prj_purchased":100`, `"prj_spent":1192.5`, `"prj_over":192.5`, `"prj_ready":1845`, `"prj_margin":652.5`)
+	has(t, page, `"prj_hours":11.5`, `"prj_labor":1092.5`, `"prj_purchased":100`, `"prj_spent":1192.5`, `"prj_over":192.5`, `"prj_ready":120`, `"prj_waiting":1725`, `"prj_margin":652.5`)
+	has(t, a.get("/projects/"+deal+"?tab=money"), "Hours that wait for approval")
+	a.approved("admin")
+	has(t, a.get("/api/projects/"+deal), `"prj_ready":1845`, `"prj_waiting":0`, `"prj_margin":652.5`)
 	a.token = "admin"
 	has(t, a.get("/inbox?source=projects_over"), "Rollout")
 
@@ -160,7 +163,7 @@ func TestProjects(t *testing.T) {
 	}
 	a.token = "lead"
 	has(t, a.get("/time/"+entry), "On a draft")
-	a.do("PATCH", "/api/time/"+entry, `{"tim_version":2,"tim_hours":9}`, 422)
+	a.do("PATCH", "/api/time/"+entry, fmt.Sprintf(`{"tim_version":%v,"tim_hours":9}`, a.entry("time", entry)["tim_version"]), 422)
 
 	// Cancelling the draft gives everything back. A posted invoice keeps it.
 	a.token = "finance"
@@ -228,6 +231,8 @@ func TestUpgradeToProjects(t *testing.T) {
 			}
 			id := idIn(t, a.do("POST", "/api/projects", `{"prj_name":"First one","prj_acc_fk":1,"prj_prd_fk":3}`, 200))
 			a.do("POST", "/api/time", `{"tim_usr_fk":1,"tim_prj_fk":`+id+`,"tim_hours":2}`, 200)
+			a.perform("bill_project", "projects", id, `,"inv_until":"`+clock().UTC().Format(time.DateOnly)+`"`, 409)
+			a.approved(a.token)
 			a.perform("bill_project", "projects", id, `,"inv_until":"`+clock().UTC().Format(time.DateOnly)+`"`, 200)
 			continue
 		}

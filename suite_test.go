@@ -134,3 +134,22 @@ func clock() time.Time {
 }
 
 var began = time.Now()
+
+// approved hands in and approves every timesheet that has hours, as the
+// people role does for a manager who is away.
+func (a *suite) approved(token string) {
+	a.t.Helper()
+	was := a.token
+	a.token = token
+	for _, x := range a.rows("timesheets") {
+		id := fmt.Sprint(x["tms_id"])
+		if x["tms_hours"] == 0.0 || x["tms_status"] == "Approved" {
+			continue
+		}
+		if x["tms_status"] == "Open" {
+			a.perform("hand_in_hours", "timesheets", id, "", 200)
+		}
+		a.perform("approve_hours", "timesheets", id, "", 200)
+	}
+	a.token = was
+}

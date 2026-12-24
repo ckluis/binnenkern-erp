@@ -78,6 +78,7 @@ role assistant reads leave near by lea_emp_fk to team
 role assistant creates leave
 role assistant changes leave
 role assistant reads timesheets near by tms_usr_fk to team
+role assistant never sees tms_contract
 role assistant reads expense_categories
 role assistant never sees exk_lac_fk
 role assistant reads expense_claims near by exc_emp_fk to team
@@ -94,6 +95,7 @@ role assistant reads payslips near by psl_emp_fk to self, in final [{"Field":"ps
 role assistant reads payslip_lines with payslips
 role assistant never sees pyl_lac_fk
 role assistant never sees pyl_lac_owed_fk
+role assistant reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role assistant reads channels not in private groups of others
 role assistant creates channels
 role assistant changes channels
@@ -340,6 +342,7 @@ role buyer reads leave near by lea_emp_fk to team
 role buyer creates leave
 role buyer changes leave
 role buyer reads timesheets near by tms_usr_fk to team
+role buyer never sees tms_contract
 role buyer reads expense_categories
 role buyer never sees exk_lac_fk
 role buyer reads expense_claims near by exc_emp_fk to team
@@ -356,6 +359,7 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role buyer reads options
 role buyer reads option_values with options
 role buyer reads families
@@ -607,6 +611,7 @@ role cashier reads leave near by lea_emp_fk to team
 role cashier creates leave
 role cashier changes leave
 role cashier reads timesheets near by tms_usr_fk to team
+role cashier never sees tms_contract
 role cashier reads expense_categories
 role cashier never sees exk_lac_fk
 role cashier reads expense_claims near by exc_emp_fk to team
@@ -623,6 +628,7 @@ role cashier reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role cashier reads payslip_lines with payslips
 role cashier never sees pyl_lac_fk
 role cashier never sees pyl_lac_owed_fk
+role cashier reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role cashier reads product_groups
 role cashier reads options
 role cashier reads option_values with options
@@ -848,6 +854,7 @@ role executive reads leave near by lea_emp_fk to team
 role executive creates leave
 role executive changes leave
 role executive reads timesheets near by tms_usr_fk to team
+role executive never sees tms_contract
 role executive reads expense_categories
 role executive never sees exk_lac_fk
 role executive reads expense_claims near by exc_emp_fk to team
@@ -864,6 +871,7 @@ role executive reads payslips near by psl_emp_fk to self, in final [{"Field":"ps
 role executive reads payslip_lines with payslips
 role executive never sees pyl_lac_fk
 role executive never sees pyl_lac_owed_fk
+role executive reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role executive reads channels not in private groups of others
 role executive creates channels
 role executive changes channels
@@ -1257,6 +1265,7 @@ role finance reads leave near by lea_emp_fk to team
 role finance creates leave
 role finance changes leave
 role finance reads timesheets near by tms_usr_fk to team
+role finance never sees tms_contract
 role finance reads person_rates
 role finance creates person_rates
 role finance changes person_rates
@@ -1279,6 +1288,7 @@ role finance reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role finance reads payslip_lines with payslips
 role finance never sees pyl_lac_fk
 role finance never sees pyl_lac_owed_fk
+role finance reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role finance reads product_groups
 role finance creates product_groups
 role finance changes product_groups
@@ -1718,6 +1728,7 @@ role fulfillment reads leave near by lea_emp_fk to team
 role fulfillment creates leave
 role fulfillment changes leave
 role fulfillment reads timesheets near by tms_usr_fk to team
+role fulfillment never sees tms_contract
 role fulfillment reads expense_categories
 role fulfillment never sees exk_lac_fk
 role fulfillment reads expense_claims near by exc_emp_fk to team
@@ -1734,6 +1745,7 @@ role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
+role fulfillment reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role fulfillment reads options
 role fulfillment reads option_values with options
 role fulfillment reads families
@@ -1963,6 +1975,7 @@ role manager reads leave near by lea_emp_fk to team
 role manager creates leave
 role manager changes leave
 role manager reads timesheets near by tms_usr_fk to team
+role manager never sees tms_contract
 role manager reads expense_categories
 role manager never sees exk_lac_fk
 role manager reads expense_claims near by exc_emp_fk to team
@@ -1979,6 +1992,7 @@ role manager reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role manager reads payslip_lines with payslips
 role manager never sees pyl_lac_fk
 role manager never sees pyl_lac_owed_fk
+role manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role manager reads channels not in private groups of others
 role manager creates channels
 role manager changes channels
@@ -2268,6 +2282,7 @@ role operator reads leave near by lea_emp_fk to team
 role operator creates leave
 role operator changes leave
 role operator reads timesheets near by tms_usr_fk to team
+role operator never sees tms_contract
 role operator reads expense_categories
 role operator never sees exk_lac_fk
 role operator reads expense_claims near by exc_emp_fk to team
@@ -2284,6 +2299,7 @@ role operator reads payslips near by psl_emp_fk to self, in final [{"Field":"psl
 role operator reads payslip_lines with payslips
 role operator never sees pyl_lac_fk
 role operator never sees pyl_lac_owed_fk
+role operator reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role operator reads options
 role operator reads option_values with options
 role operator reads families
@@ -2451,6 +2467,7 @@ role people never sees prj_spent
 role people never sees prj_billed
 role people never sees prj_drafted
 role people never sees prj_ready
+role people never sees prj_waiting
 role people never sees prj_margin
 role people never sees prj_income
 role people never sees prj_forecast
@@ -2559,6 +2576,7 @@ role people emails about payslips
 role people reads payslip_lines with payslips
 role people never sees pyl_lac_fk
 role people never sees pyl_lac_owed_fk
+role people reads pay_hours
 role people reads options
 role people reads option_values with options
 role people reads families
@@ -2926,6 +2944,7 @@ role production reads leave near by lea_emp_fk to team
 role production creates leave
 role production changes leave
 role production reads timesheets near by tms_usr_fk to team
+role production never sees tms_contract
 role production reads expense_categories
 role production never sees exk_lac_fk
 role production reads expense_claims near by exc_emp_fk to team
@@ -2942,6 +2961,7 @@ role production reads payslips near by psl_emp_fk to self, in final [{"Field":"p
 role production reads payslip_lines with payslips
 role production never sees pyl_lac_fk
 role production never sees pyl_lac_owed_fk
+role production reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role production reads options
 role production reads option_values with options
 role production reads families
@@ -3242,6 +3262,7 @@ role project_manager reads leave near by lea_emp_fk to team
 role project_manager creates leave
 role project_manager changes leave
 role project_manager reads timesheets near by tms_usr_fk to team
+role project_manager never sees tms_contract
 role project_manager reads expense_categories
 role project_manager never sees exk_lac_fk
 role project_manager reads expense_claims near by exc_emp_fk to team
@@ -3258,6 +3279,7 @@ role project_manager reads payslips near by psl_emp_fk to self, in final [{"Fiel
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
+role project_manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role project_manager reads options
 role project_manager reads option_values with options
 role project_manager reads families
@@ -3659,6 +3681,7 @@ role quality reads leave near by lea_emp_fk to team
 role quality creates leave
 role quality changes leave
 role quality reads timesheets near by tms_usr_fk to team
+role quality never sees tms_contract
 role quality reads expense_categories
 role quality never sees exk_lac_fk
 role quality reads expense_claims near by exc_emp_fk to team
@@ -3675,6 +3698,7 @@ role quality reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role quality reads payslip_lines with payslips
 role quality never sees pyl_lac_fk
 role quality never sees pyl_lac_owed_fk
+role quality reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role quality reads options
 role quality reads option_values with options
 role quality reads families
@@ -3882,6 +3906,7 @@ role rep reads leave near by lea_emp_fk to team
 role rep creates leave
 role rep changes leave
 role rep reads timesheets near by tms_usr_fk to team
+role rep never sees tms_contract
 role rep reads expense_categories
 role rep never sees exk_lac_fk
 role rep reads expense_claims near by exc_emp_fk to team
@@ -3898,6 +3923,7 @@ role rep reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_stat
 role rep reads payslip_lines with payslips
 role rep never sees pyl_lac_fk
 role rep never sees pyl_lac_owed_fk
+role rep reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role rep reads channels not in private groups of others
 role rep creates channels
 role rep changes channels
@@ -4214,6 +4240,7 @@ role sales reads leave near by lea_emp_fk to team
 role sales creates leave
 role sales changes leave
 role sales reads timesheets near by tms_usr_fk to team
+role sales never sees tms_contract
 role sales reads expense_categories
 role sales never sees exk_lac_fk
 role sales reads expense_claims near by exc_emp_fk to team
@@ -4230,6 +4257,7 @@ role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
+role sales reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role sales reads product_groups
 role sales reads options
 role sales reads option_values with options
@@ -4518,6 +4546,7 @@ role store_manager reads leave near by lea_emp_fk to team
 role store_manager creates leave
 role store_manager changes leave
 role store_manager reads timesheets near by tms_usr_fk to team
+role store_manager never sees tms_contract
 role store_manager reads expense_categories
 role store_manager never sees exk_lac_fk
 role store_manager reads expense_claims near by exc_emp_fk to team
@@ -4534,6 +4563,7 @@ role store_manager reads payslips near by psl_emp_fk to self, in final [{"Field"
 role store_manager reads payslip_lines with payslips
 role store_manager never sees pyl_lac_fk
 role store_manager never sees pyl_lac_owed_fk
+role store_manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role store_manager reads product_groups
 role store_manager creates product_groups
 role store_manager changes product_groups
@@ -4724,6 +4754,7 @@ role success reads leave near by lea_emp_fk to team
 role success creates leave
 role success changes leave
 role success reads timesheets near by tms_usr_fk to team
+role success never sees tms_contract
 role success reads expense_categories
 role success never sees exk_lac_fk
 role success reads expense_claims near by exc_emp_fk to team
@@ -4740,6 +4771,7 @@ role success reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role success reads payslip_lines with payslips
 role success never sees pyl_lac_fk
 role success never sees pyl_lac_owed_fk
+role success reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role success reads channels not in private groups of others
 role success creates channels
 role success changes channels
@@ -4944,6 +4976,7 @@ role support never sees prj_spent
 role support never sees prj_billed
 role support never sees prj_drafted
 role support never sees prj_ready
+role support never sees prj_waiting
 role support never sees prj_margin
 role support never sees prj_income
 role support never sees prj_forecast
@@ -5052,6 +5085,7 @@ role support reads leave near by lea_emp_fk to team
 role support creates leave
 role support changes leave
 role support reads timesheets near by tms_usr_fk to team
+role support never sees tms_contract
 role support reads expense_categories
 role support never sees exk_lac_fk
 role support reads expense_claims near by exc_emp_fk to team
@@ -5068,6 +5102,7 @@ role support reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role support reads payslip_lines with payslips
 role support never sees pyl_lac_fk
 role support never sees pyl_lac_owed_fk
+role support reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role support reads options
 role support reads option_values with options
 role support reads families
@@ -5277,6 +5312,7 @@ role team never sees prj_spent
 role team never sees prj_billed
 role team never sees prj_drafted
 role team never sees prj_ready
+role team never sees prj_waiting
 role team never sees prj_margin
 role team never sees prj_income
 role team never sees prj_forecast
@@ -5346,6 +5382,7 @@ role team reads leave near by lea_emp_fk to team
 role team creates leave
 role team changes leave
 role team reads timesheets near by tms_usr_fk to team
+role team never sees tms_contract
 role team reads expense_categories
 role team never sees exk_lac_fk
 role team reads expense_claims near by exc_emp_fk to team
@@ -5362,6 +5399,7 @@ role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_sta
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
+role team reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role team reads options
 role team reads option_values with options
 role team reads families
@@ -5834,6 +5872,8 @@ action return_advance chooses pay_bnk_fk from {"First":true}
 action return_claim needs exc_status eq Handed in Approved
 action return_claim needs the manager {"Person":"exc_emp_fk","Also":["people","finance"]}
 action return_hours needs tms_status eq Handed in Approved
+action return_hours needs tms_invoiced eq 0
+action return_hours needs tms_paid eq 0
 action return_hours needs the manager {"Person":"tms_usr_fk","Also":["people"]}
 action return_materials needs wor_status eq In progress
 action return_materials needs wor_issued not 0

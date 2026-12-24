@@ -187,6 +187,9 @@ func TestSupport(t *testing.T) {
 
 	// Finance bills the hours once and cannot read the customer's words.
 	a.token = "finance"
+	lacks(t, a.get("/issues/"+id), "Draft invoice")
+	has(t, a.get("/issues/"+id), "waits for approval of the timesheet")
+	a.approved("admin")
 	page = a.get("/issues/" + id)
 	has(t, page, "Draft invoice")
 	lacks(t, page, "It is orange.", "theo.kim@", "Take it")
