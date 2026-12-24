@@ -81,6 +81,22 @@ func TestReports(t *testing.T) {
 	a.do("GET", "/api/own-reports?on=time&sum=tim_cost:sum", "", 422)
 	has(t, a.get("/reports?report=hours_project"), "Hours by project")
 
+	// Somebody saves a report, puts it on a dashboard and shares both.
+	a.do("POST", "/own-reports", "name=Urgent+work&query=on%3Dtasks%26scope%3Dopen%26by%3Dtsk_usr_owner_fk%26where%3Dtsk_priority%3Aeq%3AHigh", 303)
+	has(t, a.get("/reports?report=1"), "<h1>Urgent work</h1>", "Add to dashboard", "Share this report")
+	a.do("POST", "/own-boards", "name=My+week", 303)
+	a.do("POST", "/own-boards/1", "add=1", 303)
+	a.do("POST", "/own-boards/1", "add=cycle_time", 303)
+	has(t, a.get("/dashboards?board=1&edit=yes"), "Urgent work", "Wider", "Share this dashboard")
+	a.token = "support"
+	has(t, a.get("/reports?report=1"), "This report is not here")
+	a.token = "team"
+	a.do("POST", "/own-boards/1", "shared=support", 303)
+	a.token = "support"
+	page := a.get("/dashboards?board=1")
+	has(t, page, "My week", "Days from start to finish")
+	without(t, page, "Arrange")
+
 	// A task tells by itself when somebody asked for it.
 	a.token = "admin"
 	task := a.do("POST", "/api/tasks", `{"tsk_name":"Label the racks","tsk_tem_fk":2}`, 200)
