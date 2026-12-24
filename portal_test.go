@@ -261,6 +261,23 @@ func TestCustomerPortal(t *testing.T) {
 	a.do("POST", "/api/actions/book_order", fmt.Sprintf(`{"id":%d,"version":%v}`, order, row("orders", order)["sor_version"]), 200)
 	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/%d", order), 200), "Confirmed", "PO-778", fmt.Sprintf("QUO-%d", quote))
 
+	// What was picked and packed arrives with its packages and its number. The
+	// pick list itself stays with the warehouse.
+	goods := a.add("orders", fmt.Sprintf(`{"sor_name":"Jackets for the crew","sor_acc_fk":%d,"sor_booked":"2026-12-22","order_lines":[{"sol_prd_fk":22,"sol_quantity":2}]}`, one))
+	a.does("book_order", "orders", goods, "", 200)
+	a.does("allow_order", "orders", goods, `"sor_allowed_note":"Pays on Friday"`, 200)
+	a.does("release_order", "orders", goods, "", 200)
+	a.does("pick_order", "orders", goods, "", 200)
+	pick := a.last("picks", "pck")
+	a.picks(pick, 200, `"pkl_picked":2`)
+	a.does("finish_pick", "picks", pick, "", 200)
+	a.does("pack_pick", "picks", pick, `"pkg_kind":"Box"`, 200)
+	a.does("deliver_order", "orders", goods, `"dlv_date":"2026-12-22","dlv_carrier":"Northern Freight","dlv_tracking":"NF-20"`, 200)
+	sent := fmt.Sprintf("/portal/deliveries/%d", a.last("deliveries", "dlv"))
+	has(t, ann.do("GET", sent, 200), "Northern Freight", "NF-20")
+	has(t, ann.do("GET", sent+"/pdf", 200), "%PDF")
+	ann.do("GET", fmt.Sprintf("/portal/picks/%d", pick), 404)
+
 	// An issue about that order, with an answer from here.
 	page = ann.do("GET", fmt.Sprintf("/portal/issues/new?about=orders/%d", order), 200)
 	has(t, page, fmt.Sprintf("SOR-%d", order))
