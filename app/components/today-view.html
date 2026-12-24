@@ -8,6 +8,7 @@
     <section>Open deals<h2>{{len $deals}}</h2></section>
     <section>My pipeline<h2>{{show "opp_amount" (total $deals "opp_amount")}}</h2></section>
   </div>
+  {{template "agenda-today" .}}
   <div class="split">
     <section><h3>My follow-ups</h3>
       {{$sorted := orderBy $tasks "tsk_dueDate"}}

@@ -6,11 +6,13 @@
 {{if may "open" "dashboards"}}<a href="/dashboards">{{template "icon-chart"}}{{tr "Dashboards" "Dashboards"}}</a>{{end}}
 {{if may "open" "reports"}}<a href="/reports">{{template "icon-reports"}}{{tr "Reports" "Reports"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "conversations"}}{{$posts := mailboxes}}{{if or $posts (may "create" "mailboxes")}}<a href="/conversations">{{template "icon-mail"}}{{tr "Emails" "Emails"}}{{$new := 0.0}}{{range $posts}}{{$new = sum $new .unread}}{{end}}<b data-region="mail-count" data-watch="conversations" title="Unread">{{with $new}}{{.}}{{end}}</b></a>{{end}}{{end}}
+{{if may "open" "calendar"}}<a href="/calendar">{{template "icon-calendar"}}{{tr "Calendar" "Calendar"}}</a>{{end}}
 {{if may "open" "channels"}}<a href="/channels">{{template "icon-chat"}}{{tr "Messages" "Messages"}}{{with unread}}<b data-region="chat-count" data-watch="messages" title="{{if .forMe}}For you{{else}}Channels with something new{{end}}" {{if not .forMe}}data-calm{{end}}>{{with or .forMe .rooms}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "documents"}}<a href="/documents">{{template "icon-note"}}{{tr "Documents" "Documents"}}</a>{{end}}
 {{if may "open" "articles"}}<a href="/articles">{{template "icon-book"}}{{tr "Knowledge base" "Knowledge base"}}</a>{{end}}</div>
 {{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast") (may "open" "territories") (may "open" "campaigns")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
-{{if may "open" "today"}}<a href="/today">{{template "icon-calendar"}}{{tr "My day" "My day"}}</a>{{end}}
+{{if may "open" "today"}}<a href="/today">{{template "icon-check"}}{{tr "My day" "My day"}}</a>{{end}}
 {{if may "open" "leads"}}<a href="/leads">{{template "icon-star"}}Leads<b data-region="leads" title="Not contacted yet">{{with tally "leads" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
 {{if may "open" "accounts"}}<a href="/accounts">{{template "icon-accounts"}}{{tr "Accounts" "Accounts"}}</a>{{end}}

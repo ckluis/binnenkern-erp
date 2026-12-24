@@ -1,0 +1,4 @@
+{{$r := .route}}{{$about := printf "%s/%v" $r .id}}{{with meetings_of .route .id}}{{if or .plans .next .past}}<section class="block meetings" data-meetings-of="{{$about}}" data-region="meetings-{{$r}}" data-watch="meetings meeting_people meeting_changes"><h4>Meetings<div class="spacer"></div>{{if .plans}}<a data-plan-meeting href="/calendar?about={{$about}}">Plan a meeting</a>{{end}}</h4>
+{{range .next}}{{template "meeting-line" .}}{{else}}<p class="nil">No meeting is planned.</p>{{end}}{{with .past}}<details><summary>Earlier</summary>{{range .}}{{template "meeting-line" .}}{{end}}</details>{{end}}
+{{if .plans}}{{template "meeting-dialog" (new_meeting $about)}}{{end}}</section>{{end}}{{end}}
+{{define "meeting-line"}}<a class="related" data-open href="{{.href}}">{{template "icon-calendar"}}<span>{{.title}}<small>{{.when}} · {{.organizer}}</small></span></a>{{end}}

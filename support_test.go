@@ -18,7 +18,12 @@ const mailSecret = "only the mail server and the test know"
 // letter hands over an email like a mail server does.
 func (a *suite) letter(from, subject, key, answers, text string, status int) string {
 	a.t.Helper()
-	raw := "From: " + from + "\r\nTo: office@fieldwork.example\r\nSubject: " + subject + "\r\nMessage-ID: <" + key + "@test.example>\r\n"
+	return a.letterTo(from, "office@fieldwork.example", subject, key, answers, text, status)
+}
+
+func (a *suite) letterTo(from, to, subject, key, answers, text string, status int) string {
+	a.t.Helper()
+	raw := "From: " + from + "\r\nTo: " + to + "\r\nSubject: " + subject + "\r\nMessage-ID: <" + key + "@test.example>\r\n"
 	if answers != "" {
 		raw += "In-Reply-To: <" + answers + ">\r\n"
 	}

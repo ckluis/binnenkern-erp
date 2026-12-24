@@ -1,0 +1,7 @@
+{{$feed := feed}}<div popover id="cal-settings" class="actionbox calsettings"><strong>Calendar settings</strong>
+<label>Time zone<select data-zone-choice data-now="{{.zone}}">{{range zones .zone}}<option value="{{.Name}}" {{if .On}}selected{{end}}>{{.Text}}</option>{{end}}</select></label>
+<div class="calfeed" data-feeds><h4>In another calendar</h4><p>Add this private address to the calendar on your phone or computer. Whoever has it reads your meetings, so keep it to yourself.{{if $feed.on}} The last one was made {{moment $feed.since}}.{{end}}</p>
+<div data-address hidden><input readonly aria-label="Your private address"><small>Copy it now. It is not shown again.</small></div>
+<div class="choices"><button type="button" class="outline" data-feed="new">{{if $feed.on}}Make a new address{{else}}Make a private address{{end}}</button><button type="button" class="outline" data-feed="off" data-off {{if not $feed.on}}hidden{{end}}>Turn it off</button></div></div>
+{{if may "open" "booking_pages"}}<div class="calfeed"><h4>Let others choose a time</h4><p>A booking page shows people outside your free times and nothing else.</p><a class="outline" href="/booking_pages">{{template "icon-link"}}Booking pages</a></div>{{end}}
+<p class="calkeys"><kbd>C</kbd> new meeting <kbd>J</kbd> <kbd>K</kbd> next and previous <kbd>⇧</kbd> <kbd>←↑↓→</kbd> move <kbd>⌥</kbd> <kbd>⇧</kbd> <kbd>↑↓</kbd> change the end</p></div>

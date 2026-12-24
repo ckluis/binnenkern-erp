@@ -16850,6 +16850,19 @@
         "type": "string",
         "description": "Action that ran because of this email. Taking the email back undoes it.",
         "optional": true
+      },
+      {
+        "name": "eml_calendar",
+        "label": "Invitation",
+        "type": "string",
+        "description": "Calendar that goes with an invitation to a meeting.",
+        "limit": 60000,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
       }
     ]
   },
@@ -30781,6 +30794,824 @@
         "description": "1 for each person on the list.",
         "minimum": 0,
         "formula": "given(cpm_cpg_fk)"
+      }
+    ]
+  },
+  {
+    "route": "meetings",
+    "table": "meeting_mee",
+    "fields": [
+      {
+        "name": "mee_id",
+        "label": "Meeting ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mee_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mee_name",
+        "label": "Title",
+        "type": "string",
+        "description": "What the meeting is about.",
+        "limit": 200
+      },
+      {
+        "name": "mee_start",
+        "label": "Start",
+        "type": "string",
+        "description": "When it starts, in UTC. A series has its first time here.",
+        "limit": 20
+      },
+      {
+        "name": "mee_end",
+        "label": "End",
+        "type": "string",
+        "description": "When it ends, in UTC. Whole days end at the midnight after the last one.",
+        "limit": 20
+      },
+      {
+        "name": "mee_zone",
+        "label": "Time zone",
+        "type": "string",
+        "description": "Zone whose clock the meeting follows, also when summer time starts or ends.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "mee_whole",
+        "label": "Whole days",
+        "type": "boolean",
+        "description": "It takes whole days and has no time.",
+        "default": false
+      },
+      {
+        "name": "mee_place",
+        "label": "Place",
+        "type": "string",
+        "description": "Room, address or link of a call.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "mee_text",
+        "label": "Text",
+        "type": "string",
+        "description": "What people should know before they come. Guests outside read it too.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "mee_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record the meeting is about. Who reads that record reads the meeting.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "mee_usr_fk",
+        "label": "Organizer",
+        "type": "integer",
+        "description": "Employee who planned it and alone changes it.",
+        "default": "$me",
+        "optional": true
+      },
+      {
+        "name": "mee_private",
+        "label": "Private",
+        "type": "boolean",
+        "description": "Only the people in it see what it is. Others see that somebody is busy.",
+        "default": false
+      },
+      {
+        "name": "mee_free",
+        "label": "Leaves time free",
+        "type": "boolean",
+        "description": "People can still be asked for something else at this time.",
+        "default": false
+      },
+      {
+        "name": "mee_repeat",
+        "label": "Repeats",
+        "type": "string",
+        "description": "Rule of a series, such as FREQ=WEEKLY;BYDAY=MO.",
+        "limit": 200,
+        "optional": true
+      },
+      {
+        "name": "mee_last",
+        "label": "Series ends",
+        "type": "string",
+        "description": "End of the last meeting of a series, in UTC.",
+        "limit": 20,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "mee_uid",
+        "label": "Name for calendars",
+        "type": "string",
+        "description": "Name by which other calendars know the meeting.",
+        "limit": 40,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "mee_sequence",
+        "label": "Changes",
+        "type": "integer",
+        "description": "How often something changed that guests have to know.",
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "mee_canceled",
+        "label": "Canceled",
+        "type": "boolean",
+        "description": "It does not take place.",
+        "default": false,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "meeting_people",
+    "table": "meeting_person_mep",
+    "fields": [
+      {
+        "name": "mep_id",
+        "label": "Person ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mep_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mep_mee_fk",
+        "label": "Meeting",
+        "type": "integer",
+        "description": "Meeting this person is asked to."
+      },
+      {
+        "name": "mep_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order in the list."
+      },
+      {
+        "name": "mep_usr_fk",
+        "label": "Colleague",
+        "type": "integer",
+        "description": "Employee who is asked.",
+        "optional": true
+      },
+      {
+        "name": "mep_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "Contact who is asked.",
+        "optional": true
+      },
+      {
+        "name": "mep_address",
+        "label": "Email address",
+        "type": "string",
+        "description": "Where the invitation goes. Only an answer from this address counts.",
+        "limit": 200,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        },
+        "optional": true
+      },
+      {
+        "name": "mep_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of a guest outside.",
+        "limit": 120,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        },
+        "optional": true
+      },
+      {
+        "name": "mep_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "What the person said.",
+        "enum": [
+          "Open",
+          "Yes",
+          "No",
+          "Maybe"
+        ],
+        "default": "Open",
+        "derived": true
+      },
+      {
+        "name": "mep_for",
+        "label": "Answered for",
+        "type": "string",
+        "description": "Time the answer was for. When the meeting moves, it is asked again.",
+        "limit": 300,
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "meeting_changes",
+    "table": "meeting_change_mec",
+    "fields": [
+      {
+        "name": "mec_id",
+        "label": "Change ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mec_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mec_mee_fk",
+        "label": "Meeting",
+        "type": "integer",
+        "description": "Series that differs on one day."
+      },
+      {
+        "name": "mec_was",
+        "label": "Usual time",
+        "type": "string",
+        "description": "When the series has this meeting, in UTC.",
+        "limit": 20
+      },
+      {
+        "name": "mec_start",
+        "label": "Start",
+        "type": "string",
+        "description": "When it starts instead, in UTC.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "mec_end",
+        "label": "End",
+        "type": "string",
+        "description": "When it ends instead, in UTC.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "mec_skipped",
+        "label": "Skipped",
+        "type": "boolean",
+        "description": "It does not take place on this day.",
+        "default": false
+      },
+      {
+        "name": "mec_mep_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who answered differently for this day.",
+        "cleared": true,
+        "optional": true
+      },
+      {
+        "name": "mec_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "What that person said about this day.",
+        "enum": [
+          "Open",
+          "Yes",
+          "No",
+          "Maybe"
+        ],
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "calendar_feeds",
+    "table": "calendar_feed_cfd",
+    "fields": [
+      {
+        "name": "cfd_id",
+        "label": "Calendar address ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cfd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cfd_usr_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose calendar the address shows.",
+        "unique": true
+      },
+      {
+        "name": "cfd_hash",
+        "label": "Secret",
+        "type": "string",
+        "description": "Hash of the secret in the address. The secret itself is not kept.",
+        "limit": 100,
+        "optional": true
+      },
+      {
+        "name": "cfd_at",
+        "label": "Changed",
+        "type": "string",
+        "description": "When the address was last made or turned off, in UTC.",
+        "limit": 40
+      }
+    ]
+  },
+  {
+    "route": "booking_pages",
+    "table": "booking_page_bkp",
+    "fields": [
+      {
+        "name": "bkp_id",
+        "label": "Booking page ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bkp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bkp_name",
+        "label": "Title",
+        "type": "string",
+        "description": "What people outside read, and what the meeting is called.",
+        "limit": 100
+      },
+      {
+        "name": "bkp_usr_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose calendar it opens.",
+        "default": "$me"
+      },
+      {
+        "name": "bkp_word",
+        "label": "Address",
+        "type": "string",
+        "description": "Last part of the address: small letters, digits and dashes.",
+        "limit": 40,
+        "unique": true
+      },
+      {
+        "name": "bkp_active",
+        "label": "Open",
+        "type": "boolean",
+        "description": "People can choose a time.",
+        "default": true
+      },
+      {
+        "name": "bkp_text",
+        "label": "Text",
+        "type": "string",
+        "description": "A few words above the free times.",
+        "limit": 500,
+        "optional": true
+      },
+      {
+        "name": "bkp_place",
+        "label": "Place",
+        "type": "string",
+        "description": "Where you meet, or how you call.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "bkp_length",
+        "label": "Minutes",
+        "type": "integer",
+        "description": "How long the meeting takes.",
+        "minimum": 5,
+        "default": 30
+      },
+      {
+        "name": "bkp_buffer",
+        "label": "Minutes between",
+        "type": "integer",
+        "description": "Time kept free before and after it.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "bkp_notice",
+        "label": "Hours before",
+        "type": "integer",
+        "description": "Shortest notice you need.",
+        "minimum": 0,
+        "default": 24
+      },
+      {
+        "name": "bkp_ahead",
+        "label": "Days ahead",
+        "type": "integer",
+        "description": "How far ahead people can choose.",
+        "minimum": 1,
+        "default": 30
+      },
+      {
+        "name": "bkp_zone",
+        "label": "Time zone",
+        "type": "string",
+        "description": "Zone of the hours below. Empty means that of the company.",
+        "limit": 64,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "booking_hours",
+    "table": "booking_hour_bkh",
+    "fields": [
+      {
+        "name": "bkh_id",
+        "label": "Booking hours ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bkh_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bkh_bkp_fk",
+        "label": "Booking page",
+        "type": "integer",
+        "description": "Page these hours belong to."
+      },
+      {
+        "name": "bkh_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order in the list."
+      },
+      {
+        "name": "bkh_day",
+        "label": "Day",
+        "type": "string",
+        "description": "Day of the week.",
+        "enum": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday"
+        ],
+        "default": "Monday"
+      },
+      {
+        "name": "bkh_from",
+        "label": "From",
+        "type": "string",
+        "description": "Start of the hours, such as 09:00.",
+        "limit": 5,
+        "default": "09:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      },
+      {
+        "name": "bkh_to",
+        "label": "To",
+        "type": "string",
+        "description": "End of the hours, such as 12:00.",
+        "limit": 5,
+        "default": "12:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+      }
+    ]
+  },
+  {
+    "route": "mailboxes",
+    "table": "mailbox_mbx",
+    "fields": [
+      {
+        "name": "mbx_id",
+        "label": "Mailbox ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mbx_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mbx_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name that people outside see as the sender.",
+        "limit": 80
+      },
+      {
+        "name": "mbx_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Email address of the mailbox.",
+        "limit": 254
+      },
+      {
+        "name": "mbx_private",
+        "label": "Private",
+        "type": "boolean",
+        "description": "Only the people in the mailbox read it. That is always so.",
+        "default": true
+      },
+      {
+        "name": "mbx_share",
+        "label": "Colleagues see",
+        "type": "string",
+        "description": "What colleagues who are not in the mailbox see of its conversations on the page of a customer.",
+        "enum": [
+          "nothing",
+          "contact",
+          "subject",
+          "everything"
+        ],
+        "default": "contact"
+      },
+      {
+        "name": "mbx_signature",
+        "label": "Signature",
+        "type": "string",
+        "description": "Stands below each new email.",
+        "limit": 600,
+        "optional": true
+      },
+      {
+        "name": "mbx_seen",
+        "label": "Read up to",
+        "type": "string",
+        "description": "How far a mailbox on another server was read.",
+        "limit": 200,
+        "optional": true
+      },
+      {
+        "name": "mbx_problem",
+        "label": "Problem",
+        "type": "string",
+        "description": "Why emails cannot be fetched at the moment.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "mbx_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Who can change the name, the signature and what colleagues see, next to an administrator.",
+        "optional": true,
+        "default": "$me"
+      }
+    ]
+  },
+  {
+    "route": "mailbox_members",
+    "table": "mailbox_member_mbm",
+    "fields": [
+      {
+        "name": "mbm_id",
+        "label": "Membership ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "mbm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "mbm_mbx_fk",
+        "label": "Mailbox",
+        "type": "integer",
+        "description": "Mailbox the person reads and writes in."
+      },
+      {
+        "name": "mbm_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who is in the mailbox.",
+        "within": [
+          "mbm_mbx_fk"
+        ]
+      },
+      {
+        "name": "mbm_active",
+        "label": "Has access",
+        "type": "boolean",
+        "description": "No once somebody has left.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "conversations",
+    "table": "conversation_cnv",
+    "fields": [
+      {
+        "name": "cnv_id",
+        "label": "Conversation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cnv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cnv_mbx_fk",
+        "label": "Mailbox",
+        "type": "integer",
+        "description": "Mailbox the conversation belongs to."
+      },
+      {
+        "name": "cnv_name",
+        "label": "Subject",
+        "type": "string",
+        "description": "What the conversation is about.",
+        "limit": 250,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "cnv_with",
+        "label": "With",
+        "type": "string",
+        "description": "People outside who take part.",
+        "limit": 300,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "cnv_start",
+        "label": "Latest words",
+        "type": "string",
+        "description": "Beginning of the latest email.",
+        "limit": 200,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "cnv_last",
+        "label": "Latest email",
+        "type": "string",
+        "description": "UTC time of the latest email."
+      },
+      {
+        "name": "cnv_state",
+        "label": "State",
+        "type": "string",
+        "description": "Open until somebody is done with it.",
+        "enum": [
+          "open",
+          "done"
+        ],
+        "default": "open"
+      },
+      {
+        "name": "cnv_until",
+        "label": "Comes back",
+        "type": "string",
+        "description": "UTC time until which it is put off.",
+        "optional": true
+      },
+      {
+        "name": "cnv_unread",
+        "label": "Unread",
+        "type": "boolean",
+        "description": "Something arrived that nobody has read.",
+        "default": false
+      },
+      {
+        "name": "cnv_ours",
+        "label": "Waits for them",
+        "type": "boolean",
+        "description": "The latest email is ours.",
+        "default": false
+      },
+      {
+        "name": "cnv_share",
+        "label": "Colleagues see",
+        "type": "string",
+        "description": "Differs from what the mailbox shares otherwise.",
+        "enum": [
+          "nothing",
+          "contact",
+          "subject",
+          "everything"
+        ],
+        "optional": true
+      },
+      {
+        "name": "cnv_usr_fk",
+        "label": "Taken by",
+        "type": "integer",
+        "description": "Who answers.",
+        "optional": true
+      },
+      {
+        "name": "cnv_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record the conversation is about.",
+        "any": true,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "correspondents",
+    "table": "correspondent_cor",
+    "fields": [
+      {
+        "name": "cor_id",
+        "label": "Correspondent ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cor_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cor_cnv_fk",
+        "label": "Conversation",
+        "type": "integer",
+        "description": "Conversation the person takes part in."
+      },
+      {
+        "name": "cor_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Email address.",
+        "limit": 254,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "cor_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name as the emails say it.",
+        "limit": 160,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
       }
     ]
   }

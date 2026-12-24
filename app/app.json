@@ -8710,6 +8710,17 @@
           ]
         }
       ]
+    },
+    "booking_pages": {
+      "open": [
+        {
+          "Field": "bkp_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13938,6 +13949,87 @@
       "Link": "/documents"
     },
     {
+      "Title": "Answer an email",
+      "Terms": [
+        "answer an email",
+        "reply to a customer",
+        "read my emails",
+        "open my inbox"
+      ],
+      "Resource": "conversations",
+      "Answer": "Open Emails and choose the conversation. Write below the last email and press Send, or Send and done when nothing is left to do. You can take it back for ten seconds.",
+      "Link": "/conversations"
+    },
+    {
+      "Title": "Write an email",
+      "Terms": [
+        "write an email",
+        "new email",
+        "send an email to somebody outside"
+      ],
+      "Resource": "conversations",
+      "Answer": "Open Emails and choose Write. Choose the mailbox it leaves from, and type a name or an address. On the page of a contact, Write fills in the address for you.",
+      "Link": "/conversations?write=yes"
+    },
+    {
+      "Title": "Put an email off",
+      "Terms": [
+        "put an email off",
+        "snooze an email",
+        "remind me of an email",
+        "answer an email later"
+      ],
+      "Resource": "conversations",
+      "Answer": "Press Later on the conversation and say when. It leaves the inbox and comes back at that time, or earlier when somebody writes again.",
+      "Link": "/conversations?view=later"
+    },
+    {
+      "Title": "Empty the inbox quickly",
+      "Terms": [
+        "shortcuts for emails",
+        "keys in the inbox",
+        "empty my inbox",
+        "several emails at once"
+      ],
+      "Resource": "conversations",
+      "Answer": "Go through the inbox with J and K. E marks as done, H puts off, U marks as unread, R answers and C writes a new one. Tick several with X. The question mark shows all keys.",
+      "Link": "/conversations"
+    },
+    {
+      "Title": "Share a mailbox",
+      "Terms": [
+        "shared mailbox",
+        "team inbox",
+        "who answers this email",
+        "take an email"
+      ],
+      "Resource": "mailboxes",
+      "Answer": "An administrator adds people to a mailbox such as sales. All of them read and answer it. Press Take on a conversation, so that nobody else answers it too.",
+      "Link": "/mailboxes"
+    },
+    {
+      "Title": "Decide who sees my emails",
+      "Terms": [
+        "who can read my emails",
+        "privacy of emails",
+        "share an email with colleagues"
+      ],
+      "Resource": "mailboxes",
+      "Answer": "Only the people in a mailbox read it, and administrators do not. Under Mailboxes you choose what colleagues see on the page of a customer. One conversation can differ, at its side.",
+      "Link": "/mailboxes"
+    },
+    {
+      "Title": "Find the emails with a customer",
+      "Terms": [
+        "emails with a customer",
+        "link an email to a deal",
+        "correspondence with a contact"
+      ],
+      "Resource": "conversations",
+      "Answer": "The page of an account, a contact or a lead lists its conversations. To put one with a deal or an order, open it and choose Link a record.",
+      "Link": "/conversations?view=all"
+    },
+    {
       "Title": "Sell or buy by the box",
       "Terms": [
         "unit of measure",
@@ -14313,6 +14405,113 @@
       "Link": "/products",
       "Fields": [
         "bin_place"
+      ]
+    },
+    {
+      "Title": "Plan a meeting",
+      "Terms": [
+        "plan a meeting",
+        "make an appointment",
+        "schedule a meeting",
+        "invite a customer to a meeting",
+        "new calendar entry",
+        "book a meeting"
+      ],
+      "Resource": "meetings",
+      "Answer": "Open Calendar and press C, or draw the time with the mouse. Type names of colleagues and contacts, or an email address. Guests outside get an invitation by email. On an account, contact, deal, lead or project, Plan a meeting starts with that record.",
+      "Link": "/calendar",
+      "Fields": [
+        "mee_name",
+        "mee_start",
+        "mee_place"
+      ]
+    },
+    {
+      "Title": "Find a time for everybody",
+      "Terms": [
+        "find a time for a meeting",
+        "when is everybody free",
+        "who is free",
+        "see the calendar of a colleague",
+        "compare calendars"
+      ],
+      "Resource": "meetings",
+      "Answer": "Choose the people in a new meeting and press Find a time. It looks at meetings, leave and working hours. In the calendar, tick colleagues to see them side by side in the day.",
+      "Link": "/calendar?view=day"
+    },
+    {
+      "Title": "Move or cancel a meeting",
+      "Terms": [
+        "move a meeting",
+        "cancel a meeting",
+        "change the time of a meeting",
+        "skip one meeting of a series",
+        "drag a meeting"
+      ],
+      "Resource": "meetings",
+      "Answer": "Drag it, or pull its lower edge. With the keyboard, Shift and an arrow move it, and Alt and Shift with up or down change its end. Of a series you choose this one, later ones or all. Undo takes it back, and guests hear of it only when it stays. Only the organizer changes a meeting.",
+      "Link": "/calendar"
+    },
+    {
+      "Title": "Who sees a meeting",
+      "Terms": [
+        "private meeting",
+        "who can see my calendar",
+        "hide a meeting",
+        "why does it say busy",
+        "busy in the calendar"
+      ],
+      "Resource": "meetings",
+      "Answer": "The people in a meeting see it. A meeting about a record is seen by everybody who reads that record. For others it says Busy. Tick Private and only the people in it see what it is, whatever it is about.",
+      "Link": "/calendar",
+      "Fields": [
+        "mee_private"
+      ]
+    },
+    {
+      "Title": "Answer an invitation",
+      "Terms": [
+        "answer an invitation",
+        "accept a meeting",
+        "decline a meeting",
+        "say no to a meeting"
+      ],
+      "Resource": "meetings",
+      "Answer": "New invitations are in your inbox and in the calendar with a dashed edge. Choose Yes, Maybe or No. For a series you can answer one day alone. When a meeting moves, you are asked again.",
+      "Link": "/inbox?source=calendar",
+      "Fields": [
+        "mep_answer"
+      ]
+    },
+    {
+      "Title": "See your meetings in another calendar",
+      "Terms": [
+        "calendar on my phone",
+        "subscribe to my calendar",
+        "private calendar address",
+        "ics address",
+        "sync my calendar"
+      ],
+      "Resource": "meetings",
+      "Answer": "In Calendar, open Calendar settings and make a private address. Add it to your calendar program as a subscription. Whoever has the address reads your meetings, so make a new one or turn it off when somebody else saw it.",
+      "Link": "/calendar"
+    },
+    {
+      "Title": "Let customers choose a time",
+      "Terms": [
+        "booking page",
+        "let a customer choose a time",
+        "online booking",
+        "share my free times",
+        "meeting link"
+      ],
+      "Resource": "booking_pages",
+      "Answer": "Make a booking page with your hours, the length and the shortest notice, and send its address. People outside see only free times, in their own time zone. What they choose is in your calendar at once.",
+      "Link": "/booking_pages",
+      "Fields": [
+        "bkp_word",
+        "bkp_length",
+        "bkp_notice"
       ]
     }
   ],
@@ -36022,6 +36221,98 @@
         "art_usr_last_fk",
         "art_start"
       ]
+    },
+    "mailboxes": {
+      "Title": "mbx_name",
+      "List": [
+        "mbx_name",
+        "mbx_address",
+        "mbx_share"
+      ],
+      "Inline": [
+        "mbx_name",
+        "mbx_share",
+        "mbx_signature",
+        "mbx_usr_fk"
+      ],
+      "Short": [
+        "mbx_name",
+        "mbx_address",
+        "mbx_share"
+      ],
+      "Quick": [
+        "mbx_name",
+        "mbx_address"
+      ],
+      "Later": [
+        "mbx_seen",
+        "mbx_problem"
+      ]
+    },
+    "meetings": {
+      "Title": "mee_name",
+      "List": [
+        "mee_name",
+        "mee_start",
+        "mee_place",
+        "mee_usr_fk",
+        "mee_about"
+      ],
+      "Columns": [
+        "mee_name",
+        "mee_start",
+        "mee_end",
+        "mee_place",
+        "mee_about",
+        "mee_private"
+      ]
+    },
+    "booking_pages": {
+      "Title": "bkp_name",
+      "List": [
+        "bkp_name",
+        "bkp_word",
+        "bkp_length",
+        "bkp_active"
+      ],
+      "Columns": [
+        "bkp_name",
+        "bkp_word",
+        "bkp_length",
+        "bkp_buffer",
+        "bkp_notice",
+        "bkp_ahead",
+        "bkp_place",
+        "bkp_zone",
+        "bkp_active",
+        "bkp_text"
+      ],
+      "Views": [
+        "open"
+      ]
+    },
+    "booking_hours": {
+      "List": [
+        "bkh_day",
+        "bkh_from",
+        "bkh_to"
+      ],
+      "Columns": [
+        "bkh_day",
+        "bkh_from",
+        "bkh_to"
+      ]
+    },
+    "meeting_people": {
+      "List": [
+        "mep_usr_fk",
+        "mep_con_fk",
+        "mep_answer"
+      ],
+      "Columns": [
+        "mep_usr_fk",
+        "mep_con_fk"
+      ]
     }
   },
   "Quality": {
@@ -38290,6 +38581,16 @@
       "Link": "ttr_tty_fk",
       "Position": "ttr_position",
       "Maximum": 200
+    },
+    "meeting_people": {
+      "Parent": "meetings",
+      "Link": "mep_mee_fk",
+      "Position": "mep_position"
+    },
+    "booking_hours": {
+      "Parent": "booking_pages",
+      "Link": "bkh_bkp_fk",
+      "Position": "bkh_position"
     }
   },
   "Records": {
@@ -42632,6 +42933,10 @@
         },
         "Subject": "Request for a quotation {number}: {title}",
         "Body": "Hello {first name},\n\nPlease give us your best price for the items in the attached request {number}. Let us know when you can deliver and how long your prices are valid.\n\nIf you cannot offer some of the items, please tell us which ones.\n\nKind regards,\n{me}\n{company}"
+      },
+      "conversations": {
+        "Subject": "",
+        "Body": ""
       }
     },
     "Incoming": {
@@ -42649,6 +42954,35 @@
       },
       "Subject": "We have your message [{number}]",
       "Body": "Hello,\n\nThank you for your message. We look into it and get back to you. Your number is {number}.\n\nJust answer this email if you want to add something.\n\n{company}"
+    },
+    "Boxes": {
+      "Resource": "mailboxes",
+      "Address": "mbx_address",
+      "Share": "mbx_share",
+      "Signature": "mbx_signature",
+      "Seen": "mbx_seen",
+      "Problem": "mbx_problem",
+      "Conversations": {
+        "Resource": "conversations",
+        "Box": "cnv_mbx_fk",
+        "Subject": "cnv_name",
+        "With": "cnv_with",
+        "Start": "cnv_start",
+        "Last": "cnv_last",
+        "State": "cnv_state",
+        "Until": "cnv_until",
+        "Unread": "cnv_unread",
+        "Ours": "cnv_ours",
+        "Share": "cnv_share",
+        "Taker": "cnv_usr_fk",
+        "About": "cnv_about"
+      },
+      "Others": {
+        "Resource": "correspondents",
+        "Conversation": "cor_cnv_fk",
+        "Address": "cor_address",
+        "Name": "cor_name"
+      }
     }
   },
   "Accounts": {
@@ -44224,7 +44558,10 @@
       "folder_members",
       "documents",
       "article_topics",
-      "articles"
+      "articles",
+      "mailboxes",
+      "mailbox_members",
+      "conversations"
     ],
     "Only": {
       "employees": "here",
@@ -44234,7 +44571,9 @@
       "employee_tasks": "etk_usr_fk",
       "assets": "ast_usr_fk",
       "tasks": "tsk_usr_owner_fk",
-      "article_votes": "avt_usr_fk"
+      "article_votes": "avt_usr_fk",
+      "meetings": "mee_usr_fk",
+      "booking_pages": "bkp_usr_fk"
     },
     "Near": {
       "personal": {
@@ -44375,7 +44714,12 @@
       "teams",
       "cycles",
       "documents",
-      "articles"
+      "articles",
+      "calendar",
+      "meetings",
+      "booking_pages",
+      "conversations",
+      "mailboxes"
     ],
     "Create": [
       "leave",
@@ -44386,7 +44730,9 @@
       "documents",
       "folders",
       "folder_members",
-      "article_votes"
+      "article_votes",
+      "meetings",
+      "booking_pages"
     ],
     "Edit": [
       "leave",
@@ -44397,7 +44743,10 @@
       "documents",
       "folders",
       "folder_members",
-      "article_votes"
+      "article_votes",
+      "meetings",
+      "booking_pages",
+      "mailboxes"
     ],
     "Actions": [
       "finish_task",
@@ -45010,6 +45359,16 @@
         "documents": "doc_fld_fk"
       },
       "Creator": true
+    },
+    "mailboxes": {
+      "Private": "mbx_private",
+      "Members": "mailbox_members",
+      "Of": "mbm_mbx_fk",
+      "Who": "mbm_usr_fk",
+      "Active": "mbm_active",
+      "Records": {
+        "conversations": "cnv_mbx_fk"
+      }
     }
   },
   "Relations": {
@@ -45680,6 +46039,84 @@
         "project_manager"
       ],
       "Explanation": "Only members of the team let somebody in or out."
+    },
+    "mailboxes": {
+      "Person": "mbx_usr_fk",
+      "Explanation": "Only whoever looks after the mailbox changes it. Ask them or an administrator."
     }
+  },
+  "Calendar": {
+    "Meetings": {
+      "Resource": "meetings",
+      "Title": "mee_name",
+      "Start": "mee_start",
+      "End": "mee_end",
+      "Zone": "mee_zone",
+      "Whole": "mee_whole",
+      "Place": "mee_place",
+      "Text": "mee_text",
+      "About": "mee_about",
+      "Organizer": "mee_usr_fk",
+      "Private": "mee_private",
+      "Free": "mee_free",
+      "Repeat": "mee_repeat",
+      "Last": "mee_last",
+      "Uid": "mee_uid",
+      "Sequence": "mee_sequence",
+      "Canceled": "mee_canceled"
+    },
+    "People": {
+      "Resource": "meeting_people",
+      "Meeting": "mep_mee_fk",
+      "User": "mep_usr_fk",
+      "Contact": "mep_con_fk",
+      "Address": "mep_address",
+      "Name": "mep_name",
+      "Answer": "mep_answer",
+      "For": "mep_for"
+    },
+    "Changes": {
+      "Resource": "meeting_changes",
+      "Meeting": "mec_mee_fk",
+      "Was": "mec_was",
+      "Start": "mec_start",
+      "End": "mec_end",
+      "Skipped": "mec_skipped",
+      "Person": "mec_mep_fk",
+      "Answer": "mec_answer"
+    },
+    "Feeds": {
+      "Resource": "calendar_feeds",
+      "Person": "cfd_usr_fk",
+      "Hash": "cfd_hash",
+      "At": "cfd_at"
+    },
+    "Booking": {
+      "Resource": "booking_pages",
+      "Person": "bkp_usr_fk",
+      "Word": "bkp_word",
+      "Title": "bkp_name",
+      "Text": "bkp_text",
+      "Place": "bkp_place",
+      "Zone": "bkp_zone",
+      "Length": "bkp_length",
+      "Buffer": "bkp_buffer",
+      "Notice": "bkp_notice",
+      "Ahead": "bkp_ahead",
+      "Active": "bkp_active",
+      "Hours": {
+        "Resource": "booking_hours",
+        "Day": "bkh_day",
+        "From": "bkh_from",
+        "To": "bkh_to"
+      }
+    },
+    "Email": "eml_calendar",
+    "Hours": "emp_cal_fk",
+    "Usual": 1,
+    "Address": "emp_email",
+    "Away": "leave",
+    "Remind": 15,
+    "Page": "calendar"
   }
 }

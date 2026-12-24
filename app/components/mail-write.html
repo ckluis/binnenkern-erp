@@ -1,0 +1,12 @@
+{{$new := draft .box (query "to")}}{{if $new}}{{$d := $new}}<header><h1>New email</h1></header>
+<form id="mail-new-{{$d.box}}" class="answer mailwrite" action="/api/emails" method="post" enctype="multipart/form-data" data-keep="mail-new" data-leave="" data-said="{{if $d.ready}}Sending in {{$d.hold}} seconds. You can still undo it.{{else}}Kept. No mail server is set up, so nothing was sent.{{end}}">
+{{if gt (len $d.boxes) 1}}<div class="answerto"><label>From <select name="box">{{range $d.boxes}}<option value="{{.id}}" {{if same .id $d.box}}selected{{end}}>{{.name}} · {{.address}}</option>{{end}}</select></label></div>{{else}}<input type="hidden" name="box" value="{{$d.box}}">{{end}}
+<div class="answerto"><label>To <input name="to" value="{{$d.to}}" required maxlength="2000" autocomplete="off" inputmode="email" list="mail-known" placeholder="name@company.com" {{if not $d.to}}autofocus{{end}}></label></div>
+<div class="answerto"><label>Copy to <input name="copy" maxlength="2000" autocomplete="off" inputmode="email" list="mail-known"></label></div>
+<div class="answerto"><label>Subject <input name="subject" value="{{query "subject"}}" required maxlength="250" autocomplete="off"></label></div>
+<textarea name="body" rows="14" required maxlength="10000" data-send aria-label="Text">{{with $d.signature}}
+
+
+{{.}}{{end}}</textarea>
+<div class="answerfoot"><label class="mailadd">{{template "icon-link"}}<span>Add files</span><input type="file" name="add" multiple></label><div class="spacer"></div><kbd>⌘ ↵</kbd><button class="primary" name="do" value="send">{{template "icon-mail"}}{{if $d.ready}}Send{{else}}Keep email{{end}}</button></div></form>
+{{if resource "contacts"}}<datalist id="mail-known">{{range $i, $c := rows "contacts"}}{{if and (lt $i 300) $c.con_email (ne $c.con_email "[masked]")}}<option value="{{$c.con_email}}">{{$c.con_name}}</option>{{end}}{{end}}</datalist>{{end}}{{end}}

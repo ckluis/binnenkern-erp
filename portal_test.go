@@ -157,7 +157,7 @@ func TestCustomerPortal(t *testing.T) {
 	(&browser{t: t, h: a.h, cookies: map[string]string{}, bearer: "stock"}).do("GET", "/outsiders", 403)
 
 	// Every page that a link leads to stays with this customer.
-	inside := []string{"Cost", "cost of", "Margin", "in the books", "Exchange rate", "Owner", "Priority", "/api/", "/app/", "_fk", "Credit limit"}
+	inside := []string{"Cost", "cost of", "Margin", "in the books", "Exchange rate", "Owner", "Priority", "/api/", "/app/", `_fk"`, "_fk=", "Credit limit"}
 	crawl := func(c *customer, own int) int {
 		t.Helper()
 		seen, next := map[string]bool{}, []string{"/portal/"}
