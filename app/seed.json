@@ -2646,6 +2646,13 @@
       "name": "Exchange rates",
       "rvl_fk": 1,
       "status": "Posted"
+    },
+    {
+      "id": 57,
+      "version": 1,
+      "name": "Opening stock of the jackets",
+      "status": "Posted",
+      "date": "2026-10-01"
     }
   ],
   "ledger": [
@@ -2761,6 +2768,86 @@
       "direct": false,
       "name": "Euro account",
       "type": "Asset"
+    }
+  ],
+  "options": [
+    {
+      "version": 1,
+      "id": 1,
+      "name": "Size"
+    },
+    {
+      "version": 1,
+      "id": 2,
+      "name": "Color"
+    }
+  ],
+  "option_values": [
+    {
+      "id": 1,
+      "version": 1,
+      "opt_fk": 1,
+      "position": 1,
+      "name": "S",
+      "code": "S"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "opt_fk": 1,
+      "position": 2,
+      "name": "M",
+      "code": "M"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "opt_fk": 1,
+      "position": 3,
+      "name": "L",
+      "code": "L"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "opt_fk": 1,
+      "position": 4,
+      "name": "XL",
+      "code": "XL"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "opt_fk": 2,
+      "position": 1,
+      "name": "Yellow",
+      "code": "YEL",
+      "color": "#e8cf2e"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "opt_fk": 2,
+      "position": 2,
+      "name": "Orange",
+      "code": "ORG",
+      "color": "#e8702a"
+    }
+  ],
+  "families": [
+    {
+      "version": 1,
+      "id": 1,
+      "name": "Hi-vis jacket",
+      "code": "HIVIS",
+      "opt_one_fk": 1,
+      "opt_two_fk": 2,
+      "pgr_fk": 3,
+      "price": 64,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "counter": true,
+      "weight": 0.7
     }
   ],
   "products": [
@@ -3125,6 +3212,138 @@
       "bom_usual_fk": 5,
       "sup_work_fk": 1,
       "fee": 6.5
+    },
+    {
+      "id": 21,
+      "version": 1,
+      "name": "Hi-vis jacket, S, Yellow",
+      "code": "HIVIS-S-YEL",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340221",
+      "fam_fk": 1,
+      "opv_one_fk": 1,
+      "opv_two_fk": 5
+    },
+    {
+      "id": 22,
+      "version": 1,
+      "name": "Hi-vis jacket, M, Yellow",
+      "code": "HIVIS-M-YEL",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340222",
+      "fam_fk": 1,
+      "opv_one_fk": 2,
+      "opv_two_fk": 5
+    },
+    {
+      "id": 23,
+      "version": 1,
+      "name": "Hi-vis jacket, L, Yellow",
+      "code": "HIVIS-L-YEL",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340223",
+      "fam_fk": 1,
+      "opv_one_fk": 3,
+      "opv_two_fk": 5
+    },
+    {
+      "id": 24,
+      "version": 1,
+      "name": "Hi-vis jacket, M, Orange",
+      "code": "HIVIS-M-ORG",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340224",
+      "fam_fk": 1,
+      "opv_one_fk": 2,
+      "opv_two_fk": 6
+    },
+    {
+      "id": 25,
+      "version": 1,
+      "name": "Hi-vis jacket, L, Orange",
+      "code": "HIVIS-L-ORG",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340225",
+      "fam_fk": 1,
+      "opv_one_fk": 3,
+      "opv_two_fk": 6
+    },
+    {
+      "id": 26,
+      "version": 1,
+      "name": "Hi-vis jacket, XL, Orange",
+      "code": "HIVIS-XL-ORG",
+      "unit": "each",
+      "price": 64,
+      "tax": 8.25,
+      "lac_fk": 4000,
+      "stocked": true,
+      "lac_buy_fk": 1200,
+      "reorder": 0,
+      "cost": 27.5,
+      "sup_fk": 6,
+      "pgr_fk": 3,
+      "counter": true,
+      "weight": 0.7,
+      "barcode": "0850012340226",
+      "fam_fk": 1,
+      "opv_one_fk": 4,
+      "opv_two_fk": 6
     }
   ],
   "packings": [
@@ -5801,6 +6020,24 @@
       "net": 0,
       "position": 4,
       "settles": false
+    },
+    {
+      "id": 153,
+      "version": 1,
+      "jrn_fk": 57,
+      "position": 1,
+      "lac_fk": 1200,
+      "debit": 2007.5,
+      "credit": 0.0
+    },
+    {
+      "id": 154,
+      "version": 1,
+      "jrn_fk": 57,
+      "position": 2,
+      "lac_fk": 3000,
+      "debit": 0.0,
+      "credit": 2007.5
     }
   ],
   "movements": [
@@ -6360,6 +6597,78 @@
       "added": 0,
       "used": 49.5,
       "wor_fk": 2
+    },
+    {
+      "id": 42,
+      "version": 1,
+      "product": 21,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 12,
+      "out": 0,
+      "added": 330.0,
+      "used": 0
+    },
+    {
+      "id": 43,
+      "version": 1,
+      "product": 22,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 18,
+      "out": 0,
+      "added": 495.0,
+      "used": 0
+    },
+    {
+      "id": 44,
+      "version": 1,
+      "product": 23,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 15,
+      "out": 0,
+      "added": 412.5,
+      "used": 0
+    },
+    {
+      "id": 45,
+      "version": 1,
+      "product": 24,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 10,
+      "out": 0,
+      "added": 275.0,
+      "used": 0
+    },
+    {
+      "id": 46,
+      "version": 1,
+      "product": 25,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 14,
+      "out": 0,
+      "added": 385.0,
+      "used": 0
+    },
+    {
+      "id": 47,
+      "version": 1,
+      "product": 26,
+      "date": "2026-10-01",
+      "status": "Posted",
+      "name": "Opening stock",
+      "in": 4,
+      "out": 0,
+      "added": 110.0,
+      "used": 0
     }
   ],
   "deliveries": [
@@ -10732,6 +11041,42 @@
       "id": 18,
       "version": 1,
       "prd_fk": 12,
+      "whs_fk": 1
+    },
+    {
+      "id": 19,
+      "version": 1,
+      "prd_fk": 21,
+      "whs_fk": 1
+    },
+    {
+      "id": 20,
+      "version": 1,
+      "prd_fk": 22,
+      "whs_fk": 1
+    },
+    {
+      "id": 21,
+      "version": 1,
+      "prd_fk": 23,
+      "whs_fk": 1
+    },
+    {
+      "id": 22,
+      "version": 1,
+      "prd_fk": 24,
+      "whs_fk": 1
+    },
+    {
+      "id": 23,
+      "version": 1,
+      "prd_fk": 25,
+      "whs_fk": 1
+    },
+    {
+      "id": 24,
+      "version": 1,
+      "prd_fk": 26,
       "whs_fk": 1
     }
   ],
@@ -16233,6 +16578,14 @@
       "percent": 10,
       "from": "2026-12-01",
       "until": "2027-01-31"
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "prl_fk": 1,
+      "fam_fk": 1,
+      "price": 52,
+      "from": "2026-01-01"
     }
   ],
   "customer_groups": [

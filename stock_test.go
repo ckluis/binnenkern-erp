@@ -72,7 +72,7 @@ func TestWarehouses(t *testing.T) {
 	}
 	a := open(t, o)
 	a.placesAgree()
-	has(t, a.get("/stock"), "Reno depot", "$114,478.19")
+	has(t, a.get("/stock"), "Reno depot", "$116,485.69")
 	// On 20 November the sensors were between the two warehouses.
 	has(t, a.get("/stock?on=2026-11-20"), "In transit", "140")
 	has(t, a.get("/api/reports/stock_on?period=2026-11-20..2026-11-20"), `"Net":140`)

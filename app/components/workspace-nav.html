@@ -104,6 +104,7 @@
 {{if or (menuLists "Stock") (may "open" "products") (may "open" "lots") (may "open" "deliveries") (may "open" "receipts") (may "open" "returns")}}<h5>Stock</h5>{{end}}
 {{if may "open" "stock"}}<a href="/stock">{{template "icon-board"}}Stock on hand</a>{{end}}
 {{if may "open" "products"}}<a href="/products">{{template "icon-stock"}}Products<b data-region="low" title="Below reorder level">{{with tally "products" "low"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "families"}}<a href="/families">{{template "icon-board"}}Product families</a>{{end}}
 {{if may "open" "lots"}}<a href="/lots?scope=in_stock">{{template "icon-tag"}}Batches &amp; serials</a>{{end}}
 {{if may "open" "scan"}}<a href="/scan">{{template "icon-scan"}}Scan</a>{{end}}
 {{if may "open" "reorder"}}<a href="/reorder">{{template "icon-tasks"}}Reorder</a>{{end}}

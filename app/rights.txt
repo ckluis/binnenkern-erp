@@ -142,6 +142,7 @@ role buyer opens email_templates
 role buyer opens employee_tasks
 role buyer opens employees
 role buyer opens expense_claims
+role buyer opens families
 role buyer opens home
 role buyer opens import
 role buyer opens inbox
@@ -151,6 +152,7 @@ role buyer opens leave
 role buyer opens lots
 role buyer opens me
 role buyer opens movements
+role buyer opens options
 role buyer opens packings
 role buyer opens payslips
 role buyer opens planning
@@ -321,6 +323,9 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer reads options
+role buyer reads option_values with options
+role buyer reads families
 role buyer reads packings
 role buyer reads dealings
 role buyer never sees dea_lines
@@ -405,9 +410,11 @@ role cashier opens email
 role cashier opens employee_tasks
 role cashier opens employees
 role cashier opens expense_claims
+role cashier opens families
 role cashier opens inbox
 role cashier opens leave
 role cashier opens me
+role cashier opens options
 role cashier opens packings
 role cashier opens payslips
 role cashier opens products
@@ -551,6 +558,11 @@ role cashier reads payslip_lines with payslips
 role cashier never sees pyl_lac_fk
 role cashier never sees pyl_lac_owed_fk
 role cashier reads product_groups
+role cashier reads options
+role cashier reads option_values with options
+role cashier reads families
+role cashier never sees fam_cost
+role cashier never sees fam_sup_fk
 role cashier reads packings
 role cashier reads tenders
 role cashier never sees tnd_lac_fk
@@ -800,6 +812,7 @@ role finance opens employee_tasks
 role finance opens employees
 role finance opens expense_categories
 role finance opens expense_claims
+role finance opens families
 role finance opens home
 role finance opens import
 role finance opens inbox
@@ -815,6 +828,7 @@ role finance opens locations
 role finance opens lots
 role finance opens me
 role finance opens movements
+role finance opens options
 role finance opens orders
 role finance opens packings
 role finance opens pay_runs
@@ -1099,6 +1113,9 @@ role finance never sees pyl_lac_owed_fk
 role finance reads product_groups
 role finance creates product_groups
 role finance changes product_groups
+role finance reads options
+role finance reads option_values with options
+role finance reads families
 role finance reads packings
 role finance reads price_lists
 role finance creates price_lists
@@ -1280,6 +1297,7 @@ role fulfillment opens employee_tasks
 role fulfillment opens employees
 role fulfillment opens equipment
 role fulfillment opens expense_claims
+role fulfillment opens families
 role fulfillment opens home
 role fulfillment opens inbox
 role fulfillment opens inspections
@@ -1288,6 +1306,7 @@ role fulfillment opens locations
 role fulfillment opens lots
 role fulfillment opens me
 role fulfillment opens movements
+role fulfillment opens options
 role fulfillment opens orders
 role fulfillment opens packings
 role fulfillment opens payslips
@@ -1505,6 +1524,9 @@ role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
+role fulfillment reads options
+role fulfillment reads option_values with options
+role fulfillment reads families
 role fulfillment reads packings
 role fulfillment reads dealings
 role fulfillment never sees dea_lines
@@ -1938,6 +1960,12 @@ role operator reads payslips near by psl_emp_fk to self, in final [{"Field":"psl
 role operator reads payslip_lines with payslips
 role operator never sees pyl_lac_fk
 role operator never sees pyl_lac_owed_fk
+role operator reads options
+role operator reads option_values with options
+role operator reads families
+role operator never sees fam_price
+role operator never sees fam_cost
+role operator never sees fam_sup_fk
 role operator reads packings
 role operator never sees pun_price
 role operator reads channels not in private groups of others
@@ -2174,6 +2202,12 @@ role people emails about payslips
 role people reads payslip_lines with payslips
 role people never sees pyl_lac_fk
 role people never sees pyl_lac_owed_fk
+role people reads options
+role people reads option_values with options
+role people reads families
+role people never sees fam_price
+role people never sees fam_cost
+role people never sees fam_sup_fk
 role people reads packings
 role people never sees pun_price
 role people reads channels not in private groups of others
@@ -2242,6 +2276,7 @@ role production opens email
 role production opens employee_tasks
 role production opens employees
 role production opens expense_claims
+role production opens families
 role production opens home
 role production opens inbox
 role production opens inspections
@@ -2250,6 +2285,7 @@ role production opens locations
 role production opens lots
 role production opens me
 role production opens movements
+role production opens options
 role production opens packings
 role production opens payslips
 role production opens planning
@@ -2512,6 +2548,10 @@ role production reads payslips near by psl_emp_fk to self, in final [{"Field":"p
 role production reads payslip_lines with payslips
 role production never sees pyl_lac_fk
 role production never sees pyl_lac_owed_fk
+role production reads options
+role production reads option_values with options
+role production reads families
+role production never sees fam_price
 role production reads packings
 role production never sees pun_price
 role production reads channels not in private groups of others
@@ -2787,6 +2827,9 @@ role project_manager reads payslips near by psl_emp_fk to self, in final [{"Fiel
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
+role project_manager reads options
+role project_manager reads option_values with options
+role project_manager reads families
 role project_manager reads packings
 role project_manager reads channels not in private groups of others
 role project_manager creates channels
@@ -2843,6 +2886,7 @@ role quality opens email_templates
 role quality opens employee_tasks
 role quality opens employees
 role quality opens expense_claims
+role quality opens families
 role quality opens home
 role quality opens inbox
 role quality opens inspections
@@ -2850,6 +2894,7 @@ role quality opens leave
 role quality opens lots
 role quality opens me
 role quality opens movements
+role quality opens options
 role quality opens packings
 role quality opens payslips
 role quality opens problems
@@ -3157,6 +3202,10 @@ role quality reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role quality reads payslip_lines with payslips
 role quality never sees pyl_lac_fk
 role quality never sees pyl_lac_owed_fk
+role quality reads options
+role quality reads option_values with options
+role quality reads families
+role quality never sees fam_price
 role quality reads packings
 role quality never sees pun_price
 role quality reads channels not in private groups of others
@@ -3370,6 +3419,7 @@ role sales opens employee_tasks
 role sales opens employees
 role sales opens equipment
 role sales opens expense_claims
+role sales opens families
 role sales opens home
 role sales opens import
 role sales opens inbox
@@ -3379,6 +3429,7 @@ role sales opens leave
 role sales opens lots
 role sales opens me
 role sales opens opportunities
+role sales opens options
 role sales opens orders
 role sales opens outcomes
 role sales opens packings
@@ -3587,6 +3638,9 @@ role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
+role sales reads options
+role sales reads option_values with options
+role sales reads families
 role sales reads packings
 role sales reads price_lists
 role sales reads prices
@@ -3669,6 +3723,7 @@ role store_manager opens email_templates
 role store_manager opens employee_tasks
 role store_manager opens employees
 role store_manager opens expense_claims
+role store_manager opens families
 role store_manager opens home
 role store_manager opens import
 role store_manager opens inbox
@@ -3676,6 +3731,7 @@ role store_manager opens leave
 role store_manager opens lots
 role store_manager opens me
 role store_manager opens movements
+role store_manager opens options
 role store_manager opens packings
 role store_manager opens payslips
 role store_manager opens price_lists
@@ -3829,6 +3885,13 @@ role store_manager never sees pyl_lac_owed_fk
 role store_manager reads product_groups
 role store_manager creates product_groups
 role store_manager changes product_groups
+role store_manager reads options
+role store_manager creates options
+role store_manager changes options
+role store_manager reads option_values with options
+role store_manager reads families
+role store_manager creates families
+role store_manager changes families
 role store_manager reads packings
 role store_manager creates packings
 role store_manager changes packings
@@ -4282,6 +4345,11 @@ role support reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role support reads payslip_lines with payslips
 role support never sees pyl_lac_fk
 role support never sees pyl_lac_owed_fk
+role support reads options
+role support reads option_values with options
+role support reads families
+role support never sees fam_cost
+role support never sees fam_sup_fk
 role support reads packings
 role support reads channels not in private groups of others
 role support creates channels
@@ -4532,6 +4600,12 @@ role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_sta
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
+role team reads options
+role team reads option_values with options
+role team reads families
+role team never sees fam_price
+role team never sees fam_cost
+role team never sees fam_sup_fk
 role team reads packings
 role team never sees pun_price
 role team reads channels not in private groups of others

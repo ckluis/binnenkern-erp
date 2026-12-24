@@ -630,6 +630,12 @@
     },
     "packings": {
       "": "pun_prd_fk,pun_size"
+    },
+    "families": {
+      "": "fam_name"
+    },
+    "options": {
+      "": "opt_name"
     }
   },
   "FeedbackWorkflows": {
@@ -8118,6 +8124,28 @@
           ]
         }
       ]
+    },
+    "option_values": {
+      "active": [
+        {
+          "Field": "opv_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "families": {
+      "active": [
+        {
+          "Field": "fam_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13261,6 +13289,21 @@
       "Fields": [
         "pun_size",
         "pun_price"
+      ]
+    },
+    {
+      "Title": "Products in sizes and colors",
+      "Terms": [
+        "product variants",
+        "sizes and colors",
+        "size color matrix",
+        "product family"
+      ],
+      "Answer": "Make a family, such as Work shirt, and say what its variants differ in. Its page shows every combination in a grid. Tick the ones you sell and they become products with their own code, price and stock. An order, quotation or purchase takes many variants at once with Add from a family.",
+      "Link": "/families",
+      "Fields": [
+        "prd_fam_fk",
+        "fam_opt_one_fk"
       ]
     }
   ],
@@ -19476,6 +19519,8 @@
         "purchases",
         "accounts",
         "products",
+        "options",
+        "families",
         "packings",
         "suppliers",
         "deliveries",
@@ -19556,6 +19601,8 @@
         "purchases",
         "suppliers",
         "products",
+        "options",
+        "families",
         "packings",
         "deliveries",
         "receipts",
@@ -19711,6 +19758,8 @@
         "deliveries",
         "receipts",
         "products",
+        "options",
+        "families",
         "packings",
         "counts",
         "movements",
@@ -19920,6 +19969,8 @@
         "credits",
         "bills",
         "products",
+        "options",
+        "families",
         "packings",
         "deliveries",
         "receipts",
@@ -20106,6 +20157,8 @@
         "suppliers",
         "receipts",
         "products",
+        "options",
+        "families",
         "packings",
         "users",
         "ledger",
@@ -20192,6 +20245,8 @@
         "receipts",
         "returns",
         "products",
+        "options",
+        "families",
         "packings",
         "search",
         "create",
@@ -20273,6 +20328,8 @@
         "accounts",
         "opportunities",
         "products",
+        "options",
+        "families",
         "packings",
         "ledger",
         "users",
@@ -20350,6 +20407,8 @@
         "quotes",
         "orders",
         "products",
+        "options",
+        "families",
         "packings",
         "deliveries",
         "search",
@@ -20479,6 +20538,8 @@
         "projects",
         "tasks",
         "products",
+        "options",
+        "families",
         "packings",
         "accounts",
         "teams",
@@ -20570,6 +20631,11 @@
         ],
         "packings": [
           "pun_price"
+        ],
+        "families": [
+          "fam_price",
+          "fam_cost",
+          "fam_sup_fk"
         ]
       },
       "Actions": [
@@ -20639,6 +20705,8 @@
         "tasks",
         "time",
         "products",
+        "options",
+        "families",
         "packings",
         "accounts",
         "ledger",
@@ -20796,6 +20864,8 @@
         "calendars",
         "service_levels",
         "products",
+        "options",
+        "families",
         "packings",
         "orders",
         "deliveries",
@@ -20916,6 +20986,10 @@
           "wor_fee",
           "wor_planned_fee",
           "wor_service"
+        ],
+        "families": [
+          "fam_cost",
+          "fam_sup_fk"
         ]
       },
       "Actions": [
@@ -21030,6 +21104,8 @@
         "movements",
         "reservations",
         "products",
+        "options",
+        "families",
         "packings",
         "users",
         "calendars",
@@ -21180,6 +21256,9 @@
         ],
         "packings": [
           "pun_price"
+        ],
+        "families": [
+          "fam_price"
         ]
       },
       "Actions": [
@@ -21238,6 +21317,8 @@
         "capacity",
         "production",
         "products",
+        "options",
+        "families",
         "packings",
         "movements",
         "stock",
@@ -21306,6 +21387,8 @@
         "warehouses",
         "bins",
         "products",
+        "options",
+        "families",
         "packings",
         "users",
         "boms",
@@ -21454,6 +21537,11 @@
         ],
         "packings": [
           "pun_price"
+        ],
+        "families": [
+          "fam_price",
+          "fam_cost",
+          "fam_sup_fk"
         ]
       },
       "Actions": [
@@ -21496,6 +21584,8 @@
         "recalls",
         "recall_notices",
         "products",
+        "options",
+        "families",
         "packings",
         "suppliers",
         "warehouses",
@@ -21699,6 +21789,9 @@
         ],
         "packings": [
           "pun_price"
+        ],
+        "families": [
+          "fam_price"
         ]
       },
       "Actions": [
@@ -21732,6 +21825,8 @@
         "recall_notices",
         "scan",
         "products",
+        "options",
+        "families",
         "packings",
         "suppliers",
         "receipts",
@@ -21776,6 +21871,8 @@
         "projects",
         "tasks",
         "products",
+        "options",
+        "families",
         "packings",
         "assets",
         "asset_categories",
@@ -22004,6 +22101,11 @@
         ],
         "packings": [
           "pun_price"
+        ],
+        "families": [
+          "fam_price",
+          "fam_cost",
+          "fam_sup_fk"
         ]
       }
     },
@@ -22011,6 +22113,8 @@
       "Home": "till",
       "Shared": [
         "products",
+        "options",
+        "families",
         "packings",
         "product_groups",
         "tenders",
@@ -22098,6 +22202,10 @@
           "acc_used",
           "acc_excess",
           "acc_held"
+        ],
+        "families": [
+          "fam_cost",
+          "fam_sup_fk"
         ]
       },
       "Actions": [
@@ -22117,6 +22225,8 @@
         "sale_returns",
         "shifts",
         "products",
+        "options",
+        "families",
         "packings",
         "accounts",
         "search",
@@ -22140,6 +22250,8 @@
       "Home": "home",
       "Shared": [
         "products",
+        "options",
+        "families",
         "packings",
         "product_groups",
         "tenders",
@@ -22226,6 +22338,8 @@
         "tenders",
         "product_groups",
         "products",
+        "options",
+        "families",
         "packings",
         "accounts",
         "stock",
@@ -22251,6 +22365,8 @@
         "tills",
         "product_groups",
         "products",
+        "options",
+        "families",
         "packings",
         "transfers",
         "email_templates"
@@ -22260,6 +22376,8 @@
         "tills",
         "product_groups",
         "products",
+        "options",
+        "families",
         "packings",
         "transfers",
         "email_templates"
@@ -30533,6 +30651,10 @@
       ],
       "Unasked": [
         "prd_track",
+        "prd_fam_fk",
+        "prd_opv_three_fk",
+        "prd_opv_two_fk",
+        "prd_opv_one_fk",
         "prd_prefix",
         "prd_shelf",
         "prd_cpl_receipt_fk",
@@ -33090,6 +33212,7 @@
         "prc_prl_fk",
         "prc_prd_fk",
         "prc_pun_fk",
+        "prc_fam_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -33101,6 +33224,7 @@
         "prc_prl_fk",
         "prc_prd_fk",
         "prc_pun_fk",
+        "prc_fam_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -33717,6 +33841,61 @@
         "pun_size",
         "pun_barcode",
         "pun_price"
+      ]
+    },
+    "options": {
+      "Title": "opt_name",
+      "List": [
+        "opt_name"
+      ],
+      "Columns": [
+        "opt_name"
+      ]
+    },
+    "option_values": {
+      "Title": "opv_name",
+      "Columns": [
+        "opv_name",
+        "opv_code",
+        "opv_color",
+        "opv_active"
+      ]
+    },
+    "families": {
+      "Title": "fam_name",
+      "List": [
+        "fam_name",
+        "fam_code",
+        "fam_pgr_fk",
+        "fam_opt_one_fk",
+        "fam_opt_two_fk",
+        "fam_price",
+        "fam_active"
+      ],
+      "Columns": [
+        "fam_name",
+        "fam_code",
+        "fam_opt_one_fk",
+        "fam_opt_two_fk",
+        "fam_opt_three_fk",
+        "fam_price",
+        "fam_cost"
+      ],
+      "Views": [
+        "active"
+      ],
+      "Inline": [
+        "fam_name",
+        "fam_pgr_fk",
+        "fam_price",
+        "fam_active"
+      ],
+      "Short": [
+        "fam_name",
+        "fam_code",
+        "fam_opt_one_fk",
+        "fam_opt_two_fk",
+        "fam_price"
       ]
     }
   },
@@ -35893,6 +36072,12 @@
       "Parent": "revaluations",
       "Link": "rvn_rvl_fk",
       "Position": "rvn_position"
+    },
+    "option_values": {
+      "Parent": "options",
+      "Link": "opv_opt_fk",
+      "Position": "opv_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -36361,6 +36546,9 @@
       "accounts",
       "contacts",
       "products",
+      "families",
+      "options",
+      "option_values",
       "packings",
       "product_groups",
       "suppliers",
@@ -37536,7 +37724,11 @@
         "prd_lot",
         "prd_sup_fk",
         "prd_cost",
-        "prd_days"
+        "prd_days",
+        "prd_fam_fk",
+        "prd_opv_one_fk",
+        "prd_opv_two_fk",
+        "prd_opv_three_fk"
       ],
       "Key": [
         "prd_code"
@@ -37946,6 +38138,7 @@
         "prc_prl_fk",
         "prc_prd_fk",
         "prc_pun_fk",
+        "prc_fam_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_price",
@@ -37957,6 +38150,7 @@
         "prc_prl_fk",
         "prc_prd_fk",
         "prc_pun_fk",
+        "prc_fam_fk",
         "prc_pgr_fk",
         "prc_least",
         "prc_from"
@@ -41281,7 +41475,8 @@
             "group": "ivl_inv_fk.inv_acc_fk.acc_cgr_fk",
             "product": "ivl_dll_fk.dll_prd_fk, ivl_prd_fk",
             "kind": "ivl_dll_fk.dll_prd_fk.prd_pgr_fk, ivl_prd_fk.prd_pgr_fk",
-            "person": "ivl_inv_fk.inv_acc_fk.acc_usr_owner_fk"
+            "person": "ivl_inv_fk.inv_acc_fk.acc_usr_owner_fk",
+            "family": "ivl_dll_fk.dll_prd_fk.prd_fam_fk, ivl_prd_fk.prd_fam_fk"
           },
           "Scope": "sold"
         },
@@ -41298,7 +41493,8 @@
             "group": "crl_crd_fk.crd_acc_fk.acc_cgr_fk",
             "product": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk, crl_ivl_fk.ivl_prd_fk",
             "kind": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk.prd_pgr_fk, crl_ivl_fk.ivl_prd_fk.prd_pgr_fk",
-            "person": "crl_crd_fk.crd_acc_fk.acc_usr_owner_fk"
+            "person": "crl_crd_fk.crd_acc_fk.acc_usr_owner_fk",
+            "family": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk.prd_fam_fk, crl_ivl_fk.ivl_prd_fk.prd_fam_fk"
           }
         },
         {
@@ -41314,7 +41510,8 @@
             "group": "tsn_tsl_fk.tsl_acc_fk.acc_cgr_fk",
             "product": "tsn_prd_fk",
             "kind": "tsn_prd_fk.prd_pgr_fk",
-            "person": "tsn_tsl_fk.tsl_acc_fk.acc_usr_owner_fk"
+            "person": "tsn_tsl_fk.tsl_acc_fk.acc_usr_owner_fk",
+            "family": "tsn_prd_fk.prd_fam_fk"
           },
           "Scope": "sold"
         },
@@ -41331,7 +41528,8 @@
             "group": "trl_trt_fk.trt_acc_fk.acc_cgr_fk",
             "product": "trl_prd_fk",
             "kind": "trl_prd_fk.prd_pgr_fk",
-            "person": "trl_trt_fk.trt_acc_fk.acc_usr_owner_fk"
+            "person": "trl_trt_fk.trt_acc_fk.acc_usr_owner_fk",
+            "family": "trl_prd_fk.prd_fam_fk"
           }
         }
       ],
@@ -41373,6 +41571,11 @@
           "Name": "product",
           "Label": "Product",
           "None": "Work and other lines"
+        },
+        {
+          "Name": "family",
+          "Label": "Family",
+          "None": "Without a family"
         },
         {
           "Name": "kind",
@@ -42168,6 +42371,28 @@
           ]
         }
       }
+    }
+  },
+  "Combinations": {
+    "families": {
+      "Creates": "products",
+      "Link": "prd_fam_fk",
+      "Choices": "option_values",
+      "Active": "active",
+      "Axes": [
+        {
+          "List": "fam_opt_one_fk",
+          "Field": "prd_opv_one_fk"
+        },
+        {
+          "List": "fam_opt_two_fk",
+          "Field": "prd_opv_two_fk"
+        },
+        {
+          "List": "fam_opt_three_fk",
+          "Field": "prd_opv_three_fk"
+        }
+      ]
     }
   }
 }

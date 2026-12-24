@@ -2122,7 +2122,10 @@
         "label": "Name",
         "type": "string",
         "description": "Name shown on orders and invoices.",
-        "limit": 160
+        "limit": 160,
+        "from": "prd_fam_fk.fam_name, prd_opv_one_fk.opv_name, prd_opv_two_fk.opv_name, prd_opv_three_fk.opv_name",
+        "join": ", ",
+        "once": true
       },
       {
         "name": "prd_code",
@@ -2131,7 +2134,10 @@
         "description": "Short unique product code.",
         "limit": 24,
         "unique": true,
-        "pattern": "^[A-Z0-9][A-Z0-9\\-]{1,23}$"
+        "pattern": "^[A-Z0-9][A-Z0-9\\-]{1,23}$",
+        "from": "prd_fam_fk.fam_code, prd_opv_one_fk.opv_code, prd_opv_two_fk.opv_code, prd_opv_three_fk.opv_code",
+        "join": "-",
+        "once": true
       },
       {
         "name": "prd_barcode",
@@ -2148,14 +2154,90 @@
         "label": "Group",
         "type": "integer",
         "description": "Where people find it on the till screen.",
+        "optional": true,
+        "from": "prd_fam_fk.fam_pgr_fk",
+        "once": true
+      },
+      {
+        "name": "prd_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The products that differ only in size, color or another choice.",
         "optional": true
+      },
+      {
+        "name": "prd_opt_one_fk",
+        "label": "First choice",
+        "type": "integer",
+        "description": "What the variants of the family differ in.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "follows": "prd_fam_fk.fam_opt_one_fk"
+      },
+      {
+        "name": "prd_opt_two_fk",
+        "label": "Second choice",
+        "type": "integer",
+        "description": "What the variants of the family differ in.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "follows": "prd_fam_fk.fam_opt_two_fk"
+      },
+      {
+        "name": "prd_opt_three_fk",
+        "label": "Third choice",
+        "type": "integer",
+        "description": "What the variants of the family differ in.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "follows": "prd_fam_fk.fam_opt_three_fk"
+      },
+      {
+        "name": "prd_opv_one_fk",
+        "label": "First value",
+        "type": "integer",
+        "description": "Which variant this is, such as Medium.",
+        "optional": true,
+        "agrees": {
+          "prd_opt_one_fk": "opv_opt_fk"
+        },
+        "within": [
+          "prd_fam_fk",
+          "prd_opv_two_fk",
+          "prd_opv_three_fk"
+        ]
+      },
+      {
+        "name": "prd_opv_two_fk",
+        "label": "Second value",
+        "type": "integer",
+        "description": "Which variant this is, such as Medium.",
+        "optional": true,
+        "agrees": {
+          "prd_opt_two_fk": "opv_opt_fk"
+        }
+      },
+      {
+        "name": "prd_opv_three_fk",
+        "label": "Third value",
+        "type": "integer",
+        "description": "Which variant this is, such as Medium.",
+        "optional": true,
+        "agrees": {
+          "prd_opt_three_fk": "opv_opt_fk"
+        }
       },
       {
         "name": "prd_counter",
         "label": "Sold at the till",
         "type": "boolean",
         "description": "Shown on the till screen. Other products cannot be sold there.",
-        "default": false
+        "default": false,
+        "from": "prd_fam_fk.fam_counter",
+        "once": true
       },
       {
         "name": "prd_unit",
@@ -2171,7 +2253,9 @@
           "kilogram",
           "litre"
         ],
-        "default": "each"
+        "default": "each",
+        "from": "prd_fam_fk.fam_unit",
+        "once": true
       },
       {
         "name": "prd_pun_sell_fk",
@@ -2210,7 +2294,9 @@
         "type": "number",
         "description": "Kilograms for one unit. Freight can be spread by it.",
         "minimum": 0,
-        "optional": true
+        "optional": true,
+        "from": "prd_fam_fk.fam_weight",
+        "once": true
       },
       {
         "name": "prd_warranty",
@@ -2219,7 +2305,9 @@
         "description": "How long the warranty lasts. Delivered goods with a warranty are added to the equipment of the customer.",
         "minimum": 0,
         "maximum": 600,
-        "optional": true
+        "optional": true,
+        "from": "prd_fam_fk.fam_warranty",
+        "once": true
       },
       {
         "name": "prd_track",
@@ -2296,7 +2384,9 @@
         "type": "number",
         "description": "Default unit price. Existing orders keep the price they were written with.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "from": "prd_fam_fk.fam_price",
+        "once": true
       },
       {
         "name": "prd_txc_sell_fk",
@@ -2336,7 +2426,9 @@
         "label": "Keep in stock",
         "type": "boolean",
         "description": "Track the quantity and value on hand. Turn this off for services and licences.",
-        "default": false
+        "default": false,
+        "from": "prd_fam_fk.fam_stocked",
+        "once": true
       },
       {
         "name": "prd_made",
@@ -2425,7 +2517,9 @@
         "label": "Supplier",
         "type": "integer",
         "description": "Who you usually buy this from.",
-        "optional": true
+        "optional": true,
+        "from": "prd_fam_fk.fam_sup_fk",
+        "once": true
       },
       {
         "name": "prd_cost",
@@ -2434,7 +2528,9 @@
         "description": "What one unit costs to buy. For an hourly service, what an hour costs us.",
         "optional": true,
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "from": "prd_fam_fk.fam_cost",
+        "once": true
       },
       {
         "name": "prd_onhand",
@@ -3276,6 +3372,15 @@
         "optional": true
       },
       {
+        "name": "qul_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The family of the product, to find its price.",
+        "optional": true,
+        "derived": true,
+        "from": "qul_prd_fk.prd_fam_fk"
+      },
+      {
         "name": "qul_day",
         "label": "Price of",
         "type": "date",
@@ -3351,11 +3456,13 @@
             "prc_prl_fk": "qul_prl_fk",
             "prc_prd_fk": "qul_prd_fk",
             "prc_pgr_fk": "qul_pgr_fk",
-            "prc_pun_fk": "qul_pun_fk"
+            "prc_pun_fk": "qul_pun_fk",
+            "prc_fam_fk": "qul_fam_fk"
           },
           "wide": [
             "prc_prd_fk",
             "prc_pun_fk",
+            "prc_fam_fk",
             "prc_pgr_fk"
           ],
           "upto": {
@@ -4097,6 +4204,15 @@
         "optional": true
       },
       {
+        "name": "sol_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The family of the product, to find its price.",
+        "optional": true,
+        "derived": true,
+        "from": "sol_prd_fk.prd_fam_fk"
+      },
+      {
         "name": "sol_day",
         "label": "Price of",
         "type": "date",
@@ -4241,11 +4357,13 @@
             "prc_prl_fk": "sol_prl_fk",
             "prc_prd_fk": "sol_prd_fk",
             "prc_pgr_fk": "sol_pgr_fk",
-            "prc_pun_fk": "sol_pun_fk"
+            "prc_pun_fk": "sol_pun_fk",
+            "prc_fam_fk": "sol_fam_fk"
           },
           "wide": [
             "prc_prd_fk",
             "prc_pun_fk",
+            "prc_fam_fk",
             "prc_pgr_fk"
           ],
           "upto": {
@@ -5231,6 +5349,15 @@
         "optional": true
       },
       {
+        "name": "ivl_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The family of the product, to find its price.",
+        "optional": true,
+        "derived": true,
+        "from": "ivl_prd_fk.prd_fam_fk"
+      },
+      {
         "name": "ivl_day",
         "label": "Price of",
         "type": "date",
@@ -5317,10 +5444,12 @@
           "match": {
             "prc_prl_fk": "ivl_prl_fk",
             "prc_prd_fk": "ivl_prd_fk",
-            "prc_pgr_fk": "ivl_pgr_fk"
+            "prc_pgr_fk": "ivl_pgr_fk",
+            "prc_fam_fk": "ivl_fam_fk"
           },
           "wide": [
             "prc_prd_fk",
+            "prc_fam_fk",
             "prc_pgr_fk"
           ],
           "upto": {
@@ -26064,12 +26193,250 @@
     ]
   },
   {
+    "route": "options",
+    "table": "option_opt",
+    "fields": [
+      {
+        "name": "opt_id",
+        "label": "Variant choice ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "opt_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "opt_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people choose, such as Size or Color.",
+        "limit": 40,
+        "unique": true
+      }
+    ]
+  },
+  {
+    "route": "option_values",
+    "table": "option_value_opv",
+    "fields": [
+      {
+        "name": "opv_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "opv_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "opv_opt_fk",
+        "label": "Choice",
+        "type": "integer",
+        "description": "The choice this is a value of."
+      },
+      {
+        "name": "opv_position",
+        "label": "Order",
+        "type": "integer",
+        "description": "The order on every page and list.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "opv_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Medium or Navy.",
+        "limit": 40,
+        "within": [
+          "opv_opt_fk"
+        ]
+      },
+      {
+        "name": "opv_code",
+        "label": "Code",
+        "type": "string",
+        "description": "The short code at the end of product codes, such as M or NVY.",
+        "limit": 8,
+        "within": [
+          "opv_opt_fk"
+        ],
+        "pattern": "^[A-Z0-9][A-Z0-9]{0,7}$",
+        "refusal": "Use capitals and digits, 8 at most, such as M or NVY."
+      },
+      {
+        "name": "opv_color",
+        "label": "Shade",
+        "type": "string",
+        "description": "A color to show beside the name, such as #1f3a5f.",
+        "limit": 7,
+        "optional": true,
+        "pattern": "^#[0-9a-fA-F]{6}$",
+        "refusal": "Write a color as # and six digits, such as #1f3a5f."
+      },
+      {
+        "name": "opv_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off to stop offering it. Products that have it keep it.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "families",
+    "table": "family_fam",
+    "fields": [
+      {
+        "name": "fam_id",
+        "label": "Family ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "fam_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "fam_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the variants have in common, such as Work shirt.",
+        "limit": 100,
+        "unique": true
+      },
+      {
+        "name": "fam_code",
+        "label": "Code",
+        "type": "string",
+        "description": "Product codes start with this.",
+        "limit": 12,
+        "unique": true,
+        "pattern": "^[A-Z0-9][A-Z0-9\\-]{1,11}$",
+        "refusal": "Use capitals, digits and dashes, 12 at most, such as SHIRT."
+      },
+      {
+        "name": "fam_opt_one_fk",
+        "label": "First choice",
+        "type": "integer",
+        "description": "What the variants differ in, such as Size."
+      },
+      {
+        "name": "fam_opt_two_fk",
+        "label": "Second choice",
+        "type": "integer",
+        "description": "Another difference, such as Color.",
+        "optional": true
+      },
+      {
+        "name": "fam_opt_three_fk",
+        "label": "Third choice",
+        "type": "integer",
+        "description": "One more difference.",
+        "optional": true
+      },
+      {
+        "name": "fam_pgr_fk",
+        "label": "Group",
+        "type": "integer",
+        "description": "The product group of new variants.",
+        "optional": true
+      },
+      {
+        "name": "fam_unit",
+        "label": "Sold by",
+        "type": "string",
+        "description": "What the variants are counted in.",
+        "enum": [
+          "each",
+          "hour",
+          "day",
+          "year",
+          "metre",
+          "kilogram",
+          "litre"
+        ],
+        "default": "each"
+      },
+      {
+        "name": "fam_price",
+        "label": "List price",
+        "type": "number",
+        "description": "What a new variant costs the customer.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "fam_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What a new variant usually costs us.",
+        "unit": "USD",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "fam_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Who new variants usually come from.",
+        "optional": true
+      },
+      {
+        "name": "fam_stocked",
+        "label": "Keep in stock",
+        "type": "boolean",
+        "description": "New variants are kept in stock.",
+        "default": true
+      },
+      {
+        "name": "fam_counter",
+        "label": "Sold at the till",
+        "type": "boolean",
+        "description": "New variants are sold at the till.",
+        "default": false
+      },
+      {
+        "name": "fam_weight",
+        "label": "Weight",
+        "type": "number",
+        "description": "What one weighs in kilograms.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "fam_warranty",
+        "label": "Warranty in months",
+        "type": "integer",
+        "description": "The warranty of new variants.",
+        "minimum": 0,
+        "maximum": 600,
+        "optional": true
+      },
+      {
+        "name": "fam_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off to stop offering the family.",
+        "default": true
+      }
+    ]
+  },
+  {
     "route": "packings",
     "table": "product_unit_pun",
     "fields": [
       {
         "name": "pun_id",
-        "label": "Id",
+        "label": "Unit ID",
         "type": "integer",
         "description": "Stable record identifier."
       },
@@ -26303,6 +26670,13 @@
         "optional": true
       },
       {
+        "name": "prc_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "A price for every variant of this family. A price for the product itself goes first.",
+        "optional": true
+      },
+      {
         "name": "prc_least",
         "label": "From quantity",
         "type": "number",
@@ -26313,6 +26687,7 @@
           "prc_prl_fk",
           "prc_prd_fk",
           "prc_pun_fk",
+          "prc_fam_fk",
           "prc_pgr_fk",
           "prc_from"
         ]
@@ -27322,6 +27697,15 @@
         "optional": true
       },
       {
+        "name": "tsn_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The family of the product, to find its price.",
+        "optional": true,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_fam_fk"
+      },
+      {
         "name": "tsn_day",
         "label": "Price of",
         "type": "date",
@@ -27411,11 +27795,13 @@
             "prc_prl_fk": "tsn_prl_fk",
             "prc_prd_fk": "tsn_prd_fk",
             "prc_pgr_fk": "tsn_pgr_fk",
-            "prc_pun_fk": "tsn_pun_fk"
+            "prc_pun_fk": "tsn_pun_fk",
+            "prc_fam_fk": "tsn_fam_fk"
           },
           "wide": [
             "prc_prd_fk",
             "prc_pun_fk",
+            "prc_fam_fk",
             "prc_pgr_fk"
           ],
           "upto": {
