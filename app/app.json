@@ -1113,6 +1113,18 @@
             "1"
           ]
         }
+      ],
+      "in_territory": [
+        {
+          "Field": "acc_usr_area_fk",
+          "Op": "present"
+        }
+      ],
+      "nowhere": [
+        {
+          "Field": "acc_tty_fk",
+          "Op": "missing"
+        }
       ]
     },
     "orders": {
@@ -3506,6 +3518,46 @@
             "Contacted",
             "Qualified"
           ]
+        }
+      ],
+      "good": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "Qualified",
+            "Converted"
+          ]
+        }
+      ],
+      "misplaced": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Contacted",
+            "Qualified"
+          ]
+        },
+        {
+          "Field": "led_usr_area_fk",
+          "Op": "present"
+        }
+      ],
+      "nowhere": [
+        {
+          "Field": "led_status",
+          "Op": "eq",
+          "Values": [
+            "New",
+            "Contacted",
+            "Qualified"
+          ]
+        },
+        {
+          "Field": "led_tty_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -8421,6 +8473,115 @@
           ]
         }
       ]
+    },
+    "quotas": {
+      "overall": [
+        {
+          "Field": "qta_usr_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "qta_tem_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "qta_tty_fk",
+          "Op": "missing"
+        }
+      ],
+      "personal": [
+        {
+          "Field": "qta_usr_fk",
+          "Op": "present"
+        }
+      ]
+    },
+    "campaigns": {
+      "usable": [
+        {
+          "Field": "cpg_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        }
+      ],
+      "running": [
+        {
+          "Field": "cpg_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "cpg_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "cpg_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ],
+      "startable": [
+        {
+          "Field": "cpg_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "cpg_status",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Running"
+          ]
+        }
+      ]
+    },
+    "campaign_members": {
+      "reached": [
+        {
+          "Field": "cpm_status",
+          "Op": "not",
+          "Values": [
+            "To contact"
+          ]
+        }
+      ],
+      "answered": [
+        {
+          "Field": "cpm_status",
+          "Op": "eq",
+          "Values": [
+            "Answered",
+            "Took part"
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "cpm_status",
+          "Op": "eq",
+          "Values": [
+            "To contact"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -8578,8 +8739,8 @@
         "bookings",
         "cash"
       ],
-      "Answer": "Select a calendar quarter. Open deals use target dates. Weighted pipeline multiplies value by stage probability. Past-due deals are shown separately. Wins use the latest actual win in UTC and exclude unknown dates from quarters. Quota compares won deal value to the team target. No cash or payment ledger is connected.",
-      "Link": "/forecast?period=current",
+      "Answer": "Choose a month, quarter or year. Won deals count on the day they were won, open deals on their target date. Expected is what is won and what people are sure of. Best case adds what may come on top. The chance of each stage gives the weighted value. Open deals past an earlier period count nowhere until they get a new date. The target is the one that is set for the person, team, territory or everybody. Cash is not part of it.",
+      "Link": "/forecast",
       "Fields": [
         "opp_stage",
         "opp_closeDate",
@@ -13582,6 +13743,217 @@
       ]
     },
     {
+      "Title": "Reach the target of the quarter",
+      "Terms": [
+        "sales target",
+        "how do we do this quarter",
+        "set a target",
+        "reach the goal",
+        "sales goal"
+      ],
+      "Answer": "Forecast shows what is won, what people are sure of and what may come on top, next to the target. Choose a period, and look at people, teams, territories or campaigns. Say for each open deal whether you are sure of it. An administrator sets targets with Set targets on the same page. What changed lists the deals that moved the forecast in the last days.",
+      "Link": "/forecast",
+      "Fields": [
+        "opp_forecast",
+        "qta_amount"
+      ]
+    },
+    {
+      "Title": "Divide customers into territories",
+      "Terms": [
+        "territory",
+        "territories",
+        "sales region",
+        "who gets this customer",
+        "assign leads by region"
+      ],
+      "Answer": "A territory has a person and a list of places: a country, state, city, industry or segment. Every customer and lead goes to the territory with the closest place, at once and also when you change the places. Choose Territory by hand on a customer to make an exception. Give to the territory makes its person the owner.",
+      "Link": "/territories",
+      "Fields": [
+        "acc_tty_fk",
+        "tty_usr_fk"
+      ]
+    },
+    {
+      "Title": "Run a campaign and see what it brings",
+      "Terms": [
+        "campaign",
+        "marketing campaign",
+        "campaign results",
+        "return on marketing",
+        "mailing list"
+      ],
+      "Answer": "Add a campaign with its dates and budget. Select leads or contacts in their lists and choose Add to a campaign. Note who was contacted and who answered. Choose the campaign on a new lead, and its deal keeps it. The campaign shows people, leads, deals, won value and cost.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpg_name",
+        "led_cpg_from_fk"
+      ]
+    },
+    {
+      "Title": "Say what you expect to win",
+      "Terms": [
+        "call_forecast",
+        "my own forecast number",
+        "own expectation"
+      ],
+      "Tool": "act_call_forecast",
+      "Answer": "Open Forecast by person and choose Say what I expect next to your own target. Your number stands next to what the deals say.",
+      "Link": "/forecast",
+      "Fields": [
+        "qta_call"
+      ]
+    },
+    {
+      "Title": "Say how sure you are of a deal",
+      "Terms": [
+        "judge_deal",
+        "sure of a deal",
+        "judge a deal",
+        "deal confidence"
+      ],
+      "Tool": "act_judge_deal",
+      "Answer": "Choose the judgment next to the deal on Forecast, or Judge the deal on its page. Sure counts as expected, what may come on top counts in the best case, and left out counts nowhere.",
+      "Link": "/forecast",
+      "Fields": [
+        "opp_forecast"
+      ]
+    },
+    {
+      "Title": "Give a customer to the owner of its territory",
+      "Terms": [
+        "place_account",
+        "hand a customer to the territory"
+      ],
+      "Tool": "act_place_account",
+      "Answer": "Choose Give to the territory on the customer, or select many in the list. Whoever looks after the territory becomes the owner.",
+      "Link": "/accounts",
+      "Fields": [
+        "acc_usr_area_fk"
+      ]
+    },
+    {
+      "Title": "Give a lead to the owner of its territory",
+      "Terms": [
+        "place_lead",
+        "hand a lead to the territory",
+        "route leads"
+      ],
+      "Tool": "act_place_lead",
+      "Answer": "Choose Give to the territory on the lead, or select many in the list. An automation can do it for each new lead.",
+      "Link": "/leads",
+      "Fields": [
+        "led_usr_area_fk"
+      ]
+    },
+    {
+      "Title": "Put leads on the list of a campaign",
+      "Terms": [
+        "invite_lead",
+        "add leads to a campaign"
+      ],
+      "Tool": "act_invite_lead",
+      "Answer": "Select the leads in the list and choose Add to a campaign. Nobody is on a list twice.",
+      "Link": "/leads",
+      "Fields": [
+        "cpm_led_fk"
+      ]
+    },
+    {
+      "Title": "Put contacts on the list of a campaign",
+      "Terms": [
+        "invite_contact",
+        "add contacts to a campaign"
+      ],
+      "Tool": "act_invite_contact",
+      "Answer": "Select the contacts in the list and choose Add to a campaign. Nobody is on a list twice.",
+      "Link": "/contacts",
+      "Fields": [
+        "cpm_con_fk"
+      ]
+    },
+    {
+      "Title": "Start a campaign",
+      "Terms": [
+        "start_campaign",
+        "launch a campaign"
+      ],
+      "Tool": "act_start_campaign",
+      "Answer": "Choose Start on a planned campaign.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpg_status"
+      ]
+    },
+    {
+      "Title": "Finish a campaign",
+      "Terms": [
+        "finish_campaign",
+        "end a campaign",
+        "close a campaign"
+      ],
+      "Tool": "act_finish_campaign",
+      "Answer": "Choose Finish and enter what it cost. Deals that it led to still count.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpg_spent"
+      ]
+    },
+    {
+      "Title": "Note that somebody was contacted for a campaign",
+      "Terms": [
+        "reach_member",
+        "contacted for a campaign"
+      ],
+      "Tool": "act_reach_member",
+      "Answer": "Choose Contacted next to the person on the campaign.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpm_status"
+      ]
+    },
+    {
+      "Title": "Note an answer to a campaign",
+      "Terms": [
+        "hear_member",
+        "answered a campaign",
+        "campaign response"
+      ],
+      "Tool": "act_hear_member",
+      "Answer": "Choose Answered next to the person on the campaign.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpm_status"
+      ]
+    },
+    {
+      "Title": "Note who took part in a campaign",
+      "Terms": [
+        "meet_member",
+        "came to the event",
+        "campaign attendance"
+      ],
+      "Tool": "act_meet_member",
+      "Answer": "Choose Took part next to the person on the campaign.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpm_status"
+      ]
+    },
+    {
+      "Title": "Note who is not interested in a campaign",
+      "Terms": [
+        "lose_member",
+        "not interested in the campaign"
+      ],
+      "Tool": "act_lose_member",
+      "Answer": "Choose Not interested next to the person on the campaign.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cpm_status"
+      ]
+    },
+    {
       "Title": "Pick an order",
       "Terms": [
         "pick an order",
@@ -13684,7 +14056,8 @@
           "Resource": "quotas",
           "PeriodKey": "qta_name",
           "Sum": "qta_amount",
-          "Items": true
+          "Items": true,
+          "Scope": "overall"
         },
         "winsByTarget": {
           "Resource": "opportunities",
@@ -16203,7 +16576,10 @@
               "acc_name": "$led_company",
               "acc_industry": "$led_industry",
               "acc_city": "$led_city",
-              "acc_usr_owner_fk": "$led_usr_owner_fk"
+              "acc_usr_owner_fk": "$led_usr_owner_fk",
+              "acc_region": "$led_region",
+              "acc_country": "$led_country",
+              "acc_segment": "$led_segment"
             }
           },
           {
@@ -16228,7 +16604,8 @@
           "opp_stage": "qualification",
           "opp_usr_owner_fk": "$led_usr_owner_fk",
           "opp_source": "$led_source",
-          "opp_led_fk": "$led_id"
+          "opp_led_fk": "$led_id",
+          "opp_cpg_fk": "$led_cpg_from_fk"
         }
       }
     },
@@ -19841,6 +20218,165 @@
           "pup_ini_fk": "$ini_id"
         }
       }
+    },
+    "call_forecast": {
+      "Label": "Say what I expect",
+      "Description": "Give your own expectation for the period, next to what the deals say.",
+      "Resource": "quotas",
+      "Scope": "personal",
+      "Inputs": [
+        "qta_call",
+        "qta_note"
+      ],
+      "Optional": [
+        "qta_call",
+        "qta_note"
+      ],
+      "Suggest": {
+        "qta_call": "$qta_call",
+        "qta_note": "$qta_note"
+      }
+    },
+    "judge_deal": {
+      "Label": "Judge the deal",
+      "Description": "Say how sure you are that this deal is won on its date. The forecast counts it that way.",
+      "Resource": "opportunities",
+      "Scope": "open",
+      "Inputs": [
+        "opp_forecast"
+      ],
+      "Optional": [
+        "opp_forecast"
+      ],
+      "Suggest": {
+        "opp_forecast": "$opp_forecast"
+      },
+      "Batch": true
+    },
+    "place_account": {
+      "Label": "Give to the territory",
+      "Description": "Make whoever looks after the territory the owner of the customer.",
+      "Resource": "accounts",
+      "Scope": "in_territory",
+      "Set": {
+        "acc_usr_owner_fk": "$acc_usr_area_fk"
+      },
+      "Batch": true
+    },
+    "place_lead": {
+      "Label": "Give to the territory",
+      "Description": "Make whoever looks after the territory the owner of the lead.",
+      "Resource": "leads",
+      "Scope": "misplaced",
+      "Set": {
+        "led_usr_owner_fk": "$led_usr_area_fk"
+      },
+      "Batch": true
+    },
+    "start_campaign": {
+      "Label": "Start",
+      "Description": "The campaign runs from now on.",
+      "Resource": "campaigns",
+      "Scope": "startable",
+      "Set": {
+        "cpg_status": "Running"
+      }
+    },
+    "finish_campaign": {
+      "Label": "Finish",
+      "Description": "The campaign is over. Deals that it led to still count.",
+      "Resource": "campaigns",
+      "Scope": "running",
+      "Inputs": [
+        "cpg_spent"
+      ],
+      "Suggest": {
+        "cpg_spent": "$cpg_spent"
+      },
+      "Set": {
+        "cpg_status": "Finished",
+        "cpg_until": "$today"
+      }
+    },
+    "reach_member": {
+      "Label": "Contacted",
+      "Description": "Somebody wrote to or spoke with this person.",
+      "Resource": "campaign_members",
+      "Set": {
+        "cpm_status": "Contacted",
+        "cpm_date": "$today"
+      },
+      "Batch": true
+    },
+    "hear_member": {
+      "Label": "Answered",
+      "Description": "The person answered.",
+      "Resource": "campaign_members",
+      "Set": {
+        "cpm_status": "Answered",
+        "cpm_date": "$today"
+      },
+      "Batch": true
+    },
+    "meet_member": {
+      "Label": "Took part",
+      "Description": "The person came or took part.",
+      "Resource": "campaign_members",
+      "Set": {
+        "cpm_status": "Took part",
+        "cpm_date": "$today"
+      },
+      "Batch": true
+    },
+    "lose_member": {
+      "Label": "Not interested",
+      "Description": "The person does not want this offer.",
+      "Resource": "campaign_members",
+      "Set": {
+        "cpm_status": "Not interested",
+        "cpm_date": "$today"
+      },
+      "Batch": true
+    },
+    "invite_lead": {
+      "Label": "Add to a campaign",
+      "Description": "Put the lead on the list of a campaign.",
+      "Resource": "leads",
+      "Inputs": [
+        "cpm_cpg_fk"
+      ],
+      "Creates": {
+        "Create": "campaign_members",
+        "Values": {
+          "cpm_led_fk": "$led_id"
+        }
+      },
+      "Batch": true,
+      "Choices": {
+        "cpm_cpg_fk": {
+          "Scope": "open"
+        }
+      }
+    },
+    "invite_contact": {
+      "Label": "Add to a campaign",
+      "Description": "Put the contact on the list of a campaign.",
+      "Resource": "contacts",
+      "Inputs": [
+        "cpm_cpg_fk"
+      ],
+      "Creates": {
+        "Create": "campaign_members",
+        "Values": {
+          "cpm_con_fk": "$con_id"
+        }
+      },
+      "Batch": true,
+      "Choices": {
+        "cpm_cpg_fk": {
+          "Scope": "open"
+        }
+      }
     }
   },
   "Policies": {
@@ -19850,7 +20386,8 @@
         "tasks": "tsk_usr_owner_fk",
         "accounts": "acc_usr_owner_fk",
         "contacts": "con_usr_owner_fk",
-        "leads": "led_usr_owner_fk"
+        "leads": "led_usr_owner_fk",
+        "quotas": "qta_usr_fk"
       },
       "Shared": [
         "users",
@@ -19858,7 +20395,9 @@
         "team_members",
         "states",
         "labels",
-        "cycles"
+        "cycles",
+        "territories",
+        "campaigns"
       ],
       "Actions": [
         "complete_task",
@@ -19873,7 +20412,9 @@
         "drop_lead",
         "reopen_lead",
         "cancel_task",
-        "reopen_task"
+        "reopen_task",
+        "call_forecast",
+        "judge_deal"
       ],
       "Reports": [
         "pipeline"
@@ -19892,7 +20433,28 @@
           "Field": "tsk_usr_asked_fk",
           "Reach": "self"
         }
-      }
+      },
+      "Figures": {
+        "deals": "person"
+      },
+      "Pages": [
+        "home",
+        "inbox",
+        "leads",
+        "opportunities",
+        "accounts",
+        "contacts",
+        "tasks",
+        "forecast",
+        "territories",
+        "campaigns",
+        "teams",
+        "search",
+        "create",
+        "reports",
+        "dashboards"
+      ],
+      "Home": "home"
     },
     "manager": {
       "Owner": {
@@ -19900,7 +20462,8 @@
         "tasks": "tsk_usr_owner_fk",
         "accounts": "acc_usr_owner_fk",
         "contacts": "con_usr_owner_fk",
-        "leads": "led_usr_owner_fk"
+        "leads": "led_usr_owner_fk",
+        "quotas": "qta_usr_fk"
       },
       "Shared": [
         "users",
@@ -19908,7 +20471,9 @@
         "team_members",
         "states",
         "labels",
-        "cycles"
+        "cycles",
+        "territories",
+        "campaigns"
       ],
       "Actions": [
         "complete_task",
@@ -19923,7 +20488,9 @@
         "drop_lead",
         "reopen_lead",
         "cancel_task",
-        "reopen_task"
+        "reopen_task",
+        "call_forecast",
+        "judge_deal"
       ],
       "Reports": [
         "pipeline",
@@ -19943,7 +20510,29 @@
           "Field": "tsk_usr_asked_fk",
           "Reach": "self"
         }
-      }
+      },
+      "Figures": {
+        "deals": "person"
+      },
+      "Pages": [
+        "home",
+        "inbox",
+        "leads",
+        "opportunities",
+        "accounts",
+        "contacts",
+        "tasks",
+        "forecast",
+        "territories",
+        "campaigns",
+        "teams",
+        "search",
+        "outcomes",
+        "create",
+        "reports",
+        "dashboards"
+      ],
+      "Home": "home"
     },
     "success": {
       "Owner": {
@@ -19995,13 +20584,34 @@
         "accounts",
         "opportunities",
         "quotas",
-        "leads"
+        "leads",
+        "territories",
+        "campaigns"
       ],
       "Reports": [
         "forecast",
         "renewals",
         "outcomes"
-      ]
+      ],
+      "Figures": {
+        "deals": ""
+      },
+      "Pages": [
+        "home",
+        "inbox",
+        "leads",
+        "opportunities",
+        "accounts",
+        "forecast",
+        "outcomes",
+        "territories",
+        "campaigns",
+        "search",
+        "create",
+        "reports",
+        "dashboards"
+      ],
+      "Home": "home"
     },
     "assistant": {
       "Owner": {
@@ -20902,7 +21512,10 @@
         "states",
         "labels",
         "cycles",
-        "milestones"
+        "milestones",
+        "territories",
+        "campaigns",
+        "campaign_members"
       ],
       "Actions": [
         "send_quote",
@@ -20934,7 +21547,19 @@
         "take_dealing",
         "decline_dealing",
         "cancel_task",
-        "reopen_task"
+        "reopen_task",
+        "call_forecast",
+        "judge_deal",
+        "place_account",
+        "place_lead",
+        "start_campaign",
+        "finish_campaign",
+        "reach_member",
+        "hear_member",
+        "meet_member",
+        "lose_member",
+        "invite_lead",
+        "invite_contact"
       ],
       "Reports": [
         "pipeline",
@@ -20978,7 +21603,10 @@
         "reports",
         "dashboards",
         "outsiders",
-        "merge"
+        "merge",
+        "forecast",
+        "territories",
+        "campaigns"
       ],
       "Create": [
         "quotes",
@@ -20989,7 +21617,9 @@
         "contacts",
         "tasks",
         "email_templates",
-        "issues"
+        "issues",
+        "campaigns",
+        "campaign_members"
       ],
       "Edit": [
         "quotes",
@@ -20999,7 +21629,9 @@
         "accounts",
         "contacts",
         "tasks",
-        "email_templates"
+        "email_templates",
+        "campaigns",
+        "campaign_members"
       ],
       "Email": [
         "quotes",
@@ -21063,7 +21695,8 @@
         ]
       },
       "Figures": {
-        "sales": "person"
+        "sales": "person",
+        "deals": "person"
       },
       "Notes": [
         "opportunities",
@@ -21076,7 +21709,10 @@
       "Merge": [
         "accounts",
         "contacts"
-      ]
+      ],
+      "Owner": {
+        "quotas": "qta_usr_fk"
+      }
     },
     "team": {
       "Home": "home",
@@ -30644,6 +31280,78 @@
       "role": "project_manager",
       "expect": "available",
       "tool": "act_report_initiative"
+    },
+    "call_forecast": {
+      "question": "Say what you expect to win",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_call_forecast"
+    },
+    "judge_deal": {
+      "question": "Say how sure you are of a deal",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_judge_deal"
+    },
+    "place_account": {
+      "question": "Give a customer to the owner of its territory",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_place_account"
+    },
+    "place_lead": {
+      "question": "Give a lead to the owner of its territory",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_place_lead"
+    },
+    "invite_lead": {
+      "question": "Put leads on the list of a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_invite_lead"
+    },
+    "invite_contact": {
+      "question": "Put contacts on the list of a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_invite_contact"
+    },
+    "start_campaign": {
+      "question": "Start a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_start_campaign"
+    },
+    "finish_campaign": {
+      "question": "Finish a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_finish_campaign"
+    },
+    "reach_member": {
+      "question": "Note that somebody was contacted for a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_reach_member"
+    },
+    "hear_member": {
+      "question": "Note an answer to a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_hear_member"
+    },
+    "meet_member": {
+      "question": "Note who took part in a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_meet_member"
+    },
+    "lose_member": {
+      "question": "Note who is not interested in a campaign",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_lose_member"
     }
   },
   "Stewards": {
@@ -30833,7 +31541,8 @@
         "log_call",
         "start_deal_project",
         "apply_discount",
-        "reopen_deal"
+        "reopen_deal",
+        "judge_deal"
       ],
       "Inline": [
         "opp_name",
@@ -30847,7 +31556,8 @@
         "opp_forecast",
         "opp_con_fk",
         "opp_usr_reviewer_fk",
-        "opp_source"
+        "opp_source",
+        "opp_cpg_fk"
       ],
       "Asks": {
         "opp_stage": {
@@ -30956,7 +31666,8 @@
         "atRisk",
         "renewals",
         "to_remind",
-        "over_limit"
+        "over_limit",
+        "nowhere"
       ],
       "List": [
         "acc_name",
@@ -30971,7 +31682,8 @@
         "remind_account",
         "propose_reminder",
         "skip_reminder",
-        "set_limit"
+        "set_limit",
+        "place_account"
       ],
       "Quick": [
         "acc_name",
@@ -30983,6 +31695,9 @@
         "acc_industry",
         "acc_segment",
         "acc_city",
+        "acc_region",
+        "acc_country",
+        "acc_tty_own_fk",
         "acc_usr_owner_fk",
         "acc_email",
         "acc_address",
@@ -31663,6 +32378,9 @@
         "con_acc_fk",
         "con_email",
         "con_phone"
+      ],
+      "Actions": [
+        "invite_contact"
       ]
     },
     "quotes": {
@@ -32011,7 +32729,9 @@
         "qualify_lead",
         "convert_lead",
         "reopen_lead",
-        "drop_lead"
+        "drop_lead",
+        "place_lead",
+        "invite_lead"
       ],
       "Inline": [
         "led_company",
@@ -32025,6 +32745,10 @@
         "led_phone",
         "led_industry",
         "led_city",
+        "led_region",
+        "led_country",
+        "led_segment",
+        "led_cpg_from_fk",
         "led_need"
       ],
       "Short": [
@@ -34645,6 +35369,114 @@
         "pgl_quantity",
         "pgl_weight"
       ]
+    },
+    "territories": {
+      "Title": "tty_name",
+      "List": [
+        "tty_name",
+        "tty_usr_fk",
+        "tty_note"
+      ],
+      "Columns": [
+        "tty_name",
+        "tty_usr_fk",
+        "tty_note"
+      ],
+      "Inline": [
+        "tty_name",
+        "tty_usr_fk",
+        "tty_note"
+      ]
+    },
+    "campaigns": {
+      "Title": "cpg_name",
+      "State": "cpg_status",
+      "Value": "cpg_won",
+      "Due": "cpg_until",
+      "Views": [
+        "running",
+        "planned",
+        "finished"
+      ],
+      "List": [
+        "cpg_name",
+        "cpg_kind",
+        "cpg_status",
+        "cpg_from",
+        "cpg_usr_owner_fk",
+        "cpg_leads",
+        "cpg_deals",
+        "cpg_spent",
+        "cpg_won"
+      ],
+      "Actions": [
+        "start_campaign",
+        "finish_campaign"
+      ],
+      "Inline": [
+        "cpg_name",
+        "cpg_kind",
+        "cpg_status",
+        "cpg_from",
+        "cpg_until",
+        "cpg_usr_owner_fk",
+        "cpg_budget",
+        "cpg_spent",
+        "cpg_goal",
+        "cpg_note"
+      ],
+      "Short": [
+        "cpg_name",
+        "cpg_kind",
+        "cpg_from",
+        "cpg_until",
+        "cpg_budget",
+        "cpg_note"
+      ],
+      "Quick": [
+        "cpg_name",
+        "cpg_kind"
+      ]
+    },
+    "campaign_members": {
+      "Named": "{cpm_led_fk}{cpm_con_fk}",
+      "List": [
+        "cpm_cpg_fk",
+        "cpm_led_fk",
+        "cpm_con_fk",
+        "cpm_status",
+        "cpm_date"
+      ],
+      "Actions": [
+        "reach_member",
+        "hear_member",
+        "meet_member",
+        "lose_member"
+      ]
+    },
+    "quotas": {
+      "Title": "qta_name",
+      "Value": "qta_amount",
+      "List": [
+        "qta_name",
+        "qta_usr_fk",
+        "qta_tem_fk",
+        "qta_tty_fk",
+        "qta_amount",
+        "qta_call"
+      ],
+      "Actions": [
+        "call_forecast"
+      ]
+    },
+    "territory_rules": {
+      "Columns": [
+        "ttr_country",
+        "ttr_region",
+        "ttr_city",
+        "ttr_industry",
+        "ttr_segment"
+      ]
     }
   },
   "Quality": {
@@ -36902,6 +37734,12 @@
       "Link": "pgl_pkg_fk",
       "Position": "pgl_position",
       "Minimum": 1
+    },
+    "territory_rules": {
+      "Parent": "territories",
+      "Link": "ttr_tty_fk",
+      "Position": "ttr_position",
+      "Maximum": 200
     }
   },
   "Records": {
@@ -37385,7 +38223,9 @@
       "customer_groups",
       "price_lists",
       "prices",
-      "email_templates"
+      "email_templates",
+      "territories",
+      "territory_rules"
     ],
     "Own": {
       "accounts": [
@@ -38618,6 +39458,8 @@
         "acc_currency",
         "acc_industry",
         "acc_city",
+        "acc_region",
+        "acc_country",
         "acc_address",
         "acc_taxid",
         "acc_segment",
@@ -38636,6 +39478,15 @@
         "acc_ter_usual_fk": [
           "Terms",
           "Payment terms"
+        ],
+        "acc_region": [
+          "State",
+          "Province",
+          "Region",
+          "County"
+        ],
+        "acc_country": [
+          "Country name"
         ]
       }
     },
@@ -38684,6 +39535,10 @@
         "led_amount",
         "led_industry",
         "led_city",
+        "led_region",
+        "led_country",
+        "led_segment",
+        "led_cpg_from_fk",
         "led_usr_owner_fk",
         "led_date"
       ],
@@ -38739,6 +39594,17 @@
           "Created at",
           "Date",
           "Submitted"
+        ],
+        "led_region": [
+          "State",
+          "Province",
+          "Region"
+        ],
+        "led_country": [
+          "Country name"
+        ],
+        "led_cpg_from_fk": [
+          "Campaign name"
         ]
       }
     },
@@ -40827,6 +41693,79 @@
         "Label": "On the way",
         "Resource": "transfers",
         "Scope": "in_transit"
+      }
+    ],
+    "rep": [
+      {
+        "Label": "New leads",
+        "Resource": "leads",
+        "Scope": "new"
+      },
+      {
+        "Label": "Open deals",
+        "Resource": "opportunities",
+        "Scope": "open",
+        "Sum": "opp_amount"
+      },
+      {
+        "Label": "Past their date",
+        "Resource": "opportunities",
+        "Scope": "risk",
+        "Sum": "opp_amount",
+        "Alert": true
+      },
+      {
+        "Label": "Won",
+        "Resource": "opportunities",
+        "Scope": "won",
+        "Sum": "opp_amount"
+      }
+    ],
+    "manager": [
+      {
+        "Label": "New leads",
+        "Resource": "leads",
+        "Scope": "new"
+      },
+      {
+        "Label": "Open deals",
+        "Resource": "opportunities",
+        "Scope": "open",
+        "Sum": "opp_amount"
+      },
+      {
+        "Label": "Past their date",
+        "Resource": "opportunities",
+        "Scope": "risk",
+        "Sum": "opp_amount",
+        "Alert": true
+      },
+      {
+        "Label": "Won",
+        "Resource": "opportunities",
+        "Scope": "won",
+        "Sum": "opp_amount"
+      }
+    ],
+    "executive": [
+      {
+        "Label": "Open deals",
+        "Resource": "opportunities",
+        "Scope": "open",
+        "Sum": "opp_amount"
+      },
+      {
+        "Label": "Past their date",
+        "Resource": "opportunities",
+        "Scope": "risk",
+        "Sum": "opp_amount",
+        "Alert": true
+      },
+      {
+        "Label": "Won",
+        "Resource": "opportunities",
+        "Scope": "won",
+        "Sum": "opp_amount"
       }
     ]
   },
@@ -43615,6 +44554,16 @@
         "Name": "People by department",
         "Query": "on=employees&by=emp_dep_fk",
         "About": "How many people work in each department."
+      },
+      "campaign_results": {
+        "Name": "Campaigns and what they won",
+        "Query": "on=campaigns&by=cpg_name&sum=cpg_leads:sum&sum=cpg_deals:sum&sum=cpg_spent:sum&sum=cpg_won:sum",
+        "About": "Leads, deals, cost and won value of each campaign."
+      },
+      "territory_deals": {
+        "Name": "Open deals by territory",
+        "Query": "on=opportunities&scope=open&by=opp_acc_fk.acc_tty_fk&by=opp_stage&sum=opp_amount:sum",
+        "About": "Where the open deals are, and how far they have come."
       }
     },
     "Boards": {
@@ -43926,6 +44875,64 @@
       "Same": [
         "con_acc_fk"
       ]
+    }
+  },
+  "Forecasts": {
+    "deals": {
+      "Label": "Forecast",
+      "Description": "What is won and what should still come in, next to the target.",
+      "Resource": "opportunities",
+      "Value": "opp_amount",
+      "Open": "open",
+      "Won": "won",
+      "Due": "opp_closeDate",
+      "On": "opp_wonAt",
+      "Weight": "opp_stage",
+      "Judgment": "opp_forecast",
+      "Sure": [
+        "commit"
+      ],
+      "Likely": [
+        "upside"
+      ],
+      "Apart": [
+        "excluded"
+      ],
+      "Subjects": [
+        {
+          "Name": "person",
+          "Label": "Person",
+          "Path": "opp_usr_owner_fk",
+          "Goal": "qta_usr_fk"
+        },
+        {
+          "Name": "team",
+          "Label": "Team",
+          "None": "No team",
+          "Path": "opp_usr_owner_fk",
+          "Circle": "teams",
+          "Goal": "qta_tem_fk"
+        },
+        {
+          "Name": "territory",
+          "Label": "Territory",
+          "None": "No territory",
+          "Path": "opp_acc_fk.acc_tty_fk",
+          "Goal": "qta_tty_fk"
+        },
+        {
+          "Name": "campaign",
+          "Label": "Campaign",
+          "None": "No campaign",
+          "Path": "opp_cpg_fk"
+        }
+      ],
+      "Goals": {
+        "Resource": "quotas",
+        "Period": "qta_name",
+        "Amount": "qta_amount",
+        "Call": "qta_call"
+      }
     }
   }
 }

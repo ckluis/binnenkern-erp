@@ -13,6 +13,6 @@
   {{else if $f.Enum}}<td data-label="{{$f.Label}}"><select name="{{lineName $route $at .}}" aria-label="{{$f.Label}}">{{range $f.Enum}}<option {{if same . $value}}selected{{end}}>{{.}}</option>{{end}}</select></td>
   {{else if eq $f.Type "date"}}<td data-label="{{$f.Label}}"><input type="date" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
   {{else if eq . "cdy_from" "cdy_to"}}<td data-label="{{$f.Label}}"><input type="time" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
-  {{else}}<td data-label="{{$f.Label}}" class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" placeholder="{{$f.Label}}"></td>{{end}}{{end}}
+  {{else}}<td data-label="{{$f.Label}}" class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" {{if eq $route "territory_rules"}}list="known-{{slice . 4}}" placeholder="Any"{{else}}placeholder="{{$f.Label}}"{{end}}></td>{{end}}{{end}}
   <td class="drop"><button type="button" data-remove-line aria-label="Remove line">{{template "icon-close"}}</button></td>
 </tr>

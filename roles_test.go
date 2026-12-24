@@ -43,6 +43,9 @@ func TestRoleScreens(t *testing.T) {
 		{Login: "personnel", User: 5, Role: "people", Secret: "people"},
 		{Login: "counter", User: 2, Role: "cashier", Secret: "till"},
 		{Login: "shopkeeper", User: 5, Role: "store_manager", Secret: "store"},
+		{Login: "rep", User: 3, Role: "rep", Secret: "rep"},
+		{Login: "leader", User: 1, Role: "manager", Secret: "leads"},
+		{Login: "board", User: 4, Role: "executive", Secret: "board"},
 	}
 	a := open(t, o)
 	// The shop has something to show: a sale, a return, a parked one and cash moves.
@@ -68,6 +71,9 @@ func TestRoleScreens(t *testing.T) {
 		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs salaries pay_components calendars schedules email email_templates",
 		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",
 	}
+	pages["rep"] = "home inbox leads opportunities accounts contacts tasks forecast territories campaigns search"
+	pages["leads"] = pages["rep"] + " outcomes"
+	pages["board"] = "home inbox leads opportunities accounts forecast outcomes territories campaigns search"
 	// Everyone has a page of their own, and nobody else gets to the pay.
 	for token := range pages {
 		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles"
@@ -78,7 +84,7 @@ func TestRoleScreens(t *testing.T) {
 	pages["finance"] += " price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
 	pages["sales"] += " price_lists customer_groups"
-	pages["sales"] += " merge"
+	pages["sales"] += " merge forecast territories campaigns"
 	pages["support"] += " merge"
 	pages["store"] += " price_lists prices import"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
@@ -92,7 +98,7 @@ func TestRoleScreens(t *testing.T) {
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
 		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
 		"people":  "leads quotes orders invoices bills purchases suppliers payments postings ledger income company banks stock works projects issues",
-		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company forecast today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
+		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
 		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet check_plans quality recall_notices asset_categories asset_register disposals deferrals",
 		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes transfers reservations projects time timesheet recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
 		"finance": "leads outcomes opportunities contacts forecast today reorder timesheet recall_notices check_plans",
@@ -110,6 +116,9 @@ func TestRoleScreens(t *testing.T) {
 		closed[token] += " " + list
 	}
 
+	for _, token := range []string{"rep", "leads", "board"} {
+		closed[token] = "invoices bills orders purchases suppliers payments postings ledger income balance company stock till merge sales_figures"
+	}
 	for token := range pages {
 		if token != "people" {
 			closed[token] += " salaries pay_components checklists leave_types leave_rights departments"

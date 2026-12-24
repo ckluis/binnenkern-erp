@@ -72,6 +72,22 @@
         "optional": true
       },
       {
+        "name": "acc_region",
+        "label": "State or region",
+        "type": "string",
+        "description": "State, province or region, such as Illinois. Territories can go by it.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "acc_country",
+        "label": "Country",
+        "type": "string",
+        "description": "Country of the address. Territories can go by it.",
+        "limit": 80,
+        "optional": true
+      },
+      {
         "name": "acc_address",
         "label": "Address",
         "type": "string",
@@ -227,6 +243,58 @@
         "label": "Owner",
         "description": "Sales team member responsible for follow-up.",
         "default": "$me"
+      },
+      {
+        "name": "acc_tty_own_fk",
+        "label": "Territory by hand",
+        "type": "integer",
+        "description": "Choose a territory when the rules do not fit this customer. Empty follows the rules.",
+        "optional": true
+      },
+      {
+        "name": "acc_ttr_fk",
+        "label": "Rule of the territory",
+        "type": "integer",
+        "description": "Place that puts this customer in a territory.",
+        "derived": true,
+        "optional": true,
+        "infer": {
+          "match": {
+            "ttr_city": "acc_city",
+            "ttr_region": "acc_region",
+            "ttr_industry": "acc_industry",
+            "ttr_segment": "acc_segment",
+            "ttr_country": "acc_country"
+          },
+          "wide": [
+            "ttr_city",
+            "ttr_region",
+            "ttr_industry",
+            "ttr_segment",
+            "ttr_country"
+          ],
+          "always": true,
+          "look": true,
+          "live": true
+        }
+      },
+      {
+        "name": "acc_tty_fk",
+        "label": "Territory",
+        "type": "integer",
+        "description": "Sales territory of the customer, chosen by hand or found by its rules.",
+        "from": "acc_tty_own_fk.tty_id, acc_ttr_fk.ttr_tty_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "acc_usr_area_fk",
+        "label": "Looks after the territory",
+        "type": "integer",
+        "description": "Person who looks after the territory of this customer.",
+        "follows": "acc_tty_fk.tty_usr_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "acc_usr_success_fk",
@@ -624,7 +692,7 @@
         "name": "opp_forecast",
         "key": "category",
         "type": "string",
-        "label": "Forecast category",
+        "label": "Judgment",
         "description": "Rep judgment independent of stage probability. Commit and upside are separate, unweighted amounts.",
         "optional": true,
         "enum": [
@@ -677,6 +745,23 @@
         "optional": true,
         "unique": true,
         "derived": true
+      },
+      {
+        "name": "opp_cpg_fk",
+        "label": "Campaign",
+        "type": "integer",
+        "description": "Campaign that led to this deal. A converted lead passes it on.",
+        "key": "campaign",
+        "fits": "usable",
+        "optional": true
+      },
+      {
+        "name": "opp_from_campaign",
+        "label": "Came from a campaign",
+        "type": "number",
+        "description": "1 when a campaign led to the deal.",
+        "minimum": 0,
+        "formula": "given(opp_cpg_fk)"
       },
       {
         "name": "opp_lossReason",
@@ -1783,25 +1868,68 @@
         "name": "qta_id",
         "key": "id",
         "type": "integer",
-        "label": "Quota ID",
-        "description": "Unique team quota identifier."
+        "label": "Target ID",
+        "description": "Stable record identifier."
       },
       {
         "name": "qta_name",
         "key": "name",
         "type": "string",
-        "label": "Quarter",
-        "description": "Calendar quarter in YYYY-QN format, for example 2026-Q4.",
-        "pattern": "^[0-9]{4}-Q[1-4]$",
-        "unique": true
+        "label": "Period",
+        "description": "Quarter, month or year the target is for, such as 2026-Q4, 2026-11 or 2026.",
+        "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]))?$",
+        "within": [
+          "qta_usr_fk",
+          "qta_tem_fk",
+          "qta_tty_fk"
+        ]
+      },
+      {
+        "name": "qta_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Whose target this is. Leave person, team and territory empty for the target of everybody together.",
+        "optional": true
+      },
+      {
+        "name": "qta_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that shares this target.",
+        "optional": true
+      },
+      {
+        "name": "qta_tty_fk",
+        "label": "Territory",
+        "type": "integer",
+        "description": "Sales territory this target is for.",
+        "optional": true
       },
       {
         "name": "qta_amount",
         "key": "amount",
         "type": "number",
-        "label": "Team quota",
-        "description": "Team target for won deal value in this quarter in the currency of the books.",
+        "label": "Target",
+        "description": "Value of deals to win in the period, in the currency of the books.",
+        "minimum": 0,
         "unit": "USD"
+      },
+      {
+        "name": "qta_call",
+        "label": "Own expectation",
+        "type": "number",
+        "description": "What the person expects to win in the period, in their own judgment.",
+        "minimum": 0,
+        "unit": "USD",
+        "optional": true
+      },
+      {
+        "name": "qta_note",
+        "label": "Why",
+        "type": "string",
+        "description": "What the expectation rests on, or what the target depends on.",
+        "limit": 400,
+        "optional": true
       },
       {
         "name": "qta_version",
@@ -16099,12 +16227,97 @@
         "optional": true
       },
       {
+        "name": "led_region",
+        "label": "State or region",
+        "type": "string",
+        "description": "State, province or region, such as Illinois. Territories can go by it.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "led_country",
+        "label": "Country",
+        "type": "string",
+        "description": "Country of the address. Territories can go by it.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "led_segment",
+        "label": "Segment",
+        "type": "string",
+        "description": "Size or kind of company, in the words you use for customers.",
+        "limit": 160,
+        "optional": true
+      },
+      {
         "name": "led_usr_owner_fk",
         "label": "Owner",
         "type": "integer",
         "description": "Person who follows up.",
         "key": "owner",
         "default": "$me"
+      },
+      {
+        "name": "led_ttr_fk",
+        "label": "Rule of the territory",
+        "type": "integer",
+        "description": "Place that puts this lead in a territory.",
+        "derived": true,
+        "optional": true,
+        "infer": {
+          "match": {
+            "ttr_city": "led_city",
+            "ttr_region": "led_region",
+            "ttr_industry": "led_industry",
+            "ttr_segment": "led_segment",
+            "ttr_country": "led_country"
+          },
+          "wide": [
+            "ttr_city",
+            "ttr_region",
+            "ttr_industry",
+            "ttr_segment",
+            "ttr_country"
+          ],
+          "always": true,
+          "look": true,
+          "live": true
+        }
+      },
+      {
+        "name": "led_tty_fk",
+        "label": "Territory",
+        "type": "integer",
+        "description": "Sales territory the lead belongs to by its rules.",
+        "from": "led_ttr_fk.ttr_tty_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "led_usr_area_fk",
+        "label": "Looks after the territory",
+        "type": "integer",
+        "description": "Person who looks after the territory of this lead.",
+        "follows": "led_tty_fk.tty_usr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "led_cpg_from_fk",
+        "label": "Campaign",
+        "type": "integer",
+        "description": "Campaign that brought this lead in.",
+        "fits": "usable",
+        "optional": true
+      },
+      {
+        "name": "led_campaign",
+        "label": "Came from a campaign",
+        "type": "number",
+        "description": "1 when a campaign brought the lead in.",
+        "minimum": 0,
+        "formula": "given(led_cpg_from_fk)"
       },
       {
         "name": "led_next",
@@ -29551,6 +29764,416 @@
           "\ud83d\udc40",
           "\u2705"
         ]
+      }
+    ]
+  },
+  {
+    "route": "territories",
+    "table": "territory_tty",
+    "fields": [
+      {
+        "name": "tty_id",
+        "label": "Territory ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tty_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tty_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call the territory, such as Midwest.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "tty_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Person who gets the customers and leads of this territory.",
+        "optional": true
+      },
+      {
+        "name": "tty_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What belongs here and what does not.",
+        "limit": 600,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "territory_rules",
+    "table": "territory_rule_ttr",
+    "fields": [
+      {
+        "name": "ttr_id",
+        "label": "Territory rule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ttr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ttr_tty_fk",
+        "label": "Territory",
+        "type": "integer",
+        "description": "Territory that this place belongs to."
+      },
+      {
+        "name": "ttr_position",
+        "label": "Line",
+        "type": "integer",
+        "description": "Order of the places on the page.",
+        "minimum": 1
+      },
+      {
+        "name": "ttr_country",
+        "label": "Country",
+        "type": "string",
+        "description": "Only customers in this country. Empty for any.",
+        "limit": 80,
+        "within": [
+          "ttr_region",
+          "ttr_city",
+          "ttr_industry",
+          "ttr_segment"
+        ],
+        "optional": true
+      },
+      {
+        "name": "ttr_region",
+        "label": "State or region",
+        "type": "string",
+        "description": "Only customers in this state or region. Empty for any.",
+        "limit": 80,
+        "within": [
+          "ttr_country",
+          "ttr_city",
+          "ttr_industry",
+          "ttr_segment"
+        ],
+        "optional": true
+      },
+      {
+        "name": "ttr_city",
+        "label": "City",
+        "type": "string",
+        "description": "Only customers in this city. Empty for any.",
+        "limit": 160,
+        "within": [
+          "ttr_country",
+          "ttr_region",
+          "ttr_industry",
+          "ttr_segment"
+        ],
+        "optional": true
+      },
+      {
+        "name": "ttr_industry",
+        "label": "Industry",
+        "type": "string",
+        "description": "Only customers of this industry. Empty for any.",
+        "limit": 160,
+        "within": [
+          "ttr_country",
+          "ttr_region",
+          "ttr_city",
+          "ttr_segment"
+        ],
+        "optional": true
+      },
+      {
+        "name": "ttr_segment",
+        "label": "Segment",
+        "type": "string",
+        "description": "Only customers of this segment. Empty for any.",
+        "limit": 160,
+        "within": [
+          "ttr_country",
+          "ttr_region",
+          "ttr_city",
+          "ttr_industry"
+        ],
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "campaigns",
+    "table": "campaign_cpg",
+    "fields": [
+      {
+        "name": "cpg_id",
+        "label": "Campaign ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpg_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpg_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call the campaign, such as Spring food fair.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "cpg_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "How the campaign reaches people.",
+        "enum": [
+          "Email",
+          "Event",
+          "Webinar",
+          "Advertising",
+          "Telephone",
+          "Partner",
+          "Other"
+        ],
+        "default": "Email"
+      },
+      {
+        "name": "cpg_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Planned, running or over.",
+        "enum": [
+          "Planned",
+          "Running",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "cpg_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of the campaign.",
+        "default": "$today"
+      },
+      {
+        "name": "cpg_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day of the campaign.",
+        "optional": true
+      },
+      {
+        "name": "cpg_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who runs the campaign.",
+        "default": "$me"
+      },
+      {
+        "name": "cpg_budget",
+        "label": "Budget",
+        "type": "number",
+        "description": "What the campaign may cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "cpg_spent",
+        "label": "Spent",
+        "type": "number",
+        "description": "What the campaign has cost so far.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "cpg_goal",
+        "label": "Leads wanted",
+        "type": "integer",
+        "description": "How many leads the campaign should bring in.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "cpg_note",
+        "label": "Goal and message",
+        "type": "string",
+        "description": "What the campaign wants to reach, and what it tells people.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "cpg_people",
+        "label": "People",
+        "type": "number",
+        "description": "People on the list of the campaign.",
+        "minimum": 0,
+        "formula": "sum(cpm_counts)"
+      },
+      {
+        "name": "cpg_reached",
+        "label": "Reached",
+        "type": "number",
+        "description": "People somebody has contacted.",
+        "minimum": 0,
+        "formula": "sum(cpm_counts, reached)"
+      },
+      {
+        "name": "cpg_answers",
+        "label": "Answers",
+        "type": "number",
+        "description": "People who answered or came.",
+        "minimum": 0,
+        "formula": "sum(cpm_counts, answered)"
+      },
+      {
+        "name": "cpg_leads",
+        "label": "Leads",
+        "type": "number",
+        "description": "Leads that the campaign brought in.",
+        "minimum": 0,
+        "formula": "sum(led_campaign)"
+      },
+      {
+        "name": "cpg_good",
+        "label": "Good leads",
+        "type": "number",
+        "description": "Leads of the campaign that were qualified or became a deal.",
+        "minimum": 0,
+        "formula": "sum(led_campaign, good)"
+      },
+      {
+        "name": "cpg_deals",
+        "label": "Deals",
+        "type": "number",
+        "description": "Deals that the campaign led to.",
+        "minimum": 0,
+        "formula": "sum(opp_from_campaign)"
+      },
+      {
+        "name": "cpg_wins",
+        "label": "Deals won",
+        "type": "number",
+        "description": "Won deals that the campaign led to.",
+        "minimum": 0,
+        "formula": "sum(opp_from_campaign, won)"
+      },
+      {
+        "name": "cpg_open",
+        "label": "Open deals",
+        "type": "number",
+        "description": "Value of the deals of the campaign that are still open.",
+        "unit": "USD",
+        "formula": "sum(opp_amount, open)"
+      },
+      {
+        "name": "cpg_won",
+        "label": "Won",
+        "type": "number",
+        "description": "Value of the won deals of the campaign.",
+        "unit": "USD",
+        "formula": "sum(opp_amount, won)"
+      },
+      {
+        "name": "cpg_result",
+        "label": "Won less cost",
+        "type": "number",
+        "signed": true,
+        "description": "Value of the won deals less what the campaign cost.",
+        "unit": "USD",
+        "formula": "cpg_won - cpg_spent"
+      }
+    ]
+  },
+  {
+    "route": "campaign_members",
+    "table": "campaign_member_cpm",
+    "fields": [
+      {
+        "name": "cpm_id",
+        "label": "Campaign member ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpm_cpg_fk",
+        "label": "Campaign",
+        "type": "integer",
+        "description": "Campaign this person is on the list of.",
+        "fits": "usable"
+      },
+      {
+        "name": "cpm_led_fk",
+        "label": "Lead",
+        "type": "integer",
+        "description": "Lead on the list.",
+        "within": [
+          "cpm_cpg_fk"
+        ],
+        "unless": "cpm_con_fk",
+        "optional": true
+      },
+      {
+        "name": "cpm_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "Contact on the list.",
+        "within": [
+          "cpm_cpg_fk"
+        ],
+        "unless": "cpm_led_fk",
+        "optional": true
+      },
+      {
+        "name": "cpm_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What has come of it.",
+        "enum": [
+          "To contact",
+          "Contacted",
+          "Answered",
+          "Took part",
+          "Not interested"
+        ],
+        "default": "To contact"
+      },
+      {
+        "name": "cpm_date",
+        "label": "Last step",
+        "type": "date",
+        "description": "Day the status changed.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "cpm_counts",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 for each person on the list.",
+        "minimum": 0,
+        "formula": "given(cpm_cpg_fk)"
       }
     ]
   }

@@ -24,7 +24,7 @@ func (a *suite) one(path string) map[string]any {
 
 func (a *suite) run(name, route string, id int, more string, status int) string {
 	a.t.Helper()
-	prefix := map[string]string{"leads": "led", "opportunities": "opp"}[route]
+	prefix := map[string]string{"leads": "led", "opportunities": "opp", "accounts": "acc", "contacts": "con", "quotas": "qta", "campaigns": "cpg", "campaign_members": "cpm"}[route]
 	return a.do("POST", "/api/actions/"+name, fmt.Sprintf(`{"id":%d,"version":%s%s}`, id, a.version(route, id, prefix), more), status)
 }
 
@@ -46,7 +46,7 @@ func (a *suite) talk(status int, pairs ...string) string {
 	return w.Body.String()
 }
 
-func selling(t *testing.T) *suite {
+func selling(t *testing.T, more ...bk.Identity) *suite {
 	t.Helper()
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
@@ -63,6 +63,7 @@ func selling(t *testing.T) *suite {
 		{Login: "ops", User: 2, Role: "fulfillment", Secret: "ops"},
 		{Login: "admin", User: 3, Role: "admin", Secret: "admin"},
 	}
+	o.Identities = append(o.Identities, more...)
 	return open(t, o)
 }
 

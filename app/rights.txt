@@ -632,6 +632,33 @@ role cashier runs return_sale
 role cashier runs skip_task
 role cashier runs update_personal
 role cashier runs withdraw_leave
+role executive starts at home
+role executive opens accounts
+role executive opens advances
+role executive opens away
+role executive opens campaigns
+role executive opens channels
+role executive opens create
+role executive opens cycles
+role executive opens dashboards
+role executive opens employee_tasks
+role executive opens employees
+role executive opens expense_claims
+role executive opens forecast
+role executive opens home
+role executive opens inbox
+role executive opens leads
+role executive opens leave
+role executive opens me
+role executive opens opportunities
+role executive opens outcomes
+role executive opens payslips
+role executive opens reports
+role executive opens search
+role executive opens tasks
+role executive opens teams
+role executive opens territories
+role executive opens timesheets
 role executive reads users
 role executive reads accounts
 role executive reads opportunities
@@ -742,6 +769,9 @@ role executive reads channels not in private groups of others
 role executive creates channels
 role executive changes channels
 role executive reads channel_members not in private groups of others
+role executive reads territories
+role executive reads territory_rules with territories
+role executive reads campaigns
 role executive runs accept_work
 role executive runs accept_work only as a member
 role executive runs approve_advance
@@ -772,6 +802,7 @@ role executive runs withdraw_leave
 role executive reads the report forecast
 role executive reads the report outcomes
 role executive reads the report renewals
+role executive reads the figures of deals
 role finance starts at home
 role finance opens accounts
 role finance opens advances
@@ -1618,6 +1649,34 @@ role fulfillment runs update_personal
 role fulfillment runs withdraw_leave
 role fulfillment reads the report stock
 role fulfillment reads the report stock_on
+role manager starts at home
+role manager opens accounts
+role manager opens advances
+role manager opens away
+role manager opens campaigns
+role manager opens channels
+role manager opens contacts
+role manager opens create
+role manager opens cycles
+role manager opens dashboards
+role manager opens employee_tasks
+role manager opens employees
+role manager opens expense_claims
+role manager opens forecast
+role manager opens home
+role manager opens inbox
+role manager opens leads
+role manager opens leave
+role manager opens me
+role manager opens opportunities
+role manager opens outcomes
+role manager opens payslips
+role manager opens reports
+role manager opens search
+role manager opens tasks
+role manager opens teams
+role manager opens territories
+role manager opens timesheets
 role manager reads users
 role manager reads accounts owned by acc_usr_owner_fk
 role manager writes notes on accounts
@@ -1633,6 +1692,7 @@ role manager reads team_members not in private groups of others
 role manager reads states not in private groups of others
 role manager reads labels
 role manager reads cycles not in private groups of others
+role manager reads quotas owned by qta_usr_fk
 role manager reads tax_codes
 role manager reads rates
 role manager reads company
@@ -1725,12 +1785,16 @@ role manager reads channels not in private groups of others
 role manager creates channels
 role manager changes channels
 role manager reads channel_members not in private groups of others
+role manager reads territories
+role manager reads territory_rules with territories
+role manager reads campaigns
 role manager runs accept_work
 role manager runs accept_work only as a member
 role manager runs approve_advance
 role manager runs approve_claim
 role manager runs approve_hours
 role manager runs approve_leave
+role manager runs call_forecast
 role manager runs cancel_claim
 role manager runs cancel_task
 role manager runs complete_task
@@ -1746,6 +1810,7 @@ role manager runs end_cycle only as a member
 role manager runs finish_task
 role manager runs hand_in_claim
 role manager runs hand_in_hours
+role manager runs judge_deal
 role manager runs later_work
 role manager runs later_work only as a member
 role manager runs log_call
@@ -1764,6 +1829,7 @@ role manager runs win_deal
 role manager runs withdraw_leave
 role manager reads the report outcomes
 role manager reads the report pipeline
+role manager reads its own deals
 role operator starts at shop
 role operator opens advances
 role operator opens asset_jobs
@@ -3287,6 +3353,33 @@ role quality runs track_product
 role quality runs update_personal
 role quality runs use_rejected
 role quality runs withdraw_leave
+role rep starts at home
+role rep opens accounts
+role rep opens advances
+role rep opens away
+role rep opens campaigns
+role rep opens channels
+role rep opens contacts
+role rep opens create
+role rep opens cycles
+role rep opens dashboards
+role rep opens employee_tasks
+role rep opens employees
+role rep opens expense_claims
+role rep opens forecast
+role rep opens home
+role rep opens inbox
+role rep opens leads
+role rep opens leave
+role rep opens me
+role rep opens opportunities
+role rep opens payslips
+role rep opens reports
+role rep opens search
+role rep opens tasks
+role rep opens teams
+role rep opens territories
+role rep opens timesheets
 role rep reads users
 role rep reads accounts owned by acc_usr_owner_fk
 role rep writes notes on accounts
@@ -3302,6 +3395,7 @@ role rep reads team_members not in private groups of others
 role rep reads states not in private groups of others
 role rep reads labels
 role rep reads cycles not in private groups of others
+role rep reads quotas owned by qta_usr_fk
 role rep reads tax_codes
 role rep reads rates
 role rep reads company
@@ -3394,12 +3488,16 @@ role rep reads channels not in private groups of others
 role rep creates channels
 role rep changes channels
 role rep reads channel_members not in private groups of others
+role rep reads territories
+role rep reads territory_rules with territories
+role rep reads campaigns
 role rep runs accept_work
 role rep runs accept_work only as a member
 role rep runs approve_advance
 role rep runs approve_claim
 role rep runs approve_hours
 role rep runs approve_leave
+role rep runs call_forecast
 role rep runs cancel_claim
 role rep runs cancel_task
 role rep runs complete_task
@@ -3415,6 +3513,7 @@ role rep runs end_cycle only as a member
 role rep runs finish_task
 role rep runs hand_in_claim
 role rep runs hand_in_hours
+role rep runs judge_deal
 role rep runs later_work
 role rep runs later_work only as a member
 role rep runs log_call
@@ -3432,10 +3531,12 @@ role rep runs update_personal
 role rep runs win_deal
 role rep runs withdraw_leave
 role rep reads the report pipeline
+role rep reads its own deals
 role sales starts at home
 role sales opens accounts
 role sales opens advances
 role sales opens away
+role sales opens campaigns
 role sales opens channels
 role sales opens contacts
 role sales opens create
@@ -3451,6 +3552,7 @@ role sales opens employees
 role sales opens equipment
 role sales opens expense_claims
 role sales opens families
+role sales opens forecast
 role sales opens home
 role sales opens import
 role sales opens inbox
@@ -3482,6 +3584,7 @@ role sales opens scan
 role sales opens search
 role sales opens tasks
 role sales opens teams
+role sales opens territories
 role sales opens timesheets
 role sales reads users
 role sales reads accounts
@@ -3510,6 +3613,7 @@ role sales reads states not in private groups of others
 role sales reads labels
 role sales reads cycles not in private groups of others
 role sales reads milestones
+role sales reads quotas owned by qta_usr_fk
 role sales reads ledger
 role sales reads terms
 role sales reads term_lines with terms
@@ -3694,6 +3798,14 @@ role sales reads channels not in private groups of others
 role sales creates channels
 role sales changes channels
 role sales reads channel_members not in private groups of others
+role sales reads territories
+role sales reads territory_rules with territories
+role sales reads campaigns
+role sales creates campaigns
+role sales changes campaigns
+role sales reads campaign_members
+role sales creates campaign_members
+role sales changes campaign_members
 role sales runs accept_quote
 role sales runs accept_work
 role sales runs accept_work only as a member
@@ -3702,6 +3814,7 @@ role sales runs approve_claim
 role sales runs approve_hours
 role sales runs approve_leave
 role sales runs book_order
+role sales runs call_forecast
 role sales runs cancel_claim
 role sales runs cancel_order
 role sales runs cancel_task
@@ -3718,16 +3831,26 @@ role sales runs decline_work only as a member
 role sales runs drop_lead
 role sales runs end_cycle
 role sales runs end_cycle only as a member
+role sales runs finish_campaign
 role sales runs finish_task
 role sales runs hand_in_claim
 role sales runs hand_in_hours
+role sales runs hear_member
+role sales runs invite_contact
+role sales runs invite_lead
+role sales runs judge_deal
 role sales runs later_work
 role sales runs later_work only as a member
 role sales runs log_call
 role sales runs lose_deal
+role sales runs lose_member
+role sales runs meet_member
 role sales runs move_deal
 role sales runs move_order
+role sales runs place_account
+role sales runs place_lead
 role sales runs qualify_lead
+role sales runs reach_member
 role sales runs remind_hours
 role sales runs reopen_deal
 role sales runs reopen_issue
@@ -3741,6 +3864,7 @@ role sales runs revise_quote
 role sales runs send_quote
 role sales runs settle_notice
 role sales runs skip_task
+role sales runs start_campaign
 role sales runs start_deal_project
 role sales runs start_order_project
 role sales runs take_dealing
@@ -3750,6 +3874,7 @@ role sales runs win_deal
 role sales runs withdraw_leave
 role sales reads the report outcomes
 role sales reads the report pipeline
+role sales reads its own deals
 role sales reads its own sales
 role store_manager starts at home
 role store_manager opens accounts
@@ -4161,8 +4286,8 @@ role support opens issues
 role support opens leave
 role support opens lots
 role support opens me
-role support opens outsiders
 role support opens merge
+role support opens outsiders
 role support opens payslips
 role support opens problems
 role support opens recall_notices
@@ -4750,6 +4875,9 @@ action book_order needs sor_status to be "Draft"
 action buy_planned can go without pur_whs_fk
 action buy_planned can go without pur_due
 action buy_planned chooses pur_whs_fk from {"Scope":"places","First":true}
+action call_forecast needs qta_usr_fk present
+action call_forecast can go without qta_call
+action call_forecast can go without qta_note
 action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
 action cancel_invoice needs inv_status to be "Draft"
@@ -4865,6 +4993,7 @@ action extend_request needs rfq_status to be "Sent"
 action file_return needs txr_status eq Draft
 action file_return needs txr_until lt today
 action file_return can go without txr_reference
+action finish_campaign needs cpg_status eq Running
 action finish_job needs job_status eq Open In progress
 action finish_job can go without job_work
 action finish_job can go without job_bil_fk
@@ -4886,7 +5015,11 @@ action hand_in_hours needs tms_status eq Open
 action hold_project needs prj_status eq Active
 action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
+action invite_contact chooses cpm_cpg_fk from {"Scope":"open"}
+action invite_lead chooses cpm_cpg_fk from {"Scope":"open"}
 action issue_materials needs wor_status eq Released In progress
+action judge_deal needs opp_stage not closedWon closedLost
+action judge_deal can go without opp_forecast
 action keep_employee needs emp_status eq Leaving
 action keep_prices needs sqo_status eq Answered Ordered
 action keep_prices needs sqo_kept missing
@@ -4969,6 +5102,9 @@ action pick_order needs sor_status eq Released
 action pick_order needs sor_answer not Declined
 action pick_order needs sor_to_pick not 0
 action pick_order needs sor_picks eq 0
+action place_account needs acc_usr_area_fk present
+action place_lead needs led_status eq New Contacted Qualified
+action place_lead needs led_usr_area_fk present
 action post_bill needs bil_status eq Draft
 action post_bill needs bil_amount not 0
 action post_invoice needs inv_status eq Draft
@@ -5157,6 +5293,7 @@ action start_asset can go without asm_loc_fk
 action start_asset can go without asm_usr_fk
 action start_asset can go without asm_reason
 action start_budget needs bdg_status to be "Draft"
+action start_campaign needs cpg_status eq Planned
 action start_checklist needs emp_here not 0
 action start_checklist chooses clr_chl_fk from {"Scope":"active"}
 action start_deal_project needs opp_stage eq closedWon

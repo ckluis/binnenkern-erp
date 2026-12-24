@@ -49,13 +49,14 @@
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if or (eq .Key "email") (eq .Name "led_email")}}email{{else}}text{{end}}"
         value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{$usual}}"{{else if not .Optional}}required{{end}}
-        {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}>
+        {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}{{if eq .Name "acc_city" "acc_region" "acc_country" "acc_industry" "acc_segment" "led_city" "led_region" "led_country" "led_industry" "led_segment"}}list="known-{{slice .Name 4}}" autocomplete="off"{{end}}>
     {{end}}
-    {{if eq $route "projects" "time" "tasks" "teams" "initiatives" "milestones" "labels" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs" "cash_plans" "price_lists" "prices" "customer_groups" "supplier_prices" "packings" "families" "approval_limits" "rates"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
+    {{if eq $route "projects" "time" "tasks" "teams" "initiatives" "milestones" "labels" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs" "cash_plans" "price_lists" "prices" "customer_groups" "supplier_prices" "packings" "families" "approval_limits" "rates" "campaigns" "quotas"}}<small class="quiet">{{.Description}}</small>{{end}}</label>
     {{end}}
   {{end}}{{if $more}}</div></details>{{end}}{{end}}
   {{if not $laid}}{{template "own-inputs" (dict "route" $route "id" $.id "row" $)}}{{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}
+  {{if eq $route "accounts" "leads"}}{{template "known-words"}}{{end}}
   <button class="primary">{{if $.id}}Save changes{{else}}Create {{noun $route}}{{end}}</button>
 </form>
 {{else}}Choose a resource.{{end}}

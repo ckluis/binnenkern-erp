@@ -7,7 +7,7 @@
 {{if may "open" "reports"}}<a href="/reports">{{template "icon-reports"}}{{tr "Reports" "Reports"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "channels"}}<a href="/channels">{{template "icon-chat"}}{{tr "Messages" "Messages"}}{{with unread}}<b data-region="chat-count" data-watch="messages" title="{{if .forMe}}For you{{else}}Channels with something new{{end}}" {{if not .forMe}}data-calm{{end}}>{{with or .forMe .rooms}}{{.}}{{end}}</b>{{end}}</a>{{end}}</div>
-{{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
+{{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast") (may "open" "territories") (may "open" "campaigns")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
 {{if may "open" "today"}}<a href="/today">{{template "icon-calendar"}}{{tr "My day" "My day"}}</a>{{end}}
 {{if may "open" "leads"}}<a href="/leads">{{template "icon-star"}}Leads<b data-region="leads" title="Not contacted yet">{{with tally "leads" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
@@ -16,6 +16,8 @@
 {{if may "open" "tasks"}}<a href="/tasks">{{template "icon-tasks"}}{{tr "Tasks" "Tasks"}}</a>{{end}}
 {{if may "open" "success"}}<a href="/success">{{template "icon-people"}}{{tr "Customer success" "Customer success"}}</a>{{end}}
 {{if may "open" "forecast"}}<a href="/forecast">{{template "icon-reports"}}{{tr "Forecast" "Forecast"}}</a>{{end}}
+{{if may "open" "campaigns"}}<a href="/campaigns">{{template "icon-share"}}Campaigns</a>{{end}}
+{{if may "open" "territories"}}<a href="/territories">{{template "icon-map"}}Territories</a>{{end}}
 {{if may "open" "outcomes"}}<a href="/outcomes">{{template "icon-board"}}Wins &amp; losses</a>{{end}}
 {{template "own-links" (menuLists "Workspace")}}
 {{$teams := list}}{{if may "open" "teams"}}{{range orderBy (scope (rows "teams") "teams" "active") "tem_name"}}{{$team := .}}{{range related "tmb_tem_fk" .tem_id}}{{if and .tmb_active (same .tmb_usr_fk (principal).User)}}{{$teams = joined $teams $team}}{{end}}{{end}}{{end}}{{end}}
