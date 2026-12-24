@@ -283,6 +283,10 @@ func TestQuoteRequests(t *testing.T) {
 	body := a.get(fmt.Sprintf("/api/purchases/%d", later))
 	has(t, body, `"pul_price":400`, `"pul_price":410`, `"pul_price":56`)
 
+	// Suppliers that are late can get more time, also after the day has passed.
+	a.does("extend_request", "quote_requests", 1, `"rfq_until":"2027-02-01"`, 200)
+	a.holds("quote_requests", 1, map[string]any{"rfq_until": "2027-02-01", "rfq_status": "Sent"})
+	a.does("extend_request", "quote_requests", 2, `"rfq_until":"2027-02-01"`, 409)
 	// A request nobody needs any more ends without an order.
 	a.does("close_request", "quote_requests", 1, "", 200)
 	a.holds("supplier_quotes", 3, map[string]any{"sqo_request": "Closed"})

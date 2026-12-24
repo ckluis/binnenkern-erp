@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -64,7 +65,9 @@ func (a *suite) mark(do, item, until string) {
 
 func TestInbox(t *testing.T) {
 	apart(t)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	// What waits depends on the day: this is the day of the sample records.
+	noon := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
+	o := bk.Options{Now: func() time.Time { return noon }, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
 		x, e := bk.Open(o)

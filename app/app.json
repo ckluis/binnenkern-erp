@@ -12111,6 +12111,19 @@
       ]
     },
     {
+      "Title": "Give suppliers more time to answer",
+      "Terms": [
+        "give suppliers more time to answer",
+        "extend_request"
+      ],
+      "Tool": "act_extend_request",
+      "Answer": "Open the request and choose Give more time.",
+      "Link": "/quote_requests?scope=late",
+      "Fields": [
+        "rfq_until"
+      ]
+    },
+    {
       "Title": "Close a request for quotation",
       "Terms": [
         "close a request for quotation",
@@ -18013,6 +18026,20 @@
         ]
       }
     },
+    "extend_request": {
+      "Label": "Give more time",
+      "Description": "Move the day by which suppliers answer. Tell them by email if they should know.",
+      "Resource": "quote_requests",
+      "Require": {
+        "rfq_status": "Sent"
+      },
+      "Inputs": [
+        "rfq_until"
+      ],
+      "Suggest": {
+        "rfq_until": "$in7days"
+      }
+    },
     "close_request": {
       "Label": "Close without ordering",
       "Description": "Stop this request. Nothing more is ordered from it.",
@@ -19206,6 +19233,7 @@
         "report_job",
         "send_request",
         "ask_supplier",
+        "extend_request",
         "close_request",
         "reopen_request",
         "answer_request",
@@ -28497,6 +28525,12 @@
       "expect": "available",
       "tool": "act_ask_supplier"
     },
+    "extend_request": {
+      "question": "Give suppliers more time to answer",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_extend_request"
+    },
     "close_request": {
       "question": "Close a request for quotation",
       "role": "buyer",
@@ -30261,9 +30295,7 @@
       ],
       "Unasked": [
         "iss_status",
-        "iss_iss_duplicate_fk"
-      ],
-      "Later": [
+        "iss_iss_duplicate_fk",
         "iss_address",
         "iss_solution"
       ]
@@ -31924,6 +31956,7 @@
       "Actions": [
         "send_request",
         "ask_supplier",
+        "extend_request",
         "reopen_request",
         "close_request"
       ]
@@ -36848,7 +36881,12 @@
           "buyer",
           "admin"
         ],
-        "Detail": "rfq_waiting"
+        "Detail": "rfq_waiting",
+        "Actions": [
+          "extend_request",
+          "close_request"
+        ],
+        "Due": "rfq_until"
       },
       {
         "Name": "goods_to_receive",

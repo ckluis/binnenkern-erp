@@ -302,6 +302,7 @@ role buyer runs decline_advance
 role buyer runs decline_dealing
 role buyer runs decline_leave
 role buyer runs decline_request
+role buyer runs extend_request
 role buyer runs finish_task
 role buyer runs finish_work
 role buyer runs hand_in_claim
@@ -4133,6 +4134,7 @@ action expire_lot needs lot_status eq Available
 action expire_lot needs lot_onhand not 0
 action expire_lot needs lot_expiry present
 action expire_lot needs lot_expiry lt today
+action extend_request needs rfq_status to be "Sent"
 action file_return needs txr_status eq Draft
 action file_return needs txr_until lt today
 action file_return can go without txr_reference
