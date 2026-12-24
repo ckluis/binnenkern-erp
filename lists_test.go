@@ -57,6 +57,15 @@ func TestDocumentLists(t *testing.T) {
 				names = append(names, name)
 			}
 			a.get("/" + route + "?where=" + strings.Join(names, ":present&where=") + ":present")
+			a.get("/" + route + "?where=1~" + strings.Join(names, ":present&where=1~") + ":present")
+			// A list with a day also shows as a calendar.
+			if strings.Contains(page, "mode=calendar") {
+				if out := a.get("/" + route + "?mode=calendar"); !strings.Contains(out, `class="monthgrid"`) || strings.Contains(out, "<table class=\"register\"") {
+					t.Fatalf("%s has no calendar of %s", token, route)
+				}
+			} else if strings.Contains(" orders invoices bills tasks deliveries payments ", " "+route+" ") {
+				t.Fatalf("%s is not offered a calendar of %s", token, route)
+			}
 			// All columns at once, on the page and in the file.
 			all := strings.Join(names, ",")
 			a.get("/" + route + "?cols=" + all)
