@@ -16462,6 +16462,29 @@
         "optional": true
       },
       {
+        "name": "msg_passage",
+        "label": "Paragraph",
+        "type": "string",
+        "description": "Paragraph of a text that the message is about.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "msg_quote",
+        "label": "Quote",
+        "type": "string",
+        "description": "Words the message is about.",
+        "limit": 201,
+        "optional": true
+      },
+      {
+        "name": "msg_settled",
+        "label": "Settled at",
+        "type": "string",
+        "description": "UTC time somebody was done with it.",
+        "optional": true
+      },
+      {
         "name": "msg_rule",
         "label": "Automation",
         "type": "string",
@@ -29680,6 +29703,14 @@
         "type": "boolean",
         "description": "Everything stays readable, and nobody writes here any more.",
         "default": false
+      },
+      {
+        "name": "chn_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Who can rename, close or archive the channel, next to an administrator.",
+        "optional": true,
+        "default": "$me"
       }
     ]
   },
@@ -29764,6 +29795,555 @@
           "\ud83d\udc40",
           "\u2705"
         ]
+      }
+    ]
+  },
+  {
+    "route": "folders",
+    "table": "folder_fld",
+    "fields": [
+      {
+        "name": "fld_id",
+        "label": "Folder ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "fld_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "fld_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What people call the folder.",
+        "limit": 60
+      },
+      {
+        "name": "fld_note",
+        "label": "What belongs here",
+        "type": "string",
+        "description": "Helps others to put documents in the right place.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "fld_private",
+        "label": "Private",
+        "type": "boolean",
+        "description": "Only members find the folder and read what is in it.",
+        "default": false
+      },
+      {
+        "name": "fld_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Who can rename or close the folder, next to an administrator.",
+        "optional": true,
+        "default": "$me"
+      }
+    ]
+  },
+  {
+    "route": "folder_members",
+    "table": "folder_member_flm",
+    "fields": [
+      {
+        "name": "flm_id",
+        "label": "Membership ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "flm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "flm_fld_fk",
+        "label": "Folder",
+        "type": "integer",
+        "description": "Folder the person can open."
+      },
+      {
+        "name": "flm_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who can open the folder.",
+        "within": [
+          "flm_fld_fk"
+        ]
+      },
+      {
+        "name": "flm_active",
+        "label": "Has access",
+        "type": "boolean",
+        "description": "No once somebody has left.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "documents",
+    "table": "document_doc",
+    "fields": [
+      {
+        "name": "doc_id",
+        "label": "Document ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "doc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "doc_name",
+        "label": "Title",
+        "type": "string",
+        "description": "What the document is about.",
+        "limit": 160,
+        "default": "Untitled"
+      },
+      {
+        "name": "doc_fld_fk",
+        "label": "Folder",
+        "type": "integer",
+        "description": "Where the document is kept. Everybody reads what is in no private folder.",
+        "optional": true
+      },
+      {
+        "name": "doc_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record the document is about. Only people who can open that record read the document.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "doc_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who looks after the document.",
+        "default": "$me",
+        "key": "owner"
+      },
+      {
+        "name": "doc_template",
+        "label": "Template",
+        "type": "boolean",
+        "description": "New documents can start with this text.",
+        "default": false
+      },
+      {
+        "name": "doc_archived",
+        "label": "Archived",
+        "type": "boolean",
+        "description": "Kept, and out of the way.",
+        "default": false
+      },
+      {
+        "name": "doc_doc_from_fk",
+        "label": "Started from",
+        "type": "integer",
+        "description": "Document whose text this one began with.",
+        "optional": true
+      },
+      {
+        "name": "doc_changed",
+        "label": "Changed at",
+        "type": "string",
+        "description": "UTC time somebody last wrote in it.",
+        "optional": true
+      },
+      {
+        "name": "doc_usr_last_fk",
+        "label": "Changed by",
+        "type": "integer",
+        "description": "Person who last wrote in it.",
+        "optional": true
+      },
+      {
+        "name": "doc_start",
+        "label": "Beginning",
+        "type": "string",
+        "description": "First words of the text.",
+        "limit": 200,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "article_topics",
+    "table": "article_topic_atp",
+    "fields": [
+      {
+        "name": "atp_id",
+        "label": "Topic ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "atp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "atp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Subject that articles are found under.",
+        "limit": 60
+      },
+      {
+        "name": "atp_note",
+        "label": "What it covers",
+        "type": "string",
+        "description": "Helps readers to choose.",
+        "limit": 200,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "articles",
+    "table": "article_art",
+    "fields": [
+      {
+        "name": "art_id",
+        "label": "Article ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "art_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "art_name",
+        "label": "Title",
+        "type": "string",
+        "description": "The question or the task, in the words of whoever has it.",
+        "limit": 160,
+        "default": "Untitled"
+      },
+      {
+        "name": "art_atp_fk",
+        "label": "Topic",
+        "type": "integer",
+        "description": "Subject the article is found under.",
+        "optional": true
+      },
+      {
+        "name": "art_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product the article is about.",
+        "optional": true
+      },
+      {
+        "name": "art_outside",
+        "label": "For customers",
+        "type": "boolean",
+        "description": "Support may send this article to customers.",
+        "default": false
+      },
+      {
+        "name": "art_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who keeps the article right.",
+        "default": "$me",
+        "key": "owner"
+      },
+      {
+        "name": "art_archived",
+        "label": "Archived",
+        "type": "boolean",
+        "description": "Kept, and no longer offered.",
+        "default": false
+      },
+      {
+        "name": "art_live",
+        "label": "Published edition",
+        "type": "integer",
+        "description": "Edition that readers get. Empty while the article is a draft.",
+        "optional": true
+      },
+      {
+        "name": "art_changed",
+        "label": "Changed at",
+        "type": "string",
+        "description": "UTC time somebody last wrote in it.",
+        "optional": true
+      },
+      {
+        "name": "art_usr_last_fk",
+        "label": "Changed by",
+        "type": "integer",
+        "description": "Person who last wrote in it.",
+        "optional": true
+      },
+      {
+        "name": "art_start",
+        "label": "Beginning",
+        "type": "string",
+        "description": "First words of the text.",
+        "limit": 200,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "article_votes",
+    "table": "article_vote_avt",
+    "fields": [
+      {
+        "name": "avt_id",
+        "label": "Answer ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "avt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "avt_art_fk",
+        "label": "Article",
+        "type": "integer",
+        "description": "Article that was read."
+      },
+      {
+        "name": "avt_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who answered.",
+        "default": "$me",
+        "within": [
+          "avt_art_fk"
+        ]
+      },
+      {
+        "name": "avt_yes",
+        "label": "Helped",
+        "type": "boolean",
+        "description": "Whether the article helped."
+      },
+      {
+        "name": "avt_note",
+        "label": "What is missing",
+        "type": "string",
+        "description": "Tells the owner what to improve.",
+        "limit": 500,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "article_uses",
+    "table": "article_use_aus",
+    "fields": [
+      {
+        "name": "aus_id",
+        "label": "Use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "aus_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "aus_art_fk",
+        "label": "Article",
+        "type": "integer",
+        "description": "Article that was used."
+      },
+      {
+        "name": "aus_iss_fk",
+        "label": "Issue",
+        "type": "integer",
+        "description": "Issue it helped with.",
+        "within": [
+          "aus_art_fk"
+        ]
+      },
+      {
+        "name": "aus_usr_fk",
+        "label": "Used by",
+        "type": "integer",
+        "description": "Person who used it.",
+        "default": "$me"
+      },
+      {
+        "name": "aus_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day it was used.",
+        "default": "$today"
+      }
+    ]
+  },
+  {
+    "route": "blocks",
+    "table": "block_blk",
+    "fields": [
+      {
+        "name": "blk_id",
+        "label": "Paragraph ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "blk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "blk_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record whose text this paragraph is in.",
+        "any": true
+      },
+      {
+        "name": "blk_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Name of the paragraph within its text.",
+        "limit": 20
+      },
+      {
+        "name": "blk_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "How the paragraph looks.",
+        "enum": [
+          "text",
+          "h1",
+          "h2",
+          "h3",
+          "bullet",
+          "number",
+          "check",
+          "quote",
+          "code",
+          "line",
+          "file"
+        ]
+      },
+      {
+        "name": "blk_text",
+        "label": "Text",
+        "type": "string",
+        "description": "What was written, with a few marks.",
+        "limit": 10000,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        },
+        "optional": true
+      },
+      {
+        "name": "blk_depth",
+        "label": "Level",
+        "type": "integer",
+        "description": "How far a point in a list is set in."
+      },
+      {
+        "name": "blk_checked",
+        "label": "Done",
+        "type": "boolean",
+        "description": "Whether a point of a checklist is done."
+      },
+      {
+        "name": "blk_place",
+        "label": "Place",
+        "type": "number",
+        "description": "Order within the text."
+      },
+      {
+        "name": "blk_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Person who last wrote in it."
+      },
+      {
+        "name": "blk_at",
+        "label": "Written at",
+        "type": "string",
+        "description": "UTC time of the last change."
+      }
+    ]
+  },
+  {
+    "route": "editions",
+    "table": "edition_edi",
+    "fields": [
+      {
+        "name": "edi_id",
+        "label": "Edition ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "edi_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "edi_about",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "Record whose text this was.",
+        "any": true
+      },
+      {
+        "name": "edi_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Given by somebody who wanted to keep this state.",
+        "limit": 100,
+        "optional": true
+      },
+      {
+        "name": "edi_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Person who wrote last before it was kept."
+      },
+      {
+        "name": "edi_at",
+        "label": "Written at",
+        "type": "string",
+        "description": "UTC time of that last change."
+      },
+      {
+        "name": "edi_text",
+        "label": "Text",
+        "type": "string",
+        "description": "All paragraphs as they were.",
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        }
       }
     ]
   },

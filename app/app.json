@@ -8582,6 +8582,106 @@
           ]
         }
       ]
+    },
+    "documents": {
+      "current": [
+        {
+          "Field": "doc_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "doc_template",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "templates": [
+        {
+          "Field": "doc_template",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "doc_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "archive": [
+        {
+          "Field": "doc_archived",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "articles": {
+      "published": [
+        {
+          "Field": "art_live",
+          "Op": "present"
+        },
+        {
+          "Field": "art_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "art_live",
+          "Op": "missing"
+        },
+        {
+          "Field": "art_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "archive": [
+        {
+          "Field": "art_archived",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "customers": [
+        {
+          "Field": "art_live",
+          "Op": "present"
+        },
+        {
+          "Field": "art_archived",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "art_outside",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -13711,6 +13811,89 @@
       "Resource": "channels",
       "Answer": "Press Share on the record and choose a channel or a person. You can also type # and its number in a message. Everybody sees of it what their role allows.",
       "Link": "/channels"
+    },
+    {
+      "Title": "Find a help article",
+      "Terms": [
+        "help article",
+        "knowledge base",
+        "how do we do this",
+        "look something up in the articles"
+      ],
+      "Resource": "articles",
+      "Answer": "Open Articles, and search for a word or choose a topic. The search also looks inside the articles. Say at the end whether the article helped.",
+      "Link": "/articles"
+    },
+    {
+      "Title": "Write a help article",
+      "Terms": [
+        "write an article",
+        "publish an article",
+        "change an article"
+      ],
+      "Resource": "articles",
+      "Answer": "Open Articles and choose New article. Write the text and press Publish. When you change it later, readers keep the published text until you publish again.",
+      "Link": "/articles",
+      "Fields": [
+        "art_live"
+      ]
+    },
+    {
+      "Title": "Send an article to a customer",
+      "Terms": [
+        "send an article to a customer",
+        "answer with an article",
+        "use an article in an answer"
+      ],
+      "Resource": "article_uses",
+      "Answer": "Open the issue. The Articles block shows what fits the question. Choose Put in answer, change the words where you like, and send the answer.",
+      "Link": "/issues"
+    },
+    {
+      "Title": "Write a document together",
+      "Terms": [
+        "write a document",
+        "new document",
+        "write meeting notes",
+        "use a template",
+        "write together"
+      ],
+      "Resource": "documents",
+      "Answer": "Open Documents and choose New document. Several people can write at the same time, and it is saved while you type. Type / for headings, lists and files, @ for a colleague and # for a record.",
+      "Link": "/documents"
+    },
+    {
+      "Title": "Write about a customer or an order",
+      "Terms": [
+        "document about a customer",
+        "document on an order",
+        "add a document to a record"
+      ],
+      "Resource": "documents",
+      "Answer": "Open the record and choose + Document beside it. Everybody who can open the record reads the document, and nobody else.",
+      "Link": "/documents?scope=records"
+    },
+    {
+      "Title": "Take an earlier version back",
+      "Terms": [
+        "earlier version of a document",
+        "undo changes in a document",
+        "compare versions"
+      ],
+      "Resource": "documents",
+      "Answer": "Open the document and choose one of its versions at the side. Green was added since, red is gone. Then choose Take this version back.",
+      "Link": "/documents"
+    },
+    {
+      "Title": "Keep documents private",
+      "Terms": [
+        "private folder",
+        "who can read a document",
+        "share a folder"
+      ],
+      "Resource": "folders",
+      "Answer": "Make a private folder in Documents and add the people who may open it. What is in it is not found by anybody else.",
+      "Link": "/documents"
     },
     {
       "Title": "Sell or buy by the box",
@@ -20559,6 +20742,8 @@
         "states",
         "labels",
         "cycles",
+        "articles",
+        "article_votes",
         "territories",
         "campaigns"
       ],
@@ -20619,7 +20804,15 @@
         "reports",
         "dashboards"
       ],
-      "Home": "home"
+      "Home": "home",
+      "Create": [
+        "articles",
+        "article_topics"
+      ],
+      "Edit": [
+        "articles",
+        "article_topics"
+      ]
     },
     "success": {
       "Owner": {
@@ -20632,7 +20825,9 @@
         "team_members",
         "states",
         "labels",
-        "cycles"
+        "cycles",
+        "articles",
+        "article_votes"
       ],
       "Actions": [
         "accept_handoff",
@@ -20663,7 +20858,15 @@
           "Field": "tsk_usr_asked_fk",
           "Reach": "self"
         }
-      }
+      },
+      "Create": [
+        "articles",
+        "article_topics"
+      ],
+      "Edit": [
+        "articles",
+        "article_topics"
+      ]
     },
     "executive": {
       "Shared": [
@@ -21600,6 +21803,9 @@
         "labels",
         "cycles",
         "milestones",
+        "articles",
+        "article_votes",
+        "article_uses",
         "territories",
         "campaigns",
         "campaign_members"
@@ -21705,6 +21911,8 @@
         "tasks",
         "email_templates",
         "issues",
+        "articles",
+        "article_topics",
         "campaigns",
         "campaign_members"
       ],
@@ -21717,6 +21925,8 @@
         "contacts",
         "tasks",
         "email_templates",
+        "articles",
+        "article_topics",
         "campaigns",
         "campaign_members"
       ],
@@ -21911,12 +22121,8 @@
       "Actions": [
         "log_time",
         "complete_task",
-        "accept_work",
-        "later_work",
-        "decline_work",
         "cancel_task",
         "reopen_task",
-        "end_cycle",
         "reach_milestone",
         "reopen_milestone",
         "report_project",
@@ -22012,7 +22218,10 @@
         "cycles",
         "milestones",
         "initiatives",
-        "project_updates"
+        "project_updates",
+        "articles",
+        "article_votes",
+        "article_uses"
       ],
       "Actions": [
         "activate_project",
@@ -22071,7 +22280,9 @@
         "states",
         "labels",
         "milestones",
-        "initiatives"
+        "initiatives",
+        "articles",
+        "article_topics"
       ],
       "Edit": [
         "projects",
@@ -22083,7 +22294,9 @@
         "labels",
         "cycles",
         "milestones",
-        "initiatives"
+        "initiatives",
+        "articles",
+        "article_topics"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -22157,7 +22370,10 @@
         "states",
         "labels",
         "cycles",
-        "milestones"
+        "milestones",
+        "articles",
+        "article_votes",
+        "article_uses"
       ],
       "Owner": {
         "tasks": "tsk_usr_owner_fk"
@@ -22328,7 +22544,10 @@
         "calendars",
         "service_levels",
         "email_templates",
-        "problems"
+        "problems",
+        "articles",
+        "article_topics",
+        "article_uses"
       ],
       "Edit": [
         "issues",
@@ -22339,7 +22558,9 @@
         "calendars",
         "service_levels",
         "email_templates",
-        "problems"
+        "problems",
+        "articles",
+        "article_topics"
       ],
       "Email": [
         "issues",
@@ -22887,7 +23108,10 @@
         "company",
         "email_templates",
         "service_levels",
-        "calendars"
+        "calendars",
+        "articles",
+        "article_votes",
+        "article_uses"
       ],
       "Hidden": {
         "products": [
@@ -23125,14 +23349,18 @@
       "Create": [
         "check_plans",
         "problems",
-        "email_templates"
+        "email_templates",
+        "articles",
+        "article_topics"
       ],
       "Edit": [
         "inspections",
         "check_plans",
         "problems",
         "lots",
-        "email_templates"
+        "email_templates",
+        "articles",
+        "article_topics"
       ],
       "Email": [
         "recall_notices",
@@ -23186,7 +23414,9 @@
         "states",
         "labels",
         "cycles",
-        "milestones"
+        "milestones",
+        "articles",
+        "article_votes"
       ],
       "Pages": [
         "home",
@@ -23272,7 +23502,9 @@
         "salaries",
         "pay_runs",
         "payslips",
-        "calendars"
+        "calendars",
+        "articles",
+        "article_topics"
       ],
       "Edit": [
         "employees",
@@ -23291,7 +23523,9 @@
         "salaries",
         "pay_runs",
         "payslips",
-        "calendars"
+        "calendars",
+        "articles",
+        "article_topics"
       ],
       "Email": [
         "payslips"
@@ -35316,7 +35550,8 @@
         "chn_name",
         "chn_note",
         "chn_private",
-        "chn_archived"
+        "chn_archived",
+        "chn_usr_fk"
       ],
       "Short": [
         "chn_name",
@@ -35328,7 +35563,8 @@
       ],
       "Unasked": [
         "chn_direct",
-        "chn_key"
+        "chn_key",
+        "chn_usr_fk"
       ],
       "Later": [
         "chn_archived"
@@ -35617,6 +35853,114 @@
         "ttr_city",
         "ttr_industry",
         "ttr_segment"
+      ]
+    },
+    "folders": {
+      "Title": "fld_name",
+      "List": [
+        "fld_name",
+        "fld_note",
+        "fld_private"
+      ],
+      "Short": [
+        "fld_name",
+        "fld_note",
+        "fld_private"
+      ],
+      "Quick": [
+        "fld_name"
+      ],
+      "Inline": [
+        "fld_name",
+        "fld_note",
+        "fld_private",
+        "fld_usr_fk"
+      ],
+      "Unasked": [
+        "fld_usr_fk"
+      ]
+    },
+    "documents": {
+      "Title": "doc_name",
+      "List": [
+        "doc_name",
+        "doc_fld_fk",
+        "doc_usr_owner_fk"
+      ],
+      "Views": [
+        "current",
+        "templates",
+        "archive"
+      ],
+      "Inline": [
+        "doc_name",
+        "doc_fld_fk",
+        "doc_usr_owner_fk"
+      ],
+      "Short": [
+        "doc_name",
+        "doc_fld_fk",
+        "doc_about"
+      ],
+      "Quick": [
+        "doc_name"
+      ],
+      "Later": [
+        "doc_archived",
+        "doc_template",
+        "doc_changed",
+        "doc_usr_last_fk",
+        "doc_start"
+      ]
+    },
+    "article_topics": {
+      "Title": "atp_name",
+      "List": [
+        "atp_name",
+        "atp_note"
+      ],
+      "Quick": [
+        "atp_name"
+      ],
+      "Inline": [
+        "atp_name",
+        "atp_note"
+      ]
+    },
+    "articles": {
+      "Title": "art_name",
+      "List": [
+        "art_name",
+        "art_atp_fk",
+        "art_outside",
+        "art_usr_owner_fk"
+      ],
+      "Views": [
+        "published",
+        "draft",
+        "archive"
+      ],
+      "Inline": [
+        "art_name",
+        "art_atp_fk",
+        "art_prd_fk",
+        "art_outside",
+        "art_usr_owner_fk"
+      ],
+      "Short": [
+        "art_name",
+        "art_atp_fk",
+        "art_outside"
+      ],
+      "Quick": [
+        "art_name"
+      ],
+      "Later": [
+        "art_archived",
+        "art_live",
+        "art_changed",
+        "art_usr_last_fk",
+        "art_start"
       ]
     }
   },
@@ -41920,7 +42264,10 @@
       "Edited": "msg_edited",
       "Removed": "msg_removed",
       "Under": "msg_msg_under_fk",
-      "Rule": "msg_rule"
+      "Rule": "msg_rule",
+      "Passage": "msg_passage",
+      "Quote": "msg_quote",
+      "Settled": "msg_settled"
     },
     "Mentions": {
       "Resource": "mentions",
@@ -41954,7 +42301,9 @@
       "leave": "lea_usr_own_fk",
       "timesheets": "tms_usr_fk",
       "quote_requests": "rfq_usr_fk",
-      "initiatives": "ini_usr_owner_fk"
+      "initiatives": "ini_usr_owner_fk",
+      "documents": "doc_usr_owner_fk",
+      "articles": "art_usr_owner_fk"
     },
     "Reactions": {
       "Resource": "reactions",
@@ -43718,15 +44067,22 @@
       "team_members",
       "states",
       "labels",
-      "cycles"
+      "cycles",
+      "folders",
+      "folder_members",
+      "documents",
+      "article_topics",
+      "articles"
     ],
     "Only": {
-      "employees": "here"
+      "employees": "here",
+      "articles": "published"
     },
     "Owner": {
       "employee_tasks": "etk_usr_fk",
       "assets": "ast_usr_fk",
-      "tasks": "tsk_usr_owner_fk"
+      "tasks": "tsk_usr_owner_fk",
+      "article_votes": "avt_usr_fk"
     },
     "Near": {
       "personal": {
@@ -43865,21 +44221,31 @@
       "channels",
       "tasks",
       "teams",
-      "cycles"
+      "cycles",
+      "documents",
+      "articles"
     ],
     "Create": [
       "leave",
       "expense_claims",
       "advances",
       "channels",
-      "tasks"
+      "tasks",
+      "documents",
+      "folders",
+      "folder_members",
+      "article_votes"
     ],
     "Edit": [
       "leave",
       "expense_claims",
       "advances",
       "channels",
-      "tasks"
+      "tasks",
+      "documents",
+      "folders",
+      "folder_members",
+      "article_votes"
     ],
     "Actions": [
       "finish_task",
@@ -44481,6 +44847,17 @@
       "Who": "cmb_usr_fk",
       "Active": "cmb_active",
       "Creator": true
+    },
+    "folders": {
+      "Private": "fld_private",
+      "Members": "folder_members",
+      "Of": "flm_fld_fk",
+      "Who": "flm_usr_fk",
+      "Active": "flm_active",
+      "Records": {
+        "documents": "doc_fld_fk"
+      },
+      "Creator": true
     }
   },
   "Relations": {
@@ -45074,6 +45451,83 @@
         "Amount": "qta_amount",
         "Call": "qta_call"
       }
+    }
+  },
+  "Writing": {
+    "On": {
+      "documents": {
+        "At": "doc_changed",
+        "By": "doc_usr_last_fk",
+        "Excerpt": "doc_start",
+        "Copy": "doc_doc_from_fk"
+      },
+      "articles": {
+        "At": "art_changed",
+        "By": "art_usr_last_fk",
+        "Excerpt": "art_start",
+        "Live": "art_live"
+      }
+    },
+    "Blocks": {
+      "Resource": "blocks",
+      "About": "blk_about",
+      "Key": "blk_key",
+      "Kind": "blk_kind",
+      "Text": "blk_text",
+      "Depth": "blk_depth",
+      "Checked": "blk_checked",
+      "Place": "blk_place",
+      "Author": "blk_usr_fk",
+      "At": "blk_at"
+    },
+    "Editions": {
+      "Resource": "editions",
+      "About": "edi_about",
+      "Name": "edi_name",
+      "Author": "edi_usr_fk",
+      "At": "edi_at",
+      "Text": "edi_text"
+    }
+  },
+  "Tied": {
+    "documents": "doc_about"
+  },
+  "Keepers": {
+    "channels": {
+      "Person": "chn_usr_fk",
+      "Explanation": "Only whoever looks after the channel changes it. Ask them or an administrator."
+    },
+    "folders": {
+      "Person": "fld_usr_fk",
+      "Explanation": "Only whoever looks after the folder changes it. Ask them or an administrator."
+    },
+    "teams": {
+      "Members": true,
+      "Roles": [
+        "project_manager"
+      ],
+      "Explanation": "Only members of the team change how it works."
+    },
+    "states": {
+      "Members": true,
+      "Roles": [
+        "project_manager"
+      ],
+      "Explanation": "Only members of the team change how it works."
+    },
+    "cycles": {
+      "Members": true,
+      "Roles": [
+        "project_manager"
+      ],
+      "Explanation": "Only members of the team change how it works."
+    },
+    "team_members": {
+      "Members": true,
+      "Roles": [
+        "project_manager"
+      ],
+      "Explanation": "Only members of the team let somebody in or out."
     }
   }
 }

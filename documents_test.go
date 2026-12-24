@@ -1,0 +1,97 @@
+package erp_test
+
+import (
+	"fmt"
+	"os"
+	"strings"
+	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+// Everybody writes documents. A private folder and a record keep theirs to
+// whoever can open them, wherever somebody looks.
+func TestDocuments(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	for role, user := range map[string]int{"admin": 1, "project_manager": 2, "fulfillment": 3, "team": 4, "buyer": 5} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
+	}
+	a := open(t, o)
+	everywhere := func(word string) string {
+		q := strings.ReplaceAll(word, " ", "+")
+		return a.get("/app/documents") + a.get("/app/documents?q="+q) + a.get("/app/search?q="+q) + a.get("/api/commands?q="+q) + a.get("/api/documents")
+	}
+
+	// Somebody outside a private folder meets nothing of it.
+	a.token = "team"
+	has(t, a.get("/app/documents?folder=3"), "Plan for 2027")
+	has(t, everywhere("not decided"), "Plan for 2027", "/documents/6#p-")
+	for _, role := range []string{"project_manager", "fulfillment", "buyer"} {
+		a.token = role
+		without(t, everywhere("not decided")+a.get("/app/documents?folder=3"), "Plan for 2027", "Management", "/documents/6")
+		a.do("GET", "/app/documents/6", "", 404)
+		a.do("GET", "/api/texts?about=documents/6", "", 404)
+		a.do("GET", "/api/discussions?about=documents/6", "", 404)
+		a.do("POST", "/api/texts", `{"about":"documents/6","steps":[{"key":"zzzzzz","kind":"text","text":"No"}]}`, 404)
+		a.do("POST", "/api/documents", `{"doc_name":"Smuggled","doc_fld_fk":3}`, 422)
+		has(t, a.get("/app/documents"), "What the warehouse needs from sales")
+	}
+
+	// A document about an account goes with the account.
+	a.token = "admin"
+	has(t, a.get("/app/accounts/2"), "Renewal plan for Harbor Foods", "+ Document")
+	has(t, a.get("/app/documents/2"), "For everyone who can open", "Harbor Foods")
+	a.token = "buyer"
+	a.do("GET", "/app/documents/2", "", 404)
+	without(t, everywhere("Harbor Foods decides"), "Renewal plan", "/documents/2")
+
+	// One starts with the text of a template, which stays as it is.
+	a.token = "fulfillment"
+	mine := a.add("documents", `{"doc_name":"Notes of Monday","doc_doc_from_fk":3}`)
+	a.holds("documents", mine, map[string]any{"doc_usr_owner_fk": 3, "doc_template": false})
+	has(t, a.get(fmt.Sprintf("/app/documents/%d", mine)), "What we decided", "Notes of Monday")
+	about := fmt.Sprintf("documents/%d", mine)
+	a.do("POST", "/api/texts", `{"about":"`+about+`","steps":[{"key":"monday01","kind":"text","text":"The ramp is icy"}]}`, 200)
+	has(t, everywhere("ramp is icy"), "Notes of Monday")
+	a.token = "buyer"
+	without(t, a.get("/app/documents/3"), "ramp is icy")
+	has(t, a.get("/app/"+about), "ramp is icy")
+
+	// Colleagues comment on a passage and settle it.
+	a.talk(200, "about", about, "text", "Who spreads the salt?", "passage", "monday01", "quote", "ramp is icy")
+	a.token = "fulfillment"
+	has(t, a.get("/app/"+about), "Who spreads the salt?", `data-passage="monday01"`)
+	has(t, a.get("/app/search?q=spreads+the+salt"), "In messages", "Who spreads the salt?")
+
+	// A private place takes the document and all that was said about it along.
+	private := a.add("folders", `{"fld_name":"Mine alone","fld_private":true}`)
+	a.change("documents", mine, "doc", fmt.Sprintf(`"doc_fld_fk":%d`, private), 200)
+	has(t, a.get("/app/"+about), "ramp is icy", "Who spreads the salt?")
+	a.token = "buyer"
+	a.do("GET", "/app/"+about, "", 404)
+	without(t, everywhere("ramp is icy")+everywhere("spreads the salt"), "Notes of Monday", "Who spreads the salt?")
+
+	// The archive keeps a document out of the way, and gives it back.
+	a.token = "fulfillment"
+	a.change("documents", mine, "doc", `"doc_archived":true`, 200)
+	without(t, a.get("/app/documents"), "Notes of Monday")
+	has(t, a.get("/app/documents?scope=archive"), "Notes of Monday")
+	a.change("documents", mine, "doc", `"doc_archived":false`, 200)
+	has(t, a.get("/app/documents"), "Notes of Monday")
+
+	// A version stays readable next to what was written later.
+	a.token = "team"
+	page := a.get("/app/documents/1")
+	has(t, page, "As shown to the team")
+	has(t, a.get("/app/documents/1?edition=1"), "As shown to the team")
+}

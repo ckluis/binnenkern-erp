@@ -32,6 +32,9 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Discussions:** talk about any record on the record itself. Mention a colleague and it reaches their inbox. Mention a record and it shows where it was named. Only people who can open the record can read along.
 - **Channels and messages:** talk in open and private channels, or directly with up to eight people. Messages arrive at once, and you see who is there and who is writing. Answer below a message, put a sign on it, or mute a channel.
 - **Records in a chat:** share an order, a purchase or a task with one click, or type # and its number. Everybody sees of it what their role allows. Whoever may approve a purchase does it right there, and the card changes for the others.
+- **Documents:** write together in one text, with headings, checklists, pictures, colleagues and records in it. Comment on a sentence, start from a template, and compare or take back an older version. Keep a document in a folder, in a private one, or on an account or an order, where only people who can open that record read it.
+- **Knowledge base:** support writes articles and publishes them when they are ready. Readers keep the published text while you change it, and say whether it helped. An issue shows the articles that fit and puts one in your answer.
+- **Search:** find words in records, documents, articles and messages, as far as you may read them.
 - **One field to choose or add:** type part of a name to find a customer, supplier or product. If it is not there, add it from the same field and go on with your document.
 - **Nothing lost:** a button on a page with unsaved changes saves them first and says so. Errors name the field and what is wrong with it.
 - **Help:** ask *how do I receive goods* and get the steps with a link to the right page. Each role reads only about its own work.

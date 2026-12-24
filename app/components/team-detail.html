@@ -3,7 +3,7 @@
 <div class="doctitle"><div><h1>{{tem_name}}</h1><p>{{coalesce .tem_note "No description yet."}}</p></div>
 <div class="docactions" data-keep="2"><span class="faces">{{range $i, $m := $members}}{{if lt $i 6}}{{template "face" .tmb_usr_fk}}{{end}}{{end}}</span>{{if may "create" "tasks"}}<a class="primary" data-open href="/create?resource=tasks&amp;tsk_tem_fk={{$id}}">{{template "icon-add"}}New task</a>{{end}}</div></div></header>
 <nav class="tabs doctabs" aria-label="Team"><a href="/teams/{{$id}}" data-active="{{eq $tab "" "board"}}">Work</a>{{if or .tem_triage $triage}}<a href="/teams/{{$id}}?tab=triage" data-active="{{eq $tab "triage"}}">Triage <b>{{len $triage}}</b></a>{{end}}<a href="/teams/{{$id}}?tab=backlog" data-active="{{eq $tab "backlog"}}">Backlog <b>{{len $back}}</b></a>{{if .tem_weeks}}<a href="/teams/{{$id}}?tab=cycles" data-active="{{eq $tab "cycles"}}">Cycles</a>{{end}}{{if resource "projects"}}<a href="/teams/{{$id}}?tab=projects" data-active="{{eq $tab "projects"}}">Projects</a>{{end}}<a href="/teams/{{$id}}?tab=setup" data-active="{{eq $tab "setup" "edit"}}">Members and steps</a></nav>
-{{if not (or $in (may "create" "teams"))}}<p class="quiet listnote">You are not in this team. Work that you send it, or that it gives you, shows here.</p>{{end}}
+{{if not (or $in (and (may "edit" "teams") (editable "teams" $id)))}}<p class="quiet listnote">You are not in this team. Work that you send it, or that it gives you, shows here.</p>{{end}}
 {{if and (eq $tab "edit") $free}}<record-form></record-form>
 {{else if eq $tab "setup"}}{{template "team-setup" (dict "t" $t "members" $members "free" $free)}}
 {{else if eq $tab "triage"}}{{template "triage-list" (dict "rows" $triage "team" $id "in" .tem_triage)}}

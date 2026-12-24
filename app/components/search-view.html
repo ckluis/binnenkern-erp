@@ -5,5 +5,7 @@
 <section class="block"><h4>{{title $route}} · {{$result.count}}</h4>
 {{range $result.items}}{{$id := index . (fieldname $route "id")}}<a data-open class="related" href="/{{$route}}/{{$id}}"><span class="docnum">{{number $route $id}}</span> {{recordTitle $route $id}}{{with $p.Party}}{{with party $route $id}} <small>{{.}}</small>{{end}}{{end}}</a>{{end}}
 {{if or $result.prev $result.next}}<p>{{if $result.prev}}<a href="{{$result.prev}}">Previous</a>{{end}} {{if $result.next}}<a href="{{$result.next}}">Next</a>{{end}}</p>{{end}}</section>
-{{end}}{{end}}{{end}}{{if not $any}}<p class="nil">Nothing found for “{{$q}}”. Try a shorter word, or a number such as INV-9.</p>{{end}}{{else}}<p class="nil">Type a customer, a product, a reference or a number.</p>{{end}}
+{{end}}{{end}}{{end}}{{with inTexts $q}}{{$any = true}}<section class="block"><h4>In documents and articles · {{len .}}</h4>{{range .}}<a class="related founded" href="{{.href}}"><span>{{.title}}<small>{{.text}}</small></span></a>{{end}}</section>{{end}}
+{{with inMessages $q}}{{$any = true}}<section class="block"><h4>In messages · {{len .}}{{if ge (len .) 50}} newest{{end}}</h4>{{range .}}<a class="related founded" {{if .href}}href="{{.href}}"{{end}}>{{template "face" .person}}<span>{{.name}} · {{.title}}<small>{{.text}}</small></span><small>{{moment .at}}</small></a>{{end}}</section>{{end}}
+{{if not $any}}<p class="nil">Nothing found for “{{$q}}”. Try a shorter word, or a number such as INV-9.</p>{{end}}{{else}}<p class="nil">Type a customer, a product, a reference or a number.</p>{{end}}
 </div>
