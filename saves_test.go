@@ -18,7 +18,8 @@ import (
 )
 
 // TestSavesPerSecond times many people who save at once. BK_SAVES is how long
-// each round takes, in seconds, and BK_SCALE adds paid orders as in TestScale.
+// each round takes, in seconds, BK_SCALE adds paid orders as in TestScale, and
+// BK_SERVERS spreads the people over that many servers with one database.
 func TestSavesPerSecond(t *testing.T) {
 	seconds, _ := strconv.Atoi(os.Getenv("BK_SAVES"))
 	if seconds == 0 {
@@ -38,13 +39,20 @@ func TestSavesPerSecond(t *testing.T) {
 		x.Close()
 		o.InitDatabase, o.CheckOnly = false, false
 	}
-	a := open(t, o)
-	send := func(method, path, body string) (int, string) {
+	servers := 1
+	if n, _ := strconv.Atoi(os.Getenv("BK_SERVERS")); n > 1 && o.DatabaseURL != "" {
+		servers = n
+	}
+	var list []*suite
+	for range servers {
+		list = append(list, open(t, o))
+	}
+	at := func(server int, method, path, body string) (int, string) {
 		r := httptest.NewRequest(method, "http://localhost"+path, strings.NewReader(body))
 		r.Header.Set("Authorization", "Bearer admin")
 		r.Header.Set("Content-Type", "application/json")
 		w := httptest.NewRecorder()
-		a.h.ServeHTTP(w, r)
+		list[server].h.ServeHTTP(w, r)
 		return w.Code, w.Body.String()
 	}
 	number := func(body, key string) int {
@@ -55,23 +63,23 @@ func TestSavesPerSecond(t *testing.T) {
 	}
 	var made atomic.Int64
 	create := func() (int, string) {
-		return send("POST", "/api/accounts", fmt.Sprintf(`{"acc_name":"Customer %d"}`, made.Add(1)))
+		return at(0, "POST", "/api/accounts", fmt.Sprintf(`{"acc_name":"Customer %d"}`, made.Add(1)))
 	}
 	if code, body := create(); code != 200 {
 		t.Fatal(code, body)
 	}
 	kinds := []struct {
 		name string
-		save func(id, version int) (int, string)
+		save func(server, id, version int) (int, string)
 	}{
-		{"edit a customer", func(id, version int) (int, string) {
-			return send("PATCH", fmt.Sprint("/api/accounts/", id), fmt.Sprintf(`{"acc_city":"City %d","acc_version":%d}`, version, version))
+		{"edit a customer", func(server, id, version int) (int, string) {
+			return at(server, "PATCH", fmt.Sprint("/api/accounts/", id), fmt.Sprintf(`{"acc_city":"City %d","acc_version":%d}`, version, version))
 		}},
-		{"create an order", func(id, version int) (int, string) {
-			return send("POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":1,"sol_quantity":2},{"sol_prd_fk":3,"sol_quantity":4}]}`, id))
+		{"create an order", func(server, id, version int) (int, string) {
+			return at(server, "POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":1,"sol_quantity":2},{"sol_prd_fk":3,"sol_quantity":4}]}`, id))
 		}},
-		{"post an entry", func(id, version int) (int, string) {
-			return send("POST", "/api/postings", `{"jrn_name":"Accrual","posting_lines":[{"jln_lac_fk":6000,"jln_debit":5},{"jln_lac_fk":2000,"jln_credit":5}]}`)
+		{"post an entry", func(server, id, version int) (int, string) {
+			return at(server, "POST", "/api/postings", `{"jrn_name":"Accrual","posting_lines":[{"jln_lac_fk":6000,"jln_debit":5},{"jln_lac_fk":2000,"jln_credit":5}]}`)
 		}},
 	}
 	for _, kind := range kinds {
@@ -89,13 +97,13 @@ func TestSavesPerSecond(t *testing.T) {
 			}
 			start := time.Now()
 			end := start.Add(time.Duration(seconds) * time.Second)
-			for _, id := range ids {
+			for i, id := range ids {
 				all.Go(func() {
 					version := 1
 					for time.Now().Before(end) {
-						at := time.Now()
-						code, body := kind.save(id, version)
-						took := time.Since(at)
+						began := time.Now()
+						code, body := kind.save(i%servers, id, version)
+						took := time.Since(began)
 						lock.Lock()
 						if code == 200 {
 							times = append(times, took)
