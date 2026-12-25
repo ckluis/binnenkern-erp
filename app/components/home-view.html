@@ -1,7 +1,7 @@
 {{$box := inbox}}{{$me := record "users" (principal).User}}
 <div class="pad homepage">
 <header><p>{{date (today 0)}}</p><h1>{{if $me}}Hello, {{index (words $me.usr_name) 0}}{{else}}Hello{{end}}</h1></header>
-{{if may "edit" "company"}}{{range companies}}{{if and .Here (ne .Word "first")}}{{if not (and (top 1 (rows "banks")) (top 1 (rows "postings")))}}<a class="setupnote" href="/company"><span><strong>Set up {{.Name}}</strong><small>Address, bank account and opening balances are on the company page.</small></span>{{template "icon-right"}}</a>{{end}}{{end}}{{end}}{{end}}
+{{if may "edit" "company"}}{{if not (and (top 1 (rows "banks")) (top 1 (rows "postings")))}}{{$here := ""}}{{range companies}}{{if .Here}}{{$here = .Name}}{{end}}{{end}}{{if not $here}}{{with record "company" 1}}{{$here = .cpy_name}}{{end}}{{end}}<a class="setupnote" href="/company"><span><strong>Set up {{$here}}</strong><small>Address, bank account and opening balances are on the company page.</small></span>{{template "icon-right"}}</a>{{end}}{{end}}
 {{with figures}}<nav class="homefigures" aria-label="Figures">{{range .}}<a {{with .href}}href="{{.}}"{{end}} {{if .alert}}data-alert{{end}}><small>{{.label}}</small><strong>{{.value}}</strong>{{if .summed}}<span>{{.count}} {{if eq .count 1}}record{{else}}records{{end}}</span>{{end}}</a>{{end}}</nav>{{end}}
 <div class="homecols"><section class="attention" aria-label="Needs attention"><div class="homehead"><h2>Needs attention</h2><a href="/inbox">Open the inbox{{with $box.unread}} · {{.}} new{{end}}</a></div>
 {{range $source := $box.sources}}{{$n := 0.0}}<div class="waitgroup"><h3><a href="/inbox?source={{.name}}">{{.label}}</a> <b>{{plain .all}}</b>{{if .late}}<span class="late">{{.late}} late</span>{{end}}</h3>

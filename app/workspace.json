@@ -1,0 +1,180 @@
+{
+  "ledger": [
+    {
+      "id": 1000,
+      "version": 1,
+      "name": "Cash",
+      "type": "Asset",
+      "direct": false
+    },
+    {
+      "id": 1010,
+      "version": 1,
+      "name": "Savings",
+      "type": "Asset",
+      "direct": false
+    },
+    {
+      "id": 1100,
+      "version": 1,
+      "name": "Receivables",
+      "type": "Asset",
+      "direct": false
+    },
+    {
+      "id": 1500,
+      "version": 1,
+      "name": "Equipment",
+      "type": "Asset",
+      "direct": false
+    },
+    {
+      "id": 2000,
+      "version": 1,
+      "name": "Payables",
+      "type": "Liability",
+      "direct": false
+    },
+    {
+      "id": 2200,
+      "version": 1,
+      "name": "Sales tax payable",
+      "type": "Liability",
+      "direct": false
+    },
+    {
+      "id": 3000,
+      "version": 1,
+      "name": "Owner's equity",
+      "type": "Equity",
+      "direct": false
+    },
+    {
+      "id": 4000,
+      "version": 1,
+      "name": "Product sales",
+      "type": "Income",
+      "direct": false
+    },
+    {
+      "id": 4100,
+      "version": 1,
+      "name": "Subscriptions",
+      "type": "Income",
+      "direct": false
+    },
+    {
+      "id": 4200,
+      "version": 1,
+      "name": "Services",
+      "type": "Income",
+      "direct": false
+    },
+    {
+      "id": 6000,
+      "version": 1,
+      "name": "Operating expenses",
+      "type": "Expense",
+      "direct": false
+    },
+    {
+      "id": 6100,
+      "version": 1,
+      "name": "Professional services",
+      "type": "Expense",
+      "direct": false
+    },
+    {
+      "id": 6200,
+      "version": 1,
+      "name": "Cloud and software",
+      "type": "Expense",
+      "direct": false
+    },
+    {
+      "id": 6300,
+      "version": 1,
+      "name": "Rent and utilities",
+      "type": "Expense",
+      "direct": false
+    },
+    {
+      "id": 6400,
+      "version": 1,
+      "name": "Bank fees",
+      "type": "Expense",
+      "direct": false
+    }
+  ],
+  "tax_codes": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "No tax",
+      "rate": 0
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Exempt",
+      "rate": 0
+    }
+  ],
+  "products": [
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Service hour",
+      "code": "SERVICE-H",
+      "unit": "hour",
+      "price": 0,
+      "tax": 0,
+      "lac_fk": 4200,
+      "stocked": false,
+      "lac_buy_fk": 6100,
+      "reorder": 0
+    }
+  ],
+  "email_templates": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Follow up on a quotation",
+      "for": "quotes",
+      "subject": "Our quotation {number}",
+      "body": "Hello {first name},\n\nI hope you had time to look at our quotation {number} for {amount}. It is valid until {valid until}.\n\nIs there anything I can explain or change?\n\nKind regards,\n{me}\n{company}"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Ask for payment, friendly",
+      "for": "invoices",
+      "subject": "Invoice {number} is due",
+      "body": "Hello {first name},\n\nA short note that invoice {number} was due on {due}. {still due} is still open. A copy is attached.\n\nIf the payment is on its way, please ignore this email.\n\nKind regards,\n{me}\n{company}"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Ask for the delivery date",
+      "for": "purchases",
+      "subject": "When will {number} arrive?",
+      "body": "Hello,\n\nWe are waiting for the goods on our order {number}. When can we expect them?\n\nKind regards,\n{me}\n{company}"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Ask for more details",
+      "for": "issues",
+      "subject": "Re: {title} [{number}]",
+      "body": "Hello {first name},\n\nThank you for telling us. To find the cause we need to know a little more:\n\n- When did it happen first?\n- What does the display show?\n- Can you send a photo?\n\nJust answer this email.\n\nKind regards,\n{me}\n{company}"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "It is solved",
+      "for": "issues",
+      "subject": "Re: {title} [{number}]",
+      "body": "Hello {first name},\n\nThis should work again now. {solution}\n\nIf it comes back, just answer this email and we look at it again.\n\nKind regards,\n{me}\n{company}"
+    }
+  ]
+}
