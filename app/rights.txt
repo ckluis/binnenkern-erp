@@ -1361,6 +1361,7 @@ role finance opens product_groups
 role finance opens production
 role finance opens products
 role finance opens projects
+role finance opens promotions
 role finance opens purchases
 role finance opens quality
 role finance opens quote_requests
@@ -1651,6 +1652,9 @@ role finance reads options
 role finance reads option_values with options
 role finance reads families
 role finance reads packings
+role finance reads promotions
+role finance creates promotions
+role finance changes promotions
 role finance reads price_lists
 role finance creates price_lists
 role finance changes price_lists
@@ -3595,11 +3599,15 @@ role production never sees sol_currency
 role production never sees sol_worth
 role production never sees sol_price
 role production never sees sol_discount
+role production never sees sol_prm_fk
+role production never sees sol_promotion
+role production never sees sol_deal
 role production never sees sol_txc_fk
 role production never sees sol_rate
 role production never sees sol_lac_fk
 role production never sees sol_amount
 role production never sees sol_tax
+role production never sees sol_saved
 role production never sees sol_home
 role production never sees sol_tax_home
 role production never sees sol_open_home
@@ -3935,6 +3943,7 @@ role production runs take_swap
 role production runs take_swap only as a member
 role production runs track_product
 role production runs undo_output
+role production runs undo_scrap
 role production runs unrelease_work
 role production runs unreserve_work
 role production runs update_goal
@@ -4456,11 +4465,15 @@ role quality never sees sol_currency
 role quality never sees sol_worth
 role quality never sees sol_price
 role quality never sees sol_discount
+role quality never sees sol_prm_fk
+role quality never sees sol_promotion
+role quality never sees sol_deal
 role quality never sees sol_txc_fk
 role quality never sees sol_rate
 role quality never sees sol_lac_fk
 role quality never sees sol_amount
 role quality never sees sol_tax
+role quality never sees sol_saved
 role quality never sees sol_home
 role quality never sees sol_tax_home
 role quality never sees sol_open_home
@@ -4828,6 +4841,7 @@ role quality runs take_shift only as a member
 role quality runs take_swap
 role quality runs take_swap only as a member
 role quality runs track_product
+role quality runs undo_scrap
 role quality runs update_goal
 role quality runs update_personal
 role quality runs use_rejected
@@ -5184,6 +5198,7 @@ role sales opens mailboxes
 role sales opens me
 role sales opens meetings
 role sales opens merge
+role sales opens move
 role sales opens openings
 role sales opens opportunities
 role sales opens options
@@ -5197,6 +5212,7 @@ role sales opens picks
 role sales opens price_lists
 role sales opens products
 role sales opens projects
+role sales opens promotions
 role sales opens quotes
 role sales opens recall_notices
 role sales opens recalls
@@ -5223,6 +5239,7 @@ role sales reads contacts
 role sales creates contacts
 role sales changes contacts
 role sales merges contacts
+role sales moves contacts with the work around them
 role sales writes notes on contacts
 role sales emails about contacts
 role sales reads opportunities
@@ -5423,6 +5440,7 @@ role sales reads options
 role sales reads option_values with options
 role sales reads families
 role sales reads packings
+role sales reads promotions
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
@@ -5655,6 +5673,7 @@ role store_manager opens price_lists
 role store_manager opens prices
 role store_manager opens product_groups
 role store_manager opens products
+role store_manager opens promotions
 role store_manager opens reports
 role store_manager opens roster
 role store_manager opens sale_returns
@@ -5824,6 +5843,9 @@ role store_manager changes families
 role store_manager reads packings
 role store_manager creates packings
 role store_manager changes packings
+role store_manager reads promotions
+role store_manager creates promotions
+role store_manager changes promotions
 role store_manager reads price_lists
 role store_manager reads prices
 role store_manager reads tenders
@@ -6263,6 +6285,7 @@ role support opens mailboxes
 role support opens me
 role support opens meetings
 role support opens merge
+role support opens move
 role support opens openings
 role support opens outsiders
 role support opens payslips
@@ -6307,6 +6330,7 @@ role support reads contacts
 role support creates contacts
 role support changes contacts
 role support merges contacts
+role support moves contacts with the work around them
 role support writes notes on contacts
 role support emails about contacts
 role support reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
@@ -7629,8 +7653,10 @@ action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
-action undo_output needs out_sup_fk missing
-action undo_output needs out_judged eq 0
+action undo_output needs out_lost eq 0
+action undo_output needs out_billed eq 0
+action undo_scrap needs ind_status eq Posted
+action undo_scrap needs ind_scrapped not 0
 action unmatch_line needs bkl_status eq Matched
 action unmatch_line needs bkl_lac_booked_fk missing
 action unpack_package needs pkg_status eq Packed
@@ -7952,12 +7978,16 @@ state gol_status reaches Open through "reopen_goal"
 state gol_status reaches Reached through "reach_goal"
 state gol_status changes only through actions
 state ind_status goes from  to Posted
+state ind_status goes from Posted to Taken back
+state ind_status reaches Taken back through "undo_scrap"
 state ind_status changes only through actions
 state ind_status starts only through a workflow
 state ins_status goes from  to Open
+state ins_status goes from Accepted to Cancelled
 state ins_status goes from Open to Accepted
 state ins_status goes from Open to Rejected
 state ins_status goes from Open to Cancelled
+state ins_status goes from Rejected to Cancelled
 state ins_status can be edited in Open
 state ins_status freezes ins_name
 state ins_status freezes ins_moment
@@ -8664,6 +8694,7 @@ portal shows qul_amount
 portal shows qul_discount
 portal shows qul_name
 portal shows qul_price
+portal shows qul_promotion
 portal shows qul_quantity
 portal shows qul_unit
 portal prints quotes
@@ -8685,6 +8716,7 @@ portal shows sol_delivered
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
+portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal prints orders
@@ -8696,6 +8728,7 @@ portal shows sol_amount
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
+portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal runs withdraw_order with null and null
