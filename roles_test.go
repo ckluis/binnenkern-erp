@@ -78,7 +78,7 @@ func TestRoleScreens(t *testing.T) {
 	for token := range pages {
 		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles documents canvases assistant articles conversations mailboxes calendar meetings booking_pages openings applicants interviews clock clockings roster work_shifts shift_swaps appraisals appraisal_views goals"
 	}
-	pages["people"] += " job_offers shift_types"
+	pages["people"] += " job_offers shift_types extra_rules"
 	for _, token := range []string{"plan", "team"} {
 		pages[token] += " labels milestones initiatives roadmap"
 	}
@@ -123,7 +123,7 @@ func TestRoleScreens(t *testing.T) {
 	}
 	for token := range pages {
 		if token != "people" {
-			closed[token] += " salaries pay_components checklists leave_types leave_rights departments job_offers shift_types"
+			closed[token] += " salaries pay_components extra_rules checklists leave_types leave_rights departments job_offers shift_types"
 		}
 	}
 	// Every role follows its own links, all roles at the same time.

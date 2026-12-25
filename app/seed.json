@@ -13808,7 +13808,8 @@
       "usr_fk": 5,
       "manager": 1,
       "usr_manager_fk": 1,
-      "clocks": true
+      "clocks": true,
+      "extra": true
     },
     {
       "id": 6,
@@ -14794,6 +14795,23 @@
       "emp_fk": 5,
       "expected": 32,
       "due": false
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Approved",
+      "week": "2026-12-14",
+      "six": 6,
+      "until": "2026-12-20",
+      "emp_fk": 5,
+      "expected": 32,
+      "due": false,
+      "contract": "Permanent",
+      "handed": "2026-12-20",
+      "usr_by_fk": 1,
+      "approved": "2026-12-21"
     }
   ],
   "person_rates": [
@@ -15071,6 +15089,36 @@
       "lac_fk": 6800,
       "lac_owed_fk": 2520,
       "note": "Approved hours of timesheets, for people with a pay per hour."
+    },
+    {
+      "id": 91,
+      "version": 1,
+      "name": "Extra pay",
+      "code": "extra_pay",
+      "kind": "Earning",
+      "rule": "extra_hours * max(wage, ratio(salary, hours * 52 / 12))",
+      "all": true,
+      "taxed": true,
+      "place": 16,
+      "active": true,
+      "lac_fk": 6800,
+      "lac_owed_fk": 2520,
+      "note": "Works with the hours that the rules for extra pay give. The pay for one hour is the pay per hour, or the salary of a year divided by its hours."
+    },
+    {
+      "id": 92,
+      "version": 1,
+      "name": "Overtime from the clock",
+      "code": "overtime_pay",
+      "kind": "Earning",
+      "rule": "unpaid_hours * max(wage, ratio(salary, hours * 52 / 12))",
+      "all": true,
+      "taxed": true,
+      "place": 17,
+      "active": true,
+      "lac_fk": 6800,
+      "lac_owed_fk": 2520,
+      "note": "Works with the hours that the rules for extra pay give. The pay for one hour is the pay per hour, or the salary of a year divided by its hours."
     },
     {
       "id": 2,
@@ -23791,6 +23839,91 @@
       "sheet": "Open",
       "source": "Corrected",
       "reason": "Forgot to clock out before the course."
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-14",
+      "from": "08:30",
+      "to": "16:30",
+      "start": "2026-12-14T08:30:00Z",
+      "end": "2026-12-14T16:30:00Z",
+      "hours": 8,
+      "week": "2026-12-14",
+      "tms_fk": 13,
+      "sheet": "Approved",
+      "source": "On the clock"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-15",
+      "from": "08:30",
+      "to": "16:30",
+      "start": "2026-12-15T08:30:00Z",
+      "end": "2026-12-15T16:30:00Z",
+      "hours": 8,
+      "week": "2026-12-14",
+      "tms_fk": 13,
+      "sheet": "Approved",
+      "source": "On the clock"
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-16",
+      "from": "08:30",
+      "to": "16:30",
+      "start": "2026-12-16T08:30:00Z",
+      "end": "2026-12-16T16:30:00Z",
+      "hours": 8,
+      "week": "2026-12-14",
+      "tms_fk": 13,
+      "sheet": "Approved",
+      "source": "On the clock"
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-17",
+      "from": "08:30",
+      "to": "16:30",
+      "start": "2026-12-17T08:30:00Z",
+      "end": "2026-12-17T16:30:00Z",
+      "hours": 8,
+      "week": "2026-12-14",
+      "tms_fk": 13,
+      "sheet": "Approved",
+      "source": "On the clock"
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-19",
+      "from": "09:00",
+      "to": "13:00",
+      "start": "2026-12-19T09:00:00Z",
+      "end": "2026-12-19T13:00:00Z",
+      "hours": 4,
+      "week": "2026-12-14",
+      "tms_fk": 13,
+      "sheet": "Approved",
+      "source": "On the clock"
     }
   ],
   "shift_types": [
@@ -24230,6 +24363,107 @@
       "progress": 100,
       "apr_fk": 1,
       "status": "Reached"
+    }
+  ],
+  "extra_rules": [
+    {
+      "id": 1,
+      "name": "Night (example)",
+      "kind": "Hours of the day",
+      "days": "Every day",
+      "from": "22:00",
+      "to": "06:00",
+      "percent": 25,
+      "place": 10,
+      "version": 1,
+      "whole": false,
+      "also": false,
+      "since": "2026-01-01",
+      "active": true,
+      "note": "An example, not a law. Replace it with what your law, collective agreement or contracts say, and check it every year."
+    },
+    {
+      "id": 2,
+      "name": "Weekend (example)",
+      "kind": "Hours of the day",
+      "days": "Saturday and Sunday",
+      "percent": 50,
+      "place": 20,
+      "version": 1,
+      "whole": false,
+      "also": false,
+      "since": "2026-01-01",
+      "active": true,
+      "note": "An example, not a law. Replace it with what your law, collective agreement or contracts say, and check it every year."
+    },
+    {
+      "id": 3,
+      "name": "Public holiday (example)",
+      "kind": "Public holiday",
+      "percent": 100,
+      "place": 30,
+      "version": 1,
+      "whole": false,
+      "also": false,
+      "since": "2026-01-01",
+      "active": true,
+      "note": "An example, not a law. Replace it with what your law, collective agreement or contracts say, and check it every year."
+    },
+    {
+      "id": 4,
+      "name": "Overtime (example)",
+      "kind": "Overtime in the week",
+      "percent": 50,
+      "place": 40,
+      "version": 1,
+      "whole": true,
+      "also": false,
+      "since": "2026-01-01",
+      "active": true,
+      "note": "An example, not a law. Replace it with what your law, collective agreement or contracts say, and check it every year."
+    }
+  ],
+  "extra_hours": [
+    {
+      "id": 1,
+      "version": 1,
+      "tms_fk": 13,
+      "xtr_fk": 2,
+      "usr_fk": 5,
+      "name": "Weekend (example)",
+      "week": "2026-12-14",
+      "percent": 50,
+      "hours": 4,
+      "whole": 0
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "tms_fk": 13,
+      "xtr_fk": 4,
+      "usr_fk": 5,
+      "name": "Overtime (example)",
+      "week": "2026-12-14",
+      "percent": 50,
+      "hours": 0,
+      "whole": 4
+    }
+  ],
+  "pay_hours": [
+    {
+      "id": 1,
+      "version": 1,
+      "tms_fk": 13,
+      "pyr_fk": 2,
+      "emp_fk": 5,
+      "psl_fk": 12,
+      "name": "Priya Nair",
+      "week": "2026-12-14",
+      "hours": 0,
+      "extra": 2,
+      "over": 4,
+      "status": "Draft",
+      "skipped": false
     }
   ]
 }

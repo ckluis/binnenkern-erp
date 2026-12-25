@@ -673,6 +673,12 @@
     "packages": {
       "": "-pkg_id"
     },
+    "extra_rules": {
+      "": "xtr_place"
+    },
+    "extra_hours": {
+      "": "-xth_week"
+    },
     "pay_hours": {
       "": "-phr_week"
     },
@@ -741,7 +747,9 @@
     "team-detail": "Team page",
     "cycle-detail": "Cycle",
     "task-lanes": "Board of a team",
-    "road-map": "Roadmap"
+    "road-map": "Roadmap",
+    "extra-book": "Rules for extra pay",
+    "extra-try": "Try extra pay"
   },
   "Aliases": {
     "/app/": "/opportunities",
@@ -6831,6 +6839,22 @@
           "Field": "emp_usr_fk",
           "Op": "present"
         }
+      ],
+      "extra_paid": [
+        {
+          "Field": "emp_extra",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "emp_status",
+          "Op": "not",
+          "Values": [
+            "Left"
+          ]
+        }
       ]
     },
     "departments": {
@@ -7134,7 +7158,7 @@
           ]
         },
         {
-          "Field": "tms_paid",
+          "Field": "tms_slips",
           "Op": "eq",
           "Values": [
             "0"
@@ -7197,21 +7221,14 @@
           ]
         },
         {
-          "Field": "tms_contract",
-          "Op": "eq",
-          "Values": [
-            "Hourly"
-          ]
-        },
-        {
-          "Field": "tms_hours",
+          "Field": "tms_payable",
           "Op": "not",
           "Values": [
             "0"
           ]
         },
         {
-          "Field": "tms_paid",
+          "Field": "tms_slips",
           "Op": "eq",
           "Values": [
             "0"
@@ -7228,14 +7245,7 @@
           ]
         },
         {
-          "Field": "tms_contract",
-          "Op": "eq",
-          "Values": [
-            "Hourly"
-          ]
-        },
-        {
-          "Field": "tms_hours",
+          "Field": "tms_awaits",
           "Op": "not",
           "Values": [
             "0"
@@ -9110,6 +9120,17 @@
       "open": [
         {
           "Field": "bkp_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "extra_rules": {
+      "active": [
+        {
+          "Field": "xtr_active",
           "Op": "eq",
           "Values": [
             "true"
@@ -26643,6 +26664,8 @@
         "salaries",
         "pay_runs",
         "payslips",
+        "extra_rules",
+        "extra_hours",
         "pay_hours",
         "teams",
         "team_members",
@@ -26689,6 +26712,7 @@
         "payslips",
         "salaries",
         "pay_components",
+        "extra_rules",
         "calendars",
         "schedules",
         "email",
@@ -26792,6 +26816,7 @@
         "expense_claims",
         "advances",
         "pay_components",
+        "extra_rules",
         "salaries",
         "pay_runs",
         "payslips",
@@ -26821,6 +26846,7 @@
         "expense_claims",
         "advances",
         "pay_components",
+        "extra_rules",
         "salaries",
         "pay_runs",
         "payslips",
@@ -38341,6 +38367,7 @@
         "emp_cal_fk",
         "emp_writes",
         "emp_clocks",
+        "emp_extra",
         "emp_paid"
       ],
       "Actions": [
@@ -40160,6 +40187,32 @@
         "mep_con_fk"
       ]
     },
+    "extra_rules": {
+      "Title": "xtr_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "xtr_place",
+        "xtr_name",
+        "xtr_kind",
+        "xtr_percent",
+        "xtr_active"
+      ]
+    },
+    "extra_hours": {
+      "Title": "xth_name",
+      "Value": "xth_worth",
+      "List": [
+        "xth_usr_fk",
+        "xth_week",
+        "xth_name",
+        "xth_percent",
+        "xth_hours",
+        "xth_whole",
+        "xth_worth"
+      ]
+    },
     "pay_hours": {
       "Title": "phr_name",
       "Value": "phr_hours",
@@ -40167,6 +40220,8 @@
         "phr_emp_fk",
         "phr_week",
         "phr_hours",
+        "phr_extra",
+        "phr_over",
         "phr_psl_fk",
         "phr_status"
       ]
@@ -43696,6 +43751,20 @@
         "pac_code": "hours_worked",
         "pac_rule": "worked * wage",
         "pac_place": 15
+      },
+      {
+        "pac_id": 91,
+        "pac_name": "Extra pay",
+        "pac_code": "extra_pay",
+        "pac_rule": "extra_hours * max(wage, ratio(salary, hours * 52 / 12))",
+        "pac_place": 16
+      },
+      {
+        "pac_id": 92,
+        "pac_name": "Overtime from the clock",
+        "pac_code": "overtime_pay",
+        "pac_rule": "unpaid_hours * max(wage, ratio(salary, hours * 52 / 12))",
+        "pac_place": 17
       }
     ],
     "tenders": [
@@ -49639,7 +49708,9 @@
         "hours": "psl_hours",
         "share": "psl_share",
         "wage": "psl_wage",
-        "worked": "psl_worked"
+        "worked": "psl_worked",
+        "extra_hours": "psl_extra",
+        "unpaid_hours": "psl_over"
       },
       "Totals": {
         "gross": "earnings",
@@ -49734,6 +49805,10 @@
         "Field": "tsk_usr_asked_fk",
         "Reach": "self"
       },
+      "extra_hours": {
+        "Field": "xth_usr_fk",
+        "Reach": "team"
+      },
       "pay_hours": {
         "Field": "phr_emp_fk",
         "Reach": "self",
@@ -49778,7 +49853,8 @@
         "emp_prs_fk",
         "emp_open",
         "emp_assets",
-        "emp_status"
+        "emp_status",
+        "emp_extra"
       ],
       "expense_categories": [
         "exk_lac_fk"
@@ -49837,7 +49913,12 @@
         "tsk_acceptedAt"
       ],
       "timesheets": [
-        "tms_contract"
+        "tms_contract",
+        "tms_gets",
+        "tms_wage",
+        "tms_over",
+        "tms_payable",
+        "tms_awaits"
       ],
       "openings": [
         "jop_least",
@@ -51746,5 +51827,74 @@
   },
   "Defaults": {
     "Locale": "en-US"
+  },
+  "Extras": {
+    "timesheets": {
+      "Label": "Extra pay",
+      "Scope": "approved",
+      "Times": "clockings",
+      "Link": "clk_tms_fk",
+      "Person": "tms_emp_fk",
+      "Gets": "emp_extra",
+      "Calendar": "emp_cal_fk",
+      "Contract": "tms_expected",
+      "Rules": {
+        "Resource": "extra_rules",
+        "Scope": "active",
+        "Sort": "xtr_place",
+        "Kind": "xtr_kind",
+        "Kinds": {
+          "Clock": "Hours of the day",
+          "Closed": "Public holiday",
+          "Day": "Long day",
+          "Week": "Overtime in the week"
+        },
+        "Days": "xtr_days",
+        "Weekdays": {
+          "Every day": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6,
+            7
+          ],
+          "Monday to Friday": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "Saturday and Sunday": [
+            6,
+            7
+          ],
+          "Saturday": [
+            6
+          ],
+          "Sunday": [
+            7
+          ]
+        },
+        "From": "xtr_from",
+        "To": "xtr_to",
+        "Above": "xtr_above",
+        "Percent": "xtr_percent",
+        "Also": "xtr_also",
+        "Whole": "xtr_whole",
+        "Since": "xtr_since",
+        "Until": "xtr_until"
+      },
+      "Hours": {
+        "Resource": "extra_hours",
+        "Link": "xth_tms_fk",
+        "Rule": "xth_xtr_fk",
+        "Percent": "xth_percent",
+        "Hours": "xth_hours",
+        "Whole": "xth_whole"
+      }
+    }
   }
 }

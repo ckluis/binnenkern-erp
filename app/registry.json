@@ -25151,6 +25151,13 @@
         "default": false
       },
       {
+        "name": "emp_extra",
+        "label": "Gets extra pay",
+        "type": "boolean",
+        "description": "Whether the rules for extra pay count for this person. They look at the hours on the clock.",
+        "default": false
+      },
+      {
         "name": "emp_paid",
         "label": "On the payroll",
         "type": "boolean",
@@ -27203,6 +27210,15 @@
         "from": "tms_emp_fk.emp_contract"
       },
       {
+        "name": "tms_gets",
+        "label": "Gets extra pay",
+        "type": "boolean",
+        "description": "From the employee.",
+        "follows": "tms_emp_fk.emp_extra",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "tms_hours",
         "label": "Hours",
         "type": "number",
@@ -27265,6 +27281,54 @@
         "description": "Hours of the week that are paid by the hour.",
         "minimum": 0,
         "formula": "sum(phr_hours, counted)"
+      },
+      {
+        "name": "tms_extra",
+        "label": "Extra in normal hours",
+        "type": "number",
+        "description": "What the rules for extra pay give for this week, counted in hours of normal pay.",
+        "minimum": 0,
+        "formula": "sum(xth_worth)"
+      },
+      {
+        "name": "tms_over",
+        "label": "Overtime to pay",
+        "type": "number",
+        "description": "Hours that a monthly salary does not cover.",
+        "minimum": 0,
+        "formula": "sum(xth_whole) * (1 - is(tms_contract, Hourly))"
+      },
+      {
+        "name": "tms_wage",
+        "label": "Hours paid by the hour",
+        "type": "number",
+        "description": "Hours of somebody with a pay per hour.",
+        "minimum": 0,
+        "formula": "tms_hours * is(tms_contract, Hourly)"
+      },
+      {
+        "name": "tms_payable",
+        "label": "Hours for the payslip",
+        "type": "number",
+        "description": "Everything of this week that a pay run has to pay.",
+        "minimum": 0,
+        "formula": "tms_wage + tms_extra + tms_over"
+      },
+      {
+        "name": "tms_awaits",
+        "label": "Hours to approve for pay",
+        "type": "number",
+        "description": "Hours that can only be paid once the week is approved.",
+        "minimum": 0,
+        "formula": "tms_hours * min(is(tms_contract, Hourly) + tms_gets, 1)"
+      },
+      {
+        "name": "tms_slips",
+        "label": "On payslips",
+        "type": "number",
+        "description": "1 once a payslip pays this week.",
+        "minimum": 0,
+        "formula": "sum(phr_counts, counted)"
       },
       {
         "name": "tms_answer",
@@ -28456,6 +28520,22 @@
         "formula": "sum(phr_hours)"
       },
       {
+        "name": "psl_extra",
+        "label": "Extra in normal hours",
+        "type": "number",
+        "description": "What the rules for extra pay gave in the approved weeks, counted in hours of normal pay. Rules use it as extra_hours.",
+        "minimum": 0,
+        "formula": "sum(phr_extra)"
+      },
+      {
+        "name": "psl_over",
+        "label": "Overtime to pay",
+        "type": "number",
+        "description": "Overtime of approved weeks that the salary does not cover. Rules use it as unpaid_hours.",
+        "minimum": 0,
+        "formula": "sum(phr_over)"
+      },
+      {
         "name": "psl_share",
         "label": "Part of the month",
         "type": "number",
@@ -28677,6 +28757,232 @@
     ]
   },
   {
+    "route": "extra_rules",
+    "table": "extra_rule_xtr",
+    "fields": [
+      {
+        "name": "xtr_id",
+        "label": "Extra pay rule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "xtr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "xtr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Night or Overtime. It is on the timesheet and the payslip.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "xtr_kind",
+        "label": "Looks at",
+        "type": "string",
+        "description": "What decides that an hour pays more.",
+        "enum": [
+          "Hours of the day",
+          "Public holiday",
+          "Overtime in the week",
+          "Long day"
+        ],
+        "default": "Hours of the day"
+      },
+      {
+        "name": "xtr_days",
+        "label": "On",
+        "type": "string",
+        "description": "Only for hours of the day. A night belongs to the day it starts on. Empty means every day.",
+        "enum": [
+          "Every day",
+          "Monday to Friday",
+          "Saturday and Sunday",
+          "Saturday",
+          "Sunday"
+        ],
+        "optional": true
+      },
+      {
+        "name": "xtr_from",
+        "label": "From",
+        "type": "string",
+        "description": "Only for hours of the day, such as 22:00. Leave both times empty for the whole day.",
+        "optional": true,
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "xtr_to",
+        "label": "To",
+        "type": "string",
+        "description": "Such as 06:00. Earlier than the start means the next day.",
+        "optional": true,
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "xtr_above",
+        "label": "After hours",
+        "type": "number",
+        "description": "Only for overtime and long days. Leave it empty in a week to use the hours of the contract.",
+        "optional": true,
+        "minimum": 0,
+        "maximum": 168
+      },
+      {
+        "name": "xtr_percent",
+        "label": "Extra percentage",
+        "type": "number",
+        "description": "What comes on top of the normal pay for an hour, such as 25.",
+        "minimum": 0,
+        "maximum": 500
+      },
+      {
+        "name": "xtr_whole",
+        "label": "Pay the hour too",
+        "type": "boolean",
+        "description": "For overtime next to a monthly salary, which does not cover the hour itself. Whoever is paid by the hour gets that already.",
+        "default": false
+      },
+      {
+        "name": "xtr_also",
+        "label": "Adds to other rules",
+        "type": "boolean",
+        "description": "Of the rules for the same hour only the highest counts. Turn this on to pay this one next to it.",
+        "default": false
+      },
+      {
+        "name": "xtr_since",
+        "label": "Counts from",
+        "type": "date",
+        "description": "First day.",
+        "default": "$today"
+      },
+      {
+        "name": "xtr_until",
+        "label": "Counts until",
+        "type": "date",
+        "description": "Last day. Leave it empty while the rule goes on.",
+        "optional": true
+      },
+      {
+        "name": "xtr_place",
+        "label": "Place",
+        "type": "integer",
+        "description": "Order in the list.",
+        "default": 50,
+        "minimum": 0
+      },
+      {
+        "name": "xtr_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a rule you no longer use.",
+        "default": true
+      },
+      {
+        "name": "xtr_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "Where the rule comes from, such as a law or a contract, and when to check it again.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "extra_hours",
+    "table": "extra_hours_xth",
+    "fields": [
+      {
+        "name": "xth_id",
+        "label": "Extra hours ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "xth_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "xth_tms_fk",
+        "label": "Timesheet",
+        "type": "integer",
+        "description": "Approved week they belong to."
+      },
+      {
+        "name": "xth_xtr_fk",
+        "label": "Rule",
+        "type": "integer",
+        "description": "Rule that gives them."
+      },
+      {
+        "name": "xth_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Whose hours they are.",
+        "from": "xth_tms_fk.tms_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "xth_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the rule when the week was approved.",
+        "from": "xth_xtr_fk.xtr_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "xth_week",
+        "label": "Week from",
+        "type": "date",
+        "description": "Monday of the week.",
+        "from": "xth_tms_fk.tms_week",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "xth_percent",
+        "label": "Extra percentage",
+        "type": "number",
+        "description": "Percentage when the week was approved.",
+        "minimum": 0
+      },
+      {
+        "name": "xth_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Hours at this percentage.",
+        "minimum": 0
+      },
+      {
+        "name": "xth_whole",
+        "label": "Hours to pay",
+        "type": "number",
+        "description": "Hours that are paid themselves as well.",
+        "default": 0,
+        "minimum": 0
+      },
+      {
+        "name": "xth_worth",
+        "label": "In normal hours",
+        "type": "number",
+        "description": "The extra, counted in hours of normal pay.",
+        "minimum": 0,
+        "formula": "xth_hours * xth_percent / 100"
+      }
+    ]
+  },
+  {
     "route": "pay_hours",
     "table": "pay_hours_phr",
     "fields": [
@@ -28757,11 +29063,31 @@
         "name": "phr_hours",
         "label": "Hours",
         "type": "number",
-        "description": "Approved hours of the week.",
+        "description": "Approved hours of somebody who is paid by the hour.",
         "default": 0,
         "minimum": 0,
         "derived": true,
-        "from": "phr_tms_fk.tms_hours"
+        "from": "phr_tms_fk.tms_wage"
+      },
+      {
+        "name": "phr_extra",
+        "label": "Extra in normal hours",
+        "type": "number",
+        "description": "What the rules for extra pay gave, counted in hours of normal pay.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "phr_tms_fk.tms_extra"
+      },
+      {
+        "name": "phr_over",
+        "label": "Overtime to pay",
+        "type": "number",
+        "description": "Hours that a monthly salary does not cover.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "phr_tms_fk.tms_over"
       },
       {
         "name": "phr_status",
@@ -28786,6 +29112,14 @@
         "follows": "phr_psl_fk.psl_skipped",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "phr_counts",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 unless the payslip is left out.",
+        "minimum": 0,
+        "formula": "1 - phr_skipped"
       }
     ]
   },

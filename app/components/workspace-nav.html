@@ -63,6 +63,7 @@
 <a href="/pay_runs">{{template "icon-pay"}}Pay runs<b data-region="runs" title="Not paid yet">{{with tally "pay_runs" "approved"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "salaries"}}<a href="/salaries">{{template "icon-accounts"}}Salaries</a>{{end}}
 {{if may "open" "pay_components"}}<a href="/pay_components">{{template "icon-note"}}Pay rules</a>{{end}}
+{{if may "open" "extra_rules"}}<a href="/extra_rules">{{template "icon-clock"}}Extra pay</a>{{end}}
 {{if or (menuLists "Support") (may "open" "issues") (may "open" "equipment") (may "open" "service")}}<h5>Support</h5>{{end}}
 {{if may "open" "issues"}}<a href="/issues">{{template "icon-support"}}Issues<b data-region="issues-new" title="Nobody has taken">{{with tally "issues" "unassigned"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "equipment"}}<a href="/equipment">{{template "icon-stock"}}Equipment</a>{{end}}
