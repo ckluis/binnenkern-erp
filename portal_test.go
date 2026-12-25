@@ -443,6 +443,18 @@ func TestCustomerOrders(t *testing.T) {
 	box := a.add("packings", `{"pun_prd_fk":8,"pun_name":"case","pun_size":10}`)
 	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/order?go=check&i8u%d=1", box), 200), "case", "$9,850.00")
 	has(t, ann.do("GET", fmt.Sprintf("/portal/orders/order?go=check&i6u%d=1", box), 200), "cannot be ordered here now")
+	// A promotion has its name in the list, where one jacket has its usual price
+	// although it is next to others, and is on the order for three of them.
+	page = bob.do("GET", "/portal/orders/order?q=jacket", 200)
+	has(t, page, "Three jackets for two", "$64.00")
+	without(t, page, "$0.00")
+	check(bob, "go=check&i21=1&i22=2")
+	has(t, page, "Three jackets for two", "$128.00")
+	without(t, page, "$192.00")
+	a.do("PATCH", "/api/promotions/1", `{"prm_version":1,"prm_portal":false}`, 200)
+	check(bob, "go=check&i21=1&i22=2")
+	has(t, page, "$192.00")
+	without(t, page, "Three jackets for two")
 	ann.do("POST", "/portal/orders", 404, "do", "message")
 	if a.last("orders", "sor") != order {
 		t.Fatal("something was ordered")

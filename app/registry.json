@@ -3662,6 +3662,34 @@
         "from": "qul_prc_fk.prc_percent"
       },
       {
+        "name": "qul_prm_fk",
+        "label": "Promotion used",
+        "type": "integer",
+        "description": "Promotion that gives this line its discount.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "qul_promotion",
+        "label": "Promotion",
+        "type": "string",
+        "description": "Name of the promotion that gives the discount.",
+        "limit": 80,
+        "optional": true,
+        "derived": true,
+        "from": "qul_prm_fk.prm_name"
+      },
+      {
+        "name": "qul_deal",
+        "label": "Discount of promotions",
+        "type": "number",
+        "description": "Discount in percent that promotions give this line. A discount that somebody enters counts instead.",
+        "optional": true,
+        "derived": true,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
         "name": "qul_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -4629,6 +4657,34 @@
         "from": "sol_prc_fk.prc_percent"
       },
       {
+        "name": "sol_prm_fk",
+        "label": "Promotion used",
+        "type": "integer",
+        "description": "Promotion that gives this line its discount.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sol_promotion",
+        "label": "Promotion",
+        "type": "string",
+        "description": "Name of the promotion that gives the discount.",
+        "limit": 80,
+        "optional": true,
+        "derived": true,
+        "from": "sol_prm_fk.prm_name"
+      },
+      {
+        "name": "sol_deal",
+        "label": "Discount of promotions",
+        "type": "number",
+        "description": "Discount in percent that promotions give this line. A discount that somebody enters counts instead.",
+        "optional": true,
+        "derived": true,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
         "name": "sol_txc_fk",
         "label": "Tax",
         "type": "integer",
@@ -4682,6 +4738,16 @@
         "formula": "sol_amount * sol_rate / 100",
         "currencyField": "sol_currency",
         "home": "sol_tax_home"
+      },
+      {
+        "name": "sol_saved",
+        "label": "Discount given",
+        "type": "number",
+        "description": "What the discount of this line is worth in the currency of the books.",
+        "unit": "USD",
+        "formula": "(sol_quantity * sol_price - sol_amount) * sol_worth",
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "sol_home",
@@ -28914,6 +28980,177 @@
     ]
   },
   {
+    "route": "promotions",
+    "table": "promotion_prm",
+    "fields": [
+      {
+        "name": "prm_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prm_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prm_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What customers read on a quotation, an order or a receipt, such as Three for two.",
+        "limit": 80
+      },
+      {
+        "name": "prm_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Whether new documents use it.",
+        "default": true
+      },
+      {
+        "name": "prm_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day.",
+        "default": "$today"
+      },
+      {
+        "name": "prm_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day. Leave it empty while there is no end.",
+        "optional": true
+      },
+      {
+        "name": "prm_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "The product it is about. Without a product, a family or a group it is about everything.",
+        "optional": true
+      },
+      {
+        "name": "prm_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "Every size and color of a product.",
+        "optional": true
+      },
+      {
+        "name": "prm_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "Everything in this group.",
+        "optional": true
+      },
+      {
+        "name": "prm_buy",
+        "label": "Units to buy",
+        "type": "number",
+        "description": "How many somebody pays in full, such as 2 of three for two. For a plain discount it is the least number of units.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "prm_get",
+        "label": "Units for less",
+        "type": "number",
+        "description": "How many more are cheaper, such as 1 of three for two. With 0 the discount is on everything the promotion is about.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "prm_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "How much less those cost. Enter 100 when they are free.",
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "prm_prd_get_fk",
+        "label": "Cheaper product",
+        "type": "integer",
+        "description": "Only when another product is the cheaper one, such as a bracket with a sensor.",
+        "optional": true
+      },
+      {
+        "name": "prm_amount",
+        "label": "From an amount of",
+        "type": "number",
+        "description": "What the products it is about have to cost together, before tax and in the currency of the books.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "prm_cgr_fk",
+        "label": "Customer group",
+        "type": "integer",
+        "description": "Only for customers in this group. Leave it empty for everybody.",
+        "optional": true
+      },
+      {
+        "name": "prm_sales",
+        "label": "Quotations and orders",
+        "type": "boolean",
+        "description": "Whether it counts in quotations and orders that your team writes.",
+        "default": true
+      },
+      {
+        "name": "prm_portal",
+        "label": "Customer portal",
+        "type": "boolean",
+        "description": "Whether it counts when customers order in the portal. They see its name next to the products.",
+        "default": true
+      },
+      {
+        "name": "prm_till",
+        "label": "Till",
+        "type": "boolean",
+        "description": "Whether it counts at the till.",
+        "default": true
+      },
+      {
+        "name": "prm_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Why you do it. Customers do not see this.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "prm_paid",
+        "label": "Paid for",
+        "type": "number",
+        "description": "Units somebody has to buy for each cheaper one.",
+        "formula": "prm_buy * 1000000 - prm_get",
+        "refusal": "Enter how many units somebody has to buy before others are cheaper.",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "prm_sold",
+        "label": "Sold with it",
+        "type": "number",
+        "description": "What lines with this promotion cost customers, in booked orders and at the till, before tax.",
+        "unit": "USD",
+        "formula": "sum(sol_home, sold) + sum(tsn_amount, sold)",
+        "minimum": 0
+      },
+      {
+        "name": "prm_saved",
+        "label": "Customers saved",
+        "type": "number",
+        "description": "What customers paid less because of it.",
+        "unit": "USD",
+        "formula": "sum(sol_saved, sold) + sum(tsn_saved, sold)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
     "route": "price_lists",
     "table": "price_list_prl",
     "fields": [
@@ -30266,6 +30503,34 @@
         "from": "tsn_prc_fk.prc_percent, tsn_tsl_fk.tsl_percent"
       },
       {
+        "name": "tsn_prm_fk",
+        "label": "Promotion used",
+        "type": "integer",
+        "description": "Promotion that gives this line its discount.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsn_promotion",
+        "label": "Promotion",
+        "type": "string",
+        "description": "Name of the promotion that gives the discount.",
+        "limit": 80,
+        "optional": true,
+        "derived": true,
+        "from": "tsn_prm_fk.prm_name"
+      },
+      {
+        "name": "tsn_deal",
+        "label": "Discount of promotions",
+        "type": "number",
+        "description": "Discount in percent that promotions give this line. A discount that somebody enters counts instead.",
+        "optional": true,
+        "derived": true,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
         "name": "tsn_most",
         "label": "Highest discount %",
         "type": "number",
@@ -30293,7 +30558,7 @@
         "type": "number",
         "description": "Keeps a discount within what the till allows.",
         "minimum": 0,
-        "formula": "max(tsn_most, tsn_offer) - tsn_percent",
+        "formula": "max(max(tsn_most, tsn_offer), tsn_deal) - tsn_percent",
         "refusal": "This till does not allow such a high discount."
       },
       {

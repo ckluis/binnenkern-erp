@@ -660,6 +660,9 @@
     },
     "job_offers": {
       "": "-jof_id"
+    },
+    "promotions": {
+      "": "prm_from"
     }
   },
   "FeedbackWorkflows": {
@@ -3425,6 +3428,18 @@
           "Op": "eq",
           "Values": [
             "true"
+          ]
+        }
+      ],
+      "sold": [
+        {
+          "Field": "sol_state",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released",
+            "Delivered",
+            "Closed"
           ]
         }
       ]
@@ -9536,6 +9551,49 @@
           ]
         }
       ]
+    },
+    "promotions": {
+      "running": [
+        {
+          "Field": "prm_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prm_from",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "prm_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prm_from",
+          "Op": "gt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "prm_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -14049,6 +14107,20 @@
       "Link": "/price_lists",
       "Fields": [
         "prc_price"
+      ]
+    },
+    {
+      "Title": "Run a promotion",
+      "Terms": [
+        "promotion",
+        "three for two",
+        "buy one get one",
+        "discount for a week"
+      ],
+      "Answer": "Add a promotion with a name and dates, choose what it is about, and enter how many units somebody buys and how many more are cheaper. Quotations, orders, the portal and the till then use it by themselves. When several fit, the one that saves the customer most counts, and a discount you enter yourself always stays.",
+      "Link": "/promotions",
+      "Fields": [
+        "prm_percent"
       ]
     },
     {
@@ -23021,6 +23093,7 @@
         "cash_moves",
         "sales",
         "sale_returns",
+        "promotions",
         "price_lists",
         "prices",
         "customer_groups",
@@ -23228,6 +23301,7 @@
         "tills",
         "tenders",
         "product_groups",
+        "promotions",
         "price_lists",
         "prices",
         "customer_groups",
@@ -23272,6 +23346,7 @@
         "tenders",
         "tills",
         "product_groups",
+        "promotions",
         "price_lists",
         "prices",
         "customer_groups",
@@ -23302,6 +23377,7 @@
         "tenders",
         "tills",
         "product_groups",
+        "promotions",
         "price_lists",
         "prices",
         "customer_groups",
@@ -23547,6 +23623,7 @@
         "recall_notices",
         "inspections",
         "check_plans",
+        "promotions",
         "price_lists",
         "prices",
         "customer_groups",
@@ -23643,6 +23720,7 @@
         "recalls",
         "recall_notices",
         "scan",
+        "promotions",
         "price_lists",
         "customer_groups",
         "sales_figures",
@@ -24419,6 +24497,10 @@
         "order_lines": [
           "sol_price",
           "sol_discount",
+          "sol_prm_fk",
+          "sol_promotion",
+          "sol_deal",
+          "sol_saved",
           "sol_txc_fk",
           "sol_rate",
           "sol_lac_fk",
@@ -24904,6 +24986,10 @@
         "order_lines": [
           "sol_price",
           "sol_discount",
+          "sol_prm_fk",
+          "sol_promotion",
+          "sol_deal",
+          "sol_saved",
           "sol_txc_fk",
           "sol_rate",
           "sol_lac_fk",
@@ -25587,6 +25673,7 @@
         "transfers",
         "counts",
         "suppliers",
+        "promotions",
         "price_lists",
         "prices"
       ],
@@ -25669,6 +25756,7 @@
         "create",
         "email",
         "email_templates",
+        "promotions",
         "price_lists",
         "prices",
         "import",
@@ -25685,7 +25773,8 @@
         "families",
         "packings",
         "transfers",
-        "email_templates"
+        "email_templates",
+        "promotions"
       ],
       "Edit": [
         "sales",
@@ -25696,7 +25785,8 @@
         "families",
         "packings",
         "transfers",
-        "email_templates"
+        "email_templates",
+        "promotions"
       ],
       "Email": [
         "sales"
@@ -26921,7 +27011,9 @@
                   "sol_rate": "$qul_rate",
                   "sol_lac_fk": "$qul_lac_fk",
                   "sol_txc_fk": "$qul_txc_fk",
-                  "sol_pun_fk": "$qul_pun_fk"
+                  "sol_pun_fk": "$qul_pun_fk",
+                  "sol_deal": "$qul_deal",
+                  "sol_prm_fk": "$qul_prm_fk"
                 }
               }
             ]
@@ -38590,6 +38682,45 @@
         "jof_status",
         "jof_remark"
       ]
+    },
+    "promotions": {
+      "Title": "prm_name",
+      "List": [
+        "prm_name",
+        "prm_from",
+        "prm_until",
+        "prm_prd_fk",
+        "prm_pgr_fk",
+        "prm_buy",
+        "prm_get",
+        "prm_percent",
+        "prm_sold",
+        "prm_active"
+      ],
+      "Columns": [
+        "prm_name",
+        "prm_from",
+        "prm_until",
+        "prm_prd_fk",
+        "prm_fam_fk",
+        "prm_pgr_fk",
+        "prm_buy",
+        "prm_get",
+        "prm_percent",
+        "prm_prd_get_fk",
+        "prm_amount",
+        "prm_cgr_fk",
+        "prm_sales",
+        "prm_portal",
+        "prm_till",
+        "prm_active",
+        "prm_note"
+      ],
+      "Views": [
+        "running",
+        "planned",
+        "ended"
+      ]
     }
   },
   "Quality": {
@@ -41539,6 +41670,7 @@
       "tax_codes",
       "rates",
       "customer_groups",
+      "promotions",
       "price_lists",
       "prices",
       "email_templates",
@@ -45783,6 +45915,7 @@
             "qul_unit",
             "qul_price",
             "qul_discount",
+            "qul_promotion",
             "qul_amount"
           ]
         },
@@ -45916,6 +46049,7 @@
             "sol_delivered",
             "sol_price",
             "sol_discount",
+            "sol_promotion",
             "sol_amount"
           ]
         },
@@ -45988,8 +46122,10 @@
             "sol_unit",
             "sol_price",
             "sol_discount",
+            "sol_promotion",
             "sol_amount"
           ],
+          "Offers": "prm_name",
           "Again": "Order again"
         }
       },
@@ -48753,6 +48889,86 @@
       "Along": {
         "opportunities": "open",
         "issues": "active"
+      }
+    }
+  },
+  "Promotions": {
+    "Resource": "promotions",
+    "Active": "prm_active",
+    "From": "prm_from",
+    "Until": "prm_until",
+    "Buy": "prm_buy",
+    "Get": "prm_get",
+    "Percent": "prm_percent",
+    "Amount": "prm_amount",
+    "Lines": {
+      "quote_lines": {
+        "Link": "qul_prm_fk",
+        "Offer": "qul_deal",
+        "Percent": "qul_discount",
+        "Price": "qul_price",
+        "Quantity": "qul_quantity",
+        "Size": "qul_size",
+        "Day": "qul_day",
+        "Covers": {
+          "prm_prd_fk": "qul_prd_fk",
+          "prm_fam_fk": "qul_fam_fk",
+          "prm_pgr_fk": "qul_pgr_fk"
+        },
+        "Gets": {
+          "prm_prd_get_fk": "qul_prd_fk"
+        },
+        "For": {
+          "prm_cgr_fk": "quo_acc_fk.acc_cgr_fk"
+        },
+        "Worth": "qul_worth",
+        "Where": "prm_sales"
+      },
+      "order_lines": {
+        "Link": "sol_prm_fk",
+        "Offer": "sol_deal",
+        "Percent": "sol_discount",
+        "Price": "sol_price",
+        "Quantity": "sol_quantity",
+        "Size": "sol_size",
+        "Day": "sol_day",
+        "Covers": {
+          "prm_prd_fk": "sol_prd_fk",
+          "prm_fam_fk": "sol_fam_fk",
+          "prm_pgr_fk": "sol_pgr_fk"
+        },
+        "Gets": {
+          "prm_prd_get_fk": "sol_prd_fk"
+        },
+        "For": {
+          "prm_cgr_fk": "sor_acc_fk.acc_cgr_fk"
+        },
+        "Worth": "sol_worth",
+        "Where": "prm_sales",
+        "Instead": {
+          "sor_con_ordered_fk": "prm_portal"
+        }
+      },
+      "sale_lines": {
+        "Link": "tsn_prm_fk",
+        "Offer": "tsn_deal",
+        "Percent": "tsn_percent",
+        "Price": "tsn_price",
+        "Quantity": "tsn_quantity",
+        "Size": "tsn_size",
+        "Day": "tsn_day",
+        "Covers": {
+          "prm_prd_fk": "tsn_prd_fk",
+          "prm_fam_fk": "tsn_fam_fk",
+          "prm_pgr_fk": "tsn_pgr_fk"
+        },
+        "Gets": {
+          "prm_prd_get_fk": "tsn_prd_fk"
+        },
+        "For": {
+          "prm_cgr_fk": "tsl_acc_fk.acc_cgr_fk"
+        },
+        "Where": "prm_till"
       }
     }
   },

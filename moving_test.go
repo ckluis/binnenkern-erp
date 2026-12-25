@@ -66,4 +66,6 @@ func TestMoveContact(t *testing.T) {
 	has(t, a.get(fmt.Sprintf("/opportunities/%d", stays)), "now at Forma")
 	a.do("PATCH", fmt.Sprintf("/api/opportunities/%d", stays), fmt.Sprintf(`{"opp_version":%s,"opp_amount":6000}`, a.version("opportunities", stays, "opp")), 200)
 	a.do("PATCH", "/api/opportunities/100", fmt.Sprintf(`{"opp_version":%s,"opp_nextStep":"Call"}`, a.version("opportunities", 100, "opp")), 200)
+	// An old link to somebody who is gone is no failure of the page.
+	a.do("GET", "/move?resource=contacts&id=99999", "", 404)
 }

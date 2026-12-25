@@ -1104,6 +1104,7 @@ role finance opens product_groups
 role finance opens production
 role finance opens products
 role finance opens projects
+role finance opens promotions
 role finance opens purchases
 role finance opens quality
 role finance opens quote_requests
@@ -1391,6 +1392,9 @@ role finance reads options
 role finance reads option_values with options
 role finance reads families
 role finance reads packings
+role finance reads promotions
+role finance creates promotions
+role finance changes promotions
 role finance reads price_lists
 role finance creates price_lists
 role finance changes price_lists
@@ -3012,11 +3016,15 @@ role production never sees sol_currency
 role production never sees sol_worth
 role production never sees sol_price
 role production never sees sol_discount
+role production never sees sol_prm_fk
+role production never sees sol_promotion
+role production never sees sol_deal
 role production never sees sol_txc_fk
 role production never sees sol_rate
 role production never sees sol_lac_fk
 role production never sees sol_amount
 role production never sees sol_tax
+role production never sees sol_saved
 role production never sees sol_home
 role production never sees sol_tax_home
 role production never sees sol_open_home
@@ -3743,11 +3751,15 @@ role quality never sees sol_currency
 role quality never sees sol_worth
 role quality never sees sol_price
 role quality never sees sol_discount
+role quality never sees sol_prm_fk
+role quality never sees sol_promotion
+role quality never sees sol_deal
 role quality never sees sol_txc_fk
 role quality never sees sol_rate
 role quality never sees sol_lac_fk
 role quality never sees sol_amount
 role quality never sees sol_tax
+role quality never sees sol_saved
 role quality never sees sol_home
 role quality never sees sol_tax_home
 role quality never sees sol_open_home
@@ -4358,6 +4370,7 @@ role sales opens picks
 role sales opens price_lists
 role sales opens products
 role sales opens projects
+role sales opens promotions
 role sales opens quotes
 role sales opens recall_notices
 role sales opens recalls
@@ -4582,6 +4595,7 @@ role sales reads options
 role sales reads option_values with options
 role sales reads families
 role sales reads packings
+role sales reads promotions
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
@@ -4752,6 +4766,7 @@ role store_manager opens price_lists
 role store_manager opens prices
 role store_manager opens product_groups
 role store_manager opens products
+role store_manager opens promotions
 role store_manager opens reports
 role store_manager opens sale_returns
 role store_manager opens sales
@@ -4918,6 +4933,9 @@ role store_manager changes families
 role store_manager reads packings
 role store_manager creates packings
 role store_manager changes packings
+role store_manager reads promotions
+role store_manager creates promotions
+role store_manager changes promotions
 role store_manager reads price_lists
 role store_manager reads prices
 role store_manager reads tenders
@@ -7385,6 +7403,7 @@ portal shows qul_amount
 portal shows qul_discount
 portal shows qul_name
 portal shows qul_price
+portal shows qul_promotion
 portal shows qul_quantity
 portal shows qul_unit
 portal prints quotes
@@ -7406,6 +7425,7 @@ portal shows sol_delivered
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
+portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal prints orders
@@ -7417,6 +7437,7 @@ portal shows sol_amount
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
+portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal runs withdraw_order with null and null
