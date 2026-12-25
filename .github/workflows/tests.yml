@@ -64,3 +64,25 @@ jobs:
         run: bash postgres.sh ${PART#postgres } 4
         env:
           PART: ${{ matrix.part }}
+
+  calls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: binnenkern-erp
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: binnenkern-erp
+      - uses: actions/checkout@v7
+        with:
+          repository: ckluis/binnenkern
+          path: binnenkern
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: binnenkern-erp/go.mod
+          cache-dependency-path: binnenkern-erp/go.sum
+      - run: go build -o "$RUNNER_TEMP/binnenkern" github.com/ckluis/binnenkern/cmd/binnenkern
+      - run: npm install --no-save --no-package-lock playwright-core@1.66.1
+      - run: node tests/calls.mjs "$RUNNER_TEMP/binnenkern"

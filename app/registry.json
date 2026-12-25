@@ -31622,6 +31622,64 @@
     ]
   },
   {
+    "route": "calls",
+    "table": "call_cln",
+    "fields": [
+      {
+        "name": "cln_id",
+        "label": "Call ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cln_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cln_about",
+        "label": "Where",
+        "type": "string",
+        "description": "Channel, direct message or meeting of the call.",
+        "any": true
+      },
+      {
+        "name": "cln_usr_fk",
+        "label": "Started by",
+        "type": "integer",
+        "description": "Who began the call."
+      },
+      {
+        "name": "cln_at",
+        "label": "Started",
+        "type": "string",
+        "description": "UTC time when it began."
+      },
+      {
+        "name": "cln_ended",
+        "label": "Ended",
+        "type": "string",
+        "description": "UTC time when the last one left.",
+        "optional": true
+      },
+      {
+        "name": "cln_people",
+        "label": "People",
+        "type": "string",
+        "description": "Numbers of the people who are in the call, or were there at the end.",
+        "limit": 200,
+        "optional": true
+      },
+      {
+        "name": "cln_going",
+        "label": "Goes on",
+        "type": "boolean",
+        "description": "Whether somebody is in the call."
+      }
+    ]
+  },
+  {
     "route": "assistant_limits",
     "table": "assistant_limit_asl",
     "fields": [

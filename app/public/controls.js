@@ -155,3 +155,16 @@ document.addEventListener('change',e=>{
  rate.required=other
  rate.value=other?pick.selectedOptions[0].dataset.worth||'':''
 })
+// A call that somebody does not want to join stays out of sight in this window.
+function quietCalls(){
+ const gone=JSON.parse(sessionStorage.getItem('calls-hidden')||'[]')
+ for(const x of document.querySelectorAll('[data-call-card]'))x.hidden=gone.includes(x.dataset.callCard)
+}
+document.addEventListener('click',e=>{
+ const card=e.target.closest?.('[data-call-hide]')?.closest('[data-call-card]')
+ if(!card)return
+ sessionStorage.setItem('calls-hidden',JSON.stringify([...JSON.parse(sessionStorage.getItem('calls-hidden')||'[]'),card.dataset.callCard].slice(-20)))
+ quietCalls()
+})
+document.addEventListener('bk-refresh',quietCalls)
+document.addEventListener('DOMContentLoaded',quietCalls)
