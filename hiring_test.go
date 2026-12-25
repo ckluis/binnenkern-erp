@@ -141,9 +141,29 @@ func TestHiring(t *testing.T) {
 	a.perform("finish_interview", "interviews", talks["Trial task"], `,"itv_score":6,"itv_advice":"Go on","itv_notes":"Good"`, 422)
 	a.perform("finish_interview", "interviews", talks["Trial task"], `,"itv_score":5,"itv_advice":"Go on","itv_notes":"Clean seams."`, 200)
 	a.perform("make_offer", "applicants", id, `,"jof_start":"2027-02-01","jof_salary":1,"jof_until":"2027-01-20"`, 403)
+	a.is("own score", a.entry("interviews", talks["Trial task"])["itv_score"], 5)
+
+	// Maya still has to talk to the applicant, so she does not read it yet.
+	a.token = "maya"
+	early := ""
+	for _, path := range []string{"/applicants/" + id, "/interviews/" + talks["Trial task"], "/interviews", "/applicants?view=list", "/openings/" + job, "/api/interviews", "/search?q=seams"} {
+		early += a.get(path)
+	}
+	without(t, early, "Clean seams")
+	without(t, a.get("/applicants/"+id)+a.get("/interviews/"+talks["Trial task"]), "5 of 5", `title="Average`)
+	has(t, early, "once you have given your own", "Has given a score")
+	for _, name := range []string{"itv_score", "itv_advice", "itv_notes", "itv_points", "itv_judged"} {
+		if v := a.entry("interviews", talks["Trial task"])[name]; v != nil {
+			t.Fatal(name, v)
+		}
+	}
+	a.is("average", a.entry("applicants", id)["cnd_score"], nil)
+	a.token = "people"
+	has(t, a.get("/interviews/"+talks["Trial task"]), "Clean seams")
 	a.token = "maya"
 	a.perform("finish_interview", "interviews", talks["First talk"], `,"itv_score":4,"itv_advice":"Go on","itv_notes":"Nice."`, 200)
 	a.is("score", a.entry("applicants", id)["cnd_score"], 4.5)
+	has(t, a.get("/applicants/"+id), "Clean seams", "Nice.")
 
 	// One offer at a time, and it needs a pay before it goes out.
 	a.token = "people"
@@ -226,6 +246,18 @@ func TestForgetApplicants(t *testing.T) {
 	a.perform("forget_applicant", "applicants", "1", "", 409)
 	a.attach("applicants/1", "cv.txt", "Hannah Brooks was here", 200)
 	a.do("POST", "/api/calendar", `{"do":"plan","title":"Meet Hannah Brooks","start":"2027-01-12T10:00","minutes":45,"about":"applicants/1","people":[{"address":"hannah.brooks@example.com","name":"Hannah Brooks"}]}`, 200)
+	// A document and a canvas of the applicant, and others that name them.
+	for route, prefix := range map[string]string{"documents": "doc", "canvases": "cvs"} {
+		own := a.made(route, prefix, fmt.Sprintf(`{"%s_name":"About her","%s_about":"applicants/1"}`, prefix, prefix))
+		other := a.made(route, prefix, fmt.Sprintf(`{"%s_name":"Shortlist with Hannah Brooks"}`, prefix))
+		for _, id := range []string{own, other} {
+			path, step := "/api/texts", `"kind":"text"`
+			if route == "canvases" {
+				path, step = "/api/canvas", `"kind":"note","x":0,"y":0,"w":200,"h":120`
+			}
+			a.do("POST", path, fmt.Sprintf(`{"about":"%s/%s","steps":[{"key":"aaaaaa","text":"Ask hannah brooks at hannah.brooks@example.com, then Tom Becker",%s}]}`, route, id, step), 200)
+		}
+	}
 	a.perform("turn_down_applicant", "applicants", "1", `,"cnd_reason":"Pay does not fit","cnd_remark":"Hannah wants more"`, 200)
 	x := a.entry("applicants", "1")
 	a.is("kept until", x["cnd_keep"], fmt.Sprintf("%d%s", clock().Year()+1, clock().Format("-01-02")))
@@ -238,13 +270,14 @@ func TestForgetApplicants(t *testing.T) {
 	has(t, a.get("/applicants?scope=expired"), "Hannah Brooks")
 	a.post("/api/schedules", 200, "name", "forget_applicants", "do", "run")
 	all := ""
-	for _, path := range []string{"/api/applicants", "/api/interviews", "/api/job_offers", "/api/conversations", "/conversations?view=all", "/api/meetings", "/calendar?date=2027-01-12", "/applicants/1", "/interviews/1", "/inbox", "/search?q=brooks"} {
+	for _, path := range []string{"/api/applicants", "/api/interviews", "/api/job_offers", "/api/conversations", "/conversations?view=all", "/api/meetings", "/calendar?date=2027-01-12", "/applicants/1", "/interviews/1", "/inbox", "/search?q=brooks", "/api/documents", "/api/canvases", "/documents", "/canvases"} {
 		text := a.get(path)
 		if i := strings.Index(strings.ToLower(text), "hannah"); i >= 0 {
 			t.Error(path, text[max(0, i-150):i+80])
 		}
 		all += text
 	}
+	has(t, all, "Shortlist with [removed]", "Ask [removed] at [removed], then Tom Becker")
 	without(t, all, "Hannah", "hannah", "215 555 0181", "lifts", "cv.txt", "month of notice")
 	x = a.entry("applicants", "1")
 	a.is("stage", x["cnd_status"], "Turned down")

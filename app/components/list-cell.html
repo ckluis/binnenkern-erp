@@ -39,7 +39,7 @@
 {{else if eq $c.name "asc_every" "ast_every" "apl_every"}}<td>{{$v}}</td>
 {{else if and (eq $c.name "asm_ast_fk" "ase_ast_fk") $v}}<td><a class="rowtitle" href="/assets/{{$v}}">{{recordTitle "assets" $v}}</a></td>
 {{else if and (eq $c.name "lea_emp_fk" "tms_usr_fk" "sal_emp_fk" "jof_cnd_fk") $v}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{recordTitle $f.Ref $v}}</a></td>
-{{else if eq $c.name "cnd_score"}}<td>{{if gt $row.cnd_judged 0.0}}{{template "score-mark" $v}}{{else}}<span class="nil">–</span>{{end}}</td>
+{{else if eq $c.name "cnd_score"}}<td>{{if $v}}{{template "score-mark" $v}}{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if and (eq $c.name "itv_score") $v}}<td>{{template "score-mark" $v}}</td>
 {{else if eq $c.name "lea_lvt_fk"}}<td>{{recordTitle "leave_types" $v}}</td>
 {{else if eq $c.name "iss_priority"}}<td>{{template "issue-priority" $v}}</td>

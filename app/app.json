@@ -22216,7 +22216,7 @@
     },
     "forget_applicant": {
       "Label": "Delete personal data",
-      "Description": "Delete the name, the contact details, the files, the emails and all notes. Only the job, the stage and the dates stay, for reports. This cannot be undone.",
+      "Description": "Delete the name, the contact details, the files, the emails and all notes, and take the name out of documents, canvases and messages. Only the job, the stage and the dates stay, for reports. This cannot be undone.",
       "Resource": "applicants",
       "Scope": "closed",
       "Set": {
@@ -22250,12 +22250,16 @@
               "jof_remark"
             ]
           }
-        }
+        },
+        "Unless": [
+          "employees",
+          "contacts"
+        ]
       }
     },
     "finish_interview": {
       "Label": "Write down how it went",
-      "Description": "Give a score and your notes. The hiring team reads them.",
+      "Description": "Give a score and your notes. The hiring team reads them, and you then read theirs.",
       "Resource": "interviews",
       "Scope": "ahead",
       "Inputs": [
@@ -48723,6 +48727,24 @@
   "Tied": {
     "documents": "doc_about",
     "canvases": "cvs_about"
+  },
+  "Blind": {
+    "interviews": {
+      "Person": "itv_usr_fk",
+      "About": "itv_cnd_fk",
+      "While": "planned",
+      "Fields": [
+        "itv_score",
+        "itv_advice",
+        "itv_notes",
+        "itv_judged",
+        "itv_points"
+      ],
+      "Above": [
+        "cnd_judged",
+        "cnd_score"
+      ]
+    }
   },
   "Keepers": {
     "channels": {
