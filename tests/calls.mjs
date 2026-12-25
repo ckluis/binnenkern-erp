@@ -104,6 +104,7 @@ try{
  await outside.addInitScript(()=>{const Line=RTCPeerConnection;window.lines=[];window.RTCPeerConnection=class extends Line{constructor(o){super({...o,iceTransportPolicy:'relay'});lines.push(this)}}})
  await guest.goto(link);await on(guest,'.pc-self [data-call-do=mic]');await guest.click('.pc-self [data-call-do=camera]');await on(guest,'.pc-self [data-call-do=camera]')
  await guest.click('[data-call-do=join]');await guest.waitForSelector('[data-call][data-state=waiting]')
+ step='guest rings';await alex.waitForSelector('.callcards a:has-text("Let in")')
  step='guest joins';await call.goto(site+'/call?about=meetings/'+id);await call.waitForSelector('[data-call][data-state=ready]');await call.click('[data-call-do=join]')
  await guest.waitForSelector('[data-call][data-state=in]');await sees(call,'Mina');await hears(call,'Mina')
  step='guest leaves';call.on('dialog',d=>d.accept());await call.hover('.calltiles figure[data-guest]');await call.click('.calltiles figure[data-guest] [data-call-do=out]')
