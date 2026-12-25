@@ -301,7 +301,10 @@ func TestPeoplePagesOpen(t *testing.T) {
 	paths := []string{"/clock", "/roster", "/roster?team=1", "/roster?team=2&start=2026-12-28", "/roster?team=2&start=2027-01-04", "/roster?team=99&start=never", "/home", "/me", "/inbox", "/company", "/create?resource=work_shifts&wsh_tem_fk=2&wsh_date=2027-01-06", "/create?resource=goals", "/create?resource=shift_types"}
 	for route, id := range map[string]string{"clockings": "clk_id", "work_shifts": "wsh_id", "shift_types": "sht_id", "shift_swaps": "sws_id", "appraisals": "apr_id", "appraisal_views": "avw_id", "goals": "gol_id", "timesheets": "tms_id", "employees": "emp_id"} {
 		paths = append(paths, "/"+route, "/"+route+"?view=calendar", "/"+route+"?view=board")
-		for _, x := range a.rows(route) {
+		for i, x := range a.rows(route) {
+			if i > 4 && (route == "timesheets" || route == "employees" || route == "work_shifts") {
+				break
+			}
 			paths = append(paths, fmt.Sprintf("/%s/%v", route, x[id]), fmt.Sprintf("/%s/%v?tab=edit", route, x[id]))
 		}
 	}

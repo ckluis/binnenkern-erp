@@ -57,7 +57,7 @@ jobs:
           go run ../binnenkern/cmd/binnenkern rights -app app -compare app/rights.txt
           go test -race -c -o "$RUNNER_TEMP/erp.test" .
           # All at once they need more memory than this machine has.
-          for part in 'Test[A-L]' 'Test[^A-L]'; do
+          for part in 'Test[A-L]' 'Test[M-R]' 'Test[^A-R]'; do
             "$RUNNER_TEMP/erp.test" -test.timeout 15m -test.run "^$part"
           done
       - if: startsWith(matrix.part, 'postgres')
