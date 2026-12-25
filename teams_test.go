@@ -151,10 +151,12 @@ func TestTeamTasks(t *testing.T) {
 	a.change("tasks", 256, "tsk", `"tsk_tsk_above_fk":258`, 422)
 
 	// Every page of the team opens, and shows its own words for the steps.
-	for _, tab := range []string{"", "?tab=board", "?tab=backlog", "?tab=cycles", "?tab=projects", "?tab=setup", "?by=person", "?by=priority"} {
+	for _, tab := range []string{"", "?tab=board", "?tab=backlog", "?tab=cycles", "?tab=projects", "?tab=setup", "?by=person", "?by=priority", "?by=label"} {
 		without(t, a.get("/app/teams/1"+tab), "no value")
 	}
 	has(t, a.get("/app/teams/1?tab=board"), "Ready to release", `data-put="tsk_tst_fk=6"`)
+	has(t, a.get("/app/teams/1?by=label"), `data-put="tsk_labels=1"`, "No label")
+	has(t, a.get("/app/tasks?group=tsk_labels"), "Without labels", `data-put="tsk_labels=1"`)
 	has(t, a.get("/app/roadmap"), "Warehouses that run themselves", "Cold room monitoring", "Without initiative")
 }
 

@@ -10,11 +10,11 @@
 <button type="button" class="outline" popovertarget="bank-print">{{template "icon-print"}}Print</button>
 <form popover id="bank-print" class="actionbox" method="get" action="/print/banks/{{$id}}"><strong>Print the reconciliation</strong><p>It lists what explains the difference between the bank and your books at the end of a month.</p><label>At the end of<select name="period">{{range periods "month" 12}}<option value="{{.}}">{{periodName .}}</option>{{end}}</select></label><div class="boxfoot"><button type="button" class="outline" popovertarget="bank-print" popovertargetaction="hide">Not now</button><button class="primary">Open print view</button></div></form>
 {{if may "edit" "banks"}}<a class="square" href="/banks/{{$id}}?tab=edit" aria-label="Edit bank account">{{template "icon-edit"}}</a>{{end}}</div>
-<dl class="proof" aria-label="From the books to the bank"><div><dt>In the books</dt><dd>{{exact "bnk_balance" $books $cur}}</dd><small><a href="/ledger/{{$lac}}">{{recordTitle "ledger" $lac}}</a></small></div>
-<div data-sign="+"><dt>To match</dt><dd>{{exact "bnk_balance" $openSum $cur}}</dd><small>{{len $open}} bank {{if eq (len $open) 1}}line{{else}}lines{{end}}</small></div>
-<div data-sign="−"><dt>Not on the bank yet</dt><dd>{{exact "bnk_balance" $freeSum $cur}}</dd><small>{{len $after}} {{if eq (len $after) 1}}entry{{else}}entries{{end}}</small></div>
-{{if ne $rest 0.0}}<div data-sign="+" class="gap"><dt>Before {{date $start}}</dt><dd>{{exact "bnk_balance" $rest $cur}}</dd><small>Opening balance and books differ</small></div>{{end}}
-<div data-sign="="><dt>Bank balance</dt><dd>{{exact "bnk_balance" .bnk_balance .}}</dd><small>On {{date $last}}</small></div></dl>
+<dl class="proof" aria-label="From the books to the bank"><div><dt>In the books</dt><dd>{{exact "bnk_balance" $books $cur}}<small><a href="/ledger/{{$lac}}">{{recordTitle "ledger" $lac}}</a></small></dd></div>
+<div data-sign="+"><dt>To match</dt><dd>{{exact "bnk_balance" $openSum $cur}}<small>{{len $open}} bank {{if eq (len $open) 1}}line{{else}}lines{{end}}</small></dd></div>
+<div data-sign="−"><dt>Not on the bank yet</dt><dd>{{exact "bnk_balance" $freeSum $cur}}<small>{{len $after}} {{if eq (len $after) 1}}entry{{else}}entries{{end}}</small></dd></div>
+{{if ne $rest 0.0}}<div data-sign="+" class="gap"><dt>Before {{date $start}}</dt><dd>{{exact "bnk_balance" $rest $cur}}<small>Opening balance and books differ</small></dd></div>{{end}}
+<div data-sign="="><dt>Bank balance</dt><dd>{{exact "bnk_balance" .bnk_balance .}}<small>On {{date $last}}</small></dd></div></dl>
 {{template "bank-check" (dict "lines" $lines "balance" .bnk_balance)}}</div>
 <div class="listbar"><div class="tabs"><a href="/banks/{{$id}}" data-active="{{eq $tab ""}}">To match <b>{{len $open}}</b></a><a href="/banks/{{$id}}?tab=matched" data-active="{{eq $tab "matched"}}">Matched <b>{{len $done}}</b></a><a href="/banks/{{$id}}?tab=waiting" data-active="{{eq $tab "waiting"}}">Not on the bank yet <b>{{len $after}}</b></a></div>{{if and (eq $tab "") $sure}}<div class="listtools"><button type="button" class="outline" data-pick-sure="match_line">{{template "icon-check"}}Select {{$sure}} sure {{if eq $sure 1}}match{{else}}matches{{end}}</button></div>{{end}}</div>
 {{if eq $tab "matched"}}{{template "bank-matched" (dict "lines" $done "id" $id)}}
