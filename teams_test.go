@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -13,10 +14,12 @@ import (
 
 // teamwork opens the ERP with people inside and outside the teams. The clock
 // stands on Wednesday 23 December 2026 until a test moves it.
-func teamwork(t *testing.T) (*suite, *time.Time) {
+func teamwork(t *testing.T) (*suite, *atomic.Pointer[time.Time]) {
 	t.Helper()
-	at := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
-	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: func() time.Time { return at }}
+	// The background jobs read the clock while a test moves it.
+	start, at := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC), new(atomic.Pointer[time.Time])
+	at.Store(&start)
+	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: func() time.Time { return *at.Load() }}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
 		x, e := bk.Open(o)
 		if e != nil {
@@ -31,7 +34,7 @@ func teamwork(t *testing.T) (*suite, *time.Time) {
 	}
 	a := open(t, o)
 	a.token = "admin"
-	return a, &at
+	return a, at
 }
 
 // change edits a record at the version it has now.
@@ -214,7 +217,8 @@ func TestCycles(t *testing.T) {
 	a.change("tasks", 285, "tsk", `"tsk_cyc_fk":4`, 422)
 
 	// The next ones appear by themselves.
-	*clock = time.Date(2027, 1, 12, 12, 0, 0, 0, time.UTC)
+	later := time.Date(2027, 1, 12, 12, 0, 0, 0, time.UTC)
+	clock.Store(&later)
 	a.token = "admin"
 	a.does("end_cycle", "cycles", 4, "", 200)
 	if n := len(a.rows("cycles")); n < 6 {
