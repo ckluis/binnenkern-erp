@@ -48381,6 +48381,31 @@
         "Name": "Open deals by territory",
         "Query": "on=opportunities&scope=open&by=opp_acc_fk.acc_tty_fk&by=opp_stage&sum=opp_amount:sum",
         "About": "Where the open deals are, and how far they have come."
+      },
+      "margin_products": {
+        "Name": "Margin by product",
+        "Query": "on=invoice_lines&scope=sold&where=ivl_stocked:eq:true&by=ivl_dll_fk.dll_prd_fk&sum=ivl_home:sum&sum=ivl_cost:sum&sum=%3D%28%5Bivl_home%3Asum%5D-%5Bivl_cost%3Asum%5D%29%2F%5Bivl_home%3Asum%5D%7C%25%7CMargin&dated=ivl_inv_fk.inv_issued&period=last12Months&limit=10",
+        "About": "What goods from stock brought in and what they cost, before credit notes."
+      },
+      "margin_customers": {
+        "Name": "Margin by customer",
+        "Query": "on=invoice_lines&scope=sold&where=ivl_stocked:eq:true&by=ivl_inv_fk.inv_acc_fk&sum=ivl_home:sum&sum=%3D%28%5Bivl_home%3Asum%5D-%5Bivl_cost%3Asum%5D%29%2F%5Bivl_home%3Asum%5D%7C%25%7CMargin&dated=ivl_inv_fk.inv_issued&period=last12Months&limit=10",
+        "About": "How much of the sales of goods from stock is left after what they cost."
+      },
+      "margin_month": {
+        "Name": "Margin per month",
+        "Query": "on=invoice_lines&scope=sold&where=ivl_stocked:eq:true&by=ivl_inv_fk.inv_issued:month&sum=%3D%28%5Bivl_home%3Asum%5D-%5Bivl_cost%3Asum%5D%29%2F%5Bivl_home%3Asum%5D%7C%25%7CMargin&sum=ivl_home:sum&dated=ivl_inv_fk.inv_issued&period=last12Months&chart=line",
+        "About": "Whether goods from stock keep earning the same share."
+      },
+      "order_value": {
+        "Name": "Value of an order",
+        "Query": "on=orders&scope=placed&by=sor_booked:month&sum=%3D%5Bsor_net_home%3Asum%5D%2F%5Bcount%5D%7C%7CAverage%20order&sum=count&dated=sor_booked&period=last12Months&chart=line",
+        "About": "What customers order at a time, without tax."
+      },
+      "campaign_return": {
+        "Name": "What campaigns cost and bring",
+        "Query": "on=campaigns&by=cpg_name&sum=%3D%5Bcpg_spent%3Asum%5D%2F%5Bcpg_leads%3Asum%5D%7C%7CCost%20per%20lead&sum=%3D%5Bcpg_won%3Asum%5D%2F%5Bcpg_spent%3Asum%5D%7C1%7CWon%20per%20dollar&sum=cpg_spent:sum",
+        "About": "What a lead cost, and what came back for every dollar."
       }
     },
     "Boards": {
@@ -48444,6 +48469,14 @@
               "wide": 2
             },
             {
+              "report": "order_value",
+              "wide": 2
+            },
+            {
+              "report": "campaign_return",
+              "wide": 2
+            },
+            {
               "report": "leads_source",
               "wide": 2
             },
@@ -48477,6 +48510,14 @@
             },
             {
               "report": "bought",
+              "wide": 2
+            },
+            {
+              "report": "margin_month",
+              "wide": 2
+            },
+            {
+              "report": "margin_products",
               "wide": 2
             },
             {
@@ -48628,6 +48669,16 @@
           ]
         }
       }
+    },
+    "Sends": {
+      "Resource": "report_schedules",
+      "Owner": "rps_usr_fk",
+      "What": "rps_what",
+      "Rule": "rps_rule",
+      "Next": "rps_next",
+      "Last": "rps_last",
+      "Detail": "rps_detail",
+      "Removed": "rps_removed"
     }
   },
   "Combinations": {

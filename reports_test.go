@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -101,4 +102,75 @@ func TestReports(t *testing.T) {
 	a.token = "admin"
 	task := a.do("POST", "/api/tasks", `{"tsk_name":"Label the racks","tsk_tem_fk":2}`, 200)
 	has(t, task, `"tsk_added":"`+clock().Format("2006-01-02")+`"`)
+}
+
+// TestReportsByEmail works a margin out, and sends a dashboard to two roles that
+// see something else in it.
+func TestReportsByEmail(t *testing.T) {
+	apart(t)
+	box := t.TempDir()
+	o := bk.Options{Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), HoldSchedules: true, Now: clock, Mailer: &bk.Mailer{Folder: box, From: "erp@example.com"}}
+	for i, role := range []string{"admin", "finance", "sales", "support"} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role + "@example.com", User: i + 1, Role: role, Secret: role})
+	}
+	if o.DatabaseURL != "" {
+		first := o
+		first.InitDatabase, first.Mailer = true, nil
+		x, e := bk.Open(first)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+	}
+	a := open(t, o)
+	const goods = `on=invoice_lines&scope=sold&where=ivl_stocked:eq:true&sum=ivl_home:sum&sum=ivl_cost:sum&sum=%3D(%5Bivl_home:sum%5D-%5Bivl_cost:sum%5D)/%5Bivl_home:sum%5D%7C%25%7CMargin`
+	a.token = "finance"
+	var got struct {
+		Total struct{ Values []struct{ Number float64 } }
+	}
+	if e := json.Unmarshal([]byte(a.get("/api/own-reports?"+goods)), &got); e != nil {
+		t.Fatal(e)
+	}
+	v := got.Total.Values
+	if want := (v[0].Number - v[1].Number) / v[0].Number * 100; v[0].Number == 0 || v[2].Number-want > 1e-5 || want-v[2].Number > 1e-5 {
+		t.Error(v, want)
+	}
+	has(t, a.get("/reports?report=margin_products"), "Margin by product", "calculated", "Send this report by email")
+	has(t, a.get("/reports?on=orders&calcText=%5BNothing%5D&calcName=x"), "There is no number called Nothing here")
+	a.token = "sales"
+	a.do("GET", "/api/own-reports?"+goods, "", 422)
+
+	a.token = "admin"
+	a.do("POST", "/own-sends", "board=money&every=workday&at=07:00&to=role:finance&to=role:sales", 303)
+	a.token = "sales"
+	page := a.get("/reports")
+	has(t, page, "Every working day at 07:00", "Stop for me")
+	without(t, page, "Send me one now", "@example.com")
+	for i, role := range []string{"finance", "sales"} {
+		a.token = role
+		a.do("POST", "/own-sends", "board=overview&every=month&monthday=1&at=08:00&to="+fmt.Sprint(i+2), 303)
+		a.do("POST", "/own-sends/"+fmt.Sprint(i+2), "now=yes", 303)
+	}
+	var files []string
+	for range 100 {
+		if files, _ = filepath.Glob(filepath.Join(box, "*.eml")); len(files) == 2 {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	letters := map[string]string{}
+	for _, name := range files {
+		b, e := os.ReadFile(name)
+		if e != nil {
+			t.Fatal(e)
+		}
+		for _, role := range []string{"finance", "sales"} {
+			if strings.Contains(string(b), role+"@example.com") {
+				letters[role] = string(b)
+			}
+		}
+	}
+	has(t, letters["finance"], "Overview", "Invoiced per month", "Unpaid by customer")
+	has(t, letters["sales"], "Overview", "Open deals by stage")
+	without(t, letters["sales"], "Invoiced per month", "Unpaid by customer")
 }

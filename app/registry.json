@@ -16080,6 +16080,73 @@
     ]
   },
   {
+    "route": "report_schedules",
+    "table": "report_schedule_rps",
+    "fields": [
+      {
+        "name": "rps_id",
+        "label": "Schedule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rps_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rps_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Employee who made it."
+      },
+      {
+        "name": "rps_what",
+        "label": "What it sends",
+        "type": "string",
+        "description": "The report or dashboard, such as report/12.",
+        "limit": 120
+      },
+      {
+        "name": "rps_rule",
+        "label": "When and to whom",
+        "type": "string",
+        "description": "The days, the time, the people and the roles.",
+        "limit": 4000
+      },
+      {
+        "name": "rps_next",
+        "label": "Next time",
+        "type": "string",
+        "description": "When it goes out next. Empty when it stopped.",
+        "optional": true
+      },
+      {
+        "name": "rps_last",
+        "label": "Last time",
+        "type": "string",
+        "description": "When it went out last.",
+        "optional": true
+      },
+      {
+        "name": "rps_detail",
+        "label": "What went wrong",
+        "type": "string",
+        "description": "Who did not get it, or why it stopped.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "rps_removed",
+        "label": "Removed",
+        "type": "boolean",
+        "description": "A removed one sends nothing.",
+        "default": false
+      }
+    ]
+  },
+  {
     "route": "inbox_marks",
     "table": "inbox_mark_ibm",
     "fields": [

@@ -134,6 +134,7 @@ func TestScale(t *testing.T) {
 		measure("report "+name, "finance", 3, get("/app/reports?report="+name))
 	}
 	measure("own report over all lines", "admin", 3, get("/app/reports?on=order_lines&by=sol_prd_fk&by=sol_sor_fk.sor_booked:quarter&sum=sol_amount:sum"))
+	measure("own report, calculated", "admin", 3, get("/app/reports?on=order_lines&by=sol_prd_fk&by=sol_sor_fk.sor_booked:quarter&sum=%3D%5Bsol_home:sum%5D%2Ftotal(%5Bsol_home:sum%5D)%7C%25%7CPart"))
 	measure("own report, narrowed", "admin", 3, get("/app/reports?on=orders&by=sor_booked:month&sum=sor_net_home:med&where=sor_net_home:gt:500&compare=year&dated=sor_booked&period=last12Months"))
 	measure("dashboard money", "finance", 3, get("/app/dashboards?board=money"))
 	measure("dashboard selling", "admin", 3, get("/app/dashboards?board=selling"))

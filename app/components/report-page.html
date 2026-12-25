@@ -7,12 +7,14 @@
 {{template "report-sources" (dict "title" "What is it about?" "rows" $p.Sources)}}
 {{template "report-shelf" (dict "title" "Yours" "rows" $p.Yours "empty" "Reports you save appear here.")}}
 {{template "report-shelf" (dict "title" "Shared with you" "rows" $p.Others)}}
+{{template "send-list" $p.Sends}}
 {{template "report-shelf" (dict "title" "Ready to use" "rows" $p.Ones)}}
 {{else}}{{$x := $p.Answer}}{{$k := $p.Report}}
 <header class="dochead"><div class="doctitle"><div><h1>{{if $k.Name}}{{$k.Name}}{{else}}{{$x.Title}}{{end}}</h1><p class="quiet">{{if $p.Changed}}Changed. <a href="{{$p.Back}}">Go back to the saved report</a>{{else if $k.About}}{{$k.About}}{{else if $k.Name}}{{$x.Title}}{{if and $k.By (not $k.Mine)}} · made by {{$k.By}}{{end}}{{else}}Not saved yet{{end}}</p></div>
 <div class="docactions" data-keep="2">
 {{if $p.Boarding}}<button type="button" class="outline" popovertarget="report-board" {{if or $p.Changed (not $k.ID)}}disabled title="Save the report first"{{end}}>{{template "icon-board"}}Add to dashboard</button>{{end}}
 <a class="outline" download href="{{$p.Export}}">{{template "icon-out"}}CSV</a>
+{{with $p.Send}}<button type="button" class="outline" popovertarget="report-send" {{if $p.Changed}}disabled title="Save the report first"{{end}}>{{template "icon-mail"}}{{if .Sends}}Sent by email{{else}}Send{{end}}</button>{{end}}
 {{if $k.Edits}}<button type="button" class="outline" popovertarget="report-share">{{template "icon-share"}}{{if $k.Shared}}Shared{{else}}Share{{end}}</button>{{end}}
 {{if and $k.Edits $p.Changed}}<form method="post" action="/own-reports/{{$k.ID}}" data-leave><input type="hidden" name="query" value="{{$p.Query}}"><button class="primary">Save changes</button></form><button type="button" class="outline" popovertarget="report-save">Save as new</button>
 {{else if or $p.Changed (not $k.ID)}}<button type="button" class="primary" popovertarget="report-save">Save</button>
@@ -21,6 +23,7 @@
 <form popover id="report-save" class="actionbox" method="post" action="/own-reports" data-leave data-said="Report saved"><strong>Save this report</strong><p>Only you see it until you share it. It always counts again when you open it.</p><input type="hidden" name="query" value="{{$p.Query}}">
 <label>Name <input name="name" maxlength="80" required value="{{if not $k.ID}}{{$x.Title}}{{end}}" autofocus></label><div class="boxfoot"><button class="primary">Save</button></div></form>
 {{if $k.Edits}}{{template "kept-share" (dict "id" "report-share" "action" (printf "/own-reports/%v" $k.ID) "kept" $k "roles" $p.Roles "what" "report")}}{{end}}
+{{with $p.Send}}{{template "send-box" (dict "id" "report-send" "send" . "what" "report")}}{{end}}
 {{if $p.Boarding}}<div popover id="report-board" class="actionbox listbox"><strong>Add to a dashboard</strong>{{if $p.Boards}}<div class="picklist">{{range $p.Boards}}<form method="post" action="/own-boards/{{.ID}}" data-said="Added to {{.Name}}"><input type="hidden" name="add" value="{{$k.ID}}"><button data-entry="{{.Name}}">{{.Name}}</button></form>{{end}}</div>{{end}}<form method="post" action="/own-boards" data-leave data-said="Added to a new dashboard"><input type="hidden" name="add" value="{{$k.ID}}"><label>New dashboard <input name="name" maxlength="80" required placeholder="My week"></label><div class="boxfoot"><button class="primary">Make</button></div></form></div>{{end}}
 
 <div class="builder"><section class="built">
@@ -37,9 +40,10 @@
 <button type="button" class="addpart" popovertarget="report-filter">{{template "icon-filter"}}Filter</button></div>
 <div class="step"><h2>Group by</h2>{{range $i, $b := $p.By}}<div class="part chosenpart"><button type="button" popovertarget="report-by-{{$i}}">{{.Label}}{{range .Ways}}{{if .Active}} <em>by {{lower .Label}}</em>{{end}}{{end}}</button><a href="{{.Remove}}" aria-label="Do not group by {{.Label}}">{{template "icon-close"}}</a></div>{{end}}
 {{if $p.AddBy}}<button type="button" class="addpart" popovertarget="report-by">{{template "icon-add"}}{{if $p.By}}Then by{{else}}Add a group{{end}}</button>{{end}}</div>
-<div class="step"><h2>Work out</h2>{{range $i, $s := $p.Sums}}<div class="part chosenpart">{{if or .Ways .Lead}}<button type="button" popovertarget="report-sum-{{$i}}">{{.Label}}</button>{{else}}<span>{{.Label}}</span>{{end}}{{with .Remove}}<a href="{{.}}" aria-label="Leave out {{$s.Label}}">{{template "icon-close"}}</a>{{end}}</div>{{end}}
+<div class="step"><h2>Work out</h2>{{range $i, $s := $p.Sums}}<div class="part chosenpart">{{if or .Ways .Lead .Formula}}<button type="button" popovertarget="report-sum-{{$i}}">{{.Label}}{{if .Formula}} <em>calculated</em>{{end}}</button>{{else}}<span>{{.Label}}</span>{{end}}{{with .Remove}}<a href="{{.}}" aria-label="Leave out {{$s.Label}}">{{template "icon-close"}}</a>{{end}}</div>{{end}}
 {{if $p.AddSum}}<button type="button" class="addpart" popovertarget="report-sum">{{template "icon-add"}}Add a number</button>{{end}}
-{{if and $p.AddSum (gt (len $p.Days) 1)}}<button type="button" class="addpart" popovertarget="report-days">{{template "icon-clock"}}Days between</button>{{end}}</div>
+{{if and $p.AddSum (gt (len $p.Days) 1)}}<button type="button" class="addpart" popovertarget="report-days">{{template "icon-clock"}}Days between</button>{{end}}
+{{if $p.Formula}}<button type="button" class="addpart" popovertarget="report-calc">{{template "icon-formula"}}Calculate</button>{{end}}{{if $p.CalcProblem}}<p class="error">{{sentence $p.CalcProblem}}.</p>{{end}}</div>
 {{if $p.Dated}}<div class="step"><h2>Period</h2><button type="button" class="part" popovertarget="report-dated"><span>{{$on := ""}}{{range $p.Dated}}{{if .Active}}{{$on = .Label}}{{end}}{{end}}{{or $on "Any day"}}</span>{{template "icon-down"}}</button>
 {{if $p.Periods}}<button type="button" class="part" popovertarget="report-period"><span>{{range $p.Periods}}{{if .Active}}{{.Label}}{{end}}{{end}}</span>{{template "icon-down"}}</button>{{end}}
 {{if $p.Compare}}<button type="button" class="part" popovertarget="report-compare"><span>{{range $p.Compare}}{{if .Active}}{{if .Key}}Next to {{lowerFirst .Label}}{{else}}Compared with nothing{{end}}{{end}}{{end}}</span>{{template "icon-down"}}</button>{{end}}</div>{{end}}
@@ -50,7 +54,8 @@
 {{if $p.Scopes}}{{template "report-choices" (dict "id" "report-scope" "title" "Which ones" "rows" $p.Scopes)}}{{end}}
 {{if $p.AddBy}}{{template "report-menus" (dict "id" "report-by" "title" "Group by" "menus" $p.AddBy)}}{{end}}
 {{range $i, $b := $p.By}}{{template "report-menus" (dict "id" (printf "report-by-%d" $i) "title" (printf "Group by %s" (lowerFirst .Label)) "ways" .Ways "menus" .Menus)}}{{end}}
-{{range $i, $s := $p.Sums}}{{if or .Ways .Lead}}<div popover id="report-sum-{{$i}}" class="actionbox listbox"><strong>{{.Label}}</strong><div class="picklist">{{range .Ways}}{{template "report-choice" .}}{{end}}{{with .Lead}}<a href="{{.}}"><span>Show it in the chart</span></a>{{end}}</div></div>{{end}}{{end}}
+{{range $i, $s := $p.Sums}}{{if .Formula}}{{template "report-formula" (dict "id" (printf "report-sum-%d" $i) "title" .Label "form" .Formula "page" $p "lead" .Lead)}}{{else if or .Ways .Lead}}<div popover id="report-sum-{{$i}}" class="actionbox listbox"><strong>{{.Label}}</strong><div class="picklist">{{range .Ways}}{{template "report-choice" .}}{{end}}{{with .Lead}}<a href="{{.}}"><span>Show it in the chart</span></a>{{end}}</div></div>{{end}}{{end}}
+{{with $p.Formula}}{{template "report-formula" (dict "id" "report-calc" "title" "Calculate" "form" . "page" $p)}}{{end}}
 {{if $p.AddSum}}<div popover id="report-sum" class="actionbox listbox"><strong>Work out</strong><input type="search" data-narrow autofocus placeholder="Find a field" aria-label="Find a field" autocomplete="off">
 {{range $p.AddSum}}{{if eq (len .Ways) 1}}{{$l := .Label}}<div class="picklist">{{range .Ways}}<a href="{{.Href}}" data-entry="{{$l}}" {{if .Active}}aria-current="true"{{end}}><span>{{$l}}</span>{{if .Active}}{{template "icon-check"}}{{end}}</a>{{end}}</div>{{else}}<details name="report-sum" data-entry="{{.Label}}"><summary>{{.Label}}</summary><div class="picklist">{{range .Ways}}{{template "report-choice" .}}{{end}}</div></details>{{end}}{{end}}</div>
 {{if gt (len $p.Days) 1}}<form popover id="report-days" class="actionbox" method="get" action="/reports"><strong>Days between two days</strong><p>How long something takes. Records without both days do not count.</p>{{template "report-keep" (dict "keep" $p.Keep)}}
@@ -74,6 +79,13 @@
 </details>{{end}}</div>
 {{end}}</div>
 
+{{define "report-formula"}}{{$f := .form}}<form popover id="{{.id}}" class="actionbox formulabox" method="get" action="/reports" {{if $f.Problem}}data-open{{end}}><strong>{{.title}}</strong><p>Worked out for each group, and again for the total.</p>{{template "report-keep" (dict "keep" .page.Keep)}}<input type="hidden" name="calcAt" value="{{$f.At}}">
+<label>Name <input name="calcName" maxlength="60" required value="{{$f.Name}}" placeholder="Margin" autocomplete="off" {{if not $f.At}}autofocus{{end}}></label>
+<label>Calculation <textarea name="calcText" rows="3" maxlength="500" required spellcheck="false" autocapitalize="off" placeholder="([Sales] − [Cost]) ÷ [Sales]">{{$f.Text}}</textarea></label>{{if $f.Problem}}<p class="error" role="alert">{{sentence $f.Problem}}.</p>{{end}}
+<div class="puts"><div>{{range (words "+ − × ÷ ( )")}}<button type="button" class="outline" data-put="{{.}}">{{.}}</button>{{end}}</div><div>{{range .page.Numbers}}{{if and .In (not (and $f.At (same .Label $f.Name)))}}<button type="button" class="outline" data-put="[{{.Label}}]">{{.Label}}</button>{{end}}{{end}}</div>
+<details><summary>Other numbers</summary><div>{{range .page.Numbers}}{{if not .In}}<button type="button" class="outline" data-put="[{{.Label}}]">{{.Label}}</button>{{end}}{{end}}</div></details></div>
+<label>Show as <select name="calcShow"><option value="">What fits</option><option value="%" {{if eq $f.Show "%"}}selected{{end}}>Percentage</option><option value="1" {{if eq $f.Show "1"}}selected{{end}}>Number</option></select></label>
+<div class="boxfoot">{{with index . "lead"}}<a class="outline" href="{{.}}">Show it in the chart</a>{{end}}<button class="primary">{{if $f.At}}Change{{else}}Add{{end}}</button></div></form>{{end}}
 {{define "report-keep"}}{{$but := index . "but"}}{{range .keep}}{{if not (same .name $but)}}<input type="hidden" name="{{.name}}" value="{{.value}}">{{end}}{{end}}{{end}}
 {{define "report-choice"}}<a href="{{.Href}}" data-entry="{{.Label}}" {{if .Active}}aria-current="true"{{end}}><span>{{.Label}}</span>{{if .Active}}{{template "icon-check"}}{{end}}</a>{{end}}
 {{define "report-choices"}}<div popover id="{{.id}}" class="actionbox listbox"><strong>{{.title}}</strong>{{if index . "find"}}<input type="search" data-narrow autofocus placeholder="Find" aria-label="Find" autocomplete="off">{{end}}<div class="picklist">{{range .rows}}{{template "report-choice" .}}{{end}}</div></div>{{end}}
