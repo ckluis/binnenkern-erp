@@ -316,7 +316,8 @@ func lacks(t *testing.T, s string, words ...string) {
 	t.Helper()
 	for _, x := range words {
 		if strings.Contains(s, x) {
-			t.Fatalf("%q is in %.300s", x, s)
+			at := strings.Index(s, x)
+			t.Fatalf("%q is in …%s…", x, s[max(0, at-150):min(len(s), at+150)])
 		}
 	}
 }

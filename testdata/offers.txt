@@ -6,6 +6,7 @@ accept_quote, quotes Accepted: refused
 accept_quote, quotes Declined: refused
 accept_quote, quotes Draft: refused
 accept_quote, quotes Sent: offered to some
+accept_swap, shift_swaps Asked: offered
 accept_work, tasks <nil>: refused
 activate_bom, boms Active: refused
 activate_bom, boms Retired: offered
@@ -14,6 +15,9 @@ activate_project, projects Completed: refused
 activate_project, projects Planned: offered
 add_cash, shifts Closed: refused
 add_cash, shifts Open: offered
+add_clocking, timesheets Approved: refused
+add_clocking, timesheets Handed in: refused
+add_clocking, timesheets Open: offered
 add_freight, receipts Received: offered to some
 add_payslip, pay_runs Draft: offered
 add_payslip, pay_runs Paid: refused
@@ -44,6 +48,7 @@ approve_purchase, purchases Received: refused
 approve_purchase, purchases Requested: offered
 approve_run, pay_runs Draft: offered
 approve_run, pay_runs Paid: refused
+approve_swap, shift_swaps Asked: refused
 ask_again, supplier_quotes Answered: refused
 ask_again, supplier_quotes Asked: refused
 ask_supplier, quote_requests Draft: refused
@@ -75,6 +80,8 @@ book_order, orders Draft: offered
 book_order, orders Released: refused
 buy_planned, suppliers any: refused
 call_forecast, quotas any: offered
+cancel_appraisal, appraisals Finished: refused
+cancel_appraisal, appraisals Preparing: offered
 cancel_bill, bills Draft: offered
 cancel_bill, bills Open: refused
 cancel_bill, bills Paid: refused
@@ -102,6 +109,8 @@ cancel_purchase, purchases Requested: offered
 cancel_run, pay_runs Draft: offered
 cancel_run, pay_runs Paid: refused
 cancel_sent, receipts Received: refused
+cancel_shift, work_shifts Draft: offered
+cancel_shift, work_shifts Published: offered
 cancel_task, tasks <nil>: offered to some
 cancel_transfer, transfers Draft: offered
 cancel_transfer, transfers In transit: refused
@@ -111,6 +120,11 @@ cancel_work, works In progress: refused
 cancel_work, works Planned: offered
 cancel_work, works Released: offered
 check_product, products any: offered to some
+clock_in, employees Active: offered to some
+clock_in, employees Joining: refused
+clock_in, employees Leaving: refused
+clock_in, employees Left: refused
+clock_out, clockings Done: refused
 close_again, periods Closed: refused
 close_budget, budgets Active: offered
 close_budget, budgets Draft: refused
@@ -151,6 +165,10 @@ complete_project, projects Active: offered
 complete_project, projects Completed: refused
 complete_project, projects Planned: refused
 complete_task, tasks <nil>: offered to some
+confirm_appraisal, appraisals Finished: refused
+confirm_appraisal, appraisals Preparing: refused
+confirm_shift, work_shifts Draft: refused
+confirm_shift, work_shifts Published: refused
 contact_lead, leads Contacted: offered
 contact_lead, leads Dropped: refused
 contact_lead, leads New: offered
@@ -161,6 +179,7 @@ convert_lead, leads New: offered
 convert_lead, leads Qualified: offered
 copy_budget, budgets Active: offered
 copy_budget, budgets Draft: offered
+correct_clocking, clockings Done: offered
 correct_work, work_times Done: offered to some
 correct_work, work_times Running: refused
 count_stock, products any: offered to some
@@ -189,6 +208,7 @@ decline_quote, quotes Draft: refused
 decline_quote, quotes Sent: offered
 decline_request, supplier_quotes Answered: offered
 decline_request, supplier_quotes Asked: offered
+decline_swap, shift_swaps Asked: offered
 decline_work, tasks <nil>: refused
 deliver_order, orders Booked: refused
 deliver_order, orders Delivered: refused
@@ -196,6 +216,8 @@ deliver_order, orders Draft: refused
 deliver_order, orders Released: offered
 drop_cash, shifts Closed: refused
 drop_cash, shifts Open: offered
+drop_goal, goals Open: offered
+drop_goal, goals Reached: refused
 drop_lead, leads Contacted: offered
 drop_lead, leads Dropped: refused
 drop_lead, leads New: offered
@@ -231,8 +253,12 @@ finish_interview, interviews Planned: offered
 finish_job, asset_jobs Done: refused
 finish_job, asset_jobs In progress: offered
 finish_job, asset_jobs Open: offered
+finish_talk, appraisals Finished: refused
+finish_talk, appraisals Preparing: offered
 finish_task, employee_tasks Done: refused
 finish_task, employee_tasks Open: offered
+finish_view, appraisal_views Done: refused
+finish_view, appraisal_views Open: offered
 finish_work, works Finished: refused
 finish_work, works In progress: offered
 finish_work, works Planned: refused
@@ -349,6 +375,8 @@ move_purchase, purchases Requested: refused
 move_transfer, transfers Draft: offered
 move_transfer, transfers In transit: refused
 move_transfer, transfers Received: refused
+offer_shift, work_shifts Draft: refused
+offer_shift, work_shifts Published: offered to some
 open_maintenance, equipment In use: offered to some
 open_opening, openings Draft: offered
 open_opening, openings Filled: refused
@@ -405,10 +433,14 @@ post_landed, landed_costs Draft: offered
 prepare_run, pay_runs Draft: refused
 prepare_run, pay_runs Paid: refused
 propose_reminder, accounts any: offered
+publish_shift, work_shifts Draft: offered
+publish_shift, work_shifts Published: refused
 qualify_lead, leads Contacted: offered
 qualify_lead, leads Dropped: refused
 qualify_lead, leads New: offered
 qualify_lead, leads Qualified: refused
+reach_goal, goals Open: offered
+reach_goal, goals Reached: refused
 reach_member, campaign_members any: offered
 reach_milestone, milestones any: offered to some
 recall_lot, lots Available: offered to some
@@ -432,6 +464,7 @@ refund_advance, payments Posted: refused
 refund_credit, credits Posted: offered to some
 refund_deposit, payments Posted: refused
 refund_return, returns Posted: offered
+refuse_swap, shift_swaps Asked: refused
 reject_inspection, inspections Rejected: refused
 release_lot, lots Available: refused
 release_order, orders Booked: offered to some
@@ -450,6 +483,7 @@ remit_return, tax_returns Draft: refused
 remove_asset, assets Draft: offered
 remove_asset, assets In use: refused
 remove_asset, assets Scrapped: refused
+remove_clocking, clockings Done: offered
 renew_agreement, equipment In use: offered to some
 reopen_applicant, applicants Hired: refused
 reopen_applicant, applicants Interview: refused
@@ -461,6 +495,8 @@ reopen_applicant, applicants Withdrew: offered
 reopen_budget, budgets Active: refused
 reopen_budget, budgets Draft: refused
 reopen_deal, opportunities any: refused
+reopen_goal, goals Open: refused
+reopen_goal, goals Reached: offered
 reopen_issue, issues Closed: offered
 reopen_issue, issues Open: refused
 reopen_issue, issues Solved: offered
@@ -488,6 +524,8 @@ reopen_request, quote_requests Draft: refused
 reopen_request, quote_requests Sent: refused
 reopen_run, pay_runs Draft: refused
 reopen_run, pay_runs Paid: refused
+reopen_talk, appraisals Finished: refused
+reopen_talk, appraisals Preparing: refused
 reopen_task, tasks <nil>: offered to some
 repeat_bill, bills Draft: refused
 repeat_bill, bills Open: offered to some
@@ -609,6 +647,10 @@ spread_bill, bills Open: offered
 spread_bill, bills Paid: offered
 spread_invoice, invoices Open: offered
 spread_invoice, invoices Paid: offered
+start_appraisal, employees Active: offered to some
+start_appraisal, employees Joining: refused
+start_appraisal, employees Leaving: refused
+start_appraisal, employees Left: refused
 start_asset, assets Draft: offered
 start_asset, assets In use: refused
 start_asset, assets Scrapped: refused
@@ -645,6 +687,9 @@ take_job, asset_jobs Open: offered
 take_problem, problems Closed: refused
 take_problem, problems In progress: refused
 take_problem, problems Open: offered
+take_shift, work_shifts Draft: refused
+take_shift, work_shifts Published: refused
+take_swap, shift_swaps Asked: refused
 track_product, products any: offered to some
 turn_down_applicant, applicants Hired: refused
 turn_down_applicant, applicants Interview: offered
@@ -673,6 +718,8 @@ unreserve_work, works Finished: refused
 unreserve_work, works In progress: refused
 unreserve_work, works Planned: refused
 unreserve_work, works Released: refused
+update_goal, goals Open: offered
+update_goal, goals Reached: refused
 update_personal, personal any: offered
 use_advance, payments Posted: refused
 use_credit, credits Posted: offered to some
@@ -708,3 +755,6 @@ withdraw_order, orders Booked: refused
 withdraw_order, orders Delivered: refused
 withdraw_order, orders Draft: refused
 withdraw_order, orders Released: refused
+withdraw_swap, shift_swaps Asked: offered
+write_view, appraisal_views Done: refused
+write_view, appraisal_views Open: offered

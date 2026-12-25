@@ -136,43 +136,102 @@ role assistant reads mailboxes not in private groups of others
 role assistant changes mailboxes
 role assistant reads mailbox_members not in private groups of others
 role assistant reads conversations not in private groups of others
+role assistant reads clockings near by clk_usr_fk to team
+role assistant reads shift_types
+role assistant reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role assistant creates work_shifts
+role assistant changes work_shifts
+role assistant reads shift_swaps as a member of its group, not in private groups of others
+role assistant reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role assistant reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role assistant reads goals near by gol_emp_fk to team
+role assistant creates goals
+role assistant changes goals
+role assistant runs accept_swap
+role assistant runs accept_swap only as a member
 role assistant runs accept_work
 role assistant runs accept_work only as a member
+role assistant runs add_clocking
 role assistant runs approve_advance
 role assistant runs approve_claim
 role assistant runs approve_hours
 role assistant runs approve_leave
+role assistant runs approve_swap
+role assistant runs approve_swap only as its sws_usr_lead_fk
+role assistant runs cancel_appraisal
+role assistant runs cancel_appraisal only as its apr_usr_fk
 role assistant runs cancel_claim
 role assistant runs cancel_interview
 role assistant runs cancel_interview only as its itv_usr_fk
+role assistant runs cancel_shift
+role assistant runs cancel_shift only as its wsh_usr_lead_fk
 role assistant runs cancel_task
+role assistant runs clock_in
+role assistant runs clock_in only as its emp_usr_fk
+role assistant runs clock_out
+role assistant runs clock_out only as its clk_usr_fk
 role assistant runs complete_task
+role assistant runs confirm_appraisal
+role assistant runs confirm_appraisal only as its apr_usr_emp_fk
+role assistant runs confirm_shift
+role assistant runs confirm_shift only as its wsh_usr_fk
+role assistant runs correct_clocking
 role assistant runs decline_advance
 role assistant runs decline_leave
+role assistant runs decline_swap
+role assistant runs decline_swap only as its sws_usr_to_fk
 role assistant runs decline_work
 role assistant runs decline_work only as a member
+role assistant runs drop_goal
 role assistant runs end_cycle
 role assistant runs end_cycle only as a member
 role assistant runs finish_interview
 role assistant runs finish_interview only as its itv_usr_fk
+role assistant runs finish_talk
+role assistant runs finish_talk only as its apr_usr_fk
 role assistant runs finish_task
+role assistant runs finish_view
+role assistant runs finish_view only as its avw_usr_fk
 role assistant runs hand_in_claim
 role assistant runs hand_in_hours
 role assistant runs later_work
 role assistant runs later_work only as a member
+role assistant runs offer_shift
+role assistant runs offer_shift only as its wsh_usr_fk
 role assistant runs plan_interview
+role assistant runs publish_shift
+role assistant runs publish_shift only as its wsh_usr_lead_fk
+role assistant runs reach_goal
+role assistant runs refuse_swap
+role assistant runs refuse_swap only as its sws_usr_lead_fk
 role assistant runs remind_hours
+role assistant runs remove_clocking
+role assistant runs reopen_goal
+role assistant runs reopen_talk
+role assistant runs reopen_talk only as its apr_usr_fk
 role assistant runs reopen_task
 role assistant runs return_claim
 role assistant runs return_hours
 role assistant runs shortlist_applicant
 role assistant runs skip_task
+role assistant runs start_appraisal
+role assistant runs take_shift
+role assistant runs take_shift only as a member
+role assistant runs take_swap
+role assistant runs take_swap only as a member
+role assistant runs update_goal
 role assistant runs update_personal
 role assistant runs withdraw_leave
+role assistant runs withdraw_swap
+role assistant runs withdraw_swap only as its sws_usr_from_fk
+role assistant runs write_view
+role assistant runs write_view only as its avw_usr_fk
 role assistant reads the report pipeline
 role buyer starts at home
 role buyer opens advances
 role buyer opens applicants
+role buyer opens appraisal_views
+role buyer opens appraisals
 role buyer opens approval_limits
 role buyer opens articles
 role buyer opens assets
@@ -184,6 +243,8 @@ role buyer opens calendar
 role buyer opens call
 role buyer opens canvases
 role buyer opens channels
+role buyer opens clock
+role buyer opens clockings
 role buyer opens conversations
 role buyer opens create
 role buyer opens cycles
@@ -196,6 +257,7 @@ role buyer opens employee_tasks
 role buyer opens employees
 role buyer opens expense_claims
 role buyer opens families
+role buyer opens goals
 role buyer opens home
 role buyer opens import
 role buyer opens inbox
@@ -222,8 +284,10 @@ role buyer opens receipts
 role buyer opens reorder
 role buyer opens reports
 role buyer opens returns
+role buyer opens roster
 role buyer opens scan
 role buyer opens search
+role buyer opens shift_swaps
 role buyer opens spending
 role buyer opens stock
 role buyer opens supplier_prices
@@ -233,6 +297,7 @@ role buyer opens tasks
 role buyer opens teams
 role buyer opens timesheets
 role buyer opens warehouses
+role buyer opens work_shifts
 role buyer opens works
 role buyer reads users
 role buyer reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
@@ -429,8 +494,22 @@ role buyer reads mailboxes not in private groups of others
 role buyer changes mailboxes
 role buyer reads mailbox_members not in private groups of others
 role buyer reads conversations not in private groups of others
+role buyer reads clockings near by clk_usr_fk to team
+role buyer reads shift_types
+role buyer reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role buyer creates work_shifts
+role buyer changes work_shifts
+role buyer reads shift_swaps as a member of its group, not in private groups of others
+role buyer reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role buyer reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role buyer reads goals near by gol_emp_fk to team
+role buyer creates goals
+role buyer changes goals
+role buyer runs accept_swap
+role buyer runs accept_swap only as a member
 role buyer runs accept_work
 role buyer runs accept_work only as a member
+role buyer runs add_clocking
 role buyer runs add_freight
 role buyer runs answer_request
 role buyer runs approve_advance
@@ -438,33 +517,55 @@ role buyer runs approve_claim
 role buyer runs approve_hours
 role buyer runs approve_leave
 role buyer runs approve_purchase
+role buyer runs approve_swap
+role buyer runs approve_swap only as its sws_usr_lead_fk
 role buyer runs ask_again
 role buyer runs ask_supplier
 role buyer runs buy_planned
+role buyer runs cancel_appraisal
+role buyer runs cancel_appraisal only as its apr_usr_fk
 role buyer runs cancel_claim
 role buyer runs cancel_interview
 role buyer runs cancel_interview only as its itv_usr_fk
 role buyer runs cancel_landed
 role buyer runs cancel_purchase
+role buyer runs cancel_shift
+role buyer runs cancel_shift only as its wsh_usr_lead_fk
 role buyer runs cancel_task
+role buyer runs clock_in
+role buyer runs clock_in only as its emp_usr_fk
+role buyer runs clock_out
+role buyer runs clock_out only as its clk_usr_fk
 role buyer runs close_problem
 role buyer runs close_purchase
 role buyer runs close_request
 role buyer runs close_work
 role buyer runs complete_task
+role buyer runs confirm_appraisal
+role buyer runs confirm_appraisal only as its apr_usr_emp_fk
+role buyer runs confirm_shift
+role buyer runs confirm_shift only as its wsh_usr_fk
+role buyer runs correct_clocking
 role buyer runs date_purchase
 role buyer runs decline_advance
 role buyer runs decline_dealing
 role buyer runs decline_leave
 role buyer runs decline_request
+role buyer runs decline_swap
+role buyer runs decline_swap only as its sws_usr_to_fk
 role buyer runs decline_work
 role buyer runs decline_work only as a member
+role buyer runs drop_goal
 role buyer runs end_cycle
 role buyer runs end_cycle only as a member
 role buyer runs extend_request
 role buyer runs finish_interview
 role buyer runs finish_interview only as its itv_usr_fk
+role buyer runs finish_talk
+role buyer runs finish_talk only as its apr_usr_fk
 role buyer runs finish_task
+role buyer runs finish_view
+role buyer runs finish_view only as its avw_usr_fk
 role buyer runs finish_work
 role buyer runs hand_in_claim
 role buyer runs hand_in_hours
@@ -474,13 +575,24 @@ role buyer runs later_work
 role buyer runs later_work only as a member
 role buyer runs make_product
 role buyer runs move_purchase
+role buyer runs offer_shift
+role buyer runs offer_shift only as its wsh_usr_fk
 role buyer runs order_offer
 role buyer runs order_stock
 role buyer runs outsource_product
 role buyer runs plan_interview
+role buyer runs publish_shift
+role buyer runs publish_shift only as its wsh_usr_lead_fk
+role buyer runs reach_goal
+role buyer runs refuse_swap
+role buyer runs refuse_swap only as its sws_usr_lead_fk
 role buyer runs release_work
 role buyer runs remind_hours
+role buyer runs remove_clocking
+role buyer runs reopen_goal
 role buyer runs reopen_request
+role buyer runs reopen_talk
+role buyer runs reopen_talk only as its apr_usr_fk
 role buyer runs reopen_task
 role buyer runs replan_work
 role buyer runs report_job
@@ -492,11 +604,21 @@ role buyer runs send_request
 role buyer runs set_reorder
 role buyer runs shortlist_applicant
 role buyer runs skip_task
+role buyer runs start_appraisal
 role buyer runs take_dealing
 role buyer runs take_problem
+role buyer runs take_shift
+role buyer runs take_shift only as a member
+role buyer runs take_swap
+role buyer runs take_swap only as a member
 role buyer runs track_product
+role buyer runs update_goal
 role buyer runs update_personal
 role buyer runs withdraw_leave
+role buyer runs withdraw_swap
+role buyer runs withdraw_swap only as its sws_usr_from_fk
+role buyer runs write_view
+role buyer runs write_view only as its avw_usr_fk
 role buyer reads the report stock
 role buyer reads the report stock_on
 role buyer reads the figures of spending
@@ -504,6 +626,8 @@ role cashier starts at till
 role cashier opens accounts
 role cashier opens advances
 role cashier opens applicants
+role cashier opens appraisal_views
+role cashier opens appraisals
 role cashier opens articles
 role cashier opens assistant
 role cashier opens away
@@ -512,6 +636,8 @@ role cashier opens calendar
 role cashier opens call
 role cashier opens canvases
 role cashier opens channels
+role cashier opens clock
+role cashier opens clockings
 role cashier opens conversations
 role cashier opens create
 role cashier opens cycles
@@ -521,6 +647,7 @@ role cashier opens employee_tasks
 role cashier opens employees
 role cashier opens expense_claims
 role cashier opens families
+role cashier opens goals
 role cashier opens inbox
 role cashier opens interviews
 role cashier opens leave
@@ -532,15 +659,18 @@ role cashier opens options
 role cashier opens packings
 role cashier opens payslips
 role cashier opens products
+role cashier opens roster
 role cashier opens sale_returns
 role cashier opens sales
 role cashier opens scan
 role cashier opens search
+role cashier opens shift_swaps
 role cashier opens shifts
 role cashier opens tasks
 role cashier opens teams
 role cashier opens till
 role cashier opens timesheets
+role cashier opens work_shifts
 role cashier reads users
 role cashier reads accounts
 role cashier never sees acc_limit
@@ -749,51 +879,110 @@ role cashier reads mailboxes not in private groups of others
 role cashier changes mailboxes
 role cashier reads mailbox_members not in private groups of others
 role cashier reads conversations not in private groups of others
+role cashier reads clockings near by clk_usr_fk to team
+role cashier reads shift_types
+role cashier reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role cashier creates work_shifts
+role cashier changes work_shifts
+role cashier reads shift_swaps as a member of its group, not in private groups of others
+role cashier reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role cashier reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role cashier reads goals near by gol_emp_fk to team
+role cashier creates goals
+role cashier changes goals
+role cashier runs accept_swap
+role cashier runs accept_swap only as a member
 role cashier runs accept_work
 role cashier runs accept_work only as a member
 role cashier runs add_cash
+role cashier runs add_clocking
 role cashier runs approve_advance
 role cashier runs approve_claim
 role cashier runs approve_hours
 role cashier runs approve_leave
+role cashier runs approve_swap
+role cashier runs approve_swap only as its sws_usr_lead_fk
+role cashier runs cancel_appraisal
+role cashier runs cancel_appraisal only as its apr_usr_fk
 role cashier runs cancel_claim
 role cashier runs cancel_interview
 role cashier runs cancel_interview only as its itv_usr_fk
+role cashier runs cancel_shift
+role cashier runs cancel_shift only as its wsh_usr_lead_fk
 role cashier runs cancel_task
+role cashier runs clock_in
+role cashier runs clock_in only as its emp_usr_fk
+role cashier runs clock_out
+role cashier runs clock_out only as its clk_usr_fk
 role cashier runs close_shift
 role cashier runs complete_task
+role cashier runs confirm_appraisal
+role cashier runs confirm_appraisal only as its apr_usr_emp_fk
+role cashier runs confirm_shift
+role cashier runs confirm_shift only as its wsh_usr_fk
+role cashier runs correct_clocking
 role cashier runs decline_advance
 role cashier runs decline_leave
+role cashier runs decline_swap
+role cashier runs decline_swap only as its sws_usr_to_fk
 role cashier runs decline_work
 role cashier runs decline_work only as a member
 role cashier runs drop_cash
+role cashier runs drop_goal
 role cashier runs drop_sale
 role cashier runs end_cycle
 role cashier runs end_cycle only as a member
 role cashier runs finish_interview
 role cashier runs finish_interview only as its itv_usr_fk
+role cashier runs finish_talk
+role cashier runs finish_talk only as its apr_usr_fk
 role cashier runs finish_task
+role cashier runs finish_view
+role cashier runs finish_view only as its avw_usr_fk
 role cashier runs hand_in_claim
 role cashier runs hand_in_hours
 role cashier runs later_work
 role cashier runs later_work only as a member
+role cashier runs offer_shift
+role cashier runs offer_shift only as its wsh_usr_fk
 role cashier runs open_till
 role cashier runs pay_out
 role cashier runs pay_sale
 role cashier runs plan_interview
+role cashier runs publish_shift
+role cashier runs publish_shift only as its wsh_usr_lead_fk
+role cashier runs reach_goal
+role cashier runs refuse_swap
+role cashier runs refuse_swap only as its sws_usr_lead_fk
 role cashier runs remind_hours
+role cashier runs remove_clocking
+role cashier runs reopen_goal
+role cashier runs reopen_talk
+role cashier runs reopen_talk only as its apr_usr_fk
 role cashier runs reopen_task
 role cashier runs return_claim
 role cashier runs return_hours
 role cashier runs return_sale
 role cashier runs shortlist_applicant
 role cashier runs skip_task
+role cashier runs start_appraisal
+role cashier runs take_shift
+role cashier runs take_shift only as a member
+role cashier runs take_swap
+role cashier runs take_swap only as a member
+role cashier runs update_goal
 role cashier runs update_personal
 role cashier runs withdraw_leave
+role cashier runs withdraw_swap
+role cashier runs withdraw_swap only as its sws_usr_from_fk
+role cashier runs write_view
+role cashier runs write_view only as its avw_usr_fk
 role executive starts at home
 role executive opens accounts
 role executive opens advances
 role executive opens applicants
+role executive opens appraisal_views
+role executive opens appraisals
 role executive opens articles
 role executive opens assistant
 role executive opens away
@@ -803,6 +992,8 @@ role executive opens call
 role executive opens campaigns
 role executive opens canvases
 role executive opens channels
+role executive opens clock
+role executive opens clockings
 role executive opens conversations
 role executive opens create
 role executive opens cycles
@@ -812,6 +1003,7 @@ role executive opens employee_tasks
 role executive opens employees
 role executive opens expense_claims
 role executive opens forecast
+role executive opens goals
 role executive opens home
 role executive opens inbox
 role executive opens interviews
@@ -825,11 +1017,14 @@ role executive opens opportunities
 role executive opens outcomes
 role executive opens payslips
 role executive opens reports
+role executive opens roster
 role executive opens search
+role executive opens shift_swaps
 role executive opens tasks
 role executive opens teams
 role executive opens territories
 role executive opens timesheets
+role executive opens work_shifts
 role executive reads users
 role executive reads accounts
 role executive reads opportunities
@@ -981,39 +1176,96 @@ role executive reads mailboxes not in private groups of others
 role executive changes mailboxes
 role executive reads mailbox_members not in private groups of others
 role executive reads conversations not in private groups of others
+role executive reads clockings near by clk_usr_fk to team
+role executive reads shift_types
+role executive reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role executive creates work_shifts
+role executive changes work_shifts
+role executive reads shift_swaps as a member of its group, not in private groups of others
+role executive reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role executive reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role executive reads goals near by gol_emp_fk to team
+role executive creates goals
+role executive changes goals
+role executive runs accept_swap
+role executive runs accept_swap only as a member
 role executive runs accept_work
 role executive runs accept_work only as a member
+role executive runs add_clocking
 role executive runs approve_advance
 role executive runs approve_claim
 role executive runs approve_hours
 role executive runs approve_leave
+role executive runs approve_swap
+role executive runs approve_swap only as its sws_usr_lead_fk
+role executive runs cancel_appraisal
+role executive runs cancel_appraisal only as its apr_usr_fk
 role executive runs cancel_claim
 role executive runs cancel_interview
 role executive runs cancel_interview only as its itv_usr_fk
+role executive runs cancel_shift
+role executive runs cancel_shift only as its wsh_usr_lead_fk
 role executive runs cancel_task
+role executive runs clock_in
+role executive runs clock_in only as its emp_usr_fk
+role executive runs clock_out
+role executive runs clock_out only as its clk_usr_fk
 role executive runs complete_task
+role executive runs confirm_appraisal
+role executive runs confirm_appraisal only as its apr_usr_emp_fk
+role executive runs confirm_shift
+role executive runs confirm_shift only as its wsh_usr_fk
+role executive runs correct_clocking
 role executive runs decline_advance
 role executive runs decline_leave
+role executive runs decline_swap
+role executive runs decline_swap only as its sws_usr_to_fk
 role executive runs decline_work
 role executive runs decline_work only as a member
+role executive runs drop_goal
 role executive runs end_cycle
 role executive runs end_cycle only as a member
 role executive runs finish_interview
 role executive runs finish_interview only as its itv_usr_fk
+role executive runs finish_talk
+role executive runs finish_talk only as its apr_usr_fk
 role executive runs finish_task
+role executive runs finish_view
+role executive runs finish_view only as its avw_usr_fk
 role executive runs hand_in_claim
 role executive runs hand_in_hours
 role executive runs later_work
 role executive runs later_work only as a member
+role executive runs offer_shift
+role executive runs offer_shift only as its wsh_usr_fk
 role executive runs plan_interview
+role executive runs publish_shift
+role executive runs publish_shift only as its wsh_usr_lead_fk
+role executive runs reach_goal
+role executive runs refuse_swap
+role executive runs refuse_swap only as its sws_usr_lead_fk
 role executive runs remind_hours
+role executive runs remove_clocking
+role executive runs reopen_goal
+role executive runs reopen_talk
+role executive runs reopen_talk only as its apr_usr_fk
 role executive runs reopen_task
 role executive runs return_claim
 role executive runs return_hours
 role executive runs shortlist_applicant
 role executive runs skip_task
+role executive runs start_appraisal
+role executive runs take_shift
+role executive runs take_shift only as a member
+role executive runs take_swap
+role executive runs take_swap only as a member
+role executive runs update_goal
 role executive runs update_personal
 role executive runs withdraw_leave
+role executive runs withdraw_swap
+role executive runs withdraw_swap only as its sws_usr_from_fk
+role executive runs write_view
+role executive runs write_view only as its avw_usr_fk
 role executive reads the report forecast
 role executive reads the report outcomes
 role executive reads the report renewals
@@ -1023,6 +1275,8 @@ role finance opens accounts
 role finance opens advances
 role finance opens aging
 role finance opens applicants
+role finance opens appraisal_views
+role finance opens appraisals
 role finance opens approval_limits
 role finance opens articles
 role finance opens asset_categories
@@ -1048,6 +1302,8 @@ role finance opens cash
 role finance opens cash_moves
 role finance opens cash_plans
 role finance opens channels
+role finance opens clock
+role finance opens clockings
 role finance opens companies
 role finance opens company
 role finance opens conversations
@@ -1068,6 +1324,7 @@ role finance opens employees
 role finance opens expense_categories
 role finance opens expense_claims
 role finance opens families
+role finance opens goals
 role finance opens home
 role finance opens import
 role finance opens inbox
@@ -1104,7 +1361,6 @@ role finance opens product_groups
 role finance opens production
 role finance opens products
 role finance opens projects
-role finance opens promotions
 role finance opens purchases
 role finance opens quality
 role finance opens quote_requests
@@ -1119,12 +1375,14 @@ role finance opens reports
 role finance opens reservations
 role finance opens returns
 role finance opens revaluations
+role finance opens roster
 role finance opens sale_returns
 role finance opens sales
 role finance opens sales_figures
 role finance opens scan
 role finance opens schedules
 role finance opens search
+role finance opens shift_swaps
 role finance opens shifts
 role finance opens spending
 role finance opens stock
@@ -1142,6 +1400,7 @@ role finance opens time
 role finance opens timesheets
 role finance opens transfers
 role finance opens warehouses
+role finance opens work_shifts
 role finance opens works
 role finance opens workstations
 role finance reads users
@@ -1392,9 +1651,6 @@ role finance reads options
 role finance reads option_values with options
 role finance reads families
 role finance reads packings
-role finance reads promotions
-role finance creates promotions
-role finance changes promotions
 role finance reads price_lists
 role finance creates price_lists
 role finance changes price_lists
@@ -1454,8 +1710,22 @@ role finance reads mailboxes not in private groups of others
 role finance changes mailboxes
 role finance reads mailbox_members not in private groups of others
 role finance reads conversations not in private groups of others
+role finance reads clockings near by clk_usr_fk to team
+role finance reads shift_types
+role finance reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role finance creates work_shifts
+role finance changes work_shifts
+role finance reads shift_swaps as a member of its group, not in private groups of others
+role finance reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role finance reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role finance reads goals near by gol_emp_fk to team
+role finance creates goals
+role finance changes goals
+role finance runs accept_swap
+role finance runs accept_swap only as a member
 role finance runs accept_work
 role finance runs accept_work only as a member
+role finance runs add_clocking
 role finance runs add_freight
 role finance runs allow_order
 role finance runs approve_advance
@@ -1463,12 +1733,16 @@ role finance runs approve_claim
 role finance runs approve_hours
 role finance runs approve_leave
 role finance runs approve_purchase
+role finance runs approve_swap
+role finance runs approve_swap only as its sws_usr_lead_fk
 role finance runs bill_issue
 role finance runs bill_project
 role finance runs book_claim
 role finance runs book_deferral
 role finance runs book_depreciation
 role finance runs book_line
+role finance runs cancel_appraisal
+role finance runs cancel_appraisal only as its apr_usr_fk
 role finance runs cancel_bill
 role finance runs cancel_claim
 role finance runs cancel_interview
@@ -1476,7 +1750,13 @@ role finance runs cancel_interview only as its itv_usr_fk
 role finance runs cancel_invoice
 role finance runs cancel_job
 role finance runs cancel_landed
+role finance runs cancel_shift
+role finance runs cancel_shift only as its wsh_usr_lead_fk
 role finance runs cancel_task
+role finance runs clock_in
+role finance runs clock_in only as its emp_usr_fk
+role finance runs clock_out
+role finance runs clock_out only as its clk_usr_fk
 role finance runs close_again
 role finance runs close_budget
 role finance runs close_work
@@ -1485,14 +1765,22 @@ role finance runs collect_invoice
 role finance runs collect_return
 role finance runs complete_project
 role finance runs complete_task
+role finance runs confirm_appraisal
+role finance runs confirm_appraisal only as its apr_usr_emp_fk
+role finance runs confirm_shift
+role finance runs confirm_shift only as its wsh_usr_fk
 role finance runs copy_budget
+role finance runs correct_clocking
 role finance runs cover_claim
 role finance runs credit_invoice
 role finance runs decline_advance
 role finance runs decline_dealing
 role finance runs decline_leave
+role finance runs decline_swap
+role finance runs decline_swap only as its sws_usr_to_fk
 role finance runs decline_work
 role finance runs decline_work only as a member
+role finance runs drop_goal
 role finance runs end_bills
 role finance runs end_cycle
 role finance runs end_cycle only as a member
@@ -1503,7 +1791,11 @@ role finance runs file_return
 role finance runs finish_interview
 role finance runs finish_interview only as its itv_usr_fk
 role finance runs finish_job
+role finance runs finish_talk
+role finance runs finish_talk only as its apr_usr_fk
 role finance runs finish_task
+role finance runs finish_view
+role finance runs finish_view only as its avw_usr_fk
 role finance runs freight_bill
 role finance runs hand_in_claim
 role finance runs hand_in_hours
@@ -1514,6 +1806,8 @@ role finance runs make_invoice
 role finance runs mark_reminder_sent
 role finance runs match_line
 role finance runs move_asset
+role finance runs offer_shift
+role finance runs offer_shift only as its wsh_usr_fk
 role finance runs open_plan_job
 role finance runs pause_bills
 role finance runs pause_invoices
@@ -1524,6 +1818,9 @@ role finance runs plan_interview
 role finance runs post_bill
 role finance runs post_invoice
 role finance runs post_landed
+role finance runs publish_shift
+role finance runs publish_shift only as its wsh_usr_lead_fk
+role finance runs reach_goal
 role finance runs receive_line
 role finance runs recur_bill
 role finance runs recur_invoice
@@ -1531,12 +1828,18 @@ role finance runs refund_advance
 role finance runs refund_credit
 role finance runs refund_deposit
 role finance runs refund_return
+role finance runs refuse_swap
+role finance runs refuse_swap only as its sws_usr_lead_fk
 role finance runs remind_account
 role finance runs remind_hours
 role finance runs remit_return
 role finance runs remove_asset
+role finance runs remove_clocking
 role finance runs reopen_budget
+role finance runs reopen_goal
 role finance runs reopen_project
+role finance runs reopen_talk
+role finance runs reopen_talk only as its apr_usr_fk
 role finance runs reopen_task
 role finance runs repeat_bill
 role finance runs repeat_invoice
@@ -1562,12 +1865,18 @@ role finance runs skip_task
 role finance runs split_asset
 role finance runs spread_bill
 role finance runs spread_invoice
+role finance runs start_appraisal
 role finance runs start_asset
 role finance runs start_budget
 role finance runs start_order_project
 role finance runs take_dealing
 role finance runs take_job
+role finance runs take_shift
+role finance runs take_shift only as a member
+role finance runs take_swap
+role finance runs take_swap only as a member
 role finance runs unmatch_line
+role finance runs update_goal
 role finance runs update_personal
 role finance runs use_advance
 role finance runs use_credit
@@ -1577,6 +1886,10 @@ role finance runs use_return
 role finance runs void_bill
 role finance runs void_invoice
 role finance runs withdraw_leave
+role finance runs withdraw_swap
+role finance runs withdraw_swap only as its sws_usr_from_fk
+role finance runs write_view
+role finance runs write_view only as its avw_usr_fk
 role finance reads the report aging
 role finance reads the report asset_flow
 role finance reads the report assets_on
@@ -1594,6 +1907,8 @@ role fulfillment starts at home
 role fulfillment opens accounts
 role fulfillment opens advances
 role fulfillment opens applicants
+role fulfillment opens appraisal_views
+role fulfillment opens appraisals
 role fulfillment opens articles
 role fulfillment opens asset_jobs
 role fulfillment opens asset_moves
@@ -1606,6 +1921,8 @@ role fulfillment opens calendar
 role fulfillment opens call
 role fulfillment opens canvases
 role fulfillment opens channels
+role fulfillment opens clock
+role fulfillment opens clockings
 role fulfillment opens conversations
 role fulfillment opens create
 role fulfillment opens credits
@@ -1620,6 +1937,7 @@ role fulfillment opens employees
 role fulfillment opens equipment
 role fulfillment opens expense_claims
 role fulfillment opens families
+role fulfillment opens goals
 role fulfillment opens home
 role fulfillment opens inbox
 role fulfillment opens inspections
@@ -1646,8 +1964,10 @@ role fulfillment opens receipts
 role fulfillment opens reports
 role fulfillment opens reservations
 role fulfillment opens returns
+role fulfillment opens roster
 role fulfillment opens scan
 role fulfillment opens search
+role fulfillment opens shift_swaps
 role fulfillment opens stock
 role fulfillment opens suppliers
 role fulfillment opens tasks
@@ -1656,6 +1976,7 @@ role fulfillment opens timesheets
 role fulfillment opens transfers
 role fulfillment opens walk
 role fulfillment opens warehouses
+role fulfillment opens work_shifts
 role fulfillment opens works
 role fulfillment reads users
 role fulfillment reads accounts
@@ -1907,38 +2228,74 @@ role fulfillment reads mailboxes not in private groups of others
 role fulfillment changes mailboxes
 role fulfillment reads mailbox_members not in private groups of others
 role fulfillment reads conversations not in private groups of others
+role fulfillment reads clockings near by clk_usr_fk to team
+role fulfillment reads shift_types
+role fulfillment reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role fulfillment creates work_shifts
+role fulfillment changes work_shifts
+role fulfillment reads shift_swaps as a member of its group, not in private groups of others
+role fulfillment reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role fulfillment reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role fulfillment reads goals near by gol_emp_fk to team
+role fulfillment creates goals
+role fulfillment changes goals
+role fulfillment runs accept_swap
+role fulfillment runs accept_swap only as a member
 role fulfillment runs accept_work
 role fulfillment runs accept_work only as a member
+role fulfillment runs add_clocking
 role fulfillment runs approve_advance
 role fulfillment runs approve_claim
 role fulfillment runs approve_hours
 role fulfillment runs approve_leave
+role fulfillment runs approve_swap
+role fulfillment runs approve_swap only as its sws_usr_lead_fk
 role fulfillment runs block_lot
 role fulfillment runs book_order
+role fulfillment runs cancel_appraisal
+role fulfillment runs cancel_appraisal only as its apr_usr_fk
 role fulfillment runs cancel_claim
 role fulfillment runs cancel_interview
 role fulfillment runs cancel_interview only as its itv_usr_fk
 role fulfillment runs cancel_order
 role fulfillment runs cancel_pick
+role fulfillment runs cancel_shift
+role fulfillment runs cancel_shift only as its wsh_usr_lead_fk
 role fulfillment runs cancel_task
 role fulfillment runs cancel_transfer
+role fulfillment runs clock_in
+role fulfillment runs clock_in only as its emp_usr_fk
+role fulfillment runs clock_out
+role fulfillment runs clock_out only as its clk_usr_fk
 role fulfillment runs close_order
 role fulfillment runs complete_task
+role fulfillment runs confirm_appraisal
+role fulfillment runs confirm_appraisal only as its apr_usr_emp_fk
+role fulfillment runs confirm_shift
+role fulfillment runs confirm_shift only as its wsh_usr_fk
+role fulfillment runs correct_clocking
 role fulfillment runs count_stock
 role fulfillment runs date_order
 role fulfillment runs decline_advance
 role fulfillment runs decline_dealing
 role fulfillment runs decline_leave
+role fulfillment runs decline_swap
+role fulfillment runs decline_swap only as its sws_usr_to_fk
 role fulfillment runs decline_work
 role fulfillment runs decline_work only as a member
 role fulfillment runs deliver_order
+role fulfillment runs drop_goal
 role fulfillment runs end_cycle
 role fulfillment runs end_cycle only as a member
 role fulfillment runs expire_lot
 role fulfillment runs finish_interview
 role fulfillment runs finish_interview only as its itv_usr_fk
 role fulfillment runs finish_pick
+role fulfillment runs finish_talk
+role fulfillment runs finish_talk only as its apr_usr_fk
 role fulfillment runs finish_task
+role fulfillment runs finish_view
+role fulfillment runs finish_view only as its avw_usr_fk
 role fulfillment runs hand_in_claim
 role fulfillment runs hand_in_hours
 role fulfillment runs inspect_order
@@ -1950,16 +2307,27 @@ role fulfillment runs move_asset
 role fulfillment runs move_order
 role fulfillment runs move_purchase
 role fulfillment runs move_transfer
+role fulfillment runs offer_shift
+role fulfillment runs offer_shift only as its wsh_usr_fk
 role fulfillment runs pack_pick
 role fulfillment runs pick_order
 role fulfillment runs plan_interview
+role fulfillment runs publish_shift
+role fulfillment runs publish_shift only as its wsh_usr_lead_fk
+role fulfillment runs reach_goal
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
+role fulfillment runs refuse_swap
+role fulfillment runs refuse_swap only as its sws_usr_lead_fk
 role fulfillment runs release_lot
 role fulfillment runs release_order
 role fulfillment runs remind_hours
+role fulfillment runs remove_clocking
+role fulfillment runs reopen_goal
 role fulfillment runs reopen_order
+role fulfillment runs reopen_talk
+role fulfillment runs reopen_talk only as its apr_usr_fk
 role fulfillment runs reopen_task
 role fulfillment runs repeat_pick
 role fulfillment runs report_job
@@ -1972,20 +2340,32 @@ role fulfillment runs send_transfer
 role fulfillment runs set_place
 role fulfillment runs shortlist_applicant
 role fulfillment runs skip_task
+role fulfillment runs start_appraisal
 role fulfillment runs start_pick
 role fulfillment runs take_dealing
+role fulfillment runs take_shift
+role fulfillment runs take_shift only as a member
+role fulfillment runs take_swap
+role fulfillment runs take_swap only as a member
 role fulfillment runs track_package
 role fulfillment runs track_product
 role fulfillment runs unpack_package
 role fulfillment runs unreserve_order
+role fulfillment runs update_goal
 role fulfillment runs update_personal
 role fulfillment runs withdraw_leave
+role fulfillment runs withdraw_swap
+role fulfillment runs withdraw_swap only as its sws_usr_from_fk
+role fulfillment runs write_view
+role fulfillment runs write_view only as its avw_usr_fk
 role fulfillment reads the report stock
 role fulfillment reads the report stock_on
 role manager starts at home
 role manager opens accounts
 role manager opens advances
 role manager opens applicants
+role manager opens appraisal_views
+role manager opens appraisals
 role manager opens articles
 role manager opens assistant
 role manager opens away
@@ -1995,6 +2375,8 @@ role manager opens call
 role manager opens campaigns
 role manager opens canvases
 role manager opens channels
+role manager opens clock
+role manager opens clockings
 role manager opens contacts
 role manager opens conversations
 role manager opens create
@@ -2005,6 +2387,7 @@ role manager opens employee_tasks
 role manager opens employees
 role manager opens expense_claims
 role manager opens forecast
+role manager opens goals
 role manager opens home
 role manager opens inbox
 role manager opens interviews
@@ -2018,11 +2401,14 @@ role manager opens opportunities
 role manager opens outcomes
 role manager opens payslips
 role manager opens reports
+role manager opens roster
 role manager opens search
+role manager opens shift_swaps
 role manager opens tasks
 role manager opens teams
 role manager opens territories
 role manager opens timesheets
+role manager opens work_shifts
 role manager reads users
 role manager reads accounts owned by acc_usr_owner_fk
 role manager writes notes on accounts
@@ -2176,30 +2562,66 @@ role manager reads mailboxes not in private groups of others
 role manager changes mailboxes
 role manager reads mailbox_members not in private groups of others
 role manager reads conversations not in private groups of others
+role manager reads clockings near by clk_usr_fk to team
+role manager reads shift_types
+role manager reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role manager creates work_shifts
+role manager changes work_shifts
+role manager reads shift_swaps as a member of its group, not in private groups of others
+role manager reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role manager reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role manager reads goals near by gol_emp_fk to team
+role manager creates goals
+role manager changes goals
+role manager runs accept_swap
+role manager runs accept_swap only as a member
 role manager runs accept_work
 role manager runs accept_work only as a member
+role manager runs add_clocking
 role manager runs approve_advance
 role manager runs approve_claim
 role manager runs approve_hours
 role manager runs approve_leave
+role manager runs approve_swap
+role manager runs approve_swap only as its sws_usr_lead_fk
 role manager runs call_forecast
+role manager runs cancel_appraisal
+role manager runs cancel_appraisal only as its apr_usr_fk
 role manager runs cancel_claim
 role manager runs cancel_interview
 role manager runs cancel_interview only as its itv_usr_fk
+role manager runs cancel_shift
+role manager runs cancel_shift only as its wsh_usr_lead_fk
 role manager runs cancel_task
+role manager runs clock_in
+role manager runs clock_in only as its emp_usr_fk
+role manager runs clock_out
+role manager runs clock_out only as its clk_usr_fk
 role manager runs complete_task
+role manager runs confirm_appraisal
+role manager runs confirm_appraisal only as its apr_usr_emp_fk
+role manager runs confirm_shift
+role manager runs confirm_shift only as its wsh_usr_fk
 role manager runs contact_lead
 role manager runs convert_lead
+role manager runs correct_clocking
 role manager runs decline_advance
 role manager runs decline_leave
+role manager runs decline_swap
+role manager runs decline_swap only as its sws_usr_to_fk
 role manager runs decline_work
 role manager runs decline_work only as a member
+role manager runs drop_goal
 role manager runs drop_lead
 role manager runs end_cycle
 role manager runs end_cycle only as a member
 role manager runs finish_interview
 role manager runs finish_interview only as its itv_usr_fk
+role manager runs finish_talk
+role manager runs finish_talk only as its apr_usr_fk
 role manager runs finish_task
+role manager runs finish_view
+role manager runs finish_view only as its avw_usr_fk
 role manager runs hand_in_claim
 role manager runs hand_in_hours
 role manager runs judge_deal
@@ -2208,25 +2630,48 @@ role manager runs later_work only as a member
 role manager runs log_call
 role manager runs lose_deal
 role manager runs move_deal
+role manager runs offer_shift
+role manager runs offer_shift only as its wsh_usr_fk
 role manager runs plan_interview
+role manager runs publish_shift
+role manager runs publish_shift only as its wsh_usr_lead_fk
 role manager runs qualify_lead
+role manager runs reach_goal
+role manager runs refuse_swap
+role manager runs refuse_swap only as its sws_usr_lead_fk
 role manager runs remind_hours
+role manager runs remove_clocking
 role manager runs reopen_deal
+role manager runs reopen_goal
 role manager runs reopen_lead
+role manager runs reopen_talk
+role manager runs reopen_talk only as its apr_usr_fk
 role manager runs reopen_task
 role manager runs return_claim
 role manager runs return_hours
 role manager runs shortlist_applicant
 role manager runs skip_task
+role manager runs start_appraisal
+role manager runs take_shift
+role manager runs take_shift only as a member
+role manager runs take_swap
+role manager runs take_swap only as a member
+role manager runs update_goal
 role manager runs update_personal
 role manager runs win_deal
 role manager runs withdraw_leave
+role manager runs withdraw_swap
+role manager runs withdraw_swap only as its sws_usr_from_fk
+role manager runs write_view
+role manager runs write_view only as its avw_usr_fk
 role manager reads the report outcomes
 role manager reads the report pipeline
 role manager reads its own deals
 role operator starts at shop
 role operator opens advances
 role operator opens applicants
+role operator opens appraisal_views
+role operator opens appraisals
 role operator opens articles
 role operator opens asset_jobs
 role operator opens assets
@@ -2237,6 +2682,8 @@ role operator opens calendar
 role operator opens call
 role operator opens canvases
 role operator opens channels
+role operator opens clock
+role operator opens clockings
 role operator opens conversations
 role operator opens create
 role operator opens cycles
@@ -2244,6 +2691,7 @@ role operator opens documents
 role operator opens employee_tasks
 role operator opens employees
 role operator opens expense_claims
+role operator opens goals
 role operator opens inbox
 role operator opens inspections
 role operator opens interviews
@@ -2254,12 +2702,15 @@ role operator opens me
 role operator opens meetings
 role operator opens openings
 role operator opens payslips
+role operator opens roster
 role operator opens scan
 role operator opens search
+role operator opens shift_swaps
 role operator opens shop
 role operator opens tasks
 role operator opens teams
 role operator opens timesheets
+role operator opens work_shifts
 role operator opens works
 role operator reads users
 role operator reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
@@ -2506,28 +2957,64 @@ role operator reads mailboxes not in private groups of others
 role operator changes mailboxes
 role operator reads mailbox_members not in private groups of others
 role operator reads conversations not in private groups of others
+role operator reads clockings near by clk_usr_fk to team
+role operator reads shift_types
+role operator reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role operator creates work_shifts
+role operator changes work_shifts
+role operator reads shift_swaps as a member of its group, not in private groups of others
+role operator reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role operator reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role operator reads goals near by gol_emp_fk to team
+role operator creates goals
+role operator changes goals
 role operator runs accept_inspection
+role operator runs accept_swap
+role operator runs accept_swap only as a member
 role operator runs accept_work
 role operator runs accept_work only as a member
+role operator runs add_clocking
 role operator runs approve_advance
 role operator runs approve_claim
 role operator runs approve_hours
 role operator runs approve_leave
+role operator runs approve_swap
+role operator runs approve_swap only as its sws_usr_lead_fk
+role operator runs cancel_appraisal
+role operator runs cancel_appraisal only as its apr_usr_fk
 role operator runs cancel_claim
 role operator runs cancel_interview
 role operator runs cancel_interview only as its itv_usr_fk
+role operator runs cancel_shift
+role operator runs cancel_shift only as its wsh_usr_lead_fk
 role operator runs cancel_task
+role operator runs clock_in
+role operator runs clock_in only as its emp_usr_fk
+role operator runs clock_out
+role operator runs clock_out only as its clk_usr_fk
 role operator runs complete_task
+role operator runs confirm_appraisal
+role operator runs confirm_appraisal only as its apr_usr_emp_fk
+role operator runs confirm_shift
+role operator runs confirm_shift only as its wsh_usr_fk
+role operator runs correct_clocking
 role operator runs correct_work
 role operator runs decline_advance
 role operator runs decline_leave
+role operator runs decline_swap
+role operator runs decline_swap only as its sws_usr_to_fk
 role operator runs decline_work
 role operator runs decline_work only as a member
+role operator runs drop_goal
 role operator runs end_cycle
 role operator runs end_cycle only as a member
 role operator runs finish_interview
 role operator runs finish_interview only as its itv_usr_fk
+role operator runs finish_talk
+role operator runs finish_talk only as its apr_usr_fk
 role operator runs finish_task
+role operator runs finish_view
+role operator runs finish_view only as its avw_usr_fk
 role operator runs finish_work
 role operator runs hand_in_claim
 role operator runs hand_in_hours
@@ -2535,24 +3022,47 @@ role operator runs issue_materials
 role operator runs later_work
 role operator runs later_work only as a member
 role operator runs log_work
+role operator runs offer_shift
+role operator runs offer_shift only as its wsh_usr_fk
 role operator runs plan_interview
+role operator runs publish_shift
+role operator runs publish_shift only as its wsh_usr_lead_fk
+role operator runs reach_goal
+role operator runs refuse_swap
+role operator runs refuse_swap only as its sws_usr_lead_fk
 role operator runs reject_inspection
 role operator runs remind_hours
+role operator runs remove_clocking
+role operator runs reopen_goal
+role operator runs reopen_talk
+role operator runs reopen_talk only as its apr_usr_fk
 role operator runs reopen_task
 role operator runs report_job
 role operator runs return_claim
 role operator runs return_hours
 role operator runs shortlist_applicant
 role operator runs skip_task
+role operator runs start_appraisal
 role operator runs start_work
 role operator runs stop_work
 role operator runs take_job
+role operator runs take_shift
+role operator runs take_shift only as a member
+role operator runs take_swap
+role operator runs take_swap only as a member
 role operator runs undo_output
+role operator runs update_goal
 role operator runs update_personal
 role operator runs withdraw_leave
+role operator runs withdraw_swap
+role operator runs withdraw_swap only as its sws_usr_from_fk
+role operator runs write_view
+role operator runs write_view only as its avw_usr_fk
 role people starts at home
 role people opens advances
 role people opens applicants
+role people opens appraisal_views
+role people opens appraisals
 role people opens articles
 role people opens assistant
 role people opens away
@@ -2563,6 +3073,8 @@ role people opens call
 role people opens canvases
 role people opens channels
 role people opens checklists
+role people opens clock
+role people opens clockings
 role people opens conversations
 role people opens create
 role people opens cycles
@@ -2575,6 +3087,7 @@ role people opens employee_tasks
 role people opens employees
 role people opens expense_categories
 role people opens expense_claims
+role people opens goals
 role people opens home
 role people opens import
 role people opens inbox
@@ -2592,13 +3105,17 @@ role people opens pay_runs
 role people opens payslips
 role people opens person_rates
 role people opens reports
+role people opens roster
 role people opens salaries
 role people opens schedules
 role people opens search
+role people opens shift_swaps
+role people opens shift_types
 role people opens tasks
 role people opens teams
 role people opens time
 role people opens timesheets
+role people opens work_shifts
 role people reads users
 role people reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
 role people never sees tsk_opp_fk
@@ -2819,32 +3336,67 @@ role people reads mailboxes not in private groups of others
 role people changes mailboxes
 role people reads mailbox_members not in private groups of others
 role people reads conversations not in private groups of others
+role people reads clockings
+role people reads shift_types
+role people creates shift_types
+role people changes shift_types
+role people reads work_shifts not in private groups of others
+role people creates work_shifts
+role people changes work_shifts
+role people reads shift_swaps not in private groups of others
+role people reads appraisals
+role people reads appraisal_views without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role people reads goals
+role people creates goals
+role people changes goals
 role people runs accept_job_offer
+role people runs accept_swap
+role people runs accept_swap only as a member
 role people runs accept_work
 role people runs accept_work only as a member
+role people runs add_clocking
 role people runs add_payslip
 role people runs approve_advance
 role people runs approve_claim
 role people runs approve_hours
 role people runs approve_leave
 role people runs approve_run
+role people runs approve_swap
+role people runs cancel_appraisal
 role people runs cancel_claim
 role people runs cancel_interview
 role people runs cancel_run
+role people runs cancel_shift
 role people runs cancel_task
+role people runs clock_in
+role people runs clock_in only as its emp_usr_fk
+role people runs clock_out
+role people runs clock_out only as its clk_usr_fk
 role people runs close_employment
 role people runs close_opening
 role people runs complete_task
+role people runs confirm_appraisal
+role people runs confirm_appraisal only as its apr_usr_emp_fk
+role people runs confirm_shift
+role people runs confirm_shift only as its wsh_usr_fk
+role people runs correct_clocking
 role people runs decline_advance
 role people runs decline_job_offer
 role people runs decline_leave
+role people runs decline_swap
+role people runs decline_swap only as its sws_usr_to_fk
 role people runs decline_work
 role people runs decline_work only as a member
+role people runs drop_goal
 role people runs end_cycle
 role people runs end_cycle only as a member
 role people runs fill_opening
 role people runs finish_interview
+role people runs finish_talk
+role people runs finish_talk only as its apr_usr_fk
 role people runs finish_task
+role people runs finish_view
+role people runs finish_view only as its avw_usr_fk
 role people runs forget_applicant
 role people runs give_notice
 role people runs grant_leave
@@ -2857,15 +3409,24 @@ role people runs keep_employee
 role people runs later_work
 role people runs later_work only as a member
 role people runs make_offer
+role people runs offer_shift
+role people runs offer_shift only as its wsh_usr_fk
 role people runs open_opening
 role people runs open_week
 role people runs plan_interview
 role people runs prepare_run
+role people runs publish_shift
+role people runs reach_goal
 role people runs redo_payslip
+role people runs refuse_swap
 role people runs remind_hours
+role people runs remove_clocking
 role people runs reopen_applicant
+role people runs reopen_goal
 role people runs reopen_opening
 role people runs reopen_run
+role people runs reopen_talk
+role people runs reopen_talk only as its apr_usr_fk
 role people runs reopen_task
 role people runs return_claim
 role people runs return_hours
@@ -2873,18 +3434,30 @@ role people runs send_job_offer
 role people runs shortlist_applicant
 role people runs skip_payslip
 role people runs skip_task
+role people runs start_appraisal
 role people runs start_checklist
 role people runs start_employee
+role people runs take_shift
+role people runs take_shift only as a member
+role people runs take_swap
+role people runs take_swap only as a member
 role people runs turn_down_applicant
+role people runs update_goal
 role people runs update_personal
 role people runs withdraw_applicant
 role people runs withdraw_job_offer
 role people runs withdraw_leave
 role people runs withdraw_offer
+role people runs withdraw_swap
+role people runs withdraw_swap only as its sws_usr_from_fk
+role people runs write_view
+role people runs write_view only as its avw_usr_fk
 role production starts at home
 role production opens accounts
 role production opens advances
 role production opens applicants
+role production opens appraisal_views
+role production opens appraisals
 role production opens articles
 role production opens asset_jobs
 role production opens asset_moves
@@ -2901,6 +3474,8 @@ role production opens canvases
 role production opens capacity
 role production opens channels
 role production opens check_plans
+role production opens clock
+role production opens clockings
 role production opens conversations
 role production opens create
 role production opens cycles
@@ -2911,6 +3486,7 @@ role production opens employee_tasks
 role production opens employees
 role production opens expense_claims
 role production opens families
+role production opens goals
 role production opens home
 role production opens inbox
 role production opens inspections
@@ -2933,15 +3509,18 @@ role production opens products
 role production opens quality
 role production opens reports
 role production opens reservations
+role production opens roster
 role production opens scan
 role production opens schedules
 role production opens search
+role production opens shift_swaps
 role production opens shop
 role production opens stock
 role production opens tasks
 role production opens teams
 role production opens timesheets
 role production opens warehouses
+role production opens work_shifts
 role production opens works
 role production opens workstations
 role production reads users
@@ -3016,15 +3595,11 @@ role production never sees sol_currency
 role production never sees sol_worth
 role production never sees sol_price
 role production never sees sol_discount
-role production never sees sol_prm_fk
-role production never sees sol_promotion
-role production never sees sol_deal
 role production never sees sol_txc_fk
 role production never sees sol_rate
 role production never sees sol_lac_fk
 role production never sees sol_amount
 role production never sees sol_tax
-role production never sees sol_saved
 role production never sees sol_home
 role production never sees sol_tax_home
 role production never sees sol_open_home
@@ -3238,38 +3813,74 @@ role production reads mailboxes not in private groups of others
 role production changes mailboxes
 role production reads mailbox_members not in private groups of others
 role production reads conversations not in private groups of others
+role production reads clockings near by clk_usr_fk to team
+role production reads shift_types
+role production reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role production creates work_shifts
+role production changes work_shifts
+role production reads shift_swaps as a member of its group, not in private groups of others
+role production reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role production reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role production reads goals near by gol_emp_fk to team
+role production creates goals
+role production changes goals
 role production runs accept_inspection
+role production runs accept_swap
+role production runs accept_swap only as a member
 role production runs accept_work
 role production runs accept_work only as a member
 role production runs activate_bom
+role production runs add_clocking
 role production runs approve_advance
 role production runs approve_claim
 role production runs approve_hours
 role production runs approve_leave
+role production runs approve_swap
+role production runs approve_swap only as its sws_usr_lead_fk
 role production runs block_lot
+role production runs cancel_appraisal
+role production runs cancel_appraisal only as its apr_usr_fk
 role production runs cancel_claim
 role production runs cancel_interview
 role production runs cancel_interview only as its itv_usr_fk
 role production runs cancel_job
+role production runs cancel_shift
+role production runs cancel_shift only as its wsh_usr_lead_fk
 role production runs cancel_task
 role production runs cancel_work
 role production runs check_product
+role production runs clock_in
+role production runs clock_in only as its emp_usr_fk
+role production runs clock_out
+role production runs clock_out only as its clk_usr_fk
 role production runs close_problem
 role production runs close_work
 role production runs complete_task
+role production runs confirm_appraisal
+role production runs confirm_appraisal only as its apr_usr_emp_fk
+role production runs confirm_shift
+role production runs confirm_shift only as its wsh_usr_fk
+role production runs correct_clocking
 role production runs correct_work
 role production runs count_stock
 role production runs decline_advance
 role production runs decline_leave
+role production runs decline_swap
+role production runs decline_swap only as its sws_usr_to_fk
 role production runs decline_work
 role production runs decline_work only as a member
+role production runs drop_goal
 role production runs end_cycle
 role production runs end_cycle only as a member
 role production runs expire_lot
 role production runs finish_interview
 role production runs finish_interview only as its itv_usr_fk
 role production runs finish_job
+role production runs finish_talk
+role production runs finish_talk only as its apr_usr_fk
 role production runs finish_task
+role production runs finish_view
+role production runs finish_view only as its avw_usr_fk
 role production runs finish_work
 role production runs hand_in_claim
 role production runs hand_in_hours
@@ -3280,14 +3891,25 @@ role production runs log_work
 role production runs make_order
 role production runs make_product
 role production runs move_asset
+role production runs offer_shift
+role production runs offer_shift only as its wsh_usr_fk
 role production runs open_plan_job
 role production runs outsource_product
 role production runs plan_interview
+role production runs publish_shift
+role production runs publish_shift only as its wsh_usr_lead_fk
+role production runs reach_goal
+role production runs refuse_swap
+role production runs refuse_swap only as its sws_usr_lead_fk
 role production runs reject_inspection
 role production runs release_lot
 role production runs release_work
 role production runs remind_hours
+role production runs remove_clocking
+role production runs reopen_goal
 role production runs reopen_problem
+role production runs reopen_talk
+role production runs reopen_talk only as its apr_usr_fk
 role production runs reopen_task
 role production runs replan_work
 role production runs report_job
@@ -3301,26 +3923,37 @@ role production runs scrap_rejected
 role production runs set_cost
 role production runs shortlist_applicant
 role production runs skip_task
+role production runs start_appraisal
 role production runs start_work
 role production runs stop_work
 role production runs take_apart
 role production runs take_job
 role production runs take_problem
+role production runs take_shift
+role production runs take_shift only as a member
+role production runs take_swap
+role production runs take_swap only as a member
 role production runs track_product
 role production runs undo_output
-role production runs undo_scrap
 role production runs unrelease_work
 role production runs unreserve_work
+role production runs update_goal
 role production runs update_personal
 role production runs use_part
 role production runs use_rejected
 role production runs withdraw_leave
+role production runs withdraw_swap
+role production runs withdraw_swap only as its sws_usr_from_fk
+role production runs write_view
+role production runs write_view only as its avw_usr_fk
 role production reads the report stock
 role production reads the report stock_on
 role project_manager starts at home
 role project_manager opens accounts
 role project_manager opens advances
 role project_manager opens applicants
+role project_manager opens appraisal_views
+role project_manager opens appraisals
 role project_manager opens articles
 role project_manager opens assistant
 role project_manager opens away
@@ -3330,6 +3963,8 @@ role project_manager opens calendar
 role project_manager opens call
 role project_manager opens canvases
 role project_manager opens channels
+role project_manager opens clock
+role project_manager opens clockings
 role project_manager opens conversations
 role project_manager opens create
 role project_manager opens cycles
@@ -3338,6 +3973,7 @@ role project_manager opens documents
 role project_manager opens employee_tasks
 role project_manager opens employees
 role project_manager opens expense_claims
+role project_manager opens goals
 role project_manager opens home
 role project_manager opens import
 role project_manager opens inbox
@@ -3356,13 +3992,16 @@ role project_manager opens payslips
 role project_manager opens projects
 role project_manager opens reports
 role project_manager opens roadmap
+role project_manager opens roster
 role project_manager opens schedules
 role project_manager opens search
+role project_manager opens shift_swaps
 role project_manager opens tasks
 role project_manager opens teams
 role project_manager opens time
 role project_manager opens timesheet
 role project_manager opens timesheets
+role project_manager opens work_shifts
 role project_manager reads users
 role project_manager reads accounts
 role project_manager never sees acc_limit
@@ -3582,39 +4221,86 @@ role project_manager reads mailboxes not in private groups of others
 role project_manager changes mailboxes
 role project_manager reads mailbox_members not in private groups of others
 role project_manager reads conversations not in private groups of others
+role project_manager reads clockings near by clk_usr_fk to team
+role project_manager reads shift_types
+role project_manager reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role project_manager creates work_shifts
+role project_manager changes work_shifts
+role project_manager reads shift_swaps as a member of its group, not in private groups of others
+role project_manager reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role project_manager reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role project_manager reads goals near by gol_emp_fk to team
+role project_manager creates goals
+role project_manager changes goals
+role project_manager runs accept_swap
+role project_manager runs accept_swap only as a member
 role project_manager runs accept_work
 role project_manager runs activate_project
+role project_manager runs add_clocking
 role project_manager runs approve_advance
 role project_manager runs approve_claim
 role project_manager runs approve_hours
 role project_manager runs approve_leave
+role project_manager runs approve_swap
+role project_manager runs approve_swap only as its sws_usr_lead_fk
 role project_manager runs bill_issue
 role project_manager runs bill_project
+role project_manager runs cancel_appraisal
+role project_manager runs cancel_appraisal only as its apr_usr_fk
 role project_manager runs cancel_claim
 role project_manager runs cancel_interview
 role project_manager runs cancel_interview only as its itv_usr_fk
 role project_manager runs cancel_project
+role project_manager runs cancel_shift
+role project_manager runs cancel_shift only as its wsh_usr_lead_fk
 role project_manager runs cancel_task
+role project_manager runs clock_in
+role project_manager runs clock_in only as its emp_usr_fk
+role project_manager runs clock_out
+role project_manager runs clock_out only as its clk_usr_fk
 role project_manager runs complete_project
 role project_manager runs complete_task
+role project_manager runs confirm_appraisal
+role project_manager runs confirm_appraisal only as its apr_usr_emp_fk
+role project_manager runs confirm_shift
+role project_manager runs confirm_shift only as its wsh_usr_fk
+role project_manager runs correct_clocking
 role project_manager runs decline_advance
 role project_manager runs decline_leave
+role project_manager runs decline_swap
+role project_manager runs decline_swap only as its sws_usr_to_fk
 role project_manager runs decline_work
+role project_manager runs drop_goal
 role project_manager runs end_cycle
 role project_manager runs finish_interview
 role project_manager runs finish_interview only as its itv_usr_fk
+role project_manager runs finish_talk
+role project_manager runs finish_talk only as its apr_usr_fk
 role project_manager runs finish_task
+role project_manager runs finish_view
+role project_manager runs finish_view only as its avw_usr_fk
 role project_manager runs hand_in_claim
 role project_manager runs hand_in_hours
 role project_manager runs hold_project
 role project_manager runs later_work
 role project_manager runs log_issue_time
 role project_manager runs log_time
+role project_manager runs offer_shift
+role project_manager runs offer_shift only as its wsh_usr_fk
 role project_manager runs plan_interview
+role project_manager runs publish_shift
+role project_manager runs publish_shift only as its wsh_usr_lead_fk
+role project_manager runs reach_goal
 role project_manager runs reach_milestone
+role project_manager runs refuse_swap
+role project_manager runs refuse_swap only as its sws_usr_lead_fk
 role project_manager runs remind_hours
+role project_manager runs remove_clocking
+role project_manager runs reopen_goal
 role project_manager runs reopen_milestone
 role project_manager runs reopen_project
+role project_manager runs reopen_talk
+role project_manager runs reopen_talk only as its apr_usr_fk
 role project_manager runs reopen_task
 role project_manager runs report_initiative
 role project_manager runs report_project
@@ -3622,13 +4308,25 @@ role project_manager runs return_claim
 role project_manager runs return_hours
 role project_manager runs shortlist_applicant
 role project_manager runs skip_task
+role project_manager runs start_appraisal
 role project_manager runs start_order_project
+role project_manager runs take_shift
+role project_manager runs take_shift only as a member
+role project_manager runs take_swap
+role project_manager runs take_swap only as a member
+role project_manager runs update_goal
 role project_manager runs update_personal
 role project_manager runs withdraw_leave
+role project_manager runs withdraw_swap
+role project_manager runs withdraw_swap only as its sws_usr_from_fk
+role project_manager runs write_view
+role project_manager runs write_view only as its avw_usr_fk
 role quality starts at home
 role quality opens accounts
 role quality opens advances
 role quality opens applicants
+role quality opens appraisal_views
+role quality opens appraisals
 role quality opens articles
 role quality opens assistant
 role quality opens away
@@ -3638,6 +4336,8 @@ role quality opens call
 role quality opens canvases
 role quality opens channels
 role quality opens check_plans
+role quality opens clock
+role quality opens clockings
 role quality opens conversations
 role quality opens create
 role quality opens cycles
@@ -3649,6 +4349,7 @@ role quality opens employee_tasks
 role quality opens employees
 role quality opens expense_claims
 role quality opens families
+role quality opens goals
 role quality opens home
 role quality opens inbox
 role quality opens inspections
@@ -3670,13 +4371,16 @@ role quality opens recall_notices
 role quality opens recalls
 role quality opens receipts
 role quality opens reports
+role quality opens roster
 role quality opens scan
 role quality opens schedules
 role quality opens search
+role quality opens shift_swaps
 role quality opens suppliers
 role quality opens tasks
 role quality opens teams
 role quality opens timesheets
+role quality opens work_shifts
 role quality opens works
 role quality reads users
 role quality reads accounts
@@ -3752,15 +4456,11 @@ role quality never sees sol_currency
 role quality never sees sol_worth
 role quality never sees sol_price
 role quality never sees sol_discount
-role quality never sees sol_prm_fk
-role quality never sees sol_promotion
-role quality never sees sol_deal
 role quality never sees sol_txc_fk
 role quality never sees sol_rate
 role quality never sees sol_lac_fk
 role quality never sees sol_amount
 role quality never sees sol_tax
-role quality never sees sol_saved
 role quality never sees sol_home
 role quality never sees sol_tax_home
 role quality never sees sol_open_home
@@ -4029,44 +4729,91 @@ role quality reads mailboxes not in private groups of others
 role quality changes mailboxes
 role quality reads mailbox_members not in private groups of others
 role quality reads conversations not in private groups of others
+role quality reads clockings near by clk_usr_fk to team
+role quality reads shift_types
+role quality reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role quality creates work_shifts
+role quality changes work_shifts
+role quality reads shift_swaps as a member of its group, not in private groups of others
+role quality reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role quality reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role quality reads goals near by gol_emp_fk to team
+role quality creates goals
+role quality changes goals
 role quality runs accept_inspection
+role quality runs accept_swap
+role quality runs accept_swap only as a member
 role quality runs accept_work
 role quality runs accept_work only as a member
+role quality runs add_clocking
 role quality runs approve_advance
 role quality runs approve_claim
 role quality runs approve_hours
 role quality runs approve_leave
+role quality runs approve_swap
+role quality runs approve_swap only as its sws_usr_lead_fk
 role quality runs block_lot
+role quality runs cancel_appraisal
+role quality runs cancel_appraisal only as its apr_usr_fk
 role quality runs cancel_claim
 role quality runs cancel_interview
 role quality runs cancel_interview only as its itv_usr_fk
+role quality runs cancel_shift
+role quality runs cancel_shift only as its wsh_usr_lead_fk
 role quality runs cancel_task
 role quality runs check_product
+role quality runs clock_in
+role quality runs clock_in only as its emp_usr_fk
+role quality runs clock_out
+role quality runs clock_out only as its clk_usr_fk
 role quality runs close_problem
 role quality runs close_recall
 role quality runs complete_task
+role quality runs confirm_appraisal
+role quality runs confirm_appraisal only as its apr_usr_emp_fk
+role quality runs confirm_shift
+role quality runs confirm_shift only as its wsh_usr_fk
+role quality runs correct_clocking
 role quality runs decline_advance
 role quality runs decline_leave
+role quality runs decline_swap
+role quality runs decline_swap only as its sws_usr_to_fk
 role quality runs decline_work
 role quality runs decline_work only as a member
+role quality runs drop_goal
 role quality runs end_cycle
 role quality runs end_cycle only as a member
 role quality runs expire_lot
 role quality runs finish_interview
 role quality runs finish_interview only as its itv_usr_fk
+role quality runs finish_talk
+role quality runs finish_talk only as its apr_usr_fk
 role quality runs finish_task
+role quality runs finish_view
+role quality runs finish_view only as its avw_usr_fk
 role quality runs hand_in_claim
 role quality runs hand_in_hours
 role quality runs inspect_order
 role quality runs later_work
 role quality runs later_work only as a member
 role quality runs mark_notice_sent
+role quality runs offer_shift
+role quality runs offer_shift only as its wsh_usr_fk
 role quality runs plan_interview
+role quality runs publish_shift
+role quality runs publish_shift only as its wsh_usr_lead_fk
+role quality runs reach_goal
 role quality runs recall_lot
+role quality runs refuse_swap
+role quality runs refuse_swap only as its sws_usr_lead_fk
 role quality runs reject_inspection
 role quality runs release_lot
 role quality runs remind_hours
+role quality runs remove_clocking
+role quality runs reopen_goal
 role quality runs reopen_problem
+role quality runs reopen_talk
+role quality runs reopen_talk only as its apr_usr_fk
 role quality runs reopen_task
 role quality runs return_claim
 role quality runs return_hours
@@ -4074,16 +4821,27 @@ role quality runs scrap_rejected
 role quality runs settle_notice
 role quality runs shortlist_applicant
 role quality runs skip_task
+role quality runs start_appraisal
 role quality runs take_problem
+role quality runs take_shift
+role quality runs take_shift only as a member
+role quality runs take_swap
+role quality runs take_swap only as a member
 role quality runs track_product
-role quality runs undo_scrap
+role quality runs update_goal
 role quality runs update_personal
 role quality runs use_rejected
 role quality runs withdraw_leave
+role quality runs withdraw_swap
+role quality runs withdraw_swap only as its sws_usr_from_fk
+role quality runs write_view
+role quality runs write_view only as its avw_usr_fk
 role rep starts at home
 role rep opens accounts
 role rep opens advances
 role rep opens applicants
+role rep opens appraisal_views
+role rep opens appraisals
 role rep opens articles
 role rep opens assistant
 role rep opens away
@@ -4093,6 +4851,8 @@ role rep opens call
 role rep opens campaigns
 role rep opens canvases
 role rep opens channels
+role rep opens clock
+role rep opens clockings
 role rep opens contacts
 role rep opens conversations
 role rep opens create
@@ -4103,6 +4863,7 @@ role rep opens employee_tasks
 role rep opens employees
 role rep opens expense_claims
 role rep opens forecast
+role rep opens goals
 role rep opens home
 role rep opens inbox
 role rep opens interviews
@@ -4115,11 +4876,14 @@ role rep opens openings
 role rep opens opportunities
 role rep opens payslips
 role rep opens reports
+role rep opens roster
 role rep opens search
+role rep opens shift_swaps
 role rep opens tasks
 role rep opens teams
 role rep opens territories
 role rep opens timesheets
+role rep opens work_shifts
 role rep reads users
 role rep reads accounts owned by acc_usr_owner_fk
 role rep writes notes on accounts
@@ -4269,30 +5033,66 @@ role rep reads mailboxes not in private groups of others
 role rep changes mailboxes
 role rep reads mailbox_members not in private groups of others
 role rep reads conversations not in private groups of others
+role rep reads clockings near by clk_usr_fk to team
+role rep reads shift_types
+role rep reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role rep creates work_shifts
+role rep changes work_shifts
+role rep reads shift_swaps as a member of its group, not in private groups of others
+role rep reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role rep reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role rep reads goals near by gol_emp_fk to team
+role rep creates goals
+role rep changes goals
+role rep runs accept_swap
+role rep runs accept_swap only as a member
 role rep runs accept_work
 role rep runs accept_work only as a member
+role rep runs add_clocking
 role rep runs approve_advance
 role rep runs approve_claim
 role rep runs approve_hours
 role rep runs approve_leave
+role rep runs approve_swap
+role rep runs approve_swap only as its sws_usr_lead_fk
 role rep runs call_forecast
+role rep runs cancel_appraisal
+role rep runs cancel_appraisal only as its apr_usr_fk
 role rep runs cancel_claim
 role rep runs cancel_interview
 role rep runs cancel_interview only as its itv_usr_fk
+role rep runs cancel_shift
+role rep runs cancel_shift only as its wsh_usr_lead_fk
 role rep runs cancel_task
+role rep runs clock_in
+role rep runs clock_in only as its emp_usr_fk
+role rep runs clock_out
+role rep runs clock_out only as its clk_usr_fk
 role rep runs complete_task
+role rep runs confirm_appraisal
+role rep runs confirm_appraisal only as its apr_usr_emp_fk
+role rep runs confirm_shift
+role rep runs confirm_shift only as its wsh_usr_fk
 role rep runs contact_lead
 role rep runs convert_lead
+role rep runs correct_clocking
 role rep runs decline_advance
 role rep runs decline_leave
+role rep runs decline_swap
+role rep runs decline_swap only as its sws_usr_to_fk
 role rep runs decline_work
 role rep runs decline_work only as a member
+role rep runs drop_goal
 role rep runs drop_lead
 role rep runs end_cycle
 role rep runs end_cycle only as a member
 role rep runs finish_interview
 role rep runs finish_interview only as its itv_usr_fk
+role rep runs finish_talk
+role rep runs finish_talk only as its apr_usr_fk
 role rep runs finish_task
+role rep runs finish_view
+role rep runs finish_view only as its avw_usr_fk
 role rep runs hand_in_claim
 role rep runs hand_in_hours
 role rep runs judge_deal
@@ -4301,25 +5101,48 @@ role rep runs later_work only as a member
 role rep runs log_call
 role rep runs lose_deal
 role rep runs move_deal
+role rep runs offer_shift
+role rep runs offer_shift only as its wsh_usr_fk
 role rep runs plan_interview
+role rep runs publish_shift
+role rep runs publish_shift only as its wsh_usr_lead_fk
 role rep runs qualify_lead
+role rep runs reach_goal
+role rep runs refuse_swap
+role rep runs refuse_swap only as its sws_usr_lead_fk
 role rep runs remind_hours
+role rep runs remove_clocking
 role rep runs reopen_deal
+role rep runs reopen_goal
 role rep runs reopen_lead
+role rep runs reopen_talk
+role rep runs reopen_talk only as its apr_usr_fk
 role rep runs reopen_task
 role rep runs return_claim
 role rep runs return_hours
 role rep runs shortlist_applicant
 role rep runs skip_task
+role rep runs start_appraisal
+role rep runs take_shift
+role rep runs take_shift only as a member
+role rep runs take_swap
+role rep runs take_swap only as a member
+role rep runs update_goal
 role rep runs update_personal
 role rep runs win_deal
 role rep runs withdraw_leave
+role rep runs withdraw_swap
+role rep runs withdraw_swap only as its sws_usr_from_fk
+role rep runs write_view
+role rep runs write_view only as its avw_usr_fk
 role rep reads the report pipeline
 role rep reads its own deals
 role sales starts at home
 role sales opens accounts
 role sales opens advances
 role sales opens applicants
+role sales opens appraisal_views
+role sales opens appraisals
 role sales opens articles
 role sales opens assistant
 role sales opens away
@@ -4329,6 +5152,8 @@ role sales opens call
 role sales opens campaigns
 role sales opens canvases
 role sales opens channels
+role sales opens clock
+role sales opens clockings
 role sales opens contacts
 role sales opens conversations
 role sales opens create
@@ -4346,6 +5171,7 @@ role sales opens equipment
 role sales opens expense_claims
 role sales opens families
 role sales opens forecast
+role sales opens goals
 role sales opens home
 role sales opens import
 role sales opens inbox
@@ -4358,7 +5184,6 @@ role sales opens mailboxes
 role sales opens me
 role sales opens meetings
 role sales opens merge
-role sales opens move
 role sales opens openings
 role sales opens opportunities
 role sales opens options
@@ -4372,19 +5197,21 @@ role sales opens picks
 role sales opens price_lists
 role sales opens products
 role sales opens projects
-role sales opens promotions
 role sales opens quotes
 role sales opens recall_notices
 role sales opens recalls
 role sales opens reports
 role sales opens reservations
+role sales opens roster
 role sales opens sales_figures
 role sales opens scan
 role sales opens search
+role sales opens shift_swaps
 role sales opens tasks
 role sales opens teams
 role sales opens territories
 role sales opens timesheets
+role sales opens work_shifts
 role sales reads users
 role sales reads accounts
 role sales creates accounts
@@ -4396,7 +5223,6 @@ role sales reads contacts
 role sales creates contacts
 role sales changes contacts
 role sales merges contacts
-role sales moves contacts with the work around them
 role sales writes notes on contacts
 role sales emails about contacts
 role sales reads opportunities
@@ -4597,7 +5423,6 @@ role sales reads options
 role sales reads option_values with options
 role sales reads families
 role sales reads packings
-role sales reads promotions
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
@@ -4650,37 +5475,73 @@ role sales reads mailboxes not in private groups of others
 role sales changes mailboxes
 role sales reads mailbox_members not in private groups of others
 role sales reads conversations not in private groups of others
+role sales reads clockings near by clk_usr_fk to team
+role sales reads shift_types
+role sales reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role sales creates work_shifts
+role sales changes work_shifts
+role sales reads shift_swaps as a member of its group, not in private groups of others
+role sales reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role sales reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role sales reads goals near by gol_emp_fk to team
+role sales creates goals
+role sales changes goals
 role sales runs accept_quote
+role sales runs accept_swap
+role sales runs accept_swap only as a member
 role sales runs accept_work
 role sales runs accept_work only as a member
+role sales runs add_clocking
 role sales runs approve_advance
 role sales runs approve_claim
 role sales runs approve_hours
 role sales runs approve_leave
+role sales runs approve_swap
+role sales runs approve_swap only as its sws_usr_lead_fk
 role sales runs book_order
 role sales runs call_forecast
+role sales runs cancel_appraisal
+role sales runs cancel_appraisal only as its apr_usr_fk
 role sales runs cancel_claim
 role sales runs cancel_interview
 role sales runs cancel_interview only as its itv_usr_fk
 role sales runs cancel_order
+role sales runs cancel_shift
+role sales runs cancel_shift only as its wsh_usr_lead_fk
 role sales runs cancel_task
+role sales runs clock_in
+role sales runs clock_in only as its emp_usr_fk
+role sales runs clock_out
+role sales runs clock_out only as its clk_usr_fk
 role sales runs complete_task
+role sales runs confirm_appraisal
+role sales runs confirm_appraisal only as its apr_usr_emp_fk
+role sales runs confirm_shift
+role sales runs confirm_shift only as its wsh_usr_fk
 role sales runs contact_lead
 role sales runs convert_lead
+role sales runs correct_clocking
 role sales runs date_order
 role sales runs decline_advance
 role sales runs decline_dealing
 role sales runs decline_leave
 role sales runs decline_quote
+role sales runs decline_swap
+role sales runs decline_swap only as its sws_usr_to_fk
 role sales runs decline_work
 role sales runs decline_work only as a member
+role sales runs drop_goal
 role sales runs drop_lead
 role sales runs end_cycle
 role sales runs end_cycle only as a member
 role sales runs finish_campaign
 role sales runs finish_interview
 role sales runs finish_interview only as its itv_usr_fk
+role sales runs finish_talk
+role sales runs finish_talk only as its apr_usr_fk
 role sales runs finish_task
+role sales runs finish_view
+role sales runs finish_view only as its avw_usr_fk
 role sales runs hand_in_claim
 role sales runs hand_in_hours
 role sales runs hear_member
@@ -4695,16 +5556,27 @@ role sales runs lose_member
 role sales runs meet_member
 role sales runs move_deal
 role sales runs move_order
+role sales runs offer_shift
+role sales runs offer_shift only as its wsh_usr_fk
 role sales runs place_account
 role sales runs place_lead
 role sales runs plan_interview
+role sales runs publish_shift
+role sales runs publish_shift only as its wsh_usr_lead_fk
 role sales runs qualify_lead
+role sales runs reach_goal
 role sales runs reach_member
+role sales runs refuse_swap
+role sales runs refuse_swap only as its sws_usr_lead_fk
 role sales runs remind_hours
+role sales runs remove_clocking
 role sales runs reopen_deal
+role sales runs reopen_goal
 role sales runs reopen_issue
 role sales runs reopen_lead
 role sales runs reopen_order
+role sales runs reopen_talk
+role sales runs reopen_talk only as its apr_usr_fk
 role sales runs reopen_task
 role sales runs reserve_order
 role sales runs return_claim
@@ -4714,14 +5586,24 @@ role sales runs send_quote
 role sales runs settle_notice
 role sales runs shortlist_applicant
 role sales runs skip_task
+role sales runs start_appraisal
 role sales runs start_campaign
 role sales runs start_deal_project
 role sales runs start_order_project
 role sales runs take_dealing
+role sales runs take_shift
+role sales runs take_shift only as a member
+role sales runs take_swap
+role sales runs take_swap only as a member
 role sales runs unreserve_order
+role sales runs update_goal
 role sales runs update_personal
 role sales runs win_deal
 role sales runs withdraw_leave
+role sales runs withdraw_swap
+role sales runs withdraw_swap only as its sws_usr_from_fk
+role sales runs write_view
+role sales runs write_view only as its avw_usr_fk
 role sales reads the report outcomes
 role sales reads the report pipeline
 role sales reads its own deals
@@ -4730,6 +5612,8 @@ role store_manager starts at home
 role store_manager opens accounts
 role store_manager opens advances
 role store_manager opens applicants
+role store_manager opens appraisal_views
+role store_manager opens appraisals
 role store_manager opens articles
 role store_manager opens assistant
 role store_manager opens away
@@ -4739,6 +5623,8 @@ role store_manager opens call
 role store_manager opens canvases
 role store_manager opens cash_moves
 role store_manager opens channels
+role store_manager opens clock
+role store_manager opens clockings
 role store_manager opens conversations
 role store_manager opens create
 role store_manager opens cycles
@@ -4750,6 +5636,7 @@ role store_manager opens employee_tasks
 role store_manager opens employees
 role store_manager opens expense_claims
 role store_manager opens families
+role store_manager opens goals
 role store_manager opens home
 role store_manager opens import
 role store_manager opens inbox
@@ -4768,12 +5655,13 @@ role store_manager opens price_lists
 role store_manager opens prices
 role store_manager opens product_groups
 role store_manager opens products
-role store_manager opens promotions
 role store_manager opens reports
+role store_manager opens roster
 role store_manager opens sale_returns
 role store_manager opens sales
 role store_manager opens scan
 role store_manager opens search
+role store_manager opens shift_swaps
 role store_manager opens shifts
 role store_manager opens stock
 role store_manager opens tasks
@@ -4785,6 +5673,7 @@ role store_manager opens tills
 role store_manager opens timesheets
 role store_manager opens transfers
 role store_manager opens warehouses
+role store_manager opens work_shifts
 role store_manager reads users
 role store_manager reads accounts
 role store_manager never sees acc_remind
@@ -4935,9 +5824,6 @@ role store_manager changes families
 role store_manager reads packings
 role store_manager creates packings
 role store_manager changes packings
-role store_manager reads promotions
-role store_manager creates promotions
-role store_manager changes promotions
 role store_manager reads price_lists
 role store_manager reads prices
 role store_manager reads tenders
@@ -4993,42 +5879,89 @@ role store_manager reads mailboxes not in private groups of others
 role store_manager changes mailboxes
 role store_manager reads mailbox_members not in private groups of others
 role store_manager reads conversations not in private groups of others
+role store_manager reads clockings near by clk_usr_fk to team
+role store_manager reads shift_types
+role store_manager reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role store_manager creates work_shifts
+role store_manager changes work_shifts
+role store_manager reads shift_swaps as a member of its group, not in private groups of others
+role store_manager reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role store_manager reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role store_manager reads goals near by gol_emp_fk to team
+role store_manager creates goals
+role store_manager changes goals
+role store_manager runs accept_swap
+role store_manager runs accept_swap only as a member
 role store_manager runs accept_work
 role store_manager runs accept_work only as a member
 role store_manager runs add_cash
+role store_manager runs add_clocking
 role store_manager runs approve_advance
 role store_manager runs approve_claim
 role store_manager runs approve_hours
 role store_manager runs approve_leave
+role store_manager runs approve_swap
+role store_manager runs approve_swap only as its sws_usr_lead_fk
+role store_manager runs cancel_appraisal
+role store_manager runs cancel_appraisal only as its apr_usr_fk
 role store_manager runs cancel_claim
 role store_manager runs cancel_interview
 role store_manager runs cancel_interview only as its itv_usr_fk
+role store_manager runs cancel_shift
+role store_manager runs cancel_shift only as its wsh_usr_lead_fk
 role store_manager runs cancel_task
 role store_manager runs cancel_transfer
+role store_manager runs clock_in
+role store_manager runs clock_in only as its emp_usr_fk
+role store_manager runs clock_out
+role store_manager runs clock_out only as its clk_usr_fk
 role store_manager runs close_shift
 role store_manager runs complete_task
+role store_manager runs confirm_appraisal
+role store_manager runs confirm_appraisal only as its apr_usr_emp_fk
+role store_manager runs confirm_shift
+role store_manager runs confirm_shift only as its wsh_usr_fk
+role store_manager runs correct_clocking
 role store_manager runs count_stock
 role store_manager runs decline_advance
 role store_manager runs decline_leave
+role store_manager runs decline_swap
+role store_manager runs decline_swap only as its sws_usr_to_fk
 role store_manager runs decline_work
 role store_manager runs decline_work only as a member
 role store_manager runs drop_cash
+role store_manager runs drop_goal
 role store_manager runs drop_sale
 role store_manager runs end_cycle
 role store_manager runs end_cycle only as a member
 role store_manager runs finish_interview
 role store_manager runs finish_interview only as its itv_usr_fk
+role store_manager runs finish_talk
+role store_manager runs finish_talk only as its apr_usr_fk
 role store_manager runs finish_task
+role store_manager runs finish_view
+role store_manager runs finish_view only as its avw_usr_fk
 role store_manager runs hand_in_claim
 role store_manager runs hand_in_hours
 role store_manager runs later_work
 role store_manager runs later_work only as a member
+role store_manager runs offer_shift
+role store_manager runs offer_shift only as its wsh_usr_fk
 role store_manager runs open_till
 role store_manager runs pay_out
 role store_manager runs pay_sale
 role store_manager runs plan_interview
+role store_manager runs publish_shift
+role store_manager runs publish_shift only as its wsh_usr_lead_fk
+role store_manager runs reach_goal
 role store_manager runs receive_transfer
+role store_manager runs refuse_swap
+role store_manager runs refuse_swap only as its sws_usr_lead_fk
 role store_manager runs remind_hours
+role store_manager runs remove_clocking
+role store_manager runs reopen_goal
+role store_manager runs reopen_talk
+role store_manager runs reopen_talk only as its apr_usr_fk
 role store_manager runs reopen_task
 role store_manager runs return_claim
 role store_manager runs return_hours
@@ -5037,8 +5970,18 @@ role store_manager runs send_transfer
 role store_manager runs set_place
 role store_manager runs shortlist_applicant
 role store_manager runs skip_task
+role store_manager runs start_appraisal
+role store_manager runs take_shift
+role store_manager runs take_shift only as a member
+role store_manager runs take_swap
+role store_manager runs take_swap only as a member
+role store_manager runs update_goal
 role store_manager runs update_personal
 role store_manager runs withdraw_leave
+role store_manager runs withdraw_swap
+role store_manager runs withdraw_swap only as its sws_usr_from_fk
+role store_manager runs write_view
+role store_manager runs write_view only as its avw_usr_fk
 role store_manager reads the report stock
 role store_manager reads the report stock_on
 role store_manager reads the report till_sales
@@ -5186,45 +6129,104 @@ role success reads mailboxes not in private groups of others
 role success changes mailboxes
 role success reads mailbox_members not in private groups of others
 role success reads conversations not in private groups of others
+role success reads clockings near by clk_usr_fk to team
+role success reads shift_types
+role success reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role success creates work_shifts
+role success changes work_shifts
+role success reads shift_swaps as a member of its group, not in private groups of others
+role success reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role success reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role success reads goals near by gol_emp_fk to team
+role success creates goals
+role success changes goals
 role success runs accept_handoff
+role success runs accept_swap
+role success runs accept_swap only as a member
 role success runs accept_work
 role success runs accept_work only as a member
+role success runs add_clocking
 role success runs approve_advance
 role success runs approve_claim
 role success runs approve_hours
 role success runs approve_leave
+role success runs approve_swap
+role success runs approve_swap only as its sws_usr_lead_fk
+role success runs cancel_appraisal
+role success runs cancel_appraisal only as its apr_usr_fk
 role success runs cancel_claim
 role success runs cancel_interview
 role success runs cancel_interview only as its itv_usr_fk
+role success runs cancel_shift
+role success runs cancel_shift only as its wsh_usr_lead_fk
 role success runs cancel_task
+role success runs clock_in
+role success runs clock_in only as its emp_usr_fk
+role success runs clock_out
+role success runs clock_out only as its clk_usr_fk
 role success runs complete_task
+role success runs confirm_appraisal
+role success runs confirm_appraisal only as its apr_usr_emp_fk
+role success runs confirm_shift
+role success runs confirm_shift only as its wsh_usr_fk
+role success runs correct_clocking
 role success runs decline_advance
 role success runs decline_leave
+role success runs decline_swap
+role success runs decline_swap only as its sws_usr_to_fk
 role success runs decline_work
 role success runs decline_work only as a member
+role success runs drop_goal
 role success runs end_cycle
 role success runs end_cycle only as a member
 role success runs finish_interview
 role success runs finish_interview only as its itv_usr_fk
+role success runs finish_talk
+role success runs finish_talk only as its apr_usr_fk
 role success runs finish_task
+role success runs finish_view
+role success runs finish_view only as its avw_usr_fk
 role success runs hand_in_claim
 role success runs hand_in_hours
 role success runs later_work
 role success runs later_work only as a member
+role success runs offer_shift
+role success runs offer_shift only as its wsh_usr_fk
 role success runs plan_interview
+role success runs publish_shift
+role success runs publish_shift only as its wsh_usr_lead_fk
+role success runs reach_goal
+role success runs refuse_swap
+role success runs refuse_swap only as its sws_usr_lead_fk
 role success runs remind_hours
+role success runs remove_clocking
+role success runs reopen_goal
+role success runs reopen_talk
+role success runs reopen_talk only as its apr_usr_fk
 role success runs reopen_task
 role success runs return_claim
 role success runs return_hours
 role success runs shortlist_applicant
 role success runs skip_task
+role success runs start_appraisal
+role success runs take_shift
+role success runs take_shift only as a member
+role success runs take_swap
+role success runs take_swap only as a member
+role success runs update_goal
 role success runs update_personal
 role success runs withdraw_leave
+role success runs withdraw_swap
+role success runs withdraw_swap only as its sws_usr_from_fk
+role success runs write_view
+role success runs write_view only as its avw_usr_fk
 role success reads the report renewals
 role support starts at home
 role support opens accounts
 role support opens advances
 role support opens applicants
+role support opens appraisal_views
+role support opens appraisals
 role support opens articles
 role support opens assistant
 role support opens away
@@ -5234,6 +6236,8 @@ role support opens calendars
 role support opens call
 role support opens canvases
 role support opens channels
+role support opens clock
+role support opens clockings
 role support opens contacts
 role support opens conversations
 role support opens create
@@ -5247,6 +6251,7 @@ role support opens employee_tasks
 role support opens employees
 role support opens equipment
 role support opens expense_claims
+role support opens goals
 role support opens home
 role support opens import
 role support opens inbox
@@ -5258,7 +6263,6 @@ role support opens mailboxes
 role support opens me
 role support opens meetings
 role support opens merge
-role support opens move
 role support opens openings
 role support opens outsiders
 role support opens payslips
@@ -5266,16 +6270,19 @@ role support opens problems
 role support opens recall_notices
 role support opens recalls
 role support opens reports
+role support opens roster
 role support opens scan
 role support opens schedules
 role support opens search
 role support opens service
 role support opens service_levels
+role support opens shift_swaps
 role support opens tasks
 role support opens teams
 role support opens time
 role support opens timesheet
 role support opens timesheets
+role support opens work_shifts
 role support reads users
 role support reads accounts
 role support never sees acc_taxid
@@ -5300,7 +6307,6 @@ role support reads contacts
 role support creates contacts
 role support changes contacts
 role support merges contacts
-role support moves contacts with the work around them
 role support writes notes on contacts
 role support emails about contacts
 role support reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
@@ -5549,31 +6555,67 @@ role support reads mailboxes not in private groups of others
 role support changes mailboxes
 role support reads mailbox_members not in private groups of others
 role support reads conversations not in private groups of others
+role support reads clockings near by clk_usr_fk to team
+role support reads shift_types
+role support reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role support creates work_shifts
+role support changes work_shifts
+role support reads shift_swaps as a member of its group, not in private groups of others
+role support reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role support reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role support reads goals near by gol_emp_fk to team
+role support creates goals
+role support changes goals
+role support runs accept_swap
+role support runs accept_swap only as a member
 role support runs accept_work
 role support runs accept_work only as a member
+role support runs add_clocking
 role support runs answer_issue
 role support runs approve_advance
 role support runs approve_claim
 role support runs approve_hours
 role support runs approve_leave
+role support runs approve_swap
+role support runs approve_swap only as its sws_usr_lead_fk
 role support runs assign_issue
+role support runs cancel_appraisal
+role support runs cancel_appraisal only as its apr_usr_fk
 role support runs cancel_claim
 role support runs cancel_interview
 role support runs cancel_interview only as its itv_usr_fk
+role support runs cancel_shift
+role support runs cancel_shift only as its wsh_usr_lead_fk
 role support runs cancel_task
+role support runs clock_in
+role support runs clock_in only as its emp_usr_fk
+role support runs clock_out
+role support runs clock_out only as its clk_usr_fk
 role support runs close_issue
 role support runs complete_task
+role support runs confirm_appraisal
+role support runs confirm_appraisal only as its apr_usr_emp_fk
+role support runs confirm_shift
+role support runs confirm_shift only as its wsh_usr_fk
+role support runs correct_clocking
 role support runs decline_advance
 role support runs decline_leave
+role support runs decline_swap
+role support runs decline_swap only as its sws_usr_to_fk
 role support runs decline_work
 role support runs decline_work only as a member
+role support runs drop_goal
 role support runs end_agreement
 role support runs end_cycle
 role support runs end_cycle only as a member
 role support runs escalate_issue
 role support runs finish_interview
 role support runs finish_interview only as its itv_usr_fk
+role support runs finish_talk
+role support runs finish_talk only as its apr_usr_fk
 role support runs finish_task
+role support runs finish_view
+role support runs finish_view only as its avw_usr_fk
 role support runs hand_in_claim
 role support runs hand_in_hours
 role support runs later_work
@@ -5581,11 +6623,22 @@ role support runs later_work only as a member
 role support runs log_issue_time
 role support runs mark_notice_sent
 role support runs merge_issue
+role support runs offer_shift
+role support runs offer_shift only as its wsh_usr_fk
 role support runs open_maintenance
 role support runs plan_interview
+role support runs publish_shift
+role support runs publish_shift only as its wsh_usr_lead_fk
+role support runs reach_goal
+role support runs refuse_swap
+role support runs refuse_swap only as its sws_usr_lead_fk
 role support runs remind_hours
+role support runs remove_clocking
 role support runs renew_agreement
+role support runs reopen_goal
 role support runs reopen_issue
+role support runs reopen_talk
+role support runs reopen_talk only as its apr_usr_fk
 role support runs reopen_task
 role support runs report_problem
 role support runs restore_equipment
@@ -5596,14 +6649,26 @@ role support runs settle_notice
 role support runs shortlist_applicant
 role support runs skip_task
 role support runs solve_issue
+role support runs start_appraisal
 role support runs take_issue
+role support runs take_shift
+role support runs take_shift only as a member
+role support runs take_swap
+role support runs take_swap only as a member
 role support runs unanswer_issue
+role support runs update_goal
 role support runs update_personal
 role support runs withdraw_leave
+role support runs withdraw_swap
+role support runs withdraw_swap only as its sws_usr_from_fk
+role support runs write_view
+role support runs write_view only as its avw_usr_fk
 role team starts at home
 role team opens accounts
 role team opens advances
 role team opens applicants
+role team opens appraisal_views
+role team opens appraisals
 role team opens articles
 role team opens assistant
 role team opens away
@@ -5612,6 +6677,8 @@ role team opens calendar
 role team opens call
 role team opens canvases
 role team opens channels
+role team opens clock
+role team opens clockings
 role team opens conversations
 role team opens create
 role team opens cycles
@@ -5620,6 +6687,7 @@ role team opens documents
 role team opens employee_tasks
 role team opens employees
 role team opens expense_claims
+role team opens goals
 role team opens home
 role team opens inbox
 role team opens initiatives
@@ -5635,12 +6703,15 @@ role team opens payslips
 role team opens projects
 role team opens reports
 role team opens roadmap
+role team opens roster
 role team opens search
+role team opens shift_swaps
 role team opens tasks
 role team opens teams
 role team opens time
 role team opens timesheet
 role team opens timesheets
+role team opens work_shifts
 role team reads users
 role team reads accounts
 role team never sees acc_taxid
@@ -5864,35 +6935,82 @@ role team reads mailboxes not in private groups of others
 role team changes mailboxes
 role team reads mailbox_members not in private groups of others
 role team reads conversations not in private groups of others
+role team reads clockings near by clk_usr_fk to team
+role team reads shift_types
+role team reads work_shifts owned by wsh_usr_lead_fk, as a member of its group in published [{"Field":"wsh_status","Op":"eq","Values":["Published"]}], not in private groups of others
+role team creates work_shifts
+role team changes work_shifts
+role team reads shift_swaps as a member of its group, not in private groups of others
+role team reads appraisals owned by apr_usr_fk, near by apr_emp_fk to team
+role team reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to team, without avw_well avw_better avw_next avw_need of others about the same avw_apr_fk while its own is open, without avw_well avw_better avw_next avw_need of others in open
+role team reads goals near by gol_emp_fk to team
+role team creates goals
+role team changes goals
+role team runs accept_swap
+role team runs accept_swap only as a member
 role team runs accept_work
 role team runs accept_work only as a member
+role team runs add_clocking
 role team runs approve_advance
 role team runs approve_claim
 role team runs approve_hours
 role team runs approve_leave
+role team runs approve_swap
+role team runs approve_swap only as its sws_usr_lead_fk
+role team runs cancel_appraisal
+role team runs cancel_appraisal only as its apr_usr_fk
 role team runs cancel_claim
 role team runs cancel_interview
 role team runs cancel_interview only as its itv_usr_fk
+role team runs cancel_shift
+role team runs cancel_shift only as its wsh_usr_lead_fk
 role team runs cancel_task
+role team runs clock_in
+role team runs clock_in only as its emp_usr_fk
+role team runs clock_out
+role team runs clock_out only as its clk_usr_fk
 role team runs complete_task
+role team runs confirm_appraisal
+role team runs confirm_appraisal only as its apr_usr_emp_fk
+role team runs confirm_shift
+role team runs confirm_shift only as its wsh_usr_fk
+role team runs correct_clocking
 role team runs decline_advance
 role team runs decline_leave
+role team runs decline_swap
+role team runs decline_swap only as its sws_usr_to_fk
 role team runs decline_work
 role team runs decline_work only as a member
+role team runs drop_goal
 role team runs end_cycle
 role team runs end_cycle only as a member
 role team runs finish_interview
 role team runs finish_interview only as its itv_usr_fk
+role team runs finish_talk
+role team runs finish_talk only as its apr_usr_fk
 role team runs finish_task
+role team runs finish_view
+role team runs finish_view only as its avw_usr_fk
 role team runs hand_in_claim
 role team runs hand_in_hours
 role team runs later_work
 role team runs later_work only as a member
 role team runs log_time
+role team runs offer_shift
+role team runs offer_shift only as its wsh_usr_fk
 role team runs plan_interview
+role team runs publish_shift
+role team runs publish_shift only as its wsh_usr_lead_fk
+role team runs reach_goal
 role team runs reach_milestone
+role team runs refuse_swap
+role team runs refuse_swap only as its sws_usr_lead_fk
 role team runs remind_hours
+role team runs remove_clocking
+role team runs reopen_goal
 role team runs reopen_milestone
+role team runs reopen_talk
+role team runs reopen_talk only as its apr_usr_fk
 role team runs reopen_task
 role team runs report_initiative
 role team runs report_project
@@ -5900,8 +7018,18 @@ role team runs return_claim
 role team runs return_hours
 role team runs shortlist_applicant
 role team runs skip_task
+role team runs start_appraisal
+role team runs take_shift
+role team runs take_shift only as a member
+role team runs take_swap
+role team runs take_swap only as a member
+role team runs update_goal
 role team runs update_personal
 role team runs withdraw_leave
+role team runs withdraw_swap
+role team runs withdraw_swap only as its sws_usr_from_fk
+role team runs write_view
+role team runs write_view only as its avw_usr_fk
 action accept_handoff needs tsk_handoff to be "pending"
 action accept_inspection needs ins_status eq Open
 action accept_inspection needs ins_open eq 0
@@ -5911,11 +7039,14 @@ action accept_quote needs quo_status eq Sent
 action accept_quote needs quo_until gte today
 action accept_quote can go without quo_con_accept_fk
 action accept_quote can go without quo_reference
+action accept_swap needs sws_status eq Asked
+action accept_swap needs sws_checked eq true
 action accept_work needs tsk_done eq false
 action accept_work needs tsk_stage eq Triage
 action activate_bom needs bom_status eq Draft Retired
 action activate_project needs prj_status eq Planned On hold
 action add_cash needs shf_status eq Open
+action add_clocking needs tms_status eq Open
 action add_freight needs rcp_goods not 0
 action add_freight can go without lco_bil_fk
 action add_freight can go without lco_amount
@@ -5944,6 +7075,7 @@ action approve_purchase needs another person than pur_usr_fk
 action approve_purchase needs a limit in approval_limits for pur_home
 action approve_run needs pyr_status eq Draft
 action approve_run needs pyr_slips not 0
+action approve_swap needs sws_status eq Taken
 action ask_again needs sqo_status eq Declined
 action ask_again needs sqo_request eq Sent
 action ask_supplier needs rfq_status to be "Sent"
@@ -5966,6 +7098,7 @@ action buy_planned chooses pur_whs_fk from {"Scope":"places","First":true}
 action call_forecast needs qta_usr_fk present
 action call_forecast can go without qta_call
 action call_forecast can go without qta_note
+action cancel_appraisal needs apr_status eq Preparing To confirm
 action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
 action cancel_interview needs itv_status eq Planned
@@ -5980,6 +7113,7 @@ action cancel_purchase needs pur_received eq 0
 action cancel_purchase needs pur_waiting eq 0
 action cancel_run needs pyr_status eq Draft
 action cancel_sent needs rcp_status eq On the way
+action cancel_shift needs wsh_status eq Draft Published
 action cancel_task needs tsk_done eq false
 action cancel_transfer needs trf_status to be "Draft"
 action cancel_work needs wor_status eq Planned Released
@@ -5993,6 +7127,10 @@ action check_product can go without prd_cpl_delivery_fk
 action check_product chooses prd_cpl_delivery_fk from {"Scope":"active"}
 action check_product chooses prd_cpl_receipt_fk from {"Scope":"active"}
 action check_product chooses prd_cpl_work_fk from {"Scope":"active"}
+action clock_in needs emp_clocks eq true
+action clock_in needs emp_here not 0
+action clock_in needs emp_usr_fk present
+action clock_out needs clk_status eq Running
 action close_again needs per_status to be "Open"
 action close_budget needs bdg_status to be "Active"
 action close_employment needs emp_status eq Leaving
@@ -6025,10 +7163,17 @@ action collect_return can go without pay_bnk_fk
 action collect_return chooses pay_bnk_fk from {"First":true}
 action complete_project needs prj_status eq Active On hold
 action complete_task needs tsk_done to be false
+action confirm_appraisal needs apr_status eq To confirm
+action confirm_appraisal can go without apr_reply
+action confirm_shift needs wsh_status eq Published
+action confirm_shift needs wsh_changed eq true
+action confirm_shift needs wsh_date gte today
 action contact_lead needs led_status eq New Contacted
 action contact_lead can go without led_next
 action convert_lead needs led_status eq New Contacted Qualified
 action convert_lead can go without opp_acc_fk
+action correct_clocking needs clk_status not Removed
+action correct_clocking needs clk_sheet eq Open
 action correct_work needs wtm_status eq Done
 action correct_work needs wtm_state eq In progress
 action correct_work can go without wtm_note
@@ -6054,6 +7199,8 @@ action decline_quote needs quo_status to be "Sent"
 action decline_request needs sqo_status eq Asked Answered
 action decline_request needs sqo_request eq Sent
 action decline_request can go without sqo_reason
+action decline_swap needs sws_status eq Asked
+action decline_swap can go without sws_answer
 action decline_work needs tsk_done eq false
 action decline_work needs tsk_stage eq Triage
 action deliver_order needs sor_status eq Released
@@ -6062,6 +7209,7 @@ action deliver_order needs sor_picking eq 0
 action deliver_order can go without dlv_carrier
 action deliver_order can go without dlv_tracking
 action drop_cash needs shf_status eq Open
+action drop_goal needs gol_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
 action drop_lead can go without led_remark
 action drop_sale needs tsl_status to be "Parked"
@@ -6095,8 +7243,15 @@ action finish_job can go without job_bil_fk
 action finish_job chooses job_bil_fk from {"Scope":"posted"}
 action finish_pick needs pck_status eq To pick Picking
 action finish_pick needs pck_picked not 0
+action finish_talk needs apr_status eq Preparing
+action finish_talk can go without apr_result
 action finish_task needs etk_status eq Open
 action finish_task can go without etk_note
+action finish_view needs avw_status eq Open
+action finish_view needs avw_stage eq Preparing
+action finish_view can go without avw_better
+action finish_view can go without avw_next
+action finish_view can go without avw_need
 action finish_work needs wor_status eq Released In progress
 action finish_work can go without out_numbers
 action forget_applicant needs cnd_closed present
@@ -6110,6 +7265,7 @@ action give_notice can go without emp_reason
 action grant_leave needs emp_here not 0
 action hand_in_claim needs exc_status eq Draft
 action hand_in_hours needs tms_status eq Open
+action hand_in_hours needs tms_running eq 0
 action hire_applicant needs jof_status eq Accepted
 action hire_applicant needs jof_emp_fk missing
 action hire_applicant can go without emp_email
@@ -6167,6 +7323,13 @@ action move_order chooses sor_whs_fk from {"Scope":"places","First":true}
 action move_purchase needs pur_status to be "Approved"
 action move_purchase chooses pur_whs_fk from {"Scope":"places","First":true}
 action move_transfer needs trf_status to be "Draft"
+action offer_shift needs wsh_status eq Published
+action offer_shift needs wsh_date gte today
+action offer_shift needs wsh_usr_fk present
+action offer_shift can go without sws_usr_to_fk
+action offer_shift can go without sws_wsh_back_fk
+action offer_shift can go without sws_note
+action offer_shift chooses sws_wsh_back_fk from {"Scope":"planned"}
 action open_maintenance needs eqp_status eq In use
 action open_maintenance needs eqp_every present
 action open_opening needs jop_status eq Draft On hold
@@ -6226,7 +7389,9 @@ action post_landed needs lco_shared not 0
 action prepare_run needs pyr_status eq Draft
 action prepare_run needs pyr_slips eq 0
 action propose_reminder needs acc_remind missing
+action publish_shift needs wsh_status eq Draft
 action qualify_lead needs led_status eq New Contacted
+action reach_goal needs gol_status eq Open
 action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
 action recall_lot needs lot_open eq false
@@ -6263,6 +7428,7 @@ action refund_return needs ret_balance not 0
 action refund_return can go without pay_bnk_fk
 action refund_return can go without pay_got
 action refund_return chooses pay_bnk_fk from {"First":true}
+action refuse_swap needs sws_status eq Taken
 action reject_inspection needs ins_status eq Open
 action reject_inspection can go without prb_numbers
 action reject_inspection can go without prb_text
@@ -6284,12 +7450,15 @@ action remit_return needs txr_balance not 0
 action remit_return can go without pay_bnk_fk
 action remit_return chooses pay_bnk_fk from {"First":true}
 action remove_asset needs ast_status eq Draft
+action remove_clocking needs clk_status not Removed
+action remove_clocking needs clk_sheet eq Open
 action renew_agreement needs eqp_status eq In use
 action renew_agreement needs eqp_svl_fk present
 action reopen_applicant needs cnd_status eq Turned down Withdrew
 action reopen_applicant needs cnd_forgotten eq false
 action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
+action reopen_goal needs gol_status eq Reached Dropped
 action reopen_issue needs iss_status eq Waiting Solved Closed
 action reopen_lead needs led_status eq Dropped
 action reopen_milestone needs mls_reached eq true
@@ -6302,6 +7471,7 @@ action reopen_request needs rfq_status eq Ordered Closed
 action reopen_request needs rfq_remaining not 0
 action reopen_request needs rfq_asked not 0
 action reopen_run needs pyr_status eq Approved
+action reopen_talk needs apr_status eq To confirm
 action reopen_task needs tsk_done eq true
 action repeat_bill needs bil_pur_fk missing
 action repeat_bill needs bil_status not Draft
@@ -6407,6 +7577,10 @@ action spread_bill chooses dfr_lac_fk from {"Scope":"costs"}
 action spread_invoice needs inv_status eq Open Paid
 action spread_invoice needs inv_unspread not 0
 action spread_invoice chooses dfr_lac_fk from {"Scope":"income"}
+action start_appraisal needs emp_here not 0
+action start_appraisal needs emp_usr_fk present
+action start_appraisal needs the manager {"Person":"emp_usr_fk","Also":["people"]}
+action start_appraisal can go without apr_usr_fk
 action start_asset needs ast_status eq Draft
 action start_asset can go without asm_loc_fk
 action start_asset can go without asm_usr_fk
@@ -6438,6 +7612,11 @@ action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
 action take_problem needs prb_status eq Open
+action take_shift needs wsh_status eq Published
+action take_shift needs wsh_date gte today
+action take_shift needs wsh_usr_fk missing
+action take_swap needs sws_status eq Asked
+action take_swap needs sws_checked eq false
 action track_package needs pkg_status to be "Packed"
 action track_package can go without pkg_tracking
 action track_package can go without pkg_weight
@@ -6450,10 +7629,8 @@ action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
-action undo_output needs out_lost eq 0
-action undo_output needs out_billed eq 0
-action undo_scrap needs ind_status eq Posted
-action undo_scrap needs ind_scrapped not 0
+action undo_output needs out_sup_fk missing
+action undo_output needs out_judged eq 0
 action unmatch_line needs bkl_status eq Matched
 action unmatch_line needs bkl_lac_booked_fk missing
 action unpack_package needs pkg_status eq Packed
@@ -6464,6 +7641,8 @@ action unrelease_work needs wor_hours eq 0
 action unrelease_work needs wor_running eq 0
 action unreserve_order needs sor_reserved not 0
 action unreserve_work needs wor_reserved not 0
+action update_goal needs gol_status eq Open
+action update_goal can go without gol_note
 action update_personal can go without prs_address
 action update_personal can go without prs_phone
 action update_personal can go without prs_email
@@ -6508,6 +7687,13 @@ action withdraw_leave needs lea_status eq Asked Approved
 action withdraw_offer needs emp_status eq Joining
 action withdraw_order needs sor_status eq Draft
 action withdraw_order needs sor_con_ordered_fk present
+action withdraw_swap needs sws_status eq Asked Taken
+action write_view needs avw_status eq Open
+action write_view needs avw_stage eq Preparing
+action write_view can go without avw_well
+action write_view can go without avw_better
+action write_view can go without avw_next
+action write_view can go without avw_need
 state adu_status goes from  to Posted
 state adu_status changes only through actions
 state adu_status starts only through a workflow
@@ -6522,6 +7708,19 @@ state adv_status reaches Declined through "decline_advance"
 state adv_status reaches Paid through "pay_advance"
 state adv_status reaches Settled through ["cover_claim","return_advance"]
 state adv_status changes only through actions
+state apr_status goes from  to Preparing
+state apr_status goes from Preparing to To confirm
+state apr_status goes from Preparing to Cancelled
+state apr_status goes from To confirm to Finished
+state apr_status goes from To confirm to Preparing
+state apr_status goes from To confirm to Cancelled
+state apr_status can be edited in Preparing
+state apr_status reaches Cancelled through "cancel_appraisal"
+state apr_status reaches Finished through "confirm_appraisal"
+state apr_status reaches Preparing through "reopen_talk"
+state apr_status reaches To confirm through "finish_talk"
+state apr_status changes only through actions
+state apr_status starts only through a workflow
 state ase_status goes from  to Posted
 state ase_status changes only through actions
 state ase_status starts only through a workflow
@@ -6560,6 +7759,16 @@ state ast_status changes only through actions
 state asv_status goes from  to Posted
 state asv_status changes only through actions
 state asv_status starts only through a workflow
+state avw_status goes from  to Open
+state avw_status goes from Open to Done
+state avw_status can be edited in Open
+state avw_status freezes avw_well
+state avw_status freezes avw_better
+state avw_status freezes avw_next
+state avw_status freezes avw_need
+state avw_status reaches Done through "finish_view"
+state avw_status changes only through actions
+state avw_status starts only through a workflow
 state bdg_status goes from  to Draft
 state bdg_status goes from Active to Closed
 state bdg_status goes from Closed to Active
@@ -6613,6 +7822,18 @@ state bom_status freezes bom_bom_before_fk
 state bom_status reaches Active through "activate_bom"
 state bom_status reaches Retired through ["retire_bom","activate_bom"]
 state bom_status changes only through actions
+state clk_status goes from  to Running
+state clk_status goes from  to Done
+state clk_status goes from Done to Removed
+state clk_status goes from Running to Done
+state clk_status goes from Running to Removed
+state clk_status in Done needs clk_from clk_to
+state clk_status can be edited in Running
+state clk_status can be edited in Done
+state clk_status reaches Done through ["clock_out","correct_clocking"]
+state clk_status reaches Removed through "remove_clocking"
+state clk_status changes only through actions
+state clk_status starts only through a workflow
 state cnd_status goes from  to New
 state cnd_status goes from Interview to Offer
 state cnd_status goes from Interview to Turned down
@@ -6720,17 +7941,23 @@ state exc_status reaches Draft through "return_claim"
 state exc_status reaches Handed in through "hand_in_claim"
 state exc_status reaches Paid through ["pay_claim","cover_claim"]
 state exc_status changes only through actions
+state gol_status goes from  to Open
+state gol_status goes from Dropped to Open
+state gol_status goes from Open to Reached
+state gol_status goes from Open to Dropped
+state gol_status goes from Reached to Open
+state gol_status can be edited in Open
+state gol_status reaches Dropped through "drop_goal"
+state gol_status reaches Open through "reopen_goal"
+state gol_status reaches Reached through "reach_goal"
+state gol_status changes only through actions
 state ind_status goes from  to Posted
-state ind_status goes from Posted to Taken back
-state ind_status reaches Taken back through "undo_scrap"
 state ind_status changes only through actions
 state ind_status starts only through a workflow
 state ins_status goes from  to Open
-state ins_status goes from Accepted to Cancelled
 state ins_status goes from Open to Accepted
 state ins_status goes from Open to Rejected
 state ins_status goes from Open to Cancelled
-state ins_status goes from Rejected to Cancelled
 state ins_status can be edited in Open
 state ins_status freezes ins_name
 state ins_status freezes ins_moment
@@ -7281,6 +8508,23 @@ state sqo_status reaches Asked through "ask_again"
 state sqo_status reaches Declined through "decline_request"
 state sqo_status reaches Ordered through "order_offer"
 state sqo_status changes only through actions
+state sws_status goes from  to Asked
+state sws_status goes from Asked to Taken
+state sws_status goes from Asked to Done
+state sws_status goes from Asked to Declined
+state sws_status goes from Asked to Withdrawn
+state sws_status goes from Asked to Lapsed
+state sws_status goes from Taken to Done
+state sws_status goes from Taken to Declined
+state sws_status goes from Taken to Withdrawn
+state sws_status goes from Taken to Lapsed
+state sws_status can be edited in Asked
+state sws_status reaches Declined through ["decline_swap","refuse_swap"]
+state sws_status reaches Done through ["take_swap","approve_swap"]
+state sws_status reaches Taken through "accept_swap"
+state sws_status reaches Withdrawn through "withdraw_swap"
+state sws_status changes only through actions
+state sws_status starts only through a workflow
 state tim_invoiced can be edited in Cancelled
 state tim_invoiced can be edited in Void
 state tim_invoiced freezes tim_date
@@ -7373,6 +8617,15 @@ state wor_status reaches In progress through ["issue_materials","start_work","lo
 state wor_status reaches Planned through "unrelease_work"
 state wor_status reaches Released through "release_work"
 state wor_status changes only through actions
+state wsh_status goes from  to Draft
+state wsh_status goes from Draft to Published
+state wsh_status goes from Draft to Cancelled
+state wsh_status goes from Published to Cancelled
+state wsh_status can be edited in Draft
+state wsh_status can be edited in Published
+state wsh_status reaches Cancelled through "cancel_shift"
+state wsh_status reaches Published through "publish_shift"
+state wsh_status changes only through actions
 state wtm_status goes from  to Running
 state wtm_status goes from  to Done
 state wtm_status goes from Running to Done
@@ -7411,7 +8664,6 @@ portal shows qul_amount
 portal shows qul_discount
 portal shows qul_name
 portal shows qul_price
-portal shows qul_promotion
 portal shows qul_quantity
 portal shows qul_unit
 portal prints quotes
@@ -7433,7 +8685,6 @@ portal shows sol_delivered
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
-portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal prints orders
@@ -7445,7 +8696,6 @@ portal shows sol_amount
 portal shows sol_discount
 portal shows sol_name
 portal shows sol_price
-portal shows sol_promotion
 portal shows sol_quantity
 portal shows sol_unit
 portal runs withdraw_order with null and null
