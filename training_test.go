@@ -199,3 +199,114 @@ func TestCertificateNeeded(t *testing.T) {
 	said := a.perform("log_work", "works", "2", `,"wtm_wop_fk":4,"wtm_date":"2026-12-22","wtm_hours":1,"wtm_good":1,"wtm_rejected":0,"wtm_final":false`, 422)
 	has(t, said, "ou have no valid certificate for Night guard")
 }
+
+// People ask for a place themselves. A manager approves it where the course
+// wants that, and whoever waits longest gets the next place.
+func TestTrainingSignUp(t *testing.T) {
+	apart(t)
+	a := openPeople(t)
+	a.token = "people"
+	plan := func(way string, places int) string {
+		t.Helper()
+		course := a.made("courses", "crs", fmt.Sprintf(`{"crs_name":"Course %s","crs_signup":%q}`, way, way))
+		id := a.made("training_sessions", "tse", fmt.Sprintf(`{"tse_crs_fk":%s,"tse_date":"2027-03-02","tse_usr_fk":5,"tse_places":%d}`, course, places))
+		a.is("as in the course", a.entry("training_sessions", id)["tse_signup"], way)
+		return id
+	}
+	free, asked, closed := plan("Open to everybody", 1), plan("With approval", 1), plan("By invitation", 5)
+	place := func(session string, employee int) string {
+		t.Helper()
+		was := a.token
+		a.token = "people"
+		defer func() { a.token = was }()
+		return fmt.Sprint(a.latestOf("training_people", "tpe_id", map[string]any{"tpe_tse_fk": session, "tpe_emp_fk": employee})["tpe_id"])
+	}
+	state := func(id, want string) {
+		t.Helper()
+		was := a.token
+		a.token = "people"
+		defer func() { a.token = was }()
+		a.is("state", a.entry("training_people", id)["tpe_status"], want)
+	}
+
+	// The first one has the place at once, and the next one waits.
+	a.token = "noah"
+	has(t, a.get("/training_sessions/"+free), "the place is yours at once", "Sign up")
+	a.perform("sign_up", "training_sessions", free, "", 200)
+	noah := place(free, 4)
+	state(noah, "Accepted")
+	if a.inbox().has("signup_news/" + noah) {
+		t.Error("news about what the person just did")
+	}
+	a.perform("sign_up", "training_sessions", free, "", 422)
+	a.unseen("training_sessions", "sign_up", closed, 409)
+	a.token = "sam"
+	has(t, a.get("/training_sessions/"+free), "All places are taken. Sign up for the waiting list")
+	a.perform("sign_up", "training_sessions", free, "", 200)
+	sam := place(free, 3)
+	state(sam, "Waiting")
+	has(t, a.get("/training_people/"+sam), "the first in line")
+	a.token = "maya"
+	a.perform("sign_up", "training_sessions", free, "", 200)
+	maya := place(free, 2)
+	a.unseen("training_people", "withdraw_signup", sam, 403)
+
+	// The place goes to whoever waits longest, who hears of it.
+	a.token = "noah"
+	a.unseen("training_people", "withdraw_signup", sam, 404)
+	a.perform("decline_training", "training_people", noah, `,"tpe_reason":"The books close"`, 200)
+	state(sam, "Accepted")
+	state(maya, "Waiting")
+	a.token = "sam"
+	if !a.inbox().has("signup_news/" + sam) {
+		t.Error("the place that came free is not in the inbox")
+	}
+	a.perform("seen_signup", "training_people", sam, "", 200)
+	if a.inbox().has("signup_news/" + sam) {
+		t.Error("news that was seen comes back")
+	}
+	a.token = "people"
+	x := a.entry("training_sessions", free)
+	a.is("waiting list", x["tse_queue"], 1)
+	a.do("PATCH", "/api/training_sessions/"+free, fmt.Sprintf(`{"tse_version":%v,"tse_places":2}`, x["tse_version"]), 200)
+	state(maya, "Accepted")
+	a.token = "noah"
+	a.perform("rejoin_training", "training_people", noah, "", 200)
+	state(noah, "Waiting")
+
+	// With approval, the manager decides, or personnel, and never the person.
+	a.token = "sam"
+	a.perform("sign_up", "training_sessions", asked, "", 200)
+	sam = place(asked, 3)
+	state(sam, "Asked")
+	a.unseen("training_people", "approve_signup", sam, 403)
+	a.token = "noah"
+	a.unseen("training_people", "approve_signup", sam, 403, 404)
+	a.perform("sign_up", "training_sessions", asked, "", 200)
+	noah = place(asked, 4)
+	a.token = "maya"
+	if box := a.inbox(); !box.has("signups_to_decide/"+sam) || box.has("signups_to_decide/"+noah) {
+		t.Error("the manager has the wrong requests in the inbox")
+	}
+	a.perform("approve_signup", "training_people", sam, "", 200)
+	state(sam, "Accepted")
+	a.token = "people"
+	a.perform("approve_signup", "training_people", noah, "", 200)
+	state(noah, "Waiting")
+	a.token = "maya"
+	a.perform("sign_up", "training_sessions", asked, "", 200)
+	maya = place(asked, 2)
+	a.unseen("training_people", "approve_signup", maya, 403)
+	a.token = "people"
+	a.perform("decline_signup", "training_people", maya, "", 422)
+	a.perform("decline_signup", "training_people", maya, `,"tpe_reason":"Next year"`, 200)
+	a.token = "maya"
+	has(t, a.get("/training_people/"+maya), "Next year")
+	if !a.inbox().has("signup_news/" + maya) {
+		t.Error("the answer is not in the inbox")
+	}
+	a.unseen("training_people", "rejoin_training", maya, 409)
+	// Colleagues do not see who asked or waits.
+	a.token = "sam"
+	lacks(t, a.everywhere("/training_sessions/"+asked, "/training_people", "/api/training_people", "/training_people/"+maya), "Next year", "Maya Chen asks")
+}

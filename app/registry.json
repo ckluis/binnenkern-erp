@@ -35564,6 +35564,18 @@
         "optional": true
       },
       {
+        "name": "crs_signup",
+        "label": "Signing up",
+        "type": "string",
+        "description": "Whether people can ask for a place themselves. With approval, a manager above the person decides, or personnel.",
+        "enum": [
+          "By invitation",
+          "With approval",
+          "Open to everybody"
+        ],
+        "default": "By invitation"
+      },
+      {
         "name": "crs_active",
         "label": "In use",
         "type": "boolean",
@@ -35682,6 +35694,19 @@
         "maximum": 1000
       },
       {
+        "name": "tse_signup",
+        "label": "Signing up",
+        "type": "string",
+        "description": "From the course. People can sign up until the first day.",
+        "enum": [
+          "By invitation",
+          "With approval",
+          "Open to everybody"
+        ],
+        "default": "By invitation",
+        "from": "tse_crs_fk.crs_signup"
+      },
+      {
         "name": "tse_note",
         "label": "Note",
         "type": "string",
@@ -35726,6 +35751,14 @@
         "minimum": 0,
         "formula": "tse_places - tse_taken",
         "refusal": "There is no place left. Raise the number of places, or invite somebody to another session."
+      },
+      {
+        "name": "tse_queue",
+        "label": "On the waiting list",
+        "type": "number",
+        "description": "People who get a place when one comes free.",
+        "minimum": 0,
+        "formula": "sum(tpe_queue)"
       },
       {
         "name": "tse_waiting",
@@ -35830,6 +35863,20 @@
         "optional": true
       },
       {
+        "name": "tpe_signup",
+        "label": "Signing up",
+        "type": "string",
+        "description": "From the session.",
+        "enum": [
+          "By invitation",
+          "With approval",
+          "Open to everybody"
+        ],
+        "follows": "tpe_tse_fk.tse_signup",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "tpe_emp_fk",
         "label": "Employee",
         "type": "integer",
@@ -35855,11 +35902,14 @@
         "name": "tpe_status",
         "label": "Status",
         "type": "string",
-        "description": "What the person answered, and whether they were there.",
+        "description": "Whether the person has a place, and whether they were there.",
         "enum": [
+          "Asked",
+          "Waiting",
           "Invited",
           "Accepted",
           "Not coming",
+          "Declined",
           "Attended",
           "Missed"
         ],
@@ -35869,9 +35919,35 @@
         "name": "tpe_reason",
         "label": "Reason",
         "type": "string",
-        "description": "Why the person cannot come.",
+        "description": "Why the person cannot come, or why there is no approval.",
         "limit": 400,
         "optional": true
+      },
+      {
+        "name": "tpe_since",
+        "label": "Signed up on",
+        "type": "string",
+        "description": "Whoever signed up first gets the next place that comes free.",
+        "limit": 40,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_usr_by_fk",
+        "label": "Decided by",
+        "type": "integer",
+        "description": "Who approved or declined the place.",
+        "key": "decided_by",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_news",
+        "label": "Has news",
+        "type": "boolean",
+        "description": "Yes until the person has seen the answer.",
+        "default": false,
+        "derived": true
       },
       {
         "name": "tpe_result",
@@ -35914,9 +35990,17 @@
         "name": "tpe_seat",
         "label": "Takes a place",
         "type": "number",
-        "description": "1 unless the person declined or did not come.",
+        "description": "1 for somebody who is invited, comes or was there.",
         "minimum": 0,
-        "formula": "1 - is(tpe_status, Not coming) - is(tpe_status, Missed)"
+        "formula": "is(tpe_status, Invited) + is(tpe_status, Accepted) + is(tpe_status, Attended)"
+      },
+      {
+        "name": "tpe_queue",
+        "label": "Waits for a place",
+        "type": "number",
+        "description": "1 for somebody on the waiting list.",
+        "minimum": 0,
+        "formula": "is(tpe_status, Waiting)"
       },
       {
         "name": "tpe_waiting",

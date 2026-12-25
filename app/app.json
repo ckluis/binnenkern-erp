@@ -10350,6 +10350,29 @@
             "Finished"
           ]
         }
+      ],
+      "to_join": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tse_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "tse_signup",
+          "Op": "not",
+          "Values": [
+            "By invitation"
+          ]
+        }
       ]
     },
     "training_people": {
@@ -10415,7 +10438,8 @@
           "Field": "tpe_status",
           "Op": "eq",
           "Values": [
-            "Not coming"
+            "Not coming",
+            "Declined"
           ]
         },
         {
@@ -10451,6 +10475,124 @@
           "Op": "eq",
           "Values": [
             "Passed"
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tpe_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tpe_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "signed_up": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Asked",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "free_to_join": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "tpe_signup",
+          "Op": "eq",
+          "Values": [
+            "Open to everybody"
+          ]
+        }
+      ],
+      "to_rejoin": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Not coming"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tpe_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "tpe_signup",
+          "Op": "not",
+          "Values": [
+            "By invitation"
+          ]
+        }
+      ],
+      "news": [
+        {
+          "Field": "tpe_news",
+          "Op": "eq",
+          "Values": [
+            "true"
           ]
         }
       ]
@@ -17360,6 +17502,99 @@
       "Fields": [
         "tpe_result",
         "crt_until"
+      ]
+    },
+    {
+      "Title": "Sign up for a course",
+      "Terms": [
+        "enrol in a course",
+        "ask for a place in a course",
+        "follow a course"
+      ],
+      "Tool": "act_sign_up",
+      "Answer": "Open Training, choose a session under To join and then Sign up. When all places are taken, you are on the waiting list and get the next place that comes free. You hear it in your inbox.",
+      "Link": "/training_sessions?scope=to_join",
+      "Fields": [
+        "tse_signup",
+        "tse_free"
+      ]
+    },
+    {
+      "Title": "Sign up for the same course once more",
+      "Terms": [
+        "sign up again after you took it back"
+      ],
+      "Tool": "act_rejoin_training",
+      "Answer": "Open your place under Participants and choose Sign up again. You start at the end of the waiting list.",
+      "Link": "/training_people"
+    },
+    {
+      "Title": "Take back your request for a place",
+      "Terms": [
+        "leave the waiting list",
+        "withdraw from a course"
+      ],
+      "Tool": "act_withdraw_signup",
+      "Answer": "Open your place and choose Cancel my sign-up. With a place that you have already, choose I cannot come.",
+      "Link": "/training_people"
+    },
+    {
+      "Title": "Approve a place in a course",
+      "Terms": [
+        "approve a training request",
+        "somebody of my team wants to follow a course"
+      ],
+      "Tool": "act_approve_signup",
+      "Answer": "You find the request in your inbox. Choose Approve, and the person gets a place or waits for one. Managers above the person and personnel do this.",
+      "Link": "/training_people?scope=asked"
+    },
+    {
+      "Title": "Say no to a request for a course",
+      "Terms": [
+        "refuse a place in a course",
+        "reject a training request"
+      ],
+      "Tool": "act_decline_signup",
+      "Answer": "Open the request from your inbox and choose Decline, with a reason. The person reads it.",
+      "Link": "/training_people?scope=asked",
+      "Fields": [
+        "tpe_reason"
+      ]
+    },
+    {
+      "Title": "Give somebody from the waiting list a place",
+      "Terms": [
+        "who is next on the waiting list",
+        "waiting list of a course"
+      ],
+      "Tool": "act_move_up",
+      "Answer": "You do nothing. When somebody cannot come or you raise the number of places, whoever waits longest gets the place and hears it in the inbox.",
+      "Link": "/training_people?scope=waiting",
+      "Fields": [
+        "tse_queue"
+      ]
+    },
+    {
+      "Title": "Take the answer about a course out of the inbox",
+      "Terms": [
+        "I have seen the answer to my request for a course"
+      ],
+      "Tool": "act_seen_signup",
+      "Answer": "Choose Seen in your inbox.",
+      "Link": "/inbox"
+    },
+    {
+      "Title": "Let people sign up themselves",
+      "Terms": [
+        "open a course for everybody",
+        "courses with approval",
+        "who can sign up for a course"
+      ],
+      "Answer": "Choose it on the course: by invitation, with approval of a manager, or open to everybody. A new session takes it over, and each session can differ.",
+      "Link": "/courses",
+      "Fields": [
+        "crs_signup",
+        "tse_signup"
       ]
     }
   ],
@@ -24499,7 +24734,8 @@
         "tpe_reason"
       ],
       "Set": {
-        "tpe_status": "Not coming"
+        "tpe_status": "Not coming",
+        "tpe_news": false
       }
     },
     "invite_again": {
@@ -24508,7 +24744,8 @@
       "Resource": "training_people",
       "Scope": "declined",
       "Set": {
-        "tpe_status": "Invited"
+        "tpe_status": "Invited",
+        "tpe_news": false
       }
     },
     "pass_training": {
@@ -24587,6 +24824,99 @@
       "Scope": "withdrawn",
       "Set": {
         "crt_status": "Valid"
+      }
+    },
+    "sign_up": {
+      "Label": "Sign up",
+      "Description": "Ask for a place. When all places are taken, you are on the waiting list and move up by yourself.",
+      "Resource": "training_sessions",
+      "Scope": "to_join",
+      "Creates": {
+        "Create": "training_people",
+        "Values": {
+          "tpe_tse_fk": "$tse_id",
+          "tpe_emp_fk": "$myself",
+          "tpe_status": "Asked",
+          "tpe_since": "$now"
+        }
+      }
+    },
+    "rejoin_training": {
+      "Label": "Sign up again",
+      "Description": "Ask for a place once more. You start at the end of the waiting list.",
+      "Resource": "training_people",
+      "Scope": "to_rejoin",
+      "Set": {
+        "tpe_status": "Asked",
+        "tpe_since": "$now",
+        "tpe_reason": null,
+        "tpe_usr_by_fk": null
+      }
+    },
+    "withdraw_signup": {
+      "Label": "Cancel my sign-up",
+      "Description": "You do not need the place any more.",
+      "Resource": "training_people",
+      "Scope": "signed_up",
+      "Set": {
+        "tpe_status": "Not coming",
+        "tpe_news": false
+      }
+    },
+    "approve_signup": {
+      "Label": "Approve",
+      "Description": "The person gets a place, or waits until one comes free.",
+      "Resource": "training_people",
+      "Scope": "asked",
+      "Batch": true,
+      "Above": {
+        "Person": "tpe_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "tpe_status": "Waiting",
+        "tpe_usr_by_fk": "$me",
+        "tpe_news": true
+      }
+    },
+    "decline_signup": {
+      "Label": "Decline",
+      "Description": "Say no, and why. The person reads it.",
+      "Resource": "training_people",
+      "Scope": "asked",
+      "Inputs": [
+        "tpe_reason"
+      ],
+      "Above": {
+        "Person": "tpe_emp_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Set": {
+        "tpe_status": "Declined",
+        "tpe_usr_by_fk": "$me",
+        "tpe_news": true
+      }
+    },
+    "move_up": {
+      "Label": "Give the place",
+      "Description": "The app does this for whoever waits longest, as soon as a place comes free.",
+      "Resource": "training_people",
+      "Scope": "waiting",
+      "Set": {
+        "tpe_status": "Accepted"
+      }
+    },
+    "seen_signup": {
+      "Label": "Seen",
+      "Description": "Take it out of your inbox.",
+      "Resource": "training_people",
+      "Scope": "news",
+      "Set": {
+        "tpe_news": false
       }
     }
   },
@@ -27530,7 +27860,14 @@
         "miss_training",
         "redo_result",
         "withdraw_certificate",
-        "restore_certificate"
+        "restore_certificate",
+        "sign_up",
+        "rejoin_training",
+        "withdraw_signup",
+        "seen_signup",
+        "approve_signup",
+        "decline_signup",
+        "move_up"
       ],
       "Create": [
         "employees",
@@ -34514,6 +34851,31 @@
           }
         }
       ]
+    },
+    "sign_up_free": {
+      "Resource": "training_sessions",
+      "On": "sign_up",
+      "Steps": [
+        {
+          "Of": "$new.training_people",
+          "When": "free_to_join",
+          "Set": {
+            "tpe_status": "Waiting"
+          }
+        }
+      ]
+    },
+    "rejoin_training_free": {
+      "Resource": "training_people",
+      "On": "rejoin_training",
+      "Steps": [
+        {
+          "When": "free_to_join",
+          "Set": {
+            "tpe_status": "Waiting"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -36681,6 +37043,48 @@
       "role": "people",
       "expect": "available",
       "tool": "act_restore_certificate"
+    },
+    "sign_up": {
+      "question": "Sign up for a course",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_sign_up"
+    },
+    "rejoin_training": {
+      "question": "Sign up for the same course once more",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_rejoin_training"
+    },
+    "withdraw_signup": {
+      "question": "Take back your request for a place",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_signup"
+    },
+    "approve_signup": {
+      "question": "Approve a place in a course",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_signup"
+    },
+    "decline_signup": {
+      "question": "Say no to a request for a course",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_signup"
+    },
+    "move_up": {
+      "question": "Give somebody from the waiting list a place",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_move_up"
+    },
+    "seen_signup": {
+      "question": "Take the answer about a course out of the inbox",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_seen_signup"
     }
   },
   "Stewards": {
@@ -41585,12 +41989,14 @@
         "crs_name",
         "crs_hours",
         "crs_ctk_fk",
+        "crs_signup",
         "crs_active"
       ],
       "Columns": [
         "crs_name",
         "crs_hours",
         "crs_ctk_fk",
+        "crs_signup",
         "crs_active",
         "crs_about"
       ]
@@ -41600,6 +42006,7 @@
       "State": "tse_status",
       "Views": [
         "coming",
+        "to_join",
         "to_record",
         "finished"
       ],
@@ -41624,12 +42031,14 @@
         "tse_trainer",
         "tse_usr_fk",
         "tse_places",
+        "tse_signup",
         "tse_note"
       ],
       "Unasked": [
         "tse_status"
       ],
       "Actions": [
+        "sign_up",
         "invite_to_session",
         "finish_session",
         "cancel_session"
@@ -41640,6 +42049,8 @@
       "State": "tpe_status",
       "Views": [
         "open",
+        "asked",
+        "waiting",
         "to_record",
         "passed"
       ],
@@ -41652,6 +42063,11 @@
         "tpe_score"
       ],
       "Actions": [
+        "approve_signup",
+        "decline_signup",
+        "rejoin_training",
+        "withdraw_signup",
+        "seen_signup",
         "accept_training",
         "decline_training",
         "pass_training",
@@ -44038,7 +44454,8 @@
       "Resource": "training_people",
       "Allowed": {
         "": [
-          "Invited"
+          "Invited",
+          "Asked"
         ],
         "Invited": [
           "Accepted",
@@ -44052,22 +44469,37 @@
           "Missed"
         ],
         "Not coming": [
-          "Invited"
+          "Invited",
+          "Asked"
         ],
         "Attended": [
           "Accepted"
         ],
         "Missed": [
           "Accepted"
+        ],
+        "Asked": [
+          "Waiting",
+          "Declined",
+          "Not coming"
+        ],
+        "Waiting": [
+          "Accepted",
+          "Not coming"
+        ],
+        "Declined": [
+          "Invited"
         ]
       },
       "Via": {
         "Accepted": [
           "accept_training",
-          "redo_result"
+          "redo_result",
+          "move_up"
         ],
         "Not coming": [
-          "decline_training"
+          "decline_training",
+          "withdraw_signup"
         ],
         "Invited": [
           "invite_again"
@@ -44078,6 +44510,17 @@
         ],
         "Missed": [
           "miss_training"
+        ],
+        "Waiting": [
+          "sign_up",
+          "rejoin_training",
+          "approve_signup"
+        ],
+        "Asked": [
+          "rejoin_training"
+        ],
+        "Declined": [
+          "decline_signup"
         ]
       },
       "ActionOnly": true,
@@ -47942,6 +48385,30 @@
         "Due": "gol_due"
       },
       {
+        "Name": "signups_to_decide",
+        "Label": "Places in a training to approve",
+        "Resource": "training_people",
+        "Scope": "asked",
+        "Actions": [
+          "approve_signup",
+          "decline_signup"
+        ],
+        "Due": "tpe_date",
+        "Detail": "tpe_emp_fk"
+      },
+      {
+        "Name": "signup_news",
+        "Label": "Answers about your trainings",
+        "Resource": "training_people",
+        "Scope": "news",
+        "Actions": [
+          "seen_signup"
+        ],
+        "Owner": "tpe_usr_fk",
+        "Due": "tpe_date",
+        "Detail": "tpe_status"
+      },
+      {
         "Name": "trainings_to_answer",
         "Label": "Invitations to a training",
         "Resource": "training_people",
@@ -51315,7 +51782,13 @@
       "pass_training",
       "fail_training",
       "miss_training",
-      "redo_result"
+      "redo_result",
+      "sign_up",
+      "rejoin_training",
+      "withdraw_signup",
+      "seen_signup",
+      "approve_signup",
+      "decline_signup"
     ],
     "Inside": [
       "tasks",
@@ -51466,6 +51939,18 @@
       "decline_training": {
         "Person": "tpe_usr_fk",
         "Explanation": "This is the invitation of somebody else."
+      },
+      "rejoin_training": {
+        "Person": "tpe_usr_fk",
+        "Explanation": "This is the place of somebody else."
+      },
+      "withdraw_signup": {
+        "Person": "tpe_usr_fk",
+        "Explanation": "This is the place of somebody else."
+      },
+      "seen_signup": {
+        "Person": "tpe_usr_fk",
+        "Explanation": "This is the place of somebody else."
       }
     }
   },
@@ -53267,6 +53752,15 @@
           "Kind": "wtm_ctk_fk"
         }
       }
+    }
+  },
+  "Queues": {
+    "training_people": {
+      "Under": "tpe_tse_fk",
+      "Free": "tse_free",
+      "Do": "move_up",
+      "Since": "tpe_since",
+      "News": "tpe_news"
     }
   }
 }
