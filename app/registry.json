@@ -33865,6 +33865,166 @@
     ]
   },
   {
+    "route": "outside_calendars",
+    "table": "outside_calendar_ocl",
+    "fields": [
+      {
+        "name": "ocl_id",
+        "label": "Outside calendar ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ocl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ocl_usr_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who sees this calendar next to their meetings."
+      },
+      {
+        "name": "ocl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What its person calls it.",
+        "limit": 80
+      },
+      {
+        "name": "ocl_address",
+        "label": "Address",
+        "type": "string",
+        "description": "Where it is read from, encrypted.",
+        "limit": 4000
+      },
+      {
+        "name": "ocl_at",
+        "label": "Read",
+        "type": "string",
+        "description": "When it was first read or last changed, in UTC.",
+        "limit": 40,
+        "optional": true
+      },
+      {
+        "name": "ocl_problem",
+        "label": "Problem",
+        "type": "string",
+        "description": "Why it could not be read the last time.",
+        "limit": 300,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "outside_events",
+    "table": "outside_event_oev",
+    "fields": [
+      {
+        "name": "oev_id",
+        "label": "Outside event ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "oev_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "oev_ocl_fk",
+        "label": "Outside calendar",
+        "type": "integer",
+        "description": "Calendar it was read from."
+      },
+      {
+        "name": "oev_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Tells it apart from the others of its calendar.",
+        "limit": 40
+      },
+      {
+        "name": "oev_title",
+        "label": "Title",
+        "type": "string",
+        "description": "What the other calendar calls it.",
+        "limit": 200
+      },
+      {
+        "name": "oev_place",
+        "label": "Place",
+        "type": "string",
+        "description": "Where it is.",
+        "limit": 300,
+        "optional": true
+      },
+      {
+        "name": "oev_start",
+        "label": "Start",
+        "type": "string",
+        "description": "When it starts, in UTC.",
+        "limit": 20
+      },
+      {
+        "name": "oev_end",
+        "label": "End",
+        "type": "string",
+        "description": "When it ends, in UTC.",
+        "limit": 20
+      },
+      {
+        "name": "oev_zone",
+        "label": "Time zone",
+        "type": "string",
+        "description": "Zone whose clock it follows.",
+        "limit": 64,
+        "optional": true
+      },
+      {
+        "name": "oev_whole",
+        "label": "Whole days",
+        "type": "boolean",
+        "description": "It takes whole days and has no time.",
+        "default": false
+      },
+      {
+        "name": "oev_free",
+        "label": "Leaves the time free",
+        "type": "boolean",
+        "description": "Others can still plan something then.",
+        "default": false
+      },
+      {
+        "name": "oev_repeat",
+        "label": "Repeats",
+        "type": "string",
+        "description": "Rule of a series.",
+        "limit": 200,
+        "optional": true
+      },
+      {
+        "name": "oev_last",
+        "label": "Last end",
+        "type": "string",
+        "description": "When the last one of a series ends, in UTC.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "oev_skip",
+        "label": "Days without it",
+        "type": "string",
+        "description": "Times on which a series does not take place, in UTC.",
+        "limit": 4000,
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "booking_pages",
     "table": "booking_page_bkp",
     "fields": [
