@@ -136,6 +136,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Clock:** people who use it clock in and out, also on a phone, and those hours go to the manager for approval. A time that was forgotten is corrected with a reason, which the manager sees. Only the time is kept, no place and no picture.
 - **Shifts:** the lead of a team plans the week, copies it to the next ones, and publishes it at once. Nobody is planned twice or during their leave, and too little rest is marked. Members take open shifts and swap with each other, with or without the approval of the lead.
 - **Appraisals and goals:** the employee and the manager answer the same questions, and read each other's answers once both are done. They write down what they agreed, the employee replies and confirms, and the goals stay in view all year. Only they, the managers above, personnel and administrators see it.
+- **Clock at the door:** put one tablet at the entrance where several people clock in and out. Personnel set it up with a link that works once, and everybody has a code of their own. The tablet shows names and never the times of others, and it cannot open Fieldwork.
 - **Extra pay:** write your own rules for nights, weekends, public holidays, long days and overtime. They look at the hours on the clock, and an approved week goes to the payslip with them. Overtime next to a monthly salary is paid as well. Try a rule first, and see on each payslip where the extra comes from. The rules in the example company are examples, not law.
 - **Expenses:** claim costs with receipts, or a distance by own car. The manager approves, finance books and pays. An advance covers a claim, and what is left comes back.
 - **Payroll:** a salary or a pay per hour from a day, a pay run per month, and payslips to print or email. People who are paid by the hour get their approved weeks, each of them once. You write the rules for deductions and employer costs yourself and try them first. Finance gets the totals and the journal entry, but no names.
@@ -203,7 +204,7 @@ The main gaps:
 - An agreement that charges for what was used, or raises its price each year.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
 - Correcting a pay run after the wages are paid, and a yearly statement per employee.
-- Training, and a clock at the door for several people.
+- Training.
 - A plan for how busy each person is.
 - A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
