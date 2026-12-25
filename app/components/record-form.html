@@ -33,7 +33,7 @@
     {{else if $opt}}
       <select name="{{.Name}}"><option value="">Not set</option>{{range orderBy (lines "option_values" $opt) "opv_position"}}{{if or .opv_active (same .opv_id $value)}}<option value="{{opv_id}}" {{if same .opv_id $value}}selected{{end}}>{{opv_name}}</option>{{end}}{{end}}</select>
     {{else if $pack}}{{$of := query (iff (eq $route "prices") "prc_prd_fk" "spr_prd_fk")}}{{if eq $route "products"}}{{$of = $.id}}{{else if $.id}}{{$of = index $ (printf "%s_prd_fk" (prefix $route))}}{{end}}
-      <select name="{{.Name}}"><option value="">{{if $of}}{{(record "products" $of).prd_unit}}{{else}}The unit it is counted in{{end}}</option>{{if $of}}{{range orderBy (related "pun_prd_fk" $of) "pun_size"}}{{if or .pun_active (same .pun_id $value)}}<option value="{{pun_id}}" {{if same .pun_id $value}}selected{{end}}>{{pun_name}}, {{plain .pun_size}} in one</option>{{end}}{{end}}{{end}}</select>
+      <select name="{{.Name}}"><option value="">{{if $of}}{{tr (record "products" $of).prd_unit}}{{else}}The unit it is counted in{{end}}</option>{{if $of}}{{range orderBy (related "pun_prd_fk" $of) "pun_size"}}{{if or .pun_active (same .pun_id $value)}}<option value="{{pun_id}}" {{if same .pun_id $value}}selected{{end}}>{{pun_name}}, {{plain .pun_size}} in one</option>{{end}}{{end}}{{end}}</select>
     {{else if .Ref}}
       {{if $usual}}{{template "reference" (reference $route . $value false (label $usual))}}{{else}}{{template "reference" (reference $route . $value (not .Optional))}}{{end}}
     {{else if .Many}}
