@@ -33,7 +33,30 @@
         "enum": [
           "en-US",
           "en-GB",
-          "nl-NL"
+          "nl-NL",
+          "bg-BG",
+          "cs-CZ",
+          "da-DK",
+          "de-DE",
+          "el-GR",
+          "es-ES",
+          "et-EE",
+          "fi-FI",
+          "fr-FR",
+          "hr-HR",
+          "hu-HU",
+          "it-IT",
+          "lt-LT",
+          "lv-LV",
+          "nb-NO",
+          "pl-PL",
+          "pt-PT",
+          "ro-RO",
+          "sk-SK",
+          "sl-SI",
+          "sv-SE",
+          "tr-TR",
+          "uk-UA"
         ],
         "privacy": {
           "class": "internal",
@@ -188,7 +211,30 @@
         "enum": [
           "en-US",
           "en-GB",
-          "nl-NL"
+          "nl-NL",
+          "bg-BG",
+          "cs-CZ",
+          "da-DK",
+          "de-DE",
+          "el-GR",
+          "es-ES",
+          "et-EE",
+          "fi-FI",
+          "fr-FR",
+          "hr-HR",
+          "hu-HU",
+          "it-IT",
+          "lt-LT",
+          "lv-LV",
+          "nb-NO",
+          "pl-PL",
+          "pt-PT",
+          "ro-RO",
+          "sk-SK",
+          "sl-SI",
+          "sv-SE",
+          "tr-TR",
+          "uk-UA"
         ]
       },
       {
@@ -2960,7 +3006,30 @@
         "enum": [
           "en-US",
           "en-GB",
-          "nl-NL"
+          "nl-NL",
+          "bg-BG",
+          "cs-CZ",
+          "da-DK",
+          "de-DE",
+          "el-GR",
+          "es-ES",
+          "et-EE",
+          "fi-FI",
+          "fr-FR",
+          "hr-HR",
+          "hu-HU",
+          "it-IT",
+          "lt-LT",
+          "lv-LV",
+          "nb-NO",
+          "pl-PL",
+          "pt-PT",
+          "ro-RO",
+          "sk-SK",
+          "sl-SI",
+          "sv-SE",
+          "tr-TR",
+          "uk-UA"
         ]
       },
       {
@@ -3224,7 +3293,30 @@
         "enum": [
           "en-US",
           "en-GB",
-          "nl-NL"
+          "nl-NL",
+          "bg-BG",
+          "cs-CZ",
+          "da-DK",
+          "de-DE",
+          "el-GR",
+          "es-ES",
+          "et-EE",
+          "fi-FI",
+          "fr-FR",
+          "hr-HR",
+          "hu-HU",
+          "it-IT",
+          "lt-LT",
+          "lv-LV",
+          "nb-NO",
+          "pl-PL",
+          "pt-PT",
+          "ro-RO",
+          "sk-SK",
+          "sl-SI",
+          "sv-SE",
+          "tr-TR",
+          "uk-UA"
         ]
       }
     ]
@@ -36275,6 +36367,77 @@
         "type": "string",
         "description": "Anything else to know.",
         "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "own_languages",
+    "table": "own_language_oln",
+    "fields": [
+      {
+        "name": "oln_id",
+        "label": "Added language ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "oln_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "oln_locale",
+        "label": "Language",
+        "type": "string",
+        "description": "The language, with the country whose dates and numbers it uses.",
+        "limit": 10
+      },
+      {
+        "name": "oln_on",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Yes once people can choose it."
+      }
+    ]
+  },
+  {
+    "route": "own_texts",
+    "table": "own_text_otx",
+    "fields": [
+      {
+        "name": "otx_id",
+        "label": "Own text ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "otx_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "otx_language",
+        "label": "Language",
+        "type": "string",
+        "description": "The language of the translation, such as nl.",
+        "limit": 3
+      },
+      {
+        "name": "otx_text",
+        "label": "English",
+        "type": "string",
+        "description": "The text as the app has it.",
+        "limit": 4000
+      },
+      {
+        "name": "otx_words",
+        "label": "Translation",
+        "type": "string",
+        "description": "What people read in its place. Empty brings back the translation that came with the app.",
+        "limit": 4000,
         "optional": true
       }
     ]

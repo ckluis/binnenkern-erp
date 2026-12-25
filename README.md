@@ -22,7 +22,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 ## What works today
 
 - **Home and inbox:** each role starts with its own figures and the records that wait for it: an order to release, a purchase to approve, a bill that is due. Do the work from the list, mark an item as read or put it off until a day. It leaves the inbox when the work is done.
-- **English and Dutch:** each person chooses a language in the menu beside their name, and the company has one for everybody else. A customer or supplier can have their own. Their quotations, invoices, emails and portal are in it, whoever sends them. The texts are in [one file](app/languages/nl.json), and a missing one shows in English.
+- **English and Dutch:** each person chooses a language in the menu beside their name, and the company has one for everybody else. A customer or supplier can have their own. Their quotations, invoices, emails and portal are in it, whoever sends them. A missing text shows in English.
+- **Languages and texts:** an administrator adds one of 23 languages, sees what is missing, and translates or corrects it on the page. People read the change at once. Fields, lists and forms of your own can have a name in each language, and English words can be replaced by the ones your company uses. Give a file to a translator as CSV or JSON and bring it back in.
 - **Commands and keys:** press Command K or Ctrl K to run an action on the open record, start a new one or find *INV-9*. J and K move through any list, Enter opens a row, X ticks it, and `?` shows the rest. Type the name of a customer or supplier to find their latest documents.
 - **Leads:** note who asked, what they need and when to follow up. Log a contact, qualify the lead and turn it into a deal. The app makes the account and the contact with it, or uses the ones you have, and warns when you may know the company already. A dropped lead keeps its reason.
 - **CRM:** accounts, contacts, a deal pipeline, tasks and customer success. A deal is lost only with a reason. *Wins & losses* shows the reasons, the competitors and which sources bring in deals.
@@ -210,7 +211,7 @@ The main gaps:
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Changing the lines of a document from a list. Open the document for that.
-- A third language, and a Dutch text that a native speaker has checked. Claude wrote the Dutch. What people type, such as names of products and terms, stays as they typed it.
+- Texts in more languages than English and Dutch, and a Dutch text that a native speaker has checked. Claude wrote the Dutch. An administrator can add and correct both in the app, but nothing is translated by itself, an import cannot be undone in one step, and languages that run from right to left are left out. What people type, such as names of products and terms, stays as they typed it.
 - Books of the first company in a currency other than dollars, money that one of your companies lends to another, and exchange rates that arrive by themselves. You enter the rates.
 - Undoing freight and duty that is part of the value of goods, a formal cash flow statement, and departments on wages and depreciation.
 - Sharing the value of one deal between several people, targets in numbers of deals or in products, and taking a merge apart again.
