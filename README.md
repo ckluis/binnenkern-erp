@@ -104,6 +104,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Using a credit:** what is left on a credit note or a supplier return can pay another open invoice or bill of the same party. The screen lists only the documents that fit and uses as much as fits. Receivables and payables stay equal to the open documents.
 - **Tax codes and returns:** each line has a tax code, taken from the product or the customer. A tax return adds up sales and purchases per code through the last day of a period, lists the entries behind them, and moves the total to *Tax to pay* when you file it. An entry added later goes on the next return.
 - **Tax on purchases:** each line has its own code. Set *Reclaim tax* on a supplier when you get the tax back, and it goes to its own account. Otherwise the tax is part of the cost, in stock as well as in expenses.
+- **Combined tax and reverse charge:** a tax code can be made up of others, such as one for the state and one for the city. Each gets its own amount in the ledger and on the return, to the cent. When a supplier abroad charges no tax, give them a code for tax that you declare yourself. You pay them without it, and it appears on your return.
 - **Returns to a supplier:** credit a receipt in full or line by line, and choose how many units leave the shelf. The credit first lowers the bill. What you had already paid becomes a refund to receive. Goods leave stock at their average cost, and any difference with the credit goes to Stock adjustments.
 - **Inventory:** quantity on hand, moving average cost and stock value for each stocked product, with the movements behind them. A delivery posts its cost of sales, a count corrects the stock, and nothing can be delivered that is not there.
 - **Warehouses:** see each product per warehouse, today or at the end of any day. Orders and purchases name the warehouse they use. A transfer moves goods, which count as in transit until they arrive.
@@ -198,7 +199,7 @@ The main gaps:
 - Counting all assets in one go, sending an asset in use back to its supplier, and a second depreciation plan for tax.
 - Taking back a part of the units that were finished together, overhead costs beyond the rate of a workstation, and moving the operations of one order by hand on the capacity plan.
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
-- More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
+- Undoing a filed tax return.
 - A discount for paying early.
 - Coupons with a code, and a page where suppliers enter their own prices.
 - Sending the statements of many customers at once.

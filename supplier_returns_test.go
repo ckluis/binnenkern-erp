@@ -23,7 +23,7 @@ func (a *suite) payablesAgree() {
 	}
 	due := 0.0
 	for _, x := range bills {
-		if x["bil_status"] == "Draft" {
+		if x["bil_status"] == "Draft" || x["bil_status"] == "Void" {
 			continue
 		}
 		due += x["bil_balance_home"].(float64)

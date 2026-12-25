@@ -10788,6 +10788,33 @@
           ]
         }
       ]
+    },
+    "tax_codes": {
+      "single": [
+        {
+          "Field": "txc_parts",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "txc_rate",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "charged": [
+        {
+          "Field": "txc_due",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -12161,6 +12188,42 @@
       "Fields": [
         "txc_rate",
         "acc_txc_own_fk"
+      ]
+    },
+    {
+      "Title": "More than one tax on a line",
+      "Terms": [
+        "combined tax",
+        "state and city tax",
+        "several tax rates",
+        "two taxes",
+        "compound rate",
+        "tax parts"
+      ],
+      "Answer": "Add a tax code for each tax first, such as one for the state and one for the city. Then add a code that is made up of them. A line has that one code, and each tax gets its own amount in the ledger and on the tax return.",
+      "Link": "/tax_codes",
+      "Fields": [
+        "txc_rate",
+        "txp_rate"
+      ]
+    },
+    {
+      "Title": "Tax you declare yourself",
+      "Terms": [
+        "reverse charge",
+        "self assessed tax",
+        "use tax",
+        "buyer declares the tax",
+        "supplier abroad without tax",
+        "vat from another country"
+      ],
+      "Answer": "Add a tax code with rate 0 and fill in Tax you declare yourself. Choose it under Tax for this supplier. The supplier is paid without tax, and the tax goes on your tax return. Set Reclaim tax to Yes on the supplier when you may also deduct it. For a customer who declares the tax, add a code with rate 0 and a text for the invoice.",
+      "Link": "/tax_codes",
+      "Fields": [
+        "txc_due",
+        "sup_txc_own_fk",
+        "sup_reclaim",
+        "txc_note"
       ]
     },
     {
@@ -19038,7 +19101,8 @@
               "jln_dep_fk": "$jln_dep_fk",
               "jln_prj_fk": "$jln_prj_fk",
               "jln_currency": "$jln_currency",
-              "jln_foreign": "-$jln_foreign"
+              "jln_foreign": "-$jln_foreign",
+              "jln_declared": "$jln_declared"
             }
           }
         ]
@@ -19240,7 +19304,8 @@
               "rtl_numbers": null,
               "rtl_home_before": "$rcl_credited_home",
               "rtl_tax_home_before": "$rcl_credited_tax_home",
-              "rtl_discount": "$rcl_discount"
+              "rtl_discount": "$rcl_discount",
+              "rtl_due_before": "$rcl_credited_due"
             }
           }
         ]
@@ -28629,6 +28694,16 @@
                   "jln_txc_fk": "$ivl_txc_fk",
                   "jln_net": "$ivl_home",
                   "jln_credit": "$ivl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
                 }
               },
               {
@@ -28918,6 +28993,29 @@
                   "jln_txc_fk": "$rcl_txc_fk",
                   "jln_net": "$rcl_claimed",
                   "jln_debit": "$rcl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "receipt_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$rcl_txc_fk",
+                  "jln_net": "$rcl_home",
+                  "jln_credit": "$rcl_declared",
+                  "jln_declared": true
                 }
               },
               {
@@ -29037,6 +29135,16 @@
                   "jln_txc_fk": "$ivl_txc_fk",
                   "jln_net": "-$ivl_home",
                   "jln_debit": "$ivl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
                 }
               },
               {
@@ -29195,6 +29303,16 @@
                   "jln_txc_fk": "$crl_txc_fk",
                   "jln_net": "-$crl_home",
                   "jln_debit": "$crl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
                 }
               },
               {
@@ -29385,6 +29503,29 @@
                   "jln_txc_fk": "$rtl_txc_fk",
                   "jln_net": "-$rtl_claimed",
                   "jln_credit": "$rtl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "-$rtl_home",
+                  "jln_debit": "$rtl_declared",
+                  "jln_declared": true
                 }
               },
               {
@@ -30278,6 +30419,29 @@
                   "jln_txc_fk": "$bll_txc_fk",
                   "jln_net": "$bll_claimed",
                   "jln_debit": "$bll_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "$bll_home",
+                  "jln_credit": "$bll_declared",
+                  "jln_declared": true
                 }
               },
               {
@@ -30349,6 +30513,29 @@
                   "jln_txc_fk": "$bll_txc_fk",
                   "jln_net": "-$bll_claimed",
                   "jln_credit": "$bll_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "-$bll_home",
+                  "jln_debit": "$bll_declared",
+                  "jln_declared": true
                 }
               },
               {
@@ -30854,6 +31041,16 @@
                   "jln_txc_fk": "$ivl_txc_fk",
                   "jln_net": "$ivl_home",
                   "jln_credit": "$ivl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
                 }
               }
             ]
@@ -32798,6 +32995,16 @@
                   "jln_txc_fk": "$exl_txc_fk",
                   "jln_net": "$exl_base",
                   "jln_debit": "$exl_tax"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
                 }
               },
               {
@@ -33308,7 +33515,17 @@
                   "jln_credit": "$tsn_tax"
                 },
                 "Each": "sale_lines",
-                "Merge": true
+                "Merge": true,
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
               },
               {
                 "Into": "posting_lines",
@@ -33384,7 +33601,17 @@
                   "jln_debit": "$trl_tax"
                 },
                 "Each": "sale_return_lines",
-                "Merge": true
+                "Merge": true,
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
               },
               {
                 "Into": "posting_lines",
@@ -34147,6 +34374,42 @@
                   "jln_net": "$bll_claim_step",
                   "jln_debit": "$bll_claim_up",
                   "jln_credit": "$bll_claim_down"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "$bll_net_step",
+                  "jln_credit": "$bll_due_up",
+                  "jln_declared": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "bill_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$bll_txc_fk",
+                  "jln_net": "$bll_net_step",
+                  "jln_debit": "$bll_due_down",
+                  "jln_declared": true
                 }
               },
               {
@@ -34455,6 +34718,29 @@
                   "jln_txc_fk": "$rcl_txc_fk",
                   "jln_net": "$rcl_claimed",
                   "jln_debit": "$rcl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "receipt_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$rcl_txc_fk",
+                  "jln_net": "$rcl_home",
+                  "jln_credit": "$rcl_declared",
+                  "jln_declared": true
                 }
               },
               {
@@ -37766,6 +38052,7 @@
         "bil_tax",
         "bil_more",
         "bil_amount",
+        "bil_due_tax",
         "bil_paid",
         "bil_credited",
         "bil_used",
@@ -38414,7 +38701,23 @@
       "Title": "txc_name",
       "List": [
         "txc_name",
+        "txc_rate",
+        "txc_due"
+      ],
+      "Columns": [
+        "txc_name",
+        "txc_rate",
+        "txc_due",
+        "txc_note"
+      ],
+      "Totals": [
         "txc_rate"
+      ]
+    },
+    "tax_parts": {
+      "Columns": [
+        "txp_txc_part_fk",
+        "txp_rate"
       ]
     },
     "terms": {
@@ -44772,6 +45075,12 @@
       "Position": "tel_position",
       "Minimum": 1
     },
+    "tax_parts": {
+      "Parent": "tax_codes",
+      "Link": "txp_txc_fk",
+      "Position": "txp_position",
+      "Maximum": 10
+    },
     "transfer_lines": {
       "Parent": "transfers",
       "Link": "tfl_trf_fk",
@@ -45551,6 +45860,7 @@
       "terms",
       "term_lines",
       "tax_codes",
+      "tax_parts",
       "rates",
       "customer_groups",
       "promotions",

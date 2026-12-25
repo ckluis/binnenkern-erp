@@ -2220,10 +2220,85 @@
         "name": "txc_rate",
         "label": "Rate %",
         "type": "number",
-        "description": "Percentage added to the amount. Make a new code when a rate changes, so that old documents keep theirs.",
+        "description": "Percentage added to the amount. The sum of its parts when it has any. Make a new code when a rate changes, so that old documents keep theirs.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "yields": "txc_parts"
+      },
+      {
+        "name": "txc_parts",
+        "label": "Rate of its parts",
+        "type": "number",
+        "description": "Sum of the codes this one is made up of.",
+        "formula": "sum(txp_rate)",
+        "quiet": true
+      },
+      {
+        "name": "txc_due",
+        "label": "Tax you declare yourself %",
+        "type": "number",
+        "description": "For purchases where the supplier charges no tax and you declare it, such as from another country. The rate above is then 0.",
         "minimum": 0,
         "maximum": 100,
         "default": 0
+      },
+      {
+        "name": "txc_note",
+        "label": "Text on documents",
+        "type": "string",
+        "description": "Printed under quotations, orders and invoices with this code, such as why no tax is charged.",
+        "limit": 200,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "tax_parts",
+    "table": "tax_code_part_txp",
+    "fields": [
+      {
+        "name": "txp_id",
+        "label": "Part of a tax code ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "txp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "txp_txc_fk",
+        "label": "Tax code",
+        "type": "integer",
+        "description": "The code that this is a part of."
+      },
+      {
+        "name": "txp_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "txp_txc_part_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Another code with a rate of its own, such as the tax of the state. It gets its own amount in the ledger and on the tax return.",
+        "differs": "txp_txc_fk",
+        "fits": "single"
+      },
+      {
+        "name": "txp_rate",
+        "label": "Rate %",
+        "type": "number",
+        "description": "Rate of that code.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "txp_txc_part_fk.txc_rate"
       }
     ]
   },
@@ -3045,6 +3120,13 @@
         "type": "boolean",
         "description": "Whether you get the tax this supplier charges back from the tax office, such as VAT. Tax you cannot reclaim is part of the cost.",
         "default": false
+      },
+      {
+        "name": "sup_txc_own_fk",
+        "label": "Tax for this supplier",
+        "type": "integer",
+        "description": "Used on every line for this supplier instead of the tax of the product, such as when you declare the tax yourself. Leave it empty for most suppliers.",
+        "optional": true
       },
       {
         "name": "sup_low",
@@ -7721,6 +7803,14 @@
         "from": "pur_sup_fk.sup_reclaim"
       },
       {
+        "name": "pur_txc_fk",
+        "label": "Tax for this supplier",
+        "type": "integer",
+        "description": "Used on every line instead of the tax of the product. Copied from the supplier.",
+        "optional": true,
+        "from": "pur_sup_fk.sup_txc_own_fk"
+      },
+      {
         "name": "pur_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -8055,7 +8145,7 @@
             "txc_name": "{txc_rate}% tax"
           }
         },
-        "from": "pul_prd_fk.prd_txc_buy_fk"
+        "from": "pul_pur_fk.pur_txc_fk, pul_prd_fk.prd_txc_buy_fk"
       },
       {
         "name": "pul_rate",
@@ -8067,6 +8157,18 @@
         "default": 0,
         "from": "pul_txc_fk.txc_rate",
         "derived": true
+      },
+      {
+        "name": "pul_due_rate",
+        "label": "Tax you declare %",
+        "type": "number",
+        "description": "Rate that you declare yourself on this line, because the supplier charges no tax.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "pul_txc_fk.txc_due",
+        "quiet": true
       },
       {
         "name": "pul_lac_fk",
@@ -8133,6 +8235,16 @@
         "minimum": 0
       },
       {
+        "name": "pul_declared",
+        "label": "Tax you declare",
+        "type": "number",
+        "description": "Tax that the supplier does not charge and you declare yourself.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pul_home * pul_due_rate / 100",
+        "quiet": true
+      },
+      {
         "name": "pul_received",
         "label": "Received",
         "type": "number",
@@ -8188,7 +8300,7 @@
         "label": "Cost to come",
         "type": "number",
         "description": "What will be booked as a cost when the rest arrives.",
-        "formula": "(pul_home + pul_tax_home * (1 - pul_reclaim)) * ratio(pul_remaining, pul_quantity) * (1 - pul_stocked)",
+        "formula": "(pul_home + (pul_tax_home + pul_declared) * (1 - pul_reclaim)) * ratio(pul_remaining, pul_quantity) * (1 - pul_stocked)",
         "minimum": 0,
         "unit": "USD"
       }
@@ -9421,6 +9533,18 @@
         "default": 0
       },
       {
+        "name": "rcl_due_rate",
+        "label": "Tax you declare %",
+        "type": "number",
+        "description": "Rate that you declare yourself on this line, because the supplier charges no tax.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "rcl_txc_fk.txc_due",
+        "quiet": true
+      },
+      {
         "name": "rcl_reclaim",
         "label": "Reclaim tax",
         "type": "boolean",
@@ -9476,6 +9600,15 @@
         "minimum": 0
       },
       {
+        "name": "rcl_declared",
+        "label": "Tax you declare",
+        "type": "number",
+        "description": "Tax that the supplier does not charge and you declare yourself.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "rcl_home * rcl_due_rate / 100"
+      },
+      {
         "name": "rcl_each_home",
         "label": "Price in the books",
         "type": "number",
@@ -9492,7 +9625,7 @@
         "description": "Tax that is not part of the cost.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rcl_tax_home * rcl_reclaim"
+        "formula": "(rcl_tax_home + rcl_declared) * rcl_reclaim"
       },
       {
         "name": "rcl_claimed",
@@ -9510,7 +9643,7 @@
         "description": "Amount plus the tax that cannot be reclaimed.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rcl_home + rcl_tax_home - rcl_reclaimed"
+        "formula": "rcl_home + rcl_tax_home + rcl_declared - rcl_reclaimed"
       },
       {
         "name": "rcl_taken",
@@ -9624,6 +9757,16 @@
         "unit": "USD",
         "formula": "sum(rtl_tax_home)",
         "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "rcl_credited_due",
+        "label": "Declared tax taken back",
+        "type": "number",
+        "description": "Tax you declared yourself that returns took back.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_declared)",
         "quiet": true
       }
     ]
@@ -10519,6 +10662,18 @@
         "default": 0
       },
       {
+        "name": "rtl_due_rate",
+        "label": "Tax you declare %",
+        "type": "number",
+        "description": "Rate that you declare yourself on this line, because the supplier charges no tax.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "rtl_txc_fk.txc_due",
+        "quiet": true
+      },
+      {
         "name": "rtl_reclaim",
         "label": "Reclaim tax",
         "type": "boolean",
@@ -10578,6 +10733,16 @@
         "was": "rtl_tax_before"
       },
       {
+        "name": "rtl_due_before",
+        "label": "Declared before",
+        "type": "number",
+        "description": "Tax you declared yourself that earlier returns took back.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true
+      },
+      {
         "name": "rtl_amount",
         "label": "Amount",
         "type": "number",
@@ -10616,13 +10781,22 @@
         "minimum": 0
       },
       {
+        "name": "rtl_declared",
+        "label": "Tax you no longer declare",
+        "type": "number",
+        "description": "Tax that you declared yourself and take back.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "(rtl_home_before + rtl_home) * rtl_due_rate / 100 - rtl_due_before"
+      },
+      {
         "name": "rtl_reclaimed",
         "label": "Tax no longer reclaimed",
         "type": "number",
         "description": "The part of the tax that was reclaimed.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rtl_tax_home * rtl_reclaim"
+        "formula": "(rtl_tax_home + rtl_declared) * rtl_reclaim"
       },
       {
         "name": "rtl_claimed",
@@ -10640,7 +10814,7 @@
         "description": "Credit that lowers a cost.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "rtl_home + rtl_tax_home - rtl_reclaimed"
+        "formula": "rtl_home + rtl_tax_home + rtl_declared - rtl_reclaimed"
       },
       {
         "name": "rtl_stocked",
@@ -11150,6 +11324,14 @@
         "from": "bil_sup_fk.sup_reclaim"
       },
       {
+        "name": "bil_txc_fk",
+        "label": "Tax for this supplier",
+        "type": "integer",
+        "description": "Used on every line. Copied from the supplier.",
+        "optional": true,
+        "from": "bil_sup_fk.sup_txc_own_fk"
+      },
+      {
         "name": "bil_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -11167,6 +11349,15 @@
         "minimum": 0,
         "formula": "sum(bll_tax)",
         "currencyField": "bil_currency"
+      },
+      {
+        "name": "bil_due_tax",
+        "label": "Tax you declare",
+        "type": "number",
+        "description": "Tax that this supplier does not charge and you declare yourself. It is not part of what you pay them.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(bll_declared)"
       },
       {
         "name": "bil_told",
@@ -11638,7 +11829,8 @@
           "add": {
             "txc_name": "{txc_rate}% tax"
           }
-        }
+        },
+        "from": "bll_bil_fk.bil_txc_fk"
       },
       {
         "name": "bll_rate",
@@ -11650,6 +11842,18 @@
         "default": 0,
         "derived": true,
         "from": "bll_txc_fk.txc_rate"
+      },
+      {
+        "name": "bll_due_rate",
+        "label": "Tax you declare %",
+        "type": "number",
+        "description": "Rate that you declare yourself on this line, because the supplier charges no tax.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "derived": true,
+        "from": "bll_txc_fk.txc_due",
+        "quiet": true
       },
       {
         "name": "bll_lac_fk",
@@ -11698,6 +11902,15 @@
         "minimum": 0
       },
       {
+        "name": "bll_declared",
+        "label": "Tax you declare",
+        "type": "number",
+        "description": "Tax that the supplier does not charge and you declare yourself.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "bll_home * bll_due_rate / 100"
+      },
+      {
         "name": "bll_reclaim",
         "label": "Reclaim tax",
         "type": "boolean",
@@ -11711,7 +11924,7 @@
         "label": "Tax to reclaim",
         "type": "number",
         "description": "Tax that is claimed back.",
-        "formula": "bll_tax_home * bll_reclaim",
+        "formula": "(bll_tax_home + bll_declared) * bll_reclaim",
         "unit": "USD",
         "minimum": 0
       },
@@ -11729,7 +11942,7 @@
         "label": "Cost with tax",
         "type": "number",
         "description": "Amount and the tax that is not claimed back.",
-        "formula": "bll_home + bll_tax_home - bll_reclaimed",
+        "formula": "bll_home + bll_tax_home + bll_declared - bll_reclaimed",
         "unit": "USD",
         "minimum": 0
       },
@@ -11762,13 +11975,43 @@
         }
       },
       {
+        "name": "bll_due_step",
+        "label": "Difference in declared tax",
+        "type": "number",
+        "description": "What the difference changes in the tax you declare yourself.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "bll_net_step * bll_due_rate / 100",
+        "quiet": true
+      },
+      {
+        "name": "bll_due_up",
+        "label": "Declared tax up",
+        "type": "number",
+        "description": "What the difference adds to the tax you declare.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(bll_due_step, 0)",
+        "quiet": true
+      },
+      {
+        "name": "bll_due_down",
+        "label": "Declared tax down",
+        "type": "number",
+        "description": "What the difference takes off the tax you declare.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - bll_due_step, 0)",
+        "quiet": true
+      },
+      {
         "name": "bll_cost_step",
         "label": "Difference in cost",
         "type": "number",
         "description": "Difference with the tax that is not claimed back.",
         "unit": "USD",
         "signed": true,
-        "formula": "bll_net_step + bll_tax_step * (1 - bll_reclaim)"
+        "formula": "bll_net_step + (bll_tax_step + bll_due_step) * (1 - bll_reclaim)"
       },
       {
         "name": "bll_cost_up",
@@ -11804,7 +12047,7 @@
         "description": "What the difference adds to the tax we claim.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "max(bll_tax_step, 0) * bll_reclaim"
+        "formula": "max(bll_tax_step + bll_due_step, 0) * bll_reclaim"
       },
       {
         "name": "bll_claim_down",
@@ -11813,7 +12056,7 @@
         "description": "What the difference takes off the tax we claim.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "max(0 - bll_tax_step, 0) * bll_reclaim"
+        "formula": "max(0 - bll_tax_step - bll_due_step, 0) * bll_reclaim"
       },
       {
         "name": "bll_registered",
@@ -11955,6 +12198,14 @@
         "type": "integer",
         "description": "Who sends the bills.",
         "key": "supplier"
+      },
+      {
+        "name": "rbl_txc_fk",
+        "label": "Tax for this supplier",
+        "type": "integer",
+        "description": "Used on every line. Copied from the supplier.",
+        "optional": true,
+        "from": "rbl_sup_fk.sup_txc_own_fk"
       },
       {
         "name": "rbl_dep_fk",
@@ -12237,7 +12488,8 @@
         "label": "Tax",
         "type": "integer",
         "description": "Tax the supplier charges on this line.",
-        "default": 1
+        "default": 1,
+        "from": "rbn_rbl_fk.rbl_txc_fk"
       },
       {
         "name": "rbn_rate",
@@ -15781,6 +16033,14 @@
         "default": 0,
         "unit": "USD",
         "signed": true
+      },
+      {
+        "name": "jln_declared",
+        "label": "Declared by you",
+        "type": "boolean",
+        "description": "Yes for tax on a purchase that the supplier did not charge and you declare yourself.",
+        "default": false,
+        "derived": true
       },
       {
         "name": "jln_settles",
@@ -27608,7 +27868,8 @@
         "label": "Tax in the price",
         "type": "integer",
         "description": "Tax that is usually on the receipt.",
-        "default": 1
+        "default": 1,
+        "fits": "charged"
       },
       {
         "name": "exk_reclaim",
