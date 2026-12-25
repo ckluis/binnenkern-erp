@@ -1,5 +1,6 @@
 {{$feed := feed}}<div popover id="cal-settings" class="actionbox calsettings"><strong>Calendar settings</strong>
 <label>Time zone<select data-zone-choice data-now="{{.zone}}">{{range zones .zone}}<option value="{{.Name}}" {{if .On}}selected{{end}}>{{.Text}}</option>{{end}}</select></label>
+{{if recordings}}<a class="outline" href="/recordings">{{template "icon-record"}}Recordings of calls</a>{{end}}
 <div class="calfeed" data-feeds><h4>In another calendar</h4><p>Add this private address to the calendar on your phone or computer. Whoever has it reads your meetings, so keep it to yourself.{{if $feed.on}} The last one was made {{moment $feed.since}}.{{end}}</p>
 <div data-address hidden><input readonly aria-label="Your private address"><small>Copy it now. It is not shown again.</small></div>
 <div class="choices"><button type="button" class="outline" data-feed="new">{{if $feed.on}}Make a new address{{else}}Make a private address{{end}}</button><button type="button" class="outline" data-feed="off" data-off {{if not $feed.on}}hidden{{end}}>Turn it off</button></div></div>

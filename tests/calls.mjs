@@ -7,7 +7,8 @@
 //   npm install --no-save playwright-core
 //   node tests/calls.mjs /tmp/binnenkern
 //
-// CHROME names another browser than the installed Chrome.
+// CHROME names another browser than the installed Chrome, and SHOTS a directory
+// for pictures of the recording.
 import {chromium} from 'playwright-core'
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -44,6 +45,7 @@ try{
   await c.addInitScript(()=>{const Line=RTCPeerConnection;window.lines=[];window.RTCPeerConnection=class extends Line{constructor(...x){super(...x);lines.push(this)}}})
  }
  const [alex,maya,sam]=pages
+ const shot=(page,name)=>process.env.SHOTS&&page.screenshot({path:join(process.env.SHOTS,name+'.png')})
  const on=(page,what)=>page.waitForSelector(`${what}[aria-pressed=true]`)
  // A picture that moves, and a sound that is heard.
  const sees=async(page,name,kind='camera')=>{
@@ -81,6 +83,10 @@ try{
  if(!await call.isDisabled('footer [data-call-do=screen]'))throw new Error('two people can show a screen')
  await mayas.click('footer [data-call-do=screen]');await call.waitForSelector('.calltiles figure[data-kind=screen]',{state:'detached'})
 
+ step='refuse a recording';await call.click('footer [popovertarget=call-record]');await call.click('[data-call-do=record]')
+ await mayas.click('[data-call-do=allow]');await call.waitForSelector('[data-tape=waits]');await sam.click('[data-call-do=refuse]')
+ await call.waitForSelector('[data-tape=""]');await mayas.waitForSelector('[data-tape=""]')
+
  step='leave';await sam.click('footer [data-call-do=leave]');await sam.waitForSelector('[data-call][data-state=left]')
  await call.waitForSelector('.calltiles figure:has-text("Sam")',{state:'detached'})
 
@@ -91,7 +97,7 @@ try{
  step='end';await call.click('footer [data-call-do=leave]');await mayas.click('footer [data-call-do=leave]')
  await maya.waitForSelector('.callcards section',{state:'detached'})
  step='invite';const soon=n=>new Date(Date.now()+n*60e3).toISOString().slice(0,16)+':00Z'
- const planned=await fetch(`http://localhost:${port}/api/calendar`,{method:'POST',headers:{Authorization:'Bearer '+people[0].secret,'Content-Type':'application/json'},body:JSON.stringify({do:'plan',title:'Plans with a guest',start:soon(5),end:soon(35),online:true,people:[{address:'mina@example.com',name:'Mina'}]})})
+ const planned=await fetch(`http://localhost:${port}/api/calendar`,{method:'POST',headers:{Authorization:'Bearer '+people[0].secret,'Content-Type':'application/json'},body:JSON.stringify({do:'plan',title:'Plans with a guest',start:soon(5),end:soon(35),online:true,people:[{user:2},{address:'mina@example.com',name:'Mina'}]})})
  if(!planned.ok)throw new Error(await planned.text())
  const {id}=await planned.json();let link
  for(let i=0;!link;i++){
@@ -107,10 +113,31 @@ try{
  step='guest rings';await alex.waitForSelector('.callcards a:has-text("Let in")')
  step='guest joins';await call.goto(site+'/call?about=meetings/'+id);await call.waitForSelector('[data-call][data-state=ready]');await call.click('[data-call-do=join]')
  await guest.waitForSelector('[data-call][data-state=in]');await sees(call,'Mina');await hears(call,'Mina')
+ step='record';await call.click('footer [popovertarget=call-record]');await shot(call,'choose');await call.click('[data-call-do=record]')
+ await guest.waitForSelector('[data-tape=asks]');await call.waitForSelector('[data-tape=waits]')
+ await shot(guest,'asked');await guest.click('[data-call-do=allow]');await guest.waitForSelector('[data-tape=on]');await call.waitForSelector('[data-tape=on]')
+ step='come later';await mayas.goto(site+'/call?about=meetings/'+id);await mayas.waitForSelector('[data-call][data-state=ready]');await mayas.click('[data-call-do=join]')
+ await mayas.waitForSelector('[data-tape=ahead]');if(await call.locator('.calltiles figure:has-text("Maya")').count())throw new Error('Maya came in without knowing');await shot(mayas,'ahead')
+ await mayas.click('[data-call-do=join]');await sees(call,'Maya');await mayas.waitForSelector('[data-tape=on]');await shot(call,'on');await shot(guest,'guest')
+ await call.waitForTimeout(9000)
+ step='stop recording';await guest.click('[data-call-do=stop]');await call.waitForSelector('[data-tape=""]')
+ step='play';for(let i=0;;i++){await alex.goto(site+'/recordings');if(await alex.locator('.recordingpage a.related').count())break;if(i>30)throw new Error('there is no recording');await alex.waitForTimeout(500)}
+ await alex.click('.recordingpage a.related');await alex.waitForSelector('video.recordingplay')
+ const tape=await alex.evaluate(async()=>{
+  const v=document.querySelector('video.recordingplay');if(v.readyState<1)await new Promise((y,n)=>{v.onloadedmetadata=y;v.onerror=()=>n(new Error(v.error.message))})
+  const jumped=new Promise(y=>v.onseeked=y);v.currentTime=5;await jumped
+  const raw=await(await fetch(v.src)).arrayBuffer(),sound=await new OfflineAudioContext(1,48000,48000).decodeAudioData(raw)
+  return{long:v.duration,at:v.currentTime,wide:v.videoWidth,sound:sound.duration,loud:Math.max(...sound.getChannelData(0).filter((x,i)=>i%7===0).slice(0,60000))}
+ })
+ console.log('A recording of',tape);if(!(tape.long>7&&tape.long<60&&tape.at>4&&tape.wide===1280&&tape.sound>7))throw new Error('the recording is not right: '+JSON.stringify(tape))
+ if(!process.env.SILENT&&!(tape.loud>.001))throw new Error('nothing is heard in the recording')
+ await shot(alex,'play');await maya.goto(site+'/recordings');if(!await maya.locator('.recordingpage a.related').count())throw new Error('Maya cannot open the recording');await shot(maya,'list')
+ await sam.goto(alex.url());if(await sam.locator('video').count())throw new Error('Sam opens a recording of others')
+ step='delete a recording';await alex.click('[popovertarget=recording-delete]');await alex.click('[data-delete-recording]');await alex.waitForSelector('.recordingpage .empty')
  step='guest leaves';call.on('dialog',d=>d.accept());await call.hover('.calltiles figure[data-guest]');await call.click('.calltiles figure[data-guest] [data-call-do=out]')
  await guest.waitForSelector('[data-call][data-state=over]');await call.waitForSelector('.calltiles figure[data-guest]',{state:'detached'})
  if(errors.length)throw new Error(errors.join('\n'))
- console.log('Calls work: ringing, sound, pictures, a screen, leaving, a restart and a guest on a network that allows only websites')
+ console.log('Calls work: ringing, sound, pictures, a screen, leaving, a restart, a recording and a guest on a network that allows only websites')
 }catch(e){
  console.error('Failed at '+step+': '+e.message+'\n'+errors.join('\n'))
  for(const c of browser.contexts())for(const p of c.pages())console.error(p.url(),await p.evaluate(()=>document.querySelector('[data-call]')?.innerText?.slice(0,400)+' '+document.querySelector('[data-call]')?.dataset.state).catch(()=>''),await p.evaluate(async()=>{const o=[];for(const l of window.lines||[])for(const x of (await l.getStats()).values())if((x.kind==='audio'&&(x.type==='media-source'||/^(in|out)bound-rtp$/.test(x.type)&&(x.packetsReceived||x.packetsSent)))||x.type==='media-playout')o.push([x.type,x.audioLevel,x.totalAudioEnergy,x.packetsSent||x.packetsReceived,x.totalSamplesDuration]);return JSON.stringify(o)}).catch(e=>e.message))

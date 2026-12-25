@@ -32550,6 +32550,117 @@
     ]
   },
   {
+    "route": "call_recordings",
+    "table": "call_crc",
+    "fields": [
+      {
+        "name": "crc_id",
+        "label": "Recording ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "crc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "crc_about",
+        "label": "Where",
+        "type": "string",
+        "description": "Channel, direct message or meeting of the call.",
+        "any": true
+      },
+      {
+        "name": "crc_usr_fk",
+        "label": "Recorded by",
+        "type": "integer",
+        "description": "Who recorded the call."
+      },
+      {
+        "name": "crc_at",
+        "label": "Started",
+        "type": "string",
+        "description": "UTC time when the recording began."
+      },
+      {
+        "name": "crc_seconds",
+        "label": "Seconds",
+        "type": "integer",
+        "description": "How long it is. Empty while the call is recorded.",
+        "optional": true
+      },
+      {
+        "name": "crc_picture",
+        "label": "With pictures",
+        "type": "boolean",
+        "description": "Whether cameras and screens are in it."
+      },
+      {
+        "name": "crc_wide",
+        "label": "For everybody there",
+        "type": "boolean",
+        "description": "Whether every colleague who can open the meeting or conversation can open it."
+      },
+      {
+        "name": "crc_people",
+        "label": "People",
+        "type": "string",
+        "description": "Numbers of the colleagues who were in the call.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "crc_names",
+        "label": "Names",
+        "type": "string",
+        "description": "Everybody who is in the recording.",
+        "limit": 1500,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "crc_until",
+        "label": "Kept until",
+        "type": "string",
+        "description": "UTC time when it is deleted."
+      },
+      {
+        "name": "crc_size",
+        "label": "Size",
+        "type": "integer",
+        "description": "Bytes.",
+        "optional": true
+      },
+      {
+        "name": "crc_store",
+        "label": "File",
+        "type": "string",
+        "description": "Name of the encrypted file.",
+        "optional": true,
+        "limit": 40
+      },
+      {
+        "name": "crc_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Opens the encrypted file.",
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "operations"
+        },
+        "limit": 60
+      }
+    ]
+  },
+  {
     "route": "assistant_limits",
     "table": "assistant_limit_asl",
     "fields": [
