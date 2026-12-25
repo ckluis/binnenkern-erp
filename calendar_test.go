@@ -255,7 +255,7 @@ func TestCalendarBooking(t *testing.T) {
 	without(t, page, url.QueryEscape(when), "at="+when)
 	a.token = "maya"
 	seen := a.get("/app/calendar?date=" + when[:10])
-	has(t, seen, "Call with Maya Chen", "Rosa")
+	has(t, seen, "Call with Maya Chen and Rosa")
 	without(t, seen, "<b>Lind", "<script>alert")
 
 	// Only its owner changes a page, and nobody makes one for somebody else.

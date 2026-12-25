@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"encoding/json"
 	"fmt"
 	"os"
 	"strings"
@@ -97,6 +98,22 @@ func TestMailboxes(t *testing.T) {
 	a.change("mailboxes", box, "mbx", `"mbx_usr_fk":null`, 200)
 	a.change("mailboxes", box, "mbx", `"mbx_name":"Mine"`, 403)
 
+	// Taking somebody out first does not lock them out for good.
+	a.token = "admin"
+	in = a.memberOf(5, 5)
+	a.change("mailbox_members", in, "mbm", `"mbm_active":false`, 200)
+	me := a.memberOf(5, 1)
+	a.change("mailbox_members", me, "mbm", `"mbm_active":true`, 200)
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_usr_was_fk":null,"mbx_usr_fk":1`, 200), `"mbx_usr_was_fk":5`)
+	a.change("mailbox_members", in, "mbm", `"mbm_active":true`, 200)
+	a.token = "buyer"
+	has(t, a.get("/app/mailboxes/5"), "Alex Morgan changed who looks after this mailbox: Alex Morgan", "Choose yourself to take it back", `name="mbx_signature"`)
+	a.change("mailboxes", 5, "mbx", `"mbx_signature":"Priya"`, 200)
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_usr_fk":5`, 200), `"mbx_usr_was_fk":null`)
+	a.token = "admin"
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_usr_fk":1`, 403), "passes it on")
+	a.change("mailbox_members", me, "mbm", `"mbm_active":false`, 200)
+
 	// Nobody but an administrator decides which address arrives where.
 	a.token = "sales"
 	a.change("mailboxes", 2, "mbx", `"mbx_signature":"Maya"`, 200)
@@ -149,4 +166,20 @@ func TestMailboxes(t *testing.T) {
 	a.token = "support"
 	without(t, a.get("/app/conversations")+a.get("/app/conversations?view=all"), "Do you deliver to Norway?")
 	a.email(404, "about", "conversations/13", "to", "nils.aker@fjordline.example", "subject", "Hi", "body", "Hi")
+}
+
+// memberOf finds the row that lets a person into a mailbox.
+func (a *suite) memberOf(box, user int) int {
+	a.t.Helper()
+	var rows []map[string]any
+	if e := json.Unmarshal([]byte(a.get("/api/mailbox_members")), &rows); e != nil {
+		a.t.Fatal(e)
+	}
+	for _, x := range rows {
+		if x["mbm_mbx_fk"] == float64(box) && x["mbm_usr_fk"] == float64(user) {
+			return int(x["mbm_id"].(float64))
+		}
+	}
+	a.t.Fatal("not in the mailbox", box, user)
+	return 0
 }

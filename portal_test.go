@@ -141,6 +141,14 @@ func TestCustomerPortal(t *testing.T) {
 		fmt.Sscan(ownID(t, "con", a.do("POST", "/api/contacts", fmt.Sprintf(`{"con_name":%q,"con_email":%q,"con_acc_fk":%d,"con_usr_owner_fk":2}`, name+" Test", login, account), 200)), &contact)
 		staff := &browser{t: t, h: a.h, cookies: map[string]string{}, bearer: token}
 		has(t, staff.do("GET", "/outsiders", 200), "Customer portal", "Public forms", `href="/portal/form/contact"`, `href="/portal/portal.css"`)
+		for path, part := range map[string]string{"/accounts.css": ".ac-card", "/accounts.js": "data-copy"} {
+			w := httptest.NewRecorder()
+			a.h.ServeHTTP(w, httptest.NewRequest("GET", "http://localhost"+path, nil))
+			if w.Code != 200 {
+				t.Fatal(path, w.Code)
+			}
+			has(t, w.Body.String(), part)
+		}
 		invited := staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite")
 		link := portalWays.FindStringSubmatch(invited)
 		if link == nil {

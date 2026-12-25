@@ -27,7 +27,7 @@ strong,b{font-weight:550}
 p,small,h5{color:var(--dim)}small,h5{font-size:12px}h5{margin:26px 10px 7px;font-weight:500}
 b{font-size:11px;background:var(--fill);border-radius:5px;padding:1px 6px;color:var(--dim)}
 #app{display:flex;height:100dvh;overflow:hidden}
-workspace-nav{background:var(--soft);padding:12px 11px 0;display:flex;flex-direction:column;flex:0 0 223px;width:223px;overflow:auto;scroll-padding-bottom:150px;border-right:1px solid var(--rule)}
+workspace-nav{background:var(--soft);padding:12px 11px 0;display:flex;flex-direction:column;flex:0 0 223px;width:223px;overflow:hidden;border-right:1px solid var(--rule)}
 .collapsed workspace-nav{display:none}
 .brand,.find,.account,.viewline,.input,workspace-bar,.heading,.tabs,.tools,.panelbar,.actions,.related,.identity,.taskrow,.metric,.card footer,.board header,.bulk,.stats,.pair,dialog header,dialog footer,.empty{display:flex;align-items:center;gap:9px}
 .brand{font-size:15px;font-weight:650;letter-spacing:-.035em;padding:3px 5px 17px 9px}
@@ -42,7 +42,7 @@ workspace-nav .find{margin-bottom:7px}
 kbd{font:11px -apple-system,Arial;border:1px solid var(--frame);background:var(--page);padding:2px 5px;border-radius:4px;color:var(--dim)}
 .viewline button:first-child{flex:1}
 .viewline .square{opacity:0}.viewline:hover .square,.viewline:focus-within .square{opacity:1}
-workspace-nav footer{margin-top:auto;background:var(--soft);position:sticky;bottom:0;padding:10px 0;border-top:1px solid var(--rule)}
+workspace-nav footer{flex:none;margin-top:auto;padding:10px 0;border-top:1px solid var(--rule)}
 .account{width:100%}.account small{display:block;font-size:11px}
 #center{flex:1;min-width:0;display:flex;flex-direction:column}
 workspace-bar,.panelbar{height:55px;flex:none;padding:0 var(--edge);border-bottom:1px solid var(--rule);font-size:13px}
@@ -169,9 +169,9 @@ dt .square{padding:2px;vertical-align:middle}
 .plainLink{padding:8px 10px;font-size:12px}
 
 /* Native destinations and framework components */
-workspace-nav>a,.pinned>a,.viewline a,.primary,.actions a,.tabs a,.seg a,header>a,.outline{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:6px 9px;white-space:nowrap;color:inherit}
-workspace-nav>a,.pinned>a,.viewline a{min-height:33px;color:var(--quiet);overflow:hidden;text-overflow:ellipsis}
-workspace-nav>a:hover,.pinned>a:hover,.viewline a:hover,.related:hover,.metric:hover,.current{background:var(--press)}
+.menurows>a,.pinned>a,.viewline a,.primary,.actions a,.tabs a,.seg a,header>a,.outline{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:6px 9px;white-space:nowrap;color:inherit}
+.menurows>a,.pinned>a,.viewline a{min-height:33px;color:var(--quiet);overflow:hidden;text-overflow:ellipsis}
+.menurows>a:hover,.pinned>a:hover,.viewline a:hover,.related:hover,.metric:hover,.current{background:var(--press)}
 .viewline a{flex:1}.account{color:inherit;padding:5px 9px}
 .primary{background:linear-gradient(var(--go),var(--go));color:white;box-shadow:0 1px 2px #25205220;font-weight:550}
 .tabs>a{border-radius:0;padding:12px 0;color:var(--dim)}
@@ -206,7 +206,7 @@ details summary{cursor:pointer;color:var(--brand)}
 today-view,forecast-view,guide-view,search-view{display:block}
 @media(max-width:620px){.seg a{padding:3px}.seg svg{display:none}.tabs{font-size:12px}.seg{gap:1px}.panelbody{--edge:16px}}
 .scroll>[select]{display:block}
-workspace-nav>a b{margin-left:auto}
+.menurows>a b{margin-left:auto}
 .heading,.tools,.tabs{flex-shrink:0}
 #app select{max-width:185px}
 .card:hover{text-decoration:none}
@@ -489,7 +489,10 @@ document-bar>a:not(.primary,.outline){color:var(--dim)}document-bar>a:not(.prima
 .boxfoot .spacer{flex:1}
 workspace-nav b:empty{display:none}
 /* Search, home and inbox stay in reach when a long menu scrolls. */
-.pinned{position:sticky;top:-12px;z-index:1;flex:none;display:flex;flex-direction:column;margin-top:-12px;padding:12px 0 4px;background:var(--soft)}
+.pinned{flex:none;display:flex;flex-direction:column;padding:0 0 4px}
+/* The rows scroll between the fixed top and foot, so nothing lies half over a row. */
+.menurows{flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;margin:0 -11px;padding:0 11px}
+@media(max-height:759px),(max-width:899px){workspace-nav{overflow:auto}.menurows{flex:none;overflow:visible}workspace-nav footer{position:static}}
 .outcome{gap:10px 16px}
 @media(max-width:640px){.picking .lines:has([data-leads]) :is(th,td):nth-child(2){display:none}.outcome dd{font-size:13px}}
 /* A role sees the name of a record it cannot open, without the link. */
@@ -866,7 +869,7 @@ form:has([name=pay_bnk_fk] option[data-same]:checked) .got{display:none}
 .sidebyside .whole{font-weight:600;background:var(--soft)}.sidebyside thead a{color:inherit}.sidebyside .ledgername .seg{margin-left:14px}
 
 /* The groups of a long menu */
-workspace-nav h5.group{margin:0;padding:0}workspace-nav h5.group button{display:flex;align-items:center;width:100%;min-height:33px;padding:6px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}workspace-nav h5.group button:hover{background:var(--press)}workspace-nav h5.group button::after{content:"";width:6px;height:6px;margin:0 3px 0 auto;border:solid var(--mark);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);flex:none}workspace-nav h5.group button[aria-expanded=true]::after{transform:rotate(45deg)}workspace-nav h5.group b{display:block;width:6px;height:6px;border-radius:50%;background:var(--go);padding:0;margin:0 0 0 8px;min-width:0}workspace-nav h5.group b[hidden],workspace-nav>a[hidden]{display:none}
+workspace-nav h5.group{margin:0;padding:0}workspace-nav h5.group button{display:flex;align-items:center;width:100%;min-height:33px;padding:6px 9px;border:0;border-radius:6px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}workspace-nav h5.group button:hover{background:var(--press)}workspace-nav h5.group button::after{content:"";width:6px;height:6px;margin:0 3px 0 auto;border:solid var(--mark);border-width:0 1.5px 1.5px 0;transform:rotate(-45deg);flex:none}workspace-nav h5.group button[aria-expanded=true]::after{transform:rotate(45deg)}workspace-nav h5.group b{display:block;width:6px;height:6px;border-radius:50%;background:var(--go);padding:0;margin:0 0 0 8px;min-width:0}workspace-nav h5.group b[hidden],.menurows>a[hidden]{display:none}
 @media(pointer:coarse){workspace-nav h5.group button{min-height:44px}}
 
 /* What companies tell each other */
@@ -1257,3 +1260,7 @@ dialog.calnew{width:min(560px,96vw);height:fit-content;max-height:90dvh;overflow
 .inlineadd{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;margin-top:12px}.inlineadd label{display:grid;gap:4px;flex:1 1 180px;max-width:320px;font-size:12px;color:var(--dim)}.inlineadd input{width:100%}
 .rowacts{text-align:right;white-space:nowrap}.rowacts>*{display:inline-block;vertical-align:top;margin-left:6px}.surely>summary{list-style:none;cursor:pointer}.surely>summary::-webkit-details-marker{display:none}.surely>form{margin-top:8px;max-width:240px;white-space:normal}.surely p{margin:0 0 10px}
 .docstate:is([data-state=Valid],[data-state=Attended]){--dot:#41a885;background:var(--ok-soft);color:var(--ok)}.docstate[data-state=Invited]{--dot:#d98a2b;background:var(--warn-soft);color:var(--warn)}.docstate:is([data-state="Not coming"],[data-state=Missed]){--dot:#9599a6;background:var(--fill);color:var(--dim)}
+
+/* A link in a sentence shows without its color too */
+:is(p,small,.sidelist dd,.reason,.articlestate) a:not([class],:has(svg,small,strong)),td.wide a:not([class],:has(svg,small,strong)),.way small a{text-decoration:underline;text-decoration-color:color-mix(in srgb,currentColor 38%,transparent);text-underline-offset:.18em}
+:is(p,small,.sidelist dd,.reason,.articlestate) a:not([class]):hover{text-decoration-color:currentColor}

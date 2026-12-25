@@ -14,7 +14,7 @@
 {{if may "open" "documents"}}<a href="/documents">{{template "icon-note"}}{{tr "Documents" "Documents"}}</a>{{end}}
 {{if may "open" "canvases"}}<a href="/canvases">{{template "icon-canvas"}}{{tr "Canvases" "Canvases"}}</a>{{end}}
 {{if may "open" "articles"}}<a href="/articles">{{template "icon-book"}}{{tr "Knowledge base" "Knowledge base"}}</a>{{end}}</div>
-{{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast") (may "open" "territories") (may "open" "campaigns")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
+<div class="menurows">{{if or (menuLists "Workspace") (may "open" "leads") (may "open" "opportunities") (may "open" "accounts") (may "open" "contacts") (may "open" "tasks") (may "open" "success") (may "open" "forecast") (may "open" "territories") (may "open" "campaigns")}}<h5>{{tr "Workspace" "Workspace"}}</h5>{{end}}
 {{if may "open" "today"}}<a href="/today">{{template "icon-check"}}{{tr "My day" "My day"}}</a>{{end}}
 {{if may "open" "leads"}}<a href="/leads">{{template "icon-star"}}Leads<b data-region="leads" title="Not contacted yet">{{with tally "leads" "new"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "opportunities"}}<a href="/opportunities">{{template "icon-deals"}}{{tr "Opportunities" "Opportunities"}}</a>{{end}}
@@ -189,6 +189,7 @@
 <div data-saved="views"></div>
 <h5>{{tr "Favorites" "Favorites"}}</h5>
 <div data-saved="pins"></div>
+</div>
 <footer>
 <a class="support" href="/help">{{template "icon-help"}}{{tr "Help" "Help"}}</a>
 <feedback-box></feedback-box>

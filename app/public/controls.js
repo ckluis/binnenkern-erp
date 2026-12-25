@@ -26,7 +26,7 @@
  })
  // A long menu shows the group of this page, and those that somebody opened.
  function groups(){
-  const heads=[...sidebar.querySelectorAll(':scope>h5')].map(head=>{
+  const heads=[...sidebar.querySelectorAll('.menurows>h5')].map(head=>{
    const links=[];for(let x=head.nextElementSibling;x&&x.matches('a');x=x.nextElementSibling)links.push(x)
    return {head,links}
   }).filter(g=>g.links.length)
@@ -111,8 +111,9 @@
  // A long menu opens where the current page is.
  const here=[...sidebar.querySelectorAll('a[href]')].find(a=>!a.search&&(location.pathname===a.pathname||location.pathname.startsWith(a.pathname+'/')))
  if(here){
-  const top=here.offsetTop-sidebar.offsetTop
-  if(top+here.offsetHeight>sidebar.clientHeight-(sidebar.querySelector('footer')?.offsetHeight||0))sidebar.scrollTop=top-sidebar.clientHeight*.6
+  const rows=here.closest('.menurows'),box=rows&&rows.scrollHeight>rows.clientHeight&&getComputedStyle(rows).overflowY!=='visible'?rows:sidebar
+  const top=here.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop
+  if(top+here.offsetHeight>box.clientHeight)box.scrollTop=top-box.clientHeight*.6
  }
  // Entries chosen for one bank line have to add up to it.
  function adds(form){
