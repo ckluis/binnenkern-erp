@@ -17,8 +17,10 @@ import (
 
 // inDatabase leaves every list in PostgreSQL when BK_KEEP is 0, so that the
 // same tests show that both ways give the same answers. BK_SCANS names a file
-// for whoever reads a whole list.
+// for whoever reads a whole list. BK_TWICE set to 1 prepares each save as a
+// server does that waits for another one, and compares it with the real one.
 func inDatabase(o *bk.Options) {
+	o.CheckPrepared = o.CheckPrepared || os.Getenv("BK_TWICE") == "1"
 	if os.Getenv("BK_KEEP") != "0" || o.DatabaseURL == "" {
 		return
 	}
@@ -49,6 +51,11 @@ func apart(t *testing.T) {
 
 func open(t *testing.T, o bk.Options) *suite {
 	t.Helper()
+	a, _ := serve(t, o)
+	return a
+}
+func serve(t *testing.T, o bk.Options) (*suite, *bk.Engine) {
+	t.Helper()
 	inDatabase(&o)
 	a, e := bk.Open(o)
 	if e != nil {
@@ -63,7 +70,7 @@ func open(t *testing.T, o bk.Options) *suite {
 			}
 		}
 	})
-	return &suite{t, a.Handler(), ""}
+	return &suite{t, a.Handler(), ""}, a
 }
 func (a *suite) do(method, path, body string, status int) string {
 	a.t.Helper()

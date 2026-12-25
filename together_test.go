@@ -25,13 +25,20 @@ import (
 // in which it was. Both have to give the same answers and leave the same
 // database.
 
-func TestSavesTogether(t *testing.T) { sameAsOneByOne(t, 1, false) }
+func TestSavesTogether(t *testing.T) { sameAsOneByOne(t, 1, false, false) }
 
 // The connections to PostgreSQL break all the time.
-func TestSavesTogetherWhileItBreaks(t *testing.T) { sameAsOneByOne(t, 1, true) }
+func TestSavesTogetherWhileItBreaks(t *testing.T) { sameAsOneByOne(t, 1, true, false) }
 
 // Two servers save in one database.
-func TestSavesTogetherOnTwoServers(t *testing.T) { sameAsOneByOne(t, 2, false) }
+func TestSavesTogetherOnTwoServers(t *testing.T) { sameAsOneByOne(t, 2, false, false) }
+
+// A server that waits prepares its saves. Each one that is used is decided
+// again, and has to come out the same.
+func TestSavesPreparedOnTwoServers(t *testing.T) { sameAsOneByOne(t, 2, false, true) }
+
+// The same while connections break.
+func TestSavesPreparedWhileItBreaks(t *testing.T) { sameAsOneByOne(t, 3, true, true) }
 
 type savedRequest struct {
 	key, method, path, kind, body string
@@ -40,7 +47,7 @@ type savedRequest struct {
 	revision                      int
 }
 
-func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
+func sameAsOneByOne(t *testing.T, servers int, breaks, check bool) {
 	address := os.Getenv("BK_COMMERCE_DB")
 	if address == "" {
 		t.Skip("needs PostgreSQL")
@@ -62,7 +69,7 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 	// One moment for everybody, so that both runs write the same dates.
 	moment := time.Date(2026, 12, 23, 12, 0, 0, 0, time.UTC)
 	options := func(address string) bk.Options {
-		return bk.Options{SaveApart: os.Getenv("BK_APART") == "1", Now: func() time.Time { return moment }, HoldSchedules: true, Dir: demo(t), DatabaseURL: address, Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "other", User: 2, Role: "admin", Secret: "other"}}}
+		return bk.Options{CheckPrepared: check, SaveApart: os.Getenv("BK_APART") == "1", Now: func() time.Time { return moment }, HoldSchedules: true, Dir: demo(t), DatabaseURL: address, Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "other", User: 2, Role: "admin", Secret: "other"}}}
 	}
 	install := func(o bk.Options) {
 		o.InitDatabase = true
@@ -74,8 +81,10 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 	}
 	install(options(address))
 	var list []*suite
+	var engines []*bk.Engine
 	for range servers {
-		list = append(list, open(t, options(address)))
+		a, engine := serve(t, options(address))
+		list, engines = append(list, a), append(engines, engine)
 	}
 	send := func(a *suite, x savedRequest) (int, string) {
 		r := httptest.NewRequest(x.method, "http://localhost"+x.path, strings.NewReader(x.body))
@@ -172,6 +181,8 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 		x.revision = revisions[fmt.Sprintf("%x", sha256.Sum256([]byte("admin\x00"+x.key)))]
 		answers[x.status]++
 		switch {
+		case strings.Contains(x.answer, "prepared differently"):
+			t.Errorf("%s %s %s: %.2000s", x.method, x.path, x.body, x.answer)
 		case x.status == 200 && x.revision == 0:
 			t.Errorf("%s %s answered that it was saved, and was not: %.200s", x.method, x.path, x.answer)
 		case x.status != 200 && x.revision != 0 && (!breaks || x.status != 503):
@@ -187,6 +198,17 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 	}
 	slices.SortFunc(saved, func(x, y savedRequest) int { return x.revision - y.revision })
 	t.Logf("%d requests, %d saved, answers %v", len(log), len(saved), answers)
+	if servers > 1 {
+		var used, again int64
+		for _, a := range engines {
+			x, y := a.Prepared()
+			used, again = used+x, again+y
+		}
+		t.Logf("%d saves were prepared while another server saved, and %d of those had to be decided again", used+again, again)
+		if used == 0 {
+			t.Error("no save was prepared")
+		}
+	}
 	if len(saved) < len(log)/5 {
 		t.Errorf("only %d of %d were saved", len(saved), len(log))
 	}

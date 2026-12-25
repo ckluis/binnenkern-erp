@@ -68,6 +68,16 @@ func TestSavesPerSecond(t *testing.T) {
 	if code, body := create(); code != 200 {
 		t.Fatal(code, body)
 	}
+	// What is sold differs, so that few people want the same thing at once.
+	var products []int
+	for i := range 200 {
+		_, body := at(0, "POST", "/api/products", fmt.Sprintf(`{"prd_name":"Part %d","prd_code":"PART-%d","prd_price":10}`, i, i))
+		if id := number(body, "prd_id"); id > 0 {
+			products = append(products, id)
+		} else {
+			t.Fatal(body)
+		}
+	}
 	kinds := []struct {
 		name string
 		save func(server, id, version int) (int, string)
@@ -77,6 +87,10 @@ func TestSavesPerSecond(t *testing.T) {
 		}},
 		{"create an order", func(server, id, version int) (int, string) {
 			return at(server, "POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":1,"sol_quantity":2},{"sol_prd_fk":3,"sol_quantity":4}]}`, id))
+		}},
+		{"order anything", func(server, id, version int) (int, string) {
+			n := id*7919 + version*104729
+			return at(server, "POST", "/api/orders", fmt.Sprintf(`{"sor_name":"New","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":%d,"sol_quantity":2},{"sol_prd_fk":%d,"sol_quantity":4}]}`, id, products[n%len(products)], products[n/7%len(products)]))
 		}},
 		{"post an entry", func(server, id, version int) (int, string) {
 			return at(server, "POST", "/api/postings", `{"jrn_name":"Accrual","posting_lines":[{"jln_lac_fk":6000,"jln_debit":5},{"jln_lac_fk":2000,"jln_credit":5}]}`)
