@@ -83,6 +83,20 @@ func TestMailboxes(t *testing.T) {
 	without(t, a.get("/app/conversations/11"), "Your answer", `value="done"`)
 	a.email(403, "about", "conversations/11", "to", "leo.hayes@lumenpower.example", "subject", "Hi", "body", "Hi")
 
+	// Nobody takes the settings away from whoever looks after a mailbox.
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_usr_fk":1`, 403), "passes it on")
+	has(t, a.get("/app/mailboxes/5"), "Priya Nair looks after it")
+	without(t, a.get("/app/mailboxes/5"), `name="mbx_usr_fk"`)
+	a.token = "buyer"
+	has(t, a.get("/app/mailboxes/5"), `name="mbx_usr_fk"`, `name="mbx_signature"`)
+	has(t, a.change("mailboxes", 5, "mbx", `"mbx_usr_fk":2`, 403), "has to be in it")
+	a.token = "admin"
+	box := a.add("mailboxes", `{"mbx_name":"Yard","mbx_address":"yard@fieldwork.example","mbx_usr_fk":5}`)
+	a.token = "buyer"
+	has(t, a.get(fmt.Sprintf("/app/mailboxes/%d", box)), "Priya Nair (you)")
+	a.change("mailboxes", box, "mbx", `"mbx_usr_fk":null`, 200)
+	a.change("mailboxes", box, "mbx", `"mbx_name":"Mine"`, 403)
+
 	// Nobody but an administrator decides which address arrives where.
 	a.token = "sales"
 	a.change("mailboxes", 2, "mbx", `"mbx_signature":"Maya"`, 200)

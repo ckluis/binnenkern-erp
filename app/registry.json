@@ -16516,6 +16516,14 @@
         "type": "string",
         "description": "Automation that wrote it. Without one, a person did.",
         "optional": true
+      },
+      {
+        "name": "msg_pinned",
+        "label": "Pinned in",
+        "type": "string",
+        "description": "Conversation in which somebody pinned it for everybody.",
+        "any": true,
+        "optional": true
       }
     ]
   },
@@ -16683,6 +16691,13 @@
         "type": "boolean",
         "description": "The contents were deleted.",
         "default": false
+      },
+      {
+        "name": "fil_msg_fk",
+        "label": "Sent with",
+        "type": "integer",
+        "description": "Message the file was sent with.",
+        "optional": true
       }
     ]
   },
@@ -33278,9 +33293,8 @@
         "name": "mbx_usr_fk",
         "label": "Looked after by",
         "type": "integer",
-        "description": "Who can change the name, the signature and what colleagues see, next to an administrator.",
-        "optional": true,
-        "default": "$me"
+        "description": "Who can change the name, the signature and what colleagues see, next to an administrator. Somebody in the mailbox, who passes it on themselves.",
+        "optional": true
       }
     ]
   },

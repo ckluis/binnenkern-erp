@@ -1,8 +1,11 @@
 package erp_test
 
 import (
+	"bytes"
 	"encoding/json"
 	"fmt"
+	"io"
+	"mime/multipart"
 	"os"
 	"strings"
 	"testing"
@@ -109,5 +112,57 @@ func TestChannels(t *testing.T) {
 	a.token = "buyer"
 	if page = a.get("/" + room); !strings.Contains(page, "Only for us") {
 		t.Fatal("somebody who was added does not read the channel")
+	}
+}
+
+// Files go with a message, a message can be pinned for everybody, and both stay
+// with the people of the conversation.
+func TestFilesAndPinsInAChat(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales"}}
+	a := open(t, o)
+	send := func(who string, status int, fields map[string]string, files ...string) string {
+		t.Helper()
+		a.token = who
+		var b bytes.Buffer
+		w := multipart.NewWriter(&b)
+		for k, v := range fields {
+			w.WriteField(k, v)
+		}
+		for i := 0; i < len(files); i += 2 {
+			p, _ := w.CreateFormFile("file", files[i])
+			io.WriteString(p, files[i+1])
+		}
+		w.Close()
+		return a.form("/api/discussions", w.FormDataContentType(), &b, status)
+	}
+	send("sales", 200, map[string]string{"about": "channels/1", "text": ""}, "plan.txt", "The plan", "prices.csv", "a,b")
+	page := a.get("/app/channels/1")
+	has(t, page, `class="sentfiles"`, "plan.txt", "Files sent here", "Pin for everybody")
+	var said struct{ Last int }
+	if e := json.Unmarshal([]byte(a.get("/api/discussions?about=channels/1")), &said); e != nil {
+		t.Fatal(e)
+	}
+	a.post("/api/discussions", 200, "do", "pin", "id", fmt.Sprint(said.Last))
+	has(t, a.get("/app/channels/1"), "1 pinned", "Show in place")
+	send("sales", 200, map[string]string{"about": "accounts/6", "text": "The signed order"}, "order.txt", "Signed")
+	has(t, a.get("/app/accounts/6"), "The signed order", "order.txt")
+
+	// A page of a record renews as a whole after somebody wrote there.
+	for _, path := range []string{"accounts/6", "leads/1", "projects/1", "issues/1"} {
+		a.token = "admin"
+		if text := a.get("/app/" + path); strings.Contains(text[strings.Index(text, `id="content"`):], "data-region=") {
+			t.Error(path, "renews only a part of itself")
+		}
 	}
 }
