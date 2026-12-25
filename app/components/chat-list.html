@@ -4,7 +4,7 @@
 <h5>Channels<div class="spacer"></div><button type="button" class="square" popovertarget="new-channel" aria-label="New channel" title="New channel">{{template "icon-add"}}</button></h5>
 {{$any := false}}{{range $rooms}}{{if not (or .direct .archived)}}{{$any = true}}{{template "chat-line" (dict "room" . "here" $here)}}{{end}}{{end}}{{if not $any}}<p class="nil">You are in no channel yet.</p>{{end}}
 <a class="quietlink" href="/channels?browse=1">{{template "icon-search"}}<span>Find a channel</span></a>
-<h5>People<div class="spacer"></div><button type="button" class="square" popovertarget="new-message" aria-label="Write to somebody" title="Write to somebody">{{template "icon-add"}}</button></h5>
+<h5>People<div class="spacer"></div><button type="button" class="square" popovertarget="new-message" data-press="c" aria-label="Write to somebody" title="Write to somebody">{{template "icon-add"}}</button></h5>
 {{range $rooms}}{{if and .direct (or (not (index . "empty")) (same .id $here))}}{{template "chat-line" (dict "room" . "here" $here)}}{{end}}{{end}}</nav>
 <form popover id="new-message" class="actionbox" action="/api/discussions" method="post" data-leave data-said=""><strong>New message</strong><p>One person, or up to eight at once. The same people always find the same conversation.</p>
 <div class="pickpeople" role="group" aria-label="To">{{range orderBy (rows "users") "usr_name"}}{{if not (same .usr_id (principal).User)}}<label class="check"><input type="checkbox" name="to" value="{{.usr_id}}"><i class="avatar a{{.usr_id}}" data-person="{{.usr_id}}">{{initials .usr_name}}</i>{{.usr_name}}</label>{{end}}{{end}}</div>

@@ -191,22 +191,21 @@ The main gaps:
 - A discount for paying early.
 - Promotions such as three for two, coupons, and a page where suppliers enter their own prices.
 - Sending the statements of many customers at once.
-- A portal where customers follow their issues, a question about how satisfied they are, and a return or credit note straight from a warranty issue.
+- Asking customers how satisfied they are, and a return or credit note straight from a warranty issue.
 - An agreement that charges for what was used, or raises its price each year.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
 - Correcting a pay run after the wages are paid, and a yearly statement per employee.
-- Applicants and interviews, appraisals, training, shifts and a clock to start and stop the working day.
+- Appraisals, training, shifts and a clock to start and stop the working day.
 - A plan for how busy each person is.
 - A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
 - Changing the lines of a document from a list. Open the document for that.
 - Words in other languages. A person's region changes dates and numbers, and only a few words of the menu.
-- A form on your website that adds leads or issues.
 - Books of the first company in a currency other than dollars, money that one of your companies lends to another, and exchange rates that arrive by themselves. You enter the rates.
 - Undoing freight and duty that is part of the value of goods, a formal cash flow statement, and departments on wages and depreciation.
 - Sharing the value of one deal between several people, targets in numbers of deals or in products, and taking a merge apart again.
-- Many people saving at once. Changes are saved one at a time, at 2 to 7 ms each. Reading is not the limit: with PostgreSQL, long lists stay in the database and totals per day are kept with every save. On a laptop with 10.8 million records, the server started in 0.4 seconds and screens and reports took 0.03 to 0.2 seconds, the same as with one million. The account of a customer with 50,000 invoices took 0.3 seconds, and a tax return over 800,000 lines 4. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
+- Saving at a very large scale. Saves that arrive together are written in turn, and share one step to the disk where they can. Reading is not the limit: with PostgreSQL, long lists stay in the database and totals per day are kept with every save. On a laptop with 10.8 million records, the server started in 0.4 seconds and screens and reports took 0.03 to 0.2 seconds, the same as with one million. The account of a customer with 50,000 invoices took 0.3 seconds, and a tax return over 800,000 lines 4. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
 
 ## Update it
 
