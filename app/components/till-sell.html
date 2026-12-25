@@ -21,7 +21,7 @@
  <div class="off"><dt><label for="percent">Discount %</label></dt><dd><output data-show="tsl_saved">{{if $sale}}{{exact "tsl_saved" $sale.tsl_saved}}{{end}}</output><input id="percent" name="tsl_percent" type="number" inputmode="decimal" min="0" max="{{plain (record "tills" $shift.shf_til_fk).til_most}}" step="0.01" placeholder="0" value="{{if $sale}}{{if gt $sale.tsl_percent 0.0}}{{plain $sale.tsl_percent}}{{end}}{{end}}"></dd></div>
  <div><dt>Tax</dt><dd data-show="tsl_tax">{{if $sale}}{{exact "tsl_tax" $sale.tsl_tax}}{{end}}</dd></div></dl>
  <div class="ticketdo"><button type="button" class="outline" data-needs="lines" data-show-dialog="parkbox" disabled>Park</button>{{if $sale}}<button type="button" class="outline" data-show-dialog="dropbox">Drop</button>{{else}}<button type="button" class="outline" data-needs="lines" data-empty="/till" disabled>Clear</button>{{end}}
- <button type="button" class="primary pay" data-pay data-needs="lines" data-show-dialog="paybox" disabled><span>Pay</span><strong data-show="tsl_amount" data-total>{{if $sale}}{{exact "tsl_amount" $sale.tsl_amount}}{{end}}</strong></button></div></div>
+ <button type="button" class="primary pay" data-pay data-needs="lines" data-show-dialog="paybox" disabled><span>{{tr "do_pay" "Pay"}}</span><strong data-show="tsl_amount" data-total>{{if $sale}}{{exact "tsl_amount" $sale.tsl_amount}}{{end}}</strong></button></div></div>
 </section>
 <div class="tillphone"><label for="showticket" class="toticket"><span>Items <b data-units>0</b></span><strong data-mirror="tsl_amount"></strong><span class="go">Ticket</span></label><label for="showticket" class="toproducts">{{template "icon-left"}}Products</label></div>
 <dialog id="paybox" class="paybox" aria-label="Payment">
@@ -29,7 +29,7 @@
  <div class="ways">{{range $i, $w := $ways}}<button type="button" class="outline" data-tender="{{tnd_id}}" data-title="{{tnd_name}}" {{if not $i}}data-first{{end}}>{{tnd_name}}</button>{{end}}</div>
  <table data-lines="sale_payments" data-start="0"><tbody></tbody><template>{{template "till-paid" .}}</template></table><input type="hidden" name="sale_payments" value="">
  {{range $ways}}{{if .tnd_drawer}}<div class="notes" data-notes="{{tnd_id}}" data-title="{{tnd_name}}" data-unit="{{print books}}" aria-label="Cash the customer hands over"></div>{{break}}{{end}}{{end}}
- <dl class="paysums"><div class="left"><dt>Still to pay</dt><dd data-due data-show="tsl_due"></dd></div><div class="change"><dt>Change</dt><dd data-show="tsl_change"></dd></div></dl>
+ <dl class="paysums"><div class="left"><dt>Still to pay</dt><dd data-due data-show="tsl_due"></dd></div><div class="change"><dt>Change due</dt><dd data-show="tsl_change"></dd></div></dl>
  <p class="refusal" data-problem role="alert" hidden></p>
  <button class="primary big" name="_then" value="pay_sale" data-finish data-needs="paid" data-next="/till?sale={id}" disabled>Complete the sale</button>
 </dialog>

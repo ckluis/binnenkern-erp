@@ -24,4 +24,4 @@
 <h4 class="sub subhead">Follow-ups<span class="spacer"></span>{{if may "create" "tasks"}}<a data-open href="/create?resource=tasks&amp;tsk_opp_fk={{opp_id}}">{{template "icon-add"}}Task</a>{{end}}</h4>
 {{range related "tsk_opp_fk" .opp_id}}<task-row></task-row>{{else}}<p class="nil">No follow-ups yet.</p>{{end}}
 </section><aside class="docside"><record-side></record-side></aside></div>{{end}}</div>
-{{define "quote-word"}}<span class="docstate" data-state="{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}">{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}</span>{{end}}
+{{define "quote-word"}}<span class="docstate" data-state="{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{.quo_status}}{{end}}">{{if and (eq .quo_status "Sent") (lt .quo_until (today 0))}}Expired{{else}}{{label .quo_status}}{{end}}</span>{{end}}

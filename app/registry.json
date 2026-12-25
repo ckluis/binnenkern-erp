@@ -25,6 +25,23 @@
         }
       },
       {
+        "name": "usr_language",
+        "label": "Language",
+        "type": "string",
+        "description": "Language of the pages and of emails to this person. Without one it is the language of the company.",
+        "optional": true,
+        "enum": [
+          "en-US",
+          "en-GB",
+          "nl-NL"
+        ],
+        "privacy": {
+          "class": "internal",
+          "subject": "employee",
+          "purpose": "operations"
+        }
+      },
+      {
         "key": "version",
         "name": "usr_version",
         "type": "integer",
@@ -161,6 +178,18 @@
         "limit": 40,
         "unique": true,
         "optional": true
+      },
+      {
+        "name": "acc_language",
+        "label": "Language",
+        "type": "string",
+        "description": "Language of documents, emails and the portal for this customer. Without one it is the language of the company.",
+        "optional": true,
+        "enum": [
+          "en-US",
+          "en-GB",
+          "nl-NL"
+        ]
       },
       {
         "name": "acc_ter_usual_fk",
@@ -2923,6 +2952,18 @@
         "optional": true
       },
       {
+        "name": "sup_language",
+        "label": "Language",
+        "type": "string",
+        "description": "Language of purchases, requests and emails for this supplier. Without one it is the language of the company.",
+        "optional": true,
+        "enum": [
+          "en-US",
+          "en-GB",
+          "nl-NL"
+        ]
+      },
+      {
         "name": "sup_ter_usual_fk",
         "label": "Payment terms",
         "type": "integer",
@@ -3173,6 +3214,18 @@
         "description": "Decides when a day begins and what the clock says when somebody clocks in, such as America/New_York. Without one, the app works in UTC.",
         "limit": 60,
         "optional": true
+      },
+      {
+        "name": "cpy_language",
+        "label": "Language",
+        "type": "string",
+        "description": "Language for everybody who has not chosen their own, and for customers and suppliers without one.",
+        "optional": true,
+        "enum": [
+          "en-US",
+          "en-GB",
+          "nl-NL"
+        ]
       }
     ]
   },

@@ -9,4 +9,4 @@
 {{else if and (eq $r "orders") (eq $state "Booked") (hasField "orders" "sor_held")}}{{$answer := index $row "sor_answer"}}{{if same $answer "Declined"}}{{$shown = "Declined"}}{{else if gt (coalesce $row.sor_held 0.0) 0.0}}{{$shown = "On hold"}}{{else if same $answer "Asked"}}{{$shown = "Not agreed yet"}}{{end}}
 {{else if eq $r "quote_requests"}}{{if and (eq $state "Sent") (gt $row.rfq_asked 0.0) (same $row.rfq_waiting 0)}}{{$shown = "To compare"}}{{end}}
 {{else if eq $state "Released"}}{{if gt $row.sor_delivered 0.0}}{{$shown = "Partly delivered"}}{{end}}
-{{else if eq $state "Approved"}}{{if gt (coalesce (index $row "pur_waiting") 0.0) 0.0}}{{$shown = "On the way"}}{{else if gt $row.pur_received 0.0}}{{$shown = "Partly received"}}{{end}}{{end}}<span class="docstate" data-state="{{$shown}}">{{$shown}}</span>
+{{else if eq $state "Approved"}}{{if gt (coalesce (index $row "pur_waiting") 0.0) 0.0}}{{$shown = "On the way"}}{{else if gt $row.pur_received 0.0}}{{$shown = "Partly received"}}{{end}}{{end}}<span class="docstate" data-state="{{$shown}}">{{label $shown}}</span>

@@ -1,7 +1,7 @@
 {{$rows := .rows}}<div class="board" data-scroll>
 {{range $i, $lane := list "Planned" "Released" "In progress" "Finished"}}{{$list := where $rows "wor_status" "eq" $lane}}{{if eq $lane "Finished"}}{{$list = orderBy $list "-wor_ended"}}{{else}}{{$list = orderBy $list "wor_due"}}{{end}}
-<section aria-label="{{$lane}}" data-lane="{{$lane}}" data-field="wor_status" data-ask="{{if eq $lane "Planned"}}unrelease_work{{else if eq $lane "Released"}}release_work{{else if eq $lane "In progress"}}issue_materials{{else}}finish_work{{end}}">
-<header><span class="stage"><i class="s{{$i}}"></i>{{$lane}}</span><b>{{len $list}}</b></header>
+<section aria-label="{{label $lane}}" data-lane="{{$lane}}" data-field="wor_status" data-ask="{{if eq $lane "Planned"}}unrelease_work{{else if eq $lane "Released"}}release_work{{else if eq $lane "In progress"}}issue_materials{{else}}finish_work{{end}}">
+<header><span class="stage"><i class="s{{$i}}"></i>{{label $lane}}</span><b>{{len $list}}</b></header>
 {{range $n, $x := $list}}{{if lt $n 60}}<div class="card taskcard" draggable="true" data-key="{{wor_id}}" data-action="/actions/works/{{wor_id}}" data-version="wor_version" data-revision="{{wor_version}}">
 <small>WOR-{{wor_id}}{{if hasField "works" "wor_sor_fk"}}{{with .wor_sor_fk}} · for SOR-{{.}}{{end}}{{end}}</small><a data-open href="/works/{{wor_id}}"><strong>{{plain .wor_quantity}} × {{wor_name}}</strong></a>
 {{if ne $lane "Planned"}}<div class="taskhours"><progress max="100" value="{{printf "%.0f" .wor_done}}" aria-hidden="true"></progress><span>{{plain .wor_finished}} of {{plain .wor_quantity}}</span></div>{{end}}

@@ -35,7 +35,7 @@
   for(const {head,links} of heads){
    const name=head.textContent,here=links.some(a=>a.matches('.current,[aria-current=page]')||new URL(a.href).pathname===location.pathname)
    const button=document.createElement('button');button.type='button';button.textContent=name
-   const badge=document.createElement('b');badge.title='Something waits here';button.append(badge)
+   const badge=document.createElement('b');badge.title=say('Something waits here');button.append(badge)
    head.replaceChildren(button);head.className='group'
    const show=open=>{
     button.setAttribute('aria-expanded',String(open))
@@ -85,7 +85,7 @@
  document.addEventListener('click',e=>{
   const pin=e.target.closest('[data-bookmark]'),key=pin?.dataset.bookmark
   if(!key)return
-  const name=key==='pins'?pin.closest('.doc')?.querySelector('h1')?.textContent:prompt('Name this view')
+  const name=key==='pins'?pin.closest('.doc')?.querySelector('h1')?.textContent:prompt(say('Name this view'))
   if(!name)return
   const path=key==='pins'?new URL(pin.dataset.path||location.href,location.href).pathname:location.pathname+location.search
   const items=read(key)||[]
@@ -119,7 +119,7 @@
   const boxes=[...form.querySelectorAll('[data-adds-amount]')],sum=boxes.reduce((n,b)=>n+(b.checked?Math.round(b.dataset.addsAmount*100):0),0)
   const out=form.querySelector('[data-adds-sum]'),go=form.querySelector('[data-adds-go]')
   if(!out)return
-  out.textContent=(sum/100).toLocaleString('en-US',{style:'currency',currency:form.dataset.unit||'USD'})
+  out.textContent=(sum/100).toLocaleString(document.documentElement.lang||'en-US',{style:'currency',currency:form.dataset.unit||'USD'})
   go.disabled=sum!==Math.round(form.dataset.adds*100)||!boxes.some(b=>b.checked)
  }
  document.querySelector('tr.opened')?.scrollIntoView({block:'start'})

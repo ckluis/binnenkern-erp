@@ -1,2 +1,2 @@
 {{$state := .state}}{{$at := 0}}{{range $i, $s := .steps}}{{if eq $s $state}}{{$at = $i}}{{end}}{{end}}
-<ol class="docsteps" aria-label="Progress">{{range $i, $s := .steps}}<li class="{{if lt $i $at}}done{{else if eq $i $at}}now{{end}}" {{if eq $i $at}}aria-current="step"{{end}}><i>{{if lt $i $at}}{{template "icon-check"}}{{end}}</i>{{$s}}</li>{{end}}</ol>
+<ol class="docsteps" aria-label="Progress">{{range $i, $s := .steps}}<li class="{{if lt $i $at}}done{{else if eq $i $at}}now{{end}}" {{if eq $i $at}}aria-current="step"{{end}}><i>{{if lt $i $at}}{{template "icon-check"}}{{end}}</i>{{label $s}}</li>{{end}}</ol>

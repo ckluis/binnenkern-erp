@@ -35,7 +35,7 @@
     {{else if $pack}}{{$of := query (iff (eq $route "prices") "prc_prd_fk" "spr_prd_fk")}}{{if eq $route "products"}}{{$of = $.id}}{{else if $.id}}{{$of = index $ (printf "%s_prd_fk" (prefix $route))}}{{end}}
       <select name="{{.Name}}"><option value="">{{if $of}}{{(record "products" $of).prd_unit}}{{else}}The unit it is counted in{{end}}</option>{{if $of}}{{range orderBy (related "pun_prd_fk" $of) "pun_size"}}{{if or .pun_active (same .pun_id $value)}}<option value="{{pun_id}}" {{if same .pun_id $value}}selected{{end}}>{{pun_name}}, {{plain .pun_size}} in one</option>{{end}}{{end}}{{end}}</select>
     {{else if .Ref}}
-      {{if $usual}}{{template "reference" (reference $route . $value false $usual)}}{{else}}{{template "reference" (reference $route . $value (not .Optional))}}{{end}}
+      {{if $usual}}{{template "reference" (reference $route . $value false (label $usual))}}{{else}}{{template "reference" (reference $route . $value (not .Optional))}}{{end}}
     {{else if .Many}}
       {{template "several" (several $route . $value)}}
     {{else if eq .Name "acc_company" "sup_company"}}
@@ -43,14 +43,14 @@
     {{else if .Enum}}
       <select name="{{.Name}}">{{if .Optional}}<option value="">Not set</option>{{end}}{{range .Enum}}{{if and (eq . "closedLost") (not (same $value .))}}{{continue}}{{end}}<option value="{{.}}" {{if same $value .}}selected{{end}}>{{if eq $field.Name "etm_for"}}{{template "mail-kind" .}}{{else}}{{label .}}{{end}}</option>{{end}}</select>
     {{else if eq .Type "boolean"}}
-      <select name="{{.Name}}">{{if $usual}}<option value="">{{$usual}}</option>{{end}}<option value="false">No</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
+      <select name="{{.Name}}">{{if $usual}}<option value="">{{label $usual}}</option>{{end}}<option value="false">No</option><option value="true" {{if same $value true}}selected{{end}}>Yes</option></select>
     {{else if eq .Name "cpy_zone"}}
       <select name="{{.Name}}">{{range zones (or $value (businessZone))}}<option value="{{.Name}}" {{if .On}}selected{{end}}>{{.Text}}</option>{{end}}</select>
     {{else if ge .Limit 400}}
       <textarea name="{{.Name}}" rows="{{if eq .Name "iss_text"}}6{{else if eq .Name "jop_text"}}12{{else if eq .Name "cnd_text"}}6{{else}}3{{end}}" maxlength="{{.Limit}}" {{if not .Optional}}required{{end}}>{{coalesce $value}}</textarea>
     {{else}}
       <input name="{{.Name}}" type="{{if eq .Type "date"}}date{{else if eq .Type "number"}}number{{else if eq .Name "itv_time" "wsh_from" "wsh_to" "sht_from" "sht_to"}}time{{else if or (eq .Key "email") (eq .Name "led_email")}}email{{else}}text{{end}}"
-        value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{$usual}}"{{else if not .Optional}}required{{end}}
+        value="{{coalesce $value}}" {{if .Pattern}}pattern="{{.Pattern}}"{{end}} {{if .Limit}}maxlength="{{.Limit}}"{{end}} {{if $usual}}placeholder="{{label $usual}}"{{else if not .Optional}}required{{end}}
         {{if eq .Type "number"}}{{if not .Signed}}min="0"{{end}} step="{{.Step}}"{{end}}{{if eq .Name "acc_city" "acc_region" "acc_country" "acc_industry" "acc_segment" "led_city" "led_region" "led_country" "led_industry" "led_segment"}}list="known-{{slice .Name 4}}" autocomplete="off"{{end}}>
     {{end}}
     {{if eq $route "projects" "time" "tasks" "teams" "initiatives" "milestones" "labels" "equipment" "works" "workstations" "tills" "tenders" "product_groups" "assets" "asset_categories" "asset_jobs" "asset_plans" "employees" "leave" "leave_types" "leave_rights" "person_rates" "pay_components" "expense_categories" "advances" "pay_runs" "cash_plans" "promotions" "price_lists" "prices" "customer_groups" "supplier_prices" "packings" "families" "approval_limits" "rates" "campaigns" "quotas" "openings" "applicants" "interviews" "job_offers" "work_shifts" "shift_types" "goals"}}<small class="quiet">{{.Description}}</small>{{end}}</label>

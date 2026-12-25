@@ -2,7 +2,7 @@
 <div class="ownbody"><label>Name <input name="name" value="{{$g.name}}" maxlength="40" required autocomplete="off" placeholder="e.g. Vehicles"></label>
 <label>One of them <input name="one" value="{{$g.one}}" maxlength="40" autocomplete="off" placeholder="e.g. Vehicle"></label>
 <label class="wide">What it is for <input name="about" value="{{$g.about}}" maxlength="200" autocomplete="off" placeholder="People read this on the page"></label>
-<label>In the menu under <select name="place"><option value="">Your lists</option>{{range $o.places}}<option {{if eq . $g.place}}selected{{end}}>{{.}}</option>{{end}}</select></label>
+<label>In the menu under <select name="place"><option value="">Your lists</option>{{range $o.places}}<option value="{{.}}" {{if eq . $g.place}}selected{{end}}>{{label .}}</option>{{end}}</select></label>
 <label>Numbers start with <input name="code" value="{{$g.code}}" maxlength="3" pattern="[A-Za-z]{3}" autocomplete="off" placeholder="{{if $new}}Three letters, such as VEH{{end}}"></label>
 {{if not $new}}{{if or $g.laneFields $g.dayFields}}<label>Opens as <select name="opens"><option value="list">A list</option>{{if $g.laneFields}}<option value="board" {{if eq $g.opens "board"}}selected{{end}}>A board</option>{{end}}{{if $g.dayFields}}<option value="calendar" {{if eq $g.opens "calendar"}}selected{{end}}>A calendar</option>{{end}}</select></label>
 {{if $g.laneFields}}<label>Lanes of the board by <select name="lanes">{{range $g.laneFields}}<option value="{{.name}}" {{if eq .name $g.lanes}}selected{{end}}>{{.label}}</option>{{end}}</select></label>{{end}}

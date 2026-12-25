@@ -1,12 +1,12 @@
 {{$lead := .}}{{$s := .led_status}}{{$open := eq $s "New" "Contacted" "Qualified"}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">LED-{{led_id}}</span>{{template "document-state" (dict "route" "leads" "row" .)}}{{if and $open .led_next}}<span class="{{if lt .led_next (today 0)}}doclate{{else}}quiet{{end}}">{{if lt .led_next (today 0)}}Follow-up was due{{else}}Follow up{{end}} {{date .led_next}}</span>{{end}}</div>
-<div class="doctitle"><div><h1>{{led_company}}</h1><p>{{with .led_person}}{{.}}{{with $lead.led_title}}, {{.}}{{end}} · {{end}}{{led_source}} · Received {{date .led_date}}</p></div>
+<div class="doctitle"><div><h1>{{led_company}}</h1><p>{{with .led_person}}{{.}}{{with $lead.led_title}}, {{.}}{{end}} · {{end}}{{label .led_source}} · Received {{date .led_date}}</p></div>
 <div class="docactions" data-keep="2">{{if and $open (may "edit" "leads")}}<a class="outline" data-open href="/leads/{{led_id}}?tab=edit">{{template "icon-edit"}}Edit</a>{{end}}{{range words "contact_lead qualify_lead convert_lead drop_lead reopen_lead place_lead invite_lead"}}{{if and (eq . "place_lead") (or (same $lead.led_usr_area_fk $lead.led_usr_owner_fk) (not (hasField "leads" "led_usr_area_fk")))}}{{continue}}{{end}}{{template "document-actions" (dict "route" "leads" "id" $lead.led_id "only" . "led_status" $s)}}{{end}}</div></div>
 {{if ne $s "Dropped"}}{{template "document-steps" (dict "state" $s "steps" (words "New Contacted Qualified Converted"))}}{{end}}</header>
 {{if and (eq (query "tab") "edit") $open (may "edit" "leads")}}<record-form></record-form>{{else}}
 <div class="docgrid"><section class="docmain">
 {{range related "opp_led_fk" .led_id}}<p class="reason offer">{{template "icon-check"}}<span>Became the deal <a data-open href="/opportunities/{{opp_id}}">{{opp_name}}</a> for {{show "opp_amount" .opp_amount}}{{if may "open" "accounts"}} with <a data-open href="/accounts/{{opp_acc_fk}}">{{recordTitle "accounts" .opp_acc_fk}}</a>{{end}}.</span></p>{{end}}
-{{if eq $s "Dropped"}}<p class="reason">Dropped {{date .led_closed}}: {{led_reason}}.{{with .led_remark}} {{.}}{{end}}</p>{{end}}
+{{if eq $s "Dropped"}}<p class="reason">Dropped {{date .led_closed}}: {{label .led_reason}}.{{with .led_remark}} {{.}}{{end}}</p>{{end}}
 {{if $open}}{{template "lead-known" .}}{{end}}
 {{with .led_need}}<h4 class="sub first">What they need</h4><p class="notes">{{.}}</p>{{end}}
 {{if laidOut "leads"}}{{template "laid-parts" (dict "route" .route "id" .id "row" . "side" false "without" "led_need")}}<dl>{{else}}<h4 class="sub">Details</h4><dl><dt>Expected value</dt><dd>{{if ne .led_amount nil}}{{show "led_amount" .led_amount}}{{else}}—{{end}}</dd>
@@ -18,4 +18,4 @@
 {{if or $accounts $people (gt (len $others) 1)}}<div class="reason known">{{template "icon-search"}}<div><strong>You may know them already</strong>
 {{range $accounts}}<a class="related" data-open href="/accounts/{{acc_id}}">{{template "icon-accounts"}}<span>{{acc_name}}</span><small>Account{{with .acc_city}} in {{.}}{{end}}</small></a>{{end}}
 {{range $people}}<a class="related" data-open href="/contacts/{{con_id}}">{{template "icon-people"}}<span>{{con_name}}</span><small>Contact with the same email</small></a>{{end}}
-{{range $others}}{{if not (same .led_id $id)}}<a class="related" data-open href="/leads/{{led_id}}">{{template "icon-star"}}<span>{{led_company}}</span><small>Lead, {{led_status}}</small></a>{{end}}{{end}}</div></div>{{end}}{{end}}
+{{range $others}}{{if not (same .led_id $id)}}<a class="related" data-open href="/leads/{{led_id}}">{{template "icon-star"}}<span>{{led_company}}</span><small>Lead, {{label .led_status}}</small></a>{{end}}{{end}}</div></div>{{end}}{{end}}
