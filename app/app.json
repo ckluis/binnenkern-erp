@@ -11703,6 +11703,38 @@
       ]
     },
     {
+      "Title": "Cash flow statement",
+      "Terms": [
+        "cash flow statement",
+        "where did the money go",
+        "why is there less cash than profit",
+        "cash from operations"
+      ],
+      "Answer": "Starts with net income and shows what turned it into cash: customers who still have to pay, stock, investments and financing. It ends with the cash on the last day. Set On the cash flow statement on an account to give it another place.",
+      "Link": "/cash_flow",
+      "Fields": [
+        "lac_flow"
+      ]
+    },
+    {
+      "Title": "Your own statements",
+      "Terms": [
+        "own report layout",
+        "arrange a financial statement",
+        "statement for the bank",
+        "results per month next to each other"
+      ],
+      "Answer": "Add one under Own statements. Put headings, accounts, totals and percentages below each other, and choose what stands next to the period, such as the year before or each month. An account that is left out is listed below the statement.",
+      "Link": "/own_statements",
+      "Fields": [
+        "lyl_kind",
+        "lyl_lac_fk",
+        "lyl_lac_to_fk",
+        "lay_columns",
+        "lay_basis"
+      ]
+    },
+    {
       "Title": "Close a period",
       "Terms": [
         "close a period",
@@ -25680,6 +25712,7 @@
         "deposit_uses",
         "banks",
         "bank_lines",
+        "own_statements",
         "terms",
         "tax_codes",
         "tax_returns",
@@ -25891,6 +25924,7 @@
         "create",
         "income",
         "balance",
+        "cash_flow",
         "companies",
         "periods",
         "quotes",
@@ -25902,6 +25936,7 @@
         "import",
         "tax_returns",
         "tax_codes",
+        "own_statements",
         "terms",
         "invoice_parts",
         "bill_parts",
@@ -25977,6 +26012,7 @@
         "bills",
         "tax_returns",
         "tax_codes",
+        "own_statements",
         "terms",
         "email_templates",
         "invoices",
@@ -26008,6 +26044,7 @@
         "bills",
         "tax_returns",
         "tax_codes",
+        "own_statements",
         "terms",
         "email_templates",
         "invoices",
@@ -38739,6 +38776,27 @@
         "tel_month_end"
       ]
     },
+    "own_statements": {
+      "Title": "lay_name",
+      "List": [
+        "lay_name",
+        "lay_basis",
+        "lay_columns"
+      ],
+      "Columns": [
+        "lay_name",
+        "lay_basis",
+        "lay_columns"
+      ]
+    },
+    "statement_lines": {
+      "Columns": [
+        "lyl_kind",
+        "lyl_name",
+        "lyl_lac_fk",
+        "lyl_lac_to_fk"
+      ]
+    },
     "invoice_parts": {
       "Title": "ivp_name",
       "Value": "ivp_open",
@@ -45075,6 +45133,13 @@
       "Position": "tel_position",
       "Minimum": 1
     },
+    "statement_lines": {
+      "Parent": "own_statements",
+      "Link": "lyl_lay_fk",
+      "Position": "lyl_position",
+      "Minimum": 1,
+      "Maximum": 100
+    },
     "tax_parts": {
       "Parent": "tax_codes",
       "Link": "txp_txc_fk",
@@ -45643,6 +45708,270 @@
         "tel_month_end": false
       }
     ],
+    "own_statements": [
+      {
+        "lay_id": 1,
+        "lay_name": "Results with margins",
+        "lay_basis": "Changes in the period",
+        "lay_columns": "A year earlier"
+      },
+      {
+        "lay_id": 2,
+        "lay_name": "Working capital and equity",
+        "lay_basis": "Balances at the end",
+        "lay_columns": "Period before"
+      }
+    ],
+    "statement_lines": [
+      {
+        "lyl_id": 1,
+        "lyl_lay_fk": 1,
+        "lyl_position": 1,
+        "lyl_kind": "Heading",
+        "lyl_name": "Income"
+      },
+      {
+        "lyl_id": 2,
+        "lyl_lay_fk": 1,
+        "lyl_position": 2,
+        "lyl_kind": "Accounts",
+        "lyl_lac_fk": 4000,
+        "lyl_lac_to_fk": 4800
+      },
+      {
+        "lyl_id": 3,
+        "lyl_lay_fk": 1,
+        "lyl_position": 3,
+        "lyl_kind": "Total",
+        "lyl_name": "Total income"
+      },
+      {
+        "lyl_id": 4,
+        "lyl_lay_fk": 1,
+        "lyl_position": 4,
+        "lyl_kind": "One amount",
+        "lyl_name": "Cost of sales",
+        "lyl_lac_fk": 5000,
+        "lyl_lac_to_fk": 5400
+      },
+      {
+        "lyl_id": 5,
+        "lyl_lay_fk": 1,
+        "lyl_position": 5,
+        "lyl_kind": "Result",
+        "lyl_name": "Gross profit"
+      },
+      {
+        "lyl_id": 6,
+        "lyl_lay_fk": 1,
+        "lyl_position": 6,
+        "lyl_kind": "Percentage",
+        "lyl_name": "Gross margin"
+      },
+      {
+        "lyl_id": 7,
+        "lyl_lay_fk": 1,
+        "lyl_position": 7,
+        "lyl_kind": "Heading",
+        "lyl_name": "People"
+      },
+      {
+        "lyl_id": 8,
+        "lyl_lay_fk": 1,
+        "lyl_position": 8,
+        "lyl_kind": "Accounts",
+        "lyl_lac_fk": 6800,
+        "lyl_lac_to_fk": 6820
+      },
+      {
+        "lyl_id": 9,
+        "lyl_lay_fk": 1,
+        "lyl_position": 9,
+        "lyl_kind": "Total",
+        "lyl_name": "Total for people"
+      },
+      {
+        "lyl_id": 10,
+        "lyl_lay_fk": 1,
+        "lyl_position": 10,
+        "lyl_kind": "Heading",
+        "lyl_name": "Other expenses"
+      },
+      {
+        "lyl_id": 11,
+        "lyl_lay_fk": 1,
+        "lyl_position": 11,
+        "lyl_kind": "Accounts",
+        "lyl_lac_fk": 6000,
+        "lyl_lac_to_fk": 6500
+      },
+      {
+        "lyl_id": 12,
+        "lyl_lay_fk": 1,
+        "lyl_position": 12,
+        "lyl_kind": "Accounts",
+        "lyl_lac_fk": 6900
+      },
+      {
+        "lyl_id": 13,
+        "lyl_lay_fk": 1,
+        "lyl_position": 13,
+        "lyl_kind": "Total",
+        "lyl_name": "Total other expenses"
+      },
+      {
+        "lyl_id": 14,
+        "lyl_lay_fk": 1,
+        "lyl_position": 14,
+        "lyl_kind": "Result",
+        "lyl_name": "Result before depreciation and exchange rates"
+      },
+      {
+        "lyl_id": 15,
+        "lyl_lay_fk": 1,
+        "lyl_position": 15,
+        "lyl_kind": "Percentage",
+        "lyl_name": "Share of income"
+      },
+      {
+        "lyl_id": 16,
+        "lyl_lay_fk": 1,
+        "lyl_position": 16,
+        "lyl_kind": "One amount",
+        "lyl_name": "Depreciation",
+        "lyl_lac_fk": 6600,
+        "lyl_lac_to_fk": 6700
+      },
+      {
+        "lyl_id": 17,
+        "lyl_lay_fk": 1,
+        "lyl_position": 17,
+        "lyl_kind": "One amount",
+        "lyl_name": "Exchange rates",
+        "lyl_lac_fk": 7100,
+        "lyl_lac_to_fk": 7150
+      },
+      {
+        "lyl_id": 18,
+        "lyl_lay_fk": 1,
+        "lyl_position": 18,
+        "lyl_kind": "Result",
+        "lyl_name": "Net income"
+      },
+      {
+        "lyl_id": 19,
+        "lyl_lay_fk": 2,
+        "lyl_position": 1,
+        "lyl_kind": "Heading",
+        "lyl_name": "To pay or receive soon"
+      },
+      {
+        "lyl_id": 20,
+        "lyl_lay_fk": 2,
+        "lyl_position": 2,
+        "lyl_kind": "One amount",
+        "lyl_name": "Cash",
+        "lyl_lac_fk": 1000,
+        "lyl_lac_to_fk": 1050
+      },
+      {
+        "lyl_id": 21,
+        "lyl_lay_fk": 2,
+        "lyl_position": 3,
+        "lyl_kind": "One amount",
+        "lyl_name": "Receivables",
+        "lyl_lac_fk": 1100
+      },
+      {
+        "lyl_id": 22,
+        "lyl_lay_fk": 2,
+        "lyl_position": 4,
+        "lyl_kind": "One amount",
+        "lyl_name": "Stock and work in progress",
+        "lyl_lac_fk": 1200,
+        "lyl_lac_to_fk": 1270
+      },
+      {
+        "lyl_id": 23,
+        "lyl_lay_fk": 2,
+        "lyl_position": 5,
+        "lyl_kind": "One amount",
+        "lyl_name": "Tax to reclaim and paid early",
+        "lyl_lac_fk": 1300,
+        "lyl_lac_to_fk": 1450
+      },
+      {
+        "lyl_id": 24,
+        "lyl_lay_fk": 2,
+        "lyl_position": 6,
+        "lyl_kind": "One amount",
+        "lyl_name": "Payables",
+        "lyl_lac_fk": 2000,
+        "lyl_lac_to_fk": 2050
+      },
+      {
+        "lyl_id": 25,
+        "lyl_lay_fk": 2,
+        "lyl_position": 7,
+        "lyl_kind": "One amount",
+        "lyl_name": "Taxes",
+        "lyl_lac_fk": 2200,
+        "lyl_lac_to_fk": 2210
+      },
+      {
+        "lyl_id": 26,
+        "lyl_lay_fk": 2,
+        "lyl_position": 8,
+        "lyl_kind": "One amount",
+        "lyl_name": "Income received early",
+        "lyl_lac_fk": 2400
+      },
+      {
+        "lyl_id": 27,
+        "lyl_lay_fk": 2,
+        "lyl_position": 9,
+        "lyl_kind": "One amount",
+        "lyl_name": "Owed to staff",
+        "lyl_lac_fk": 2500,
+        "lyl_lac_to_fk": 2520
+      },
+      {
+        "lyl_id": 28,
+        "lyl_lay_fk": 2,
+        "lyl_position": 10,
+        "lyl_kind": "Total",
+        "lyl_name": "Working capital"
+      },
+      {
+        "lyl_id": 29,
+        "lyl_lay_fk": 2,
+        "lyl_position": 11,
+        "lyl_kind": "Heading",
+        "lyl_name": "Owned for years"
+      },
+      {
+        "lyl_id": 30,
+        "lyl_lay_fk": 2,
+        "lyl_position": 12,
+        "lyl_kind": "Accounts",
+        "lyl_lac_fk": 1500,
+        "lyl_lac_to_fk": 1590
+      },
+      {
+        "lyl_id": 31,
+        "lyl_lay_fk": 2,
+        "lyl_position": 13,
+        "lyl_kind": "Total",
+        "lyl_name": "Fixed assets"
+      },
+      {
+        "lyl_id": 32,
+        "lyl_lay_fk": 2,
+        "lyl_position": 14,
+        "lyl_kind": "Result",
+        "lyl_name": "Equity"
+      }
+    ],
     "warehouses": [
       {
         "whs_id": 1,
@@ -45857,6 +46186,8 @@
       "suppliers",
       "supplier_prices",
       "ledger",
+      "own_statements",
+      "statement_lines",
       "terms",
       "term_lines",
       "tax_codes",
@@ -46674,6 +47005,11 @@
       "Component": "print-offer",
       "Paper": "Letter",
       "Name": "jof_job"
+    },
+    "own_statements": {
+      "Component": "print-layout",
+      "Paper": "Letter",
+      "Name": "lay_name"
     }
   },
   "Statements": {
@@ -54234,6 +54570,30 @@
       "Do": "move_up",
       "Since": "tpe_since",
       "News": "tpe_news"
+    }
+  },
+  "Arrangements": {
+    "own_statements": {
+      "Lines": "statement_lines",
+      "Groups": "ledger",
+      "Name": "lyl_name",
+      "Kind": "lyl_kind",
+      "From": "lyl_lac_fk",
+      "Until": "lyl_lac_to_fk",
+      "Kinds": {
+        "Heading": "heading",
+        "Accounts": "groups",
+        "One amount": "sum",
+        "Total": "total",
+        "Result": "result",
+        "Percentage": "share"
+      },
+      "Side": "lac_type",
+      "Turned": [
+        "Liability",
+        "Equity",
+        "Income"
+      ]
     }
   }
 }

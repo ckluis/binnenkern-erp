@@ -2030,7 +2030,8 @@
         "name": "lac_id",
         "label": "Ledger account ID",
         "type": "integer",
-        "description": "Stable record identifier."
+        "description": "Its place among the accounts, such as 6350 between rent and bank fees. Leave it empty for the next free one. It stays the same afterwards.",
+        "chosen": true
       },
       {
         "name": "lac_version",
@@ -2099,6 +2100,136 @@
         "type": "boolean",
         "description": "Set to Yes for an expense that comes with each sale. The profit and loss statement takes it off before gross profit.",
         "default": false
+      },
+      {
+        "name": "lac_flow",
+        "label": "On the cash flow statement",
+        "type": "string",
+        "description": "Where a change of this account belongs. Leave it empty to go by its use: banks and tills are cash, what is owned for years is an investment, equity is financing, and the rest is the daily business.",
+        "enum": [
+          "Cash",
+          "Operations",
+          "Investments",
+          "Financing"
+        ],
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "own_statements",
+    "table": "statement_layout_lay",
+    "fields": [
+      {
+        "name": "lay_id",
+        "label": "Own statement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lay_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lay_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Heading of the statement, such as Results for the bank.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "lay_basis",
+        "label": "Amounts",
+        "type": "string",
+        "description": "What changed in the period, as in a profit and loss statement, or what the accounts hold at its end, as on a balance sheet.",
+        "enum": [
+          "Changes in the period",
+          "Balances at the end"
+        ],
+        "default": "Changes in the period"
+      },
+      {
+        "name": "lay_columns",
+        "label": "Compare with",
+        "type": "string",
+        "description": "The columns next to the period.",
+        "enum": [
+          "Period before",
+          "A year earlier",
+          "Each month",
+          "Nothing"
+        ],
+        "default": "Period before"
+      }
+    ]
+  },
+  {
+    "route": "statement_lines",
+    "table": "statement_line_lyl",
+    "fields": [
+      {
+        "name": "lyl_id",
+        "label": "Line of a statement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lyl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lyl_lay_fk",
+        "label": "Own statement",
+        "type": "integer",
+        "description": "The statement this line belongs to."
+      },
+      {
+        "name": "lyl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "lyl_kind",
+        "label": "Shows",
+        "type": "string",
+        "description": "Accounts gives each its own line, and One amount adds them up. Total is everything since the last heading or total. Result is everything above. Percentage is the last total or result as a share of the first total.",
+        "enum": [
+          "Heading",
+          "Accounts",
+          "One amount",
+          "Total",
+          "Result",
+          "Percentage"
+        ],
+        "default": "Accounts"
+      },
+      {
+        "name": "lyl_name",
+        "label": "Text",
+        "type": "string",
+        "description": "What the line says. Accounts have their own names.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "lyl_lac_fk",
+        "label": "First account",
+        "type": "integer",
+        "description": "The account, or the first one of several with following numbers.",
+        "optional": true
+      },
+      {
+        "name": "lyl_lac_to_fk",
+        "label": "Last account",
+        "type": "integer",
+        "description": "Leave it empty for one account.",
+        "optional": true
       }
     ]
   },

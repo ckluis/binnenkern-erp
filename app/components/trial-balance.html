@@ -1,6 +1,6 @@
 {{$ledger := (report "trial_balance").collections.ledger}}{{$cash := 0.0}}{{$owed := 0.0}}{{$due := 0.0}}{{$profit := 0.0}}
 {{range $ledger.Balances}}{{$net := decimal .Net}}{{$type := (record "ledger" .Value).lac_type}}{{if eq .Value "1000"}}{{$cash = $net}}{{else if eq .Value "1100"}}{{$owed = $net}}{{else if eq .Value "2000"}}{{$due = difference 0.0 $net}}{{end}}{{if eq $type "Income" "Expense"}}{{$profit = difference $profit $net}}{{end}}{{end}}
-<div class="ledgerhead"><div class="ledgername"><h1>Accounts &amp; balances</h1><b>{{len .allRows}}</b></div>
+<div class="ledgerhead"><div class="ledgername"><h1>Accounts &amp; balances</h1><b>{{len .allRows}}</b><div class="spacer"></div>{{if may "create" "ledger"}}<a class="primary" data-open href="/create?resource=ledger">{{template "icon-add"}}Add account</a>{{end}}</div>
 <div class="accountsstrip"><section><small>Cash</small><strong>{{show "jln_debit" $cash}}</strong></section><section><small>Receivables</small><strong>{{show "jln_debit" $owed}}</strong></section><section><small>Payables</small><strong>{{show "jln_debit" $due}}</strong></section><section><small>Net income</small><strong>{{show "jln_debit" $profit}}</strong></section></div></div>
 <div class="scroll" data-scroll><table class="register trial"><thead><tr><th>Account</th><th>Name</th><th class="num">Debits</th><th class="num">Credits</th><th class="num">Balance</th></tr></thead>
 {{$all := rows "ledger"}}{{range $type := (field "lac_type").Enum}}{{$sum := 0.0}}
