@@ -46,6 +46,8 @@
 {{if and (may "open" "clockings") (or (may "create" "employees") (gt (len (below "team")) 1))}}<a href="/clockings?scope=today">{{template "icon-clock"}}Clock times</a>{{end}}
 {{if may "open" "appraisals"}}<a href="/appraisals">{{template "icon-chat"}}Appraisals</a>
 <a href="/goals">{{template "icon-star"}}Goals</a>{{end}}
+{{if may "open" "training_sessions"}}<a href="/training_sessions?scope=coming">{{template "icon-book"}}Training</a>
+<a href="/certificates">{{template "icon-check"}}Certificates</a>{{end}}
 {{if may "open" "away"}}<a href="/away">{{template "icon-calendar"}}Who is away</a>{{end}}
 {{if may "open" "leave"}}<a href="/leave">{{template "icon-plane"}}Leave<b data-region="leave-asked" title="Not decided yet">{{with tally "leave" "asked"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheets"}}<a href="/timesheets">{{template "icon-check"}}Timesheets<b data-region="hours-in" title="Handed in">{{with tally "timesheets" "handed_in"}}{{.}}{{end}}</b></a>{{end}}
@@ -56,6 +58,8 @@
 {{if may "open" "leave_rights"}}<a href="/leave_rights">{{template "icon-star"}}Leave days</a>{{end}}
 {{if may "open" "doors"}}<a href="/doors">{{template "icon-lock"}}Clocks at the door</a>{{end}}
 {{if may "open" "shift_types"}}<a href="/shift_types">{{template "icon-list"}}Kinds of shifts</a>{{end}}
+{{if may "open" "certificate_kinds"}}<a href="/courses">{{template "icon-list"}}Courses</a>
+<a href="/certificate_kinds">{{template "icon-list"}}Kinds of certificates</a>{{end}}
 {{if may "open" "leave_types"}}<a href="/leave_types">{{template "icon-list"}}Kinds of leave</a>{{end}}
 {{if may "open" "expense_categories"}}<a href="/expense_categories">{{template "icon-list"}}Kinds of expenses</a>{{end}}
 {{if may "open" "person_rates"}}<a href="/person_rates">{{template "icon-clock"}}Hourly rates</a>{{end}}

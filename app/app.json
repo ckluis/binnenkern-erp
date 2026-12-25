@@ -719,6 +719,19 @@
     "goals": {
       "": "-gol_due",
       "open": "gol_due"
+    },
+    "training_sessions": {
+      "": "-tse_date",
+      "planned": "tse_date"
+    },
+    "training_people": {
+      "": "-tpe_date",
+      "open": "tpe_date"
+    },
+    "certificates": {
+      "": "crt_name",
+      "to_renew": "crt_until",
+      "valid": "crt_until"
     }
   },
   "FeedbackWorkflows": {
@@ -10218,6 +10231,313 @@
           ]
         }
       ]
+    },
+    "certificate_kinds": {
+      "active": [
+        {
+          "Field": "ctk_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "courses": {
+      "active": [
+        {
+          "Field": "crs_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "training_sessions": {
+      "planned": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "coming": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tse_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_record": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tse_until",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "tse_waiting",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_finish": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tse_until",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "tse_waiting",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_cancel": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "tse_attended",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "tse_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ]
+    },
+    "training_people": {
+      "to_answer": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Invited"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Invited",
+            "Accepted"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "to_record": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Invited",
+            "Accepted"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        },
+        {
+          "Field": "tpe_until",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "declined": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Not coming"
+          ]
+        },
+        {
+          "Field": "tpe_stage",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "recorded": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Attended",
+            "Missed"
+          ]
+        }
+      ],
+      "attended": [
+        {
+          "Field": "tpe_status",
+          "Op": "eq",
+          "Values": [
+            "Attended"
+          ]
+        }
+      ],
+      "passed": [
+        {
+          "Field": "tpe_result",
+          "Op": "eq",
+          "Values": [
+            "Passed"
+          ]
+        }
+      ]
+    },
+    "certificates": {
+      "valid": [
+        {
+          "Field": "crt_status",
+          "Op": "eq",
+          "Values": [
+            "Valid"
+          ]
+        }
+      ],
+      "to_renew": [
+        {
+          "Field": "crt_status",
+          "Op": "eq",
+          "Values": [
+            "Valid"
+          ]
+        },
+        {
+          "Field": "crt_newest",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "crt_work",
+          "Op": "not",
+          "Values": [
+            "Left"
+          ]
+        },
+        {
+          "Field": "crt_remind",
+          "Op": "present"
+        },
+        {
+          "Field": "crt_remind",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "crt_status",
+          "Op": "eq",
+          "Values": [
+            "Valid"
+          ]
+        },
+        {
+          "Field": "crt_newest",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "crt_work",
+          "Op": "not",
+          "Values": [
+            "Left"
+          ]
+        },
+        {
+          "Field": "crt_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "withdrawn": [
+        {
+          "Field": "crt_status",
+          "Op": "eq",
+          "Values": [
+            "Withdrawn"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -16819,6 +17139,210 @@
       "Fields": [
         "usr_language",
         "cpy_language"
+      ]
+    },
+    {
+      "Title": "Plan a training session",
+      "Terms": [
+        "set up a training",
+        "plan a course",
+        "new training session"
+      ],
+      "Answer": "Make the course under Courses once. Then add a session under Training with the days, the place and how many people can take part. Personnel do this.",
+      "Link": "/training_sessions?scope=coming",
+      "Fields": [
+        "tse_date",
+        "tse_places"
+      ]
+    },
+    {
+      "Title": "Invite somebody to a session",
+      "Terms": [
+        "add a participant",
+        "who is invited to a training"
+      ],
+      "Tool": "act_invite_to_session",
+      "Answer": "Open the session and choose Invite somebody. The person finds it in the inbox and answers.",
+      "Link": "/training_sessions?scope=coming",
+      "Fields": [
+        "tpe_emp_fk"
+      ]
+    },
+    {
+      "Title": "Invite several people to a training",
+      "Terms": [
+        "send a team to a course",
+        "invite employees to a training"
+      ],
+      "Tool": "act_invite_training",
+      "Answer": "Choose the people in the list of employees, then Invite to a training. Managers do this for the people below them.",
+      "Link": "/employees",
+      "Fields": [
+        "tpe_tse_fk"
+      ]
+    },
+    {
+      "Title": "Say that you come to a training",
+      "Terms": [
+        "take part in a training",
+        "accept a training"
+      ],
+      "Tool": "act_accept_training",
+      "Answer": "Open the invitation from your inbox and choose I am coming.",
+      "Link": "/training_people?scope=open"
+    },
+    {
+      "Title": "Say no to a training",
+      "Terms": [
+        "decline a training",
+        "I cannot come to the training"
+      ],
+      "Tool": "act_decline_training",
+      "Answer": "Open the invitation and choose I cannot come, with a reason. The place is free again.",
+      "Link": "/training_people?scope=open",
+      "Fields": [
+        "tpe_reason"
+      ]
+    },
+    {
+      "Title": "Invite the same person again",
+      "Terms": [
+        "ask again after a no to a training"
+      ],
+      "Tool": "act_invite_again",
+      "Answer": "Open the person on the page of the session and choose Invite again.",
+      "Link": "/training_sessions"
+    },
+    {
+      "Title": "Write down who passed a training",
+      "Terms": [
+        "training results",
+        "record a training result",
+        "who attended"
+      ],
+      "Tool": "act_pass_training",
+      "Answer": "On the last day or after it, open the session and choose Passed, Not passed or Did not come for each person. Several at once work in the list of participants.",
+      "Link": "/training_people?scope=to_record",
+      "Fields": [
+        "tpe_score",
+        "tpe_remark"
+      ]
+    },
+    {
+      "Title": "Somebody did not pass a training",
+      "Terms": [
+        "failed the course",
+        "not passed"
+      ],
+      "Tool": "act_fail_training",
+      "Answer": "Choose Not passed, with a remark if you like. The person reads the remark as well.",
+      "Link": "/training_people?scope=to_record",
+      "Fields": [
+        "tpe_remark"
+      ]
+    },
+    {
+      "Title": "Somebody did not come to a training",
+      "Terms": [
+        "absent from the training",
+        "missed the course"
+      ],
+      "Tool": "act_miss_training",
+      "Answer": "Choose Did not come. No result is kept.",
+      "Link": "/training_people?scope=to_record"
+    },
+    {
+      "Title": "Correct a training result",
+      "Terms": [
+        "wrong training result",
+        "change a result of a course"
+      ],
+      "Tool": "act_redo_result",
+      "Answer": "Choose Take back the result, then write it down again. A certificate that came from it does not count any more.",
+      "Link": "/training_people?scope=recorded"
+    },
+    {
+      "Title": "Finish a training session",
+      "Terms": [
+        "close a training",
+        "all results are in"
+      ],
+      "Tool": "act_finish_session",
+      "Answer": "Once every result is written down, choose Finish the session.",
+      "Link": "/training_sessions?scope=to_finish"
+    },
+    {
+      "Title": "A training does not take place",
+      "Terms": [
+        "cancel a training",
+        "call off a course"
+      ],
+      "Tool": "act_cancel_session",
+      "Answer": "Open the session and choose Cancel the session. This is possible until the first result is written down.",
+      "Link": "/training_sessions?scope=coming"
+    },
+    {
+      "Title": "Withdraw a certificate",
+      "Terms": [
+        "certificate is not valid any more",
+        "cancel a certificate"
+      ],
+      "Tool": "act_withdraw_certificate",
+      "Answer": "Open the certificate and choose Withdraw, with a reason. Personnel do this.",
+      "Link": "/certificates?scope=valid",
+      "Fields": [
+        "crt_reason"
+      ]
+    },
+    {
+      "Title": "Make a certificate valid again",
+      "Terms": [
+        "undo a withdrawn certificate",
+        "restore a certificate"
+      ],
+      "Tool": "act_restore_certificate",
+      "Answer": "Open the withdrawn certificate and choose Make valid again.",
+      "Link": "/certificates?scope=withdrawn"
+    },
+    {
+      "Title": "Certificates that end",
+      "Terms": [
+        "which certificates expire",
+        "renew a certificate",
+        "expired certificates"
+      ],
+      "Answer": "The person and personnel find a certificate in their inbox before it ends. How many days before is a choice on the kind of certificate. Add the new one, and the reminder for the old one goes away.",
+      "Link": "/certificates?scope=to_renew",
+      "Fields": [
+        "crt_until",
+        "crt_remind"
+      ]
+    },
+    {
+      "Title": "Ask for a certificate for a shift or a machine",
+      "Terms": [
+        "who may use this machine",
+        "certificate for a shift",
+        "forklift licence"
+      ],
+      "Answer": "Choose the certificate on the kind of shift or on the workstation. Nobody can then be planned or log work there on a day without a valid one.",
+      "Link": "/shift_types",
+      "Fields": [
+        "sht_ctk_fk",
+        "wks_ctk_fk"
+      ]
+    },
+    {
+      "Title": "Who sees training results and certificates",
+      "Terms": [
+        "who can see my training results",
+        "privacy of certificates"
+      ],
+      "Answer": "You, your manager and the managers above, personnel and administrators. Whoever looks after a session sees the results of that session. Colleagues do not. Whoever plans your shifts is told when a certificate for a shift is missing.",
+      "Link": "/certificates",
+      "Fields": [
+        "tpe_result",
+        "crt_until"
       ]
     }
   ],
@@ -23884,6 +24408,169 @@
       "Set": {
         "gol_status": "Open"
       }
+    },
+    "invite_to_session": {
+      "Label": "Invite somebody",
+      "Description": "The person finds the invitation in the inbox and says whether they come.",
+      "Resource": "training_sessions",
+      "Scope": "planned",
+      "Inputs": [
+        "tpe_emp_fk"
+      ],
+      "Creates": {
+        "Create": "training_people",
+        "Values": {
+          "tpe_tse_fk": "$tse_id"
+        }
+      }
+    },
+    "invite_training": {
+      "Label": "Invite to a training",
+      "Description": "Choose a session. Each person finds the invitation in the inbox and says whether they come.",
+      "Resource": "employees",
+      "Scope": "here",
+      "Above": {
+        "Person": "emp_usr_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Batch": true,
+      "Inputs": [
+        "tpe_tse_fk"
+      ],
+      "Creates": {
+        "Create": "training_people",
+        "Values": {
+          "tpe_emp_fk": "$emp_id"
+        }
+      }
+    },
+    "finish_session": {
+      "Label": "Finish the session",
+      "Description": "All results are written down. Nobody can be invited any more.",
+      "Resource": "training_sessions",
+      "Scope": "to_finish",
+      "Set": {
+        "tse_status": "Finished"
+      }
+    },
+    "cancel_session": {
+      "Label": "Cancel the session",
+      "Description": "It does not take place. Everybody who was invited sees that.",
+      "Resource": "training_sessions",
+      "Scope": "to_cancel",
+      "Set": {
+        "tse_status": "Cancelled"
+      }
+    },
+    "accept_training": {
+      "Label": "I am coming",
+      "Description": "Say that you take part.",
+      "Resource": "training_people",
+      "Scope": "to_answer",
+      "Set": {
+        "tpe_status": "Accepted"
+      }
+    },
+    "decline_training": {
+      "Label": "I cannot come",
+      "Description": "Say why, so that somebody else can have the place.",
+      "Resource": "training_people",
+      "Scope": "open",
+      "Inputs": [
+        "tpe_reason"
+      ],
+      "Set": {
+        "tpe_status": "Not coming"
+      }
+    },
+    "invite_again": {
+      "Label": "Invite again",
+      "Description": "Ask the same person once more.",
+      "Resource": "training_people",
+      "Scope": "declined",
+      "Set": {
+        "tpe_status": "Invited"
+      }
+    },
+    "pass_training": {
+      "Label": "Passed",
+      "Description": "The person was there and passed. If the course gives a certificate, it is made at once.",
+      "Resource": "training_people",
+      "Scope": "to_record",
+      "Batch": true,
+      "Inputs": [
+        "tpe_score",
+        "tpe_remark"
+      ],
+      "Optional": [
+        "tpe_score",
+        "tpe_remark"
+      ],
+      "Set": {
+        "tpe_status": "Attended",
+        "tpe_result": "Passed"
+      }
+    },
+    "fail_training": {
+      "Label": "Not passed",
+      "Description": "The person was there and did not pass.",
+      "Resource": "training_people",
+      "Scope": "to_record",
+      "Batch": true,
+      "Inputs": [
+        "tpe_score",
+        "tpe_remark"
+      ],
+      "Optional": [
+        "tpe_score",
+        "tpe_remark"
+      ],
+      "Set": {
+        "tpe_status": "Attended",
+        "tpe_result": "Not passed"
+      }
+    },
+    "miss_training": {
+      "Label": "Did not come",
+      "Description": "The person was not there.",
+      "Resource": "training_people",
+      "Scope": "to_record",
+      "Batch": true,
+      "Set": {
+        "tpe_status": "Missed"
+      }
+    },
+    "redo_result": {
+      "Label": "Take back the result",
+      "Description": "Write the result down again. A certificate that came from it does not count any more.",
+      "Resource": "training_people",
+      "Scope": "recorded",
+      "Set": {
+        "tpe_status": "Accepted"
+      }
+    },
+    "withdraw_certificate": {
+      "Label": "Withdraw",
+      "Description": "It does not count from now on. It stays in the list, with your reason.",
+      "Resource": "certificates",
+      "Scope": "valid",
+      "Inputs": [
+        "crt_reason"
+      ],
+      "Set": {
+        "crt_status": "Withdrawn"
+      }
+    },
+    "restore_certificate": {
+      "Label": "Make valid again",
+      "Description": "It counts again for the days that stand on it.",
+      "Resource": "certificates",
+      "Scope": "withdrawn",
+      "Set": {
+        "crt_status": "Valid"
+      }
     }
   },
   "Policies": {
@@ -26688,7 +27375,12 @@
         "shift_swaps",
         "appraisals",
         "appraisal_views",
-        "goals"
+        "goals",
+        "certificate_kinds",
+        "courses",
+        "training_sessions",
+        "training_people",
+        "certificates"
       ],
       "Pages": [
         "home",
@@ -26734,7 +27426,12 @@
         "shift_swaps",
         "appraisals",
         "appraisal_views",
-        "goals"
+        "goals",
+        "certificate_kinds",
+        "courses",
+        "training_sessions",
+        "training_people",
+        "certificates"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -26803,7 +27500,20 @@
         "update_goal",
         "reach_goal",
         "drop_goal",
-        "reopen_goal"
+        "reopen_goal",
+        "invite_to_session",
+        "invite_training",
+        "finish_session",
+        "cancel_session",
+        "accept_training",
+        "decline_training",
+        "invite_again",
+        "pass_training",
+        "fail_training",
+        "miss_training",
+        "redo_result",
+        "withdraw_certificate",
+        "restore_certificate"
       ],
       "Create": [
         "employees",
@@ -26833,7 +27543,11 @@
         "job_offers",
         "shift_types",
         "work_shifts",
-        "goals"
+        "goals",
+        "certificate_kinds",
+        "courses",
+        "training_sessions",
+        "certificates"
       ],
       "Edit": [
         "employees",
@@ -26863,7 +27577,11 @@
         "job_offers",
         "shift_types",
         "work_shifts",
-        "goals"
+        "goals",
+        "certificate_kinds",
+        "courses",
+        "training_sessions",
+        "certificates"
       ],
       "Email": [
         "payslips",
@@ -33714,6 +34432,71 @@
           }
         }
       ]
+    },
+    "pass_training_certificate": {
+      "Resource": "training_people",
+      "On": "pass_training",
+      "Steps": [
+        {
+          "If": "$tpe_ctk_fk",
+          "Create": {
+            "Create": "certificates",
+            "Values": {
+              "crt_emp_fk": "$tpe_emp_fk",
+              "crt_ctk_fk": "$tpe_ctk_fk",
+              "crt_from": "$tpe_until"
+            }
+          }
+        },
+        {
+          "If": "$tpe_ctk_fk",
+          "Set": {
+            "tpe_crt_fk": "$new.certificates"
+          }
+        }
+      ]
+    },
+    "redo_result_certificate": {
+      "Resource": "training_people",
+      "On": "redo_result",
+      "Steps": [
+        {
+          "Of": "$tpe_crt_fk",
+          "When": "valid",
+          "Set": {
+            "crt_status": "Withdrawn"
+          }
+        },
+        {
+          "Set": {
+            "tpe_result": null,
+            "tpe_score": null,
+            "tpe_crt_fk": null
+          }
+        }
+      ]
+    },
+    "invite_again_clean": {
+      "Resource": "training_people",
+      "On": "invite_again",
+      "Steps": [
+        {
+          "Set": {
+            "tpe_reason": null
+          }
+        }
+      ]
+    },
+    "restore_certificate_clean": {
+      "Resource": "certificates",
+      "On": "restore_certificate",
+      "Steps": [
+        {
+          "Set": {
+            "crt_reason": null
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -35803,6 +36586,84 @@
       "role": "people",
       "expect": "available",
       "tool": "act_reopen_goal"
+    },
+    "invite_to_session": {
+      "question": "Invite somebody to a session",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_invite_to_session"
+    },
+    "invite_training": {
+      "question": "Invite several people to a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_invite_training"
+    },
+    "accept_training": {
+      "question": "Say that you come to a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_accept_training"
+    },
+    "decline_training": {
+      "question": "Say no to a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_training"
+    },
+    "invite_again": {
+      "question": "Invite the same person again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_invite_again"
+    },
+    "pass_training": {
+      "question": "Write down who passed a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_pass_training"
+    },
+    "fail_training": {
+      "question": "Somebody did not pass a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_fail_training"
+    },
+    "miss_training": {
+      "question": "Somebody did not come to a training",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_miss_training"
+    },
+    "redo_result": {
+      "question": "Correct a training result",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_redo_result"
+    },
+    "finish_session": {
+      "question": "Finish a training session",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_finish_session"
+    },
+    "cancel_session": {
+      "question": "A training does not take place",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_session"
+    },
+    "withdraw_certificate": {
+      "question": "Withdraw a certificate",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_certificate"
+    },
+    "restore_certificate": {
+      "question": "Make a certificate valid again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_restore_certificate"
     }
   },
   "Stewards": {
@@ -37604,6 +38465,7 @@
         "wks_rate",
         "wks_places",
         "wks_cal_fk",
+        "wks_ctk_fk",
         "wks_active",
         "wks_note"
       ]
@@ -38379,6 +39241,7 @@
         "open_week",
         "grant_leave",
         "start_appraisal",
+        "invite_training",
         "keep_employee",
         "give_notice",
         "withdraw_offer",
@@ -40523,6 +41386,7 @@
         "sht_from",
         "sht_to",
         "sht_break",
+        "sht_ctk_fk",
         "sht_active"
       ]
     },
@@ -40673,6 +41537,146 @@
         "reach_goal",
         "drop_goal",
         "reopen_goal"
+      ]
+    },
+    "certificate_kinds": {
+      "Title": "ctk_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "ctk_name",
+        "ctk_months",
+        "ctk_warn",
+        "ctk_active"
+      ],
+      "Columns": [
+        "ctk_name",
+        "ctk_months",
+        "ctk_warn",
+        "ctk_active",
+        "ctk_note"
+      ]
+    },
+    "courses": {
+      "Title": "crs_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "crs_name",
+        "crs_hours",
+        "crs_ctk_fk",
+        "crs_active"
+      ],
+      "Columns": [
+        "crs_name",
+        "crs_hours",
+        "crs_ctk_fk",
+        "crs_active",
+        "crs_about"
+      ]
+    },
+    "training_sessions": {
+      "Title": "tse_name",
+      "State": "tse_status",
+      "Views": [
+        "coming",
+        "to_record",
+        "finished"
+      ],
+      "List": [
+        "tse_name",
+        "tse_date",
+        "tse_from",
+        "tse_place",
+        "tse_usr_fk",
+        "tse_taken",
+        "tse_free",
+        "tse_status"
+      ],
+      "Columns": [
+        "tse_crs_fk",
+        "tse_name",
+        "tse_date",
+        "tse_more",
+        "tse_from",
+        "tse_to",
+        "tse_place",
+        "tse_trainer",
+        "tse_usr_fk",
+        "tse_places",
+        "tse_note"
+      ],
+      "Unasked": [
+        "tse_status"
+      ],
+      "Actions": [
+        "invite_to_session",
+        "finish_session",
+        "cancel_session"
+      ]
+    },
+    "training_people": {
+      "Title": "tpe_name",
+      "State": "tpe_status",
+      "Views": [
+        "open",
+        "to_record",
+        "passed"
+      ],
+      "List": [
+        "tpe_name",
+        "tpe_emp_fk",
+        "tpe_date",
+        "tpe_status",
+        "tpe_result",
+        "tpe_score"
+      ],
+      "Actions": [
+        "accept_training",
+        "decline_training",
+        "pass_training",
+        "fail_training",
+        "miss_training",
+        "invite_again",
+        "redo_result"
+      ]
+    },
+    "certificates": {
+      "Title": "crt_name",
+      "State": "crt_status",
+      "Views": [
+        "valid",
+        "to_renew",
+        "ended",
+        "withdrawn"
+      ],
+      "List": [
+        "crt_name",
+        "crt_emp_fk",
+        "crt_from",
+        "crt_until",
+        "crt_number",
+        "crt_status"
+      ],
+      "Due": "crt_until",
+      "Columns": [
+        "crt_emp_fk",
+        "crt_ctk_fk",
+        "crt_from",
+        "crt_until",
+        "crt_number",
+        "crt_issuer",
+        "crt_note"
+      ],
+      "Unasked": [
+        "crt_status",
+        "crt_reason"
+      ],
+      "Actions": [
+        "withdraw_certificate",
+        "restore_certificate"
       ]
     }
   },
@@ -42986,6 +43990,106 @@
       "ActionOnly": true,
       "Editable": [
         "Open"
+      ]
+    },
+    "tse_status": {
+      "Resource": "training_sessions",
+      "Allowed": {
+        "": [
+          "Planned"
+        ],
+        "Planned": [
+          "Finished",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Finished": [
+          "finish_session"
+        ],
+        "Cancelled": [
+          "cancel_session"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Planned"
+      ]
+    },
+    "tpe_status": {
+      "Resource": "training_people",
+      "Allowed": {
+        "": [
+          "Invited"
+        ],
+        "Invited": [
+          "Accepted",
+          "Not coming",
+          "Attended",
+          "Missed"
+        ],
+        "Accepted": [
+          "Not coming",
+          "Attended",
+          "Missed"
+        ],
+        "Not coming": [
+          "Invited"
+        ],
+        "Attended": [
+          "Accepted"
+        ],
+        "Missed": [
+          "Accepted"
+        ]
+      },
+      "Via": {
+        "Accepted": [
+          "accept_training",
+          "redo_result"
+        ],
+        "Not coming": [
+          "decline_training"
+        ],
+        "Invited": [
+          "invite_again"
+        ],
+        "Attended": [
+          "pass_training",
+          "fail_training"
+        ],
+        "Missed": [
+          "miss_training"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true
+    },
+    "crt_status": {
+      "Resource": "certificates",
+      "Allowed": {
+        "": [
+          "Valid"
+        ],
+        "Valid": [
+          "Withdrawn"
+        ],
+        "Withdrawn": [
+          "Valid"
+        ]
+      },
+      "Via": {
+        "Withdrawn": [
+          "withdraw_certificate",
+          "redo_result"
+        ],
+        "Valid": [
+          "restore_certificate"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Valid"
       ]
     }
   },
@@ -45652,6 +46756,51 @@
           "Price"
         ]
       }
+    },
+    "certificates": {
+      "Label": "Import certificates",
+      "Fields": [
+        "crt_emp_fk",
+        "crt_ctk_fk",
+        "crt_from",
+        "crt_until",
+        "crt_number",
+        "crt_issuer"
+      ],
+      "Key": [
+        "crt_emp_fk",
+        "crt_ctk_fk",
+        "crt_from"
+      ],
+      "Names": {
+        "crt_emp_fk": [
+          "Employee",
+          "Name",
+          "Person"
+        ],
+        "crt_ctk_fk": [
+          "Kind",
+          "Certificate",
+          "Type"
+        ],
+        "crt_from": [
+          "Issued",
+          "Date",
+          "From"
+        ],
+        "crt_until": [
+          "Expires",
+          "Expiry date",
+          "Until"
+        ],
+        "crt_number": [
+          "Certificate number"
+        ],
+        "crt_issuer": [
+          "Issuer",
+          "Issued by"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -46775,6 +47924,66 @@
         "Due": "gol_due"
       },
       {
+        "Name": "trainings_to_answer",
+        "Label": "Invitations to a training",
+        "Resource": "training_people",
+        "Scope": "to_answer",
+        "Actions": [
+          "accept_training",
+          "decline_training"
+        ],
+        "Owner": "tpe_usr_fk",
+        "Due": "tpe_date"
+      },
+      {
+        "Name": "trainings_to_record",
+        "Label": "Training results to write down",
+        "Resource": "training_people",
+        "Scope": "to_record",
+        "Actions": [
+          "pass_training",
+          "fail_training",
+          "miss_training"
+        ],
+        "Owner": "tpe_usr_lead_fk",
+        "Due": "tpe_until",
+        "Detail": "tpe_emp_fk"
+      },
+      {
+        "Name": "trainings_to_finish",
+        "Label": "Trainings to finish",
+        "Resource": "training_sessions",
+        "Scope": "to_finish",
+        "Actions": [
+          "finish_session"
+        ],
+        "Owner": "tse_usr_fk",
+        "Due": "tse_until"
+      },
+      {
+        "Name": "my_certificates",
+        "Label": "Your certificates that end",
+        "Resource": "certificates",
+        "Scope": "to_renew",
+        "Owner": "crt_usr_fk",
+        "Due": "crt_until"
+      },
+      {
+        "Name": "certificates_ending",
+        "Label": "Certificates that end",
+        "Resource": "certificates",
+        "Scope": "to_renew",
+        "Actions": [
+          "withdraw_certificate"
+        ],
+        "Roles": [
+          "people",
+          "admin"
+        ],
+        "Due": "crt_until",
+        "Detail": "crt_emp_fk"
+      },
+      {
         "Name": "hours_to_hand_in",
         "Label": "Hours to hand in",
         "Resource": "timesheets",
@@ -47547,6 +48756,12 @@
         "Label": "Contracts that end",
         "Resource": "employees",
         "Scope": "contract_ends",
+        "Alert": true
+      },
+      {
+        "Label": "Certificates that end",
+        "Resource": "certificates",
+        "Scope": "to_renew",
         "Alert": true
       },
       {
@@ -49750,7 +50965,10 @@
       "mailboxes",
       "mailbox_members",
       "conversations",
-      "shift_types"
+      "shift_types",
+      "certificate_kinds",
+      "courses",
+      "training_sessions"
     ],
     "Only": {
       "employees": "here",
@@ -49765,7 +50983,8 @@
       "booking_pages": "bkp_usr_fk",
       "work_shifts": "wsh_usr_lead_fk",
       "appraisals": "apr_usr_fk",
-      "appraisal_views": "avw_usr_holder_fk"
+      "appraisal_views": "avw_usr_holder_fk",
+      "training_people": "tpe_usr_lead_fk"
     },
     "Near": {
       "personal": {
@@ -49832,6 +51051,14 @@
       },
       "goals": {
         "Field": "gol_emp_fk",
+        "Reach": "team"
+      },
+      "training_people": {
+        "Field": "tpe_emp_fk",
+        "Reach": "team"
+      },
+      "certificates": {
+        "Field": "crt_emp_fk",
         "Reach": "team"
       }
     },
@@ -49966,7 +51193,11 @@
       "shift_swaps",
       "appraisals",
       "appraisal_views",
-      "goals"
+      "goals",
+      "courses",
+      "training_sessions",
+      "training_people",
+      "certificates"
     ],
     "Create": [
       "leave",
@@ -50055,7 +51286,18 @@
       "update_goal",
       "reach_goal",
       "drop_goal",
-      "reopen_goal"
+      "reopen_goal",
+      "invite_to_session",
+      "invite_training",
+      "finish_session",
+      "cancel_session",
+      "accept_training",
+      "decline_training",
+      "invite_again",
+      "pass_training",
+      "fail_training",
+      "miss_training",
+      "redo_result"
     ],
     "Inside": [
       "tasks",
@@ -50166,6 +51408,46 @@
       "cancel_appraisal": {
         "Person": "apr_usr_fk",
         "Explanation": "Only whoever holds the talk and personnel cancel it."
+      },
+      "invite_to_session": {
+        "Person": "tse_usr_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "finish_session": {
+        "Person": "tse_usr_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "cancel_session": {
+        "Person": "tse_usr_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "invite_again": {
+        "Person": "tpe_usr_lead_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "pass_training": {
+        "Person": "tpe_usr_lead_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "fail_training": {
+        "Person": "tpe_usr_lead_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "miss_training": {
+        "Person": "tpe_usr_lead_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "redo_result": {
+        "Person": "tpe_usr_lead_fk",
+        "Explanation": "Only whoever looks after the session and personnel do this."
+      },
+      "accept_training": {
+        "Person": "tpe_usr_fk",
+        "Explanation": "This is the invitation of somebody else."
+      },
+      "decline_training": {
+        "Person": "tpe_usr_fk",
+        "Explanation": "This is the invitation of somebody else."
       }
     }
   },
@@ -51935,6 +53217,34 @@
         "Percent": "xth_percent",
         "Hours": "xth_hours",
         "Whole": "xth_whole"
+      }
+    }
+  },
+  "Proofs": {
+    "certificates": {
+      "Label": "Certificate",
+      "Holder": "crt_emp_fk",
+      "Person": "crt_usr_fk",
+      "Kind": "crt_ctk_fk",
+      "From": "crt_from",
+      "Until": "crt_until",
+      "Months": "ctk_months",
+      "Remind": "crt_remind",
+      "Days": "ctk_warn",
+      "Open": "valid",
+      "Newest": "crt_newest",
+      "Asks": {
+        "work_shifts": {
+          "Person": "wsh_usr_fk",
+          "Day": "wsh_date",
+          "Kind": "wsh_ctk_fk",
+          "Open": "counted"
+        },
+        "work_times": {
+          "Person": "wtm_usr_fk",
+          "Day": "wtm_date",
+          "Kind": "wtm_ctk_fk"
+        }
       }
     }
   }

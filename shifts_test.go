@@ -298,8 +298,8 @@ func TestPeoplePagesOpen(t *testing.T) {
 	apart(t)
 	a := openPeople(t)
 	a.token = "admin"
-	paths := []string{"/clock", "/extra_rules", "/extra_rules?from=20:00&to=07:00&closed=1", "/roster", "/roster?team=1", "/roster?team=2&start=2026-12-28", "/roster?team=2&start=2027-01-04", "/roster?team=99&start=never", "/home", "/me", "/inbox", "/company", "/create?resource=work_shifts&wsh_tem_fk=2&wsh_date=2027-01-06", "/create?resource=goals", "/create?resource=shift_types"}
-	for route, id := range map[string]string{"clockings": "clk_id", "extra_rules": "xtr_id", "pay_components": "pac_id", "payslips": "psl_id", "pay_runs": "pyr_id", "work_shifts": "wsh_id", "shift_types": "sht_id", "shift_swaps": "sws_id", "appraisals": "apr_id", "appraisal_views": "avw_id", "goals": "gol_id", "timesheets": "tms_id", "employees": "emp_id"} {
+	paths := []string{"/clock", "/extra_rules", "/extra_rules?from=20:00&to=07:00&closed=1", "/roster", "/roster?team=1", "/roster?team=2&start=2026-12-28", "/roster?team=2&start=2027-01-04", "/roster?team=99&start=never", "/home", "/me", "/inbox", "/company", "/create?resource=work_shifts&wsh_tem_fk=2&wsh_date=2027-01-06", "/create?resource=goals", "/create?resource=shift_types", "/create?resource=certificates&crt_emp_fk=3", "/create?resource=training_sessions", "/create?resource=courses", "/create?resource=certificate_kinds"}
+	for route, id := range map[string]string{"clockings": "clk_id", "extra_rules": "xtr_id", "pay_components": "pac_id", "payslips": "psl_id", "pay_runs": "pyr_id", "work_shifts": "wsh_id", "shift_types": "sht_id", "shift_swaps": "sws_id", "appraisals": "apr_id", "appraisal_views": "avw_id", "goals": "gol_id", "certificate_kinds": "ctk_id", "courses": "crs_id", "training_sessions": "tse_id", "training_people": "tpe_id", "certificates": "crt_id", "timesheets": "tms_id", "employees": "emp_id"} {
 		paths = append(paths, "/"+route, "/"+route+"?view=calendar", "/"+route+"?view=board")
 		for i, x := range a.rows(route) {
 			if i > 4 && (route == "timesheets" || route == "employees" || route == "work_shifts") {

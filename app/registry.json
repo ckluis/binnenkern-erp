@@ -19035,6 +19035,14 @@
         "optional": true
       },
       {
+        "name": "wks_ctk_fk",
+        "label": "Needs a certificate",
+        "type": "integer",
+        "description": "Only somebody whose certificate is valid on the day can log work here.",
+        "fits": "active",
+        "optional": true
+      },
+      {
         "name": "wks_note",
         "label": "Notes",
         "type": "string",
@@ -20571,6 +20579,16 @@
         "default": 1,
         "derived": true,
         "from": "wtm_wop_fk.wop_wks_fk"
+      },
+      {
+        "name": "wtm_ctk_fk",
+        "label": "Needed certificate",
+        "type": "integer",
+        "description": "From the workstation, on the day the work was logged.",
+        "quiet": true,
+        "from": "wtm_wks_fk.wks_ctk_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "wtm_usr_fk",
@@ -28831,7 +28849,7 @@
       },
       {
         "name": "xtr_to",
-        "label": "To",
+        "label": "Ends at",
         "type": "string",
         "description": "Such as 06:00. Earlier than the start means the next day.",
         "optional": true,
@@ -34566,7 +34584,7 @@
       },
       {
         "name": "clk_to",
-        "label": "To",
+        "label": "Ends at",
         "type": "string",
         "description": "Clocked out at. Earlier than the start means the next day.",
         "optional": true,
@@ -34717,7 +34735,7 @@
       },
       {
         "name": "sht_to",
-        "label": "To",
+        "label": "Ends at",
         "type": "string",
         "description": "End. Earlier than the start means the next day.",
         "default": "17:00",
@@ -34732,6 +34750,14 @@
         "default": 30,
         "minimum": 0,
         "maximum": 480
+      },
+      {
+        "name": "sht_ctk_fk",
+        "label": "Needs a certificate",
+        "type": "integer",
+        "description": "Only somebody whose certificate is valid on the day can work this kind of shift.",
+        "fits": "active",
+        "optional": true
       },
       {
         "name": "sht_active",
@@ -34820,7 +34846,7 @@
       },
       {
         "name": "wsh_to",
-        "label": "To",
+        "label": "Ends at",
         "type": "string",
         "description": "End. Earlier than the start means the next day.",
         "default": "17:00",
@@ -34844,6 +34870,15 @@
         "type": "string",
         "description": "What to know about this shift.",
         "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "wsh_ctk_fk",
+        "label": "Needs a certificate",
+        "type": "integer",
+        "description": "From the kind of shift.",
+        "follows": "wsh_sht_fk.sht_ctk_fk",
+        "derived": true,
         "optional": true
       },
       {
@@ -35395,6 +35430,628 @@
           "Dropped"
         ],
         "default": "Open"
+      }
+    ]
+  },
+  {
+    "route": "certificate_kinds",
+    "table": "certificate_kind_ctk",
+    "fields": [
+      {
+        "name": "ctk_id",
+        "label": "Kind of certificate ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ctk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ctk_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as First aid.",
+        "limit": 80,
+        "unique": true
+      },
+      {
+        "name": "ctk_months",
+        "label": "Valid for months",
+        "type": "integer",
+        "description": "A new certificate ends after this time. Leave it empty for one that does not end.",
+        "minimum": 1,
+        "maximum": 600,
+        "optional": true
+      },
+      {
+        "name": "ctk_warn",
+        "label": "Remind days before",
+        "type": "integer",
+        "description": "So many days before the end, the person and personnel find it in their inbox.",
+        "default": 60,
+        "minimum": 0,
+        "maximum": 730
+      },
+      {
+        "name": "ctk_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a kind that you no longer ask for.",
+        "default": true
+      },
+      {
+        "name": "ctk_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Who gives it, and what it is needed for.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "courses",
+    "table": "course_crs",
+    "fields": [
+      {
+        "name": "crs_id",
+        "label": "Course ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "crs_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "crs_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as First aid at work.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "crs_about",
+        "label": "What you learn",
+        "type": "string",
+        "description": "For whom it is, and what to bring.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "crs_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "How long it takes.",
+        "minimum": 0,
+        "maximum": 2000,
+        "optional": true
+      },
+      {
+        "name": "crs_ctk_fk",
+        "label": "Certificate",
+        "type": "integer",
+        "description": "Everybody who passes gets this certificate.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "crs_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a course that you no longer give.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "training_sessions",
+    "table": "training_session_tse",
+    "fields": [
+      {
+        "name": "tse_id",
+        "label": "Training session ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tse_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tse_crs_fk",
+        "label": "Course",
+        "type": "integer",
+        "description": "What is taught.",
+        "fits": "active"
+      },
+      {
+        "name": "tse_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the course.",
+        "limit": 120,
+        "from": "tse_crs_fk.crs_name"
+      },
+      {
+        "name": "tse_date",
+        "label": "First day",
+        "type": "date",
+        "description": "Day it begins.",
+        "default": "$in14days"
+      },
+      {
+        "name": "tse_more",
+        "label": "Days after the first",
+        "type": "integer",
+        "description": "0 when it takes one day, 1 for two days in a row.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 365
+      },
+      {
+        "name": "tse_until",
+        "label": "Last day",
+        "type": "date",
+        "description": "Results can be written down from this day on. A certificate begins on it.",
+        "ends": {
+          "from": "tse_date",
+          "days": "tse_more"
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tse_from",
+        "label": "From",
+        "type": "string",
+        "description": "Start, such as 09:00.",
+        "default": "09:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "tse_to",
+        "label": "Ends at",
+        "type": "string",
+        "description": "End, such as 17:00.",
+        "default": "17:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "tse_place",
+        "label": "Place",
+        "type": "string",
+        "description": "Room, address or link.",
+        "limit": 200,
+        "optional": true
+      },
+      {
+        "name": "tse_trainer",
+        "label": "Trainer",
+        "type": "string",
+        "description": "Who teaches, from inside or outside the company.",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "tse_usr_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Invites people and writes down the results.",
+        "default": "$me"
+      },
+      {
+        "name": "tse_places",
+        "label": "Number of places",
+        "type": "integer",
+        "description": "How many people can take part.",
+        "default": 10,
+        "minimum": 1,
+        "maximum": 1000
+      },
+      {
+        "name": "tse_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What to prepare or bring.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "tse_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Planned",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "tse_ctk_fk",
+        "label": "Certificate",
+        "type": "integer",
+        "description": "From the course.",
+        "follows": "tse_crs_fk.crs_ctk_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tse_taken",
+        "label": "Places taken",
+        "type": "number",
+        "description": "People who are invited, come or were there.",
+        "minimum": 0,
+        "formula": "sum(tpe_seat)"
+      },
+      {
+        "name": "tse_free",
+        "label": "Places left",
+        "type": "number",
+        "description": "Places that nobody has yet.",
+        "minimum": 0,
+        "formula": "tse_places - tse_taken",
+        "refusal": "There is no place left. Raise the number of places, or invite somebody to another session."
+      },
+      {
+        "name": "tse_waiting",
+        "label": "Without a result",
+        "type": "number",
+        "description": "People whose result is not written down yet.",
+        "minimum": 0,
+        "formula": "sum(tpe_waiting)"
+      },
+      {
+        "name": "tse_attended",
+        "label": "Were there",
+        "type": "number",
+        "description": "People who took part.",
+        "minimum": 0,
+        "formula": "sum(tpe_there)"
+      }
+    ]
+  },
+  {
+    "route": "training_people",
+    "table": "training_person_tpe",
+    "fields": [
+      {
+        "name": "tpe_id",
+        "label": "Participant ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tpe_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tpe_tse_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Session the person is invited to.",
+        "fits": "planned",
+        "loose": true
+      },
+      {
+        "name": "tpe_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the session.",
+        "follows": "tpe_tse_fk.tse_name",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_date",
+        "label": "First day",
+        "type": "date",
+        "description": "From the session.",
+        "follows": "tpe_tse_fk.tse_date",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_until",
+        "label": "Last day",
+        "type": "date",
+        "description": "From the session.",
+        "follows": "tpe_tse_fk.tse_until",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_usr_lead_fk",
+        "label": "Looked after by",
+        "type": "integer",
+        "description": "Whoever writes down the result.",
+        "key": "lead",
+        "follows": "tpe_tse_fk.tse_usr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_stage",
+        "label": "Session is",
+        "type": "string",
+        "description": "State of the session.",
+        "enum": [
+          "Planned",
+          "Finished",
+          "Cancelled"
+        ],
+        "follows": "tpe_tse_fk.tse_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_ctk_fk",
+        "label": "Certificate",
+        "type": "integer",
+        "description": "What somebody who passes gets.",
+        "follows": "tpe_tse_fk.tse_ctk_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who takes part.",
+        "key": "employee",
+        "fits": "here",
+        "loose": true,
+        "within": [
+          "tpe_tse_fk"
+        ]
+      },
+      {
+        "name": "tpe_usr_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "key": "person",
+        "follows": "tpe_emp_fk.emp_usr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What the person answered, and whether they were there.",
+        "enum": [
+          "Invited",
+          "Accepted",
+          "Not coming",
+          "Attended",
+          "Missed"
+        ],
+        "default": "Invited"
+      },
+      {
+        "name": "tpe_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why the person cannot come.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "tpe_result",
+        "label": "Result",
+        "type": "string",
+        "description": "How it ended.",
+        "enum": [
+          "Passed",
+          "Not passed"
+        ],
+        "optional": true
+      },
+      {
+        "name": "tpe_score",
+        "label": "Score",
+        "type": "number",
+        "description": "Points or percent, if there was a test.",
+        "minimum": 0,
+        "maximum": 1000,
+        "optional": true
+      },
+      {
+        "name": "tpe_remark",
+        "label": "Remark",
+        "type": "string",
+        "description": "The person reads this as well.",
+        "limit": 2000,
+        "optional": true
+      },
+      {
+        "name": "tpe_crt_fk",
+        "label": "Certificate given",
+        "type": "integer",
+        "description": "Certificate that came from this session.",
+        "key": "given_certificate",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tpe_seat",
+        "label": "Takes a place",
+        "type": "number",
+        "description": "1 unless the person declined or did not come.",
+        "minimum": 0,
+        "formula": "1 - is(tpe_status, Not coming) - is(tpe_status, Missed)"
+      },
+      {
+        "name": "tpe_waiting",
+        "label": "Waits for a result",
+        "type": "number",
+        "description": "1 until the result is written down.",
+        "minimum": 0,
+        "formula": "is(tpe_status, Invited) + is(tpe_status, Accepted)"
+      },
+      {
+        "name": "tpe_there",
+        "label": "Was there",
+        "type": "number",
+        "description": "1 for somebody who took part.",
+        "minimum": 0,
+        "formula": "is(tpe_status, Attended)"
+      }
+    ]
+  },
+  {
+    "route": "certificates",
+    "table": "certificate_crt",
+    "fields": [
+      {
+        "name": "crt_id",
+        "label": "Certificate ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "crt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "crt_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who has it.",
+        "key": "employee",
+        "loose": true
+      },
+      {
+        "name": "crt_usr_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "key": "person",
+        "follows": "crt_emp_fk.emp_usr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crt_work",
+        "label": "Employee is",
+        "type": "string",
+        "description": "Nobody is reminded for somebody who left.",
+        "enum": [
+          "Joining",
+          "Active",
+          "Leaving",
+          "Left"
+        ],
+        "follows": "crt_emp_fk.emp_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crt_ctk_fk",
+        "label": "Kind",
+        "type": "integer",
+        "description": "What it is for.",
+        "fits": "active",
+        "loose": true
+      },
+      {
+        "name": "crt_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the kind.",
+        "follows": "crt_ctk_fk.ctk_name",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crt_number",
+        "label": "Certificate number",
+        "type": "string",
+        "description": "As it stands on the paper.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "crt_issuer",
+        "label": "Given by",
+        "type": "string",
+        "description": "School, authority or trainer.",
+        "limit": 120,
+        "optional": true
+      },
+      {
+        "name": "crt_from",
+        "label": "Valid from",
+        "type": "date",
+        "description": "First day.",
+        "default": "$today"
+      },
+      {
+        "name": "crt_until",
+        "label": "Valid until",
+        "type": "date",
+        "description": "Last day. Leave it empty to count the months of the kind.",
+        "optional": true
+      },
+      {
+        "name": "crt_remind",
+        "label": "Reminder on",
+        "type": "date",
+        "description": "Day it comes up in the inbox.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "crt_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A withdrawn certificate does not count.",
+        "enum": [
+          "Valid",
+          "Withdrawn"
+        ],
+        "default": "Valid"
+      },
+      {
+        "name": "crt_newest",
+        "label": "Counts for reminders",
+        "type": "boolean",
+        "description": "No as soon as a newer one lasts longer.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "crt_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why it was withdrawn.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "crt_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Anything else to know.",
+        "limit": 400,
+        "optional": true
       }
     ]
   }

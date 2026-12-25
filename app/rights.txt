@@ -154,8 +154,15 @@ role assistant reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp
 role assistant reads goals near by gol_emp_fk to team
 role assistant creates goals
 role assistant changes goals
+role assistant reads certificate_kinds
+role assistant reads courses
+role assistant reads training_sessions
+role assistant reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role assistant reads certificates near by crt_emp_fk to team
 role assistant runs accept_swap
 role assistant runs accept_swap only as a member
+role assistant runs accept_training
+role assistant runs accept_training only as its tpe_usr_fk
 role assistant runs accept_work
 role assistant runs accept_work only as a member
 role assistant runs add_clocking
@@ -170,6 +177,8 @@ role assistant runs cancel_appraisal only as its apr_usr_fk
 role assistant runs cancel_claim
 role assistant runs cancel_interview
 role assistant runs cancel_interview only as its itv_usr_fk
+role assistant runs cancel_session
+role assistant runs cancel_session only as its tse_usr_fk
 role assistant runs cancel_shift
 role assistant runs cancel_shift only as its wsh_usr_lead_fk
 role assistant runs cancel_task
@@ -187,13 +196,19 @@ role assistant runs decline_advance
 role assistant runs decline_leave
 role assistant runs decline_swap
 role assistant runs decline_swap only as its sws_usr_to_fk
+role assistant runs decline_training
+role assistant runs decline_training only as its tpe_usr_fk
 role assistant runs decline_work
 role assistant runs decline_work only as a member
 role assistant runs drop_goal
 role assistant runs end_cycle
 role assistant runs end_cycle only as a member
+role assistant runs fail_training
+role assistant runs fail_training only as its tpe_usr_lead_fk
 role assistant runs finish_interview
 role assistant runs finish_interview only as its itv_usr_fk
+role assistant runs finish_session
+role assistant runs finish_session only as its tse_usr_fk
 role assistant runs finish_talk
 role assistant runs finish_talk only as its apr_usr_fk
 role assistant runs finish_task
@@ -201,14 +216,25 @@ role assistant runs finish_view
 role assistant runs finish_view only as its avw_usr_fk
 role assistant runs hand_in_claim
 role assistant runs hand_in_hours
+role assistant runs invite_again
+role assistant runs invite_again only as its tpe_usr_lead_fk
+role assistant runs invite_to_session
+role assistant runs invite_to_session only as its tse_usr_fk
+role assistant runs invite_training
 role assistant runs later_work
 role assistant runs later_work only as a member
+role assistant runs miss_training
+role assistant runs miss_training only as its tpe_usr_lead_fk
 role assistant runs offer_shift
 role assistant runs offer_shift only as its wsh_usr_fk
+role assistant runs pass_training
+role assistant runs pass_training only as its tpe_usr_lead_fk
 role assistant runs plan_interview
 role assistant runs publish_shift
 role assistant runs publish_shift only as its wsh_usr_lead_fk
 role assistant runs reach_goal
+role assistant runs redo_result
+role assistant runs redo_result only as its tpe_usr_lead_fk
 role assistant runs refuse_swap
 role assistant runs refuse_swap only as its sws_usr_lead_fk
 role assistant runs remind_hours
@@ -249,10 +275,12 @@ role buyer opens budgets
 role buyer opens calendar
 role buyer opens call
 role buyer opens canvases
+role buyer opens certificates
 role buyer opens channels
 role buyer opens clock
 role buyer opens clockings
 role buyer opens conversations
+role buyer opens courses
 role buyer opens create
 role buyer opens cycles
 role buyer opens dashboards
@@ -303,6 +331,8 @@ role buyer opens suppliers
 role buyer opens tasks
 role buyer opens teams
 role buyer opens timesheets
+role buyer opens training_people
+role buyer opens training_sessions
 role buyer opens warehouses
 role buyer opens work_shifts
 role buyer opens works
@@ -519,8 +549,15 @@ role buyer reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk 
 role buyer reads goals near by gol_emp_fk to team
 role buyer creates goals
 role buyer changes goals
+role buyer reads certificate_kinds
+role buyer reads courses
+role buyer reads training_sessions
+role buyer reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role buyer reads certificates near by crt_emp_fk to team
 role buyer runs accept_swap
 role buyer runs accept_swap only as a member
+role buyer runs accept_training
+role buyer runs accept_training only as its tpe_usr_fk
 role buyer runs accept_work
 role buyer runs accept_work only as a member
 role buyer runs add_clocking
@@ -543,6 +580,8 @@ role buyer runs cancel_interview
 role buyer runs cancel_interview only as its itv_usr_fk
 role buyer runs cancel_landed
 role buyer runs cancel_purchase
+role buyer runs cancel_session
+role buyer runs cancel_session only as its tse_usr_fk
 role buyer runs cancel_shift
 role buyer runs cancel_shift only as its wsh_usr_lead_fk
 role buyer runs cancel_task
@@ -567,14 +606,20 @@ role buyer runs decline_leave
 role buyer runs decline_request
 role buyer runs decline_swap
 role buyer runs decline_swap only as its sws_usr_to_fk
+role buyer runs decline_training
+role buyer runs decline_training only as its tpe_usr_fk
 role buyer runs decline_work
 role buyer runs decline_work only as a member
 role buyer runs drop_goal
 role buyer runs end_cycle
 role buyer runs end_cycle only as a member
 role buyer runs extend_request
+role buyer runs fail_training
+role buyer runs fail_training only as its tpe_usr_lead_fk
 role buyer runs finish_interview
 role buyer runs finish_interview only as its itv_usr_fk
+role buyer runs finish_session
+role buyer runs finish_session only as its tse_usr_fk
 role buyer runs finish_talk
 role buyer runs finish_talk only as its apr_usr_fk
 role buyer runs finish_task
@@ -583,21 +628,32 @@ role buyer runs finish_view only as its avw_usr_fk
 role buyer runs finish_work
 role buyer runs hand_in_claim
 role buyer runs hand_in_hours
+role buyer runs invite_again
+role buyer runs invite_again only as its tpe_usr_lead_fk
+role buyer runs invite_to_session
+role buyer runs invite_to_session only as its tse_usr_fk
+role buyer runs invite_training
 role buyer runs issue_materials
 role buyer runs keep_prices
 role buyer runs later_work
 role buyer runs later_work only as a member
 role buyer runs make_product
+role buyer runs miss_training
+role buyer runs miss_training only as its tpe_usr_lead_fk
 role buyer runs move_purchase
 role buyer runs offer_shift
 role buyer runs offer_shift only as its wsh_usr_fk
 role buyer runs order_offer
 role buyer runs order_stock
 role buyer runs outsource_product
+role buyer runs pass_training
+role buyer runs pass_training only as its tpe_usr_lead_fk
 role buyer runs plan_interview
 role buyer runs publish_shift
 role buyer runs publish_shift only as its wsh_usr_lead_fk
 role buyer runs reach_goal
+role buyer runs redo_result
+role buyer runs redo_result only as its tpe_usr_lead_fk
 role buyer runs refuse_swap
 role buyer runs refuse_swap only as its sws_usr_lead_fk
 role buyer runs release_work
@@ -649,10 +705,12 @@ role cashier opens booking_pages
 role cashier opens calendar
 role cashier opens call
 role cashier opens canvases
+role cashier opens certificates
 role cashier opens channels
 role cashier opens clock
 role cashier opens clockings
 role cashier opens conversations
+role cashier opens courses
 role cashier opens create
 role cashier opens cycles
 role cashier opens documents
@@ -684,6 +742,8 @@ role cashier opens tasks
 role cashier opens teams
 role cashier opens till
 role cashier opens timesheets
+role cashier opens training_people
+role cashier opens training_sessions
 role cashier opens work_shifts
 role cashier reads users
 role cashier reads accounts
@@ -911,8 +971,15 @@ role cashier reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role cashier reads goals near by gol_emp_fk to team
 role cashier creates goals
 role cashier changes goals
+role cashier reads certificate_kinds
+role cashier reads courses
+role cashier reads training_sessions
+role cashier reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role cashier reads certificates near by crt_emp_fk to team
 role cashier runs accept_swap
 role cashier runs accept_swap only as a member
+role cashier runs accept_training
+role cashier runs accept_training only as its tpe_usr_fk
 role cashier runs accept_work
 role cashier runs accept_work only as a member
 role cashier runs add_cash
@@ -928,6 +995,8 @@ role cashier runs cancel_appraisal only as its apr_usr_fk
 role cashier runs cancel_claim
 role cashier runs cancel_interview
 role cashier runs cancel_interview only as its itv_usr_fk
+role cashier runs cancel_session
+role cashier runs cancel_session only as its tse_usr_fk
 role cashier runs cancel_shift
 role cashier runs cancel_shift only as its wsh_usr_lead_fk
 role cashier runs cancel_task
@@ -946,6 +1015,8 @@ role cashier runs decline_advance
 role cashier runs decline_leave
 role cashier runs decline_swap
 role cashier runs decline_swap only as its sws_usr_to_fk
+role cashier runs decline_training
+role cashier runs decline_training only as its tpe_usr_fk
 role cashier runs decline_work
 role cashier runs decline_work only as a member
 role cashier runs drop_cash
@@ -953,8 +1024,12 @@ role cashier runs drop_goal
 role cashier runs drop_sale
 role cashier runs end_cycle
 role cashier runs end_cycle only as a member
+role cashier runs fail_training
+role cashier runs fail_training only as its tpe_usr_lead_fk
 role cashier runs finish_interview
 role cashier runs finish_interview only as its itv_usr_fk
+role cashier runs finish_session
+role cashier runs finish_session only as its tse_usr_fk
 role cashier runs finish_talk
 role cashier runs finish_talk only as its apr_usr_fk
 role cashier runs finish_task
@@ -962,17 +1037,28 @@ role cashier runs finish_view
 role cashier runs finish_view only as its avw_usr_fk
 role cashier runs hand_in_claim
 role cashier runs hand_in_hours
+role cashier runs invite_again
+role cashier runs invite_again only as its tpe_usr_lead_fk
+role cashier runs invite_to_session
+role cashier runs invite_to_session only as its tse_usr_fk
+role cashier runs invite_training
 role cashier runs later_work
 role cashier runs later_work only as a member
+role cashier runs miss_training
+role cashier runs miss_training only as its tpe_usr_lead_fk
 role cashier runs offer_shift
 role cashier runs offer_shift only as its wsh_usr_fk
 role cashier runs open_till
+role cashier runs pass_training
+role cashier runs pass_training only as its tpe_usr_lead_fk
 role cashier runs pay_out
 role cashier runs pay_sale
 role cashier runs plan_interview
 role cashier runs publish_shift
 role cashier runs publish_shift only as its wsh_usr_lead_fk
 role cashier runs reach_goal
+role cashier runs redo_result
+role cashier runs redo_result only as its tpe_usr_lead_fk
 role cashier runs refuse_swap
 role cashier runs refuse_swap only as its sws_usr_lead_fk
 role cashier runs remind_hours
@@ -1012,10 +1098,12 @@ role executive opens calendar
 role executive opens call
 role executive opens campaigns
 role executive opens canvases
+role executive opens certificates
 role executive opens channels
 role executive opens clock
 role executive opens clockings
 role executive opens conversations
+role executive opens courses
 role executive opens create
 role executive opens cycles
 role executive opens dashboards
@@ -1045,6 +1133,8 @@ role executive opens tasks
 role executive opens teams
 role executive opens territories
 role executive opens timesheets
+role executive opens training_people
+role executive opens training_sessions
 role executive opens work_shifts
 role executive reads users
 role executive reads accounts
@@ -1215,8 +1305,15 @@ role executive reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp
 role executive reads goals near by gol_emp_fk to team
 role executive creates goals
 role executive changes goals
+role executive reads certificate_kinds
+role executive reads courses
+role executive reads training_sessions
+role executive reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role executive reads certificates near by crt_emp_fk to team
 role executive runs accept_swap
 role executive runs accept_swap only as a member
+role executive runs accept_training
+role executive runs accept_training only as its tpe_usr_fk
 role executive runs accept_work
 role executive runs accept_work only as a member
 role executive runs add_clocking
@@ -1231,6 +1328,8 @@ role executive runs cancel_appraisal only as its apr_usr_fk
 role executive runs cancel_claim
 role executive runs cancel_interview
 role executive runs cancel_interview only as its itv_usr_fk
+role executive runs cancel_session
+role executive runs cancel_session only as its tse_usr_fk
 role executive runs cancel_shift
 role executive runs cancel_shift only as its wsh_usr_lead_fk
 role executive runs cancel_task
@@ -1248,13 +1347,19 @@ role executive runs decline_advance
 role executive runs decline_leave
 role executive runs decline_swap
 role executive runs decline_swap only as its sws_usr_to_fk
+role executive runs decline_training
+role executive runs decline_training only as its tpe_usr_fk
 role executive runs decline_work
 role executive runs decline_work only as a member
 role executive runs drop_goal
 role executive runs end_cycle
 role executive runs end_cycle only as a member
+role executive runs fail_training
+role executive runs fail_training only as its tpe_usr_lead_fk
 role executive runs finish_interview
 role executive runs finish_interview only as its itv_usr_fk
+role executive runs finish_session
+role executive runs finish_session only as its tse_usr_fk
 role executive runs finish_talk
 role executive runs finish_talk only as its apr_usr_fk
 role executive runs finish_task
@@ -1262,14 +1367,25 @@ role executive runs finish_view
 role executive runs finish_view only as its avw_usr_fk
 role executive runs hand_in_claim
 role executive runs hand_in_hours
+role executive runs invite_again
+role executive runs invite_again only as its tpe_usr_lead_fk
+role executive runs invite_to_session
+role executive runs invite_to_session only as its tse_usr_fk
+role executive runs invite_training
 role executive runs later_work
 role executive runs later_work only as a member
+role executive runs miss_training
+role executive runs miss_training only as its tpe_usr_lead_fk
 role executive runs offer_shift
 role executive runs offer_shift only as its wsh_usr_fk
+role executive runs pass_training
+role executive runs pass_training only as its tpe_usr_lead_fk
 role executive runs plan_interview
 role executive runs publish_shift
 role executive runs publish_shift only as its wsh_usr_lead_fk
 role executive runs reach_goal
+role executive runs redo_result
+role executive runs redo_result only as its tpe_usr_lead_fk
 role executive runs refuse_swap
 role executive runs refuse_swap only as its sws_usr_lead_fk
 role executive runs remind_hours
@@ -1329,12 +1445,14 @@ role finance opens canvases
 role finance opens cash
 role finance opens cash_moves
 role finance opens cash_plans
+role finance opens certificates
 role finance opens channels
 role finance opens clock
 role finance opens clockings
 role finance opens companies
 role finance opens company
 role finance opens conversations
+role finance opens courses
 role finance opens create
 role finance opens credits
 role finance opens customer_groups
@@ -1427,6 +1545,8 @@ role finance opens till_report
 role finance opens tills
 role finance opens time
 role finance opens timesheets
+role finance opens training_people
+role finance opens training_sessions
 role finance opens transfers
 role finance opens warehouses
 role finance opens work_shifts
@@ -1760,8 +1880,15 @@ role finance reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role finance reads goals near by gol_emp_fk to team
 role finance creates goals
 role finance changes goals
+role finance reads certificate_kinds
+role finance reads courses
+role finance reads training_sessions
+role finance reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role finance reads certificates near by crt_emp_fk to team
 role finance runs accept_swap
 role finance runs accept_swap only as a member
+role finance runs accept_training
+role finance runs accept_training only as its tpe_usr_fk
 role finance runs accept_work
 role finance runs accept_work only as a member
 role finance runs add_clocking
@@ -1789,6 +1916,8 @@ role finance runs cancel_interview only as its itv_usr_fk
 role finance runs cancel_invoice
 role finance runs cancel_job
 role finance runs cancel_landed
+role finance runs cancel_session
+role finance runs cancel_session only as its tse_usr_fk
 role finance runs cancel_shift
 role finance runs cancel_shift only as its wsh_usr_lead_fk
 role finance runs cancel_task
@@ -1817,6 +1946,8 @@ role finance runs decline_dealing
 role finance runs decline_leave
 role finance runs decline_swap
 role finance runs decline_swap only as its sws_usr_to_fk
+role finance runs decline_training
+role finance runs decline_training only as its tpe_usr_fk
 role finance runs decline_work
 role finance runs decline_work only as a member
 role finance runs drop_goal
@@ -1826,10 +1957,14 @@ role finance runs end_cycle only as a member
 role finance runs end_deferral
 role finance runs end_invoices
 role finance runs enter_bill
+role finance runs fail_training
+role finance runs fail_training only as its tpe_usr_lead_fk
 role finance runs file_return
 role finance runs finish_interview
 role finance runs finish_interview only as its itv_usr_fk
 role finance runs finish_job
+role finance runs finish_session
+role finance runs finish_session only as its tse_usr_fk
 role finance runs finish_talk
 role finance runs finish_talk only as its apr_usr_fk
 role finance runs finish_task
@@ -1838,16 +1973,25 @@ role finance runs finish_view only as its avw_usr_fk
 role finance runs freight_bill
 role finance runs hand_in_claim
 role finance runs hand_in_hours
+role finance runs invite_again
+role finance runs invite_again only as its tpe_usr_lead_fk
+role finance runs invite_to_session
+role finance runs invite_to_session only as its tse_usr_fk
+role finance runs invite_training
 role finance runs later_work
 role finance runs later_work only as a member
 role finance runs make_bill
 role finance runs make_invoice
 role finance runs mark_reminder_sent
 role finance runs match_line
+role finance runs miss_training
+role finance runs miss_training only as its tpe_usr_lead_fk
 role finance runs move_asset
 role finance runs offer_shift
 role finance runs offer_shift only as its wsh_usr_fk
 role finance runs open_plan_job
+role finance runs pass_training
+role finance runs pass_training only as its tpe_usr_lead_fk
 role finance runs pause_bills
 role finance runs pause_invoices
 role finance runs pay_advance
@@ -1863,6 +2007,8 @@ role finance runs reach_goal
 role finance runs receive_line
 role finance runs recur_bill
 role finance runs recur_invoice
+role finance runs redo_result
+role finance runs redo_result only as its tpe_usr_lead_fk
 role finance runs refund_advance
 role finance runs refund_credit
 role finance runs refund_deposit
@@ -1959,10 +2105,12 @@ role fulfillment opens booking_pages
 role fulfillment opens calendar
 role fulfillment opens call
 role fulfillment opens canvases
+role fulfillment opens certificates
 role fulfillment opens channels
 role fulfillment opens clock
 role fulfillment opens clockings
 role fulfillment opens conversations
+role fulfillment opens courses
 role fulfillment opens create
 role fulfillment opens credits
 role fulfillment opens cycles
@@ -2012,6 +2160,8 @@ role fulfillment opens suppliers
 role fulfillment opens tasks
 role fulfillment opens teams
 role fulfillment opens timesheets
+role fulfillment opens training_people
+role fulfillment opens training_sessions
 role fulfillment opens transfers
 role fulfillment opens walk
 role fulfillment opens warehouses
@@ -2285,8 +2435,15 @@ role fulfillment reads appraisal_views owned by avw_usr_holder_fk, near by avw_e
 role fulfillment reads goals near by gol_emp_fk to team
 role fulfillment creates goals
 role fulfillment changes goals
+role fulfillment reads certificate_kinds
+role fulfillment reads courses
+role fulfillment reads training_sessions
+role fulfillment reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role fulfillment reads certificates near by crt_emp_fk to team
 role fulfillment runs accept_swap
 role fulfillment runs accept_swap only as a member
+role fulfillment runs accept_training
+role fulfillment runs accept_training only as its tpe_usr_fk
 role fulfillment runs accept_work
 role fulfillment runs accept_work only as a member
 role fulfillment runs add_clocking
@@ -2305,6 +2462,8 @@ role fulfillment runs cancel_interview
 role fulfillment runs cancel_interview only as its itv_usr_fk
 role fulfillment runs cancel_order
 role fulfillment runs cancel_pick
+role fulfillment runs cancel_session
+role fulfillment runs cancel_session only as its tse_usr_fk
 role fulfillment runs cancel_shift
 role fulfillment runs cancel_shift only as its wsh_usr_lead_fk
 role fulfillment runs cancel_task
@@ -2327,6 +2486,8 @@ role fulfillment runs decline_dealing
 role fulfillment runs decline_leave
 role fulfillment runs decline_swap
 role fulfillment runs decline_swap only as its sws_usr_to_fk
+role fulfillment runs decline_training
+role fulfillment runs decline_training only as its tpe_usr_fk
 role fulfillment runs decline_work
 role fulfillment runs decline_work only as a member
 role fulfillment runs deliver_order
@@ -2334,9 +2495,13 @@ role fulfillment runs drop_goal
 role fulfillment runs end_cycle
 role fulfillment runs end_cycle only as a member
 role fulfillment runs expire_lot
+role fulfillment runs fail_training
+role fulfillment runs fail_training only as its tpe_usr_lead_fk
 role fulfillment runs finish_interview
 role fulfillment runs finish_interview only as its itv_usr_fk
 role fulfillment runs finish_pick
+role fulfillment runs finish_session
+role fulfillment runs finish_session only as its tse_usr_fk
 role fulfillment runs finish_talk
 role fulfillment runs finish_talk only as its apr_usr_fk
 role fulfillment runs finish_task
@@ -2345,10 +2510,17 @@ role fulfillment runs finish_view only as its avw_usr_fk
 role fulfillment runs hand_in_claim
 role fulfillment runs hand_in_hours
 role fulfillment runs inspect_order
+role fulfillment runs invite_again
+role fulfillment runs invite_again only as its tpe_usr_lead_fk
+role fulfillment runs invite_to_session
+role fulfillment runs invite_to_session only as its tse_usr_fk
+role fulfillment runs invite_training
 role fulfillment runs issue_materials
 role fulfillment runs later_work
 role fulfillment runs later_work only as a member
 role fulfillment runs make_order
+role fulfillment runs miss_training
+role fulfillment runs miss_training only as its tpe_usr_lead_fk
 role fulfillment runs move_asset
 role fulfillment runs move_order
 role fulfillment runs move_purchase
@@ -2356,6 +2528,8 @@ role fulfillment runs move_transfer
 role fulfillment runs offer_shift
 role fulfillment runs offer_shift only as its wsh_usr_fk
 role fulfillment runs pack_pick
+role fulfillment runs pass_training
+role fulfillment runs pass_training only as its tpe_usr_lead_fk
 role fulfillment runs pick_order
 role fulfillment runs plan_interview
 role fulfillment runs publish_shift
@@ -2364,6 +2538,8 @@ role fulfillment runs reach_goal
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
+role fulfillment runs redo_result
+role fulfillment runs redo_result only as its tpe_usr_lead_fk
 role fulfillment runs refuse_swap
 role fulfillment runs refuse_swap only as its sws_usr_lead_fk
 role fulfillment runs release_lot
@@ -2420,11 +2596,13 @@ role manager opens calendar
 role manager opens call
 role manager opens campaigns
 role manager opens canvases
+role manager opens certificates
 role manager opens channels
 role manager opens clock
 role manager opens clockings
 role manager opens contacts
 role manager opens conversations
+role manager opens courses
 role manager opens create
 role manager opens cycles
 role manager opens dashboards
@@ -2454,6 +2632,8 @@ role manager opens tasks
 role manager opens teams
 role manager opens territories
 role manager opens timesheets
+role manager opens training_people
+role manager opens training_sessions
 role manager opens work_shifts
 role manager reads users
 role manager reads accounts owned by acc_usr_owner_fk
@@ -2626,8 +2806,15 @@ role manager reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role manager reads goals near by gol_emp_fk to team
 role manager creates goals
 role manager changes goals
+role manager reads certificate_kinds
+role manager reads courses
+role manager reads training_sessions
+role manager reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role manager reads certificates near by crt_emp_fk to team
 role manager runs accept_swap
 role manager runs accept_swap only as a member
+role manager runs accept_training
+role manager runs accept_training only as its tpe_usr_fk
 role manager runs accept_work
 role manager runs accept_work only as a member
 role manager runs add_clocking
@@ -2643,6 +2830,8 @@ role manager runs cancel_appraisal only as its apr_usr_fk
 role manager runs cancel_claim
 role manager runs cancel_interview
 role manager runs cancel_interview only as its itv_usr_fk
+role manager runs cancel_session
+role manager runs cancel_session only as its tse_usr_fk
 role manager runs cancel_shift
 role manager runs cancel_shift only as its wsh_usr_lead_fk
 role manager runs cancel_task
@@ -2662,14 +2851,20 @@ role manager runs decline_advance
 role manager runs decline_leave
 role manager runs decline_swap
 role manager runs decline_swap only as its sws_usr_to_fk
+role manager runs decline_training
+role manager runs decline_training only as its tpe_usr_fk
 role manager runs decline_work
 role manager runs decline_work only as a member
 role manager runs drop_goal
 role manager runs drop_lead
 role manager runs end_cycle
 role manager runs end_cycle only as a member
+role manager runs fail_training
+role manager runs fail_training only as its tpe_usr_lead_fk
 role manager runs finish_interview
 role manager runs finish_interview only as its itv_usr_fk
+role manager runs finish_session
+role manager runs finish_session only as its tse_usr_fk
 role manager runs finish_talk
 role manager runs finish_talk only as its apr_usr_fk
 role manager runs finish_task
@@ -2677,19 +2872,30 @@ role manager runs finish_view
 role manager runs finish_view only as its avw_usr_fk
 role manager runs hand_in_claim
 role manager runs hand_in_hours
+role manager runs invite_again
+role manager runs invite_again only as its tpe_usr_lead_fk
+role manager runs invite_to_session
+role manager runs invite_to_session only as its tse_usr_fk
+role manager runs invite_training
 role manager runs judge_deal
 role manager runs later_work
 role manager runs later_work only as a member
 role manager runs log_call
 role manager runs lose_deal
+role manager runs miss_training
+role manager runs miss_training only as its tpe_usr_lead_fk
 role manager runs move_deal
 role manager runs offer_shift
 role manager runs offer_shift only as its wsh_usr_fk
+role manager runs pass_training
+role manager runs pass_training only as its tpe_usr_lead_fk
 role manager runs plan_interview
 role manager runs publish_shift
 role manager runs publish_shift only as its wsh_usr_lead_fk
 role manager runs qualify_lead
 role manager runs reach_goal
+role manager runs redo_result
+role manager runs redo_result only as its tpe_usr_lead_fk
 role manager runs refuse_swap
 role manager runs refuse_swap only as its sws_usr_lead_fk
 role manager runs remind_hours
@@ -2734,10 +2940,12 @@ role operator opens booking_pages
 role operator opens calendar
 role operator opens call
 role operator opens canvases
+role operator opens certificates
 role operator opens channels
 role operator opens clock
 role operator opens clockings
 role operator opens conversations
+role operator opens courses
 role operator opens create
 role operator opens cycles
 role operator opens documents
@@ -2763,6 +2971,8 @@ role operator opens shop
 role operator opens tasks
 role operator opens teams
 role operator opens timesheets
+role operator opens training_people
+role operator opens training_sessions
 role operator opens work_shifts
 role operator opens works
 role operator reads users
@@ -3028,9 +3238,16 @@ role operator reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_
 role operator reads goals near by gol_emp_fk to team
 role operator creates goals
 role operator changes goals
+role operator reads certificate_kinds
+role operator reads courses
+role operator reads training_sessions
+role operator reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role operator reads certificates near by crt_emp_fk to team
 role operator runs accept_inspection
 role operator runs accept_swap
 role operator runs accept_swap only as a member
+role operator runs accept_training
+role operator runs accept_training only as its tpe_usr_fk
 role operator runs accept_work
 role operator runs accept_work only as a member
 role operator runs add_clocking
@@ -3045,6 +3262,8 @@ role operator runs cancel_appraisal only as its apr_usr_fk
 role operator runs cancel_claim
 role operator runs cancel_interview
 role operator runs cancel_interview only as its itv_usr_fk
+role operator runs cancel_session
+role operator runs cancel_session only as its tse_usr_fk
 role operator runs cancel_shift
 role operator runs cancel_shift only as its wsh_usr_lead_fk
 role operator runs cancel_task
@@ -3063,13 +3282,19 @@ role operator runs decline_advance
 role operator runs decline_leave
 role operator runs decline_swap
 role operator runs decline_swap only as its sws_usr_to_fk
+role operator runs decline_training
+role operator runs decline_training only as its tpe_usr_fk
 role operator runs decline_work
 role operator runs decline_work only as a member
 role operator runs drop_goal
 role operator runs end_cycle
 role operator runs end_cycle only as a member
+role operator runs fail_training
+role operator runs fail_training only as its tpe_usr_lead_fk
 role operator runs finish_interview
 role operator runs finish_interview only as its itv_usr_fk
+role operator runs finish_session
+role operator runs finish_session only as its tse_usr_fk
 role operator runs finish_talk
 role operator runs finish_talk only as its apr_usr_fk
 role operator runs finish_task
@@ -3078,16 +3303,27 @@ role operator runs finish_view only as its avw_usr_fk
 role operator runs finish_work
 role operator runs hand_in_claim
 role operator runs hand_in_hours
+role operator runs invite_again
+role operator runs invite_again only as its tpe_usr_lead_fk
+role operator runs invite_to_session
+role operator runs invite_to_session only as its tse_usr_fk
+role operator runs invite_training
 role operator runs issue_materials
 role operator runs later_work
 role operator runs later_work only as a member
 role operator runs log_work
+role operator runs miss_training
+role operator runs miss_training only as its tpe_usr_lead_fk
 role operator runs offer_shift
 role operator runs offer_shift only as its wsh_usr_fk
+role operator runs pass_training
+role operator runs pass_training only as its tpe_usr_lead_fk
 role operator runs plan_interview
 role operator runs publish_shift
 role operator runs publish_shift only as its wsh_usr_lead_fk
 role operator runs reach_goal
+role operator runs redo_result
+role operator runs redo_result only as its tpe_usr_lead_fk
 role operator runs refuse_swap
 role operator runs refuse_swap only as its sws_usr_lead_fk
 role operator runs reject_inspection
@@ -3131,11 +3367,14 @@ role people opens calendar
 role people opens calendars
 role people opens call
 role people opens canvases
+role people opens certificate_kinds
+role people opens certificates
 role people opens channels
 role people opens checklists
 role people opens clock
 role people opens clockings
 role people opens conversations
+role people opens courses
 role people opens create
 role people opens cycles
 role people opens dashboards
@@ -3177,6 +3416,8 @@ role people opens tasks
 role people opens teams
 role people opens time
 role people opens timesheets
+role people opens training_people
+role people opens training_sessions
 role people opens work_shifts
 role people reads users
 role people reads tasks in project_work [{"Field":"tsk_prj_fk","Op":"present","Values":null}] or in team_work [{"Field":"tsk_tem_fk","Op":"present","Values":null}], not in private groups of others
@@ -3415,9 +3656,23 @@ role people reads appraisal_views without avw_well avw_better avw_next avw_need 
 role people reads goals
 role people creates goals
 role people changes goals
+role people reads certificate_kinds
+role people creates certificate_kinds
+role people changes certificate_kinds
+role people reads courses
+role people creates courses
+role people changes courses
+role people reads training_sessions
+role people creates training_sessions
+role people changes training_sessions
+role people reads training_people
+role people reads certificates
+role people creates certificates
+role people changes certificates
 role people runs accept_job_offer
 role people runs accept_swap
 role people runs accept_swap only as a member
+role people runs accept_training
 role people runs accept_work
 role people runs accept_work only as a member
 role people runs add_clocking
@@ -3432,6 +3687,7 @@ role people runs cancel_appraisal
 role people runs cancel_claim
 role people runs cancel_interview
 role people runs cancel_run
+role people runs cancel_session
 role people runs cancel_shift
 role people runs cancel_task
 role people runs clock_in
@@ -3451,13 +3707,16 @@ role people runs decline_job_offer
 role people runs decline_leave
 role people runs decline_swap
 role people runs decline_swap only as its sws_usr_to_fk
+role people runs decline_training
 role people runs decline_work
 role people runs decline_work only as a member
 role people runs drop_goal
 role people runs end_cycle
 role people runs end_cycle only as a member
+role people runs fail_training
 role people runs fill_opening
 role people runs finish_interview
+role people runs finish_session
 role people runs finish_talk
 role people runs finish_talk only as its apr_usr_fk
 role people runs finish_task
@@ -3470,20 +3729,26 @@ role people runs hand_in_claim
 role people runs hand_in_hours
 role people runs hire_applicant
 role people runs hold_opening
+role people runs invite_again
+role people runs invite_to_session
+role people runs invite_training
 role people runs keep_applicant
 role people runs keep_employee
 role people runs later_work
 role people runs later_work only as a member
 role people runs make_offer
+role people runs miss_training
 role people runs offer_shift
 role people runs offer_shift only as its wsh_usr_fk
 role people runs open_opening
 role people runs open_week
+role people runs pass_training
 role people runs plan_interview
 role people runs prepare_run
 role people runs publish_shift
 role people runs reach_goal
 role people runs redo_payslip
+role people runs redo_result
 role people runs refuse_swap
 role people runs remind_hours
 role people runs remove_clocking
@@ -3494,6 +3759,7 @@ role people runs reopen_run
 role people runs reopen_talk
 role people runs reopen_talk only as its apr_usr_fk
 role people runs reopen_task
+role people runs restore_certificate
 role people runs return_claim
 role people runs return_hours
 role people runs send_job_offer
@@ -3511,6 +3777,7 @@ role people runs turn_down_applicant
 role people runs update_goal
 role people runs update_personal
 role people runs withdraw_applicant
+role people runs withdraw_certificate
 role people runs withdraw_job_offer
 role people runs withdraw_leave
 role people runs withdraw_offer
@@ -3538,11 +3805,13 @@ role production opens calendars
 role production opens call
 role production opens canvases
 role production opens capacity
+role production opens certificates
 role production opens channels
 role production opens check_plans
 role production opens clock
 role production opens clockings
 role production opens conversations
+role production opens courses
 role production opens create
 role production opens cycles
 role production opens dashboards
@@ -3585,6 +3854,8 @@ role production opens stock
 role production opens tasks
 role production opens teams
 role production opens timesheets
+role production opens training_people
+role production opens training_sessions
 role production opens warehouses
 role production opens work_shifts
 role production opens works
@@ -3901,9 +4172,16 @@ role production reads appraisal_views owned by avw_usr_holder_fk, near by avw_em
 role production reads goals near by gol_emp_fk to team
 role production creates goals
 role production changes goals
+role production reads certificate_kinds
+role production reads courses
+role production reads training_sessions
+role production reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role production reads certificates near by crt_emp_fk to team
 role production runs accept_inspection
 role production runs accept_swap
 role production runs accept_swap only as a member
+role production runs accept_training
+role production runs accept_training only as its tpe_usr_fk
 role production runs accept_work
 role production runs accept_work only as a member
 role production runs activate_bom
@@ -3921,6 +4199,8 @@ role production runs cancel_claim
 role production runs cancel_interview
 role production runs cancel_interview only as its itv_usr_fk
 role production runs cancel_job
+role production runs cancel_session
+role production runs cancel_session only as its tse_usr_fk
 role production runs cancel_shift
 role production runs cancel_shift only as its wsh_usr_lead_fk
 role production runs cancel_task
@@ -3944,15 +4224,21 @@ role production runs decline_advance
 role production runs decline_leave
 role production runs decline_swap
 role production runs decline_swap only as its sws_usr_to_fk
+role production runs decline_training
+role production runs decline_training only as its tpe_usr_fk
 role production runs decline_work
 role production runs decline_work only as a member
 role production runs drop_goal
 role production runs end_cycle
 role production runs end_cycle only as a member
 role production runs expire_lot
+role production runs fail_training
+role production runs fail_training only as its tpe_usr_lead_fk
 role production runs finish_interview
 role production runs finish_interview only as its itv_usr_fk
 role production runs finish_job
+role production runs finish_session
+role production runs finish_session only as its tse_usr_fk
 role production runs finish_talk
 role production runs finish_talk only as its apr_usr_fk
 role production runs finish_task
@@ -3961,21 +4247,32 @@ role production runs finish_view only as its avw_usr_fk
 role production runs finish_work
 role production runs hand_in_claim
 role production runs hand_in_hours
+role production runs invite_again
+role production runs invite_again only as its tpe_usr_lead_fk
+role production runs invite_to_session
+role production runs invite_to_session only as its tse_usr_fk
+role production runs invite_training
 role production runs issue_materials
 role production runs later_work
 role production runs later_work only as a member
 role production runs log_work
 role production runs make_order
 role production runs make_product
+role production runs miss_training
+role production runs miss_training only as its tpe_usr_lead_fk
 role production runs move_asset
 role production runs offer_shift
 role production runs offer_shift only as its wsh_usr_fk
 role production runs open_plan_job
 role production runs outsource_product
+role production runs pass_training
+role production runs pass_training only as its tpe_usr_lead_fk
 role production runs plan_interview
 role production runs publish_shift
 role production runs publish_shift only as its wsh_usr_lead_fk
 role production runs reach_goal
+role production runs redo_result
+role production runs redo_result only as its tpe_usr_lead_fk
 role production runs refuse_swap
 role production runs refuse_swap only as its sws_usr_lead_fk
 role production runs reject_inspection
@@ -4040,10 +4337,12 @@ role project_manager opens booking_pages
 role project_manager opens calendar
 role project_manager opens call
 role project_manager opens canvases
+role project_manager opens certificates
 role project_manager opens channels
 role project_manager opens clock
 role project_manager opens clockings
 role project_manager opens conversations
+role project_manager opens courses
 role project_manager opens create
 role project_manager opens cycles
 role project_manager opens dashboards
@@ -4079,6 +4378,8 @@ role project_manager opens teams
 role project_manager opens time
 role project_manager opens timesheet
 role project_manager opens timesheets
+role project_manager opens training_people
+role project_manager opens training_sessions
 role project_manager opens work_shifts
 role project_manager reads users
 role project_manager reads accounts
@@ -4317,8 +4618,15 @@ role project_manager reads appraisal_views owned by avw_usr_holder_fk, near by a
 role project_manager reads goals near by gol_emp_fk to team
 role project_manager creates goals
 role project_manager changes goals
+role project_manager reads certificate_kinds
+role project_manager reads courses
+role project_manager reads training_sessions
+role project_manager reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role project_manager reads certificates near by crt_emp_fk to team
 role project_manager runs accept_swap
 role project_manager runs accept_swap only as a member
+role project_manager runs accept_training
+role project_manager runs accept_training only as its tpe_usr_fk
 role project_manager runs accept_work
 role project_manager runs activate_project
 role project_manager runs add_clocking
@@ -4336,6 +4644,8 @@ role project_manager runs cancel_claim
 role project_manager runs cancel_interview
 role project_manager runs cancel_interview only as its itv_usr_fk
 role project_manager runs cancel_project
+role project_manager runs cancel_session
+role project_manager runs cancel_session only as its tse_usr_fk
 role project_manager runs cancel_shift
 role project_manager runs cancel_shift only as its wsh_usr_lead_fk
 role project_manager runs cancel_task
@@ -4354,11 +4664,17 @@ role project_manager runs decline_advance
 role project_manager runs decline_leave
 role project_manager runs decline_swap
 role project_manager runs decline_swap only as its sws_usr_to_fk
+role project_manager runs decline_training
+role project_manager runs decline_training only as its tpe_usr_fk
 role project_manager runs decline_work
 role project_manager runs drop_goal
 role project_manager runs end_cycle
+role project_manager runs fail_training
+role project_manager runs fail_training only as its tpe_usr_lead_fk
 role project_manager runs finish_interview
 role project_manager runs finish_interview only as its itv_usr_fk
+role project_manager runs finish_session
+role project_manager runs finish_session only as its tse_usr_fk
 role project_manager runs finish_talk
 role project_manager runs finish_talk only as its apr_usr_fk
 role project_manager runs finish_task
@@ -4367,16 +4683,27 @@ role project_manager runs finish_view only as its avw_usr_fk
 role project_manager runs hand_in_claim
 role project_manager runs hand_in_hours
 role project_manager runs hold_project
+role project_manager runs invite_again
+role project_manager runs invite_again only as its tpe_usr_lead_fk
+role project_manager runs invite_to_session
+role project_manager runs invite_to_session only as its tse_usr_fk
+role project_manager runs invite_training
 role project_manager runs later_work
 role project_manager runs log_issue_time
 role project_manager runs log_time
+role project_manager runs miss_training
+role project_manager runs miss_training only as its tpe_usr_lead_fk
 role project_manager runs offer_shift
 role project_manager runs offer_shift only as its wsh_usr_fk
+role project_manager runs pass_training
+role project_manager runs pass_training only as its tpe_usr_lead_fk
 role project_manager runs plan_interview
 role project_manager runs publish_shift
 role project_manager runs publish_shift only as its wsh_usr_lead_fk
 role project_manager runs reach_goal
 role project_manager runs reach_milestone
+role project_manager runs redo_result
+role project_manager runs redo_result only as its tpe_usr_lead_fk
 role project_manager runs refuse_swap
 role project_manager runs refuse_swap only as its sws_usr_lead_fk
 role project_manager runs remind_hours
@@ -4419,11 +4746,13 @@ role quality opens booking_pages
 role quality opens calendar
 role quality opens call
 role quality opens canvases
+role quality opens certificates
 role quality opens channels
 role quality opens check_plans
 role quality opens clock
 role quality opens clockings
 role quality opens conversations
+role quality opens courses
 role quality opens create
 role quality opens cycles
 role quality opens dashboards
@@ -4465,6 +4794,8 @@ role quality opens suppliers
 role quality opens tasks
 role quality opens teams
 role quality opens timesheets
+role quality opens training_people
+role quality opens training_sessions
 role quality opens work_shifts
 role quality opens works
 role quality reads users
@@ -4836,9 +5167,16 @@ role quality reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role quality reads goals near by gol_emp_fk to team
 role quality creates goals
 role quality changes goals
+role quality reads certificate_kinds
+role quality reads courses
+role quality reads training_sessions
+role quality reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role quality reads certificates near by crt_emp_fk to team
 role quality runs accept_inspection
 role quality runs accept_swap
 role quality runs accept_swap only as a member
+role quality runs accept_training
+role quality runs accept_training only as its tpe_usr_fk
 role quality runs accept_work
 role quality runs accept_work only as a member
 role quality runs add_clocking
@@ -4854,6 +5192,8 @@ role quality runs cancel_appraisal only as its apr_usr_fk
 role quality runs cancel_claim
 role quality runs cancel_interview
 role quality runs cancel_interview only as its itv_usr_fk
+role quality runs cancel_session
+role quality runs cancel_session only as its tse_usr_fk
 role quality runs cancel_shift
 role quality runs cancel_shift only as its wsh_usr_lead_fk
 role quality runs cancel_task
@@ -4874,14 +5214,20 @@ role quality runs decline_advance
 role quality runs decline_leave
 role quality runs decline_swap
 role quality runs decline_swap only as its sws_usr_to_fk
+role quality runs decline_training
+role quality runs decline_training only as its tpe_usr_fk
 role quality runs decline_work
 role quality runs decline_work only as a member
 role quality runs drop_goal
 role quality runs end_cycle
 role quality runs end_cycle only as a member
 role quality runs expire_lot
+role quality runs fail_training
+role quality runs fail_training only as its tpe_usr_lead_fk
 role quality runs finish_interview
 role quality runs finish_interview only as its itv_usr_fk
+role quality runs finish_session
+role quality runs finish_session only as its tse_usr_fk
 role quality runs finish_talk
 role quality runs finish_talk only as its apr_usr_fk
 role quality runs finish_task
@@ -4890,16 +5236,27 @@ role quality runs finish_view only as its avw_usr_fk
 role quality runs hand_in_claim
 role quality runs hand_in_hours
 role quality runs inspect_order
+role quality runs invite_again
+role quality runs invite_again only as its tpe_usr_lead_fk
+role quality runs invite_to_session
+role quality runs invite_to_session only as its tse_usr_fk
+role quality runs invite_training
 role quality runs later_work
 role quality runs later_work only as a member
 role quality runs mark_notice_sent
+role quality runs miss_training
+role quality runs miss_training only as its tpe_usr_lead_fk
 role quality runs offer_shift
 role quality runs offer_shift only as its wsh_usr_fk
+role quality runs pass_training
+role quality runs pass_training only as its tpe_usr_lead_fk
 role quality runs plan_interview
 role quality runs publish_shift
 role quality runs publish_shift only as its wsh_usr_lead_fk
 role quality runs reach_goal
 role quality runs recall_lot
+role quality runs redo_result
+role quality runs redo_result only as its tpe_usr_lead_fk
 role quality runs refuse_swap
 role quality runs refuse_swap only as its sws_usr_lead_fk
 role quality runs reject_inspection
@@ -4947,11 +5304,13 @@ role rep opens calendar
 role rep opens call
 role rep opens campaigns
 role rep opens canvases
+role rep opens certificates
 role rep opens channels
 role rep opens clock
 role rep opens clockings
 role rep opens contacts
 role rep opens conversations
+role rep opens courses
 role rep opens create
 role rep opens cycles
 role rep opens dashboards
@@ -4980,6 +5339,8 @@ role rep opens tasks
 role rep opens teams
 role rep opens territories
 role rep opens timesheets
+role rep opens training_people
+role rep opens training_sessions
 role rep opens work_shifts
 role rep reads users
 role rep reads accounts owned by acc_usr_owner_fk
@@ -5148,8 +5509,15 @@ role rep reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk to
 role rep reads goals near by gol_emp_fk to team
 role rep creates goals
 role rep changes goals
+role rep reads certificate_kinds
+role rep reads courses
+role rep reads training_sessions
+role rep reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role rep reads certificates near by crt_emp_fk to team
 role rep runs accept_swap
 role rep runs accept_swap only as a member
+role rep runs accept_training
+role rep runs accept_training only as its tpe_usr_fk
 role rep runs accept_work
 role rep runs accept_work only as a member
 role rep runs add_clocking
@@ -5165,6 +5533,8 @@ role rep runs cancel_appraisal only as its apr_usr_fk
 role rep runs cancel_claim
 role rep runs cancel_interview
 role rep runs cancel_interview only as its itv_usr_fk
+role rep runs cancel_session
+role rep runs cancel_session only as its tse_usr_fk
 role rep runs cancel_shift
 role rep runs cancel_shift only as its wsh_usr_lead_fk
 role rep runs cancel_task
@@ -5184,14 +5554,20 @@ role rep runs decline_advance
 role rep runs decline_leave
 role rep runs decline_swap
 role rep runs decline_swap only as its sws_usr_to_fk
+role rep runs decline_training
+role rep runs decline_training only as its tpe_usr_fk
 role rep runs decline_work
 role rep runs decline_work only as a member
 role rep runs drop_goal
 role rep runs drop_lead
 role rep runs end_cycle
 role rep runs end_cycle only as a member
+role rep runs fail_training
+role rep runs fail_training only as its tpe_usr_lead_fk
 role rep runs finish_interview
 role rep runs finish_interview only as its itv_usr_fk
+role rep runs finish_session
+role rep runs finish_session only as its tse_usr_fk
 role rep runs finish_talk
 role rep runs finish_talk only as its apr_usr_fk
 role rep runs finish_task
@@ -5199,19 +5575,30 @@ role rep runs finish_view
 role rep runs finish_view only as its avw_usr_fk
 role rep runs hand_in_claim
 role rep runs hand_in_hours
+role rep runs invite_again
+role rep runs invite_again only as its tpe_usr_lead_fk
+role rep runs invite_to_session
+role rep runs invite_to_session only as its tse_usr_fk
+role rep runs invite_training
 role rep runs judge_deal
 role rep runs later_work
 role rep runs later_work only as a member
 role rep runs log_call
 role rep runs lose_deal
+role rep runs miss_training
+role rep runs miss_training only as its tpe_usr_lead_fk
 role rep runs move_deal
 role rep runs offer_shift
 role rep runs offer_shift only as its wsh_usr_fk
+role rep runs pass_training
+role rep runs pass_training only as its tpe_usr_lead_fk
 role rep runs plan_interview
 role rep runs publish_shift
 role rep runs publish_shift only as its wsh_usr_lead_fk
 role rep runs qualify_lead
 role rep runs reach_goal
+role rep runs redo_result
+role rep runs redo_result only as its tpe_usr_lead_fk
 role rep runs refuse_swap
 role rep runs refuse_swap only as its sws_usr_lead_fk
 role rep runs remind_hours
@@ -5255,11 +5642,13 @@ role sales opens calendar
 role sales opens call
 role sales opens campaigns
 role sales opens canvases
+role sales opens certificates
 role sales opens channels
 role sales opens clock
 role sales opens clockings
 role sales opens contacts
 role sales opens conversations
+role sales opens courses
 role sales opens create
 role sales opens customer_groups
 role sales opens cycles
@@ -5317,6 +5706,8 @@ role sales opens tasks
 role sales opens teams
 role sales opens territories
 role sales opens timesheets
+role sales opens training_people
+role sales opens training_sessions
 role sales opens work_shifts
 role sales reads users
 role sales reads accounts
@@ -5601,9 +5992,16 @@ role sales reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk 
 role sales reads goals near by gol_emp_fk to team
 role sales creates goals
 role sales changes goals
+role sales reads certificate_kinds
+role sales reads courses
+role sales reads training_sessions
+role sales reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role sales reads certificates near by crt_emp_fk to team
 role sales runs accept_quote
 role sales runs accept_swap
 role sales runs accept_swap only as a member
+role sales runs accept_training
+role sales runs accept_training only as its tpe_usr_fk
 role sales runs accept_work
 role sales runs accept_work only as a member
 role sales runs add_clocking
@@ -5621,6 +6019,8 @@ role sales runs cancel_claim
 role sales runs cancel_interview
 role sales runs cancel_interview only as its itv_usr_fk
 role sales runs cancel_order
+role sales runs cancel_session
+role sales runs cancel_session only as its tse_usr_fk
 role sales runs cancel_shift
 role sales runs cancel_shift only as its wsh_usr_lead_fk
 role sales runs cancel_task
@@ -5643,15 +6043,21 @@ role sales runs decline_leave
 role sales runs decline_quote
 role sales runs decline_swap
 role sales runs decline_swap only as its sws_usr_to_fk
+role sales runs decline_training
+role sales runs decline_training only as its tpe_usr_fk
 role sales runs decline_work
 role sales runs decline_work only as a member
 role sales runs drop_goal
 role sales runs drop_lead
 role sales runs end_cycle
 role sales runs end_cycle only as a member
+role sales runs fail_training
+role sales runs fail_training only as its tpe_usr_lead_fk
 role sales runs finish_campaign
 role sales runs finish_interview
 role sales runs finish_interview only as its itv_usr_fk
+role sales runs finish_session
+role sales runs finish_session only as its tse_usr_fk
 role sales runs finish_talk
 role sales runs finish_talk only as its apr_usr_fk
 role sales runs finish_task
@@ -5660,8 +6066,13 @@ role sales runs finish_view only as its avw_usr_fk
 role sales runs hand_in_claim
 role sales runs hand_in_hours
 role sales runs hear_member
+role sales runs invite_again
+role sales runs invite_again only as its tpe_usr_lead_fk
 role sales runs invite_contact
 role sales runs invite_lead
+role sales runs invite_to_session
+role sales runs invite_to_session only as its tse_usr_fk
+role sales runs invite_training
 role sales runs judge_deal
 role sales runs later_work
 role sales runs later_work only as a member
@@ -5669,10 +6080,14 @@ role sales runs log_call
 role sales runs lose_deal
 role sales runs lose_member
 role sales runs meet_member
+role sales runs miss_training
+role sales runs miss_training only as its tpe_usr_lead_fk
 role sales runs move_deal
 role sales runs move_order
 role sales runs offer_shift
 role sales runs offer_shift only as its wsh_usr_fk
+role sales runs pass_training
+role sales runs pass_training only as its tpe_usr_lead_fk
 role sales runs place_account
 role sales runs place_lead
 role sales runs plan_interview
@@ -5681,6 +6096,8 @@ role sales runs publish_shift only as its wsh_usr_lead_fk
 role sales runs qualify_lead
 role sales runs reach_goal
 role sales runs reach_member
+role sales runs redo_result
+role sales runs redo_result only as its tpe_usr_lead_fk
 role sales runs refuse_swap
 role sales runs refuse_swap only as its sws_usr_lead_fk
 role sales runs remind_hours
@@ -5737,10 +6154,12 @@ role store_manager opens calendar
 role store_manager opens call
 role store_manager opens canvases
 role store_manager opens cash_moves
+role store_manager opens certificates
 role store_manager opens channels
 role store_manager opens clock
 role store_manager opens clockings
 role store_manager opens conversations
+role store_manager opens courses
 role store_manager opens create
 role store_manager opens cycles
 role store_manager opens dashboards
@@ -5787,6 +6206,8 @@ role store_manager opens till
 role store_manager opens till_report
 role store_manager opens tills
 role store_manager opens timesheets
+role store_manager opens training_people
+role store_manager opens training_sessions
 role store_manager opens transfers
 role store_manager opens warehouses
 role store_manager opens work_shifts
@@ -6016,8 +6437,15 @@ role store_manager reads appraisal_views owned by avw_usr_holder_fk, near by avw
 role store_manager reads goals near by gol_emp_fk to team
 role store_manager creates goals
 role store_manager changes goals
+role store_manager reads certificate_kinds
+role store_manager reads courses
+role store_manager reads training_sessions
+role store_manager reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role store_manager reads certificates near by crt_emp_fk to team
 role store_manager runs accept_swap
 role store_manager runs accept_swap only as a member
+role store_manager runs accept_training
+role store_manager runs accept_training only as its tpe_usr_fk
 role store_manager runs accept_work
 role store_manager runs accept_work only as a member
 role store_manager runs add_cash
@@ -6033,6 +6461,8 @@ role store_manager runs cancel_appraisal only as its apr_usr_fk
 role store_manager runs cancel_claim
 role store_manager runs cancel_interview
 role store_manager runs cancel_interview only as its itv_usr_fk
+role store_manager runs cancel_session
+role store_manager runs cancel_session only as its tse_usr_fk
 role store_manager runs cancel_shift
 role store_manager runs cancel_shift only as its wsh_usr_lead_fk
 role store_manager runs cancel_task
@@ -6053,6 +6483,8 @@ role store_manager runs decline_advance
 role store_manager runs decline_leave
 role store_manager runs decline_swap
 role store_manager runs decline_swap only as its sws_usr_to_fk
+role store_manager runs decline_training
+role store_manager runs decline_training only as its tpe_usr_fk
 role store_manager runs decline_work
 role store_manager runs decline_work only as a member
 role store_manager runs drop_cash
@@ -6060,8 +6492,12 @@ role store_manager runs drop_goal
 role store_manager runs drop_sale
 role store_manager runs end_cycle
 role store_manager runs end_cycle only as a member
+role store_manager runs fail_training
+role store_manager runs fail_training only as its tpe_usr_lead_fk
 role store_manager runs finish_interview
 role store_manager runs finish_interview only as its itv_usr_fk
+role store_manager runs finish_session
+role store_manager runs finish_session only as its tse_usr_fk
 role store_manager runs finish_talk
 role store_manager runs finish_talk only as its apr_usr_fk
 role store_manager runs finish_task
@@ -6069,11 +6505,20 @@ role store_manager runs finish_view
 role store_manager runs finish_view only as its avw_usr_fk
 role store_manager runs hand_in_claim
 role store_manager runs hand_in_hours
+role store_manager runs invite_again
+role store_manager runs invite_again only as its tpe_usr_lead_fk
+role store_manager runs invite_to_session
+role store_manager runs invite_to_session only as its tse_usr_fk
+role store_manager runs invite_training
 role store_manager runs later_work
 role store_manager runs later_work only as a member
+role store_manager runs miss_training
+role store_manager runs miss_training only as its tpe_usr_lead_fk
 role store_manager runs offer_shift
 role store_manager runs offer_shift only as its wsh_usr_fk
 role store_manager runs open_till
+role store_manager runs pass_training
+role store_manager runs pass_training only as its tpe_usr_lead_fk
 role store_manager runs pay_out
 role store_manager runs pay_sale
 role store_manager runs plan_interview
@@ -6081,6 +6526,8 @@ role store_manager runs publish_shift
 role store_manager runs publish_shift only as its wsh_usr_lead_fk
 role store_manager runs reach_goal
 role store_manager runs receive_transfer
+role store_manager runs redo_result
+role store_manager runs redo_result only as its tpe_usr_lead_fk
 role store_manager runs refuse_swap
 role store_manager runs refuse_swap only as its sws_usr_lead_fk
 role store_manager runs remind_hours
@@ -6273,9 +6720,16 @@ role success reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role success reads goals near by gol_emp_fk to team
 role success creates goals
 role success changes goals
+role success reads certificate_kinds
+role success reads courses
+role success reads training_sessions
+role success reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role success reads certificates near by crt_emp_fk to team
 role success runs accept_handoff
 role success runs accept_swap
 role success runs accept_swap only as a member
+role success runs accept_training
+role success runs accept_training only as its tpe_usr_fk
 role success runs accept_work
 role success runs accept_work only as a member
 role success runs add_clocking
@@ -6290,6 +6744,8 @@ role success runs cancel_appraisal only as its apr_usr_fk
 role success runs cancel_claim
 role success runs cancel_interview
 role success runs cancel_interview only as its itv_usr_fk
+role success runs cancel_session
+role success runs cancel_session only as its tse_usr_fk
 role success runs cancel_shift
 role success runs cancel_shift only as its wsh_usr_lead_fk
 role success runs cancel_task
@@ -6307,13 +6763,19 @@ role success runs decline_advance
 role success runs decline_leave
 role success runs decline_swap
 role success runs decline_swap only as its sws_usr_to_fk
+role success runs decline_training
+role success runs decline_training only as its tpe_usr_fk
 role success runs decline_work
 role success runs decline_work only as a member
 role success runs drop_goal
 role success runs end_cycle
 role success runs end_cycle only as a member
+role success runs fail_training
+role success runs fail_training only as its tpe_usr_lead_fk
 role success runs finish_interview
 role success runs finish_interview only as its itv_usr_fk
+role success runs finish_session
+role success runs finish_session only as its tse_usr_fk
 role success runs finish_talk
 role success runs finish_talk only as its apr_usr_fk
 role success runs finish_task
@@ -6321,14 +6783,25 @@ role success runs finish_view
 role success runs finish_view only as its avw_usr_fk
 role success runs hand_in_claim
 role success runs hand_in_hours
+role success runs invite_again
+role success runs invite_again only as its tpe_usr_lead_fk
+role success runs invite_to_session
+role success runs invite_to_session only as its tse_usr_fk
+role success runs invite_training
 role success runs later_work
 role success runs later_work only as a member
+role success runs miss_training
+role success runs miss_training only as its tpe_usr_lead_fk
 role success runs offer_shift
 role success runs offer_shift only as its wsh_usr_fk
+role success runs pass_training
+role success runs pass_training only as its tpe_usr_lead_fk
 role success runs plan_interview
 role success runs publish_shift
 role success runs publish_shift only as its wsh_usr_lead_fk
 role success runs reach_goal
+role success runs redo_result
+role success runs redo_result only as its tpe_usr_lead_fk
 role success runs refuse_swap
 role success runs refuse_swap only as its sws_usr_lead_fk
 role success runs remind_hours
@@ -6368,11 +6841,13 @@ role support opens calendar
 role support opens calendars
 role support opens call
 role support opens canvases
+role support opens certificates
 role support opens channels
 role support opens clock
 role support opens clockings
 role support opens contacts
 role support opens conversations
+role support opens courses
 role support opens create
 role support opens cycles
 role support opens dashboards
@@ -6416,6 +6891,8 @@ role support opens teams
 role support opens time
 role support opens timesheet
 role support opens timesheets
+role support opens training_people
+role support opens training_sessions
 role support opens work_shifts
 role support reads users
 role support reads accounts
@@ -6708,8 +7185,15 @@ role support reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_f
 role support reads goals near by gol_emp_fk to team
 role support creates goals
 role support changes goals
+role support reads certificate_kinds
+role support reads courses
+role support reads training_sessions
+role support reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role support reads certificates near by crt_emp_fk to team
 role support runs accept_swap
 role support runs accept_swap only as a member
+role support runs accept_training
+role support runs accept_training only as its tpe_usr_fk
 role support runs accept_work
 role support runs accept_work only as a member
 role support runs add_clocking
@@ -6726,6 +7210,8 @@ role support runs cancel_appraisal only as its apr_usr_fk
 role support runs cancel_claim
 role support runs cancel_interview
 role support runs cancel_interview only as its itv_usr_fk
+role support runs cancel_session
+role support runs cancel_session only as its tse_usr_fk
 role support runs cancel_shift
 role support runs cancel_shift only as its wsh_usr_lead_fk
 role support runs cancel_task
@@ -6744,6 +7230,8 @@ role support runs decline_advance
 role support runs decline_leave
 role support runs decline_swap
 role support runs decline_swap only as its sws_usr_to_fk
+role support runs decline_training
+role support runs decline_training only as its tpe_usr_fk
 role support runs decline_work
 role support runs decline_work only as a member
 role support runs drop_goal
@@ -6751,8 +7239,12 @@ role support runs end_agreement
 role support runs end_cycle
 role support runs end_cycle only as a member
 role support runs escalate_issue
+role support runs fail_training
+role support runs fail_training only as its tpe_usr_lead_fk
 role support runs finish_interview
 role support runs finish_interview only as its itv_usr_fk
+role support runs finish_session
+role support runs finish_session only as its tse_usr_fk
 role support runs finish_talk
 role support runs finish_talk only as its apr_usr_fk
 role support runs finish_task
@@ -6760,18 +7252,29 @@ role support runs finish_view
 role support runs finish_view only as its avw_usr_fk
 role support runs hand_in_claim
 role support runs hand_in_hours
+role support runs invite_again
+role support runs invite_again only as its tpe_usr_lead_fk
+role support runs invite_to_session
+role support runs invite_to_session only as its tse_usr_fk
+role support runs invite_training
 role support runs later_work
 role support runs later_work only as a member
 role support runs log_issue_time
 role support runs mark_notice_sent
 role support runs merge_issue
+role support runs miss_training
+role support runs miss_training only as its tpe_usr_lead_fk
 role support runs offer_shift
 role support runs offer_shift only as its wsh_usr_fk
 role support runs open_maintenance
+role support runs pass_training
+role support runs pass_training only as its tpe_usr_lead_fk
 role support runs plan_interview
 role support runs publish_shift
 role support runs publish_shift only as its wsh_usr_lead_fk
 role support runs reach_goal
+role support runs redo_result
+role support runs redo_result only as its tpe_usr_lead_fk
 role support runs refuse_swap
 role support runs refuse_swap only as its sws_usr_lead_fk
 role support runs remind_hours
@@ -6818,10 +7321,12 @@ role team opens booking_pages
 role team opens calendar
 role team opens call
 role team opens canvases
+role team opens certificates
 role team opens channels
 role team opens clock
 role team opens clockings
 role team opens conversations
+role team opens courses
 role team opens create
 role team opens cycles
 role team opens dashboards
@@ -6853,6 +7358,8 @@ role team opens teams
 role team opens time
 role team opens timesheet
 role team opens timesheets
+role team opens training_people
+role team opens training_sessions
 role team opens work_shifts
 role team reads users
 role team reads accounts
@@ -7095,8 +7602,15 @@ role team reads appraisal_views owned by avw_usr_holder_fk, near by avw_emp_fk t
 role team reads goals near by gol_emp_fk to team
 role team creates goals
 role team changes goals
+role team reads certificate_kinds
+role team reads courses
+role team reads training_sessions
+role team reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
+role team reads certificates near by crt_emp_fk to team
 role team runs accept_swap
 role team runs accept_swap only as a member
+role team runs accept_training
+role team runs accept_training only as its tpe_usr_fk
 role team runs accept_work
 role team runs accept_work only as a member
 role team runs add_clocking
@@ -7111,6 +7625,8 @@ role team runs cancel_appraisal only as its apr_usr_fk
 role team runs cancel_claim
 role team runs cancel_interview
 role team runs cancel_interview only as its itv_usr_fk
+role team runs cancel_session
+role team runs cancel_session only as its tse_usr_fk
 role team runs cancel_shift
 role team runs cancel_shift only as its wsh_usr_lead_fk
 role team runs cancel_task
@@ -7128,13 +7644,19 @@ role team runs decline_advance
 role team runs decline_leave
 role team runs decline_swap
 role team runs decline_swap only as its sws_usr_to_fk
+role team runs decline_training
+role team runs decline_training only as its tpe_usr_fk
 role team runs decline_work
 role team runs decline_work only as a member
 role team runs drop_goal
 role team runs end_cycle
 role team runs end_cycle only as a member
+role team runs fail_training
+role team runs fail_training only as its tpe_usr_lead_fk
 role team runs finish_interview
 role team runs finish_interview only as its itv_usr_fk
+role team runs finish_session
+role team runs finish_session only as its tse_usr_fk
 role team runs finish_talk
 role team runs finish_talk only as its apr_usr_fk
 role team runs finish_task
@@ -7142,16 +7664,27 @@ role team runs finish_view
 role team runs finish_view only as its avw_usr_fk
 role team runs hand_in_claim
 role team runs hand_in_hours
+role team runs invite_again
+role team runs invite_again only as its tpe_usr_lead_fk
+role team runs invite_to_session
+role team runs invite_to_session only as its tse_usr_fk
+role team runs invite_training
 role team runs later_work
 role team runs later_work only as a member
 role team runs log_time
+role team runs miss_training
+role team runs miss_training only as its tpe_usr_lead_fk
 role team runs offer_shift
 role team runs offer_shift only as its wsh_usr_fk
+role team runs pass_training
+role team runs pass_training only as its tpe_usr_lead_fk
 role team runs plan_interview
 role team runs publish_shift
 role team runs publish_shift only as its wsh_usr_lead_fk
 role team runs reach_goal
 role team runs reach_milestone
+role team runs redo_result
+role team runs redo_result only as its tpe_usr_lead_fk
 role team runs refuse_swap
 role team runs refuse_swap only as its sws_usr_lead_fk
 role team runs remind_hours
@@ -7190,6 +7723,8 @@ action accept_quote can go without quo_con_accept_fk
 action accept_quote can go without quo_reference
 action accept_swap needs sws_status eq Asked
 action accept_swap needs sws_checked eq true
+action accept_training needs tpe_status eq Invited
+action accept_training needs tpe_stage eq Planned
 action accept_work needs tsk_done eq false
 action accept_work needs tsk_stage eq Triage
 action activate_bom needs bom_status eq Draft Retired
@@ -7262,6 +7797,8 @@ action cancel_purchase needs pur_received eq 0
 action cancel_purchase needs pur_waiting eq 0
 action cancel_run needs pyr_status eq Draft
 action cancel_sent needs rcp_status eq On the way
+action cancel_session needs tse_status eq Planned
+action cancel_session needs tse_attended eq 0
 action cancel_shift needs wsh_status eq Draft Published
 action cancel_task needs tsk_done eq false
 action cancel_transfer needs trf_status to be "Draft"
@@ -7350,6 +7887,8 @@ action decline_request needs sqo_request eq Sent
 action decline_request can go without sqo_reason
 action decline_swap needs sws_status eq Asked
 action decline_swap can go without sws_answer
+action decline_training needs tpe_status eq Invited Accepted
+action decline_training needs tpe_stage eq Planned
 action decline_work needs tsk_done eq false
 action decline_work needs tsk_stage eq Triage
 action deliver_order needs sor_status eq Released
@@ -7379,6 +7918,11 @@ action expire_lot needs lot_onhand not 0
 action expire_lot needs lot_expiry present
 action expire_lot needs lot_expiry lt today
 action extend_request needs rfq_status to be "Sent"
+action fail_training needs tpe_status eq Invited Accepted
+action fail_training needs tpe_stage not Cancelled
+action fail_training needs tpe_until lte today
+action fail_training can go without tpe_score
+action fail_training can go without tpe_remark
 action file_return needs txr_status eq Draft
 action file_return needs txr_until lt today
 action file_return can go without txr_reference
@@ -7392,6 +7936,9 @@ action finish_job can go without job_bil_fk
 action finish_job chooses job_bil_fk from {"Scope":"posted"}
 action finish_pick needs pck_status eq To pick Picking
 action finish_pick needs pck_picked not 0
+action finish_session needs tse_status eq Planned
+action finish_session needs tse_until lte today
+action finish_session needs tse_waiting eq 0
 action finish_talk needs apr_status eq Preparing
 action finish_talk can go without apr_result
 action finish_task needs etk_status eq Open
@@ -7422,8 +7969,13 @@ action hold_opening needs jop_status eq Open
 action hold_project needs prj_status eq Active
 action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
+action invite_again needs tpe_status eq Not coming
+action invite_again needs tpe_stage eq Planned
 action invite_contact chooses cpm_cpg_fk from {"Scope":"open"}
 action invite_lead chooses cpm_cpg_fk from {"Scope":"open"}
+action invite_to_session needs tse_status eq Planned
+action invite_training needs emp_here not 0
+action invite_training needs the manager {"Person":"emp_usr_fk","Also":["people"]}
 action issue_materials needs wor_status eq Released In progress
 action judge_deal needs opp_stage not closedWon closedLost
 action judge_deal can go without opp_forecast
@@ -7462,6 +8014,9 @@ action mark_reminder_sent needs rmd_date gte last13days
 action match_line needs bkl_status to be "Open"
 action merge_issue needs iss_status eq Open Waiting
 action merge_issue chooses iss_iss_duplicate_fk from {"Scope":"active"}
+action miss_training needs tpe_status eq Invited Accepted
+action miss_training needs tpe_stage not Cancelled
+action miss_training needs tpe_until lte today
 action move_asset needs ast_status eq In use
 action move_asset can go without asm_loc_fk
 action move_asset can go without asm_usr_fk
@@ -7503,6 +8058,11 @@ action pack_pick needs pck_status eq Picked
 action pack_pick needs pck_loose not 0
 action pack_pick can go without pkg_weight
 action pack_pick can go without pkg_tracking
+action pass_training needs tpe_status eq Invited Accepted
+action pass_training needs tpe_stage not Cancelled
+action pass_training needs tpe_until lte today
+action pass_training can go without tpe_score
+action pass_training can go without tpe_remark
 action pause_bills needs rbl_status eq Active
 action pause_invoices needs rin_status eq Active
 action pay_advance needs adv_status eq Approved
@@ -7559,6 +8119,7 @@ action recur_invoice needs inv_rin_fk missing
 action recur_invoice needs inv_status not Cancelled Void
 action redo_payslip needs psl_status eq Draft
 action redo_payslip needs psl_skipped eq false
+action redo_result needs tpe_status eq Attended Missed
 action refund_advance needs pay_left not 0
 action refund_advance needs pay_direction eq Sent
 action refund_advance can go without pay_bnk_fk
@@ -7639,6 +8200,7 @@ action reserve_order needs sor_status eq Booked Released
 action reserve_order needs sor_unreserved not 0
 action reserve_work needs wor_status eq Released In progress
 action reserve_work needs wor_unreserved not 0
+action restore_certificate needs crt_status eq Withdrawn
 action restore_equipment needs eqp_status eq Retired
 action resume_bills needs rbl_status eq Paused
 action resume_invoices needs rin_status eq Paused
@@ -7832,6 +8394,7 @@ action withdraw_applicant needs cnd_status eq New Shortlisted Interview Offer
 action withdraw_applicant needs cnd_offers eq 0
 action withdraw_applicant can go without cnd_reason
 action withdraw_applicant can go without cnd_remark
+action withdraw_certificate needs crt_status eq Valid
 action withdraw_job_offer needs jof_live eq 1
 action withdraw_job_offer needs jof_emp_fk missing
 action withdraw_leave needs lea_status eq Asked Approved
@@ -8021,6 +8584,13 @@ state cnt_status starts only through a workflow
 state crd_status goes from  to Posted
 state crd_status changes only through actions
 state crd_status starts only through a workflow
+state crt_status goes from  to Valid
+state crt_status goes from Valid to Withdrawn
+state crt_status goes from Withdrawn to Valid
+state crt_status can be edited in Valid
+state crt_status reaches Valid through "restore_certificate"
+state crt_status reaches Withdrawn through ["withdraw_certificate","redo_result"]
+state crt_status changes only through actions
 state cru_status goes from  to Posted
 state cru_status changes only through actions
 state cru_status starts only through a workflow
@@ -8713,6 +9283,24 @@ state tms_status reaches Approved through "approve_hours"
 state tms_status reaches Handed in through "hand_in_hours"
 state tms_status reaches Open through "return_hours"
 state tms_status changes only through actions
+state tpe_status goes from  to Invited
+state tpe_status goes from Accepted to Not coming
+state tpe_status goes from Accepted to Attended
+state tpe_status goes from Accepted to Missed
+state tpe_status goes from Attended to Accepted
+state tpe_status goes from Invited to Accepted
+state tpe_status goes from Invited to Not coming
+state tpe_status goes from Invited to Attended
+state tpe_status goes from Invited to Missed
+state tpe_status goes from Missed to Accepted
+state tpe_status goes from Not coming to Invited
+state tpe_status reaches Accepted through ["accept_training","redo_result"]
+state tpe_status reaches Attended through ["pass_training","fail_training"]
+state tpe_status reaches Invited through "invite_again"
+state tpe_status reaches Missed through "miss_training"
+state tpe_status reaches Not coming through "decline_training"
+state tpe_status changes only through actions
+state tpe_status starts only through a workflow
 state trf_status goes from  to Draft
 state trf_status goes from Draft to In transit
 state trf_status goes from Draft to Received
@@ -8731,6 +9319,13 @@ state trf_status changes only through actions
 state trt_status goes from  to Posted
 state trt_status changes only through actions
 state trt_status starts only through a workflow
+state tse_status goes from  to Planned
+state tse_status goes from Planned to Finished
+state tse_status goes from Planned to Cancelled
+state tse_status can be edited in Planned
+state tse_status reaches Cancelled through "cancel_session"
+state tse_status reaches Finished through "finish_session"
+state tse_status changes only through actions
 state tsk_invoiced can be edited in Cancelled
 state tsk_invoiced can be edited in Void
 state tsk_invoiced freezes tsk_amount
