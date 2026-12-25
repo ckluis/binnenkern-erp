@@ -1,8 +1,8 @@
-{{$r := .route}}{{$x := .row}}{{$n := .name}}{{if hasField $r $n}}{{$f := field $n}}{{$v := index $x $n}}{{$may := false}}{{range words .edits}}{{if eq . $n}}{{$may = true}}{{end}}{{end}}
+{{$r := .route}}{{$x := .row}}{{$n := .name}}{{if hasField $r $n}}{{$f := field $n}}{{$v := index $x $n}}{{$may := false}}{{range words .edits}}{{if eq . $n}}{{$may = true}}{{end}}{{end}}{{$move := and $may (eq $n "con_acc_fk")}}{{if $move}}{{$may = false}}{{end}}
 {{if and (or $may (ne $v nil)) (or (not $f.Ref) (resource $f.Ref))}}<dt {{if and $f.Own (ne $f.Description $f.Label)}}title="{{$f.Description}}"{{end}}>{{or (index . "label") $f.Label}}</dt><dd {{if $may}}data-name="{{$n}}" data-label="{{$f.Label}}"{{end}}>{{if or (eq $v nil) (eq (print $v) "")}}<span class="nil">–</span>
 {{- else if eq $n "opp_stage"}}<span class="stage"><i class="s{{choice $f $v}}"></i>{{label $v}}</span>
 {{- else if and (eq $f.Ref "users") (hasField "users" "usr_name")}}<span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span>
-{{- else if $f.Ref}}{{if may "open" $f.Ref}}<a data-open href="/{{$f.Ref}}/{{$v}}">{{recordTitle $f.Ref $v}}</a>{{else}}{{recordTitle $f.Ref $v}}{{end}}
+{{- else if $f.Ref}}{{if may "open" $f.Ref}}<a data-open href="/{{$f.Ref}}/{{$v}}">{{recordTitle $f.Ref $v}}</a>{{else}}{{recordTitle $f.Ref $v}}{{end}}{{if eq $n "opp_con_fk"}}{{with record "contacts" $v}}{{if not (same .con_acc_fk $x.opp_acc_fk)}} <small class="quiet">now at {{recordTitle "accounts" .con_acc_fk}}</small>{{end}}{{end}}{{end}}{{if $move}} <a class="textlink aside" href="/move?resource=contacts&amp;id={{$x.con_id}}">Move</a>{{end}}
 {{- else if eq (print $v) "[masked]"}}<span class="quiet">Only for sales</span>
 {{- else if eq $n "con_email" "acc_email" "led_email"}}<a href="mailto:{{$v}}">{{$v}}</a>
 {{- else if eq $n "con_phone" "led_phone"}}<a href="tel:{{$v}}">{{$v}}</a>
