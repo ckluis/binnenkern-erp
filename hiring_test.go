@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -19,9 +20,9 @@ import (
 
 // openHiring opens the application with people in several roles, and with a
 // clock that a test can move on.
-func openHiring(t *testing.T) (*suite, *time.Duration) {
-	later := new(time.Duration)
-	now := func() time.Time { return clock().Add(*later) }
+func openHiring(t *testing.T) (*suite, *atomic.Int64) {
+	later := new(atomic.Int64)
+	now := func() time.Time { return clock().Add(time.Duration(later.Load())) }
 	o := bk.Options{Now: now, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
@@ -266,7 +267,7 @@ func TestForgetApplicants(t *testing.T) {
 	a.perform("forget_applicant", "applicants", "1", "", 403)
 	a.token = "people"
 	has(t, a.post("/api/schedules", 200, "name", "forget_applicants", "do", "run"), `"done":[]`)
-	*later = 40 * 24 * time.Hour
+	later.Store(int64(40 * 24 * time.Hour))
 	has(t, a.get("/applicants?scope=expired"), "Hannah Brooks")
 	a.post("/api/schedules", 200, "name", "forget_applicants", "do", "run")
 	all := ""

@@ -60,6 +60,11 @@ func TestCanvases(t *testing.T) {
 
 	// A new one starts with what is on a template, which stays as it is.
 	a.token = "project_manager"
+	a.token = "admin"
+	if office := a.add("canvases", `{"cvs_name":"Of the office","cvs_cvs_from_fk":6}`); drawn(office) == drawn(1) || len(drawn(office)) < 300 {
+		t.Error("an administrator starts with", drawn(office))
+	}
+	a.token = "project_manager"
 	mine := a.add("canvases", `{"cvs_name":"After the move","cvs_cvs_from_fk":6}`)
 	a.holds("canvases", mine, map[string]any{"cvs_usr_owner_fk": 2, "cvs_template": false})
 	has(t, drawn(mine), "What went well", "What we try next")

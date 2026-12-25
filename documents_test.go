@@ -60,6 +60,9 @@ func TestDocuments(t *testing.T) {
 	mine := a.add("documents", `{"doc_name":"Notes of Monday","doc_doc_from_fk":3}`)
 	a.holds("documents", mine, map[string]any{"doc_usr_owner_fk": 3, "doc_template": false})
 	has(t, a.get(fmt.Sprintf("/app/documents/%d", mine)), "What we decided", "Notes of Monday")
+	a.token = "admin"
+	has(t, a.get(fmt.Sprintf("/app/documents/%d", a.add("documents", `{"doc_name":"Notes of the office","doc_doc_from_fk":3}`))), "What we decided", "Notes of the office")
+	a.token = "fulfillment"
 	about := fmt.Sprintf("documents/%d", mine)
 	a.do("POST", "/api/texts", `{"about":"`+about+`","steps":[{"key":"monday01","kind":"text","text":"The ramp is icy"}]}`, 200)
 	has(t, everywhere("ramp is icy"), "Notes of Monday")
