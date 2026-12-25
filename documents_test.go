@@ -98,3 +98,25 @@ func TestDocuments(t *testing.T) {
 	has(t, page, "As shown to the team")
 	has(t, a.get("/app/documents/1?edition=1"), "As shown to the team")
 }
+
+// A document leaves as a page to print and as Markdown, for whoever may read it.
+func TestDocumentsLeave(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", KeepRows: -1}
+	for role, user := range map[string]int{"admin": 1, "team": 4, "buyer": 5} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
+	}
+	a := open(t, o)
+	a.token = "buyer"
+	has(t, a.get("/app/documents/1"), `<table class="bk-table" data-head>`, "/print/documents/1", "as=markdown")
+	has(t, a.get("/print/documents/1"), "Winter release", `<table class="bk-table" data-head>`, "Noah Patel")
+	has(t, a.get("/api/texts?as=markdown&about=documents/1"), "# Winter release", "\n- [x] Alarms by text message\n", "\n| Who | What | Until |\n| --- | --- | --- |\n| @Noah Patel |")
+	for _, path := range []string{"/print/documents/6", "/api/texts?as=markdown&about=documents/6", "/print/documents/2"} {
+		a.do("GET", path, "", 404)
+	}
+	a.token = "team"
+	has(t, a.get("/print/documents/6"), "Plan for 2027")
+	has(t, a.get("/print/articles/1"), "bk-block")
+	a.do("POST", "/api/texts", `{"about":"documents/1","steps":[{"key":"budget01","kind":"table","text":"| Item | Cost |\\n|---|---:|\\n| Stand | 3000 |"}]}`, 200)
+	has(t, a.get("/app/search?q=stand"), "Winter release")
+}
