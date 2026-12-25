@@ -7,6 +7,7 @@
 {{if may "open" "reports"}}<a href="/reports">{{template "icon-reports"}}{{tr "Reports" "Reports"}}</a>{{end}}
 {{if may "open" "inbox"}}<a href="/inbox">{{template "icon-inbox"}}{{tr "Inbox" "Inbox"}}<b data-region="inbox-count" title="Not read yet">{{with (inbox).unread}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "conversations"}}{{$posts := mailboxes}}{{if or $posts (may "create" "mailboxes")}}<a href="/conversations">{{template "icon-mail"}}{{tr "Emails" "Emails"}}{{$new := 0.0}}{{range $posts}}{{$new = sum $new .unread}}{{end}}<b data-region="mail-count" data-watch="conversations" title="Unread">{{with $new}}{{.}}{{end}}</b></a>{{end}}{{end}}
+{{if and (may "open" "assistant") hasAssistant}}<a href="/assistant">{{template "icon-spark"}}{{tr "Assistant" "Assistant"}}</a>{{end}}
 {{if may "open" "calendar"}}<a href="/calendar">{{template "icon-calendar"}}{{tr "Calendar" "Calendar"}}</a>{{end}}
 {{if may "open" "channels"}}<a href="/channels">{{template "icon-chat"}}{{tr "Messages" "Messages"}}{{with unread}}<b data-region="chat-count" data-watch="messages" title="{{if .forMe}}For you{{else}}Channels with something new{{end}}" {{if not .forMe}}data-calm{{end}}>{{with or .forMe .rooms}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "documents"}}<a href="/documents">{{template "icon-note"}}{{tr "Documents" "Documents"}}</a>{{end}}

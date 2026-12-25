@@ -1,0 +1,140 @@
+package erp_test
+
+import (
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+// seller drafts an order when it is asked to, and otherwise only practises.
+type seller struct{ bk.PracticeModel }
+
+func (s seller) Answer(ctx context.Context, q bk.ModelQuestion) (bk.ModelAnswer, error) {
+	last := q.Said[len(q.Said)-1]
+	if last.Who == "person" && strings.HasPrefix(last.Text, "Draft") {
+		var in bk.Row
+		e := json.Unmarshal([]byte(`{"name":"create_orders","in":{"sor_acc_fk":1,"sor_name":"Two docks","order_lines":[{"sol_prd_fk":1,"sol_quantity":2}]}}`), &in)
+		return bk.ModelAnswer{Calls: []bk.ModelCall{{ID: "a", Name: "change", In: in}}, Cost: 0.5}, e
+	}
+	return s.PracticeModel.Answer(ctx, q)
+}
+
+// The assistant finds what somebody may see, and changes nothing by itself.
+func TestAssistant(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, Model: seller{}, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	for role, user := range map[string]int{"admin": 1, "sales": 3, "team": 4, "buyer": 5} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
+	}
+	if o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	post := func(who string, status int, pairs ...string) string {
+		t.Helper()
+		form := url.Values{}
+		for i := 0; i < len(pairs); i += 2 {
+			form.Set(pairs[i], pairs[i+1])
+		}
+		r := httptest.NewRequest("POST", "http://localhost/api/assistant", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Accept", "application/json")
+		r.Header.Set("Authorization", "Bearer "+who)
+		w := httptest.NewRecorder()
+		a.h.ServeHTTP(w, r)
+		if w.Code != status {
+			t.Fatalf("%s %v: %d %s", who, pairs, w.Code, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	// ask gives the page of the conversation when the answer is there.
+	ask := func(who string, pairs ...string) (int, string) {
+		t.Helper()
+		var x struct {
+			ID    int
+			State string
+		}
+		json.Unmarshal([]byte(post(who, 200, pairs...)), &x)
+		a.token = who
+		for range 500 {
+			json.Unmarshal([]byte(a.get(fmt.Sprintf("/api/assistant?chat=%d", x.ID))), &x)
+			if x.State != "working" {
+				return x.ID, a.get(fmt.Sprintf("/app/assistant?chat=%d", x.ID))
+			}
+			time.Sleep(10 * time.Millisecond)
+		}
+		t.Fatal("no answer")
+		return 0, ""
+	}
+
+	_, page := ask("sales", "text", "Show the open opportunities")
+	has(t, page, "Read opportunities, open", "There are <strong>", `href="/app/opportunities/`)
+	_, page = ask("buyer", "text", "Show the open opportunities")
+	without(t, page, "/app/opportunities/", "OPP-")
+	_, page = ask("team", "text", "What is SOR-4?")
+	without(t, page, "Clinic tablet rollout")
+	_, page = ask("sales", "text", "What is this?", "about", "orders/4")
+	has(t, page, "Clinic tablet rollout")
+	post("team", 404, "text", "What is this?", "about", "orders/4")
+
+	orders := func() int {
+		a.token = "admin"
+		var list []map[string]any
+		json.Unmarshal([]byte(a.get("/api/orders")), &list)
+		return len(list)
+	}
+	before := orders()
+	id, page := ask("sales", "text", "Draft an order for two docks")
+	has(t, page, "New sales order", "Two docks", "Quantity 2", "Approve", "Nothing changes until you decide")
+	if orders() != before {
+		t.Fatal("it changed something by itself")
+	}
+	var x struct {
+		Items []struct {
+			ID   int
+			Kind string
+		}
+	}
+	a.token = "sales"
+	json.Unmarshal([]byte(a.get(fmt.Sprintf("/api/assistant?chat=%d", id))), &x)
+	turn := fmt.Sprint(x.Items[len(x.Items)-1].ID)
+	chat := fmt.Sprint(id)
+	post("admin", 404, "chat", chat, "do", "approve", "turn", turn)
+	_, page = ask("sales", "chat", chat, "do", "approve", "turn", turn)
+	has(t, page, "You approved this, and it is done.", `href="/app/orders/`)
+	if orders() != before+1 {
+		t.Fatal("the order is missing")
+	}
+
+	// Administrators see what it costs, and not what was asked.
+	a.token = "admin"
+	page = a.get("/app/assistant")
+	has(t, page, "$0.50 of $20", "Cost this month")
+	without(t, page, "two docks")
+	without(t, a.get("/app/assistant?chat="+chat), "two docks", "Two docks")
+	a.token = "sales"
+	page = a.get("/app/assistant")
+	has(t, page, "Draft an order for two docks")
+	without(t, page, "$0.50", "Cost this month")
+
+	// Without a model it is not in the way.
+	o.Model = nil
+	o.File = t.TempDir() + "/state.json"
+	b := open(t, o)
+	b.token = "sales"
+	without(t, b.get("/app/orders/4"), "/assistant")
+	has(t, b.get("/app/assistant"), "There is no assistant here yet")
+}

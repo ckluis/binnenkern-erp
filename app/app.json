@@ -15662,6 +15662,18 @@
       "Tool": "act_withdraw_job_offer",
       "Answer": "Choose Take back. The applicant returns to the shortlist, and you can make another offer.",
       "Link": "/job_offers"
+    },
+    {
+      "Title": "Ask the assistant",
+      "Terms": [
+        "assistant",
+        "ask the assistant",
+        "ask a question about our records",
+        "chat with the assistant"
+      ],
+      "Resource": "opportunities",
+      "Answer": "Open Assistant and write your question. It sees what you may see, and says what it looked at. When it proposes a change, nothing happens until you choose Approve. Nobody else reads your conversations.",
+      "Link": "/assistant"
     }
   ],
   "IdentityResource": "users",
@@ -41454,7 +41466,8 @@
     "Removed": "viw_removed"
   },
   "Singles": [
-    "company"
+    "company",
+    "assistant_limits"
   ],
   "Companies": {
     "Resource": "company",
@@ -47385,7 +47398,8 @@
       "mailboxes",
       "openings",
       "applicants",
-      "interviews"
+      "interviews",
+      "assistant"
     ],
     "Create": [
       "leave",
@@ -48723,6 +48737,39 @@
       "Author": "pie_usr_fk",
       "At": "pie_at"
     }
+  },
+  "Assistant": {
+    "Chats": {
+      "Resource": "assistant_chats",
+      "Owner": "ach_usr_fk",
+      "Title": "ach_title",
+      "About": "ach_about",
+      "State": "ach_state",
+      "At": "ach_at"
+    },
+    "Turns": {
+      "Resource": "assistant_turns",
+      "Chat": "atn_ach_fk",
+      "Kind": "atn_kind",
+      "Text": "atn_text",
+      "Data": "atn_data",
+      "State": "atn_state",
+      "At": "atn_at"
+    },
+    "Spent": {
+      "Resource": "assistant_use",
+      "Month": "asu_month",
+      "Person": "asu_usr_fk",
+      "Questions": "asu_questions",
+      "Read": "asu_read",
+      "Written": "asu_written",
+      "Cost": "asu_cost"
+    },
+    "Limit": {
+      "Resource": "assistant_limits",
+      "Field": "asl_budget"
+    },
+    "Words": "An opportunity is a possible sale, and people also call it a deal. An account is a customer. An order is what a customer bought, and a purchase is what this company buys from a supplier. Amounts are in the currency of the record."
   },
   "Tied": {
     "documents": "doc_about",

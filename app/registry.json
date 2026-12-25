@@ -31471,6 +31471,230 @@
     ]
   },
   {
+    "route": "assistant_limits",
+    "table": "assistant_limit_asl",
+    "fields": [
+      {
+        "name": "asl_id",
+        "label": "Limit ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asl_budget",
+        "label": "Budget for a month",
+        "type": "number",
+        "description": "What the assistant may cost in a month, in US dollars, for everybody together. Zero turns it off.",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "assistant_chats",
+    "table": "assistant_chat_ach",
+    "fields": [
+      {
+        "name": "ach_id",
+        "label": "Conversation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ach_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ach_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who asked. Nobody else reads the conversation."
+      },
+      {
+        "name": "ach_title",
+        "label": "Title",
+        "type": "string",
+        "description": "The first question.",
+        "limit": 80,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "ach_about",
+        "label": "About",
+        "type": "string",
+        "description": "Record the conversation started on.",
+        "any": true,
+        "optional": true
+      },
+      {
+        "name": "ach_state",
+        "label": "State",
+        "type": "string",
+        "description": "Whether an answer is on its way or a change waits.",
+        "enum": [
+          "idle",
+          "working",
+          "waiting"
+        ]
+      },
+      {
+        "name": "ach_at",
+        "label": "Last used",
+        "type": "string",
+        "description": "UTC time of the last step."
+      }
+    ]
+  },
+  {
+    "route": "assistant_turns",
+    "table": "assistant_turn_atn",
+    "fields": [
+      {
+        "name": "atn_id",
+        "label": "Step ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "atn_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "atn_ach_fk",
+        "label": "Conversation",
+        "type": "integer",
+        "description": "Conversation the step belongs to."
+      },
+      {
+        "name": "atn_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What the step is.",
+        "enum": [
+          "question",
+          "answer",
+          "look",
+          "change",
+          "problem"
+        ]
+      },
+      {
+        "name": "atn_text",
+        "label": "Text",
+        "type": "string",
+        "description": "What was asked or answered.",
+        "limit": 8000,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "atn_data",
+        "label": "What was used",
+        "type": "string",
+        "description": "The list or change with its values.",
+        "limit": 20000,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "employee",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "atn_state",
+        "label": "Decision",
+        "type": "string",
+        "description": "What became of a proposed change.",
+        "enum": [
+          "waiting",
+          "started",
+          "done",
+          "failed",
+          "declined"
+        ],
+        "optional": true
+      },
+      {
+        "name": "atn_at",
+        "label": "At",
+        "type": "string",
+        "description": "UTC time of the step."
+      }
+    ]
+  },
+  {
+    "route": "assistant_use",
+    "table": "assistant_use_asu",
+    "fields": [
+      {
+        "name": "asu_id",
+        "label": "Use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "asu_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "asu_month",
+        "label": "Month",
+        "type": "string",
+        "description": "Month, such as 2026-12.",
+        "limit": 7
+      },
+      {
+        "name": "asu_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who asked."
+      },
+      {
+        "name": "asu_questions",
+        "label": "Questions",
+        "type": "integer",
+        "description": "How many questions."
+      },
+      {
+        "name": "asu_read",
+        "label": "Tokens read",
+        "type": "integer",
+        "description": "What the model read."
+      },
+      {
+        "name": "asu_written",
+        "label": "Tokens written",
+        "type": "integer",
+        "description": "What the model wrote."
+      },
+      {
+        "name": "asu_cost",
+        "label": "Cost",
+        "type": "number",
+        "description": "What the model cost, in US dollars."
+      }
+    ]
+  },
+  {
     "route": "article_topics",
     "table": "article_topic_atp",
     "fields": [
