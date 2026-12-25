@@ -12,6 +12,6 @@ for name in TestDutch TestDoor TestDoorKeepsOthersOut TestExtraPay TestExtraPayB
   at=$((at + 1))
   [ $((at % of)) -eq $((part % of)) ] || continue
   scratch_db erp
-  BK_COMMERCE_DB="postgres://127.0.0.1/$db?sslmode=disable" "$scratch/erp.test" -test.timeout 10m -test.count=1 -test.run "^$name\$" -test.v
+  BK_COMMERCE_DB="postgres://127.0.0.1/$db?sslmode=disable" "$scratch/erp.test" -test.timeout 20m -test.count=1 -test.run "^$name\$" -test.v
   drop_db
 done

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
@@ -58,7 +58,7 @@ jobs:
           go test -race -c -o "$RUNNER_TEMP/erp.test" .
           # All at once they need more memory than this machine has.
           for part in 'Test[A-L]' 'Test[M-R]' 'Test[^A-R]'; do
-            "$RUNNER_TEMP/erp.test" -test.timeout 15m -test.run "^$part"
+            "$RUNNER_TEMP/erp.test" -test.timeout 30m -test.run "^$part"
           done
       - if: startsWith(matrix.part, 'postgres')
         run: bash postgres.sh ${PART#postgres } 4

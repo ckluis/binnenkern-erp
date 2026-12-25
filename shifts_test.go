@@ -309,11 +309,14 @@ func TestPeoplePagesOpen(t *testing.T) {
 		}
 	}
 	for _, token := range []string{"admin", "people", "maya", "sam", "noah", "alex"} {
-		a.token = token
-		for _, path := range paths {
-			if page := a.everywhere(path); strings.Contains(page, "Something went wrong") {
-				t.Errorf("%s cannot open %s", token, path)
+		t.Run(token, func(t *testing.T) {
+			t.Parallel()
+			a := &suite{t, a.h, token}
+			for _, path := range paths {
+				if page := a.everywhere(path); strings.Contains(page, "Something went wrong") {
+					t.Errorf("%s cannot open %s", token, path)
+				}
 			}
-		}
+		})
 	}
 }
