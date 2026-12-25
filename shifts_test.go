@@ -54,7 +54,7 @@ func (a *suite) everywhere(paths ...string) string {
 		w := httptest.NewRecorder()
 		a.h.ServeHTTP(w, r)
 		if w.Code >= http.StatusInternalServerError {
-			a.t.Fatalf("%s: %d %s", path, w.Code, w.Body.String())
+			a.t.Fatalf("%s %s: %.400s", a.token, path, a.do("GET", path, "", w.Code))
 		}
 		all.WriteString(w.Body.String())
 	}
@@ -237,6 +237,10 @@ func TestShifts(t *testing.T) {
 	a.perform("confirm_shift", "work_shifts", late, "", 200)
 	a.is("changed", a.entry("work_shifts", late)["wsh_changed"], false)
 
+	page := a.get("/work_shifts/" + late)
+	has(t, page, "Swap or give away", "Sam Rivera · Feb 2", ">Sam Rivera</option>")
+	lacks(t, page, ">Noah Patel</option>")
+
 	// Maya asks Sam for an exchange. Sam says yes, and leads the team as well.
 	a.perform("offer_shift", "work_shifts", late, `,"sws_usr_to_fk":3,"sws_wsh_back_fk":`+early, 200)
 	swap := fmt.Sprint(a.latestOf("shift_swaps", "sws_id", map[string]any{"sws_wsh_fk": late})["sws_id"])
@@ -287,4 +291,26 @@ func TestShifts(t *testing.T) {
 	a.is("copied shifts", copied, 4)
 	a.token = "people"
 	a.shift(`"wsh_date":"2027-02-05","wsh_sht_fk":1`)
+}
+
+// Every new page opens for every role, or is not there for it.
+func TestPeoplePagesOpen(t *testing.T) {
+	apart(t)
+	a := openPeople(t)
+	a.token = "admin"
+	paths := []string{"/clock", "/roster", "/roster?team=1", "/roster?team=2&start=2026-12-28", "/roster?team=2&start=2027-01-04", "/roster?team=99&start=never", "/home", "/me", "/inbox", "/company", "/create?resource=work_shifts&wsh_tem_fk=2&wsh_date=2027-01-06", "/create?resource=goals", "/create?resource=shift_types"}
+	for route, id := range map[string]string{"clockings": "clk_id", "work_shifts": "wsh_id", "shift_types": "sht_id", "shift_swaps": "sws_id", "appraisals": "apr_id", "appraisal_views": "avw_id", "goals": "gol_id", "timesheets": "tms_id", "employees": "emp_id"} {
+		paths = append(paths, "/"+route, "/"+route+"?view=calendar", "/"+route+"?view=board")
+		for _, x := range a.rows(route) {
+			paths = append(paths, fmt.Sprintf("/%s/%v", route, x[id]), fmt.Sprintf("/%s/%v?tab=edit", route, x[id]))
+		}
+	}
+	for _, token := range []string{"admin", "people", "maya", "sam", "noah", "alex"} {
+		a.token = token
+		for _, path := range paths {
+			if page := a.everywhere(path); strings.Contains(page, "Something went wrong") {
+				t.Errorf("%s cannot open %s", token, path)
+			}
+		}
+	}
 }
