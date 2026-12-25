@@ -28,12 +28,13 @@
 {{if may "open" "outcomes"}}<a href="/outcomes">{{template "icon-board"}}Wins &amp; losses</a>{{end}}
 {{template "own-links" (menuLists "Workspace")}}
 {{$teams := list}}{{if may "open" "teams"}}{{range orderBy (scope (rows "teams") "teams" "active") "tem_name"}}{{$team := .}}{{range related "tmb_tem_fk" .tem_id}}{{if and .tmb_active (same .tmb_usr_fk (principal).User)}}{{$teams = joined $teams $team}}{{end}}{{end}}{{end}}{{end}}
-{{if or (menuLists "Projects") $teams (may "open" "projects") (may "open" "timesheet") (may "open" "time")}}<h5>Projects</h5>{{end}}
+{{if or (menuLists "Projects") $teams (may "open" "projects") (may "open" "timesheet") (may "open" "time") (may "open" "workload")}}<h5>Projects</h5>{{end}}
 {{if may "open" "projects"}}<a href="/projects">{{template "icon-board"}}Projects<b data-region="projects-late" title="Past their end">{{with tally "projects" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheet"}}<a href="/timesheet">{{template "icon-calendar"}}Timesheet</a>{{end}}
 {{if may "open" "time"}}<a href="/time">{{template "icon-clock"}}Hours</a>{{end}}
 {{if or $teams (may "create" "teams")}}<a href="/teams">{{template "icon-people"}}Teams<b data-region="triage" title="In triage">{{with tally "tasks" "triage"}}{{.}}{{end}}</b></a>{{end}}
 {{range $teams}}<a class="subnav" href="/teams/{{tem_id}}">{{if .tem_private}}{{template "icon-lock"}}{{else}}{{template "icon-board"}}{{end}}{{tem_name}}</a>{{end}}
+{{if may "open" "workload"}}<a href="/workload">{{template "icon-people"}}Workload</a>{{end}}
 {{if may "open" "roadmap"}}<a href="/roadmap">{{template "icon-map"}}Roadmap</a>{{end}}
 {{template "own-links" (menuLists "Projects")}}
 {{if or (menuLists "People") (may "open" "employees") (may "open" "away") (may "open" "openings")}}<h5>People</h5>{{end}}

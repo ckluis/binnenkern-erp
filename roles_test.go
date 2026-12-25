@@ -82,6 +82,9 @@ func TestRoleScreens(t *testing.T) {
 	for _, token := range []string{"plan", "team"} {
 		pages[token] += " labels milestones initiatives roadmap"
 	}
+	for _, token := range []string{"plan", "team", "people", "support", "leads"} {
+		pages[token] += " workload"
+	}
 	pages["finance"] += " promotions price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
 	pages["sales"] += " promotions price_lists customer_groups"

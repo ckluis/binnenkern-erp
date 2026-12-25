@@ -83,6 +83,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Cycles:** plan in periods of one or more weeks that appear by themselves. A chart compares what is finished with an even pace. When a cycle ends, open tasks move to the next one and the totals stay.
 - **Roadmap:** see projects per initiative on one timeline with their milestones. A short update with a health of *On track*, *At risk* or *Off track* tells everyone how a project stands. A project that nobody wrote about for two weeks waits in the inbox of its lead.
 - **Timesheets:** write a week of hours in one sheet, copy the lines of last week, or log time from a task. Each hour takes its price and its cost from the project and the kind of work.
+- **Workload:** see per person and week how many hours there are after holidays, leave and shifts, and how much of them the open tasks take. A week with too much stands out, and so does work that nobody has taken. Change the person, the days or the planned hours right there. Project managers see everybody, a lead sees the team, and everyone else sees themselves.
 - **Billing a project:** draft an invoice for the hours up to a day, purchases to pass on with a markup, and finished tasks with a fixed amount. Each is billed once, and cancelling the draft gives them back. The app can draft it every month. A project from an order leaves the billing to the order.
 - **Support:** an email from a customer opens an issue, and every answer joins the same conversation. Take it, answer from a template on the page and write down what solved it. Work from a list or a board, close one that another issue covers, and see how the same product was fixed before.
 - **Customer portal:** invite a contact, and they see the quotations, orders, deliveries, invoices, credit notes and statement of their own company on a phone or a computer, and download them as PDF. They accept or decline a quotation with their order number, ask about a document, and open and answer issues with files. Drafts, costs and notes of colleagues stay inside.
@@ -209,7 +210,6 @@ The main gaps:
 - An agreement that charges for what was used, or raises its price each year.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
 - Correcting a pay run after the wages are paid, and a yearly statement per employee.
-- A plan for how busy each person is.
 - A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bank feeds, and splitting one entry over several bank lines.
