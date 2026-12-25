@@ -10853,6 +10853,24 @@
         "derived": true
       },
       {
+        "name": "bil_out_fk",
+        "label": "Finished units",
+        "type": "integer",
+        "description": "Units the supplier finished.",
+        "optional": true,
+        "derived": true,
+        "unique": true
+      },
+      {
+        "name": "bil_made",
+        "label": "For finished units",
+        "type": "number",
+        "description": "Counts a bill for work of a supplier.",
+        "minimum": 0,
+        "formula": "given(bil_out_fk)",
+        "quiet": true
+      },
+      {
         "name": "bil_auto",
         "label": "Posts itself",
         "type": "boolean",
@@ -13640,6 +13658,13 @@
         "label": "Decision",
         "type": "integer",
         "description": "Decision that scrapped the goods.",
+        "optional": true
+      },
+      {
+        "name": "mov_ind_back_fk",
+        "label": "Scrapping taken back",
+        "type": "integer",
+        "description": "Decision whose scrapped goods came back.",
         "optional": true
       },
       {
@@ -20834,12 +20859,21 @@
         "minimum": 0
       },
       {
-        "name": "out_judged",
-        "label": "Inspected",
+        "name": "out_lost",
+        "label": "Scrapped later",
         "type": "number",
-        "description": "Inspections of these units that are decided.",
+        "description": "Units thrown away after an inspection.",
         "minimum": 0,
-        "formula": "sum(ins_count)"
+        "formula": "sum(ins_scrapped)"
+      },
+      {
+        "name": "out_billed",
+        "label": "Billed",
+        "type": "number",
+        "description": "Says that a bill of the supplier for these units is booked.",
+        "minimum": 0,
+        "formula": "ratio(out_service, out_service) * (1 - min(sum(bil_made), 1)) + sum(bil_made, booked)",
+        "quiet": true
       },
       {
         "name": "out_undone",
@@ -22042,7 +22076,7 @@
         "type": "number",
         "description": "Rejected units that were thrown away.",
         "minimum": 0,
-        "formula": "sum(ind_scrapped)"
+        "formula": "sum(ind_scrapped, posted)"
       },
       {
         "name": "ins_back",
@@ -22309,9 +22343,10 @@
         "name": "ind_status",
         "label": "Status",
         "type": "string",
-        "description": "A decision stays as it is.",
+        "description": "Scrapping can be taken back while the units are still needed.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -22389,6 +22424,14 @@
         "formula": "ind_scrapped * ind_average",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "ind_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day the scrapped units were found again.",
+        "optional": true,
+        "derived": true
       }
     ]
   },

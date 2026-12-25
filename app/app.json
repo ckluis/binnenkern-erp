@@ -2377,6 +2377,17 @@
           "Field": "bil_company",
           "Op": "present"
         }
+      ],
+      "booked": [
+        {
+          "Field": "bil_status",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Cancelled",
+            "Void"
+          ]
+        }
       ]
     },
     "postings": {
@@ -5352,11 +5363,14 @@
           ]
         },
         {
-          "Field": "out_sup_fk",
-          "Op": "missing"
+          "Field": "out_lost",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         },
         {
-          "Field": "out_judged",
+          "Field": "out_billed",
           "Op": "eq",
           "Values": [
             "0"
@@ -5597,6 +5611,22 @@
         {
           "Field": "lot_onhand",
           "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "used_up": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "eq",
           "Values": [
             "0"
           ]
@@ -5865,6 +5895,15 @@
           "Op": "gte",
           "Values": [
             "last365days"
+          ]
+        }
+      ],
+      "standing": [
+        {
+          "Field": "ins_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
           ]
         }
       ]
@@ -9594,6 +9633,33 @@
           ]
         }
       ]
+    },
+    "inspection_decisions": {
+      "posted": [
+        {
+          "Field": "ind_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "scrapped": [
+        {
+          "Field": "ind_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "ind_scrapped",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -12779,6 +12845,20 @@
       ]
     },
     {
+      "Title": "Bring scrapped goods back",
+      "Terms": [
+        "undo_scrap",
+        "undo scrap",
+        "goods were not scrapped"
+      ],
+      "Tool": "act_undo_scrap",
+      "Answer": "Open the inspection and choose Not scrapped next to the decision. The units come back into stock at the cost they left with, and wait for a decision again.",
+      "Link": "/inspections?scope=rejected",
+      "Fields": [
+        "ind_undone"
+      ]
+    },
+    {
       "Title": "Own a quality problem",
       "Terms": [
         "take_problem",
@@ -14366,7 +14446,7 @@
         "take finished units back"
       ],
       "Tool": "act_undo_output",
-      "Answer": "Open the work order and choose Take back next to the units under Put into stock. They leave stock at the same cost, and the order goes on. It works until they are inspected.",
+      "Answer": "Open the work order and choose Take back next to the units under Put into stock. They leave stock at the same cost, their inspection and a draft bill of the supplier are cancelled, and the order goes on. If some were scrapped after an inspection, bring those back first. If the bill is booked, void it first.",
       "Link": "/works?scope=recent",
       "Fields": [
         "out_status"
@@ -19757,8 +19837,8 @@
     },
     "undo_output": {
       "Label": "Take back",
-      "Description": "These units were not finished after all. They leave stock at the cost they came in with, and the work order goes on.",
-      "Refusal": "These units can no longer be taken back. They were inspected, came with a bill of a supplier, or were taken back already.",
+      "Description": "These units were not finished after all. They leave stock at the cost they came in with, their inspection and the draft bill of the supplier are cancelled, and the work order goes on. All of them have to be in the warehouse, so take back a delivery or a sale first.",
+      "Refusal": "These units can no longer be taken back. Some were scrapped after an inspection, the bill of the supplier is booked, or they were taken back already.",
       "Resource": "outputs",
       "Scope": "undoable",
       "Set": {
@@ -20092,6 +20172,17 @@
           "ind_prd_fk": "$ins_prd_fk",
           "ind_whs_fk": "$ins_whs_fk"
         }
+      }
+    },
+    "undo_scrap": {
+      "Label": "Not scrapped",
+      "Description": "These units were not thrown away after all. They come back into stock at the cost they left with, and wait for a decision again.",
+      "Refusal": "Only units that were scrapped after an inspection come back, and only once.",
+      "Resource": "inspection_decisions",
+      "Scope": "scrapped",
+      "Set": {
+        "ind_status": "Taken back",
+        "ind_undone": "$today"
       }
     },
     "take_problem": {
@@ -24634,6 +24725,7 @@
         "reject_inspection",
         "use_rejected",
         "scrap_rejected",
+        "undo_scrap",
         "take_problem",
         "close_problem",
         "reopen_problem",
@@ -25148,6 +25240,7 @@
         "reject_inspection",
         "use_rejected",
         "scrap_rejected",
+        "undo_scrap",
         "take_problem",
         "close_problem",
         "reopen_problem",
@@ -28620,7 +28713,8 @@
               "bil_status": "Draft",
               "bil_sup_fk": "$wor_sup_fk",
               "bil_wor_fk": "$wor_id",
-              "bil_date": "$new.outputs.out_date"
+              "bil_date": "$new.outputs.out_date",
+              "bil_out_fk": "$new.outputs"
             },
             "Lines": [
               {
@@ -29097,6 +29191,58 @@
                 "Values": {
                   "jln_lac_fk": 1200,
                   "jln_credit": "$new.inspection_decisions.ind_cost"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "undo_scrap_documents": {
+      "Resource": "inspection_decisions",
+      "On": "undo_scrap",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Values": {
+              "mov_name": "$ind_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$ind_prd_fk",
+              "mov_whs_fk": "$ind_whs_fk",
+              "mov_date": "$today",
+              "mov_in": "$ind_scrapped",
+              "mov_added": "$ind_cost",
+              "mov_numbers": "$ind_numbers",
+              "mov_ind_back_fk": "$ind_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ind_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$ind_name",
+              "jrn_ins_fk": "$ind_ins_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$ind_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5400,
+                  "jln_credit": "$ind_cost"
                 }
               }
             ]
@@ -31115,10 +31261,15 @@
       "Steps": [
         {
           "Of": "inspections",
-          "When": "open",
+          "When": "standing",
           "Set": {
             "ins_status": "Cancelled"
           }
+        },
+        {
+          "Of": "bills",
+          "When": "draft",
+          "Do": "cancel_bill"
         },
         {
           "Of": "lots",
@@ -31192,6 +31343,14 @@
               },
               {
                 "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2050,
+                  "jln_debit": "$out_service"
+                }
+              },
+              {
+                "Into": "posting_lines",
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1200,
@@ -31215,6 +31374,22 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Of": "lots",
+          "If": "$out_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$out_prd_made_fk",
+            "Numbers": "$out_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "used_up",
+          "Set": {
+            "lot_status": "Available"
           }
         },
         {
@@ -33147,6 +33322,12 @@
       "role": "quality",
       "expect": "available",
       "tool": "act_scrap_rejected"
+    },
+    "undo_scrap": {
+      "question": "Bring scrapped goods back",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_undo_scrap"
     },
     "take_problem": {
       "question": "Take over a quality problem",
@@ -39831,6 +40012,12 @@
           "Accepted",
           "Rejected",
           "Cancelled"
+        ],
+        "Accepted": [
+          "Cancelled"
+        ],
+        "Rejected": [
+          "Cancelled"
         ]
       },
       "Via": {
@@ -39858,10 +40045,16 @@
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_scrap"
+      }
     },
     "prb_status": {
       "Resource": "problems",
@@ -47191,7 +47384,8 @@
         "mov_ret_fk",
         "mov_trf_fk",
         "mov_ind_fk",
-        "mov_out_fk"
+        "mov_out_fk",
+        "mov_ind_back_fk"
       ],
       "Through": [
         "mov_wor_fk",
@@ -47239,6 +47433,12 @@
           {
             "Path": "mov_trt_fk.trt_tsl_fk",
             "Link": "mov_tsl_fk"
+          }
+        ],
+        "mov_ind_back_fk": [
+          {
+            "Path": "mov_ind_back_fk",
+            "Link": "mov_ind_fk"
           }
         ]
       }

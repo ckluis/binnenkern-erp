@@ -2,7 +2,9 @@ package erp_test
 
 import (
 	"fmt"
+	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -99,4 +101,129 @@ func TestUndoneDocuments(t *testing.T) {
 		t.Errorf("the automatic invoice is %s and the other one %s", made["1"], made["3"])
 	}
 	a.statementsAgree()
+}
+
+// Finished units go back to the workshop after an inspection too, with what
+// was scrapped and what a supplier asked for them.
+func TestFinishedUnitsGoBack(t *testing.T) {
+	apart(t)
+	a := easy(t)
+	today := clock().UTC().Format(time.DateOnly)
+	for product, n := range map[string]int{"13": 40, "14": 40, "15": 40, "16": 40} {
+		a.do("POST", "/api/actions/count_stock", fmt.Sprintf(`{"id":%s,"version":%v,"cnt_whs_fk":1,"cnt_quantity":%d,"cnt_price":5,"cnt_date":"%s","cnt_reason":"Count"}`, product, a.one("/api/products/" + product)["prd_version"], n, today), 200)
+	}
+	books := func() map[float64]float64 {
+		out := map[float64]float64{}
+		for _, n := range []float64{1200, 1250, 2000, 2050, 5400} {
+			out[n] = a.account(n)
+		}
+		return out
+	}
+	same := func(was map[float64]float64) {
+		t.Helper()
+		for n, v := range was {
+			if got := a.account(n); !near(got, v) {
+				t.Fatalf("account %v holds %v and held %v before", n, got, v)
+			}
+		}
+		a.workAgrees()
+		a.numbersAgree()
+	}
+	check := func(id, how string) {
+		t.Helper()
+		x := a.one("/api/inspections/" + id)
+		lines := []string{}
+		for _, l := range x["inspection_lines"].([]any) {
+			l := l.(map[string]any)
+			if l["inl_kind"] == "Measure" {
+				at := 0.0
+				for _, k := range []string{"inl_high", "inl_low"} {
+					if n, ok := l[k].(float64); ok {
+						at = n
+					}
+				}
+				lines = append(lines, fmt.Sprintf(`{"inl_id":%v,"inl_value":%v}`, l["inl_id"], at))
+				continue
+			}
+			lines = append(lines, fmt.Sprintf(`{"inl_id":%v,"inl_answer":%q}`, l["inl_id"], how))
+		}
+		a.do("PATCH", "/api/inspections/"+id, fmt.Sprintf(`{"ins_version":%v,"inspection_lines":[%s]}`, x["ins_version"], strings.Join(lines, ",")), 200)
+	}
+
+	a.perform("check_product", "products", "12", `,"prd_cpl_receipt_fk":null,"prd_cpl_work_fk":2,"prd_cpl_delivery_fk":null`, 200)
+	a.perform("make_product", "products", "12", `,"wor_quantity":4,"wor_start":"`+today+`","wor_due":"2027-02-01"`, 200)
+	work := a.newest("works", "wor_id")
+	a.perform("release_work", "works", work, "", 200)
+	a.perform("issue_materials", "works", work, `,"mis_date":"`+today+`"`, 200)
+	a.passed(work, 4)
+	before := books()
+	finish := func(good, rejected int) (string, string) {
+		t.Helper()
+		a.perform("finish_work", "works", work, fmt.Sprintf(`,"out_date":"%s","out_good":%d,"out_rejected":%d,"out_numbers":"CB-GOBACK x %d"`, today, good, rejected, good), 200)
+		return a.newest("outputs", "out_id"), a.newest("inspections", "ins_id")
+	}
+
+	// Accepted, and still not finished after all.
+	out, ins := finish(4, 0)
+	check(ins, "Pass")
+	a.perform("accept_inspection", "inspections", ins, "", 200)
+	a.perform("undo_output", "outputs", out, "", 200)
+	a.says("inspections/"+ins, "ins_status", "Cancelled")
+	a.says("works/"+work, "wor_status", "In progress")
+	same(before)
+
+	// One failed and was thrown away. It has to come back first.
+	out, ins = finish(4, 0)
+	check(ins, "Fail")
+	a.perform("reject_inspection", "inspections", ins, `,"prb_quantity":2,"prb_severity":"Major","prb_name":"Dark display"`, 200)
+	held := books()
+	a.perform("scrap_rejected", "inspections", ins, `,"ind_scrapped":1,"ind_reason":"Burnt"`, 200)
+	has(t, a.perform("undo_output", "outputs", out, "", 409), "scrapped after an inspection")
+	has(t, a.get("/works/"+work), "Bring back what was scrapped")
+	gone := a.newest("inspection_decisions", "ind_id")
+	a.token = "operator"
+	a.do("POST", "/api/actions/undo_scrap", `{"id":`+gone+`,"version":1}`, 403)
+	a.token = "admin"
+	has(t, a.get("/inspections/"+ins), "Not scrapped")
+	a.perform("undo_scrap", "inspection_decisions", gone, "", 200)
+	a.perform("undo_scrap", "inspection_decisions", gone, "", 409)
+	a.says("inspections/"+ins, "ins_undecided", 2, "ins_scrapped", 0)
+	same(held)
+	a.perform("undo_output", "outputs", out, "", 200)
+	same(before)
+	// The same batch passes the next time.
+	_, ins = finish(3, 1)
+	a.says("inspections/"+ins, "ins_status", "Open", "ins_waiting", 3)
+	if x := a.lot("CB-GOBACK"); x["lot_status"] != "In inspection" || x["lot_onhand"] != 3.0 {
+		t.Fatal(x)
+	}
+	check(ins, "Pass")
+	a.perform("accept_inspection", "inspections", ins, "", 200)
+	a.says("works/"+work, "wor_status", "Finished")
+	a.workAgrees()
+	a.numbersAgree()
+
+	// A supplier coats enclosures. Their bill goes with the units while it is
+	// a draft, and has to be void once it is booked.
+	work = "5"
+	a.perform("issue_materials", "works", work, `,"mis_date":"`+today+`"`, 200)
+	before = books()
+	deliver := func() (string, string) {
+		t.Helper()
+		a.perform("finish_work", "works", work, `,"out_date":"`+today+`","out_good":3,"out_rejected":0`, 200)
+		return a.newest("outputs", "out_id"), a.newest("bills", "bil_id")
+	}
+	out, bill := deliver()
+	a.perform("undo_output", "outputs", out, "", 200)
+	a.says("bills/"+bill, "bil_status", "Cancelled")
+	same(before)
+	out, bill = deliver()
+	a.perform("post_bill", "bills", bill, "", 200)
+	has(t, a.perform("undo_output", "outputs", out, "", 409), "bill of the supplier is booked")
+	has(t, a.get("/works/"+work), "Void the bill of the supplier")
+	a.perform("void_bill", "bills", bill, "", 200)
+	a.perform("undo_output", "outputs", out, "", 200)
+	same(before)
+	_, bill = deliver()
+	a.says("bills/"+bill, "bil_status", "Draft", "bil_amount", 19.5)
 }

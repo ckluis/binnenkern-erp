@@ -109,7 +109,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Picking and packing:** press *Pick* on an order, or on several, for a list of what is in stock, in the order of your shelves. Count on a phone by touch or scan products, boxes, batches and serial numbers. *One walk* adds up all your lists. What you cannot find stays on the order. Pack the goods in boxes or on pallets, print a label for each, and ship: the delivery and the invoice take what was picked. Orders also ship without a list.
 - **Reordering:** set a level, an order size and a supplier per product. The app compares the level with stock, open orders and goods on the way, and drafts one purchase per supplier for what falls short.
 - **Bills of materials:** list the parts, the waste and the work a product takes. A part can have its own bill, and you see every level as one tree with its cost and what is short. A new version is a draft until you activate it, and orders under way keep the version they started with.
-- **Work orders:** plan one from a sales order, from a shortage or on its own. Reserve its materials, issue them, start and stop the clock on each operation, and finish all or part of it. Plan on a board or a timeline, and print the order for the workshop. Only units that passed every operation can go into stock. Take finished units back when you counted wrong, and correct hours until the order is finished. A clock that ran for more than ten hours asks how long you really worked.
+- **Work orders:** plan one from a sales order, from a shortage or on its own. Reserve its materials, issue them, start and stop the clock on each operation, and finish all or part of it. Plan on a board or a timeline, and print the order for the workshop. Only units that passed every operation can go into stock. Take finished units back when you counted wrong, also after an inspection or with the draft bill of a supplier, and stock and cost are as they were before. Bring back what was scrapped by mistake, and correct hours until the order is finished. A clock that ran for more than ten hours asks how long you really worked.
 - **What it really cost:** materials and hours collect in work in progress, and finished units go into stock at that cost. Rejected units and leftovers take their share. You can return unused materials, close an order early or take a product apart, and each step writes its journal entry.
 - **Planning:** see what to make and what to buy, by when and why, for all open orders and every level of parts. Turn a row into a work order or a purchase request.
 - **Capacity:** see how full each workstation is per day, counting its opening hours, and when each order will be done. *Production figures* compares output, hours and cost with the plan.
@@ -188,11 +188,11 @@ The main gaps:
 - Undoing a credit note, a return or the use of a credit. All three are final.
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
 - Counting all assets in one go, sending an asset in use back to its supplier, and a second depreciation plan for tax.
-- Taking back finished units that were inspected, sold or made by a supplier, overhead costs beyond the rate of a workstation, and moving the operations of one order by hand on the capacity plan.
+- Taking back a part of the units that were finished together, overhead costs beyond the rate of a workstation, and moving the operations of one order by hand on the capacity plan.
 - A reorder level per warehouse, receiving part of a transfer, and delivering one order from two warehouses at once.
 - More than one tax rate on the same line, tax that the buyer declares, and undoing a filed return.
 - A discount for paying early.
-- Promotions such as three for two, coupons, and a page where suppliers enter their own prices.
+- Coupons with a code, and a page where suppliers enter their own prices.
 - Sending the statements of many customers at once.
 - Asking customers how satisfied they are, and a return or credit note straight from a warranty issue.
 - An agreement that charges for what was used, or raises its price each year.

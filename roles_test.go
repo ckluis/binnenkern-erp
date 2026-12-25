@@ -82,9 +82,10 @@ func TestRoleScreens(t *testing.T) {
 	for _, token := range []string{"plan", "team"} {
 		pages[token] += " labels milestones initiatives roadmap"
 	}
-	pages["finance"] += " price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
+	pages["finance"] += " promotions price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
-	pages["sales"] += " price_lists customer_groups"
+	pages["sales"] += " promotions price_lists customer_groups"
+	pages["store"] += " promotions"
 	pages["sales"] += " merge forecast territories campaigns"
 	pages["support"] += " merge"
 	pages["store"] += " price_lists prices import"
@@ -111,8 +112,8 @@ func TestRoleScreens(t *testing.T) {
 		"shop":    "check_plans problems quality recalls recall_notices home products packings families options boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules asset_categories locations asset_register disposals asset_plans deferrals asset_moves",
 	}
 	for token, list := range map[string]string{
-		"till": "price_lists approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
-		"ops": "prices supplier_prices quote_requests approval_limits", "buyer": "price_lists prices customer_groups", "finance": "supplier_prices", "plan": "price_lists supplier_quotes approval_limits",
+		"till": "price_lists promotions approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
+		"ops": "promotions prices supplier_prices quote_requests approval_limits", "buyer": "promotions price_lists prices customer_groups", "finance": "supplier_prices", "plan": "promotions price_lists supplier_quotes approval_limits",
 	} {
 		closed[token] += " " + list
 	}

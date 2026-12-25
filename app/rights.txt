@@ -3308,6 +3308,7 @@ role production runs take_job
 role production runs take_problem
 role production runs track_product
 role production runs undo_output
+role production runs undo_scrap
 role production runs unrelease_work
 role production runs unreserve_work
 role production runs update_personal
@@ -4075,6 +4076,7 @@ role quality runs shortlist_applicant
 role quality runs skip_task
 role quality runs take_problem
 role quality runs track_product
+role quality runs undo_scrap
 role quality runs update_personal
 role quality runs use_rejected
 role quality runs withdraw_leave
@@ -6448,8 +6450,10 @@ action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
-action undo_output needs out_sup_fk missing
-action undo_output needs out_judged eq 0
+action undo_output needs out_lost eq 0
+action undo_output needs out_billed eq 0
+action undo_scrap needs ind_status eq Posted
+action undo_scrap needs ind_scrapped not 0
 action unmatch_line needs bkl_status eq Matched
 action unmatch_line needs bkl_lac_booked_fk missing
 action unpack_package needs pkg_status eq Packed
@@ -6717,12 +6721,16 @@ state exc_status reaches Handed in through "hand_in_claim"
 state exc_status reaches Paid through ["pay_claim","cover_claim"]
 state exc_status changes only through actions
 state ind_status goes from  to Posted
+state ind_status goes from Posted to Taken back
+state ind_status reaches Taken back through "undo_scrap"
 state ind_status changes only through actions
 state ind_status starts only through a workflow
 state ins_status goes from  to Open
+state ins_status goes from Accepted to Cancelled
 state ins_status goes from Open to Accepted
 state ins_status goes from Open to Rejected
 state ins_status goes from Open to Cancelled
+state ins_status goes from Rejected to Cancelled
 state ins_status can be edited in Open
 state ins_status freezes ins_name
 state ins_status freezes ins_moment
