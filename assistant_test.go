@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
@@ -137,4 +138,54 @@ func TestAssistant(t *testing.T) {
 	b.token = "sales"
 	without(t, b.get("/app/orders/4"), "/assistant")
 	has(t, b.get("/app/assistant"), "There is no assistant here yet")
+}
+
+// An administrator connects a model with a key, and nobody else sees that part.
+func TestAssistantIsConnected(t *testing.T) {
+	provider := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch {
+		case r.Header.Get("X-Api-Key") != "test-key-0123456789-abcd":
+			w.WriteHeader(401)
+		case r.Method == "GET":
+			w.Write([]byte(`{"data":[{"id":"claude-opus-5-6","display_name":"Claude Opus 5.6"},{"id":"claude-next-9","display_name":"Claude Next 9"}]}`))
+		default:
+			w.Write([]byte(`{"content":[{"type":"text","text":"From the stand-in."}],"stop_reason":"end_turn","usage":{"input_tokens":10,"output_tokens":10}}`))
+		}
+	}))
+	defer provider.Close()
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", ModelAddresses: map[string]string{"anthropic": provider.URL},
+		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 3, Role: "sales", Secret: "sales"}}})
+	page := func(who string, want, not string) {
+		t.Helper()
+		a.token = who
+		got := a.get("/app/assistant")
+		if !strings.Contains(got, want) || not != "" && strings.Contains(got, not) {
+			t.Fatalf("%s should see %q and not %q", who, want, not)
+		}
+	}
+	post := func(who string, status int, pairs ...string) {
+		t.Helper()
+		form := url.Values{}
+		for i := 0; i < len(pairs); i += 2 {
+			form.Set(pairs[i], pairs[i+1])
+		}
+		r := httptest.NewRequest("POST", "http://localhost/api/assistant/connection", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Accept", "application/json")
+		r.Header.Set("Authorization", "Bearer "+who)
+		w := httptest.NewRecorder()
+		if a.h.ServeHTTP(w, r); w.Code != status {
+			t.Fatalf("%s %v: %d %s", who, pairs, w.Code, w.Body.String())
+		}
+	}
+	page("sales", "There is no assistant here yet", "Connect a language model")
+	page("admin", "What leaves your server", "What would you like to know?")
+	post("sales", 403, "do", "key", "provider", "anthropic", "key", "test-key-0123456789-abcd")
+	post("admin", 422, "do", "key", "provider", "anthropic", "key", "test-key-wrong-one-1234")
+	post("admin", 200, "do", "key", "provider", "anthropic", "key", "test-key-0123456789-abcd")
+	page("admin", "the key that ends in abcd", "0123456789-abcd")
+	page("admin", "Claude Next 9 · price not known", "")
+	page("sales", "Claude Opus 5.6", "helper-model")
+	post("admin", 200, "do", "disconnect")
+	page("sales", "There is no assistant here yet", "")
 }
