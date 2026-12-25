@@ -65,7 +65,7 @@
 {{if $p.Periods}}<div popover id="report-period" class="actionbox listbox"><strong>Period</strong><div class="picklist">{{range $p.Periods}}{{template "report-choice" .}}{{end}}</div>
 <details><summary>From one day until another</summary><form method="get" action="/reports">{{template "report-keep" (dict "keep" $p.Keep "but" "period")}}<div class="pairline even"><input type="date" name="from" aria-label="From"><input type="date" name="until" aria-label="Until"></div><button class="primary">Show</button></form></details></div>{{end}}
 {{if $p.Compare}}{{template "report-choices" (dict "id" "report-compare" "title" "Next to" "rows" $p.Compare)}}{{end}}
-{{if $p.Sorts}}{{template "report-choices" (dict "id" "report-sort" "title" "Order" "rows" $p.Sorts)}}{{template "report-choices" (dict "id" "report-limit" "title" "How many groups" "rows" $p.Limits)}}{{end}}
+{{if $p.Sorts}}{{template "report-choices" (dict "id" "report-sort" "title" "Sort" "rows" $p.Sorts)}}{{template "report-choices" (dict "id" "report-limit" "title" "How many groups" "rows" $p.Limits)}}{{end}}
 <div popover id="report-filter" class="actionbox listbox"><strong>Filter</strong><input type="search" data-narrow autofocus placeholder="Find a field" aria-label="Find a field" autocomplete="off">
 {{range listFields $x.On}}{{$f := .field}}<details name="report-filter" data-entry="{{.label}}"><summary>{{.label}}</summary>
 <form method="get" action="/reports">{{template "report-keep" (dict "keep" $p.Keep)}}<input type="hidden" name="filter" value="{{.name}}">
