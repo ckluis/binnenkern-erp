@@ -41,6 +41,11 @@
 {{if may "open" "employees"}}<a href="/employees">{{template "icon-people"}}Employees</a>{{end}}
 {{if and (may "open" "openings") (or (may "create" "openings") (rows "openings"))}}<a href="/openings">{{template "icon-search"}}Job openings</a>
 <a href="/applicants?mode=board">{{template "icon-person"}}Applicants<b data-region="applicants-new" title="New">{{with tally "applicants" "new"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "clock"}}{{$clocks := false}}{{range related "emp_usr_fk" (principal).User}}{{$clocks = .emp_clocks}}{{end}}{{if $clocks}}<a href="/clock">{{template "icon-clock"}}Clock<b data-region="clock-runs" data-watch="clockings" title="Clocked in">{{with scope (related "clk_usr_fk" (principal).User) "clockings" "running"}}on{{end}}</b></a>{{end}}{{end}}
+{{if may "open" "roster"}}<a href="/roster">{{template "icon-board"}}Roster</a>{{end}}
+{{if and (may "open" "clockings") (or (may "create" "employees") (gt (len (below "team")) 1))}}<a href="/clockings?scope=today">{{template "icon-clock"}}Clock times</a>{{end}}
+{{if may "open" "appraisals"}}<a href="/appraisals">{{template "icon-chat"}}Appraisals</a>
+<a href="/goals">{{template "icon-star"}}Goals</a>{{end}}
 {{if may "open" "away"}}<a href="/away">{{template "icon-calendar"}}Who is away</a>{{end}}
 {{if may "open" "leave"}}<a href="/leave">{{template "icon-plane"}}Leave<b data-region="leave-asked" title="Not decided yet">{{with tally "leave" "asked"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "timesheets"}}<a href="/timesheets">{{template "icon-check"}}Timesheets<b data-region="hours-in" title="Handed in">{{with tally "timesheets" "handed_in"}}{{.}}{{end}}</b></a>{{end}}
@@ -49,6 +54,7 @@
 {{if may "open" "checklists"}}<a href="/checklists">{{template "icon-tasks"}}Checklists</a>{{end}}
 {{if may "open" "departments"}}<a href="/departments">{{template "icon-home"}}Departments</a>{{end}}
 {{if may "open" "leave_rights"}}<a href="/leave_rights">{{template "icon-star"}}Leave days</a>{{end}}
+{{if may "open" "shift_types"}}<a href="/shift_types">{{template "icon-list"}}Kinds of shifts</a>{{end}}
 {{if may "open" "leave_types"}}<a href="/leave_types">{{template "icon-list"}}Kinds of leave</a>{{end}}
 {{if may "open" "expense_categories"}}<a href="/expense_categories">{{template "icon-list"}}Kinds of expenses</a>{{end}}
 {{if may "open" "person_rates"}}<a href="/person_rates">{{template "icon-clock"}}Hourly rates</a>{{end}}

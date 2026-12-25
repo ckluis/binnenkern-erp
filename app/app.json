@@ -663,6 +663,26 @@
     },
     "promotions": {
       "": "prm_from"
+    },
+    "clockings": {
+      "": "-clk_start"
+    },
+    "work_shifts": {
+      "": "-wsh_start",
+      "coming": "wsh_start",
+      "to_take": "wsh_start",
+      "drafts": "wsh_start"
+    },
+    "shift_swaps": {
+      "": "-sws_date"
+    },
+    "appraisals": {
+      "": "-apr_date",
+      "open": "apr_date"
+    },
+    "goals": {
+      "": "-gol_due",
+      "open": "gol_due"
     }
   },
   "FeedbackWorkflows": {
@@ -6748,6 +6768,39 @@
           "Field": "emp_emp_manager_fk",
           "Op": "missing"
         }
+      ],
+      "clocks": [
+        {
+          "Field": "emp_clocks",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "emp_here",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "emp_usr_fk",
+          "Op": "present"
+        }
+      ],
+      "appraisable": [
+        {
+          "Field": "emp_here",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "emp_usr_fk",
+          "Op": "present"
+        }
       ]
     },
     "departments": {
@@ -7096,6 +7149,13 @@
         {
           "Field": "tms_answer",
           "Op": "missing"
+        },
+        {
+          "Field": "tms_running",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "to_pay": [
@@ -7147,6 +7207,22 @@
         {
           "Field": "tms_hours",
           "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "complete": [
+        {
+          "Field": "tms_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "tms_running",
+          "Op": "eq",
           "Values": [
             "0"
           ]
@@ -9657,6 +9733,435 @@
           "Op": "not",
           "Values": [
             "0"
+          ]
+        }
+      ]
+    },
+    "clockings": {
+      "counted": [
+        {
+          "Field": "clk_status",
+          "Op": "not",
+          "Values": [
+            "Removed"
+          ]
+        }
+      ],
+      "running": [
+        {
+          "Field": "clk_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "forgotten": [
+        {
+          "Field": "clk_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "clk_date",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "today": [
+        {
+          "Field": "clk_status",
+          "Op": "not",
+          "Values": [
+            "Removed"
+          ]
+        },
+        {
+          "Field": "clk_date",
+          "Op": "eq",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "this_week": [
+        {
+          "Field": "clk_status",
+          "Op": "not",
+          "Values": [
+            "Removed"
+          ]
+        },
+        {
+          "Field": "clk_date",
+          "Op": "gte",
+          "Values": [
+            "weekStart"
+          ]
+        }
+      ],
+      "by_hand": [
+        {
+          "Field": "clk_source",
+          "Op": "eq",
+          "Values": [
+            "By hand",
+            "Corrected"
+          ]
+        },
+        {
+          "Field": "clk_status",
+          "Op": "not",
+          "Values": [
+            "Removed"
+          ]
+        }
+      ],
+      "removed": [
+        {
+          "Field": "clk_status",
+          "Op": "eq",
+          "Values": [
+            "Removed"
+          ]
+        }
+      ],
+      "changeable": [
+        {
+          "Field": "clk_status",
+          "Op": "not",
+          "Values": [
+            "Removed"
+          ]
+        },
+        {
+          "Field": "clk_sheet",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ]
+    },
+    "shift_types": {
+      "active": [
+        {
+          "Field": "sht_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "work_shifts": {
+      "counted": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Published"
+          ]
+        }
+      ],
+      "drafts": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "published": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        }
+      ],
+      "coming": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        },
+        {
+          "Field": "wsh_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_take": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        },
+        {
+          "Field": "wsh_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "wsh_usr_fk",
+          "Op": "missing"
+        }
+      ],
+      "planned": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        },
+        {
+          "Field": "wsh_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "wsh_usr_fk",
+          "Op": "present"
+        }
+      ],
+      "changed": [
+        {
+          "Field": "wsh_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        },
+        {
+          "Field": "wsh_changed",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "wsh_date",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ]
+    },
+    "shift_swaps": {
+      "open": [
+        {
+          "Field": "sws_status",
+          "Op": "eq",
+          "Values": [
+            "Asked",
+            "Taken"
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "Field": "sws_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        }
+      ],
+      "to_answer": [
+        {
+          "Field": "sws_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "sws_checked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "to_take": [
+        {
+          "Field": "sws_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "sws_checked",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "taken": [
+        {
+          "Field": "sws_status",
+          "Op": "eq",
+          "Values": [
+            "Taken"
+          ]
+        }
+      ]
+    },
+    "appraisals": {
+      "open": [
+        {
+          "Field": "apr_status",
+          "Op": "eq",
+          "Values": [
+            "Preparing",
+            "To confirm"
+          ]
+        }
+      ],
+      "preparing": [
+        {
+          "Field": "apr_status",
+          "Op": "eq",
+          "Values": [
+            "Preparing"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "apr_status",
+          "Op": "eq",
+          "Values": [
+            "Preparing"
+          ]
+        },
+        {
+          "Field": "apr_date",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_confirm": [
+        {
+          "Field": "apr_status",
+          "Op": "eq",
+          "Values": [
+            "To confirm"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "apr_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ]
+    },
+    "appraisal_views": {
+      "open": [
+        {
+          "Field": "avw_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "to_write": [
+        {
+          "Field": "avw_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "avw_stage",
+          "Op": "eq",
+          "Values": [
+            "Preparing"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "avw_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
+          ]
+        }
+      ]
+    },
+    "goals": {
+      "open": [
+        {
+          "Field": "gol_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "late": [
+        {
+          "Field": "gol_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "gol_due",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "reached": [
+        {
+          "Field": "gol_status",
+          "Op": "eq",
+          "Values": [
+            "Reached"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "gol_status",
+          "Op": "eq",
+          "Values": [
+            "Reached",
+            "Dropped"
           ]
         }
       ]
@@ -15865,6 +16370,388 @@
       "Resource": "opportunities",
       "Answer": "Open Assistant and write your question. It sees what you may see, and says what it looked at. When it proposes a change, nothing happens until you choose Approve. Nobody else reads your conversations.",
       "Link": "/assistant"
+    },
+    {
+      "Title": "Clock in",
+      "Terms": [
+        "start my working day",
+        "clock in on my phone",
+        "punch in"
+      ],
+      "Tool": "act_clock_in",
+      "Answer": "Open Clock and press Clock in. It works on a phone as well. Personnel turns the clock on for a person with Uses the clock. Only the time is kept, no place and no picture.",
+      "Link": "/clock",
+      "Fields": [
+        "emp_clocks",
+        "clk_from"
+      ]
+    },
+    {
+      "Title": "Clock out or take a break",
+      "Terms": [
+        "end my working day",
+        "take a break",
+        "punch out"
+      ],
+      "Tool": "act_clock_out",
+      "Answer": "Open Clock and press Clock out. For a break you clock out and in again, so the break does not count.",
+      "Link": "/clock",
+      "Fields": [
+        "clk_to",
+        "clk_hours"
+      ]
+    },
+    {
+      "Title": "Correct a clock time",
+      "Terms": [
+        "forgot to clock out",
+        "wrong clock time",
+        "change a clock time"
+      ],
+      "Tool": "act_correct_clocking",
+      "Answer": "Open the time and choose Change the time. Give the right times and a reason. Your manager sees that it was changed. This is possible until the week is handed in.",
+      "Link": "/clockings",
+      "Fields": [
+        "clk_reason",
+        "clk_source"
+      ]
+    },
+    {
+      "Title": "Remove a clock time",
+      "Terms": [
+        "clocked in by mistake",
+        "delete a clock time"
+      ],
+      "Tool": "act_remove_clocking",
+      "Answer": "Choose Remove on the time and say why. It no longer counts, and stays in the list of removed times.",
+      "Link": "/clockings?scope=this_week"
+    },
+    {
+      "Title": "Add a clock time by hand",
+      "Terms": [
+        "forgot to clock in",
+        "enter a clock time afterwards"
+      ],
+      "Tool": "act_add_clocking",
+      "Answer": "Open the timesheet of the week and choose Add a time. It is marked as entered by hand.",
+      "Link": "/timesheets?scope=open"
+    },
+    {
+      "Title": "Show the roster to the team",
+      "Terms": [
+        "publish shifts",
+        "publish the roster"
+      ],
+      "Tool": "act_publish_shift",
+      "Answer": "Shifts are drafts that only the lead and personnel see. Choose Publish on the roster to show a whole week at once.",
+      "Link": "/roster",
+      "Fields": [
+        "wsh_status"
+      ]
+    },
+    {
+      "Title": "Take a shift off the roster",
+      "Terms": [
+        "cancel a shift",
+        "delete a shift"
+      ],
+      "Tool": "act_cancel_shift",
+      "Answer": "Open the shift and choose Cancel the shift.",
+      "Link": "/work_shifts?scope=coming"
+    },
+    {
+      "Title": "Take an open shift",
+      "Terms": [
+        "open shifts",
+        "take a free shift",
+        "work an extra shift"
+      ],
+      "Tool": "act_take_shift",
+      "Answer": "Open shifts stand below the names on the roster. Open one and choose Take this shift. You cannot take one while you work or are away.",
+      "Link": "/work_shifts?scope=to_take",
+      "Fields": [
+        "wsh_usr_fk"
+      ]
+    },
+    {
+      "Title": "Your shift was changed",
+      "Terms": [
+        "shift was changed",
+        "confirm a changed shift"
+      ],
+      "Tool": "act_confirm_shift",
+      "Answer": "A change after publishing shows in your inbox. Choose I have seen it, so that the lead knows.",
+      "Link": "/work_shifts?scope=changed",
+      "Fields": [
+        "wsh_changed"
+      ]
+    },
+    {
+      "Title": "Swap a shift",
+      "Terms": [
+        "swap shifts",
+        "give a shift away",
+        "exchange a shift with a colleague"
+      ],
+      "Tool": "act_offer_shift",
+      "Answer": "Open your shift and choose Swap or give away. Ask one colleague or the whole team, and choose one of their shifts in return if you like.",
+      "Link": "/work_shifts?scope=coming",
+      "Fields": [
+        "sws_usr_to_fk",
+        "sws_wsh_back_fk"
+      ]
+    },
+    {
+      "Title": "Take over the shift of a colleague",
+      "Terms": [
+        "accept a swap",
+        "colleague asks to swap"
+      ],
+      "Tool": "act_accept_swap",
+      "Answer": "Choose Take the shift in the inbox. The lead approves it before the shift is yours.",
+      "Link": "/shift_swaps"
+    },
+    {
+      "Title": "Swap without the lead",
+      "Terms": [
+        "swap without approval",
+        "exchange shifts directly"
+      ],
+      "Tool": "act_take_swap",
+      "Answer": "A team can turn off Lead approves swaps of shifts. Taking over then counts at once.",
+      "Link": "/shift_swaps",
+      "Fields": [
+        "tem_swaps"
+      ]
+    },
+    {
+      "Title": "Approve a swap of shifts",
+      "Terms": [
+        "decide about a swap",
+        "allow a swap"
+      ],
+      "Tool": "act_approve_swap",
+      "Answer": "The lead of the team finds it in the inbox. The shifts change hands when you approve. That is refused if somebody works at that time or is away.",
+      "Link": "/shift_swaps?scope=taken"
+    },
+    {
+      "Title": "Refuse a swap of shifts",
+      "Terms": [
+        "refuse a swap",
+        "reject a swap"
+      ],
+      "Tool": "act_refuse_swap",
+      "Answer": "Choose Refuse and say why. The shifts stay as they are.",
+      "Link": "/shift_swaps?scope=taken"
+    },
+    {
+      "Title": "Say no to a swap",
+      "Terms": [
+        "decline a swap",
+        "keep my own shift"
+      ],
+      "Tool": "act_decline_swap",
+      "Answer": "Choose Decline in the inbox. Your colleague keeps the shift.",
+      "Link": "/shift_swaps"
+    },
+    {
+      "Title": "Take back a swap",
+      "Terms": [
+        "withdraw a swap",
+        "keep my shift"
+      ],
+      "Tool": "act_withdraw_swap",
+      "Answer": "Open the swap and choose Withdraw. You can do that until it is approved.",
+      "Link": "/shift_swaps"
+    },
+    {
+      "Title": "Start an appraisal",
+      "Terms": [
+        "yearly talk",
+        "performance review",
+        "start appraisals for several people"
+      ],
+      "Tool": "act_start_appraisal",
+      "Answer": "Open an employee, or choose several in the list, and choose Start an appraisal. The employee needs a login. Both sides get the same four questions in their inbox.",
+      "Link": "/employees",
+      "Fields": [
+        "apr_prepare",
+        "apr_date"
+      ]
+    },
+    {
+      "Title": "Prepare an appraisal",
+      "Terms": [
+        "prepare my yearly talk",
+        "self evaluation"
+      ],
+      "Tool": "act_write_view",
+      "Answer": "Open the appraisal and choose Write. You can stop and go on later. Nobody reads it before you choose Finish.",
+      "Link": "/appraisals",
+      "Fields": [
+        "avw_well",
+        "avw_next"
+      ]
+    },
+    {
+      "Title": "Finish the preparation of a talk",
+      "Terms": [
+        "hand in my self evaluation",
+        "finish my side of the appraisal"
+      ],
+      "Tool": "act_finish_view",
+      "Answer": "Choose Finish. Each of you reads the other side once both are finished, so nobody writes after the other.",
+      "Link": "/appraisals",
+      "Fields": [
+        "avw_status"
+      ]
+    },
+    {
+      "Title": "Write down an appraisal talk",
+      "Terms": [
+        "agreements after the yearly talk",
+        "record an appraisal"
+      ],
+      "Tool": "act_finish_talk",
+      "Answer": "Whoever held the talk chooses Write down the talk. The employee reads it, can reply, and confirms.",
+      "Link": "/appraisals",
+      "Fields": [
+        "apr_agreed",
+        "apr_result"
+      ]
+    },
+    {
+      "Title": "Change the agreements of a talk",
+      "Terms": [
+        "correct an appraisal",
+        "edit what we agreed"
+      ],
+      "Tool": "act_reopen_talk",
+      "Answer": "Choose Change what is written. This is possible until the employee confirms.",
+      "Link": "/appraisals?scope=to_confirm"
+    },
+    {
+      "Title": "Confirm an appraisal",
+      "Terms": [
+        "sign my appraisal",
+        "reply to my appraisal"
+      ],
+      "Tool": "act_confirm_appraisal",
+      "Answer": "Read what was written down and choose I have read it. You can add a reply. After that nothing can change.",
+      "Link": "/appraisals?scope=to_confirm",
+      "Fields": [
+        "apr_reply"
+      ]
+    },
+    {
+      "Title": "An appraisal does not take place",
+      "Terms": [
+        "cancel an appraisal",
+        "call off a yearly talk"
+      ],
+      "Tool": "act_cancel_appraisal",
+      "Answer": "Choose Cancel the appraisal. What was written stays with the people who could read it.",
+      "Link": "/appraisals"
+    },
+    {
+      "Title": "Follow a goal",
+      "Terms": [
+        "progress of a goal",
+        "update my goal"
+      ],
+      "Tool": "act_update_goal",
+      "Answer": "Open the goal and choose How it goes. Earlier notes stay in its history.",
+      "Link": "/goals",
+      "Fields": [
+        "gol_progress",
+        "gol_note"
+      ]
+    },
+    {
+      "Title": "A goal is reached",
+      "Terms": [
+        "complete a goal",
+        "goal is done"
+      ],
+      "Tool": "act_reach_goal",
+      "Answer": "Choose Reached on the goal.",
+      "Link": "/goals"
+    },
+    {
+      "Title": "A goal no longer counts",
+      "Terms": [
+        "drop a goal",
+        "cancel a goal"
+      ],
+      "Tool": "act_drop_goal",
+      "Answer": "Choose Drop on the goal and say why.",
+      "Link": "/goals"
+    },
+    {
+      "Title": "Work on a goal again",
+      "Terms": [
+        "reopen a goal"
+      ],
+      "Tool": "act_reopen_goal",
+      "Answer": "Choose Open again on the goal.",
+      "Link": "/goals?scope=reached"
+    },
+    {
+      "Title": "Who sees clock times and appraisals",
+      "Terms": [
+        "who can see my clock times",
+        "who reads my appraisal",
+        "privacy of appraisals",
+        "is my location recorded"
+      ],
+      "Answer": "You, your manager and the managers above, personnel and administrators. For an appraisal, whoever holds the talk as well. Colleagues do not. When you clock in, only the time is kept: no place, no picture and no device.",
+      "Link": "/clock",
+      "Fields": [
+        "clk_start",
+        "apr_agreed"
+      ]
+    },
+    {
+      "Title": "Plan shifts for a team",
+      "Terms": [
+        "make a roster",
+        "plan the week",
+        "copy a week of shifts",
+        "work schedule"
+      ],
+      "Answer": "The lead of a team opens Roster, chooses the week and adds shifts per person and day. Copy the week plans the next weeks the same way. Somebody who has approved leave cannot be planned. A short rest between two shifts is marked.",
+      "Link": "/roster",
+      "Fields": [
+        "wsh_date",
+        "wsh_from"
+      ]
+    },
+    {
+      "Title": "Agree on a goal",
+      "Terms": [
+        "set a goal",
+        "goals of an employee",
+        "personal goals"
+      ],
+      "Answer": "Add a goal on the appraisal or under Goals. The employee and the manager both keep it up to date.",
+      "Link": "/goals",
+      "Fields": [
+        "gol_name",
+        "gol_measure"
+      ]
+    },
+    {
+      "Title": "Choose the time zone of the company",
+      "Terms": [
+        "time zone",
+        "clock shows the wrong time",
+        "wrong hour"
+      ],
+      "Answer": "Finance or an administrator sets it under Company. Without one the app works in UTC, and the clock shows another time than the one on your wall.",
+      "Link": "/company",
+      "Fields": [
+        "cpy_zone"
+      ]
     }
   ],
   "IdentityResource": "users",
@@ -20893,7 +21780,7 @@
       "Label": "Hand in",
       "Description": "Give these hours to your manager. They cannot change while they are being checked.",
       "Resource": "timesheets",
-      "Scope": "open",
+      "Scope": "complete",
       "Set": {
         "tms_status": "Handed in",
         "tms_handed": "$today",
@@ -22563,6 +23450,371 @@
           "emp_trial": "$jof_trial",
           "emp_hours": "$jof_hours"
         }
+      }
+    },
+    "clock_in": {
+      "Label": "Clock in",
+      "Description": "Your time starts now. We keep the time, and no place or picture.",
+      "Resource": "employees",
+      "Scope": "clocks",
+      "Creates": {
+        "Create": "clockings",
+        "Values": {
+          "clk_usr_fk": "$emp_usr_fk",
+          "clk_start": "$now"
+        }
+      }
+    },
+    "clock_out": {
+      "Label": "Clock out",
+      "Description": "Your time stops now. Do this for a break as well, and clock in again after it.",
+      "Resource": "clockings",
+      "Scope": "running",
+      "Set": {
+        "clk_end": "$now",
+        "clk_status": "Done"
+      }
+    },
+    "correct_clocking": {
+      "Label": "Change the time",
+      "Description": "Say when it really was, and why. Your manager sees that it was changed.",
+      "Resource": "clockings",
+      "Scope": "changeable",
+      "Inputs": [
+        "clk_date",
+        "clk_from",
+        "clk_to",
+        "clk_reason"
+      ],
+      "Set": {
+        "clk_source": "Corrected",
+        "clk_status": "Done"
+      }
+    },
+    "remove_clocking": {
+      "Label": "Remove",
+      "Description": "This time does not count any more. It stays in the list of removed times, with your reason.",
+      "Resource": "clockings",
+      "Scope": "changeable",
+      "Inputs": [
+        "clk_reason"
+      ],
+      "Set": {
+        "clk_status": "Removed"
+      }
+    },
+    "add_clocking": {
+      "Label": "Add a time",
+      "Description": "For a day on which clocking in was forgotten. Your manager sees that it was entered by hand.",
+      "Resource": "timesheets",
+      "Scope": "open",
+      "Inputs": [
+        "clk_date",
+        "clk_from",
+        "clk_to",
+        "clk_reason"
+      ],
+      "Creates": {
+        "Create": "clockings",
+        "Values": {
+          "clk_usr_fk": "$tms_usr_fk",
+          "clk_status": "Done",
+          "clk_source": "By hand"
+        }
+      }
+    },
+    "publish_shift": {
+      "Label": "Publish",
+      "Description": "Show this shift to the team.",
+      "Resource": "work_shifts",
+      "Scope": "drafts",
+      "Batch": true,
+      "Set": {
+        "wsh_status": "Published"
+      }
+    },
+    "cancel_shift": {
+      "Label": "Cancel the shift",
+      "Description": "Take this shift off the roster. A swap about it ends as well.",
+      "Resource": "work_shifts",
+      "Scope": "counted",
+      "Set": {
+        "wsh_status": "Cancelled"
+      }
+    },
+    "take_shift": {
+      "Label": "Take this shift",
+      "Description": "You work this shift.",
+      "Resource": "work_shifts",
+      "Scope": "to_take",
+      "Set": {
+        "wsh_usr_fk": "$me"
+      }
+    },
+    "confirm_shift": {
+      "Label": "I have seen it",
+      "Description": "Tell the lead that you know about the change.",
+      "Resource": "work_shifts",
+      "Scope": "changed",
+      "Set": {
+        "wsh_changed": false
+      }
+    },
+    "offer_shift": {
+      "Label": "Swap or give away",
+      "Description": "Ask one colleague or the whole team to take this shift. You can take one of theirs in return.",
+      "Resource": "work_shifts",
+      "Scope": "planned",
+      "Inputs": [
+        "sws_usr_to_fk",
+        "sws_wsh_back_fk",
+        "sws_note"
+      ],
+      "Optional": [
+        "sws_usr_to_fk",
+        "sws_wsh_back_fk",
+        "sws_note"
+      ],
+      "Choices": {
+        "sws_wsh_back_fk": {
+          "Scope": "planned"
+        }
+      },
+      "Creates": {
+        "Create": "shift_swaps",
+        "Values": {
+          "sws_wsh_fk": "$wsh_id",
+          "sws_usr_from_fk": "$wsh_usr_fk"
+        }
+      }
+    },
+    "accept_swap": {
+      "Label": "Take the shift",
+      "Description": "Say yes. The lead of the team approves it, and then the shift is yours.",
+      "Resource": "shift_swaps",
+      "Scope": "to_answer",
+      "Set": {
+        "sws_usr_to_fk": "$me",
+        "sws_status": "Taken"
+      }
+    },
+    "take_swap": {
+      "Label": "Take it over",
+      "Description": "The shift is yours at once.",
+      "Resource": "shift_swaps",
+      "Scope": "to_take",
+      "Set": {
+        "sws_usr_to_fk": "$me",
+        "sws_status": "Done"
+      }
+    },
+    "approve_swap": {
+      "Label": "Approve the swap",
+      "Description": "The shifts change hands now.",
+      "Resource": "shift_swaps",
+      "Scope": "taken",
+      "Set": {
+        "sws_status": "Done"
+      }
+    },
+    "refuse_swap": {
+      "Label": "Refuse",
+      "Description": "The shifts stay as they are. Say why.",
+      "Resource": "shift_swaps",
+      "Scope": "taken",
+      "Inputs": [
+        "sws_answer"
+      ],
+      "Set": {
+        "sws_status": "Declined"
+      }
+    },
+    "decline_swap": {
+      "Label": "Decline",
+      "Description": "You do not take this shift.",
+      "Resource": "shift_swaps",
+      "Scope": "asked",
+      "Inputs": [
+        "sws_answer"
+      ],
+      "Optional": [
+        "sws_answer"
+      ],
+      "Set": {
+        "sws_status": "Declined"
+      }
+    },
+    "withdraw_swap": {
+      "Label": "Withdraw",
+      "Description": "Keep your shift.",
+      "Resource": "shift_swaps",
+      "Scope": "open",
+      "Set": {
+        "sws_status": "Withdrawn"
+      }
+    },
+    "start_appraisal": {
+      "Label": "Start an appraisal",
+      "Description": "Both of you get a few questions to prepare the talk. Each reads the other side after finishing their own.",
+      "Resource": "employees",
+      "Scope": "appraisable",
+      "Above": {
+        "Person": "emp_usr_fk",
+        "Also": [
+          "people"
+        ]
+      },
+      "Batch": true,
+      "Inputs": [
+        "apr_name",
+        "apr_usr_fk",
+        "apr_from",
+        "apr_until",
+        "apr_prepare",
+        "apr_date"
+      ],
+      "Optional": [
+        "apr_usr_fk"
+      ],
+      "Creates": {
+        "Create": "appraisals",
+        "Values": {
+          "apr_emp_fk": "$emp_id"
+        }
+      }
+    },
+    "write_view": {
+      "Label": "Write",
+      "Description": "Save what you have so far. Nobody else reads it yet.",
+      "Resource": "appraisal_views",
+      "Scope": "to_write",
+      "Inputs": [
+        "avw_well",
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ],
+      "Optional": [
+        "avw_well",
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ]
+    },
+    "finish_view": {
+      "Label": "Finish",
+      "Description": "Finish your side. The other one reads it once theirs is finished too, and it cannot change any more.",
+      "Resource": "appraisal_views",
+      "Scope": "to_write",
+      "Inputs": [
+        "avw_well",
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ],
+      "Optional": [
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ],
+      "Set": {
+        "avw_status": "Done",
+        "avw_done": "$today"
+      }
+    },
+    "finish_talk": {
+      "Label": "Write down the talk",
+      "Description": "Say what you agreed. The employee reads it, can reply, and confirms.",
+      "Resource": "appraisals",
+      "Scope": "preparing",
+      "Inputs": [
+        "apr_agreed",
+        "apr_result"
+      ],
+      "Optional": [
+        "apr_result"
+      ],
+      "Set": {
+        "apr_status": "To confirm",
+        "apr_talked": "$today"
+      }
+    },
+    "reopen_talk": {
+      "Label": "Change what is written",
+      "Description": "Open it again before the employee confirms.",
+      "Resource": "appraisals",
+      "Scope": "to_confirm",
+      "Set": {
+        "apr_status": "Preparing"
+      }
+    },
+    "confirm_appraisal": {
+      "Label": "I have read it",
+      "Description": "Confirm that you read it, and add a reply if you like. Nothing can change after that.",
+      "Resource": "appraisals",
+      "Scope": "to_confirm",
+      "Inputs": [
+        "apr_reply"
+      ],
+      "Optional": [
+        "apr_reply"
+      ],
+      "Set": {
+        "apr_status": "Finished",
+        "apr_confirmed": "$today"
+      }
+    },
+    "cancel_appraisal": {
+      "Label": "Cancel the appraisal",
+      "Description": "This talk does not take place.",
+      "Resource": "appraisals",
+      "Scope": "open",
+      "Set": {
+        "apr_status": "Cancelled"
+      }
+    },
+    "update_goal": {
+      "Label": "How it goes",
+      "Description": "Note the progress and the latest news. Earlier notes stay in the history.",
+      "Resource": "goals",
+      "Scope": "open",
+      "Inputs": [
+        "gol_progress",
+        "gol_note"
+      ],
+      "Optional": [
+        "gol_note"
+      ]
+    },
+    "reach_goal": {
+      "Label": "Reached",
+      "Description": "This goal is reached.",
+      "Resource": "goals",
+      "Scope": "open",
+      "Set": {
+        "gol_status": "Reached",
+        "gol_progress": 100
+      }
+    },
+    "drop_goal": {
+      "Label": "Drop",
+      "Description": "This goal no longer counts.",
+      "Resource": "goals",
+      "Scope": "open",
+      "Inputs": [
+        "gol_note"
+      ],
+      "Set": {
+        "gol_status": "Dropped"
+      }
+    },
+    "reopen_goal": {
+      "Label": "Open again",
+      "Description": "Work on this goal again.",
+      "Resource": "goals",
+      "Scope": "ended",
+      "Set": {
+        "gol_status": "Open"
       }
     }
   },
@@ -25359,7 +26611,14 @@
         "opening_members",
         "applicants",
         "interviews",
-        "job_offers"
+        "job_offers",
+        "clockings",
+        "shift_types",
+        "work_shifts",
+        "shift_swaps",
+        "appraisals",
+        "appraisal_views",
+        "goals"
       ],
       "Pages": [
         "home",
@@ -25394,7 +26653,16 @@
         "openings",
         "applicants",
         "interviews",
-        "job_offers"
+        "job_offers",
+        "clock",
+        "clockings",
+        "roster",
+        "shift_types",
+        "work_shifts",
+        "shift_swaps",
+        "appraisals",
+        "appraisal_views",
+        "goals"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -25450,7 +26718,20 @@
         "accept_job_offer",
         "decline_job_offer",
         "withdraw_job_offer",
-        "hire_applicant"
+        "hire_applicant",
+        "correct_clocking",
+        "remove_clocking",
+        "add_clocking",
+        "publish_shift",
+        "cancel_shift",
+        "approve_swap",
+        "refuse_swap",
+        "start_appraisal",
+        "cancel_appraisal",
+        "update_goal",
+        "reach_goal",
+        "drop_goal",
+        "reopen_goal"
       ],
       "Create": [
         "employees",
@@ -25476,7 +26757,10 @@
         "opening_members",
         "applicants",
         "interviews",
-        "job_offers"
+        "job_offers",
+        "shift_types",
+        "work_shifts",
+        "goals"
       ],
       "Edit": [
         "employees",
@@ -25502,7 +26786,10 @@
         "opening_members",
         "applicants",
         "interviews",
-        "job_offers"
+        "job_offers",
+        "shift_types",
+        "work_shifts",
+        "goals"
       ],
       "Email": [
         "payslips",
@@ -32325,6 +33612,34 @@
           }
         }
       ]
+    },
+    "appraisal_sides": {
+      "Resource": "employees",
+      "On": "start_appraisal",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "appraisal_views",
+            "If": "$emp_usr_fk",
+            "Values": {
+              "avw_apr_fk": "$new.appraisals",
+              "avw_usr_fk": "$emp_usr_fk",
+              "avw_side": "Employee"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "appraisal_views",
+            "If": "$new.appraisals.apr_usr_fk",
+            "Values": {
+              "avw_apr_fk": "$new.appraisals",
+              "avw_usr_fk": "$new.appraisals.apr_usr_fk",
+              "avw_side": "Manager"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -34252,6 +35567,168 @@
       "role": "people",
       "expect": "available",
       "tool": "act_hire_applicant"
+    },
+    "clock_in": {
+      "question": "Clock in",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_clock_in"
+    },
+    "clock_out": {
+      "question": "Clock out or take a break",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_clock_out"
+    },
+    "correct_clocking": {
+      "question": "Correct a clock time",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_correct_clocking"
+    },
+    "remove_clocking": {
+      "question": "Remove a clock time",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_remove_clocking"
+    },
+    "add_clocking": {
+      "question": "Add a clock time by hand",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_add_clocking"
+    },
+    "publish_shift": {
+      "question": "Show the roster to the team",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_publish_shift"
+    },
+    "cancel_shift": {
+      "question": "Take a shift off the roster",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_shift"
+    },
+    "take_shift": {
+      "question": "Take an open shift",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_take_shift"
+    },
+    "confirm_shift": {
+      "question": "Your shift was changed",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_confirm_shift"
+    },
+    "offer_shift": {
+      "question": "Swap a shift",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_offer_shift"
+    },
+    "accept_swap": {
+      "question": "Take over the shift of a colleague",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_accept_swap"
+    },
+    "take_swap": {
+      "question": "Swap without the lead",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_take_swap"
+    },
+    "approve_swap": {
+      "question": "Approve a swap of shifts",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_approve_swap"
+    },
+    "refuse_swap": {
+      "question": "Refuse a swap of shifts",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_refuse_swap"
+    },
+    "decline_swap": {
+      "question": "Say no to a swap",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_decline_swap"
+    },
+    "withdraw_swap": {
+      "question": "Take back a swap",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_withdraw_swap"
+    },
+    "start_appraisal": {
+      "question": "Start an appraisal",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_start_appraisal"
+    },
+    "write_view": {
+      "question": "Prepare an appraisal",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_write_view"
+    },
+    "finish_view": {
+      "question": "Finish the preparation of a talk",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_finish_view"
+    },
+    "finish_talk": {
+      "question": "Write down an appraisal talk",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_finish_talk"
+    },
+    "reopen_talk": {
+      "question": "Change the agreements of a talk",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reopen_talk"
+    },
+    "confirm_appraisal": {
+      "question": "Confirm an appraisal",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_confirm_appraisal"
+    },
+    "cancel_appraisal": {
+      "question": "An appraisal does not take place",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_cancel_appraisal"
+    },
+    "update_goal": {
+      "question": "Follow a goal",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_update_goal"
+    },
+    "reach_goal": {
+      "question": "A goal is reached",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reach_goal"
+    },
+    "drop_goal": {
+      "question": "A goal no longer counts",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_drop_goal"
+    },
+    "reopen_goal": {
+      "question": "Work on a goal again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_reopen_goal"
     }
   },
   "Stewards": {
@@ -36818,6 +38295,7 @@
         "emp_hours",
         "emp_cal_fk",
         "emp_writes",
+        "emp_clocks",
         "emp_paid"
       ],
       "Actions": [
@@ -36825,6 +38303,7 @@
         "start_checklist",
         "open_week",
         "grant_leave",
+        "start_appraisal",
         "keep_employee",
         "give_notice",
         "withdraw_offer",
@@ -37043,6 +38522,7 @@
         "tms_handed"
       ],
       "Actions": [
+        "add_clocking",
         "hand_in_hours",
         "approve_hours",
         "return_hours",
@@ -38901,6 +40381,195 @@
         "running",
         "planned",
         "ended"
+      ]
+    },
+    "clockings": {
+      "Title": "clk_name",
+      "State": "clk_status",
+      "Views": [
+        "today",
+        "running",
+        "forgotten",
+        "this_week",
+        "by_hand",
+        "removed"
+      ],
+      "List": [
+        "clk_usr_fk",
+        "clk_date",
+        "clk_from",
+        "clk_to",
+        "clk_hours",
+        "clk_source",
+        "clk_reason",
+        "clk_status"
+      ],
+      "Actions": [
+        "clock_out",
+        "correct_clocking",
+        "remove_clocking"
+      ]
+    },
+    "shift_types": {
+      "Title": "sht_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "sht_name",
+        "sht_from",
+        "sht_to",
+        "sht_break",
+        "sht_active"
+      ]
+    },
+    "work_shifts": {
+      "Title": "wsh_name",
+      "State": "wsh_status",
+      "Views": [
+        "coming",
+        "to_take",
+        "changed",
+        "drafts"
+      ],
+      "List": [
+        "wsh_name",
+        "wsh_tem_fk",
+        "wsh_usr_fk",
+        "wsh_date",
+        "wsh_from",
+        "wsh_to",
+        "wsh_hours",
+        "wsh_status"
+      ],
+      "Columns": [
+        "wsh_tem_fk",
+        "wsh_usr_fk",
+        "wsh_date",
+        "wsh_sht_fk",
+        "wsh_name",
+        "wsh_from",
+        "wsh_to",
+        "wsh_break",
+        "wsh_note"
+      ],
+      "Unasked": [
+        "wsh_status"
+      ],
+      "Actions": [
+        "publish_shift",
+        "take_shift",
+        "confirm_shift",
+        "offer_shift",
+        "cancel_shift"
+      ]
+    },
+    "shift_swaps": {
+      "Title": "sws_name",
+      "State": "sws_status",
+      "Views": [
+        "open",
+        "taken"
+      ],
+      "List": [
+        "sws_wsh_fk",
+        "sws_date",
+        "sws_usr_from_fk",
+        "sws_usr_to_fk",
+        "sws_wsh_back_fk",
+        "sws_note",
+        "sws_status"
+      ],
+      "Actions": [
+        "accept_swap",
+        "take_swap",
+        "approve_swap",
+        "refuse_swap",
+        "decline_swap",
+        "withdraw_swap"
+      ]
+    },
+    "appraisals": {
+      "Title": "apr_name",
+      "State": "apr_status",
+      "Views": [
+        "open",
+        "late",
+        "to_confirm",
+        "finished"
+      ],
+      "List": [
+        "apr_name",
+        "apr_emp_fk",
+        "apr_usr_fk",
+        "apr_prepare",
+        "apr_date",
+        "apr_status",
+        "apr_result"
+      ],
+      "Due": "apr_date",
+      "Actions": [
+        "finish_talk",
+        "reopen_talk",
+        "confirm_appraisal",
+        "cancel_appraisal"
+      ]
+    },
+    "appraisal_views": {
+      "Title": "avw_name",
+      "State": "avw_status",
+      "Views": [
+        "to_write",
+        "done"
+      ],
+      "List": [
+        "avw_name",
+        "avw_emp_fk",
+        "avw_usr_fk",
+        "avw_side",
+        "avw_due",
+        "avw_status"
+      ],
+      "Due": "avw_due",
+      "Actions": [
+        "write_view",
+        "finish_view"
+      ]
+    },
+    "goals": {
+      "Title": "gol_name",
+      "State": "gol_status",
+      "Views": [
+        "open",
+        "late",
+        "reached"
+      ],
+      "List": [
+        "gol_name",
+        "gol_emp_fk",
+        "gol_measure",
+        "gol_due",
+        "gol_progress",
+        "gol_status"
+      ],
+      "Due": "gol_due",
+      "Columns": [
+        "gol_name",
+        "gol_emp_fk",
+        "gol_measure",
+        "gol_due",
+        "gol_apr_fk"
+      ],
+      "Unasked": [
+        "gol_status",
+        "gol_progress",
+        "gol_note"
+      ],
+      "Actions": [
+        "update_goal",
+        "reach_goal",
+        "drop_goal",
+        "reopen_goal"
       ]
     }
   },
@@ -41011,6 +42680,209 @@
         "jof_wage",
         "jof_text",
         "jof_until"
+      ]
+    },
+    "clk_status": {
+      "Resource": "clockings",
+      "Allowed": {
+        "": [
+          "Running",
+          "Done"
+        ],
+        "Running": [
+          "Done",
+          "Removed"
+        ],
+        "Done": [
+          "Removed"
+        ]
+      },
+      "Via": {
+        "Done": [
+          "clock_out",
+          "correct_clocking"
+        ],
+        "Removed": [
+          "remove_clocking"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true,
+      "Editable": [
+        "Running",
+        "Done"
+      ],
+      "Required": {
+        "Done": [
+          "clk_from",
+          "clk_to"
+        ]
+      }
+    },
+    "wsh_status": {
+      "Resource": "work_shifts",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Published",
+          "Cancelled"
+        ],
+        "Published": [
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Published": [
+          "publish_shift"
+        ],
+        "Cancelled": [
+          "cancel_shift"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft",
+        "Published"
+      ]
+    },
+    "sws_status": {
+      "Resource": "shift_swaps",
+      "Allowed": {
+        "": [
+          "Asked"
+        ],
+        "Asked": [
+          "Taken",
+          "Done",
+          "Declined",
+          "Withdrawn",
+          "Lapsed"
+        ],
+        "Taken": [
+          "Done",
+          "Declined",
+          "Withdrawn",
+          "Lapsed"
+        ]
+      },
+      "Via": {
+        "Taken": [
+          "accept_swap"
+        ],
+        "Done": [
+          "take_swap",
+          "approve_swap"
+        ],
+        "Declined": [
+          "decline_swap",
+          "refuse_swap"
+        ],
+        "Withdrawn": [
+          "withdraw_swap"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true,
+      "Editable": [
+        "Asked"
+      ]
+    },
+    "apr_status": {
+      "Resource": "appraisals",
+      "Allowed": {
+        "": [
+          "Preparing"
+        ],
+        "Preparing": [
+          "To confirm",
+          "Cancelled"
+        ],
+        "To confirm": [
+          "Finished",
+          "Preparing",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "To confirm": [
+          "finish_talk"
+        ],
+        "Preparing": [
+          "reopen_talk"
+        ],
+        "Finished": [
+          "confirm_appraisal"
+        ],
+        "Cancelled": [
+          "cancel_appraisal"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true,
+      "Editable": [
+        "Preparing"
+      ]
+    },
+    "avw_status": {
+      "Resource": "appraisal_views",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Done"
+        ]
+      },
+      "Via": {
+        "Done": [
+          "finish_view"
+        ]
+      },
+      "ActionOnly": true,
+      "WorkflowOnly": true,
+      "Editable": [
+        "Open"
+      ],
+      "Frozen": [
+        "avw_well",
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ]
+    },
+    "gol_status": {
+      "Resource": "goals",
+      "Allowed": {
+        "": [
+          "Open"
+        ],
+        "Open": [
+          "Reached",
+          "Dropped"
+        ],
+        "Reached": [
+          "Open"
+        ],
+        "Dropped": [
+          "Open"
+        ]
+      },
+      "Via": {
+        "Reached": [
+          "reach_goal"
+        ],
+        "Dropped": [
+          "drop_goal"
+        ],
+        "Open": [
+          "reopen_goal"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Open"
       ]
     }
   },
@@ -44675,6 +46547,104 @@
         "Detail": "lea_emp_fk"
       },
       {
+        "Name": "clock_forgotten",
+        "Label": "The clock still runs",
+        "Resource": "clockings",
+        "Scope": "forgotten",
+        "Actions": [
+          "correct_clocking"
+        ],
+        "Owner": "clk_usr_fk",
+        "Due": "clk_date",
+        "Detail": "clk_from"
+      },
+      {
+        "Name": "shifts_changed",
+        "Label": "Your shift changed",
+        "Resource": "work_shifts",
+        "Scope": "changed",
+        "Actions": [
+          "confirm_shift"
+        ],
+        "Owner": "wsh_usr_fk",
+        "Due": "wsh_date",
+        "Detail": "wsh_from wsh_to"
+      },
+      {
+        "Name": "swaps_asked",
+        "Label": "A colleague asks you to take a shift",
+        "Resource": "shift_swaps",
+        "Scope": "asked",
+        "Actions": [
+          "accept_swap",
+          "take_swap",
+          "decline_swap"
+        ],
+        "Owner": "sws_usr_to_fk",
+        "Due": "sws_date",
+        "Detail": "sws_usr_from_fk"
+      },
+      {
+        "Name": "swaps_to_approve",
+        "Label": "Swaps to approve",
+        "Resource": "shift_swaps",
+        "Scope": "taken",
+        "Actions": [
+          "approve_swap",
+          "refuse_swap"
+        ],
+        "Owner": "sws_usr_lead_fk",
+        "Due": "sws_date",
+        "Detail": "sws_usr_from_fk sws_usr_to_fk"
+      },
+      {
+        "Name": "appraisals_to_prepare",
+        "Label": "Appraisals to prepare",
+        "Resource": "appraisal_views",
+        "Scope": "to_write",
+        "Actions": [
+          "finish_view"
+        ],
+        "Owner": "avw_usr_fk",
+        "Due": "avw_due",
+        "Detail": "avw_emp_fk"
+      },
+      {
+        "Name": "talks_to_hold",
+        "Label": "Appraisal talks",
+        "Resource": "appraisals",
+        "Scope": "preparing",
+        "Actions": [
+          "finish_talk"
+        ],
+        "Owner": "apr_usr_fk",
+        "Due": "apr_date",
+        "Detail": "apr_emp_fk"
+      },
+      {
+        "Name": "talks_to_confirm",
+        "Label": "Appraisals to read and confirm",
+        "Resource": "appraisals",
+        "Scope": "to_confirm",
+        "Actions": [
+          "confirm_appraisal"
+        ],
+        "Owner": "apr_usr_emp_fk",
+        "Due": "apr_date"
+      },
+      {
+        "Name": "goals_late",
+        "Label": "Goals past their day",
+        "Resource": "goals",
+        "Scope": "late",
+        "Actions": [
+          "update_goal",
+          "reach_goal"
+        ],
+        "Owner": "gol_usr_fk",
+        "Due": "gol_due"
+      },
+      {
         "Name": "hours_to_hand_in",
         "Label": "Hours to hand in",
         "Resource": "timesheets",
@@ -45429,6 +47399,17 @@
       {
         "Label": "Hours not handed in",
         "Resource": "timesheets",
+        "Scope": "late",
+        "Alert": true
+      },
+      {
+        "Label": "Clocked in now",
+        "Resource": "clockings",
+        "Scope": "running"
+      },
+      {
+        "Label": "Appraisals past their day",
+        "Resource": "appraisals",
         "Scope": "late",
         "Alert": true
       },
@@ -47635,7 +49616,8 @@
       "articles",
       "mailboxes",
       "mailbox_members",
-      "conversations"
+      "conversations",
+      "shift_types"
     ],
     "Only": {
       "employees": "here",
@@ -47647,7 +49629,10 @@
       "tasks": "tsk_usr_owner_fk",
       "article_votes": "avt_usr_fk",
       "meetings": "mee_usr_fk",
-      "booking_pages": "bkp_usr_fk"
+      "booking_pages": "bkp_usr_fk",
+      "work_shifts": "wsh_usr_lead_fk",
+      "appraisals": "apr_usr_fk",
+      "appraisal_views": "avw_usr_holder_fk"
     },
     "Near": {
       "personal": {
@@ -47695,6 +49680,22 @@
         "Field": "phr_emp_fk",
         "Reach": "self",
         "Scope": "final"
+      },
+      "clockings": {
+        "Field": "clk_usr_fk",
+        "Reach": "team"
+      },
+      "appraisals": {
+        "Field": "apr_emp_fk",
+        "Reach": "team"
+      },
+      "appraisal_views": {
+        "Field": "avw_emp_fk",
+        "Reach": "team"
+      },
+      "goals": {
+        "Field": "gol_emp_fk",
+        "Reach": "team"
       }
     },
     "Hidden": {
@@ -47814,7 +49815,15 @@
       "applicants",
       "interviews",
       "call",
-      "assistant"
+      "assistant",
+      "clock",
+      "clockings",
+      "roster",
+      "work_shifts",
+      "shift_swaps",
+      "appraisals",
+      "appraisal_views",
+      "goals"
     ],
     "Create": [
       "leave",
@@ -47828,7 +49837,9 @@
       "folder_members",
       "article_votes",
       "meetings",
-      "booking_pages"
+      "booking_pages",
+      "work_shifts",
+      "goals"
     ],
     "Edit": [
       "leave",
@@ -47843,7 +49854,9 @@
       "article_votes",
       "meetings",
       "booking_pages",
-      "mailboxes"
+      "mailboxes",
+      "work_shifts",
+      "goals"
     ],
     "Actions": [
       "finish_task",
@@ -47872,14 +49885,43 @@
       "shortlist_applicant",
       "plan_interview",
       "finish_interview",
-      "cancel_interview"
+      "cancel_interview",
+      "clock_in",
+      "clock_out",
+      "correct_clocking",
+      "remove_clocking",
+      "add_clocking",
+      "publish_shift",
+      "cancel_shift",
+      "take_shift",
+      "confirm_shift",
+      "offer_shift",
+      "accept_swap",
+      "take_swap",
+      "approve_swap",
+      "refuse_swap",
+      "decline_swap",
+      "withdraw_swap",
+      "start_appraisal",
+      "write_view",
+      "finish_view",
+      "finish_talk",
+      "reopen_talk",
+      "confirm_appraisal",
+      "cancel_appraisal",
+      "update_goal",
+      "reach_goal",
+      "drop_goal",
+      "reopen_goal"
     ],
     "Inside": [
       "tasks",
       "openings",
       "opening_members",
       "applicants",
-      "interviews"
+      "interviews",
+      "work_shifts",
+      "shift_swaps"
     ],
     "Gates": {
       "accept_work": {
@@ -47905,6 +49947,82 @@
       "cancel_interview": {
         "Person": "itv_usr_fk",
         "Explanation": "Only the interviewer or personnel does this."
+      },
+      "clock_in": {
+        "Person": "emp_usr_fk",
+        "Explanation": "Everybody clocks in for themselves."
+      },
+      "clock_out": {
+        "Person": "clk_usr_fk",
+        "Explanation": "Everybody clocks out for themselves."
+      },
+      "publish_shift": {
+        "Person": "wsh_usr_lead_fk",
+        "Explanation": "Only the lead of the team and personnel plan shifts."
+      },
+      "cancel_shift": {
+        "Person": "wsh_usr_lead_fk",
+        "Explanation": "Only the lead of the team and personnel plan shifts."
+      },
+      "take_shift": {
+        "Inside": true,
+        "Explanation": "Only members of the team take its shifts."
+      },
+      "confirm_shift": {
+        "Person": "wsh_usr_fk",
+        "Explanation": "This is the shift of somebody else."
+      },
+      "offer_shift": {
+        "Person": "wsh_usr_fk",
+        "Explanation": "This is the shift of somebody else."
+      },
+      "accept_swap": {
+        "Inside": true,
+        "Explanation": "Only members of the team take its shifts."
+      },
+      "take_swap": {
+        "Inside": true,
+        "Explanation": "Only members of the team take its shifts."
+      },
+      "approve_swap": {
+        "Person": "sws_usr_lead_fk",
+        "Explanation": "Only the lead of the team and personnel decide about a swap."
+      },
+      "refuse_swap": {
+        "Person": "sws_usr_lead_fk",
+        "Explanation": "Only the lead of the team and personnel decide about a swap."
+      },
+      "decline_swap": {
+        "Person": "sws_usr_to_fk",
+        "Explanation": "Only the colleague who was asked can decline."
+      },
+      "withdraw_swap": {
+        "Person": "sws_usr_from_fk",
+        "Explanation": "Only whoever asked can withdraw it."
+      },
+      "write_view": {
+        "Person": "avw_usr_fk",
+        "Explanation": "Only the writer changes this."
+      },
+      "finish_view": {
+        "Person": "avw_usr_fk",
+        "Explanation": "Only the writer changes this."
+      },
+      "finish_talk": {
+        "Person": "apr_usr_fk",
+        "Explanation": "Only whoever holds the talk writes it down."
+      },
+      "reopen_talk": {
+        "Person": "apr_usr_fk",
+        "Explanation": "Only whoever holds the talk writes it down."
+      },
+      "confirm_appraisal": {
+        "Person": "apr_usr_emp_fk",
+        "Explanation": "Only the employee confirms it."
+      },
+      "cancel_appraisal": {
+        "Person": "apr_usr_fk",
+        "Explanation": "Only whoever holds the talk and personnel cancel it."
       }
     }
   },
@@ -48450,9 +50568,14 @@
       "Records": {
         "states": "tst_tem_fk",
         "tasks": "tsk_tem_fk",
-        "cycles": "cyc_tem_fk"
+        "cycles": "cyc_tem_fk",
+        "work_shifts": "wsh_tem_fk",
+        "shift_swaps": "sws_tem_fk"
       },
-      "Creator": true
+      "Creator": true,
+      "Shown": {
+        "work_shifts": "published"
+      }
     },
     "channels": {
       "Private": "chn_private",
@@ -49359,6 +51482,18 @@
         "cnd_judged",
         "cnd_score"
       ]
+    },
+    "appraisal_views": {
+      "Person": "avw_usr_fk",
+      "About": "avw_apr_fk",
+      "While": "open",
+      "Drafts": true,
+      "Fields": [
+        "avw_well",
+        "avw_better",
+        "avw_next",
+        "avw_need"
+      ]
     }
   },
   "Keepers": {
@@ -49402,6 +51537,18 @@
       "Person": "mbx_usr_fk",
       "Inside": true,
       "Explanation": "Only whoever looks after the mailbox changes it. Ask them or an administrator."
+    },
+    "work_shifts": {
+      "Person": "wsh_usr_lead_fk",
+      "Roles": [
+        "people"
+      ],
+      "Adds": true,
+      "Actions": [
+        "take_shift",
+        "confirm_shift"
+      ],
+      "Explanation": "Only the lead of the team and personnel plan shifts."
     }
   },
   "Calendar": {
@@ -49477,5 +51624,57 @@
     "Away": "leave",
     "Remind": 15,
     "Page": "calendar"
+  },
+  "Zone": {
+    "Resource": "company",
+    "Field": "cpy_zone"
+  },
+  "Stretches": {
+    "clockings": {
+      "Label": "Clock time",
+      "Person": "clk_usr_fk",
+      "Day": "clk_date",
+      "From": "clk_from",
+      "To": "clk_to",
+      "Start": "clk_start",
+      "End": "clk_end",
+      "Hours": "clk_hours",
+      "Open": "counted",
+      "Most": 16,
+      "Refusal": "The clock ran for more than 16 hours. Choose Change the time and say when you stopped."
+    },
+    "work_shifts": {
+      "Label": "Shift",
+      "Person": "wsh_usr_fk",
+      "Day": "wsh_date",
+      "From": "wsh_from",
+      "To": "wsh_to",
+      "Start": "wsh_start",
+      "End": "wsh_end",
+      "Break": "wsh_break",
+      "Hours": "wsh_hours",
+      "Open": "counted",
+      "Most": 24,
+      "Roster": {
+        "Team": "wsh_tem_fk",
+        "Draft": "drafts",
+        "Shared": "published",
+        "Publish": "publish_shift",
+        "Changed": "wsh_changed",
+        "Away": "leave",
+        "Rest": 11,
+        "Swaps": {
+          "Resource": "shift_swaps",
+          "Of": "sws_wsh_fk",
+          "Back": "sws_wsh_back_fk",
+          "From": "sws_usr_from_fk",
+          "To": "sws_usr_to_fk",
+          "State": "sws_status",
+          "Open": "open",
+          "Done": "Done",
+          "Lapsed": "Lapsed"
+        }
+      }
+    }
   }
 }

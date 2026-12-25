@@ -1272,6 +1272,13 @@
         "default": 2
       },
       {
+        "name": "tem_swaps",
+        "label": "Lead approves swaps of shifts",
+        "type": "boolean",
+        "description": "Turn this off when two people may exchange shifts without asking.",
+        "default": true
+      },
+      {
         "name": "tem_active",
         "label": "In use",
         "type": "boolean",
@@ -3157,6 +3164,14 @@
         "type": "string",
         "description": "Printed at the end of every invoice.",
         "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "cpy_zone",
+        "label": "Time zone",
+        "type": "string",
+        "description": "Decides when a day begins and what the clock says when somebody clocks in, such as America/New_York. Without one, the app works in UTC.",
+        "limit": 60,
         "optional": true
       }
     ]
@@ -25076,6 +25091,13 @@
         "default": false
       },
       {
+        "name": "emp_clocks",
+        "label": "Uses the clock",
+        "type": "boolean",
+        "description": "Whether this person clocks in and out. The hours on the clock then count for the week.",
+        "default": false
+      },
+      {
         "name": "emp_paid",
         "label": "On the payroll",
         "type": "boolean",
@@ -27131,9 +27153,41 @@
         "name": "tms_hours",
         "label": "Hours",
         "type": "number",
-        "description": "Hours written in this week.",
+        "description": "Hours of this week. With clock times they are the hours on the clock, and otherwise what was written.",
+        "minimum": 0,
+        "formula": "tms_clocked + tms_written * (1 - min(tms_clocks, 1))"
+      },
+      {
+        "name": "tms_written",
+        "label": "Hours on projects",
+        "type": "number",
+        "description": "Hours written on projects, tasks and issues in this week.",
         "minimum": 0,
         "formula": "sum(tim_hours)"
+      },
+      {
+        "name": "tms_clocked",
+        "label": "Hours on the clock",
+        "type": "number",
+        "description": "Time between clocking in and clocking out in this week.",
+        "minimum": 0,
+        "formula": "sum(clk_hours, counted)"
+      },
+      {
+        "name": "tms_clocks",
+        "label": "Clock times",
+        "type": "number",
+        "description": "How often the person clocked in.",
+        "minimum": 0,
+        "formula": "sum(clk_counted)"
+      },
+      {
+        "name": "tms_running",
+        "label": "Clock is running",
+        "type": "number",
+        "description": "1 while somebody is clocked in.",
+        "minimum": 0,
+        "formula": "sum(clk_running)"
       },
       {
         "name": "tms_missing",
@@ -33887,6 +33941,900 @@
           "subject": "contact",
           "purpose": "sales"
         }
+      }
+    ]
+  },
+  {
+    "route": "clockings",
+    "table": "clocking_clk",
+    "fields": [
+      {
+        "name": "clk_id",
+        "label": "Clock time ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "clk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "clk_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Whose time this is.",
+        "default": "$me"
+      },
+      {
+        "name": "clk_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the person.",
+        "follows": "clk_usr_fk.usr_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Running until the person clocks out. A removed time does not count and stays here.",
+        "enum": [
+          "Running",
+          "Done",
+          "Removed"
+        ],
+        "default": "Running"
+      },
+      {
+        "name": "clk_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day the time began.",
+        "default": "$today"
+      },
+      {
+        "name": "clk_from",
+        "label": "From",
+        "type": "string",
+        "description": "Clocked in at, such as 08:30.",
+        "optional": true,
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "clk_to",
+        "label": "To",
+        "type": "string",
+        "description": "Clocked out at. Earlier than the start means the next day.",
+        "optional": true,
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "clk_start",
+        "label": "Began",
+        "type": "string",
+        "description": "The same moment in universal time.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_end",
+        "label": "Ended",
+        "type": "string",
+        "description": "The same moment in universal time.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Time between the two.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_week",
+        "label": "Week",
+        "type": "date",
+        "description": "Monday of that week.",
+        "starts": {
+          "of": "clk_date",
+          "every": "week"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_tms_fk",
+        "label": "Timesheet",
+        "type": "integer",
+        "description": "Hours of the week.",
+        "fits": "open",
+        "refusal": "The hours of that week are handed in. Ask your manager to send them back first.",
+        "infer": {
+          "match": {
+            "tms_usr_fk": "clk_usr_fk",
+            "tms_week": "clk_week"
+          },
+          "always": true,
+          "past": {
+            "tms_status": "Approved"
+          }
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_sheet",
+        "label": "Hours are",
+        "type": "string",
+        "description": "State of the timesheet.",
+        "enum": [
+          "Open",
+          "Handed in",
+          "Approved"
+        ],
+        "follows": "clk_tms_fk.tms_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "clk_source",
+        "label": "Entered",
+        "type": "string",
+        "description": "On the clock, by hand afterwards, or changed later.",
+        "enum": [
+          "On the clock",
+          "By hand",
+          "Corrected"
+        ],
+        "default": "On the clock"
+      },
+      {
+        "name": "clk_reason",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why it was entered or changed by hand.",
+        "limit": 240,
+        "optional": true
+      },
+      {
+        "name": "clk_counted",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 unless it was removed.",
+        "minimum": 0,
+        "formula": "1 - is(clk_status, Removed)"
+      },
+      {
+        "name": "clk_running",
+        "label": "Runs",
+        "type": "number",
+        "description": "1 while the person is clocked in.",
+        "minimum": 0,
+        "formula": "is(clk_status, Running)"
+      }
+    ]
+  },
+  {
+    "route": "shift_types",
+    "table": "shift_type_sht",
+    "fields": [
+      {
+        "name": "sht_id",
+        "label": "Kind of shift ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sht_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sht_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Early or Night.",
+        "limit": 40,
+        "unique": true
+      },
+      {
+        "name": "sht_from",
+        "label": "From",
+        "type": "string",
+        "description": "Start, such as 07:00. Leave it empty to use the kind of shift.",
+        "default": "09:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "sht_to",
+        "label": "To",
+        "type": "string",
+        "description": "End. Earlier than the start means the next day.",
+        "default": "17:00",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "sht_break",
+        "label": "Break in minutes",
+        "type": "integer",
+        "description": "Minutes that do not count as work.",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 480
+      },
+      {
+        "name": "sht_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn this off for a kind you no longer plan.",
+        "default": true
+      }
+    ]
+  },
+  {
+    "route": "work_shifts",
+    "table": "work_shift_wsh",
+    "fields": [
+      {
+        "name": "wsh_id",
+        "label": "Shift ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wsh_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wsh_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team that works.",
+        "fits": "active"
+      },
+      {
+        "name": "wsh_usr_lead_fk",
+        "label": "Lead",
+        "type": "integer",
+        "description": "Lead of the team, who plans the shifts.",
+        "key": "lead",
+        "follows": "wsh_tem_fk.tem_usr_lead_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wsh_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who works. Leave it empty for a shift that somebody can take.",
+        "key": "person",
+        "optional": true,
+        "loose": true
+      },
+      {
+        "name": "wsh_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day the shift begins.",
+        "default": "$today"
+      },
+      {
+        "name": "wsh_sht_fk",
+        "label": "Kind",
+        "type": "integer",
+        "description": "Fills in the times.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "wsh_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the kind of shift.",
+        "limit": 60,
+        "default": "Shift",
+        "from": "wsh_sht_fk.sht_name"
+      },
+      {
+        "name": "wsh_from",
+        "label": "From",
+        "type": "string",
+        "description": "Start, such as 07:00. Leave it empty to use the kind of shift.",
+        "default": "09:00",
+        "from": "wsh_sht_fk.sht_from",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "wsh_to",
+        "label": "To",
+        "type": "string",
+        "description": "End. Earlier than the start means the next day.",
+        "default": "17:00",
+        "from": "wsh_sht_fk.sht_to",
+        "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+        "limit": 5
+      },
+      {
+        "name": "wsh_break",
+        "label": "Break in minutes",
+        "type": "integer",
+        "description": "Minutes that do not count as work.",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 480,
+        "from": "wsh_sht_fk.sht_break"
+      },
+      {
+        "name": "wsh_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What to know about this shift.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "wsh_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Only the lead and personnel see a draft.",
+        "enum": [
+          "Draft",
+          "Published",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "wsh_start",
+        "label": "Begins",
+        "type": "string",
+        "description": "The same moment in universal time.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wsh_end",
+        "label": "Ends",
+        "type": "string",
+        "description": "The same moment in universal time.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wsh_hours",
+        "label": "Hours",
+        "type": "number",
+        "description": "Without the break.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "wsh_changed",
+        "label": "Changed",
+        "type": "boolean",
+        "description": "Changed after it was published, and the person has not seen it yet.",
+        "default": false,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "shift_swaps",
+    "table": "shift_swap_sws",
+    "fields": [
+      {
+        "name": "sws_id",
+        "label": "Swap ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sws_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sws_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the swap.",
+        "limit": 60,
+        "default": "Swap",
+        "derived": true
+      },
+      {
+        "name": "sws_wsh_fk",
+        "label": "Shift",
+        "type": "integer",
+        "description": "Shift that somebody gives away.",
+        "key": "shift"
+      },
+      {
+        "name": "sws_tem_fk",
+        "label": "Team",
+        "type": "integer",
+        "description": "Team of the shift.",
+        "follows": "sws_wsh_fk.wsh_tem_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sws_usr_lead_fk",
+        "label": "Lead",
+        "type": "integer",
+        "description": "Decides about the swap.",
+        "key": "lead",
+        "follows": "sws_tem_fk.tem_usr_lead_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sws_checked",
+        "label": "Lead approves",
+        "type": "boolean",
+        "description": "From the team, when the swap was asked.",
+        "default": true,
+        "derived": true,
+        "from": "sws_tem_fk.tem_swaps"
+      },
+      {
+        "name": "sws_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day of the shift.",
+        "follows": "sws_wsh_fk.wsh_date",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "sws_usr_from_fk",
+        "label": "From",
+        "type": "integer",
+        "description": "Who gives the shift away.",
+        "key": "from",
+        "default": "$me"
+      },
+      {
+        "name": "sws_usr_to_fk",
+        "label": "Colleague",
+        "type": "integer",
+        "description": "Who takes it. Leave it empty to ask the whole team.",
+        "key": "to",
+        "optional": true,
+        "loose": true
+      },
+      {
+        "name": "sws_wsh_back_fk",
+        "label": "Shift in return",
+        "type": "integer",
+        "description": "A shift of that colleague that you take over.",
+        "key": "back",
+        "optional": true,
+        "loose": true
+      },
+      {
+        "name": "sws_note",
+        "label": "Note",
+        "type": "string",
+        "description": "For your colleagues.",
+        "limit": 240,
+        "optional": true
+      },
+      {
+        "name": "sws_answer",
+        "label": "Answer",
+        "type": "string",
+        "description": "Why it does not go on.",
+        "limit": 240,
+        "optional": true
+      },
+      {
+        "name": "sws_status",
+        "label": "Status",
+        "type": "string",
+        "description": "It lapses when one of the shifts changes.",
+        "enum": [
+          "Asked",
+          "Taken",
+          "Done",
+          "Declined",
+          "Withdrawn",
+          "Lapsed"
+        ],
+        "default": "Asked"
+      }
+    ]
+  },
+  {
+    "route": "appraisals",
+    "table": "appraisal_apr",
+    "fields": [
+      {
+        "name": "apr_id",
+        "label": "Appraisal ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "apr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "apr_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Yearly talk.",
+        "limit": 120,
+        "default": "Yearly talk"
+      },
+      {
+        "name": "apr_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who it is about.",
+        "key": "employee"
+      },
+      {
+        "name": "apr_usr_emp_fk",
+        "label": "User of the employee",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "key": "about",
+        "follows": "apr_emp_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "apr_usr_fk",
+        "label": "Talks with",
+        "type": "integer",
+        "description": "Who holds the talk. Leave it empty for the manager.",
+        "key": "holder",
+        "optional": true,
+        "from": "apr_emp_fk.emp_usr_manager_fk"
+      },
+      {
+        "name": "apr_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Preparing",
+          "To confirm",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Preparing"
+      },
+      {
+        "name": "apr_from",
+        "label": "Looks back from",
+        "type": "date",
+        "description": "First day it is about."
+      },
+      {
+        "name": "apr_until",
+        "label": "Looks back to",
+        "type": "date",
+        "description": "Last day it is about.",
+        "default": "$today"
+      },
+      {
+        "name": "apr_prepare",
+        "label": "Prepare before",
+        "type": "date",
+        "description": "Both write down their view before this day.",
+        "default": "$in14days"
+      },
+      {
+        "name": "apr_date",
+        "label": "Talk before",
+        "type": "date",
+        "description": "Day by which you have talked.",
+        "default": "$in30days"
+      },
+      {
+        "name": "apr_agreed",
+        "label": "What we agreed",
+        "type": "string",
+        "description": "Written down after the talk. Both read it.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "apr_result",
+        "label": "Result",
+        "type": "string",
+        "description": "How the period went, compared to what was agreed.",
+        "enum": [
+          "Above what we agreed",
+          "As agreed",
+          "Below what we agreed"
+        ],
+        "optional": true
+      },
+      {
+        "name": "apr_reply",
+        "label": "Reply of the employee",
+        "type": "string",
+        "description": "What the employee adds.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "apr_talked",
+        "label": "Written down on",
+        "type": "date",
+        "description": "Day the agreements were written down.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "apr_confirmed",
+        "label": "Confirmed on",
+        "type": "date",
+        "description": "Day the employee confirmed to have read it.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "appraisal_views",
+    "table": "appraisal_view_avw",
+    "fields": [
+      {
+        "name": "avw_id",
+        "label": "Preparation ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "avw_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "avw_apr_fk",
+        "label": "Appraisal",
+        "type": "integer",
+        "description": "Appraisal it prepares."
+      },
+      {
+        "name": "avw_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the appraisal.",
+        "follows": "avw_apr_fk.apr_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "avw_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who the appraisal is about.",
+        "follows": "avw_apr_fk.apr_emp_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "avw_usr_holder_fk",
+        "label": "Talks with",
+        "type": "integer",
+        "description": "Who holds the talk.",
+        "key": "holder",
+        "follows": "avw_apr_fk.apr_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "avw_usr_fk",
+        "label": "Written by",
+        "type": "integer",
+        "description": "Whose view this is.",
+        "key": "writer"
+      },
+      {
+        "name": "avw_side",
+        "label": "View of",
+        "type": "string",
+        "description": "The employee, or whoever holds the talk.",
+        "enum": [
+          "Employee",
+          "Manager"
+        ]
+      },
+      {
+        "name": "avw_due",
+        "label": "Before",
+        "type": "date",
+        "description": "Day it is needed.",
+        "follows": "avw_apr_fk.apr_prepare",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "avw_stage",
+        "label": "Appraisal is",
+        "type": "string",
+        "description": "State of the appraisal.",
+        "enum": [
+          "Preparing",
+          "To confirm",
+          "Finished",
+          "Cancelled"
+        ],
+        "follows": "avw_apr_fk.apr_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "avw_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Nobody else reads it before it is done.",
+        "enum": [
+          "Open",
+          "Done"
+        ],
+        "default": "Open"
+      },
+      {
+        "name": "avw_well",
+        "label": "What went well?",
+        "type": "string",
+        "description": "Results you are proud of, with an example.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "avw_better",
+        "label": "What could go better?",
+        "type": "string",
+        "description": "What was hard, and why.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "avw_next",
+        "label": "What comes next?",
+        "type": "string",
+        "description": "Goals and things to learn.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "avw_need",
+        "label": "What is needed for that?",
+        "type": "string",
+        "description": "Time, training or help.",
+        "limit": 4000,
+        "optional": true
+      },
+      {
+        "name": "avw_done",
+        "label": "Done on",
+        "type": "date",
+        "description": "Day it was finished.",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "goals",
+    "table": "goal_gol",
+    "fields": [
+      {
+        "name": "gol_id",
+        "label": "Goal ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "gol_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "gol_name",
+        "label": "Goal",
+        "type": "string",
+        "description": "What should be true at the end.",
+        "limit": 200
+      },
+      {
+        "name": "gol_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose goal it is.",
+        "key": "employee",
+        "fits": "here",
+        "default": "$me"
+      },
+      {
+        "name": "gol_usr_fk",
+        "label": "User",
+        "type": "integer",
+        "description": "Login of the employee.",
+        "follows": "gol_emp_fk.emp_usr_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gol_measure",
+        "label": "How we see it",
+        "type": "string",
+        "description": "What tells you that it is reached.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "gol_due",
+        "label": "Before",
+        "type": "date",
+        "description": "Day it should be reached.",
+        "optional": true
+      },
+      {
+        "name": "gol_progress",
+        "label": "Progress in percent",
+        "type": "integer",
+        "description": "How far it is.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "gol_note",
+        "label": "Latest news",
+        "type": "string",
+        "description": "How it goes.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "gol_apr_fk",
+        "label": "From the appraisal",
+        "type": "integer",
+        "description": "Appraisal in which it was agreed.",
+        "optional": true,
+        "agrees": {
+          "gol_emp_fk": "apr_emp_fk"
+        }
+      },
+      {
+        "name": "gol_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Open",
+          "Reached",
+          "Dropped"
+        ],
+        "default": "Open"
       }
     ]
   }

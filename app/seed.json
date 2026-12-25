@@ -13720,7 +13720,8 @@
       "writes": false,
       "paid": true,
       "prs_fk": 1,
-      "usr_fk": 1
+      "usr_fk": 1,
+      "clocks": false
     },
     {
       "id": 2,
@@ -13740,7 +13741,8 @@
       "prs_fk": 2,
       "usr_fk": 2,
       "manager": 1,
-      "usr_manager_fk": 1
+      "usr_manager_fk": 1,
+      "clocks": false
     },
     {
       "id": 3,
@@ -13763,7 +13765,8 @@
       "usr_manager_fk": 2,
       "seen": "2026-12-21",
       "week": "2026-12-21",
-      "tms_fk": 11
+      "tms_fk": 11,
+      "clocks": false
     },
     {
       "id": 4,
@@ -13783,7 +13786,8 @@
       "prs_fk": 4,
       "usr_fk": 4,
       "manager": 1,
-      "usr_manager_fk": 1
+      "usr_manager_fk": 1,
+      "clocks": false
     },
     {
       "id": 5,
@@ -13803,7 +13807,8 @@
       "prs_fk": 5,
       "usr_fk": 5,
       "manager": 1,
-      "usr_manager_fk": 1
+      "usr_manager_fk": 1,
+      "clocks": true
     },
     {
       "id": 6,
@@ -13822,7 +13827,8 @@
       "paid": true,
       "prs_fk": 6,
       "manager": 4,
-      "usr_manager_fk": 4
+      "usr_manager_fk": 4,
+      "clocks": false
     },
     {
       "id": 7,
@@ -13843,7 +13849,8 @@
       "manager": 2,
       "usr_manager_fk": 2,
       "contract_end": "2027-12-31",
-      "trial": "2027-04-03"
+      "trial": "2027-04-03",
+      "clocks": false
     },
     {
       "id": 8,
@@ -13864,7 +13871,8 @@
       "manager": 2,
       "usr_manager_fk": 2,
       "end": "2027-01-29",
-      "reason": "Moves to another city."
+      "reason": "Moves to another city.",
+      "clocks": false
     },
     {
       "id": 9,
@@ -13885,7 +13893,8 @@
       "manager": 4,
       "usr_manager_fk": 4,
       "end": "2026-10-31",
-      "reason": "Retired."
+      "reason": "Retired.",
+      "clocks": false
     }
   ],
   "personal": [
@@ -14772,6 +14781,19 @@
       "emp_fk": 3,
       "expected": 40,
       "due": true
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Open",
+      "week": "2026-12-21",
+      "six": 6,
+      "until": "2026-12-27",
+      "emp_fk": 5,
+      "expected": 32,
+      "due": false
     }
   ],
   "person_rates": [
@@ -23715,6 +23737,499 @@
       "id": 1,
       "version": 1,
       "budget": 20
+    }
+  ],
+  "clockings": [
+    {
+      "id": 1,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-21",
+      "from": "08:30",
+      "to": "12:15",
+      "start": "2026-12-21T08:30:00Z",
+      "end": "2026-12-21T12:15:00Z",
+      "hours": 3.75,
+      "week": "2026-12-21",
+      "tms_fk": 12,
+      "sheet": "Open",
+      "source": "On the clock"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-21",
+      "from": "13:00",
+      "to": "16:45",
+      "start": "2026-12-21T13:00:00Z",
+      "end": "2026-12-21T16:45:00Z",
+      "hours": 3.75,
+      "week": "2026-12-21",
+      "tms_fk": 12,
+      "sheet": "Open",
+      "source": "On the clock"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "usr_fk": 5,
+      "name": "Priya Nair",
+      "status": "Done",
+      "date": "2026-12-22",
+      "from": "08:45",
+      "to": "12:30",
+      "start": "2026-12-22T08:45:00Z",
+      "end": "2026-12-22T12:30:00Z",
+      "hours": 3.75,
+      "week": "2026-12-21",
+      "tms_fk": 12,
+      "sheet": "Open",
+      "source": "Corrected",
+      "reason": "Forgot to clock out before the course."
+    }
+  ],
+  "shift_types": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "active": true
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Late",
+      "from": "13:30",
+      "to": "22:00",
+      "break": 30,
+      "active": true
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "active": true
+    }
+  ],
+  "work_shifts": [
+    {
+      "id": 1,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-21",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-21T07:00:00Z",
+      "end": "2026-12-21T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-21",
+      "sht_fk": 3,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "status": "Published",
+      "start": "2026-12-21T18:00:00Z",
+      "end": "2026-12-21T22:00:00Z",
+      "hours": 4.0,
+      "changed": false,
+      "person": 2
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-22",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-22T07:00:00Z",
+      "end": "2026-12-22T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-23",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-23T07:00:00Z",
+      "end": "2026-12-23T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 2
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-23",
+      "sht_fk": 3,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "status": "Published",
+      "start": "2026-12-23T18:00:00Z",
+      "end": "2026-12-23T22:00:00Z",
+      "hours": 4.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-24",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-24T07:00:00Z",
+      "end": "2026-12-24T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "note": "Close the workshop at the customer before you leave.",
+      "person": 3
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-24",
+      "sht_fk": 3,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "status": "Published",
+      "start": "2026-12-24T18:00:00Z",
+      "end": "2026-12-24T22:00:00Z",
+      "hours": 4.0,
+      "changed": false,
+      "person": 2
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-28",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-28T07:00:00Z",
+      "end": "2026-12-28T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 9,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-28",
+      "sht_fk": 3,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "status": "Published",
+      "start": "2026-12-28T18:00:00Z",
+      "end": "2026-12-28T22:00:00Z",
+      "hours": 4.0,
+      "changed": false
+    },
+    {
+      "id": 10,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-29",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-29T07:00:00Z",
+      "end": "2026-12-29T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 2
+    },
+    {
+      "id": 11,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2026-12-30",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Published",
+      "start": "2026-12-30T07:00:00Z",
+      "end": "2026-12-30T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 12,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2027-01-04",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Draft",
+      "start": "2027-01-04T07:00:00Z",
+      "end": "2027-01-04T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 3
+    },
+    {
+      "id": 13,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2027-01-05",
+      "sht_fk": 1,
+      "name": "Early",
+      "from": "07:00",
+      "to": "15:30",
+      "break": 30,
+      "status": "Draft",
+      "start": "2027-01-05T07:00:00Z",
+      "end": "2027-01-05T15:30:00Z",
+      "hours": 8.0,
+      "changed": false,
+      "person": 2
+    },
+    {
+      "id": 14,
+      "version": 1,
+      "tem_fk": 2,
+      "lead": 3,
+      "date": "2027-01-05",
+      "sht_fk": 3,
+      "name": "On call",
+      "from": "18:00",
+      "to": "22:00",
+      "break": 0,
+      "status": "Draft",
+      "start": "2027-01-05T18:00:00Z",
+      "end": "2027-01-05T22:00:00Z",
+      "hours": 4.0,
+      "changed": false
+    }
+  ],
+  "shift_swaps": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Swap",
+      "shift": 10,
+      "tem_fk": 2,
+      "lead": 3,
+      "checked": true,
+      "date": "2026-12-29",
+      "from": 2,
+      "to": 3,
+      "back": 11,
+      "note": "I have a visit at the dentist.",
+      "status": "Asked"
+    }
+  ],
+  "appraisals": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Yearly talk 2025",
+      "employee": 4,
+      "about": 4,
+      "holder": 1,
+      "status": "Finished",
+      "from": "2025-01-01",
+      "until": "2025-12-31",
+      "prepare": "2026-01-12",
+      "date": "2026-01-23",
+      "agreed": "The books close within five days now. In 2026 you hand over the work orders of the workshop and learn to prepare the yearly statement yourself.",
+      "result": "Above what we agreed",
+      "reply": "Thank you. I would like to start with the course in March.",
+      "talked": "2026-01-20",
+      "confirmed": "2026-01-21"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Yearly talk 2026",
+      "employee": 3,
+      "about": 3,
+      "holder": 2,
+      "status": "Preparing",
+      "from": "2026-01-01",
+      "until": "2026-12-31",
+      "prepare": "2027-01-08",
+      "date": "2027-01-22"
+    }
+  ],
+  "appraisal_views": [
+    {
+      "id": 1,
+      "version": 1,
+      "apr_fk": 1,
+      "name": "Yearly talk 2025",
+      "emp_fk": 4,
+      "holder": 1,
+      "writer": 4,
+      "side": "Employee",
+      "due": "2026-01-12",
+      "stage": "Finished",
+      "status": "Done",
+      "well": "Closing the month takes five days instead of nine.",
+      "better": "Two jobs at once: the workshop and the books.",
+      "next": "Prepare the yearly statement without help.",
+      "need": "A course, and somebody who takes over the work orders.",
+      "done": "2026-01-09"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "apr_fk": 1,
+      "name": "Yearly talk 2025",
+      "emp_fk": 4,
+      "holder": 1,
+      "writer": 1,
+      "side": "Manager",
+      "due": "2026-01-12",
+      "stage": "Finished",
+      "status": "Done",
+      "well": "We always know where we stand. The bank noticed it too.",
+      "better": "Ask for help earlier.",
+      "next": "Be the one who runs finance on their own.",
+      "need": "Time without the workshop.",
+      "done": "2026-01-11"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "apr_fk": 2,
+      "name": "Yearly talk 2026",
+      "emp_fk": 3,
+      "holder": 2,
+      "writer": 3,
+      "side": "Employee",
+      "due": "2027-01-08",
+      "stage": "Preparing",
+      "status": "Open",
+      "well": "The rack at Hudson was ready a day early."
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "apr_fk": 2,
+      "name": "Yearly talk 2026",
+      "emp_fk": 3,
+      "holder": 2,
+      "writer": 2,
+      "side": "Manager",
+      "due": "2027-01-08",
+      "stage": "Preparing",
+      "status": "Done",
+      "well": "Customers ask for you by name.",
+      "better": "Hours are often written at the end of the week.",
+      "next": "Lead an installation with two people.",
+      "need": "A training in planning.",
+      "done": "2026-12-18"
+    }
+  ],
+  "goals": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Prepare the yearly statement without help",
+      "employee": 4,
+      "usr_fk": 4,
+      "measure": "The accountant finds nothing to correct.",
+      "due": "2027-03-31",
+      "progress": 60,
+      "note": "The course is done. A first draft for 2026 is next.",
+      "apr_fk": 1,
+      "status": "Open"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Get the certificate for work at height",
+      "employee": 3,
+      "usr_fk": 3,
+      "measure": "The certificate is in the personal file.",
+      "due": "2027-06-30",
+      "progress": 25,
+      "status": "Open"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "name": "Hand over the work orders of the workshop",
+      "employee": 4,
+      "usr_fk": 4,
+      "due": "2026-09-30",
+      "progress": 100,
+      "apr_fk": 1,
+      "status": "Reached"
     }
   ]
 }
