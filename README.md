@@ -94,6 +94,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Support hours:** log time on an issue or in the timesheet. Bill it, or leave it free of charge.
 - **Tasks on any record:** add a task to an issue, an order, a customer or a product. It shows on the record and in the inbox of whoever does it.
 - **Bank:** import a statement as CSV and match it with the books. Each line shows what it probably is and why. Accept the sure matches together, record a missing payment or book a fee or a transfer from the line itself. Every bank account shows how the books and the bank agree, and prints that per month.
+- **Rules for bank lines:** say once that a line with "service fee" goes to bank fees, up to an amount you choose. Lines that fit are proposed, or booked while the statement is imported. Without a rule, a line like an earlier one proposes the same account. A line that may be in the books already always waits for a person.
 - **Deposits:** money without an invoice, or more than was due, stays as a deposit. Use it on a later invoice or bill, or record a refund.
 - **Importing files:** bring in bank statements, suppliers, products, accounts and contacts from CSV. You see what happens to every row first, rows that are there already are left out, and you can undo an import until its rows are used.
 - **Purchase to payment:** the server records who requested a purchase, and a different employee has to approve it. Goods can arrive in parts, and each receipt creates a supplier bill and a journal entry. Enter the number and the amounts of the supplier's invoice when it comes. If they differ from what you received, the difference is booked and the bill follows their invoice.
@@ -211,7 +212,7 @@ The main gaps:
 - A plan for how busy each person is.
 - A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
-- Bank feeds, rules for bank lines that return each month, and splitting one entry over several bank lines.
+- Bank feeds, and splitting one entry over several bank lines.
 - Changing the lines of a document from a list. Open the document for that.
 - Texts in more languages than English and Dutch, and a Dutch text that a native speaker has checked. Claude wrote the Dutch. An administrator can add and correct both in the app, but nothing is translated by itself, an import cannot be undone in one step, and languages that run from right to left are left out. What people type, such as names of products and terms, stays as they typed it.
 - Books of the first company in a currency other than dollars, money that one of your companies lends to another, and exchange rates that arrive by themselves. You enter the rates.

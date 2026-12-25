@@ -15463,6 +15463,90 @@
     ]
   },
   {
+    "route": "bank_rules",
+    "table": "bank_rule_bru",
+    "fields": [
+      {
+        "name": "bru_id",
+        "label": "Bank rule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bru_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bru_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What this is, such as Bank fees or Phone bill.",
+        "limit": 80
+      },
+      {
+        "name": "bru_text",
+        "label": "Text on the statement",
+        "type": "string",
+        "description": "Words that stand next to each other on the statement, such as service fee. Separate texts with commas when one of them is enough.",
+        "limit": 200
+      },
+      {
+        "name": "bru_lac_fk",
+        "label": "Book to",
+        "type": "integer",
+        "description": "The ledger account these lines go to."
+      },
+      {
+        "name": "bru_way",
+        "label": "Money",
+        "type": "string",
+        "description": "Leave it empty for money in both directions.",
+        "enum": [
+          "Money out",
+          "Money in"
+        ],
+        "optional": true
+      },
+      {
+        "name": "bru_least",
+        "label": "Amount from",
+        "type": "number",
+        "description": "Only for this amount and higher, in the currency of the bank account.",
+        "optional": true
+      },
+      {
+        "name": "bru_most",
+        "label": "Amount up to",
+        "type": "number",
+        "description": "Only for this amount and lower. A higher one waits for a person.",
+        "optional": true
+      },
+      {
+        "name": "bru_bnk_fk",
+        "label": "Bank account",
+        "type": "integer",
+        "description": "Leave it empty for every bank account.",
+        "optional": true
+      },
+      {
+        "name": "bru_alone",
+        "label": "Book without asking",
+        "type": "boolean",
+        "description": "With Yes, lines are booked as soon as the statement is imported. With No, they are proposed. A line that may already be in the books always waits for a person.",
+        "default": false
+      },
+      {
+        "name": "bru_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Set to No to stop this rule and keep it.",
+        "default": true
+      }
+    ]
+  },
+  {
     "route": "tax_returns",
     "table": "tax_return_txr",
     "fields": [

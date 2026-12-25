@@ -3306,6 +3306,17 @@
         }
       ]
     },
+    "bank_rules": {
+      "active": [
+        {
+          "Field": "bru_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
     "invoice_parts": {
       "open": [
         {
@@ -12045,6 +12056,23 @@
       "Fields": [
         "bkl_lac_booked_fk",
         "bkl_booked"
+      ]
+    },
+    {
+      "Title": "Rules for bank lines",
+      "Terms": [
+        "bank rule",
+        "book bank fees by itself",
+        "same booking every month",
+        "recurring bank line"
+      ],
+      "Answer": "Add a rule under Rules on the Bank page, or choose Make a rule on a bank line. Say which text to look for and which account it goes to. Lines that fit are proposed, or booked during the import when you set Book without asking. Without a rule, a line like an earlier one proposes the same account.",
+      "Link": "/bank_rules",
+      "Fields": [
+        "bru_text",
+        "bru_lac_fk",
+        "bru_most",
+        "bru_alone"
       ]
     },
     {
@@ -25711,6 +25739,7 @@
         "reminders",
         "deposit_uses",
         "banks",
+        "bank_rules",
         "bank_lines",
         "own_statements",
         "terms",
@@ -25932,6 +25961,7 @@
         "aging",
         "reminders",
         "banks",
+        "bank_rules",
         "bank_lines",
         "import",
         "tax_returns",
@@ -26008,6 +26038,7 @@
         "periods",
         "company",
         "banks",
+        "bank_rules",
         "bank_lines",
         "bills",
         "tax_returns",
@@ -26041,6 +26072,7 @@
         "ledger",
         "company",
         "banks",
+        "bank_rules",
         "bills",
         "tax_returns",
         "tax_codes",
@@ -38734,6 +38766,31 @@
         "unmatch_line"
       ]
     },
+    "bank_rules": {
+      "Title": "bru_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "bru_name",
+        "bru_text",
+        "bru_lac_fk",
+        "bru_most",
+        "bru_alone",
+        "bru_active"
+      ],
+      "Columns": [
+        "bru_name",
+        "bru_text",
+        "bru_lac_fk",
+        "bru_way",
+        "bru_least",
+        "bru_most",
+        "bru_bnk_fk",
+        "bru_alone",
+        "bru_active"
+      ]
+    },
     "tax_codes": {
       "Title": "txc_name",
       "List": [
@@ -47277,7 +47334,33 @@
           ],
           "Label": "Tax to receive"
         }
-      ]
+      ],
+      "Rules": {
+        "Resource": "bank_rules",
+        "Scope": "active",
+        "Contains": "bru_text",
+        "Match": {
+          "bru_bnk_fk": "$bkl_bnk_fk"
+        },
+        "Least": "bru_least",
+        "Most": "bru_most",
+        "Way": "bru_way",
+        "Less": "Money out",
+        "Label": "By your rule",
+        "Action": "book_line",
+        "Inputs": {
+          "bkl_lac_booked_fk": "$bru_lac_fk"
+        },
+        "Alone": "bru_alone"
+      },
+      "Before": {
+        "Scope": "matched",
+        "Label": "Booked before",
+        "Action": "book_line",
+        "Inputs": {
+          "bkl_lac_booked_fk": "$bkl_lac_booked_fk"
+        }
+      }
     }
   },
   "Imports": {
