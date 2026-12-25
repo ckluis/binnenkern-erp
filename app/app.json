@@ -11658,9 +11658,11 @@
         "triage rules",
         "assign automatically",
         "round robin",
-        "make a rule"
+        "make a rule",
+        "webhook",
+        "automatic email"
       ],
-      "Answer": "An administrator opens Automations and chooses what starts it, which records count and what happens then. Try it out shows which records it fits now, without a change. What ran lists every time it did something, and what failed also waits in the inbox. You can run that again or let it be.",
+      "Answer": "An administrator opens Automations and chooses what starts it, which records count and what happens then. Try it out shows which records it fits now, without a change. What ran lists every time it did something, and what failed also waits in the inbox. You can run that again or let it be. A step can also choose between branches, send the customer an email with the document, or call another service.",
       "Link": "/automations"
     },
     {
@@ -45273,7 +45275,8 @@
       "Next": "eml_next",
       "From": "eml_from",
       "Key": "eml_key",
-      "Then": "eml_then"
+      "Then": "eml_then",
+      "Rule": "eml_rule"
     },
     "Templates": {
       "Resource": "email_templates",
@@ -46752,6 +46755,24 @@
       "At": "aur_at",
       "Through": "aur_through",
       "Detail": "aur_detail"
+    },
+    "Services": {
+      "Resource": "automation_services",
+      "Name": "svc_name",
+      "Host": "svc_host",
+      "Secret": "svc_secret",
+      "Repeats": "svc_repeats"
+    },
+    "Calls": {
+      "Resource": "automation_calls",
+      "Run": "acl_aur_fk",
+      "Service": "acl_svc_fk",
+      "Status": "acl_status",
+      "At": "acl_at",
+      "Next": "acl_next",
+      "Tries": "acl_tries",
+      "Request": "acl_request",
+      "Detail": "acl_detail"
     }
   },
   "Plans": {

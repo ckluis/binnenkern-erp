@@ -16863,6 +16863,14 @@
           "subject": "contact",
           "purpose": "sales"
         }
+      },
+      {
+        "name": "eml_rule",
+        "label": "Automation",
+        "type": "string",
+        "description": "Automation that wrote it. Without one, a person or the application did.",
+        "limit": 80,
+        "optional": true
       }
     ]
   },
@@ -17124,6 +17132,149 @@
         "description": "What it did, or why it could not.",
         "limit": 4000,
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "automation_services",
+    "table": "automation_service_svc",
+    "fields": [
+      {
+        "name": "svc_id",
+        "label": "Service ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "svc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "svc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the administrator calls it.",
+        "limit": 80
+      },
+      {
+        "name": "svc_host",
+        "label": "Host",
+        "type": "string",
+        "description": "Computer that gets the calls. The rest of the address is encrypted.",
+        "limit": 300
+      },
+      {
+        "name": "svc_secret",
+        "label": "Access",
+        "type": "string",
+        "description": "Address and key, encrypted.",
+        "private": true,
+        "limit": 12000,
+        "privacy": {
+          "class": "restricted",
+          "subject": "company",
+          "purpose": "security"
+        }
+      },
+      {
+        "name": "svc_repeats",
+        "label": "Skips repeats",
+        "type": "boolean",
+        "description": "Yes when the service ignores a call it already had."
+      }
+    ]
+  },
+  {
+    "route": "automation_calls",
+    "table": "automation_call_acl",
+    "fields": [
+      {
+        "name": "acl_id",
+        "label": "Call ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "acl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "acl_aur_fk",
+        "label": "Automation run",
+        "type": "integer",
+        "description": "Run that made the call. Empty for a test.",
+        "optional": true
+      },
+      {
+        "name": "acl_svc_fk",
+        "label": "Service",
+        "type": "integer",
+        "description": "Service that gets it."
+      },
+      {
+        "name": "acl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What became of it.",
+        "enum": [
+          "Waiting",
+          "Calling",
+          "Done",
+          "Failed",
+          "Left"
+        ]
+      },
+      {
+        "name": "acl_at",
+        "label": "At",
+        "type": "string",
+        "description": "UTC time of the last change.",
+        "limit": 40
+      },
+      {
+        "name": "acl_next",
+        "label": "Next try",
+        "type": "string",
+        "description": "UTC time of the next try.",
+        "limit": 40,
+        "optional": true
+      },
+      {
+        "name": "acl_tries",
+        "label": "Tries",
+        "type": "integer",
+        "description": "How often it was tried.",
+        "default": 0
+      },
+      {
+        "name": "acl_request",
+        "label": "What is sent",
+        "type": "string",
+        "description": "Kept until the service has it.",
+        "limit": 16000,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "company",
+          "purpose": "operations"
+        }
+      },
+      {
+        "name": "acl_detail",
+        "label": "Answer",
+        "type": "string",
+        "description": "What the service said, or why it did not work.",
+        "limit": 400,
+        "optional": true,
+        "privacy": {
+          "class": "text",
+          "subject": "company",
+          "purpose": "operations"
+        }
       }
     ]
   },

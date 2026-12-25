@@ -3,8 +3,16 @@ package erp_test
 import (
 	"encoding/json"
 	"fmt"
+	"html"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -113,4 +121,140 @@ func TestAutomations(t *testing.T) {
 		}
 	}
 	without(t, a.get("/app/inbox"), "Automations with a problem")
+}
+
+// Orders go two ways, a customer gets an email with the order, and a chat
+// program outside hears of it.
+func TestAutomationsOutside(t *testing.T) {
+	apart(t)
+	var mu sync.Mutex
+	var heard []string
+	broken := false
+	chat := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		raw, _ := io.ReadAll(r.Body)
+		mu.Lock()
+		defer mu.Unlock()
+		heard = append(heard, r.Header.Get("Authorization")+" "+r.URL.Path+" "+string(raw))
+		if broken {
+			w.WriteHeader(500)
+		}
+	}))
+	t.Cleanup(chat.Close)
+	outbox := t.TempDir()
+	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: clock, FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, InsideServices: []string{strings.TrimPrefix(chat.URL, "http://")}}
+	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	for _, x := range []bk.Identity{{Role: "admin", User: 1}, {Role: "project_manager", User: 2}, {Role: "support", User: 3}, {Role: "team", User: 4}, {Role: "sales", User: 5}} {
+		x.Login, x.Secret = x.Role, x.Role
+		o.Identities = append(o.Identities, x)
+	}
+	a := open(t, o)
+	called := func(want string) {
+		t.Helper()
+		a.token = "admin"
+		for range 200 {
+			if page := a.get("/app/automations?tab=runs"); strings.Contains(page, want) {
+				return
+			}
+			time.Sleep(50 * time.Millisecond)
+		}
+		t.Fatalf("no call says %s", want)
+	}
+
+	// Nobody else adds a service, tests one or reads what goes out.
+	service := fmt.Sprintf(`{"op":"service-save","name":"Chat of the warehouse","address":%q,"header":"Authorization","value":"Bearer hush"}`, chat.URL+"/hook-7f3a")
+	for _, role := range []string{"project_manager", "support", "team", "sales"} {
+		a.token = role
+		a.do("POST", "/api/automations", service, 403)
+		a.do("POST", "/api/automations", `{"op":"service-test","id":1}`, 403)
+		a.do("GET", "/api/automation_services", "", 404)
+		a.do("GET", "/api/automation_calls", "", 404)
+		without(t, a.get("/app/me"), "automations")
+	}
+	a.token = "admin"
+	has(t, a.get("/app/automations?tab=services"), "No services yet")
+	has(t, a.get("/app/automations?new=1&of=orders&_rule="+url.QueryEscape(`{"of":"orders","when":{"kind":"created"},"then":[{"do":"call"}]}`)), "There is no service yet")
+	a.do("POST", "/api/automations", `{"op":"service-save","name":"Router","address":"https://192.168.1.1/"}`, 422)
+	a.do("POST", "/api/automations", service, 200)
+	page := a.get("/app/automations?tab=services&id=1") + a.get("/app/automations?tab=services")
+	has(t, page, "Chat of the warehouse", "Leave empty to keep it")
+	without(t, page, "hush", "hook-7f3a")
+
+	rule := `{"of":"orders","when":{"kind":"changed","field":"sor_status","to":["Booked"]},"then":[{"do":"choose","branches":[
+		{"if":[{"field":"sor_amount","op":"gte","values":["1000"]}],"then":[{"do":"call","service":1,"send":[{"name":"text","text":"Large order {number} for {customer}: {amount}"},{"name":"order.amount","text":"{sor_amount}"}]}]},
+		{"then":[{"do":"create","create":"tasks","values":{"tsk_name":"Pack it today"}}]}]},
+		{"do":"email","subject":"Your order {number}","text":"Hello {first name},\n\nThank you for order {number}.\n\n{company}","document":true}]}`
+	form := a.get("/app/automations?new=1&_rule=" + url.QueryEscape(rule))
+	has(t, form, `data-at="0_0"`, `data-at="0_1"`, "Otherwise", "Behind the address", "Add the document as a PDF", `id="rule-step-0_0_0-send-1"`, "{customer}")
+	if _, why, bad := strings.Cut(form, "To do:"); bad {
+		t.Fatalf("%.200s", why)
+	}
+	a.automate("New orders", rule, 200)
+	large := a.add("orders", `{"sor_name":"Tablets","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":4,"sol_price":500}]}`)
+	small := a.add("orders", `{"sor_name":"One tablet","sor_acc_fk":2,"order_lines":[{"sol_prd_fk":8,"sol_quantity":1,"sol_price":50}]}`)
+	for _, id := range []int{large, small} {
+		a.does("book_order", "orders", id, "", 200)
+	}
+	a.ran()
+	called("200 OK")
+	if n := strings.Count(a.get("/api/tasks"), "Pack it today"); n != 1 {
+		t.Fatalf("%d tasks for %d", n, small)
+	}
+	mu.Lock()
+	if len(heard) != 1 || !strings.HasPrefix(heard[0], "Bearer hush /hook-7f3a {") || !strings.Contains(heard[0], fmt.Sprintf("Large order SOR-%d for Northwind", large)) || !strings.Contains(heard[0], `"order":{"amount":2`) {
+		t.Fatal(heard)
+	}
+	broken = true
+	mu.Unlock()
+
+	// The email stands with the order, names the automation and leaves with the
+	// document.
+	mail := a.get(fmt.Sprintf("/app/orders/%d", large))
+	has(t, mail, fmt.Sprintf("Your order SOR-%d", large), "with the automation New orders", ".pdf")
+	letters := ""
+	for range 300 {
+		letters = ""
+		files, _ := filepath.Glob(filepath.Join(outbox, "*"))
+		for _, file := range files {
+			raw, _ := os.ReadFile(file)
+			letters += string(raw)
+		}
+		if strings.Count(letters, "Auto-Submitted: auto-generated") == 2 {
+			break
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	has(t, letters, "Auto-Submitted: auto-generated", "accounts@northwind.example", "accounts@harborfoods.example", "application/pdf")
+
+	// A service that fails leaves the order alone, and an administrator hears it.
+	third := a.add("orders", `{"sor_name":"More tablets","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":8,"sol_quantity":4,"sol_price":500}]}`)
+	a.does("book_order", "orders", third, "", 200)
+	a.ran()
+	called("It may have had the call")
+	a.holds("orders", third, map[string]any{"sor_status": "Booked"})
+	has(t, a.get("/app/inbox"), "New orders: 1 not done", "Chat of the warehouse")
+	has(t, a.get("/app/automations?tab=runs&status=Failed"), "Call again", "Call failed", "More tablets")
+
+	// Every example on the page is ready to use.
+	examples := regexp.MustCompile(`href="(/app/automations\?new=1&[^"]*_rule=[^"]*)"`).FindAllStringSubmatch(a.get("/app/automations?new=1"), -1)
+	if len(examples) != 11 {
+		t.Fatalf("%d examples", len(examples))
+	}
+	for _, x := range examples {
+		form := a.get(html.UnescapeString(x[1]))
+		has(t, form, "data-rule-step")
+		// Only who takes turns and which service to call is left to fill in.
+		_, why, _ := strings.Cut(form, "To do:")
+		why, _, _ = strings.Cut(why, "<")
+		if why = strings.TrimSpace(why); why != "" && why != "choose who takes turns." && !(strings.Contains(x[1], "chat") && strings.Contains(why, "service")) {
+			t.Fatalf("%.80s: %s", x[1], why)
+		}
+	}
+
 }
