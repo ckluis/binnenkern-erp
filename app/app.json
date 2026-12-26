@@ -4199,6 +4199,127 @@
             "Paused"
           ]
         }
+      ],
+      "ending": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "present"
+        }
+      ],
+      "staying": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "missing"
+        }
+      ],
+      "renewing": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "missing"
+        },
+        {
+          "Field": "rin_renews",
+          "Op": "present"
+        }
+      ],
+      "renews_soon": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "missing"
+        },
+        {
+          "Field": "rin_renews",
+          "Op": "present"
+        },
+        {
+          "Field": "rin_renews",
+          "Op": "lte",
+          "Values": [
+            "in60days"
+          ]
+        }
+      ],
+      "rising": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_rises",
+          "Op": "present"
+        }
+      ],
+      "to_tell": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "missing"
+        },
+        {
+          "Field": "rin_rises",
+          "Op": "present"
+        },
+        {
+          "Field": "rin_rises",
+          "Op": "lte",
+          "Values": [
+            "in60days"
+          ]
+        },
+        {
+          "Field": "rin_told",
+          "Op": "missing"
+        },
+        {
+          "Field": "rin_rise",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "reminders": {
@@ -11301,6 +11422,168 @@
           "Op": "eq",
           "Values": [
             "Posted"
+          ]
+        }
+      ]
+    },
+    "plans": {
+      "active": [
+        {
+          "Field": "pln_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "recurring_invoice_lines": {
+      "metered": [
+        {
+          "Field": "rnl_kind",
+          "Op": "eq",
+          "Values": [
+            "Use"
+          ]
+        }
+      ],
+      "counted": [
+        {
+          "Field": "rnl_kind",
+          "Op": "eq",
+          "Values": [
+            "Quantity"
+          ]
+        }
+      ]
+    },
+    "recurring_charges": {
+      "planned": [
+        {
+          "Field": "rch_inv_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "rch_left",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "to_bill": [
+        {
+          "Field": "rch_left",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "rch_state",
+          "Op": "not",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "rch_share",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "later": [
+        {
+          "Field": "rch_left",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "rch_inv_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "rch_share",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "billed": [
+        {
+          "Field": "rch_state",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Open",
+            "Paid",
+            "Credited"
+          ]
+        }
+      ],
+      "not_billed": [
+        {
+          "Field": "rch_left",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "subscription_usage": {
+      "to_bill": [
+        {
+          "Field": "usg_inv_fk",
+          "Op": "missing"
+        }
+      ],
+      "billed": [
+        {
+          "Field": "usg_inv_fk",
+          "Op": "present"
+        }
+      ],
+      "reported": [
+        {
+          "Field": "usg_quantity",
+          "Op": "present"
+        }
+      ]
+    },
+    "recurring_steps": {
+      "ended": [
+        {
+          "Field": "rst_kind",
+          "Op": "eq",
+          "Values": [
+            "Ended"
+          ]
+        }
+      ],
+      "up": [
+        {
+          "Field": "rst_change",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "down": [
+        {
+          "Field": "rst_change",
+          "Op": "lt",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -19216,6 +19499,36 @@
           ]
         }
       }
+    },
+    "subscriptions": {
+      "Description": "What subscriptions bring in per month, how that came about in a period, and why customers left.",
+      "Collections": {
+        "level": {
+          "Resource": "recurring_steps",
+          "Date": "rst_day",
+          "Sum": "rst_change",
+          "Until": true
+        },
+        "moved": {
+          "Resource": "recurring_steps",
+          "Date": "rst_day",
+          "Sum": "rst_change",
+          "Groups": [
+            "rst_kind"
+          ]
+        },
+        "ended": {
+          "Resource": "recurring_steps",
+          "Scope": "ended",
+          "Date": "rst_day",
+          "Sum": "rst_change",
+          "Groups": [
+            "rst_reason"
+          ],
+          "Items": true
+        }
+      },
+      "Metrics": {}
     }
   },
   "Actions": {
@@ -21469,7 +21782,7 @@
     },
     "make_invoice": {
       "Label": "Make next invoice",
-      "Description": "Make the next invoice of this agreement now, dated on its day. The date moves on, so the schedule does not make it again.",
+      "Description": "Make the next invoice of this subscription now, dated on its day. It holds everything that is ready to bill. The date moves on, so the schedule does not make it again.",
       "Resource": "recurring_invoices",
       "Scope": "active",
       "Creates": {
@@ -21485,18 +21798,27 @@
         "Lines": [
           {
             "Into": "invoice_lines",
-            "Each": "recurring_invoice_lines",
+            "Each": "recurring_charges",
+            "Link": "rch_rin_fk",
+            "Scope": "to_bill",
+            "Sort": "rch_from",
+            "Marks": "rch_inv_fk",
+            "Nonzero": "ivl_quantity",
             "Values": {
-              "ivl_prd_fk": "$rnl_prd_fk",
-              "ivl_name": "$rnl_name",
-              "ivl_quantity": "$rnl_quantity",
-              "ivl_price": "$rnl_price",
-              "ivl_discount": "$rnl_discount",
-              "ivl_txc_fk": "$rnl_txc_fk",
-              "ivl_lac_fk": "$rnl_lac_fk"
+              "ivl_prd_fk": "$rch_prd_fk",
+              "ivl_name": "$rch_name",
+              "ivl_from": "$rch_from",
+              "ivl_through": "$rch_through",
+              "ivl_quantity": "$rch_quantity",
+              "ivl_unit": "$rch_unit",
+              "ivl_price": "$rch_price",
+              "ivl_discount": "$rch_discount",
+              "ivl_txc_fk": "$rch_txc_fk",
+              "ivl_lac_fk": "$rch_lac_fk"
             }
           }
-        ]
+        ],
+        "Filled": true
       },
       "Batch": true
     },
@@ -21539,7 +21861,7 @@
       }
     },
     "recur_invoice": {
-      "Label": "Make recurring",
+      "Label": "Make a subscription",
       "Description": "Make an invoice like this one again and again, until you pause or end it.",
       "Resource": "invoices",
       "Scope": "single",
@@ -21614,7 +21936,7 @@
     },
     "pause_invoices": {
       "Label": "Pause",
-      "Description": "Make no invoices until someone starts this again.",
+      "Description": "Make no invoices until someone starts this again. Days that are paid already are not given back.",
       "Resource": "recurring_invoices",
       "Scope": "active",
       "Set": {
@@ -21624,28 +21946,36 @@
     },
     "resume_invoices": {
       "Label": "Start again",
-      "Description": "Go on making invoices. Every date since the next one is made up for, so choose a later date to leave some out.",
+      "Description": "Go on making invoices. Days before the date you choose are not billed.",
       "Resource": "recurring_invoices",
       "Scope": "paused",
       "Inputs": [
         "rin_next"
       ],
       "Suggest": {
-        "rin_next": "$rin_next"
+        "rin_next": "$today"
       },
       "Set": {
         "rin_status": "Active"
       }
     },
     "end_invoices": {
-      "Label": "End",
-      "Description": "Stop for good. The invoices it made stay as they are.",
+      "Label": "End now",
+      "Description": "Stop today, for good. What is not on an invoice yet is not billed any more. To bill the last days too, choose Let it end.",
       "Resource": "recurring_invoices",
       "Scope": "going",
       "Set": {
         "rin_status": "Ended",
         "rin_next": null
-      }
+      },
+      "Inputs": [
+        "rin_reason",
+        "rin_why"
+      ],
+      "Optional": [
+        "rin_reason",
+        "rin_why"
+      ]
     },
     "propose_reminder": {
       "Label": "Propose a reminder",
@@ -26023,6 +26353,143 @@
       "Set": {
         "tpe_news": false
       }
+    },
+    "let_end": {
+      "Label": "Let it end",
+      "Description": "Choose the last day. Everything up to it is still billed, and then the subscription ends by itself.",
+      "Resource": "recurring_invoices",
+      "Scope": "staying",
+      "Inputs": [
+        "rin_until",
+        "rin_reason",
+        "rin_why"
+      ],
+      "Optional": [
+        "rin_reason",
+        "rin_why"
+      ],
+      "Suggest": {
+        "rin_until": "$in30days"
+      }
+    },
+    "keep_on": {
+      "Label": "Keep it",
+      "Description": "The customer stays. The last day and the reason are removed.",
+      "Resource": "recurring_invoices",
+      "Scope": "ending",
+      "Set": {
+        "rin_until": null,
+        "rin_reason": null,
+        "rin_why": null
+      }
+    },
+    "change_quantity": {
+      "Label": "Change a quantity",
+      "Description": "Choose a line, the new quantity and the day it counts from. More is billed for the rest of the period. Less counts from the next period.",
+      "Resource": "recurring_invoices",
+      "Scope": "going",
+      "Inputs": [
+        "rch_rnl_fk",
+        "rch_to",
+        "rch_from"
+      ],
+      "Suggest": {
+        "rch_from": "$today"
+      },
+      "Choices": {
+        "rch_rnl_fk": {
+          "Match": {
+            "rnl_rin_fk": "$rin_id"
+          },
+          "Scope": "counted",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "recurring_charges",
+        "Values": {
+          "rch_rin_fk": "$rin_id",
+          "rch_kind": "More",
+          "rch_through": "$today"
+        }
+      }
+    },
+    "set_rise": {
+      "Label": "Set the price rise",
+      "Description": "Choose a percentage and the day from which the new prices count. After that they rise by the same percentage each year.",
+      "Resource": "recurring_invoices",
+      "Scope": "going",
+      "Inputs": [
+        "rin_rise",
+        "rin_rises"
+      ],
+      "Suggest": {
+        "rin_rise": "$rin_rise"
+      },
+      "Set": {
+        "rin_told": null
+      },
+      "Batch": true
+    },
+    "tell_rise": {
+      "Label": "Customer knows",
+      "Description": "The customer has heard about the next price rise.",
+      "Resource": "recurring_invoices",
+      "Scope": "to_tell",
+      "Set": {
+        "rin_told": "$today"
+      },
+      "Batch": true
+    },
+    "raise_prices": {
+      "Label": "Raise the prices",
+      "Description": "Give each line that rises its new price. Days before the day of the rise keep the old one.",
+      "Resource": "recurring_invoices",
+      "Scope": "rising",
+      "Set": {
+        "rin_raised": "$rin_rises",
+        "rin_told": null
+      }
+    },
+    "renew_term": {
+      "Label": "Begin the next term",
+      "Description": "The subscription goes on for another term.",
+      "Resource": "recurring_invoices",
+      "Scope": "renewing",
+      "Set": {
+        "rin_renewed": "$rin_renews"
+      }
+    },
+    "leave_charge": {
+      "Label": "Do not bill",
+      "Description": "Leave this out of the next invoice, for good.",
+      "Resource": "recurring_charges",
+      "Scope": "to_bill",
+      "Set": {
+        "rch_left": true
+      }
+    },
+    "subscribe": {
+      "Label": "Start a subscription",
+      "Description": "A customer takes this plan. Its lines and terms are copied.",
+      "Resource": "plans",
+      "Scope": "active",
+      "Inputs": [
+        "rin_acc_fk",
+        "rin_start",
+        "rin_next"
+      ],
+      "Suggest": {
+        "rin_start": "$today",
+        "rin_next": "$today"
+      },
+      "Creates": {
+        "Create": "recurring_invoices",
+        "Values": {
+          "rin_pln_fk": "$pln_id",
+          "rin_status": "Active"
+        }
+      }
     }
   },
   "Policies": {
@@ -26253,12 +26720,18 @@
         "quotas",
         "leads",
         "territories",
-        "campaigns"
+        "campaigns",
+        "recurring_invoices",
+        "recurring_charges",
+        "subscription_usage",
+        "recurring_steps",
+        "plans"
       ],
       "Reports": [
         "forecast",
         "renewals",
-        "outcomes"
+        "outcomes",
+        "subscriptions"
       ],
       "Figures": {
         "deals": ""
@@ -26276,7 +26749,11 @@
         "search",
         "create",
         "reports",
-        "dashboards"
+        "dashboards",
+        "recurring_invoices",
+        "subscriptions",
+        "recurring_steps",
+        "plans"
       ],
       "Home": "home"
     },
@@ -26680,7 +27157,11 @@
         "states",
         "labels",
         "cycles",
-        "milestones"
+        "milestones",
+        "recurring_charges",
+        "subscription_usage",
+        "recurring_steps",
+        "plans"
       ],
       "Actions": [
         "collect_invoice",
@@ -26777,6 +27258,15 @@
         "revalue",
         "take_dealing",
         "decline_dealing",
+        "let_end",
+        "keep_on",
+        "change_quantity",
+        "set_rise",
+        "tell_rise",
+        "raise_prices",
+        "renew_term",
+        "leave_charge",
+        "subscribe",
         "undo_return"
       ],
       "Reports": [
@@ -26789,7 +27279,8 @@
         "stock_on",
         "assets_on",
         "asset_flow",
-        "till_sales"
+        "till_sales",
+        "subscriptions"
       ],
       "Pages": [
         "home",
@@ -26893,7 +27384,12 @@
         "dealings",
         "accounts",
         "reports",
-        "dashboards"
+        "dashboards",
+        "plans",
+        "subscription_usage",
+        "recurring_charges",
+        "recurring_steps",
+        "subscriptions"
       ],
       "Create": [
         "postings",
@@ -26929,7 +27425,9 @@
         "landed_costs",
         "budgets",
         "cash_plans",
-        "rates"
+        "rates",
+        "plans",
+        "subscription_usage"
       ],
       "Edit": [
         "ledger",
@@ -26962,7 +27460,9 @@
         "landed_costs",
         "budgets",
         "cash_plans",
-        "rates"
+        "rates",
+        "plans",
+        "subscription_usage"
       ],
       "Email": [
         "invoices",
@@ -26971,7 +27471,8 @@
         "accounts",
         "suppliers",
         "orders",
-        "sales"
+        "sales",
+        "recurring_invoices"
       ],
       "Only": {
         "tasks": "project_work team_work"
@@ -27228,7 +27729,12 @@
         "article_uses",
         "territories",
         "campaigns",
-        "campaign_members"
+        "campaign_members",
+        "recurring_invoices",
+        "recurring_charges",
+        "subscription_usage",
+        "recurring_steps",
+        "plans"
       ],
       "Actions": [
         "send_quote",
@@ -27277,7 +27783,8 @@
       ],
       "Reports": [
         "pipeline",
-        "outcomes"
+        "outcomes",
+        "subscriptions"
       ],
       "Pages": [
         "home",
@@ -27322,7 +27829,13 @@
         "move",
         "forecast",
         "territories",
-        "campaigns"
+        "campaigns",
+        "recurring_invoices",
+        "plans",
+        "subscription_usage",
+        "recurring_charges",
+        "recurring_steps",
+        "subscriptions"
       ],
       "Create": [
         "quotes",
@@ -37005,6 +37518,44 @@
           }
         }
       ]
+    },
+    "raise_line_prices": {
+      "Resource": "recurring_invoices",
+      "On": "raise_prices",
+      "Steps": [
+        {
+          "Each": "recurring_invoice_lines",
+          "Of": "recurring_invoice_lines",
+          "Set": {
+            "rnl_before": "$rnl_price",
+            "rnl_raised": "$rin_rises",
+            "rnl_price": "$rnl_later"
+          }
+        }
+      ]
+    },
+    "change_line_quantity": {
+      "Resource": "recurring_invoices",
+      "On": "change_quantity",
+      "Steps": [
+        {
+          "Of": "$new.recurring_charges.rch_rnl_fk",
+          "Set": {
+            "rnl_quantity": "$new.recurring_charges.rch_to"
+          }
+        }
+      ]
+    },
+    "resume_from": {
+      "Resource": "recurring_invoices",
+      "On": "resume_invoices",
+      "Steps": [
+        {
+          "Set": {
+            "rin_since": "$rin_next"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -40835,9 +41386,12 @@
     "recurring_invoices": {
       "Title": "rin_name",
       "State": "rin_status",
-      "Value": "rin_amount",
+      "Value": "rin_monthly",
       "Views": [
         "active",
+        "to_tell",
+        "renews_soon",
+        "ending",
         "paused",
         "ended"
       ],
@@ -40852,15 +41406,23 @@
         "rin_status",
         "rin_every",
         "rin_next",
-        "rin_auto",
-        "rin_amount"
+        "rin_open",
+        "rin_monthly"
       ],
       "Columns": [
-        "rin_name",
         "rin_acc_fk",
+        "rin_pln_fk",
+        "rin_name",
         "rin_every",
+        "rin_when",
+        "rin_start",
         "rin_next",
         "rin_until",
+        "rin_term",
+        "rin_renews",
+        "rin_notice",
+        "rin_rise",
+        "rin_rises",
         "rin_ter_fk",
         "rin_auto",
         "rin_txc_fk"
@@ -40869,6 +41431,11 @@
       "Actions": [
         "make_invoice",
         "resume_invoices",
+        "change_quantity",
+        "set_rise",
+        "tell_rise",
+        "keep_on",
+        "let_end",
         "pause_invoices",
         "end_invoices"
       ]
@@ -40889,9 +41456,17 @@
       "Columns": [
         "rnl_prd_fk",
         "rnl_name",
+        "rnl_kind",
         "rnl_quantity",
+        "rnl_unit",
+        "rnl_included",
+        "rnl_per",
         "rnl_price",
         "rnl_discount",
+        "rnl_meter",
+        "rnl_from",
+        "rnl_until",
+        "rnl_rises",
         "rnl_txc_fk",
         "rnl_lac_fk",
         "rnl_amount"
@@ -44442,6 +45017,132 @@
         "sll_name",
         "sll_quantity"
       ]
+    },
+    "plans": {
+      "Title": "pln_name",
+      "Value": "pln_price",
+      "Views": [
+        "active"
+      ],
+      "Totals": [
+        "pln_price"
+      ],
+      "List": [
+        "pln_name",
+        "pln_active",
+        "pln_every",
+        "pln_term",
+        "pln_rise",
+        "pln_price",
+        "pln_monthly"
+      ],
+      "Columns": [
+        "pln_name",
+        "pln_active",
+        "pln_currency",
+        "pln_every",
+        "pln_when",
+        "pln_term",
+        "pln_notice",
+        "pln_rise",
+        "pln_auto",
+        "pln_note"
+      ],
+      "Actions": [
+        "subscribe"
+      ]
+    },
+    "plan_lines": {
+      "Title": "pll_name",
+      "Columns": [
+        "pll_prd_fk",
+        "pll_name",
+        "pll_kind",
+        "pll_quantity",
+        "pll_unit",
+        "pll_included",
+        "pll_per",
+        "pll_price",
+        "pll_rises",
+        "pll_amount"
+      ]
+    },
+    "recurring_charges": {
+      "Title": "rch_name",
+      "Value": "rch_amount",
+      "Views": [
+        "to_bill",
+        "later",
+        "billed",
+        "not_billed"
+      ],
+      "List": [
+        "rch_acc_fk",
+        "rch_rin_fk",
+        "rch_name",
+        "rch_kind",
+        "rch_from",
+        "rch_through",
+        "rch_quantity",
+        "rch_unit",
+        "rch_price",
+        "rch_amount",
+        "rch_inv_fk"
+      ],
+      "Party": "rch_acc_fk",
+      "Actions": [
+        "leave_charge"
+      ]
+    },
+    "subscription_usage": {
+      "Named": "{usg_name}, {usg_date}",
+      "Value": "usg_quantity",
+      "Views": [
+        "to_bill",
+        "billed"
+      ],
+      "List": [
+        "usg_date",
+        "usg_acc_fk",
+        "usg_rnl_fk",
+        "usg_quantity",
+        "usg_unit",
+        "usg_note",
+        "usg_inv_fk"
+      ],
+      "Columns": [
+        "usg_rnl_fk",
+        "usg_date",
+        "usg_quantity",
+        "usg_note",
+        "usg_reference"
+      ],
+      "Party": "usg_acc_fk",
+      "Inline": [
+        "usg_date",
+        "usg_quantity",
+        "usg_note"
+      ]
+    },
+    "recurring_steps": {
+      "Named": "{rst_kind}, {rst_day}",
+      "Value": "rst_change",
+      "Views": [
+        "up",
+        "down",
+        "ended"
+      ],
+      "List": [
+        "rst_day",
+        "rst_acc_fk",
+        "rst_rin_fk",
+        "rst_kind",
+        "rst_reason",
+        "rst_before",
+        "rst_after",
+        "rst_change"
+      ],
+      "Party": "rst_acc_fk"
     }
   },
   "Quality": {
@@ -45183,7 +45884,15 @@
         "rin_next",
         "rin_until",
         "rin_ter_fk",
-        "rin_auto"
+        "rin_auto",
+        "rin_pln_fk",
+        "rin_when",
+        "rin_start",
+        "rin_term",
+        "rin_renews",
+        "rin_notice",
+        "rin_rise",
+        "rin_rises"
       ]
     },
     "prj_status": {
@@ -47056,7 +47765,22 @@
       "Parent": "recurring_invoices",
       "Link": "rnl_rin_fk",
       "Position": "rnl_position",
-      "Minimum": 1
+      "Minimum": 1,
+      "Fill": {
+        "From": "rin_pln_fk",
+        "Each": "plan_lines",
+        "Values": {
+          "rnl_prd_fk": "$pll_prd_fk",
+          "rnl_name": "$pll_name",
+          "rnl_kind": "$pll_kind",
+          "rnl_quantity": "$pll_quantity",
+          "rnl_unit": "$pll_unit",
+          "rnl_included": "$pll_included",
+          "rnl_per": "$pll_per",
+          "rnl_price": "$pll_price",
+          "rnl_rises": "$pll_rises"
+        }
+      }
     },
     "calendar_days": {
       "Parent": "calendars",
@@ -47315,6 +48039,12 @@
       "Parent": "splits",
       "Link": "sll_spl_fk",
       "Position": "sll_position",
+      "Minimum": 1
+    },
+    "plan_lines": {
+      "Parent": "plans",
+      "Link": "pll_pln_fk",
+      "Position": "pll_position",
       "Minimum": 1
     }
   },
@@ -50050,6 +50780,49 @@
           "Issued by"
         ]
       }
+    },
+    "subscription_usage": {
+      "Label": "Import use",
+      "Fields": [
+        "usg_rnl_fk",
+        "usg_date",
+        "usg_quantity",
+        "usg_note",
+        "usg_reference"
+      ],
+      "Key": [
+        "usg_reference"
+      ],
+      "Names": {
+        "usg_rnl_fk": [
+          "Meter",
+          "Line",
+          "Subscription line",
+          "Code"
+        ],
+        "usg_date": [
+          "Date",
+          "Period",
+          "Used on"
+        ],
+        "usg_quantity": [
+          "Units",
+          "Count",
+          "Usage",
+          "Consumption",
+          "Amount"
+        ],
+        "usg_reference": [
+          "Event ID",
+          "Transaction ID",
+          "Reference number",
+          "ID"
+        ],
+        "usg_note": [
+          "Memo",
+          "Comment"
+        ]
+      }
     }
   },
   "Instalments": {
@@ -50236,6 +51009,34 @@
         ],
         "Due": "eqp_covered",
         "Detail": "eqp_acc_fk"
+      },
+      {
+        "Name": "rises_to_tell",
+        "Label": "Price rises to tell the customer",
+        "Resource": "recurring_invoices",
+        "Scope": "to_tell",
+        "Actions": [
+          "tell_rise"
+        ],
+        "Roles": [
+          "finance"
+        ],
+        "Due": "rin_rises",
+        "Detail": "rin_acc_fk"
+      },
+      {
+        "Name": "terms_renewing",
+        "Label": "Subscriptions that begin a new term soon",
+        "Resource": "recurring_invoices",
+        "Scope": "renews_soon",
+        "Actions": [
+          "let_end"
+        ],
+        "Roles": [
+          "finance"
+        ],
+        "Due": "rin_renews",
+        "Detail": "rin_acc_fk"
       },
       {
         "Name": "projects_late",
@@ -51679,6 +52480,12 @@
         "Sum": "prj_ready"
       },
       {
+        "Label": "Subscriptions, per month",
+        "Resource": "recurring_invoices",
+        "Scope": "active",
+        "Sum": "rin_monthly_home"
+      },
+      {
         "Label": "Overdue to suppliers",
         "Resource": "bills",
         "Scope": "overdue",
@@ -52537,6 +53344,18 @@
         },
         "Subject": "Your application: {job}",
         "Body": "Hello,\n\nThank you for your application. We would like to get to know you. When would be a good time for a first talk?\n\nKind regards,\n{me}\n{company}"
+      },
+      "recurring_invoices": {
+        "Party": "rin_acc_fk",
+        "Words": {
+          "customer": "rin_acc_fk",
+          "percentage": "rin_rise",
+          "day": "rin_rises",
+          "last day": "rin_until"
+        },
+        "Then": "tell_rise",
+        "Subject": "New prices for {title}",
+        "Body": "Hello {first name},\n\nFrom {day} the prices of {title} go up by {percentage} %. Invoices for days before that keep the current prices.\n\nPlease let me know if you have any questions.\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {
@@ -53119,6 +53938,92 @@
         "Print": true
       },
       {
+        "Resource": "recurring_invoices",
+        "Party": "rin_acc_fk",
+        "Label": "Subscriptions",
+        "One": "Subscription",
+        "Text": "What we bill again and again appears here.",
+        "Scope": "going",
+        "Order": "rin_next",
+        "Columns": [
+          "rin_name",
+          "rin_every",
+          "rin_next",
+          "rin_subtotal"
+        ],
+        "Fields": [
+          "rin_every",
+          "rin_when",
+          "rin_next",
+          "rin_until",
+          "rin_renews",
+          "rin_notice",
+          "rin_rises",
+          "rin_open"
+        ],
+        "Names": {
+          "rin_subtotal": "Fixed amount",
+          "rin_renews": "New term begins",
+          "rin_open": "Ready to bill, before tax",
+          "rin_rises": "Prices change on"
+        },
+        "State": "rin_status",
+        "States": {
+          "Active": {
+            "Label": "Active",
+            "Tone": "good"
+          },
+          "Paused": {
+            "Label": "Paused",
+            "Tone": "wait"
+          }
+        },
+        "Lines": {
+          "Resource": "recurring_invoice_lines",
+          "Columns": [
+            "rnl_name",
+            "rnl_kind",
+            "rnl_quantity",
+            "rnl_unit",
+            "rnl_included",
+            "rnl_price",
+            "rnl_amount"
+          ]
+        },
+        "Totals": [
+          "rin_subtotal",
+          "rin_tax",
+          "rin_amount"
+        ],
+        "Talk": true
+      },
+      {
+        "Resource": "subscription_usage",
+        "Party": "usg_acc_fk",
+        "Label": "Use",
+        "One": "Use",
+        "Text": "What you used and what we bill by use appears here.",
+        "Scope": "reported",
+        "Order": "usg_date",
+        "Columns": [
+          "usg_date",
+          "usg_name",
+          "usg_quantity",
+          "usg_unit"
+        ],
+        "Fields": [
+          "usg_date",
+          "usg_name",
+          "usg_quantity",
+          "usg_unit",
+          "usg_note"
+        ],
+        "Names": {
+          "usg_name": "For",
+          "usg_date": "Day"
+        }
+      },
+      {
         "Resource": "credits",
         "Party": "crd_acc_fk",
         "Label": "Credit notes",
@@ -53502,9 +54407,47 @@
         ],
         "Result": "/bills"
       },
+      "price_rises": {
+        "Label": "Price rises",
+        "Description": "Raises the prices of a subscription on its day, once a year.",
+        "Resource": "recurring_invoices",
+        "Scope": "rising",
+        "Do": "raise_prices",
+        "Date": "rin_rises",
+        "Repeat": {
+          "Length": "12m"
+        },
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/recurring_invoices"
+      },
+      "new_terms": {
+        "Label": "New terms",
+        "Description": "Begins the next term of a subscription when nobody has ended it.",
+        "Resource": "recurring_invoices",
+        "Scope": "renewing",
+        "Do": "renew_term",
+        "Date": "rin_renews",
+        "Repeat": {
+          "Every": "rin_term",
+          "Steps": {
+            "Month": "1m",
+            "Quarter": "3m",
+            "Half year": "6m",
+            "Year": "12m",
+            "Two years": "24m",
+            "Three years": "36m"
+          }
+        },
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/recurring_invoices"
+      },
       "recurring_invoices": {
-        "Label": "Recurring invoices",
-        "Description": "Makes an invoice on the day of each agreement with a customer. It waits as a draft, or posts itself if the agreement says so.",
+        "Label": "Subscription invoices",
+        "Description": "Makes an invoice on the day of each subscription, with its fixed lines and what was used. It waits as a draft, or posts itself if the subscription says so.",
         "Resource": "recurring_invoices",
         "Scope": "active",
         "Do": "make_invoice",
@@ -53523,7 +54466,8 @@
           "Until": "rin_until",
           "Last": {
             "rin_status": "Ended"
-          }
+          },
+          "Rest": true
         },
         "Roles": [
           "finance"
@@ -56704,6 +57648,91 @@
         "Equity",
         "Income"
       ]
+    }
+  },
+  "Billings": {
+    "recurring_charges": {
+      "Link": "rch_rin_fk",
+      "Line": "rch_rnl_fk",
+      "Kind": "rch_kind",
+      "From": "rch_from",
+      "Through": "rch_through",
+      "Share": "rch_share",
+      "Price": "rch_price",
+      "Quantity": "rch_quantity",
+      "Number": "rch_number",
+      "Was": "rch_was",
+      "Document": "rch_inv_fk",
+      "State": "rch_state",
+      "Again": [
+        "Void",
+        "Cancelled"
+      ],
+      "Left": "rch_left",
+      "Kinds": {
+        "Period": "Period",
+        "Usage": "Use",
+        "Extra": "More"
+      },
+      "Agreement": {
+        "Schedule": "recurring_invoices",
+        "Scope": "going",
+        "Start": "rin_start",
+        "Since": "rin_since",
+        "When": "rin_when",
+        "Later": "Afterwards"
+      },
+      "Lines": {
+        "Resource": "recurring_invoice_lines",
+        "Quantity": "rnl_quantity",
+        "Price": "rnl_price",
+        "Billed": "rnl_billed",
+        "Kind": "rnl_kind",
+        "Used": "Use",
+        "From": "rnl_from",
+        "Until": "rnl_until",
+        "Over": "rnl_over",
+        "Next": {
+          "Price": "rnl_later",
+          "Day": "rin_rises"
+        },
+        "Last": {
+          "Price": "rnl_before",
+          "Day": "rnl_raised"
+        }
+      },
+      "Usage": {
+        "Resource": "subscription_usage",
+        "Line": "usg_rnl_fk",
+        "Charge": "usg_rch_fk",
+        "Date": "usg_date"
+      }
+    }
+  },
+  "Trends": {
+    "recurring_steps": {
+      "Of": "rst_rin_fk",
+      "Day": "rst_day",
+      "Kind": "rst_kind",
+      "Before": "rst_before",
+      "After": "rst_after",
+      "Change": "rst_change",
+      "Value": "rin_monthly_home",
+      "Own": "rin_monthly",
+      "Kept": "rst_own",
+      "Rate": "Exchange rate",
+      "Start": "rin_start",
+      "New": "New",
+      "Again": "Started again",
+      "More": "More",
+      "Less": "Less",
+      "Stopped": "Ended",
+      "Ends": {
+        "paused": "Paused"
+      },
+      "Causes": {
+        "rin_raised": "Price rise"
+      }
     }
   }
 }

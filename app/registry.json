@@ -6157,7 +6157,7 @@
       },
       {
         "name": "inv_rin_fk",
-        "label": "Recurring invoice",
+        "label": "Subscription",
         "type": "integer",
         "description": "Agreement that made this invoice.",
         "optional": true,
@@ -6636,6 +6636,22 @@
         "from": "ivl_prd_fk.prd_name"
       },
       {
+        "name": "ivl_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day that this line covers.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ivl_through",
+        "label": "Through",
+        "type": "date",
+        "description": "Last day that this line covers.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "ivl_quantity",
         "label": "Quantity",
         "type": "number",
@@ -6896,12 +6912,365 @@
     ]
   },
   {
+    "route": "plans",
+    "table": "subscription_plan_pln",
+    "fields": [
+      {
+        "name": "pln_id",
+        "label": "Plan ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pln_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pln_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What customers know it as.",
+        "limit": 160,
+        "unique": true
+      },
+      {
+        "name": "pln_active",
+        "label": "On sale",
+        "type": "boolean",
+        "description": "New subscriptions can use it.",
+        "default": true
+      },
+      {
+        "name": "pln_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the prices.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD"
+      },
+      {
+        "name": "pln_rte_fk",
+        "label": "Rate of the day",
+        "type": "integer",
+        "description": "Exchange rate that applied on the day of this record.",
+        "infer": {
+          "match": {
+            "rte_currency": "pln_currency"
+          },
+          "latest": {
+            "rte_from": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pln_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books. It comes from the rates and can be changed.",
+        "rate": "pln_currency",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true,
+        "from": "pln_rte_fk.rte_worth"
+      },
+      {
+        "name": "pln_every",
+        "label": "Repeats every",
+        "type": "string",
+        "description": "Time from one invoice to the next.",
+        "enum": [
+          "Week",
+          "Two weeks",
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month"
+      },
+      {
+        "name": "pln_when",
+        "label": "Billed",
+        "type": "string",
+        "description": "In advance bills a period when it begins. Afterwards bills it when it is over.",
+        "enum": [
+          "In advance",
+          "Afterwards"
+        ],
+        "default": "In advance"
+      },
+      {
+        "name": "pln_term",
+        "label": "Term",
+        "type": "string",
+        "description": "How long one term lasts.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year",
+          "Two years",
+          "Three years"
+        ],
+        "default": "Year"
+      },
+      {
+        "name": "pln_notice",
+        "label": "Notice, days",
+        "type": "integer",
+        "description": "How many days before a new term somebody has to say that it ends.",
+        "optional": true,
+        "minimum": 0,
+        "maximum": 366
+      },
+      {
+        "name": "pln_rise",
+        "label": "Rise each year, %",
+        "type": "number",
+        "description": "How much the prices go up once a year.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "pln_auto",
+        "label": "Post without review",
+        "type": "boolean",
+        "description": "Posts each invoice as soon as it is made.",
+        "default": false
+      },
+      {
+        "name": "pln_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What sales should know about it.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "pln_price",
+        "label": "Price each time",
+        "type": "number",
+        "description": "Fixed lines before tax.",
+        "formula": "sum(pll_amount)",
+        "minimum": 0,
+        "currencyField": "pln_currency"
+      },
+      {
+        "name": "pln_monthly",
+        "label": "Brings in per month",
+        "type": "number",
+        "description": "What active subscriptions to this plan bring in per month, in the currency of the books.",
+        "formula": "sum(rin_monthly_home)",
+        "minimum": 0,
+        "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "plan_lines",
+    "table": "subscription_plan_line_pll",
+    "fields": [
+      {
+        "name": "pll_id",
+        "label": "Plan line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pll_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pll_pln_fk",
+        "label": "Plan",
+        "type": "integer",
+        "description": "The plan this line belongs to.",
+        "key": "plan"
+      },
+      {
+        "name": "pll_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "pll_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "pll_pln_fk.pln_currency",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pll_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "What one unit of the currency is worth in the currency of the books.",
+        "rate": "pll_currency",
+        "follows": "pll_pln_fk.pln_worth",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pll_prd_fk",
+        "label": "Service",
+        "type": "integer",
+        "description": "Service from the catalog.",
+        "optional": true,
+        "fits": "services"
+      },
+      {
+        "name": "pll_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer receives. Copied from the product, then free to edit.",
+        "limit": 160,
+        "from": "pll_prd_fk.prd_name"
+      },
+      {
+        "name": "pll_kind",
+        "label": "Billed by",
+        "type": "string",
+        "description": "A fixed quantity each time, or what was used.",
+        "enum": [
+          "Quantity",
+          "Use"
+        ],
+        "default": "Quantity"
+      },
+      {
+        "name": "pll_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Number of units.",
+        "minimum": 0,
+        "default": 1
+      },
+      {
+        "name": "pll_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "What one is, such as a seat or 1,000 calls.",
+        "limit": 40,
+        "optional": true,
+        "from": "pll_prd_fk.prd_unit"
+      },
+      {
+        "name": "pll_included",
+        "label": "Included",
+        "type": "number",
+        "description": "How much of the use is free in each period.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "pll_per",
+        "label": "Price is for",
+        "type": "number",
+        "description": "Number of units that the price is for, such as 1,000.",
+        "minimum": 1,
+        "default": 1
+      },
+      {
+        "name": "pll_price",
+        "label": "Unit price",
+        "type": "number",
+        "description": "Price before discount and tax, for the number of units in Price is for.",
+        "minimum": 0,
+        "currencyField": "pll_currency",
+        "from": "pll_prd_fk.prd_price"
+      },
+      {
+        "name": "pll_rises",
+        "label": "Price rises",
+        "type": "boolean",
+        "description": "Goes up with the yearly rise of the subscription.",
+        "default": true
+      },
+      {
+        "name": "pll_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price, before tax.",
+        "formula": "pll_quantity * pll_price * is(pll_kind, Quantity) / pll_per",
+        "minimum": 0,
+        "currencyField": "pll_currency"
+      }
+    ]
+  },
+  {
     "route": "recurring_invoices",
     "table": "recurring_invoice_rin",
     "fields": [
       {
         "name": "rin_id",
-        "label": "Recurring invoice ID",
+        "label": "Subscription ID",
         "type": "integer",
         "description": "Stable record identifier."
       },
@@ -6916,7 +7285,8 @@
         "label": "Description",
         "type": "string",
         "description": "What each invoice is for.",
-        "limit": 256
+        "limit": 256,
+        "from": "rin_pln_fk.pln_name"
       },
       {
         "name": "rin_status",
@@ -6929,6 +7299,18 @@
           "Ended"
         ],
         "default": "Active"
+      },
+      {
+        "name": "rin_pln_fk",
+        "label": "Plan",
+        "type": "integer",
+        "description": "The lines and terms are copied from it. A later change to the plan leaves this subscription alone.",
+        "optional": true,
+        "key": "plan",
+        "fits": "active",
+        "agrees": {
+          "rin_currency": "pln_currency"
+        }
       },
       {
         "name": "rin_acc_fk",
@@ -6950,7 +7332,27 @@
           "Half year",
           "Year"
         ],
-        "default": "Month"
+        "default": "Month",
+        "from": "rin_pln_fk.pln_every"
+      },
+      {
+        "name": "rin_when",
+        "label": "Billed",
+        "type": "string",
+        "description": "In advance bills a period when it begins. Afterwards bills it when it is over. Use is always billed afterwards.",
+        "enum": [
+          "In advance",
+          "Afterwards"
+        ],
+        "default": "In advance",
+        "from": "rin_pln_fk.pln_when"
+      },
+      {
+        "name": "rin_start",
+        "label": "First day to bill",
+        "type": "date",
+        "description": "Invoices cover the days from here. Leave it empty when everything before the next invoice is billed already.",
+        "optional": true
       },
       {
         "name": "rin_currency",
@@ -7028,10 +7430,117 @@
       },
       {
         "name": "rin_until",
-        "label": "Until",
+        "label": "Last day",
         "type": "date",
-        "description": "No invoice is made after this day. Leave it empty to go on until you end it.",
+        "description": "Nothing is billed for the days after it. Leave it empty to go on until you end it.",
         "optional": true
+      },
+      {
+        "name": "rin_since",
+        "label": "On again since",
+        "type": "date",
+        "description": "The days of a pause before it are not billed.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rin_term",
+        "label": "Term",
+        "type": "string",
+        "description": "How long one term lasts. A new one begins by itself.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year",
+          "Two years",
+          "Three years"
+        ],
+        "default": "Year",
+        "from": "rin_pln_fk.pln_term"
+      },
+      {
+        "name": "rin_renews",
+        "label": "New term on",
+        "type": "date",
+        "description": "First day of the next term. Leave it empty when there is no fixed term.",
+        "optional": true
+      },
+      {
+        "name": "rin_renewed",
+        "label": "Last renewed on",
+        "type": "date",
+        "description": "First day of the term that runs now, once it was renewed.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rin_notice",
+        "label": "Notice, days",
+        "type": "integer",
+        "description": "How many days before the new term somebody has to say that it ends.",
+        "optional": true,
+        "minimum": 0,
+        "maximum": 366,
+        "from": "rin_pln_fk.pln_notice"
+      },
+      {
+        "name": "rin_rise",
+        "label": "Rise each year, %",
+        "type": "number",
+        "description": "How much the prices go up once a year. Change it before the day when it follows an index.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0,
+        "from": "rin_pln_fk.pln_rise"
+      },
+      {
+        "name": "rin_rises",
+        "label": "Prices rise on",
+        "type": "date",
+        "description": "Invoices use the new prices for days from here. It moves on by a year each time.",
+        "optional": true
+      },
+      {
+        "name": "rin_raised",
+        "label": "Prices rose on",
+        "type": "date",
+        "description": "Day of the last rise.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rin_told",
+        "label": "Customer told on",
+        "type": "date",
+        "description": "When the customer heard about the next rise.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rin_reason",
+        "label": "Why it ends",
+        "type": "string",
+        "description": "Reason the customer gave.",
+        "enum": [
+          "Price",
+          "Not used enough",
+          "Something is missing",
+          "Went elsewhere",
+          "Business closed",
+          "Other"
+        ],
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rin_why",
+        "label": "What the customer said",
+        "type": "string",
+        "description": "In their own words.",
+        "limit": 400,
+        "optional": true,
+        "derived": true
       },
       {
         "name": "rin_ter_fk",
@@ -7054,7 +7563,8 @@
         "label": "Post without review",
         "type": "boolean",
         "description": "Posts each invoice as soon as it is made. Otherwise it waits as a draft.",
-        "default": false
+        "default": false,
+        "from": "rin_pln_fk.pln_auto"
       },
       {
         "name": "rin_day",
@@ -7104,6 +7614,34 @@
         "minimum": 0
       },
       {
+        "name": "rin_monthly",
+        "label": "Per month",
+        "type": "number",
+        "description": "Fixed lines before tax, as an amount per month. What is billed by use is not in it.",
+        "formula": "rin_subtotal * (is(rin_every, Week) * 52 + is(rin_every, Two weeks) * 26 + is(rin_every, Month) * 12 + is(rin_every, Quarter) * 4 + is(rin_every, Half year) * 2 + is(rin_every, Year)) * is(rin_status, Active) / 12",
+        "minimum": 0,
+        "currencyField": "rin_currency",
+        "home": "rin_monthly_home"
+      },
+      {
+        "name": "rin_monthly_home",
+        "label": "Per month, in the books",
+        "type": "number",
+        "description": "Amount per month in the currency of the books.",
+        "unit": "USD",
+        "formula": "rin_monthly * rin_worth",
+        "minimum": 0
+      },
+      {
+        "name": "rin_open",
+        "label": "On the next invoice",
+        "type": "number",
+        "description": "What is ready to bill now, before tax.",
+        "formula": "sum(rch_amount, to_bill)",
+        "minimum": 0,
+        "currencyField": "rin_currency"
+      },
+      {
         "name": "rin_made",
         "label": "Invoiced so far",
         "type": "number",
@@ -7120,7 +7658,7 @@
     "fields": [
       {
         "name": "rnl_id",
-        "label": "Recurring invoice line ID",
+        "label": "Subscription line ID",
         "type": "integer",
         "description": "Stable record identifier."
       },
@@ -7132,9 +7670,9 @@
       },
       {
         "name": "rnl_rin_fk",
-        "label": "Recurring invoice",
+        "label": "Subscription",
         "type": "integer",
-        "description": "The recurring invoice this line belongs to."
+        "description": "The subscription this line belongs to."
       },
       {
         "name": "rnl_position",
@@ -7207,6 +7745,17 @@
         "from": "rnl_prd_fk.prd_name"
       },
       {
+        "name": "rnl_kind",
+        "label": "Billed by",
+        "type": "string",
+        "description": "A fixed quantity each time, or what was used.",
+        "enum": [
+          "Quantity",
+          "Use"
+        ],
+        "default": "Quantity"
+      },
+      {
         "name": "rnl_quantity",
         "label": "Quantity",
         "type": "number",
@@ -7215,10 +7764,44 @@
         "default": 1
       },
       {
+        "name": "rnl_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "What one is, such as a seat or 1,000 calls.",
+        "limit": 40,
+        "optional": true,
+        "from": "rnl_prd_fk.prd_unit"
+      },
+      {
+        "name": "rnl_included",
+        "label": "Included",
+        "type": "number",
+        "description": "How much of the use is free in each period.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rnl_per",
+        "label": "Price is for",
+        "type": "number",
+        "description": "Number of units that the price is for, such as 1,000.",
+        "minimum": 1,
+        "default": 1
+      },
+      {
+        "name": "rnl_meter",
+        "label": "Meter",
+        "type": "string",
+        "description": "Code under which imports and other systems report the use.",
+        "limit": 64,
+        "optional": true,
+        "unique": true
+      },
+      {
         "name": "rnl_price",
         "label": "Unit price",
         "type": "number",
-        "description": "Price of one unit before discount and tax.",
+        "description": "Price before discount and tax, for the number of units in Price is for.",
         "minimum": 0,
         "from": "rnl_prd_fk.prd_price",
         "currencyField": "rnl_currency"
@@ -7231,6 +7814,79 @@
         "minimum": 0,
         "maximum": 100,
         "default": 0
+      },
+      {
+        "name": "rnl_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of this line. Leave it empty to begin with the subscription, or with its next invoice.",
+        "optional": true
+      },
+      {
+        "name": "rnl_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last day of this line. Leave it empty to go on.",
+        "optional": true
+      },
+      {
+        "name": "rnl_billed",
+        "label": "Billed through",
+        "type": "date",
+        "description": "Last day of this line that is on an invoice.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rnl_over",
+        "label": "Over",
+        "type": "boolean",
+        "description": "Everything up to its last day is billed.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "rnl_rises",
+        "label": "Price rises",
+        "type": "boolean",
+        "description": "Goes up with the yearly rise of the subscription.",
+        "default": true
+      },
+      {
+        "name": "rnl_rise",
+        "label": "Rise, %",
+        "type": "number",
+        "description": "Percentage of the subscription.",
+        "follows": "rnl_rin_fk.rin_rise",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rnl_later",
+        "label": "Price after the rise",
+        "type": "number",
+        "description": "Price from the day of the next rise.",
+        "formula": "rnl_price * (100 + rnl_rise * rnl_rises) / 100",
+        "minimum": 0,
+        "currencyField": "rnl_currency"
+      },
+      {
+        "name": "rnl_before",
+        "label": "Price before the rise",
+        "type": "number",
+        "description": "Price for days before the last rise.",
+        "minimum": 0,
+        "currencyField": "rnl_currency",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rnl_raised",
+        "label": "Price rose on",
+        "type": "date",
+        "description": "Day of the last rise.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "rnl_txc_fk",
@@ -7263,9 +7919,9 @@
         "name": "rnl_amount",
         "label": "Amount",
         "type": "number",
-        "description": "Quantity times price less discount, before tax.",
+        "description": "Quantity times price less discount, before tax. What is billed by use has no fixed amount.",
         "minimum": 0,
-        "formula": "rnl_quantity * rnl_price * (100 - rnl_discount) / 100",
+        "formula": "rnl_quantity * rnl_price * (100 - rnl_discount) * is(rnl_kind, Quantity) * (1 - rnl_over) / 100 / rnl_per",
         "currencyField": "rnl_currency"
       },
       {
@@ -7276,6 +7932,567 @@
         "minimum": 0,
         "formula": "rnl_amount * rnl_rate / 100",
         "currencyField": "rnl_currency"
+      }
+    ]
+  },
+  {
+    "route": "recurring_charges",
+    "table": "recurring_charge_rch",
+    "fields": [
+      {
+        "name": "rch_id",
+        "label": "Charge ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rch_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rch_rin_fk",
+        "label": "Subscription",
+        "type": "integer",
+        "description": "The subscription that is billed.",
+        "derived": true
+      },
+      {
+        "name": "rch_rnl_fk",
+        "label": "Line",
+        "type": "integer",
+        "description": "Line of the subscription.",
+        "optional": true,
+        "cleared": true,
+        "fits": "counted"
+      },
+      {
+        "name": "rch_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the customer pays for.",
+        "limit": 160,
+        "follows": "rch_rnl_fk.rnl_name",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who gets the invoice.",
+        "follows": "rch_rin_fk.rin_acc_fk",
+        "key": "account",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rch_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rch_rin_fk.rin_currency",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rch_kind",
+        "label": "For",
+        "type": "string",
+        "description": "A period, what was used, or more of something in days that are billed already.",
+        "enum": [
+          "Period",
+          "Use",
+          "More"
+        ],
+        "default": "Period",
+        "derived": true
+      },
+      {
+        "name": "rch_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day it covers.",
+        "default": "$today"
+      },
+      {
+        "name": "rch_through",
+        "label": "Through",
+        "type": "date",
+        "description": "Last day it covers.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "rch_share",
+        "label": "Share of a period",
+        "type": "number",
+        "description": "Part of a period that it covers, by its days. A change on a later day waits with 0.",
+        "default": 1,
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "rch_number",
+        "label": "Quantity on the first day",
+        "type": "number",
+        "description": "Quantity of the line when these days begin.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rch_was",
+        "label": "Quantity before",
+        "type": "number",
+        "description": "Quantity of the line before the change.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "rch_rnl_fk.rnl_quantity"
+      },
+      {
+        "name": "rch_to",
+        "label": "New quantity",
+        "type": "number",
+        "description": "Quantity of the line from that day on.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "rch_included",
+        "label": "Included",
+        "type": "number",
+        "description": "How much of the use is free.",
+        "minimum": 0,
+        "follows": "rch_rnl_fk.rnl_included",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_per",
+        "label": "Price is for",
+        "type": "number",
+        "description": "Number of units that the price is for.",
+        "minimum": 1,
+        "follows": "rch_rnl_fk.rnl_per",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "What one is.",
+        "limit": 40,
+        "follows": "rch_rnl_fk.rnl_unit",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_used",
+        "label": "Used",
+        "type": "number",
+        "description": "What was reported for these days.",
+        "formula": "sum(usg_quantity)"
+      },
+      {
+        "name": "rch_quantity",
+        "label": "To bill",
+        "type": "number",
+        "description": "Units on the invoice. It is what goes above the included use, or the number of units.",
+        "minimum": 0,
+        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - rch_was) * is(rch_kind, More)) / rch_per"
+      },
+      {
+        "name": "rch_price",
+        "label": "Price",
+        "type": "number",
+        "description": "Price for the part of a period that it covers.",
+        "default": 0,
+        "minimum": 0,
+        "currencyField": "rch_currency",
+        "derived": true
+      },
+      {
+        "name": "rch_discount",
+        "label": "Discount %",
+        "type": "number",
+        "description": "Percentage taken off.",
+        "minimum": 0,
+        "maximum": 100,
+        "follows": "rch_rnl_fk.rnl_discount",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Quantity times price less discount, before tax.",
+        "formula": "rch_quantity * rch_price * (100 - rch_discount) / 100",
+        "minimum": 0,
+        "currencyField": "rch_currency"
+      },
+      {
+        "name": "rch_prd_fk",
+        "label": "Service",
+        "type": "integer",
+        "description": "Service from the catalog.",
+        "follows": "rch_rnl_fk.rnl_prd_fk",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax charged on it.",
+        "follows": "rch_rnl_fk.rnl_txc_fk",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_lac_fk",
+        "label": "Income account",
+        "type": "integer",
+        "description": "Ledger account credited for it.",
+        "follows": "rch_rnl_fk.rnl_lac_fk",
+        "while": "planned",
+        "keep": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "rch_left",
+        "label": "Not billed",
+        "type": "boolean",
+        "description": "Nobody bills this.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "rch_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "The invoice it is on.",
+        "key": "invoice",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rch_state",
+        "label": "Invoice status",
+        "type": "string",
+        "description": "Status of that invoice.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Void",
+          "Credited",
+          "Cancelled"
+        ],
+        "follows": "rch_inv_fk.inv_status",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "subscription_usage",
+    "table": "subscription_usage_usg",
+    "fields": [
+      {
+        "name": "usg_id",
+        "label": "Use ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "usg_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "usg_rnl_fk",
+        "label": "Line",
+        "type": "integer",
+        "description": "Line of the subscription that counts it. An import can name the meter.",
+        "fits": "metered"
+      },
+      {
+        "name": "usg_rin_fk",
+        "label": "Subscription",
+        "type": "integer",
+        "description": "Subscription of that line.",
+        "follows": "usg_rnl_fk.rnl_rin_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "usg_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who used it.",
+        "follows": "usg_rin_fk.rin_acc_fk",
+        "key": "account",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "usg_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What was used.",
+        "limit": 160,
+        "follows": "usg_rnl_fk.rnl_name",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "usg_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day on which it was used. When that day is billed already, it goes on the next invoice.",
+        "default": "$today"
+      },
+      {
+        "name": "usg_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How much was used. A negative number corrects an earlier one."
+      },
+      {
+        "name": "usg_unit",
+        "label": "Unit",
+        "type": "string",
+        "description": "What one is.",
+        "limit": 40,
+        "follows": "usg_rnl_fk.rnl_unit",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "usg_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Where it comes from.",
+        "limit": 240,
+        "optional": true
+      },
+      {
+        "name": "usg_reference",
+        "label": "Reference",
+        "type": "string",
+        "description": "Number that another system gives it, so that it is never counted twice.",
+        "limit": 120,
+        "optional": true,
+        "unique": true
+      },
+      {
+        "name": "usg_rch_fk",
+        "label": "Charge",
+        "type": "integer",
+        "description": "The charge that bills it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "usg_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "The invoice it is on.",
+        "follows": "usg_rch_fk.rch_inv_fk",
+        "optional": true,
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "recurring_steps",
+    "table": "recurring_step_rst",
+    "fields": [
+      {
+        "name": "rst_id",
+        "label": "Change ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rst_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rst_rin_fk",
+        "label": "Subscription",
+        "type": "integer",
+        "description": "The subscription that changed."
+      },
+      {
+        "name": "rst_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer of that subscription.",
+        "follows": "rst_rin_fk.rin_acc_fk",
+        "key": "account",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rst_day",
+        "label": "Day",
+        "type": "date",
+        "description": "Day of the change."
+      },
+      {
+        "name": "rst_kind",
+        "label": "Change",
+        "type": "string",
+        "description": "Why the amount per month is different.",
+        "enum": [
+          "New",
+          "Started again",
+          "More",
+          "Less",
+          "Price rise",
+          "Paused",
+          "Ended",
+          "Exchange rate"
+        ]
+      },
+      {
+        "name": "rst_reason",
+        "label": "Why it ended",
+        "type": "string",
+        "description": "Reason the customer gave.",
+        "enum": [
+          "Price",
+          "Not used enough",
+          "Something is missing",
+          "Went elsewhere",
+          "Business closed",
+          "Other"
+        ],
+        "follows": "rst_rin_fk.rin_reason",
+        "while": "ended",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "rst_before",
+        "label": "Before",
+        "type": "number",
+        "description": "Amount per month before.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rst_after",
+        "label": "After",
+        "type": "number",
+        "description": "Amount per month since then.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "rst_change",
+        "label": "Difference",
+        "type": "number",
+        "description": "How much more or less it is.",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "rst_own",
+        "label": "In its own currency",
+        "type": "number",
+        "description": "Amount per month in the currency of the subscription.",
+        "minimum": 0,
+        "currencyField": "rst_currency"
+      },
+      {
+        "name": "rst_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "rst_rin_fk.rin_currency",
+        "optional": true,
+        "derived": true
       }
     ]
   },
