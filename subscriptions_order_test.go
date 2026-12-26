@@ -536,3 +536,186 @@ func TestSubscriptionMoreAfterAll(t *testing.T) {
 	_, got = l.bill(id)
 	l.tells("the rest", got, "Seats 2027-02-11..2027-02-28 5 x 19.93; Seats 2027-03-01..2027-04-07 15 x 38.75")
 }
+
+// Extra seats for a while are billed for those days only, whatever came later.
+func TestSubscriptionUpAndDown(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats)
+	l.bill(id)
+	l.bill(id)
+	l.quantity(id, n[0], 14, "2027-01-15", 200)
+	l.quantity(id, n[0], 10, "2027-02-01", 200)
+	l.tells("four for 17 days", l.of(id, "rin_open"), "378")
+	l.quantity(id, n[0], 12, "2027-02-15", 200)
+	_, got := l.bill(id)
+	l.tells("up, down and up", got, "Seats 2027-01-15..2027-01-31 4 x 17; Seats 2027-02-15..2027-02-28 2 x 15.5; Seats 2027-03-01..2027-03-31 12 x 31")
+
+	// Down to more than was billed.
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 14, "2027-01-15", 200)
+	l.quantity(id, n[0], 12, "2027-01-25", 200)
+	_, got = l.bill(id)
+	l.tells("some of it stays", got, "Seats 2027-01-15..2027-01-24 4 x 10; Seats 2027-01-25..2027-01-31 2 x 7; Seats 2027-02-01..2027-02-28 12 x 31")
+
+	// With an older invoice that is cancelled.
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 14, "2027-01-15", 200)
+	l.quantity(id, n[0], 10, "2027-02-01", 200)
+	february, _ := l.bill(id)
+	l.bill(id)
+	l.undo(february)
+	_, got = l.bill(id)
+	l.tells("an older one cancelled", got, "Seats 2027-01-15..2027-01-31 4 x 17; Seats 2027-02-01..2027-02-28 10 x 31; Seats 2027-04-01..2027-04-30 10 x 31")
+
+	// The later month was billed for the old number before the change.
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	february, _ = l.bill(id)
+	l.bill(id)
+	l.undo(february)
+	l.quantity(id, n[0], 14, "2027-02-16", 200)
+	l.act("let_end", id, `,"rin_until":"2027-02-21"`, 200)
+	l.at("2027-03-15")
+	l.act("pause_invoices", id, "", 200)
+	l.bill(id, "bill_last")
+	l.act("keep_on", id, "", 200)
+	l.act("resume_invoices", id, `,"rin_next":"2027-04-01"`, 200)
+	_, got = l.bill(id)
+	l.tells("the rest of a change", got, "Seats 2027-02-22..2027-02-28 14 x 7.75; Seats 2027-03-01..2027-03-31 4 x 31; Seats 2027-04-01..2027-04-30 14 x 31")
+}
+
+// Every period has its free use once, also at the end, and End now is final.
+func TestSubscriptionUseAtTheEnd(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats, calls)
+	l.bill(id)
+	l.act("let_end", id, `,"rin_until":"2027-03-31"`, 200)
+	l.use(n[1], "2027-01-10", 500, 200)
+	l.at("2027-01-20")
+	l.act("end_invoices", id, "", 200)
+	l.tells("nothing after End now", l.of(id, "rin_open"), "0")
+	has(t, l.use(n[1], "2027-01-12", 500, 422), "has ended")
+	has(t, l.use(n[1], "2027-02-18", 500, 422), "has ended")
+
+	// What was free and on no invoice counts for use that comes later.
+	l.at("2027-01-01")
+	id, n = l.starts(monthly, seats, calls)
+	l.bill(id)
+	l.act("let_end", id, `,"rin_until":"2027-01-31"`, 200)
+	l.use(n[1], "2027-01-10", 80, 200)
+	l.at("2027-02-01")
+	l.bill(id)
+	l.tells("ended", l.of(id, "rin_status"), "Ended")
+	l.use(n[1], "2027-01-12", 50, 200)
+	l.tells("130 used, 100 free", l.of(id, "rin_open"), "30")
+
+	// Three months within the free part stay free after the end.
+	l.at("2027-01-01")
+	id, n = l.starts(strings.Replace(later, `"rin_next":"2027-02-01"`, `"rin_next":"2027-04-01"`, 1), calls)
+	for _, d := range []string{"2027-01-05", "2027-02-05", "2027-03-05"} {
+		l.use(n[0], d, 70, 200)
+	}
+	l.at("2027-03-20")
+	l.act("pause_invoices", id, "", 200)
+	l.act("let_end", id, `,"rin_until":"2027-03-25"`, 200)
+	l.at("2027-03-26")
+	l.act("close_subscription", id, "", 200)
+	l.tells("three times 70", l.of(id, "rin_open"), "0")
+	l.use(n[0], "2027-02-10", 50, 200)
+	l.tells("120 in February", l.of(id, "rin_open"), "20")
+
+	// The last invoice was made early, while there was use of days to come.
+	l.at("2027-01-06")
+	id, n = l.starts(later+`,"rin_until":"2027-01-29"`, seats, calls)
+	l.use(n[1], "2027-01-01", 210, 200)
+	_, got := l.bill(id)
+	l.tells("made early", got, "Seats 2027-01-01..2027-01-29 10 x 29")
+	l.tells("the use stays", l.of(id, "rin_open"), "110")
+
+	// One month on two invoices.
+	l.at("2027-01-22")
+	id, n = l.starts(later, calls)
+	l.use(n[0], "2027-01-10", 150, 200)
+	has(t, l.act("let_end", id, `,"rin_until":"2027-01-09"`, 422), "has use on Jan 10, 2027")
+	l.act("let_end", id, `,"rin_until":"2027-01-21"`, 200)
+	l.act("pause_invoices", id, "", 200)
+	_, got = l.bill(id, "bill_last")
+	l.tells("up to the last day", got, "Calls 2027-01-01..2027-01-21 50 x 1")
+	l.act("keep_on", id, "", 200)
+	l.act("resume_invoices", id, `,"rin_next":"2027-02-01"`, 200)
+	l.at("2027-01-25")
+	l.use(n[0], "2027-01-25", 150, 200)
+	l.at("2027-02-01")
+	_, got = l.bill(id)
+	l.tells("the rest of the month", got, "Calls 2027-01-22..2027-01-31 150 x 1")
+}
+
+// What was planned stays so after an unrelated save or another date.
+func TestSubscriptionNothingForgotten(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats)
+	january, _ := l.bill(id)
+	l.edit(id, `"recurring_invoice_lines":[{"rnl_id":`+n[0]+`,`+seats[1:]+`,{"rnl_name":"Desk","rnl_quantity":1,"rnl_price":100}]`, 200)
+	l.undo(january)
+	l.edit(id, `"rin_name":"Again"`, 200)
+	_, got := l.bill(id)
+	l.tells("a line that joined later", got, "Seats 2027-01-01..2027-01-31 10 x 31; Seats 2027-02-01..2027-02-28 10 x 31; Desk 2027-02-01..2027-02-28 1 x 100")
+
+	id, _ = l.starts(`"rin_every":"Month","rin_next":"2027-01-01"`, seats)
+	january, _ = l.bill(id)
+	l.undo(january)
+	l.edit(id, `"rin_name":"Again"`, 200)
+	l.edit(id, `"rin_next":"2027-02-05"`, 200)
+	_, got = l.bill(id)
+	l.tells("without a first day", got, "Seats 2027-01-01..2027-03-04 10 x 66")
+
+	// Cancelled after the end: each day has the price of its own month, and the
+	// days of a pause stay out.
+	l.at("2027-01-09")
+	id, _ = l.starts(`"rin_every":"Month","rin_start":"2027-01-09","rin_next":"2027-02-01"`, seats)
+	first, _ := l.bill(id)
+	l.act("let_end", id, `,"rin_until":"2027-02-02"`, 200)
+	l.at("2027-02-03")
+	l.act("close_subscription", id, "", 200)
+	l.undo(first)
+	l.tells("23 days of January and 2 of February", l.of(id, "rin_open"), "252.1")
+
+	l.at("2027-01-01")
+	id, n = l.starts(later, seats)
+	l.quantity(id, n[0], 14, "2027-01-10", 200)
+	first, _ = l.bill(id)
+	l.at("2027-01-15")
+	l.act("pause_invoices", id, "", 200)
+	l.act("end_invoices", id, "", 200)
+	l.undo(first)
+	l.tells("up to the pause", l.of(id, "rin_open"), "160")
+
+	// Days from before two rises keep their price, also after they were out.
+	l.at("2027-01-01")
+	id, _ = l.starts(later+`,"rin_rise":10,"rin_rises":"2027-03-01"`, seats)
+	l.at("2027-01-24")
+	l.act("pause_invoices", id, "", 200)
+	l.at("2027-01-26")
+	l.act("resume_invoices", id, `,"rin_next":"2027-01-26"`, 200)
+	l.edit(id, `"rin_next":"2027-02-01"`, 200)
+	l.at("2027-02-01")
+	first, _ = l.bill(id)
+	l.at("2027-03-01")
+	l.bill(id)
+	l.act("raise_prices", id, "", 200)
+	l.act("set_rise", id, `,"rin_rise":10,"rin_rises":"2027-04-01"`, 200)
+	l.at("2027-04-01")
+	l.bill(id)
+	l.act("raise_prices", id, "", 200)
+	l.undo(first)
+	l.act("let_end", id, `,"rin_until":"2027-01-10"`, 200)
+	l.tells("ten days", l.of(id, "rin_open"), "100")
+	l.act("keep_on", id, "", 200)
+	_, got = l.bill(id)
+	l.tells("at the old price", got, "Seats 2027-01-01..2027-01-23 10 x 23; Seats 2027-01-26..2027-01-31 10 x 6; Seats 2027-04-01..2027-04-30 10 x 37.51")
+}
