@@ -2117,6 +2117,23 @@
             "false"
           ]
         }
+      ],
+      "reopened": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "inv_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -2623,6 +2640,23 @@
             "Void"
           ]
         }
+      ],
+      "reopened": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Paid",
+            "Credited"
+          ]
+        },
+        {
+          "Field": "bil_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -3104,6 +3138,42 @@
             "Posted"
           ]
         }
+      ],
+      "undoable": [
+        {
+          "Field": "crd_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "crd_refunded",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "crd_used",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "inside_undone": [
+        {
+          "Field": "crd_status",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        },
+        {
+          "Field": "crd_company",
+          "Op": "present"
+        }
       ]
     },
     "receipts": {
@@ -3146,6 +3216,51 @@
         }
       ],
       "inside": [
+        {
+          "Field": "ret_company",
+          "Op": "present"
+        }
+      ],
+      "posted": [
+        {
+          "Field": "ret_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "undoable": [
+        {
+          "Field": "ret_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "ret_refunded",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ret_used",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "inside_undone": [
+        {
+          "Field": "ret_status",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        },
         {
           "Field": "ret_company",
           "Op": "present"
@@ -3569,6 +3684,22 @@
           "Op": "not",
           "Values": [
             "Draft"
+          ]
+        }
+      ],
+      "unpaid": [
+        {
+          "Field": "txr_status",
+          "Op": "not",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "txr_paid",
+          "Op": "eq",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -5049,6 +5180,22 @@
         {
           "Field": "eqp_lot_fk",
           "Op": "present"
+        }
+      ],
+      "single_retired": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "Retired"
+          ]
+        },
+        {
+          "Field": "eqp_quantity",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
         }
       ]
     },
@@ -8666,6 +8813,15 @@
             "Posted"
           ]
         }
+      ],
+      "undone": [
+        {
+          "Field": "cru_status",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        }
       ]
     },
     "return_uses": {
@@ -8675,6 +8831,15 @@
           "Op": "eq",
           "Values": [
             "Posted"
+          ]
+        }
+      ],
+      "undone": [
+        {
+          "Field": "rtu_status",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
           ]
         }
       ]
@@ -11048,6 +11213,17 @@
         }
       ]
     },
+    "credit_lines": {
+      "posted": [
+        {
+          "Field": "crl_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
     "transfer_lines": {
       "coming": [
         {
@@ -11114,6 +11290,17 @@
           "Op": "eq",
           "Values": [
             "Lost"
+          ]
+        }
+      ]
+    },
+    "return_lines": {
+      "posted": [
+        {
+          "Field": "rtl_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
           ]
         }
       ]
@@ -11836,6 +12023,23 @@
       ]
     },
     {
+      "Title": "Take a credit note back",
+      "Terms": [
+        "take a credit note back",
+        "undo a credit note",
+        "undo_credit",
+        "credit note by mistake",
+        "cancel a credit note"
+      ],
+      "Tool": "act_undo_credit",
+      "Answer": "Open the credit note and choose Take back. The customer owes the amount again, and goods that came back leave stock. Take back what the credit was used on first. A credit that was refunded stays.",
+      "Link": "/credits",
+      "Fields": [
+        "crd_undone",
+        "crd_status"
+      ]
+    },
+    {
       "Title": "Record a refund",
       "Terms": [
         "record a refund",
@@ -11885,6 +12089,22 @@
         "rcp_left",
         "rcl_credited",
         "ret_amount"
+      ]
+    },
+    {
+      "Title": "Take a supplier return back",
+      "Terms": [
+        "take a supplier return back",
+        "undo a return",
+        "undo_return",
+        "return by mistake"
+      ],
+      "Tool": "act_undo_return",
+      "Answer": "Open the return and choose Take back. The bill is open for the amount again, and goods that left come back into stock at the same cost. Take back what its credit was used on first. A return that the supplier refunded stays.",
+      "Link": "/returns",
+      "Fields": [
+        "ret_undone",
+        "ret_status"
       ]
     },
     {
@@ -11952,6 +12172,23 @@
       "Fields": [
         "crd_used",
         "inv_used"
+      ]
+    },
+    {
+      "Title": "Take back the use of a credit",
+      "Terms": [
+        "undo the use of a credit",
+        "undo_credit_use",
+        "credit used on the wrong invoice",
+        "undo_return_use",
+        "credit used on the wrong bill"
+      ],
+      "Tool": "act_undo_credit_use",
+      "Answer": "Open the credit note and choose Take back next to the invoice it was used on. The credit is free again, and the invoice is open for that amount. A credit of a supplier works the same, from the return.",
+      "Link": "/credits",
+      "Fields": [
+        "cru_undone",
+        "crd_used"
       ]
     },
     {
@@ -12591,6 +12828,23 @@
       "Fields": [
         "txr_until",
         "txr_net"
+      ]
+    },
+    {
+      "Title": "Correct a filed tax return",
+      "Terms": [
+        "correct a tax return",
+        "amend a tax return",
+        "reopen_return",
+        "undo a filed return",
+        "tax return is wrong"
+      ],
+      "Tool": "act_reopen_return",
+      "Answer": "Open the return and choose Open again. Its entries are free, and what it moved to Tax to pay goes back. Correct what is wrong, file it once more and send the tax office the correction. A return with a payment stays filed, so put the correction in the next one.",
+      "Link": "/tax_returns",
+      "Fields": [
+        "txr_status",
+        "txr_filed"
       ]
     },
     {
@@ -19623,6 +19877,17 @@
         ]
       }
     },
+    "undo_credit": {
+      "Label": "Take back",
+      "Description": "This credit note was a mistake. The customer owes the amount again, and goods that came back leave stock at the same cost. This posts an opposite entry dated today. The number stays, and you can credit the invoice again.",
+      "Refusal": "Take back what this credit was used on first. A credit that was refunded stays, because the money left the bank. Send the customer a new invoice instead.",
+      "Resource": "credits",
+      "Scope": "undoable",
+      "Set": {
+        "crd_status": "Taken back",
+        "crd_undone": "$today"
+      }
+    },
     "refund_credit": {
       "Label": "Record refund",
       "Description": "Record a refund that was sent to the customer, in full or in part. This posts cash against receivables. No funds move.",
@@ -19715,6 +19980,17 @@
         ]
       }
     },
+    "undo_return": {
+      "Label": "Take back",
+      "Description": "This return was a mistake. You owe the supplier the amount again, and goods that left come back into stock at the same cost. This posts an opposite entry dated today. The number stays, and you can return the goods again.",
+      "Refusal": "Take back what this credit was used on first. A return that the supplier refunded stays, because the money is in the bank. Enter a new bill instead.",
+      "Resource": "returns",
+      "Scope": "undoable",
+      "Set": {
+        "ret_status": "Taken back",
+        "ret_undone": "$today"
+      }
+    },
     "refund_return": {
       "Label": "Record refund",
       "Description": "Record a refund the supplier paid, in full or in part. This posts cash against payables. No funds move.",
@@ -19754,7 +20030,7 @@
     },
     "use_credit": {
       "Label": "Use on an invoice",
-      "Description": "Pay another open invoice of this customer with the credit that is left. Both sit in Receivables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
+      "Description": "Pay another open invoice of this customer with the credit that is left. Both sit in Receivables, so an entry is only made for a change of the exchange rate. You can take it back.",
       "Resource": "credits",
       "Scope": "to_refund",
       "Inputs": [
@@ -19777,9 +20053,20 @@
         }
       }
     },
+    "undo_credit_use": {
+      "Label": "Take back",
+      "Description": "The credit was used on the wrong invoice. It is free again, and the invoice is open for that amount. A change of the exchange rate leaves the books as well.",
+      "Refusal": "This use was taken back already.",
+      "Resource": "credit_uses",
+      "Scope": "posted",
+      "Set": {
+        "cru_status": "Taken back",
+        "cru_undone": "$today"
+      }
+    },
     "use_return": {
       "Label": "Use on a bill",
-      "Description": "Pay another open bill of this supplier with the credit that is left. Both sit in Payables, so an entry is only made for a change of the exchange rate. This cannot be undone.",
+      "Description": "Pay another open bill of this supplier with the credit that is left. Both sit in Payables, so an entry is only made for a change of the exchange rate. You can take it back.",
       "Resource": "returns",
       "Scope": "to_receive",
       "Inputs": [
@@ -19800,6 +20087,17 @@
           "rtu_ret_fk": "$ret_id",
           "rtu_status": "Posted"
         }
+      }
+    },
+    "undo_return_use": {
+      "Label": "Take back",
+      "Description": "The credit was used on the wrong bill. It is free again, and the bill is open for that amount. A change of the exchange rate leaves the books as well.",
+      "Refusal": "This use was taken back already.",
+      "Resource": "return_uses",
+      "Scope": "posted",
+      "Set": {
+        "rtu_status": "Taken back",
+        "rtu_undone": "$today"
       }
     },
     "reopen_period": {
@@ -20384,7 +20682,7 @@
     },
     "file_return": {
       "Label": "File return",
-      "Description": "Record that you filed this return. Its entries are fixed, and what they add up to moves to Tax to pay. This cannot be undone. An entry dated in this period that is added later goes on the next return.",
+      "Description": "Record that you filed this return. Its entries are fixed, and what they add up to moves to Tax to pay. You can open it again until something is paid. An entry dated in this period that is added later goes on the next return.",
       "Resource": "tax_returns",
       "Scope": "ended",
       "Inputs": [
@@ -20407,6 +20705,23 @@
         "All": true,
         "Date": "jln_jrn_fk.jrn_date",
         "Until": "$txr_until"
+      }
+    },
+    "reopen_return": {
+      "Label": "Open again",
+      "Description": "Something in this return is wrong. Its entries are free again, and what it moved to Tax to pay goes back with an opposite entry dated today. Correct what is wrong, then file it once more and send the tax office the correction.",
+      "Refusal": "A return with a payment or a refund stays filed. Put the correction in the next return.",
+      "Resource": "tax_returns",
+      "Scope": "unpaid",
+      "Set": {
+        "txr_status": "Draft",
+        "txr_filed": null,
+        "txr_reference": null
+      },
+      "Attach": {
+        "Each": "posting_lines",
+        "Link": "jln_txr_filed_fk",
+        "Detach": true
       }
     },
     "remit_return": {
@@ -26047,6 +26362,7 @@
         "close_order",
         "count_stock",
         "return_receipt",
+        "undo_return",
         "reserve_order",
         "unreserve_order",
         "move_order",
@@ -26357,13 +26673,16 @@
         "collect_invoice",
         "void_invoice",
         "credit_invoice",
+        "undo_credit",
         "refund_credit",
         "enter_bill",
         "settle_bill",
         "reverse_entry",
         "refund_return",
         "use_credit",
+        "undo_credit_use",
         "use_return",
+        "undo_return_use",
         "close_again",
         "collect_account",
         "settle_supplier",
@@ -26383,6 +26702,7 @@
         "void_bill",
         "repeat_bill",
         "file_return",
+        "reopen_return",
         "remit_return",
         "collect_return",
         "post_invoice",
@@ -26443,7 +26763,8 @@
         "copy_budget",
         "revalue",
         "take_dealing",
-        "decline_dealing"
+        "decline_dealing",
+        "undo_return"
       ],
       "Reports": [
         "working_capital",
@@ -26714,6 +27035,7 @@
         "cancel_purchase",
         "close_purchase",
         "return_receipt",
+        "undo_return",
         "order_stock",
         "set_reorder",
         "buy_warehouse",
@@ -36220,6 +36542,456 @@
           }
         }
       ]
+    },
+    "undo_credit_documents": {
+      "Resource": "credits",
+      "On": "undo_credit",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "credit_lines",
+            "If": "$crl_taken",
+            "Values": {
+              "mov_status": "Posted",
+              "mov_date": "$today",
+              "mov_name": "$crd_name",
+              "mov_prd_fk": "$crl_prd_fk",
+              "mov_out": "$crl_taken",
+              "mov_used": "$crl_cost",
+              "mov_crd_back_fk": "$crd_id",
+              "mov_whs_fk": "$crd_whs_fk",
+              "mov_numbers": "$crl_numbers"
+            }
+          }
+        },
+        {
+          "Of": "equipment",
+          "Each": "credit_lines",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$crl_prd_fk",
+            "Numbers": "$crl_numbers",
+            "Values": {
+              "eqp_lot_fk": "$number.id",
+              "eqp_acc_fk": "$crd_acc_fk"
+            }
+          },
+          "When": "single_retired",
+          "Set": {
+            "eqp_status": "In use"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$crd_name",
+              "jrn_sor_fk": "$crd_inv_fk.inv_sor_fk",
+              "jrn_inv_fk": "$crd_inv_fk",
+              "jrn_crd_fk": "$crd_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "credit_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$crl_lac_fk",
+                  "jln_credit": "$crl_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "credit_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$crl_txc_fk",
+                  "jln_net": "$crl_home",
+                  "jln_credit": "$crl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$crd_owed_home",
+                  "jln_currency": "$crd_currency",
+                  "jln_foreign": "$crd_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$crd_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_debit": "$crd_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$crd_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$crd_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$crd_inv_fk",
+          "When": "reopened",
+          "Set": {
+            "inv_status": "Open"
+          }
+        }
+      ]
+    },
+    "undo_credit_use_documents": {
+      "Resource": "credit_uses",
+      "On": "undo_credit_use",
+      "Steps": [
+        {
+          "Of": "$cru_inv_paid_fk",
+          "When": "reopened",
+          "Set": {
+            "inv_status": "Open"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$cru_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$cru_crd_fk.crd_name",
+              "jrn_cru_fk": "$cru_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$cru_up",
+                  "jln_currency": "$cru_crd_fk.crd_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$cru_down",
+                  "jln_currency": "$cru_crd_fk.crd_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$cru_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$cru_down"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "undo_return_documents": {
+      "Resource": "returns",
+      "On": "undo_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "return_lines",
+            "If": "$rtl_taken",
+            "Values": {
+              "mov_status": "Posted",
+              "mov_date": "$today",
+              "mov_name": "$ret_name",
+              "mov_prd_fk": "$rtl_prd_fk",
+              "mov_in": "$rtl_taken",
+              "mov_added": "$rtl_cost",
+              "mov_ret_back_fk": "$ret_id",
+              "mov_whs_fk": "$ret_rcp_fk.rcp_whs_into_fk",
+              "mov_numbers": "$rtl_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$ret_name",
+              "jrn_pur_fk": "$ret_pur_fk",
+              "jrn_bil_fk": "$ret_bil_fk",
+              "jrn_ret_fk": "$ret_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$ret_owed_home",
+                  "jln_currency": "$ret_currency",
+                  "jln_foreign": "-$ret_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$ret_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$rtl_lac_buy_fk",
+                  "jln_debit": "$rtl_expense",
+                  "jln_dep_fk": "$ret_pur_fk.pur_dep_fk",
+                  "jln_prj_fk": "$ret_pur_fk.pur_prj_fk"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "$rtl_claimed",
+                  "jln_debit": "$rtl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "$rtl_home",
+                  "jln_credit": "$rtl_declared",
+                  "jln_declared": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$ret_gain"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$ret_loss"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$ret_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$ret_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$ret_bil_fk",
+          "When": "reopened",
+          "Set": {
+            "bil_status": "Open"
+          }
+        }
+      ]
+    },
+    "undo_return_use_documents": {
+      "Resource": "return_uses",
+      "On": "undo_return_use",
+      "Steps": [
+        {
+          "Of": "$rtu_bil_paid_fk",
+          "When": "reopened",
+          "Set": {
+            "bil_status": "Open"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$rtu_gain",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$rtu_ret_fk.ret_name",
+              "jrn_rtu_fk": "$rtu_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$rtu_up",
+                  "jln_currency": "$rtu_ret_fk.ret_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$rtu_down",
+                  "jln_currency": "$rtu_ret_fk.ret_currency"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$rtu_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$rtu_down"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "reopen_return_documents": {
+      "Resource": "tax_returns",
+      "On": "reopen_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Filled": true,
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$txr_name",
+              "jrn_txr_fk": "$txr_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "posting_lines",
+                "Link": "jln_txr_filed_fk",
+                "Merge": true,
+                "Net": [
+                  "jln_debit",
+                  "jln_credit"
+                ],
+                "Values": {
+                  "jln_lac_fk": "$jln_lac_fk",
+                  "jln_debit": "$jln_debit",
+                  "jln_credit": "$jln_credit",
+                  "jln_settles": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Net": [
+                  "jln_debit",
+                  "jln_credit"
+                ],
+                "Values": {
+                  "jln_lac_fk": 2210,
+                  "jln_debit": "$txr_owed",
+                  "jln_credit": "$txr_refund"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -39360,7 +40132,8 @@
       "Party": "crd_acc_fk",
       "Actions": [
         "refund_credit",
-        "use_credit"
+        "use_credit",
+        "undo_credit"
       ]
     },
     "credit_lines": {
@@ -39409,7 +40182,8 @@
       "Party": "ret_sup_fk",
       "Actions": [
         "refund_return",
-        "use_return"
+        "use_return",
+        "undo_return"
       ]
     },
     "return_lines": {
@@ -39798,7 +40572,8 @@
       "Actions": [
         "file_return",
         "remit_return",
-        "collect_return"
+        "collect_return",
+        "reopen_return"
       ]
     },
     "warehouses": {
@@ -43766,6 +44541,12 @@
           "Paid",
           "Void",
           "Credited"
+        ],
+        "Paid": [
+          "Open"
+        ],
+        "Credited": [
+          "Open"
         ]
       },
       "Via": {
@@ -43779,7 +44560,11 @@
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice",
-        "Open": "post_invoice",
+        "Open": [
+          "post_invoice",
+          "undo_credit",
+          "undo_credit_use"
+        ],
         "Cancelled": "cancel_invoice"
       },
       "ActionOnly": true,
@@ -43857,6 +44642,12 @@
           "Paid",
           "Credited",
           "Void"
+        ],
+        "Paid": [
+          "Open"
+        ],
+        "Credited": [
+          "Open"
         ]
       },
       "Via": {
@@ -43870,7 +44661,11 @@
           "enter_bill"
         ],
         "Credited": "return_receipt",
-        "Open": "post_bill",
+        "Open": [
+          "post_bill",
+          "undo_return",
+          "undo_return_use"
+        ],
         "Cancelled": "cancel_bill",
         "Void": "void_bill"
       },
@@ -43965,40 +44760,64 @@
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_credit"
+      }
     },
     "ret_status": {
       "Resource": "returns",
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_return"
+      }
     },
     "cru_status": {
       "Resource": "credit_uses",
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_credit_use"
+      }
     },
     "rtu_status": {
       "Resource": "return_uses",
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_return_use"
+      }
     },
     "per_status": {
       "Resource": "periods",
@@ -44117,7 +44936,11 @@
           "Filed"
         ],
         "Filed": [
-          "Settled"
+          "Settled",
+          "Draft"
+        ],
+        "Settled": [
+          "Draft"
         ]
       },
       "Via": {
@@ -44126,7 +44949,8 @@
           "file_return",
           "remit_return",
           "collect_return"
-        ]
+        ],
+        "Draft": "reopen_return"
       },
       "ActionOnly": true,
       "Editable": [
@@ -44477,7 +45301,10 @@
         ]
       },
       "Via": {
-        "In use": "restore_equipment",
+        "In use": [
+          "restore_equipment",
+          "undo_credit"
+        ],
         "Retired": [
           "retire_equipment",
           "credit_invoice"
@@ -47852,6 +48679,46 @@
             "dpu_date": "$dpu_date"
           },
           "Day": "dpu_date"
+        },
+        "credit_undone": {
+          "Label": "Credit note taken back",
+          "Resource": "credits",
+          "When": "inside_undone",
+          "With": "$crd_acc_fk",
+          "Do": [
+            "undo_return"
+          ],
+          "Ends": true
+        },
+        "return_undone": {
+          "Label": "Return taken back",
+          "Resource": "returns",
+          "When": "inside_undone",
+          "With": "$ret_sup_fk",
+          "Do": [
+            "undo_credit"
+          ],
+          "Ends": true
+        },
+        "credit_use_undone": {
+          "Label": "Credit no longer used",
+          "Resource": "credit_uses",
+          "When": "undone",
+          "With": "$cru_crd_fk.crd_acc_fk",
+          "Do": [
+            "undo_return_use"
+          ],
+          "Ends": true
+        },
+        "return_use_undone": {
+          "Label": "Credit no longer used",
+          "Resource": "return_uses",
+          "When": "undone",
+          "With": "$rtu_ret_fk.ret_sup_fk",
+          "Do": [
+            "undo_credit_use"
+          ],
+          "Ends": true
         }
       },
       "Through": {
@@ -48092,7 +48959,8 @@
           "Date": "crd_date",
           "Amount": "crd_amount",
           "Less": true,
-          "Label": "Credit note"
+          "Label": "Credit note",
+          "Scope": "posted"
         },
         {
           "Resource": "payments",
@@ -48142,7 +49010,8 @@
           "Date": "ret_date",
           "Amount": "ret_amount",
           "Less": true,
-          "Label": "Return"
+          "Label": "Return",
+          "Scope": "posted"
         },
         {
           "Resource": "payments",
@@ -53159,7 +54028,9 @@
         "mov_trf_fk",
         "mov_ind_fk",
         "mov_out_fk",
-        "mov_ind_back_fk"
+        "mov_ind_back_fk",
+        "mov_crd_back_fk",
+        "mov_ret_back_fk"
       ],
       "Through": [
         "mov_wor_fk",
@@ -53213,6 +54084,18 @@
           {
             "Path": "mov_ind_back_fk",
             "Link": "mov_ind_fk"
+          }
+        ],
+        "mov_crd_back_fk": [
+          {
+            "Path": "mov_crd_back_fk",
+            "Link": "mov_crd_fk"
+          }
+        ],
+        "mov_ret_back_fk": [
+          {
+            "Path": "mov_ret_back_fk",
+            "Link": "mov_ret_fk"
           }
         ]
       }
@@ -54056,7 +54939,8 @@
             "kind": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk.prd_pgr_fk, crl_ivl_fk.ivl_prd_fk.prd_pgr_fk",
             "person": "crl_crd_fk.crd_acc_fk.acc_usr_owner_fk",
             "family": "crl_ivl_fk.ivl_dll_fk.dll_prd_fk.prd_fam_fk, crl_ivl_fk.ivl_prd_fk.prd_fam_fk"
-          }
+          },
+          "Scope": "posted"
         },
         {
           "Resource": "sale_lines",
@@ -54184,7 +55068,8 @@
             "account": "rtl_lac_buy_fk",
             "department": "rtl_ret_fk.ret_bil_fk.bil_dep_fk",
             "project": "rtl_ret_fk.ret_bil_fk.bil_prj_fk"
-          }
+          },
+          "Scope": "posted"
         }
       ],
       "Measures": [

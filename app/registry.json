@@ -6061,7 +6061,7 @@
         "type": "number",
         "description": "Units that came back into stock.",
         "minimum": 0,
-        "formula": "ratio(sum(crl_taken), dll_size)"
+        "formula": "ratio(sum(crl_taken, posted), dll_size)"
       }
     ]
   },
@@ -6121,6 +6121,15 @@
         "unique": true,
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "inv_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Warehouse the goods left from.",
+        "optional": true,
+        "derived": true,
+        "from": "inv_dlv_fk.dlv_whs_from_fk"
       },
       {
         "name": "inv_acc_fk",
@@ -6414,7 +6423,7 @@
         "type": "number",
         "description": "Part of the credit notes that was taken off this invoice.",
         "minimum": 0,
-        "formula": "sum(crd_applied)",
+        "formula": "sum(crd_applied, posted)",
         "currencyField": "inv_currency"
       },
       {
@@ -6423,7 +6432,7 @@
         "type": "number",
         "description": "Credit from other invoices used to pay this one.",
         "minimum": 0,
-        "formula": "sum(cru_amount)",
+        "formula": "sum(cru_amount, posted)",
         "currencyField": "inv_currency"
       },
       {
@@ -6442,7 +6451,7 @@
         "type": "number",
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
-        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home) + sum(cru_home)",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home, posted) + sum(cru_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -6828,7 +6837,7 @@
         "type": "number",
         "description": "Units on credit notes so far.",
         "minimum": 0,
-        "formula": "sum(crl_quantity)"
+        "formula": "sum(crl_quantity, posted)"
       },
       {
         "name": "ivl_left",
@@ -6852,7 +6861,7 @@
         "type": "number",
         "description": "Credited so far before tax.",
         "minimum": 0,
-        "formula": "sum(crl_amount)",
+        "formula": "sum(crl_amount, posted)",
         "currencyField": "ivl_currency"
       },
       {
@@ -6869,7 +6878,7 @@
         "type": "number",
         "description": "Tax credited so far.",
         "minimum": 0,
-        "formula": "sum(crl_tax)",
+        "formula": "sum(crl_tax, posted)",
         "currencyField": "ivl_currency",
         "home": "ivl_credited_tax_home"
       },
@@ -6879,7 +6888,7 @@
         "type": "number",
         "description": "Net amount on credit notes in the currency of the books.",
         "unit": "USD",
-        "formula": "sum(crl_home)",
+        "formula": "sum(crl_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -6889,7 +6898,7 @@
         "type": "number",
         "description": "Tax on credit notes in the currency of the books.",
         "unit": "USD",
-        "formula": "sum(crl_tax_home)",
+        "formula": "sum(crl_tax_home, posted)",
         "minimum": 0,
         "quiet": true
       }
@@ -7437,9 +7446,10 @@
         "name": "crd_status",
         "label": "Status",
         "type": "string",
-        "description": "Credit notes are final.",
+        "description": "Posted, or taken back because it was a mistake.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -7459,6 +7469,15 @@
         "type": "integer",
         "description": "Account that receives the credit.",
         "key": "account"
+      },
+      {
+        "name": "crd_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Warehouse the goods came back to.",
+        "optional": true,
+        "derived": true,
+        "from": "crd_inv_fk.inv_whs_fk"
       },
       {
         "name": "crd_company",
@@ -7484,6 +7503,14 @@
         "type": "date",
         "description": "Date of the credit note.",
         "default": "$today"
+      },
+      {
+        "name": "crd_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day this was taken back.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "crd_currency",
@@ -7630,7 +7657,7 @@
         "type": "number",
         "description": "The part that paid other invoices.",
         "minimum": 0,
-        "formula": "sum(cru_amount)",
+        "formula": "sum(cru_amount, posted)",
         "currencyField": "crd_currency"
       },
       {
@@ -7639,7 +7666,7 @@
         "type": "number",
         "description": "What the customer can still get back or use on an invoice.",
         "minimum": 0,
-        "formula": "crd_amount - crd_applied - crd_refunded - crd_used",
+        "formula": "(crd_amount - crd_applied - crd_refunded - crd_used) * is(crd_status, Posted)",
         "currencyField": "crd_currency",
         "home": "crd_balance_home"
       },
@@ -7706,7 +7733,7 @@
         "type": "number",
         "description": "What is left in the currency of the books.",
         "unit": "USD",
-        "formula": "crd_rest_home - sum(pay_direct_home) - sum(cru_used_home)",
+        "formula": "(crd_rest_home - sum(pay_direct_home) - sum(cru_used_home, posted)) * is(crd_status, Posted)",
         "minimum": 0
       },
       {
@@ -7826,6 +7853,19 @@
         "type": "string",
         "description": "What is credited.",
         "limit": 160
+      },
+      {
+        "name": "crl_state",
+        "label": "State",
+        "type": "string",
+        "description": "Whether the credit note still counts.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted",
+        "derived": true,
+        "from": "crl_crd_fk.crd_status"
       },
       {
         "name": "crl_quantity",
@@ -8074,9 +8114,10 @@
         "name": "cru_status",
         "label": "Status",
         "type": "string",
-        "description": "A use is final once posted.",
+        "description": "Posted, or taken back so the credit is free again.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -8103,6 +8144,14 @@
         "type": "date",
         "description": "Day the credit was used.",
         "default": "$today"
+      },
+      {
+        "name": "cru_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day this was taken back.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "cru_currency",
@@ -10354,7 +10403,7 @@
         "type": "number",
         "description": "Units the supplier has credited.",
         "minimum": 0,
-        "formula": "sum(rtl_quantity)"
+        "formula": "sum(rtl_quantity, posted)"
       },
       {
         "name": "rcl_left",
@@ -10395,7 +10444,7 @@
         "type": "number",
         "description": "Amount credited so far, before tax.",
         "minimum": 0,
-        "formula": "sum(rtl_amount)",
+        "formula": "sum(rtl_amount, posted)",
         "currencyField": "rcl_currency"
       },
       {
@@ -10404,7 +10453,7 @@
         "type": "number",
         "description": "Tax credited so far.",
         "minimum": 0,
-        "formula": "sum(rtl_tax)",
+        "formula": "sum(rtl_tax, posted)",
         "currencyField": "rcl_currency",
         "home": "rcl_credited_tax_home"
       },
@@ -10414,7 +10463,7 @@
         "type": "number",
         "description": "Net amount on returns in the currency of the books.",
         "unit": "USD",
-        "formula": "sum(rtl_home)",
+        "formula": "sum(rtl_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -10424,7 +10473,7 @@
         "type": "number",
         "description": "Tax on returns in the currency of the books.",
         "unit": "USD",
-        "formula": "sum(rtl_tax_home)",
+        "formula": "sum(rtl_tax_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -10435,7 +10484,7 @@
         "description": "Tax you declared yourself that returns took back.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(rtl_declared)",
+        "formula": "sum(rtl_declared, posted)",
         "quiet": true
       }
     ]
@@ -10798,9 +10847,10 @@
         "name": "ret_status",
         "label": "Status",
         "type": "string",
-        "description": "A return is final once posted.",
+        "description": "Posted, or taken back because it was a mistake.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -10810,6 +10860,15 @@
         "type": "integer",
         "description": "The receipt these goods arrived with.",
         "key": "receipt"
+      },
+      {
+        "name": "ret_pur_fk",
+        "label": "Purchase",
+        "type": "integer",
+        "description": "Purchase the goods came from.",
+        "optional": true,
+        "derived": true,
+        "from": "ret_rcp_fk.rcp_pur_fk"
       },
       {
         "name": "ret_bil_fk",
@@ -10844,6 +10903,14 @@
         "type": "date",
         "description": "Posting date of the return.",
         "default": "$today"
+      },
+      {
+        "name": "ret_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day this was taken back.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "ret_currency",
@@ -10990,7 +11057,7 @@
         "type": "number",
         "description": "The part that paid other bills.",
         "minimum": 0,
-        "formula": "sum(rtu_amount)",
+        "formula": "sum(rtu_amount, posted)",
         "currencyField": "ret_currency"
       },
       {
@@ -10999,7 +11066,7 @@
         "type": "number",
         "description": "What the supplier still has to pay back, or what you can use on a bill.",
         "minimum": 0,
-        "formula": "ret_amount - ret_applied - ret_refunded - ret_used",
+        "formula": "(ret_amount - ret_applied - ret_refunded - ret_used) * is(ret_status, Posted)",
         "currencyField": "ret_currency",
         "home": "ret_balance_home"
       },
@@ -11066,7 +11133,7 @@
         "type": "number",
         "description": "What is left in the currency of the books.",
         "unit": "USD",
-        "formula": "ret_rest_home - sum(pay_direct_home) - sum(rtu_used_home)",
+        "formula": "(ret_rest_home - sum(pay_direct_home) - sum(rtu_used_home, posted)) * is(ret_status, Posted)",
         "minimum": 0
       },
       {
@@ -11229,6 +11296,19 @@
         "type": "string",
         "description": "What is credited.",
         "limit": 160
+      },
+      {
+        "name": "rtl_state",
+        "label": "State",
+        "type": "string",
+        "description": "Whether the return still counts.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted",
+        "derived": true,
+        "from": "rtl_ret_fk.ret_status"
       },
       {
         "name": "rtl_quantity",
@@ -11558,9 +11638,10 @@
         "name": "rtu_status",
         "label": "Status",
         "type": "string",
-        "description": "A use is final once posted.",
+        "description": "Posted, or taken back so the credit is free again.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -11587,6 +11668,14 @@
         "type": "date",
         "description": "Day the credit was used.",
         "default": "$today"
+      },
+      {
+        "name": "rtu_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day this was taken back.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "rtu_currency",
@@ -12308,7 +12397,7 @@
         "type": "number",
         "description": "Supplier returns taken off this bill.",
         "minimum": 0,
-        "formula": "sum(ret_applied)",
+        "formula": "sum(ret_applied, posted)",
         "currencyField": "bil_currency"
       },
       {
@@ -12317,7 +12406,7 @@
         "type": "number",
         "description": "Credit from other bills used to pay this one.",
         "minimum": 0,
-        "formula": "sum(rtu_amount)",
+        "formula": "sum(rtu_amount, posted)",
         "currencyField": "bil_currency"
       },
       {
@@ -12336,7 +12425,7 @@
         "type": "number",
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
-        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home) + sum(rtu_home)",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home, posted) + sum(rtu_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -14746,6 +14835,20 @@
         "label": "Scrapping taken back",
         "type": "integer",
         "description": "Decision whose scrapped goods came back.",
+        "optional": true
+      },
+      {
+        "name": "mov_ret_back_fk",
+        "label": "Return taken back",
+        "type": "integer",
+        "description": "The return that was taken back.",
+        "optional": true
+      },
+      {
+        "name": "mov_crd_back_fk",
+        "label": "Credit note taken back",
+        "type": "integer",
+        "description": "The credit note that was taken back.",
         "optional": true
       },
       {
@@ -23617,7 +23720,7 @@
         "type": "number",
         "description": "Units returned to the supplier.",
         "minimum": 0,
-        "formula": "sum(rtl_taken)"
+        "formula": "sum(rtl_taken, posted)"
       },
       {
         "name": "ins_left",
@@ -33502,12 +33605,12 @@
         "type": "string",
         "description": "What the person wants to say without a message.",
         "enum": [
-          "\ud83d\udc4d",
-          "\u2764\ufe0f",
-          "\ud83d\ude04",
-          "\ud83c\udf89",
-          "\ud83d\udc40",
-          "\u2705"
+          "👍",
+          "❤️",
+          "😄",
+          "🎉",
+          "👀",
+          "✅"
         ]
       }
     ]
