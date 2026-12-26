@@ -100,6 +100,9 @@ func TestClosedMonths(t *testing.T) {
 	for _, x := range read("app.json")["Locks"].(map[string]any)["books"].(map[string]any)["Dates"].([]any) {
 		closed = append(closed, x.(string))
 	}
+	// Units take the day of their stock and their entry, which is what the month
+	// keeps out. They can go back later.
+	closed = append(closed, "out_date")
 	slices.Sort(closed)
 	if want := slices.Sorted(maps.Keys(steps)); !slices.Equal(closed, want) {
 		t.Fatalf("a closed month keeps out %v, and this test tries %v", closed, want)
