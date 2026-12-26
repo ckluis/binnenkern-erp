@@ -4313,7 +4313,8 @@
         "description": "Keeps reserved goods and goods on hold from leaving.",
         "minimum": 0,
         "formula": "bin_onhand - bin_reserved - bin_checking - sum(ins_undecided)",
-        "refusal": "Some of this stock is reserved or on hold. Release it first, or take fewer."
+        "refusal": "Some of this stock is reserved or on hold. Release it first, or take fewer.",
+        "finally": true
       },
       {
         "name": "bin_free",
@@ -6416,6 +6417,15 @@
         "minimum": 0,
         "formula": "sum(crd_applied, posted)",
         "currencyField": "inv_currency"
+      },
+      {
+        "name": "inv_noted",
+        "label": "On credit notes",
+        "type": "number",
+        "description": "Total of the credit notes for this invoice, also what was left as credit.",
+        "formula": "sum(crd_amount, posted)",
+        "currencyField": "inv_currency",
+        "minimum": 0
       },
       {
         "name": "inv_used",
@@ -12383,6 +12393,15 @@
         "currencyField": "bil_currency"
       },
       {
+        "name": "bil_noted",
+        "label": "On returns",
+        "type": "number",
+        "description": "Total of the returns for this bill, also what was left as credit.",
+        "formula": "sum(ret_amount, posted)",
+        "currencyField": "bil_currency",
+        "minimum": 0
+      },
+      {
         "name": "bil_used",
         "label": "Paid with credit",
         "type": "number",
@@ -16535,6 +16554,14 @@
         "optional": true
       },
       {
+        "name": "txr_reopened",
+        "label": "Opened again",
+        "type": "date",
+        "description": "Day a filed return was opened again.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "txr_reference",
         "label": "Confirmation number",
         "type": "string",
@@ -19956,6 +19983,15 @@
           "eqp_acc_fk": "dlv_acc_fk"
         },
         "optional": true
+      },
+      {
+        "name": "eqp_crd_fk",
+        "label": "Came back with",
+        "type": "integer",
+        "description": "Credit note that took it out of service.",
+        "ref": "credits",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "eqp_sold",
