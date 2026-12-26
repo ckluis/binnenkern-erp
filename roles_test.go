@@ -92,6 +92,10 @@ func TestRoleScreens(t *testing.T) {
 	pages["sales"] += " merge forecast territories campaigns"
 	pages["support"] += " merge"
 	pages["store"] += " price_lists prices import"
+	for _, token := range []string{"finance", "sales"} {
+		pages[token] += " recurring_invoices subscriptions plans subscription_usage recurring_charges recurring_steps"
+	}
+	pages["board"] += " recurring_invoices subscriptions plans recurring_steps"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	for token := range pages {
 		if token == "till" || token == "shop" {
@@ -103,9 +107,9 @@ func TestRoleScreens(t *testing.T) {
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
 		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
 		"people":  "leads quotes orders invoices bills purchases suppliers payments postings ledger income company banks stock works projects issues",
-		"sales":   "recurring_bills recurring_invoices schedules invoices bills payments purchases suppliers postings ledger income company today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
-		"ops":     "recurring_bills recurring_invoices schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet check_plans quality recall_notices asset_categories asset_register disposals deferrals",
-		"buyer":   "recurring_bills recurring_invoices schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes reservations projects time timesheet recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
+		"sales":   "recurring_bills schedules invoices bills payments purchases suppliers postings ledger income company today aging reminders banks tax_returns invoice_parts bill_parts terms tax_codes stock reorder transfers movements warehouses time timesheet inspections problems quality check_plans",
+		"ops":     "recurring_bills recurring_invoices plans subscriptions subscription_usage schedules email_templates leads outcomes quotes company invoices bills payments postings ledger income balance periods opportunities contacts forecast today aging reminders banks import tax_returns invoice_parts bill_parts terms tax_codes reorder projects time timesheet check_plans quality recall_notices asset_categories asset_register disposals deferrals",
+		"buyer":   "recurring_bills recurring_invoices plans subscriptions subscription_usage schedules quotes company orders invoices bills payments postings ledger income balance periods credits accounts opportunities aging reminders banks bank_lines tax_returns invoice_parts bill_parts terms tax_codes reservations projects time timesheet recalls recall_notices check_plans asset_categories locations asset_register disposals asset_jobs asset_plans deferrals asset_moves",
 		"finance": "leads outcomes opportunities contacts forecast today reorder timesheet recall_notices check_plans",
 		"plan":    "email opportunities contacts quotes orders products packings families options suppliers purchases payments postings ledger income company forecast today aging banks stock leads terms tax_codes lots inspections problems recalls quality scan",
 		"team":    "email opportunities contacts quotes orders invoices bills products packings families options suppliers purchases payments postings ledger income company forecast today aging banks stock leads schedules import terms tax_codes issues equipment lots inspections problems recalls quality scan",

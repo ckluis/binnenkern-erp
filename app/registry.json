@@ -7285,7 +7285,7 @@
         "name": "pln_term",
         "label": "Term",
         "type": "string",
-        "description": "How long one term lasts.",
+        "description": "How long one term lasts. Leave it empty when there is no fixed term.",
         "enum": [
           "Month",
           "Quarter",
@@ -7294,7 +7294,7 @@
           "Two years",
           "Three years"
         ],
-        "default": "Year"
+        "optional": true
       },
       {
         "name": "pln_notice",
@@ -7696,7 +7696,7 @@
         "name": "rin_term",
         "label": "Term",
         "type": "string",
-        "description": "How long one term lasts. A new one begins by itself.",
+        "description": "How long one term lasts. A new one begins by itself. Leave it empty when there is no fixed term.",
         "enum": [
           "Month",
           "Quarter",
@@ -7705,14 +7705,14 @@
           "Two years",
           "Three years"
         ],
-        "default": "Year",
-        "from": "rin_pln_fk.pln_term"
+        "from": "rin_pln_fk.pln_term",
+        "optional": true
       },
       {
         "name": "rin_renews",
         "label": "New term on",
         "type": "date",
-        "description": "First day of the next term. Leave it empty when there is no fixed term.",
+        "description": "First day of the next term. When it is empty, it follows from the first day to bill and the term.",
         "optional": true
       },
       {
@@ -7760,7 +7760,7 @@
         "name": "rin_rises",
         "label": "Prices rise on",
         "type": "date",
-        "description": "Invoices use the new prices for days from here. It moves on by a year each time.",
+        "description": "Invoices use the new prices for days from here. It moves on by a year each time. When it is empty, the first one is a year after the first day to bill.",
         "optional": true
       },
       {
