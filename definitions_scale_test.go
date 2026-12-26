@@ -2,6 +2,8 @@ package erp_test
 
 import (
 	"encoding/json"
+	"fmt"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -16,11 +18,16 @@ import (
 // TestDefinitionsAtScale changes the definitions of the database that TestScale
 // filled, and tells how long that takes and how much memory it needs at most.
 // BK_CHANGE names the change, so that each one can have a process of its own.
-// BK_STORE=1 stores it, and BK_ALL=1 looks at every record again.
+// BK_STORE=1 stores it, and BK_ALL=1 looks at every record again. The change
+// "save" makes none. It is a server on which people save until BK_UNTIL exists.
 func TestDefinitionsAtScale(t *testing.T) {
 	change := os.Getenv("BK_CHANGE")
 	if change == "" {
-		t.Skip("set BK_CHANGE to check, nothing, page, field, rule, formula or fill")
+		t.Skip("set BK_CHANGE to check, nothing, page, field, rule, formula, fill or save")
+	}
+	if change == "save" {
+		saveMeanwhile(t)
+		return
 	}
 	o := bk.Options{Dir: "app", CheckOnly: true, HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Trusted: change != "check", Whole: os.Getenv("BK_ALL") != ""}
 	o.WholeReads = func(route, who string) { t.Logf("reads %s: %s", route, who) }
@@ -127,4 +134,52 @@ func TestDefinitionsAtScale(t *testing.T) {
 	said, _ := json.Marshal(out)
 	tell(op)
 	t.Logf("%.300s", said)
+}
+
+// saveMeanwhile adds an order and changes an older one, again and again, and
+// tells how long somebody had to wait at most.
+func saveMeanwhile(t *testing.T) {
+	a := open(t, bk.Options{Dir: "app", HoldSchedules: true, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Trusted: true, Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}})
+	call := func(method, path, body string) (int, map[string]any) {
+		r := httptest.NewRequest(method, "http://localhost"+path, strings.NewReader(body))
+		r.Header.Set("Authorization", "Bearer admin")
+		if body != "" {
+			r.Header.Set("Content-Type", "application/json")
+		}
+		w := httptest.NewRecorder()
+		a.h.ServeHTTP(w, r)
+		var x map[string]any
+		json.Unmarshal(w.Body.Bytes(), &x)
+		return w.Code, x
+	}
+	saves, failed, most := 0, map[int]int{}, time.Duration(0)
+	var last string
+	made := 0.0
+	try := func(method, path, body string) map[string]any {
+		start := time.Now()
+		code, x := call(method, path, body)
+		most = max(most, time.Since(start))
+		if saves++; code != 200 {
+			failed[code]++
+			last = fmt.Sprint(x)
+		}
+		return x
+	}
+	for i := 0; ; i++ {
+		if _, e := os.Stat(os.Getenv("BK_UNTIL")); e == nil {
+			break
+		}
+		x := try("POST", "/api/orders", fmt.Sprintf(`{"sor_name":"Meanwhile %d","sor_acc_fk":4,"order_lines":[{"sol_prd_fk":1,"sol_quantity":%d}]}`, i, 1+i%7))
+		// The order before gets another number of its product.
+		if code, x := call("GET", fmt.Sprintf("/api/orders/%.0f", made), ""); code == 200 {
+			line := x["order_lines"].([]any)[0].(map[string]any)["sol_id"]
+			try("PATCH", fmt.Sprintf("/api/orders/%.0f", made), fmt.Sprintf(`{"sor_version":%v,"order_lines":[{"sol_id":%.0f,"sol_quantity":%d}]}`, x["sor_version"], line, 9+i%5))
+		}
+		made, _ = x["sor_id"].(float64)
+		time.Sleep(200 * time.Millisecond)
+	}
+	t.Logf("%d saves, the longest took %v, refused %v %.200s", saves, most.Round(time.Millisecond), failed, last)
+	if saves == 0 {
+		t.Fatal("nobody saved")
+	}
 }
