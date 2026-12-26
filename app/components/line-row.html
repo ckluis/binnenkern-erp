@@ -1,9 +1,9 @@
-{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency books) books}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
+{{$single := true}}{{if resource "warehouses"}}{{if gt (len (scope (rows "warehouses") "warehouses" "places")) 1}}{{$single = false}}{{end}}{{end}}{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency books) books}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
 <tr data-line {{if .spare}}data-spare{{end}}>
   <td class="grip"><button type="button" tabindex="-1" data-move-line aria-label="Drag to reorder"><span data-position></span></button>
     {{if $row}}{{$id := fieldname $route "id"}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{index $row $id}}">{{end}}</td>
   {{range (presentation $route).Columns}}{{$f := field .}}{{$value := ""}}{{if $row}}{{$value = index $row .}}{{else if and $f.Default (not $f.From) (not (or $f.Unit $f.IsMoney))}}{{$value = $f.Default}}{{end}}
-  {{if and (eq . "jln_foreign") (not $abroad)}}{{continue}}{{end}}{{if and (eq . "qul_lac_fk" "sol_lac_fk") (not (may "open" "ledger"))}}{{/* Products bring their account, and bookkeeping can change it. */}}{{continue}}{{end}}
+  {{if and (eq . "jln_foreign") (not $abroad)}}{{continue}}{{end}}{{if and (eq . "sol_whs_own_fk") $single}}{{continue}}{{end}}{{if and (eq . "qul_lac_fk" "sol_lac_fk") (not (may "open" "ledger"))}}{{/* Products bring their account, and bookkeeping can change it. */}}{{continue}}{{end}}
   {{if and $f.Own (not $f.Formula)}}{{template "line-own" (dict "route" $route "at" $at "f" $f "row" $row)}}
   {{else if or $f.Formula $f.Derived}}<td data-label="{{$f.Label}}" class="{{if or $f.Formula (eq $f.Type "number" "integer")}}num{{end}}"><output data-show="{{.}}">{{if $row}}{{exact . $value $row}}{{end}}</output></td>
   {{else if $f.None}}<td data-label="{{$f.Label}}" class="unit"><select name="{{lineName $route $at .}}" data-from="{{sourceOf $f}}" aria-label="{{$f.Label}}">{{range offers $route . $row}}<option value="{{if $row}}{{.id}}{{end}}" {{if .chosen}}selected{{end}}>{{.name}}</option>{{end}}</select></td>

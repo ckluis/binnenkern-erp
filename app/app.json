@@ -840,6 +840,15 @@
       "": "crt_name",
       "to_renew": "crt_until",
       "valid": "crt_until"
+    },
+    "levels": {
+      "": "lvl_whs_fk,lvl_prd_fk"
+    },
+    "arrivals": {
+      "": "-arv_id"
+    },
+    "splits": {
+      "": "-spl_id"
     }
   },
   "FeedbackWorkflows": {
@@ -1582,7 +1591,7 @@
           ]
         },
         {
-          "Field": "sor_picking",
+          "Field": "sor_waiting",
           "Op": "eq",
           "Values": [
             "0"
@@ -1727,6 +1736,51 @@
         {
           "Field": "sor_con_ordered_fk",
           "Op": "present"
+        }
+      ],
+      "relocatable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_picks",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "splittable": [
+        {
+          "Field": "sor_status",
+          "Op": "eq",
+          "Values": [
+            "Booked",
+            "Released"
+          ]
+        },
+        {
+          "Field": "sor_picks",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "sor_company",
+          "Op": "missing"
+        },
+        {
+          "Field": "sor_movable",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -3528,6 +3582,24 @@
             "false"
           ]
         }
+      ],
+      "to_fill": [
+        {
+          "Field": "whs_fill",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_buy": [
+        {
+          "Field": "whs_buy",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "bins": {
@@ -3614,6 +3686,68 @@
             "Received"
           ]
         }
+      ],
+      "arrived": [
+        {
+          "Field": "trf_status",
+          "Op": "eq",
+          "Values": [
+            "In transit"
+          ]
+        },
+        {
+          "Field": "trf_left",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "trf_received",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "gone": [
+        {
+          "Field": "trf_status",
+          "Op": "eq",
+          "Values": [
+            "In transit"
+          ]
+        },
+        {
+          "Field": "trf_left",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "trf_received",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "partly": [
+        {
+          "Field": "trf_status",
+          "Op": "eq",
+          "Values": [
+            "In transit"
+          ]
+        },
+        {
+          "Field": "trf_received",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "order_lines": {
@@ -3643,6 +3777,17 @@
             "Released",
             "Delivered",
             "Closed"
+          ]
+        }
+      ],
+      "off_list": [
+        {
+          "Field": "sol_pck_state",
+          "Op": "not",
+          "Values": [
+            "To pick",
+            "Picking",
+            "Picked"
           ]
         }
       ]
@@ -3692,6 +3837,15 @@
       "reorder": [
         {
           "Field": "sup_low",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "places_low": [
+        {
+          "Field": "sup_places",
           "Op": "not",
           "Values": [
             "0"
@@ -8957,6 +9111,16 @@
             "Picked"
           ]
         }
+      ],
+      "busy": [
+        {
+          "Field": "pkl_state",
+          "Op": "eq",
+          "Values": [
+            "To pick",
+            "Picking"
+          ]
+        }
       ]
     },
     "packages": {
@@ -10826,6 +10990,120 @@
           ]
         }
       ]
+    },
+    "levels": {
+      "low": [
+        {
+          "Field": "lvl_short",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_buy": [
+        {
+          "Field": "lvl_whs_from_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "lvl_made",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "lvl_short",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_move": [
+        {
+          "Field": "lvl_whs_from_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "lvl_short",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "transfer_lines": {
+      "coming": [
+        {
+          "Field": "tfl_state",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "In transit"
+          ]
+        }
+      ]
+    },
+    "arrivals": {
+      "received": [
+        {
+          "Field": "arv_kind",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "taken_back": [
+        {
+          "Field": "arv_kind",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        }
+      ],
+      "lost": [
+        {
+          "Field": "arv_kind",
+          "Op": "eq",
+          "Values": [
+            "Lost"
+          ]
+        }
+      ]
+    },
+    "arrival_lines": {
+      "received": [
+        {
+          "Field": "arl_kind",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "taken_back": [
+        {
+          "Field": "arl_kind",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        }
+      ],
+      "lost": [
+        {
+          "Field": "arl_kind",
+          "Op": "eq",
+          "Values": [
+            "Lost"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -12367,10 +12645,24 @@
         "change the warehouse of an order"
       ],
       "Tool": "act_move_order",
-      "Answer": "Open the order and choose Change warehouse.",
+      "Answer": "Open the order and choose Change warehouse. To let only a part leave from somewhere else, choose Split between warehouses.",
       "Link": "/orders?scope=booked",
       "Fields": [
         "sor_whs_fk"
+      ]
+    },
+    {
+      "Title": "Deliver one order from two warehouses",
+      "Terms": [
+        "split_order",
+        "split an order between warehouses",
+        "order from two warehouses"
+      ],
+      "Tool": "act_split_order",
+      "Answer": "Open the order and choose Split between warehouses. Pick the other warehouse and say how many leave from there. They get their own line at the same price. Each warehouse gets its own pick list, and you can ship each one as soon as it is ready. In a draft you can also choose where each line leaves from.",
+      "Link": "/orders?scope=released",
+      "Fields": [
+        "sol_whs_own_fk"
       ]
     },
     {
@@ -12406,13 +12698,15 @@
       "Title": "Receive a transfer",
       "Terms": [
         "receive_transfer",
-        "goods in transit arrived"
+        "goods in transit arrived",
+        "part of a transfer arrived"
       ],
       "Tool": "act_receive_transfer",
-      "Answer": "Open the transfer that is in transit and choose Receive.",
-      "Link": "/transfers?scope=transit",
+      "Answer": "Open the transfer that is in transit and choose Receive. Change the quantities when only a part arrived. The rest stays in transit until it arrives, goes back or is written off.",
+      "Link": "/transfers?scope=in_transit",
       "Fields": [
-        "trf_arrived"
+        "tfl_received",
+        "tfl_left"
       ]
     },
     {
@@ -12435,10 +12729,25 @@
         "transfer came back"
       ],
       "Tool": "act_return_transfer",
-      "Answer": "Open the transfer that is in transit and choose Take back. The goods return to the warehouse they left.",
-      "Link": "/transfers?scope=transit",
+      "Answer": "Open the transfer that is in transit and choose Take back. What has not arrived yet returns to the warehouse it left.",
+      "Link": "/transfers?scope=in_transit",
       "Fields": [
         "trf_status"
+      ]
+    },
+    {
+      "Title": "Write off what got lost on the way",
+      "Terms": [
+        "lose_transfer",
+        "lost in transit",
+        "damaged in transit"
+      ],
+      "Tool": "act_lose_transfer",
+      "Answer": "Open the transfer that is in transit and choose Write off. Say how many never arrived. Their value goes to Stock adjustments.",
+      "Link": "/transfers?scope=in_transit",
+      "Fields": [
+        "tfl_left",
+        "arv_cost"
       ]
     },
     {
@@ -12479,12 +12788,41 @@
         "order quantity"
       ],
       "Tool": "act_set_reorder",
-      "Answer": "Open the product and choose Reorder settings. Set the level, the order quantity, the supplier and the price.",
+      "Answer": "Open the product and choose Reorder settings. Set the level, the order quantity, the supplier and the price. A warehouse can have a level of its own: add it on the product, under Where it is.",
       "Link": "/products?scope=stocked",
       "Fields": [
         "prd_reorder",
         "prd_lot",
         "prd_sup_fk"
+      ]
+    },
+    {
+      "Title": "Fill up a warehouse from another one",
+      "Terms": [
+        "fill_warehouse",
+        "replenish a warehouse",
+        "stock up the depot"
+      ],
+      "Tool": "act_fill_warehouse",
+      "Answer": "Give a product a reorder level for the warehouse, and say which warehouse it comes from. When the stock there will drop below its level, open the warehouse and choose Fill it up. That drafts a transfer with everything it needs.",
+      "Link": "/reorder",
+      "Fields": [
+        "lvl_reorder",
+        "lvl_whs_from_fk"
+      ]
+    },
+    {
+      "Title": "Buy what one warehouse needs",
+      "Terms": [
+        "buy_warehouse",
+        "order for one warehouse"
+      ],
+      "Tool": "act_buy_warehouse",
+      "Answer": "Give a product a reorder level for the warehouse and leave Comes from empty. Open the warehouse and choose Order for it. Each supplier gets a purchase that is delivered there, and a colleague approves it.",
+      "Link": "/reorder",
+      "Fields": [
+        "lvl_reorder",
+        "lvl_suggest"
       ]
     },
     {
@@ -18685,7 +19023,7 @@
     },
     "pick_order": {
       "Label": "Pick",
-      "Description": "Make a pick list of what is in stock for this order, and keep those goods for it.",
+      "Description": "Make a pick list of what is in stock for this order, one for each warehouse it leaves from, and keep those goods for it.",
       "Resource": "orders",
       "Scope": "pickable",
       "Batch": true,
@@ -18693,34 +19031,6 @@
         "sor_picks": "This order has a pick list already.",
         "sor_to_pick": "Nothing on this order comes from stock.",
         "sor_answer": "Your other company cancelled its purchase. Close this order."
-      },
-      "Creates": {
-        "Create": "picks",
-        "Values": {
-          "pck_status": "To pick",
-          "pck_sor_fk": "$sor_id",
-          "pck_acc_fk": "$sor_acc_fk",
-          "pck_whs_fk": "$sor_whs_fk"
-        },
-        "Lines": [
-          {
-            "Into": "pick_lines",
-            "Each": "order_lines",
-            "Nonzero": "pkl_asked",
-            "Upto": [
-              "$sol_reserved",
-              "$sol_bin_fk.bin_free"
-            ],
-            "Per": "$sol_size",
-            "Values": {
-              "pkl_sol_fk": "$sol_id",
-              "pkl_prd_fk": "$sol_prd_fk",
-              "pkl_name": "$sol_name",
-              "pkl_asked": "$sol_to_pick",
-              "pkl_place": "$sol_bin_fk.bin_place"
-            }
-          }
-        ]
       }
     },
     "start_pick": {
@@ -18892,7 +19202,9 @@
               "dll_prd_fk": "$sol_prd_fk",
               "dll_name": "$sol_name",
               "dll_quantity": "$sol_next",
-              "dll_numbers": "$sol_numbers"
+              "dll_numbers": "$sol_numbers",
+              "dll_whs_fk": "$sol_whs_fk",
+              "dll_pck_fk": "$sol_pck_fk"
             },
             "Upto": [
               "$sol_reserved",
@@ -18906,7 +19218,7 @@
       "Scope": "deliverable",
       "Refusals": {
         "sor_answer": "Your other company cancelled its purchase. Close this order.",
-        "sor_picking": "Somebody is picking this order. Finish the pick list first."
+        "sor_waiting": "Somebody is picking this order. Finish the pick list first."
       },
       "Optional": [
         "dlv_carrier",
@@ -20148,9 +20460,9 @@
     },
     "move_order": {
       "Label": "Change warehouse",
-      "Description": "Deliver the rest of this order from another warehouse. What is reserved moves along, so it has to be free there.",
+      "Description": "Deliver the rest of this order from one other warehouse. What is reserved moves along, so it has to be free there.",
       "Resource": "orders",
-      "Scope": "movable",
+      "Scope": "relocatable",
       "Inputs": [
         "sor_whs_fk"
       ],
@@ -20162,6 +20474,64 @@
       },
       "Suggest": {
         "sor_whs_fk": "$sor_whs_fk"
+      },
+      "Refusals": {
+        "sor_picks": "Somebody has a pick list for this order. Cancel it first."
+      }
+    },
+    "split_order": {
+      "Label": "Split between warehouses",
+      "Description": "Let a part of this order leave from another warehouse. That part gets its own line, at the same price.",
+      "Resource": "orders",
+      "Scope": "splittable",
+      "Refusals": {
+        "sor_picks": "Somebody has a pick list for this order. Cancel it first.",
+        "sor_movable": "Everything is delivered or reserved. Release a reservation first."
+      },
+      "Inputs": [
+        "spl_whs_fk"
+      ],
+      "Choices": {
+        "spl_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "splits",
+        "Values": {
+          "spl_name": "$sor_name",
+          "spl_status": "Posted",
+          "spl_sor_fk": "$sor_id"
+        },
+        "Lines": [
+          {
+            "Into": "split_lines",
+            "Each": "order_lines",
+            "Inputs": [
+              "sll_quantity"
+            ],
+            "Nonzero": "sll_quantity",
+            "Less": [
+              "$sol_bin_fk.bin_free"
+            ],
+            "Upto": [
+              "$bin_free"
+            ],
+            "Per": "$sol_size",
+            "Beside": {
+              "bins": {
+                "bin_prd_fk": "$sol_prd_fk",
+                "bin_whs_fk": "$spl_whs_fk"
+              }
+            },
+            "Values": {
+              "sll_sol_fk": "$sol_id",
+              "sll_name": "$sol_name",
+              "sll_quantity": "$sol_movable"
+            }
+          }
+        ]
       }
     },
     "move_purchase": {
@@ -20204,19 +20574,44 @@
     },
     "receive_transfer": {
       "Label": "Receive",
-      "Description": "Put the goods into the second warehouse.",
+      "Description": "Put what arrived into the second warehouse, in full or in part. The rest stays in transit.",
       "Resource": "transfers",
       "Require": {
         "trf_status": "In transit"
       },
-      "Set": {
-        "trf_status": "Received"
-      },
       "Inputs": [
-        "trf_arrived"
+        "arv_date",
+        "arv_note"
       ],
-      "Suggest": {
-        "trf_arrived": "$today"
+      "Optional": [
+        "arv_note"
+      ],
+      "Creates": {
+        "Create": "arrivals",
+        "Values": {
+          "arv_name": "$trf_name",
+          "arv_status": "Posted",
+          "arv_trf_fk": "$trf_id",
+          "arv_kind": "Received",
+          "arv_whs_fk": "$trf_whs_to_fk"
+        },
+        "Lines": [
+          {
+            "Into": "arrival_lines",
+            "Each": "transfer_lines",
+            "Inputs": [
+              "arl_quantity",
+              "arl_numbers"
+            ],
+            "Nonzero": "arl_quantity",
+            "Values": {
+              "arl_tfl_fk": "$tfl_id",
+              "arl_name": "$tfl_name",
+              "arl_quantity": "$tfl_left",
+              "arl_numbers": null
+            }
+          }
+        ]
       },
       "Batch": true
     },
@@ -20239,13 +20634,86 @@
     },
     "return_transfer": {
       "Label": "Take back",
-      "Description": "Put goods in transit back into the warehouse they left.",
+      "Description": "Put what is still in transit back into the warehouse it left, in full or in part.",
       "Resource": "transfers",
       "Require": {
         "trf_status": "In transit"
       },
-      "Set": {
-        "trf_status": "Cancelled"
+      "Inputs": [
+        "arv_date",
+        "arv_note"
+      ],
+      "Optional": [
+        "arv_note"
+      ],
+      "Creates": {
+        "Create": "arrivals",
+        "Values": {
+          "arv_name": "$trf_name",
+          "arv_status": "Posted",
+          "arv_trf_fk": "$trf_id",
+          "arv_kind": "Taken back",
+          "arv_whs_fk": "$trf_whs_from_fk"
+        },
+        "Lines": [
+          {
+            "Into": "arrival_lines",
+            "Each": "transfer_lines",
+            "Inputs": [
+              "arl_quantity",
+              "arl_numbers"
+            ],
+            "Nonzero": "arl_quantity",
+            "Values": {
+              "arl_tfl_fk": "$tfl_id",
+              "arl_name": "$tfl_name",
+              "arl_quantity": "$tfl_left",
+              "arl_numbers": null
+            }
+          }
+        ]
+      }
+    },
+    "lose_transfer": {
+      "Label": "Write off",
+      "Description": "Record what got lost or broke on the way. Its value goes to Stock adjustments.",
+      "Resource": "transfers",
+      "Require": {
+        "trf_status": "In transit"
+      },
+      "Inputs": [
+        "arv_date",
+        "arv_note"
+      ],
+      "Optional": [
+        "arv_note"
+      ],
+      "Creates": {
+        "Create": "arrivals",
+        "Values": {
+          "arv_name": "$trf_name",
+          "arv_status": "Posted",
+          "arv_trf_fk": "$trf_id",
+          "arv_kind": "Lost",
+          "arv_whs_fk": 2
+        },
+        "Lines": [
+          {
+            "Into": "arrival_lines",
+            "Each": "transfer_lines",
+            "Inputs": [
+              "arl_quantity",
+              "arl_numbers"
+            ],
+            "Nonzero": "arl_quantity",
+            "Values": {
+              "arl_tfl_fk": "$tfl_id",
+              "arl_name": "$tfl_name",
+              "arl_quantity": "$tfl_left",
+              "arl_numbers": null
+            }
+          }
+        ]
       }
     },
     "cancel_transfer": {
@@ -20398,6 +20866,22 @@
         "prd_sup_fk": "$prd_sup_fk",
         "prd_cost": "$prd_cost"
       }
+    },
+    "fill_warehouse": {
+      "Label": "Fill it up",
+      "Description": "Draft a transfer from each warehouse that keeps this one stocked, with every product below its level here.",
+      "Resource": "warehouses",
+      "Scope": "to_fill",
+      "Refusal": "Nothing here is below its level.",
+      "Batch": true
+    },
+    "buy_warehouse": {
+      "Label": "Order for it",
+      "Description": "Request a purchase from each supplier of the products below their level here. They are delivered to this warehouse. A colleague approves them.",
+      "Resource": "warehouses",
+      "Scope": "to_buy",
+      "Refusal": "No supplier has to send anything here.",
+      "Batch": true
     },
     "contact_lead": {
       "Label": "Log contact",
@@ -25485,6 +25969,7 @@
       "Home": "home",
       "Shared": [
         "orders",
+        "splits",
         "purchases",
         "accounts",
         "products",
@@ -25507,7 +25992,9 @@
         "tax_codes",
         "warehouses",
         "bins",
+        "levels",
         "transfers",
+        "arrivals",
         "reservations",
         "email_templates",
         "equipment",
@@ -25550,12 +26037,15 @@
         "reserve_order",
         "unreserve_order",
         "move_order",
+        "split_order",
         "move_purchase",
         "send_transfer",
         "receive_transfer",
         "move_transfer",
         "return_transfer",
+        "lose_transfer",
         "cancel_transfer",
+        "fill_warehouse",
         "make_order",
         "date_order",
         "issue_materials",
@@ -25596,6 +26086,7 @@
         "movements",
         "transfers",
         "warehouses",
+        "levels",
         "reservations",
         "stock",
         "email",
@@ -25620,6 +26111,7 @@
         "orders",
         "transfers",
         "warehouses",
+        "levels",
         "problems",
         "asset_jobs"
       ],
@@ -25628,6 +26120,7 @@
         "picks",
         "transfers",
         "warehouses",
+        "levels",
         "lots",
         "problems"
       ],
@@ -25730,6 +26223,7 @@
       "Home": "home",
       "Shared": [
         "orders",
+        "splits",
         "invoices",
         "credits",
         "purchases",
@@ -25769,7 +26263,9 @@
         "bill_parts",
         "warehouses",
         "bins",
+        "levels",
         "transfers",
+        "arrivals",
         "reservations",
         "email_templates",
         "recurring_bills",
@@ -25993,6 +26489,7 @@
         "movements",
         "transfers",
         "warehouses",
+        "levels",
         "reservations",
         "stock",
         "email",
@@ -26169,6 +26666,9 @@
         "tax_codes",
         "warehouses",
         "bins",
+        "transfers",
+        "arrivals",
+        "levels",
         "movements",
         "email_templates",
         "works",
@@ -26204,6 +26704,8 @@
         "return_receipt",
         "order_stock",
         "set_reorder",
+        "buy_warehouse",
+        "fill_warehouse",
         "move_purchase",
         "buy_planned",
         "date_purchase",
@@ -26253,7 +26755,9 @@
         "create",
         "import",
         "movements",
+        "transfers",
         "warehouses",
+        "levels",
         "stock",
         "reorder",
         "email",
@@ -26280,6 +26784,7 @@
       "Create": [
         "purchases",
         "suppliers",
+        "levels",
         "email_templates",
         "problems",
         "works",
@@ -26290,6 +26795,7 @@
       "Edit": [
         "purchases",
         "suppliers",
+        "levels",
         "email_templates",
         "problems",
         "works",
@@ -26326,6 +26832,7 @@
       "Shared": [
         "quotes",
         "orders",
+        "splits",
         "accounts",
         "opportunities",
         "products",
@@ -26387,6 +26894,7 @@
         "reserve_order",
         "unreserve_order",
         "move_order",
+        "split_order",
         "win_deal",
         "move_deal",
         "lose_deal",
@@ -27175,6 +27683,7 @@
         "disassemblies",
         "warehouses",
         "bins",
+        "levels",
         "movements",
         "reservations",
         "products",
@@ -28485,12 +28994,14 @@
         "tax_codes",
         "warehouses",
         "bins",
+        "levels",
         "lots",
         "email_templates",
         "shifts",
         "cash_moves",
         "movements",
         "transfers",
+        "arrivals",
         "counts",
         "suppliers",
         "promotions",
@@ -28541,7 +29052,9 @@
         "count_stock",
         "send_transfer",
         "receive_transfer",
+        "return_transfer",
         "cancel_transfer",
+        "fill_warehouse",
         "set_place"
       ],
       "Reports": [
@@ -28569,6 +29082,7 @@
         "movements",
         "transfers",
         "warehouses",
+        "levels",
         "lots",
         "search",
         "inbox",
@@ -28742,7 +29256,7 @@
               "mov_out": "$dll_taken",
               "mov_used": "$dll_cost",
               "mov_dlv_fk": "$new.deliveries",
-              "mov_whs_fk": "$new.deliveries.dlv_whs_from_fk",
+              "mov_whs_fk": "$dll_whs_fk",
               "mov_numbers": "$dll_numbers"
             }
           }
@@ -28858,10 +29372,21 @@
           }
         },
         {
+          "Of": "$dll_pck_fk",
+          "Each": "delivery_lines",
+          "When": "picked",
+          "Set": {
+            "pck_status": "Shipped",
+            "pck_dlv_fk": "$new.deliveries"
+          }
+        },
+        {
           "Of": "order_lines",
           "Each": "order_lines",
+          "When": "off_list",
           "Set": {
-            "sol_numbers": null
+            "sol_numbers": null,
+            "sol_pck_fk": null
           }
         },
         {
@@ -29342,7 +29867,7 @@
               "mov_in": "$crl_taken",
               "mov_added": "$crl_cost",
               "mov_crd_fk": "$new.credits",
-              "mov_whs_fk": "$inv_dlv_fk.dlv_whs_from_fk",
+              "mov_whs_fk": "$crl_dll_fk.dll_whs_fk",
               "mov_numbers": "$crl_numbers"
             }
           }
@@ -30826,35 +31351,52 @@
         {
           "Create": {
             "Create": "movements",
-            "Each": "transfer_lines",
-            "If": "$tfl_units",
+            "Each": "arrival_lines",
+            "If": "$arl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
-              "mov_prd_fk": "$tfl_prd_fk",
+              "mov_prd_fk": "$arl_prd_fk",
               "mov_whs_fk": 2,
-              "mov_date": "$trf_arrived",
-              "mov_out": "$tfl_units",
+              "mov_date": "$new.arrivals.arv_date",
+              "mov_out": "$arl_units",
               "mov_trf_fk": "$trf_id",
-              "mov_numbers": "$tfl_numbers"
+              "mov_numbers": "$arl_numbers"
             }
           }
         },
         {
           "Create": {
             "Create": "movements",
-            "Each": "transfer_lines",
-            "If": "$tfl_units",
+            "Each": "arrival_lines",
+            "If": "$arl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
-              "mov_prd_fk": "$tfl_prd_fk",
+              "mov_prd_fk": "$arl_prd_fk",
               "mov_whs_fk": "$trf_whs_to_fk",
-              "mov_date": "$trf_arrived",
-              "mov_in": "$tfl_units",
+              "mov_date": "$new.arrivals.arv_date",
+              "mov_in": "$arl_units",
               "mov_trf_fk": "$trf_id",
-              "mov_numbers": "$tfl_numbers"
+              "mov_numbers": "$arl_numbers"
             }
+          }
+        },
+        {
+          "Set": {
+            "trf_arrived": "$new.arrivals.arv_date"
+          }
+        },
+        {
+          "When": "arrived",
+          "Set": {
+            "trf_status": "Received"
+          }
+        },
+        {
+          "When": "gone",
+          "Set": {
+            "trf_status": "Cancelled"
           }
         }
       ]
@@ -30911,35 +31453,194 @@
         {
           "Create": {
             "Create": "movements",
-            "Each": "transfer_lines",
-            "If": "$tfl_units",
+            "Each": "arrival_lines",
+            "If": "$arl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
-              "mov_prd_fk": "$tfl_prd_fk",
+              "mov_prd_fk": "$arl_prd_fk",
               "mov_whs_fk": 2,
-              "mov_date": "$today",
-              "mov_out": "$tfl_units",
+              "mov_date": "$new.arrivals.arv_date",
+              "mov_out": "$arl_units",
               "mov_trf_fk": "$trf_id",
-              "mov_numbers": "$tfl_numbers"
+              "mov_numbers": "$arl_numbers"
             }
           }
         },
         {
           "Create": {
             "Create": "movements",
-            "Each": "transfer_lines",
-            "If": "$tfl_units",
+            "Each": "arrival_lines",
+            "If": "$arl_units",
             "Values": {
               "mov_name": "$trf_name",
               "mov_status": "Posted",
-              "mov_prd_fk": "$tfl_prd_fk",
+              "mov_prd_fk": "$arl_prd_fk",
               "mov_whs_fk": "$trf_whs_from_fk",
-              "mov_date": "$today",
-              "mov_in": "$tfl_units",
+              "mov_date": "$new.arrivals.arv_date",
+              "mov_in": "$arl_units",
               "mov_trf_fk": "$trf_id",
-              "mov_numbers": "$tfl_numbers"
+              "mov_numbers": "$arl_numbers"
             }
+          }
+        },
+        {
+          "When": "arrived",
+          "Set": {
+            "trf_status": "Received"
+          }
+        },
+        {
+          "When": "gone",
+          "Set": {
+            "trf_status": "Cancelled"
+          }
+        }
+      ]
+    },
+    "lose_transfer_documents": {
+      "Resource": "transfers",
+      "On": "lose_transfer",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "arrival_lines",
+            "If": "$arl_units",
+            "Values": {
+              "mov_name": "$trf_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$arl_prd_fk",
+              "mov_whs_fk": 2,
+              "mov_date": "$new.arrivals.arv_date",
+              "mov_out": "$arl_units",
+              "mov_trf_fk": "$trf_id",
+              "mov_numbers": "$arl_numbers",
+              "mov_used": "$arl_cost"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.arrivals.arv_cost",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.arrivals.arv_date",
+              "jrn_name": "$trf_name"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$new.arrivals.arv_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.arrivals.arv_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "arrived",
+          "Set": {
+            "trf_status": "Received"
+          }
+        },
+        {
+          "When": "gone",
+          "Set": {
+            "trf_status": "Cancelled"
+          }
+        }
+      ]
+    },
+    "fill_warehouse_transfers": {
+      "Resource": "warehouses",
+      "On": "fill_warehouse",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "transfers",
+            "Each": "warehouses",
+            "Scope": "places",
+            "Filled": true,
+            "Nothing": "The warehouses that fill this one up have nothing free.",
+            "Values": {
+              "trf_name": "Fill up",
+              "trf_whs_from_fk": "$whs_id",
+              "trf_whs_to_fk": "$this.whs_id"
+            },
+            "Lines": [
+              {
+                "Into": "transfer_lines",
+                "Each": "levels",
+                "Link": "lvl_whs_fk",
+                "Scope": "to_move",
+                "Match": {
+                  "lvl_whs_from_fk": "$trf_whs_from_fk"
+                },
+                "Upto": [
+                  "$lvl_bin_from_fk.bin_free"
+                ],
+                "Nonzero": "tfl_quantity",
+                "Values": {
+                  "tfl_prd_fk": "$lvl_prd_fk",
+                  "tfl_name": "$lvl_prd_fk.prd_name",
+                  "tfl_quantity": "$lvl_suggest"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "buy_warehouse_purchases": {
+      "Resource": "warehouses",
+      "On": "buy_warehouse",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "purchases",
+            "Each": "suppliers",
+            "Scope": "places_low",
+            "Filled": true,
+            "Nothing": "The products that are low here have no supplier yet. Choose one in their reorder settings.",
+            "Values": {
+              "pur_name": "Restock",
+              "pur_status": "Requested",
+              "pur_sup_fk": "$sup_id",
+              "pur_whs_fk": "$this.whs_id"
+            },
+            "Lines": [
+              {
+                "Into": "purchase_lines",
+                "Each": "levels",
+                "Link": "lvl_whs_fk",
+                "Scope": "to_buy",
+                "Match": {
+                  "lvl_sup_fk": "$pur_sup_fk"
+                },
+                "Nonzero": "pul_quantity",
+                "Values": {
+                  "pul_prd_fk": "$lvl_prd_fk",
+                  "pul_name": "$lvl_prd_fk.prd_name",
+                  "pul_quantity": "$lvl_packs",
+                  "pul_price": "$lvl_prd_fk.prd_quote",
+                  "pul_txc_fk": "$lvl_prd_fk.prd_txc_buy_fk",
+                  "pul_lac_fk": "$lvl_prd_fk.prd_lac_buy_fk",
+                  "pul_pun_fk": "$lvl_prd_fk.prd_pun_buy_fk"
+                }
+              }
+            ]
           }
         }
       ]
@@ -30969,6 +31670,61 @@
               }
             ],
             "Filled": true
+          }
+        }
+      ]
+    },
+    "move_order_lines": {
+      "Resource": "orders",
+      "On": "move_order",
+      "Steps": [
+        {
+          "Of": "order_lines",
+          "Each": "order_lines",
+          "Set": {
+            "sol_whs_own_fk": null
+          }
+        }
+      ]
+    },
+    "split_order_lines": {
+      "Resource": "orders",
+      "On": "split_order",
+      "Steps": [
+        {
+          "Of": "$sll_sol_fk",
+          "Each": "split_lines",
+          "If": "$sll_whole",
+          "Set": {
+            "sol_whs_own_fk": "$sll_whs_fk"
+          }
+        },
+        {
+          "Of": "$sll_sol_fk",
+          "Each": "split_lines",
+          "Set": {
+            "sol_quantity": "$sll_rest"
+          }
+        },
+        {
+          "Add": {
+            "Into": "order_lines",
+            "Each": "split_lines",
+            "Nonzero": "sol_quantity",
+            "Values": {
+              "sol_prd_fk": "$sll_sol_fk.sol_prd_fk",
+              "sol_name": "$sll_sol_fk.sol_name",
+              "sol_pun_fk": "$sll_sol_fk.sol_pun_fk",
+              "sol_price": "$sll_sol_fk.sol_price",
+              "sol_discount": "$sll_sol_fk.sol_discount",
+              "sol_rate": "$sll_sol_fk.sol_rate",
+              "sol_txc_fk": "$sll_sol_fk.sol_txc_fk",
+              "sol_lac_fk": "$sll_sol_fk.sol_lac_fk",
+              "sol_prm_fk": "$sll_sol_fk.sol_prm_fk",
+              "sol_deal": "$sll_sol_fk.sol_deal",
+              "sol_quantity": "$sll_part",
+              "sol_whs_own_fk": "$sll_whs_fk"
+            }
           }
         }
       ]
@@ -31030,10 +31786,27 @@
           }
         },
         {
+          "Of": "$sol_pck_fk",
+          "Each": "order_lines",
+          "When": "open",
+          "Set": {
+            "pck_status": "Cancelled"
+          }
+        },
+        {
           "Of": "$sor_pck_fk",
           "When": "open",
           "Set": {
             "pck_status": "Cancelled"
+          }
+        },
+        {
+          "Of": "order_lines",
+          "Each": "order_lines",
+          "When": "off_list",
+          "Set": {
+            "sol_numbers": null,
+            "sol_pck_fk": null
           }
         },
         {
@@ -31221,7 +31994,8 @@
               "wor_quantity": "$sol_to_make",
               "wor_sol_fk": "$sol_id",
               "wor_sor_fk": "$sor_id",
-              "wor_due": "$sor_due"
+              "wor_due": "$sor_due",
+              "wor_whs_fk": "$sol_whs_fk"
             }
           }
         }
@@ -32131,7 +32905,7 @@
               "ins_prd_fk": "$sol_prd_fk",
               "ins_cpl_fk": "$sol_cpl_fk",
               "ins_quantity": "$sol_to_check",
-              "ins_whs_fk": "$sor_whs_fk",
+              "ins_whs_fk": "$sol_whs_fk",
               "ins_sol_fk": "$sol_id",
               "ins_sor_fk": "$sor_id"
             }
@@ -32154,7 +32928,7 @@
               "ins_prd_fk": "$sol_prd_fk",
               "ins_cpl_fk": "$sol_cpl_fk",
               "ins_quantity": "$sol_to_check",
-              "ins_whs_fk": "$sor_whs_fk",
+              "ins_whs_fk": "$sol_whs_fk",
               "ins_sol_fk": "$sol_id",
               "ins_sor_fk": "$sor_id"
             }
@@ -34900,6 +35674,45 @@
       "Steps": [
         {
           "Create": {
+            "Create": "picks",
+            "Each": "warehouses",
+            "Scope": "places",
+            "Filled": true,
+            "Nothing": "Nothing of this order is in stock where it leaves from.",
+            "Values": {
+              "pck_status": "To pick",
+              "pck_sor_fk": "$sor_id",
+              "pck_acc_fk": "$sor_acc_fk",
+              "pck_whs_fk": "$whs_id"
+            },
+            "Lines": [
+              {
+                "Into": "pick_lines",
+                "Each": "order_lines",
+                "Nonzero": "pkl_asked",
+                "Upto": [
+                  "$sol_reserved",
+                  "$sol_bin_fk.bin_free"
+                ],
+                "Per": "$sol_size",
+                "Values": {
+                  "pkl_sol_fk": "$sol_id",
+                  "pkl_prd_fk": "$sol_prd_fk",
+                  "pkl_name": "$sol_name",
+                  "pkl_asked": "$sol_to_pick",
+                  "pkl_place": "$sol_bin_fk.bin_place"
+                },
+                "Link": "sol_sor_fk",
+                "Match": {
+                  "sol_whs_fk": "$pck_whs_fk"
+                },
+                "Marks": "sol_pck_fk"
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
             "Create": "reservations",
             "Filled": true,
             "Values": {
@@ -34922,11 +35735,6 @@
                 }
               }
             ]
-          }
-        },
-        {
-          "Set": {
-            "sor_pck_fk": "$new.picks"
           }
         }
       ]
@@ -34952,7 +35760,8 @@
           "Of": "$pkl_sol_fk",
           "Each": "pick_lines",
           "Set": {
-            "sol_numbers": null
+            "sol_numbers": null,
+            "sol_pck_fk": null
           }
         },
         {
@@ -35843,6 +36652,12 @@
       "expect": "available",
       "tool": "act_move_order"
     },
+    "split_order": {
+      "question": "Deliver one order from two warehouses",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_split_order"
+    },
     "move_purchase": {
       "question": "Receive in another warehouse",
       "role": "fulfillment",
@@ -35873,6 +36688,12 @@
       "expect": "available",
       "tool": "act_return_transfer"
     },
+    "lose_transfer": {
+      "question": "Write off what got lost on the way",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_lose_transfer"
+    },
     "cancel_transfer": {
       "question": "Cancel a draft transfer",
       "role": "fulfillment",
@@ -35890,6 +36711,18 @@
       "role": "buyer",
       "expect": "available",
       "tool": "act_set_reorder"
+    },
+    "fill_warehouse": {
+      "question": "Fill up a warehouse from another one",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_fill_warehouse"
+    },
+    "buy_warehouse": {
+      "question": "Buy what one warehouse needs",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_buy_warehouse"
     },
     "report_stock_on": {
       "question": "Stock on a date",
@@ -38022,6 +38855,7 @@
         "inspect_order",
         "start_order_project",
         "date_order",
+        "split_order",
         "move_order",
         "unreserve_order",
         "reopen_order",
@@ -38311,6 +39145,7 @@
         "sol_name",
         "sol_quantity",
         "sol_pun_fk",
+        "sol_whs_own_fk",
         "sol_price",
         "sol_discount",
         "sol_txc_fk",
@@ -38396,6 +39231,7 @@
     "delivery_lines": {
       "Columns": [
         "dll_name",
+        "dll_whs_fk",
         "dll_quantity",
         "dll_taken",
         "dll_average",
@@ -38954,6 +39790,14 @@
       "Inline": [
         "whs_name",
         "whs_address"
+      ],
+      "Actions": [
+        "fill_warehouse",
+        "buy_warehouse"
+      ],
+      "Views": [
+        "to_fill",
+        "to_buy"
       ]
     },
     "bins": {
@@ -38987,12 +39831,14 @@
         "trf_status",
         "trf_whs_from_fk",
         "trf_whs_to_fk",
-        "trf_quantity"
+        "trf_quantity",
+        "trf_left"
       ],
       "Actions": [
         "send_transfer",
         "receive_transfer",
         "return_transfer",
+        "lose_transfer",
         "move_transfer",
         "cancel_transfer"
       ]
@@ -42690,6 +43536,64 @@
         "withdraw_certificate",
         "restore_certificate"
       ]
+    },
+    "levels": {
+      "Named": "{lvl_prd_fk} in {lvl_whs_fk}",
+      "Views": [
+        "low",
+        "to_move",
+        "to_buy"
+      ],
+      "List": [
+        "lvl_prd_fk",
+        "lvl_whs_fk",
+        "lvl_have",
+        "lvl_reorder",
+        "lvl_lot",
+        "lvl_whs_from_fk",
+        "lvl_suggest"
+      ],
+      "Inline": [
+        "lvl_reorder",
+        "lvl_lot",
+        "lvl_whs_from_fk"
+      ]
+    },
+    "arrivals": {
+      "Title": "arv_name",
+      "State": "arv_kind",
+      "List": [
+        "arv_date",
+        "arv_name",
+        "arv_kind",
+        "arv_trf_fk",
+        "arv_whs_fk",
+        "arv_quantity"
+      ]
+    },
+    "arrival_lines": {
+      "Title": "arl_name",
+      "Columns": [
+        "arl_name",
+        "arl_quantity",
+        "arl_numbers"
+      ]
+    },
+    "splits": {
+      "Title": "spl_name",
+      "List": [
+        "spl_date",
+        "spl_name",
+        "spl_sor_fk",
+        "spl_whs_fk"
+      ]
+    },
+    "split_lines": {
+      "Title": "sll_name",
+      "Columns": [
+        "sll_name",
+        "sll_quantity"
+      ]
     }
   },
   "Quality": {
@@ -43223,11 +44127,14 @@
         "In transit": "send_transfer",
         "Received": [
           "receive_transfer",
-          "move_transfer"
+          "move_transfer",
+          "return_transfer",
+          "lose_transfer"
         ],
         "Cancelled": [
           "cancel_transfer",
-          "return_transfer"
+          "return_transfer",
+          "lose_transfer"
         ]
       },
       "ActionOnly": true,
@@ -45497,6 +46404,18 @@
       "Parent": "booking_pages",
       "Link": "bkh_bkp_fk",
       "Position": "bkh_position"
+    },
+    "arrival_lines": {
+      "Parent": "arrivals",
+      "Link": "arl_arv_fk",
+      "Position": "arl_position",
+      "Minimum": 1
+    },
+    "split_lines": {
+      "Parent": "splits",
+      "Link": "sll_spl_fk",
+      "Position": "sll_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -48107,6 +49026,44 @@
         ]
       }
     },
+    "levels": {
+      "Label": "Import reorder levels",
+      "Fields": [
+        "lvl_prd_fk",
+        "lvl_whs_fk",
+        "lvl_reorder",
+        "lvl_lot",
+        "lvl_whs_from_fk"
+      ],
+      "Key": [
+        "lvl_prd_fk",
+        "lvl_whs_fk"
+      ],
+      "Names": {
+        "lvl_prd_fk": [
+          "Item",
+          "Article",
+          "SKU"
+        ],
+        "lvl_whs_fk": [
+          "Location",
+          "Depot"
+        ],
+        "lvl_reorder": [
+          "Minimum",
+          "Minimum stock",
+          "Reorder point"
+        ],
+        "lvl_lot": [
+          "Order quantity",
+          "Reorder quantity"
+        ],
+        "lvl_whs_from_fk": [
+          "Source",
+          "Replenish from"
+        ]
+      }
+    },
     "certificates": {
       "Label": "Import certificates",
       "Fields": [
@@ -48633,6 +49590,21 @@
         "Detail": "trf_whs_to_fk"
       },
       {
+        "Name": "warehouses_to_fill",
+        "Label": "Warehouses to fill up",
+        "Resource": "warehouses",
+        "Scope": "to_fill",
+        "Actions": [
+          "fill_warehouse"
+        ],
+        "Detail": "whs_fill",
+        "Roles": [
+          "fulfillment",
+          "store_manager",
+          "admin"
+        ]
+      },
+      {
         "Name": "work_running",
         "Label": "Work that is running",
         "Resource": "work_times",
@@ -48870,6 +49842,21 @@
           "order_stock"
         ],
         "Detail": "sup_category",
+        "Link": "/reorder",
+        "Roles": [
+          "buyer",
+          "admin"
+        ]
+      },
+      {
+        "Name": "warehouses_to_buy",
+        "Label": "Warehouses that need a purchase",
+        "Resource": "warehouses",
+        "Scope": "to_buy",
+        "Actions": [
+          "buy_warehouse"
+        ],
+        "Detail": "whs_buy",
         "Link": "/reorder",
         "Roles": [
           "buyer",
@@ -49863,6 +50850,12 @@
         "Alert": true
       },
       {
+        "Label": "Below the level of a warehouse",
+        "Resource": "levels",
+        "Scope": "low",
+        "Alert": true
+      },
+      {
         "Label": "Batches that expire in 30 days",
         "Resource": "lots",
         "Scope": "expiring",
@@ -49887,6 +50880,12 @@
         "Resource": "products",
         "Scope": "low",
         "Sum": "prd_outlay",
+        "Alert": true
+      },
+      {
+        "Label": "Below the level of a warehouse",
+        "Resource": "levels",
+        "Scope": "low",
         "Alert": true
       },
       {
@@ -50173,6 +51172,12 @@
       {
         "Label": "Below reorder level",
         "Resource": "products",
+        "Scope": "low",
+        "Alert": true
+      },
+      {
+        "Label": "Below the level of a warehouse",
+        "Resource": "levels",
         "Scope": "low",
         "Alert": true
       },
@@ -51985,7 +52990,7 @@
       "Structure": "materials",
       "Scope": "stocked",
       "Stock": "prd_usable",
-      "Least": "prd_reorder",
+      "Least": "prd_least",
       "Lot": "prd_lot",
       "Days": "prd_days",
       "Made": "prd_made",

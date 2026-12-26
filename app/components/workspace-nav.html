@@ -142,6 +142,7 @@
 {{if may "open" "landed_costs"}}<a href="/landed_costs">{{template "icon-plane"}}Freight &amp; duty<b data-region="freight" title="Not added to goods yet">{{with tally "landed_costs" "draft"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "returns"}}<a href="/returns">{{template "icon-credit"}}Supplier returns<b data-region="supplier-refunds" title="Refunds to receive">{{with tally "returns" "to_receive"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "warehouses"}}<a href="/warehouses">{{template "icon-home"}}Warehouses</a>{{end}}
+{{if may "open" "levels"}}<a href="/levels">{{template "icon-reports"}}Levels per warehouse<b data-region="levels" title="Below the level of a warehouse">{{with tally "levels" "low"}}{{.}}{{end}}</b></a>{{end}}
 {{template "own-links" (menuLists "Stock")}}
 {{if or (menuLists "Assets") (may "open" "assets") (may "open" "asset_jobs")}}<h5>Assets</h5>{{end}}
 {{if may "open" "assets"}}<a href="/assets?scope=in_use">{{template "icon-asset"}}Assets{{if may "open" "asset_register"}}<b data-region="assets-new" title="To put in use">{{with tally "assets" "draft"}}{{.}}{{end}}</b>{{end}}</a>{{end}}

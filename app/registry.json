@@ -3044,12 +3044,36 @@
         "formula": "prd_usable + prd_coming - prd_needed"
       },
       {
+        "name": "prd_spread",
+        "label": "Levels of all warehouses",
+        "type": "number",
+        "description": "Reorder levels of the separate warehouses together.",
+        "formula": "sum(lvl_reorder)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_least",
+        "label": "Least to have",
+        "type": "number",
+        "description": "The reorder level of the product, or those of its warehouses together when they are higher.",
+        "formula": "max(prd_reorder, prd_spread)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_filling",
+        "label": "To buy for warehouses",
+        "type": "number",
+        "description": "Units that single warehouses need from the supplier.",
+        "formula": "sum(lvl_suggest, to_buy)",
+        "minimum": 0
+      },
+      {
         "name": "prd_short",
         "label": "Below reorder level",
         "type": "number",
         "description": "Units missing to reach the reorder level, after open orders and purchases.",
         "minimum": 0,
-        "formula": "max(prd_reorder - prd_projected, 0) * prd_stocked"
+        "formula": "max(prd_reorder + (prd_least - prd_reorder) * prd_made - prd_projected - prd_filling, 0) * prd_stocked"
       },
       {
         "name": "prd_low",
@@ -3265,6 +3289,14 @@
         "type": "integer",
         "description": "Products of this supplier that are below their reorder level.",
         "formula": "sum(prd_low)",
+        "minimum": 0
+      },
+      {
+        "name": "sup_places",
+        "label": "Products single warehouses need",
+        "type": "integer",
+        "description": "Products of this supplier that are below the level of a warehouse.",
+        "formula": "sum(lvl_low, to_buy)",
         "minimum": 0
       }
     ]
@@ -4176,6 +4208,22 @@
         "description": "Yes for the one place that holds goods between two warehouses. Orders, purchases and counts cannot use it.",
         "default": false,
         "derived": true
+      },
+      {
+        "name": "whs_fill",
+        "label": "Products to fill up",
+        "type": "integer",
+        "description": "Products below their level here that another warehouse has to send.",
+        "formula": "sum(lvl_low, to_move)",
+        "minimum": 0
+      },
+      {
+        "name": "whs_buy",
+        "label": "Products to buy",
+        "type": "integer",
+        "description": "Products below their level here that a supplier has to send.",
+        "formula": "sum(lvl_low, to_buy)",
+        "minimum": 0
       }
     ]
   },
@@ -4273,6 +4321,187 @@
         "type": "number",
         "description": "Neither reserved nor on hold.",
         "formula": "max(bin_onhand - bin_reserved - bin_held, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "bin_needed",
+        "label": "Needed",
+        "type": "number",
+        "description": "Units that open orders and work orders still take from here.",
+        "formula": "sum(sol_due, needed) + sum(wom_remaining, needed)",
+        "minimum": 0
+      },
+      {
+        "name": "bin_coming",
+        "label": "On the way",
+        "type": "number",
+        "description": "Units that open purchases, work orders and transfers still bring here.",
+        "formula": "sum(pul_due, coming) + sum(wor_remaining, coming) + sum(tfl_due, coming)",
+        "minimum": 0
+      },
+      {
+        "name": "bin_projected",
+        "label": "Will have",
+        "type": "number",
+        "description": "Usable stock here once everything on the way has arrived and every open order is done.",
+        "formula": "bin_onhand - bin_blocked + bin_coming - bin_needed"
+      }
+    ]
+  },
+  {
+    "route": "levels",
+    "table": "reorder_level_lvl",
+    "fields": [
+      {
+        "name": "lvl_id",
+        "label": "Record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lvl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lvl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product this level is for.",
+        "fits": "stocked"
+      },
+      {
+        "name": "lvl_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Warehouse that keeps it.",
+        "fits": "places",
+        "within": [
+          "lvl_prd_fk"
+        ]
+      },
+      {
+        "name": "lvl_reorder",
+        "label": "Reorder level",
+        "type": "number",
+        "description": "Fill up when the stock here will drop below this.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "lvl_lot",
+        "label": "Fill up by",
+        "type": "number",
+        "description": "Smallest quantity worth moving or buying at once. Leave it at 0 to fill up to the level.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "lvl_whs_from_fk",
+        "label": "Comes from",
+        "type": "integer",
+        "description": "Warehouse that fills this one up. Leave it empty to buy from the supplier.",
+        "fits": "places",
+        "differs": "lvl_whs_fk",
+        "optional": true
+      },
+      {
+        "name": "lvl_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product here.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "lvl_prd_fk",
+            "bin_whs_fk": "lvl_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_bin_from_fk",
+        "label": "Stock record it comes from",
+        "type": "integer",
+        "description": "Stock of this product in the warehouse that fills this one up.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "lvl_prd_fk",
+            "bin_whs_fk": "lvl_whs_from_fk"
+          },
+          "always": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_sup_fk",
+        "label": "Usual supplier",
+        "type": "integer",
+        "description": "Supplier of the product.",
+        "follows": "lvl_prd_fk.prd_sup_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_made",
+        "label": "Made here",
+        "type": "boolean",
+        "description": "Whether you make this product yourself.",
+        "follows": "lvl_prd_fk.prd_made",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_pack",
+        "label": "Units in the pack you buy",
+        "type": "number",
+        "description": "Pieces in the unit you usually buy.",
+        "follows": "lvl_prd_fk.prd_pack",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_have",
+        "label": "Will have",
+        "type": "number",
+        "description": "Usable stock here once everything on the way has arrived and every open order is done.",
+        "follows": "lvl_bin_fk.bin_projected",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lvl_short",
+        "label": "Short",
+        "type": "number",
+        "description": "Units missing to reach the level.",
+        "formula": "max(lvl_reorder - lvl_have, 0)",
+        "minimum": 0
+      },
+      {
+        "name": "lvl_low",
+        "label": "Below its level",
+        "type": "integer",
+        "description": "1 when this warehouse needs more of the product.",
+        "formula": "ratio(lvl_short, lvl_short)",
+        "minimum": 0
+      },
+      {
+        "name": "lvl_suggest",
+        "label": "Fill up with",
+        "type": "number",
+        "description": "Units to move or buy.",
+        "formula": "max(lvl_short, lvl_lot * lvl_low)",
+        "minimum": 0
+      },
+      {
+        "name": "lvl_packs",
+        "label": "Packs to buy",
+        "type": "number",
+        "description": "The same in the unit you usually buy.",
+        "formula": "up(ratio(lvl_suggest, lvl_pack)) + lvl_suggest * (1 - given(lvl_pack))",
         "minimum": 0
       }
     ]
@@ -4687,6 +4916,22 @@
         "minimum": 0
       },
       {
+        "name": "sor_picked",
+        "label": "Picked and not shipped",
+        "type": "number",
+        "description": "Units on finished pick lists.",
+        "formula": "sum(pck_picked, picked)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_waiting",
+        "label": "Only being picked",
+        "type": "number",
+        "description": "Units being picked while nothing is ready yet.",
+        "formula": "sor_picking * (1 - ratio(sor_picked, sor_picked))",
+        "minimum": 0
+      },
+      {
         "name": "sor_picks",
         "label": "Being picked",
         "type": "number",
@@ -4700,6 +4945,14 @@
         "type": "number",
         "description": "Units of goods still to deliver that nothing is kept for.",
         "formula": "sum(sol_unreserved)",
+        "minimum": 0
+      },
+      {
+        "name": "sor_movable",
+        "label": "Can leave from elsewhere",
+        "type": "number",
+        "description": "Units that are not delivered and not reserved yet.",
+        "formula": "sum(sol_movable)",
         "minimum": 0
       },
       {
@@ -4857,13 +5110,21 @@
         "from": "sol_sor_fk.sor_status"
       },
       {
+        "name": "sol_whs_own_fk",
+        "label": "Leaves from",
+        "type": "integer",
+        "description": "Warehouse this line leaves from. Leave it empty to use the warehouse of the order.",
+        "fits": "places",
+        "optional": true
+      },
+      {
         "name": "sol_whs_fk",
         "label": "Warehouse",
         "type": "integer",
-        "description": "Where the goods leave from. Copied from the order.",
+        "description": "Warehouse this line leaves from: its own, or the one of the order.",
         "default": 1,
         "derived": true,
-        "from": "sol_sor_fk.sor_whs_fk"
+        "from": "sol_whs_own_fk.whs_id, sol_sor_fk.sor_whs_fk"
       },
       {
         "name": "sol_stocked",
@@ -5251,6 +5512,46 @@
         "derived": true
       },
       {
+        "name": "sol_pck_fk",
+        "label": "Pick list",
+        "type": "integer",
+        "description": "Open pick list this line is on.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sol_pck_state",
+        "label": "Pick list status",
+        "type": "string",
+        "description": "Status of that pick list.",
+        "enum": [
+          "To pick",
+          "Picking",
+          "Picked",
+          "Shipped",
+          "Cancelled"
+        ],
+        "follows": "sol_pck_fk.pck_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sol_busy",
+        "label": "Being picked",
+        "type": "number",
+        "description": "Units on a pick list that is not finished yet.",
+        "formula": "sum(pkl_asked, busy)",
+        "minimum": 0
+      },
+      {
+        "name": "sol_movable",
+        "label": "Can leave from elsewhere",
+        "type": "number",
+        "description": "What is not delivered and not reserved yet.",
+        "formula": "max(sol_remaining - up(ratio(sol_reserved, sol_size)), 0) * sol_stocked",
+        "minimum": 0
+      },
+      {
         "name": "sol_making",
         "label": "Being made",
         "type": "number",
@@ -5298,6 +5599,181 @@
         "minimum": 0,
         "formula": "(sol_checked - sol_delivered * sol_size) * given(sol_cpl_fk)",
         "refusal": "These goods need an inspection before they leave. Accept it first, then deliver."
+      }
+    ]
+  },
+  {
+    "route": "splits",
+    "table": "order_split_spl",
+    "fields": [
+      {
+        "name": "spl_id",
+        "label": "Record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "spl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "spl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the order is for.",
+        "limit": 256
+      },
+      {
+        "name": "spl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A split is final.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "spl_sor_fk",
+        "label": "Order",
+        "type": "integer",
+        "description": "Order that was split."
+      },
+      {
+        "name": "spl_whs_fk",
+        "label": "Leaves from",
+        "type": "integer",
+        "description": "Warehouse that delivers this part.",
+        "fits": "places"
+      },
+      {
+        "name": "spl_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it was split.",
+        "default": "$today"
+      }
+    ]
+  },
+  {
+    "route": "split_lines",
+    "table": "order_split_line_sll",
+    "fields": [
+      {
+        "name": "sll_id",
+        "label": "Record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sll_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sll_spl_fk",
+        "label": "Split",
+        "type": "integer",
+        "description": "Split this line belongs to."
+      },
+      {
+        "name": "sll_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "sll_sol_fk",
+        "label": "Order line",
+        "type": "integer",
+        "description": "Line the goods were on."
+      },
+      {
+        "name": "sll_name",
+        "label": "Item",
+        "type": "string",
+        "description": "Name of the product.",
+        "limit": 160
+      },
+      {
+        "name": "sll_whs_fk",
+        "label": "Leaves from",
+        "type": "integer",
+        "description": "Warehouse that delivers this part.",
+        "derived": true,
+        "from": "sll_spl_fk.spl_whs_fk"
+      },
+      {
+        "name": "sll_whs_before_fk",
+        "label": "Left from",
+        "type": "integer",
+        "description": "Warehouse the line left from before.",
+        "from": "sll_sol_fk.sol_whs_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sll_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many leave from the other warehouse.",
+        "minimum": 0
+      },
+      {
+        "name": "sll_before",
+        "label": "On the line before",
+        "type": "number",
+        "description": "Quantity of the line before the split.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "sll_sol_fk.sol_quantity"
+      },
+      {
+        "name": "sll_movable",
+        "label": "Could move",
+        "type": "number",
+        "description": "What was not delivered and not reserved.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "sll_sol_fk.sol_movable"
+      },
+      {
+        "name": "sll_over",
+        "label": "Left to move",
+        "type": "number",
+        "description": "What could still move after this.",
+        "formula": "sll_movable - sll_quantity",
+        "minimum": 0,
+        "refusal": "Only goods that are not delivered and not reserved can leave from another warehouse. Release the reservation first."
+      },
+      {
+        "name": "sll_part",
+        "label": "Goes to a new line",
+        "type": "number",
+        "description": "Quantity that gets its own line. Nothing when the whole line moves.",
+        "formula": "sll_quantity * ratio(sll_before - sll_quantity, sll_before - sll_quantity)",
+        "minimum": 0
+      },
+      {
+        "name": "sll_rest",
+        "label": "Stays on the line",
+        "type": "number",
+        "description": "Quantity the line keeps.",
+        "formula": "sll_before - sll_part",
+        "minimum": 0
+      },
+      {
+        "name": "sll_whole",
+        "label": "Whole line",
+        "type": "number",
+        "description": "1 when the whole line moves.",
+        "formula": "ratio(sll_quantity, sll_quantity) - ratio(sll_part, sll_part)",
+        "minimum": 0
       }
     ]
   },
@@ -5434,6 +5910,23 @@
         "description": "The order line this quantity counts towards."
       },
       {
+        "name": "dll_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where these goods left.",
+        "default": 1,
+        "from": "dll_dlv_fk.dlv_whs_from_fk"
+      },
+      {
+        "name": "dll_pck_fk",
+        "label": "Pick list",
+        "type": "integer",
+        "description": "Pick list these goods were on.",
+        "from": "dll_sol_fk.sol_pck_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "dll_prd_fk",
         "label": "Product",
         "type": "integer",
@@ -5453,6 +5946,25 @@
         "type": "number",
         "description": "Units delivered.",
         "minimum": 0
+      },
+      {
+        "name": "dll_busy",
+        "label": "Being picked",
+        "type": "number",
+        "description": "Units of this line on a pick list that is not finished.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true,
+        "from": "dll_sol_fk.sol_busy"
+      },
+      {
+        "name": "dll_calm",
+        "label": "Not being picked",
+        "type": "number",
+        "description": "Below 0 when somebody is still picking this line.",
+        "formula": "0 - dll_quantity * dll_busy",
+        "minimum": 0,
+        "refusal": "Somebody is still picking this line. Finish the pick list first."
       },
       {
         "name": "dll_size",
@@ -8132,6 +8644,15 @@
         "from": "pul_pur_fk.pur_status"
       },
       {
+        "name": "pul_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where these goods will arrive.",
+        "default": 1,
+        "derived": true,
+        "from": "pul_pur_fk.pur_whs_fk"
+      },
+      {
         "name": "pul_rql_fk",
         "label": "Line of the request",
         "type": "integer",
@@ -8317,6 +8838,22 @@
         "derived": true,
         "default": false,
         "from": "pul_prd_fk.prd_stocked"
+      },
+      {
+        "name": "pul_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product where it will arrive.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "pul_prd_fk",
+            "bin_whs_fk": "pul_whs_fk"
+          },
+          "always": true,
+          "if": "pul_stocked"
+        },
+        "derived": true,
+        "optional": true
       },
       {
         "name": "pul_reclaim",
@@ -14308,6 +14845,22 @@
         "description": "Units on all lines.",
         "formula": "sum(tfl_units)",
         "minimum": 0
+      },
+      {
+        "name": "trf_left",
+        "label": "Still in transit",
+        "type": "number",
+        "description": "Units that have not arrived yet. It counts only while the transfer is in transit.",
+        "formula": "sum(tfl_due, coming)",
+        "minimum": 0
+      },
+      {
+        "name": "trf_received",
+        "label": "Received so far",
+        "type": "number",
+        "description": "Units that arrived.",
+        "formula": "sum(arv_quantity, received)",
+        "minimum": 0
       }
     ]
   },
@@ -14409,6 +14962,304 @@
         "description": "Batches or serial numbers, such as B-12 x 10, B-13 x 4. Leave it empty to take what expires first.",
         "limit": 8000,
         "optional": true
+      },
+      {
+        "name": "tfl_state",
+        "label": "Transfer status",
+        "type": "string",
+        "description": "Status of the transfer.",
+        "enum": [
+          "Draft",
+          "In transit",
+          "Received",
+          "Cancelled"
+        ],
+        "default": "Draft",
+        "derived": true,
+        "from": "tfl_trf_fk.trf_status"
+      },
+      {
+        "name": "tfl_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where these goods go.",
+        "derived": true,
+        "optional": true,
+        "from": "tfl_trf_fk.trf_whs_to_fk"
+      },
+      {
+        "name": "tfl_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of this product where it goes.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "tfl_prd_fk",
+            "bin_whs_fk": "tfl_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "tfl_received",
+        "label": "Received",
+        "type": "number",
+        "description": "What arrived so far.",
+        "formula": "sum(arl_quantity, received)",
+        "minimum": 0
+      },
+      {
+        "name": "tfl_back",
+        "label": "Taken back",
+        "type": "number",
+        "description": "What went back to the first warehouse.",
+        "formula": "sum(arl_quantity, taken_back)",
+        "minimum": 0
+      },
+      {
+        "name": "tfl_lost",
+        "label": "Lost",
+        "type": "number",
+        "description": "What did not arrive and was written off.",
+        "formula": "sum(arl_quantity, lost)",
+        "minimum": 0
+      },
+      {
+        "name": "tfl_left",
+        "label": "Still in transit",
+        "type": "number",
+        "description": "What has left and is not accounted for yet.",
+        "formula": "tfl_quantity - tfl_received - tfl_back - tfl_lost",
+        "minimum": 0,
+        "refusal": "That is more than what is still in transit."
+      },
+      {
+        "name": "tfl_due",
+        "label": "Units still in transit",
+        "type": "number",
+        "description": "Pieces that have not arrived yet.",
+        "formula": "tfl_left * tfl_size",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "arrivals",
+    "table": "stock_arrival_arv",
+    "fields": [
+      {
+        "name": "arv_id",
+        "label": "Record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "arv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "arv_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the transfer was for.",
+        "limit": 160
+      },
+      {
+        "name": "arv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Arrivals are final.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "arv_trf_fk",
+        "label": "Transfer",
+        "type": "integer",
+        "description": "Transfer the goods belong to."
+      },
+      {
+        "name": "arv_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Whether the goods arrived, went back or got lost.",
+        "enum": [
+          "Received",
+          "Taken back",
+          "Lost"
+        ],
+        "default": "Received"
+      },
+      {
+        "name": "arv_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods are now. Lost goods were last in transit."
+      },
+      {
+        "name": "arv_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day it happened.",
+        "default": "$today"
+      },
+      {
+        "name": "arv_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What to know about it, such as a damaged pallet.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "arv_quantity",
+        "label": "Units",
+        "type": "number",
+        "description": "Units on it.",
+        "formula": "sum(arl_units)",
+        "minimum": 0
+      },
+      {
+        "name": "arv_cost",
+        "label": "Written off",
+        "type": "number",
+        "description": "Value of what got lost, at average cost.",
+        "formula": "sum(arl_cost)",
+        "minimum": 0,
+        "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "arrival_lines",
+    "table": "stock_arrival_line_arl",
+    "fields": [
+      {
+        "name": "arl_id",
+        "label": "Record ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "arl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "arl_arv_fk",
+        "label": "Arrival",
+        "type": "integer",
+        "description": "Arrival this line belongs to."
+      },
+      {
+        "name": "arl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "arl_tfl_fk",
+        "label": "Transfer line",
+        "type": "integer",
+        "description": "Line of the transfer."
+      },
+      {
+        "name": "arl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product.",
+        "derived": true,
+        "from": "arl_tfl_fk.tfl_prd_fk"
+      },
+      {
+        "name": "arl_name",
+        "label": "Item",
+        "type": "string",
+        "description": "Name of the product.",
+        "limit": 160
+      },
+      {
+        "name": "arl_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Whether the goods arrived, went back or got lost.",
+        "enum": [
+          "Received",
+          "Taken back",
+          "Lost"
+        ],
+        "default": "Received",
+        "derived": true,
+        "from": "arl_arv_fk.arv_kind"
+      },
+      {
+        "name": "arl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many.",
+        "minimum": 0
+      },
+      {
+        "name": "arl_size",
+        "label": "Pieces in each",
+        "type": "number",
+        "description": "Pieces in one unit of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "arl_tfl_fk.tfl_size"
+      },
+      {
+        "name": "arl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "Unit this line counts in.",
+        "limit": 40,
+        "from": "arl_tfl_fk.tfl_unit",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "arl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "Pieces in all.",
+        "formula": "arl_quantity * arl_size",
+        "minimum": 0
+      },
+      {
+        "name": "arl_numbers",
+        "label": "Batch or serial numbers",
+        "type": "string",
+        "description": "Numbers of these goods.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "arl_average",
+        "label": "Average cost",
+        "type": "number",
+        "description": "Average cost of one piece at that moment.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "arl_prd_fk.prd_average"
+      },
+      {
+        "name": "arl_cost",
+        "label": "Written off",
+        "type": "number",
+        "description": "Value of what got lost.",
+        "formula": "arl_units * arl_average * is(arl_kind, Lost)",
+        "minimum": 0,
+        "unit": "USD"
       }
     ]
   },
@@ -20069,6 +20920,21 @@
         "default": 1,
         "fits": "places",
         "from": "wor_sor_fk.sor_whs_fk"
+      },
+      {
+        "name": "wor_bin_fk",
+        "label": "Stock record",
+        "type": "integer",
+        "description": "Stock of the finished product in this warehouse.",
+        "infer": {
+          "match": {
+            "bin_prd_fk": "wor_prd_made_fk",
+            "bin_whs_fk": "wor_whs_fk"
+          },
+          "always": true
+        },
+        "derived": true,
+        "optional": true
       },
       {
         "name": "wor_sup_fk",
