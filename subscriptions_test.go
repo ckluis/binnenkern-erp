@@ -122,15 +122,40 @@ func TestSubscriptions(t *testing.T) {
 	a.perform("let_end", "recurring_invoices", id, `,"rin_until":"2027-04-15","rin_reason":"Went elsewhere"`, 200)
 	a.perform("keep_on", "recurring_invoices", id, "", 200)
 	a.perform("let_end", "recurring_invoices", id, `,"rin_until":"2027-04-15","rin_reason":"Went elsewhere"`, 200)
-	_, lines = bill(id)
+	last, lines := bill(id)
 	want(lines, "Seats 2027-04-01-2027-04-15 15 x 17.05")
+
+	// An invoice that is taken back gives its days and its use back. They are on
+	// the next one, and what was used can be put right again.
+	for _, wrong := range []string{invoice, last} {
+		a.perform("post_invoice", "invoices", wrong, "", 200)
+		has(t, a.perform("void_invoice", "invoices", wrong, "", 200), `"inv_status":"Void"`)
+	}
+	a.do("PATCH", "/api/subscription_usage/"+used, fmt.Sprintf(`{"usg_version":%v,"usg_quantity":80}`, a.entry("subscription_usage", used)["usg_version"]), 200)
+	last, lines = bill(id)
+	want(lines, "Calls 2027-01-01-2027-01-31 7 x 2", "Seats 2027-01-22-2027-01-31 5 x 10", "Seats 2027-02-01-2027-02-28 15 x 31", "Seats 2027-04-01-2027-04-15 15 x 17.05")
+	// It has ended by now. When that invoice goes too, somebody bills the rest.
+	a.perform("bill_left", "recurring_invoices", id, "", 409)
+	a.perform("cancel_invoice", "invoices", last, "", 200)
+	has(t, a.get("/recurring_invoices/"+id), "Still to bill", "Bill what is left")
+	has(t, a.get("/inbox"), "Ended, not billed in full")
+	rest := lines
+	a.perform("bill_left", "recurring_invoices", id, "", 200)
+	lines = nil
+	for _, x := range a.rows("invoice_lines") {
+		if int(x["ivl_inv_fk"].(float64)) == a.last("invoices", "inv") {
+			lines = append(lines, fmt.Sprintf("%v %v-%v %v x %v", x["ivl_name"], x["ivl_from"], x["ivl_through"], x["ivl_quantity"], x["ivl_price"]))
+		}
+	}
+	want(lines, rest...)
+	a.perform("bill_left", "recurring_invoices", id, "", 409)
 	var steps []string
 	for _, x := range a.rows("recurring_steps") {
 		if fmt.Sprint(x["rst_rin_fk"]) == id {
 			steps = append(steps, fmt.Sprintf("%v %v %v", x["rst_day"], x["rst_kind"], x["rst_after"]))
 		}
 	}
-	if got := strings.Join(steps, ", "); got != "2027-01-01 New 310, 2027-01-22 More 465, 2027-03-01 Price rise 511.5" {
+	if got := strings.Join(steps, ", "); got != "2027-01-01 New 310, 2027-01-22 More 465, 2027-03-01 Price rise 511.5, 2027-04-01 Ended 0" {
 		t.Fatal(got)
 	}
 	has(t, a.get("/subscriptions"), "Active subscriptions today", "Prices that rise next")
