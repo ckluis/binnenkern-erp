@@ -3,6 +3,7 @@ package erp_test
 import (
 	"bytes"
 	"fmt"
+	"html"
 	"mime/multipart"
 	"net/http/httptest"
 	"os"
@@ -50,12 +51,19 @@ func TestSuppliersEnterTheirPrices(t *testing.T) {
 	if at != find(fmt.Sprintf("/supplier_quotes/%d", first)) || at == dutch {
 		t.Fatal(at, dutch)
 	}
+	letter := regexp.MustCompile(`(?s)<textarea[^>]*name="body"[^>]*>(.*?)</textarea>`).FindStringSubmatch(a.get(fmt.Sprintf("/email?about=supplier_quotes/%d", first)))
+	has(t, letter[1], at)
+	a.email(200, "about", fmt.Sprintf("supplier_quotes/%d", first), "to", "sales@ridgeline.example", "subject", "Prices", "body", html.UnescapeString(letter[1]))
+	// Finance reads that email, and not the address in it.
 	a.token = "finance"
-	without(t, a.get(fmt.Sprintf("/supplier_quotes/%d", first)), "/portal/answer/")
+	page := a.get(fmt.Sprintf("/supplier_quotes/%d", first))
+	without(t, page, "/portal/answer/")
+	has(t, page, "[private link]")
+	without(t, a.get(fmt.Sprintf("/email?about=supplier_quotes/%d", first)), "/portal/answer/")
 	a.token = "buyer"
 
 	c := &customer{t: t, h: a.h, cookies: map[string]string{}}
-	page := c.do("GET", at, 200)
+	page = c.do("GET", at, 200)
 	has(t, page, "Your prices", fmt.Sprintf("RFQ-%d", id), "Gateways", "Ridgeline Devices", "In one box, please.", "Mounting", "USD")
 	without(t, page, "Van Dijk", "Sam Rivera")
 	has(t, c.do("GET", dutch, 200), "Jouw prijzen", "EUR", `lang="nl"`)
@@ -71,6 +79,7 @@ func TestSuppliersEnterTheirPrices(t *testing.T) {
 	}
 	has(t, c.do("POST", at, 422, "version", version, "sqo_reference", "RD-1"), "Price for one", "RD-1")
 	a.holds("supplier_quotes", first, map[string]any{"sqo_status": "Asked", "sqo_reference": nil})
+	has(t, c.do("POST", at, 422, "version", version, lines[0], "1.234"), "can have 2 decimals at most", "1.234")
 
 	// The first answer comes with the quotation as a file.
 	var body bytes.Buffer

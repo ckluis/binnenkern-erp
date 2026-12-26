@@ -2686,6 +2686,22 @@
             "Cancelled"
           ]
         }
+      ],
+      "untied": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "bil_tied",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "postings": {
@@ -4797,6 +4813,15 @@
             "1200"
           ]
         }
+      ],
+      "work_draft": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
       ]
     },
     "issues": {
@@ -5798,6 +5823,22 @@
         },
         {
           "Field": "wor_remaining",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "holding": [
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        },
+        {
+          "Field": "wor_wip",
           "Op": "not",
           "Values": [
             "0"
@@ -22980,7 +23021,9 @@
           "obk_net_service": "$out_net_service",
           "obk_net_overhead": "$out_net_overhead",
           "obk_stock": "$out_prd_made_fk.prd_onhand",
-          "obk_worth": "$out_prd_made_fk.prd_worth"
+          "obk_worth": "$out_prd_made_fk.prd_worth",
+          "obk_net_leftover": "$out_net_leftover",
+          "obk_net_share": "$out_net_share"
         },
         "Lines": [
           {
@@ -22997,9 +23040,7 @@
               "obl_quantity": "$oul_net",
               "obl_numbers": null,
               "obl_net": "$oul_net",
-              "obl_net_value": "$oul_net_value",
-              "obl_stock": "$oul_prd_fk.prd_onhand",
-              "obl_worth": "$oul_prd_fk.prd_worth"
+              "obl_net_value": "$oul_net_value"
             }
           }
         ]
@@ -28914,12 +28955,15 @@
           "obk_used",
           "obk_leftover_used",
           "obk_lost",
-          "obk_gained"
+          "obk_gained",
+          "obk_net_share",
+          "obk_even",
+          "obk_apart",
+          "obk_short"
         ],
         "output_back_lines": [
           "obl_net_value",
           "obl_value",
-          "obl_worth",
           "obl_used"
         ],
         "work_moves": [
@@ -33199,7 +33243,8 @@
                   "bll_name": "$wor_name",
                   "bll_quantity": "$new.outputs.out_good",
                   "bll_price": "$new.outputs.out_fee",
-                  "bll_lac_fk": 2050
+                  "bll_lac_fk": 2050,
+                  "bll_out_fk": "$new.outputs"
                 }
               }
             ]
@@ -35791,8 +35836,14 @@
         },
         {
           "Of": "bills",
-          "If": "$new.output_backs.obk_service",
+          "If": "$out_cleared",
           "When": "draft",
+          "Do": "cancel_bill"
+        },
+        {
+          "Of": "bills",
+          "If": "$new.output_backs.obk_service",
+          "When": "untied",
           "Do": "cancel_bill"
         },
         {
@@ -35822,10 +35873,19 @@
                   "bll_name": "$out_name",
                   "bll_quantity": "$out_net",
                   "bll_price": "$out_fee",
-                  "bll_lac_fk": 2050
+                  "bll_lac_fk": 2050,
+                  "bll_out_fk": "$out_id"
                 }
               }
             ]
+          }
+        },
+        {
+          "Of": "bill_lines",
+          "If": "$out_net_service",
+          "When": "work_draft",
+          "Set": {
+            "bll_quantity": "$out_net"
           }
         },
         {
@@ -35872,10 +35932,11 @@
               "mov_prd_fk": "$obl_prd_fk",
               "mov_date": "$latest(out_date)",
               "mov_out": "$obl_quantity",
-              "mov_used": "$obl_used",
+              "mov_used": "= (1 - ratio(obl_prd_fk.prd_onhand - obl_quantity, obl_prd_fk.prd_onhand - obl_quantity)) * obl_prd_fk.prd_worth + ratio(obl_prd_fk.prd_onhand - obl_quantity, obl_prd_fk.prd_onhand - obl_quantity) * ((1 - ratio(max(obl_value - obl_prd_fk.prd_worth, 0), max(obl_value - obl_prd_fk.prd_worth, 0))) * obl_value + ratio(max(obl_value - obl_prd_fk.prd_worth, 0), max(obl_value - obl_prd_fk.prd_worth, 0)) * ratio(obl_prd_fk.prd_worth * obl_quantity, obl_prd_fk.prd_onhand))",
               "mov_out_fk": "$out_id",
               "mov_whs_fk": "$out_whs_fk",
-              "mov_numbers": "$obl_numbers"
+              "mov_numbers": "$obl_numbers",
+              "mov_obl_fk": "$obl_id"
             }
           }
         },
@@ -35999,6 +36060,14 @@
         {
           "Of": "$out_wor_fk",
           "When": "resumed",
+          "Set": {
+            "wor_status": "In progress",
+            "wor_ended": null
+          }
+        },
+        {
+          "Of": "$out_wor_fk",
+          "When": "holding",
           "Set": {
             "wor_status": "In progress",
             "wor_ended": null
@@ -37651,7 +37720,13 @@
           "Of": "$new.work_moves.wmv_wop_fk",
           "Set": {
             "wop_wks_fk": "$new.work_moves.wmv_wks_fk",
-            "wop_day": "$new.work_moves.wmv_day",
+            "wop_day": "$new.work_moves.wmv_day"
+          }
+        },
+        {
+          "Of": "$new.work_moves.wmv_wop_fk",
+          "If": "$new.work_moves.wmv_elsewhere",
+          "Set": {
             "wop_rate": "$new.work_moves.wmv_rate",
             "wop_overhead": "$new.work_moves.wmv_overhead"
           }
@@ -46232,7 +46307,8 @@
           "release_lot",
           "accept_inspection",
           "reject_inspection",
-          "use_rejected"
+          "use_rejected",
+          "undo_output"
         ],
         "In inspection": [
           "receive_purchase",
@@ -48758,7 +48834,6 @@
         "cnt_date",
         "mis_date",
         "wtm_date",
-        "out_date",
         "tka_date",
         "ind_date",
         "dsp_date",
@@ -54915,7 +54990,8 @@
         "mov_tka_fk"
       ],
       "Among": {
-        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers"
+        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers",
+        "mov_out_fk": "mov_out_fk.out_numbers"
       },
       "Back": {
         "mov_crd_fk": [

@@ -72,6 +72,13 @@ func TestWorkIsMovedByHand(t *testing.T) {
 	a.says("works/"+second, "wor_planned_work", 4*40+4*60, "wor_planned_overhead", 4*10+4*25)
 	a.says("work_moves/"+a.newest("work_moves", "wmv_id"), "wmv_wks_before_fk", saw, "wmv_wks_fk", laser)
 
+	// Another day alone keeps what an hour costs, also when the laser has become
+	// more expensive.
+	x := a.one(fmt.Sprintf("/api/workstations/%d", laser))
+	a.do("PATCH", fmt.Sprintf("/api/workstations/%d", laser), fmt.Sprintf(`{"wks_version":%v,"wks_rate":99,"wks_overhead":33}`, x["wks_version"]), 200)
+	a.perform("move_work", "works", second, `,"wmv_wop_fk":`+two[1]+`,"wmv_day":"`+day(1)+`"`, 200)
+	a.says("work_operations/"+two[1], "wop_day", day(1), "wop_rate", 60, "wop_overhead", 25)
+
 	// Without a day the plan chooses again.
 	a.perform("move_work", "works", second, `,"wmv_wop_fk":`+two[0], 200)
 	if plan(two[0]).From < plan(one[1]).Until {

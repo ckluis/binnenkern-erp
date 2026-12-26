@@ -11973,6 +11973,15 @@
         "quiet": true
       },
       {
+        "name": "bil_tied",
+        "label": "Lines for finished units",
+        "type": "number",
+        "description": "Lines that change along when units are taken back.",
+        "minimum": 0,
+        "formula": "sum(bll_tied)",
+        "quiet": true
+      },
+      {
         "name": "bil_auto",
         "label": "Posts itself",
         "type": "boolean",
@@ -12877,6 +12886,25 @@
         "description": "Goods in stock count for a project when they are delivered.",
         "default": false,
         "derived": true
+      },
+      {
+        "name": "bll_out_fk",
+        "label": "Finished units",
+        "type": "integer",
+        "description": "Units the supplier finished that this line is for.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "unique": true
+      },
+      {
+        "name": "bll_tied",
+        "label": "For finished units",
+        "type": "number",
+        "description": "One for a line that goes with finished units.",
+        "minimum": 0,
+        "formula": "given(bll_out_fk)",
+        "quiet": true
       },
       {
         "name": "bll_rebill",
@@ -14876,6 +14904,15 @@
         "type": "integer",
         "description": "Line of the credit note that was taken back.",
         "ref": "credit_lines",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "mov_obl_fk",
+        "label": "Leftover taken back",
+        "type": "integer",
+        "description": "Leftover that went back to a work order with this movement.",
+        "ref": "output_back_lines",
         "optional": true,
         "derived": true
       },
@@ -21464,7 +21501,8 @@
         "formula": "wor_spent - wor_settled",
         "unit": "USD",
         "minimum": 0,
-        "refusal": "Units with this cost are in stock already. Take them back first, then correct the hours."
+        "refusal": "Units with this cost are in stock already. Take them back first, then correct the hours.",
+        "finally": true
       },
       {
         "name": "wor_scrap",
@@ -21482,7 +21520,8 @@
         "description": "Cost of the good units.",
         "formula": "sum(out_net_cost, posted)",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true
       },
       {
         "name": "wor_unit",
@@ -22396,6 +22435,14 @@
         "default": 0,
         "derived": true,
         "from": "wmv_wks_fk.wks_overhead"
+      },
+      {
+        "name": "wmv_elsewhere",
+        "label": "To another workstation",
+        "type": "number",
+        "description": "Not zero when the workstation changes.",
+        "formula": "1 - same(wmv_wks_fk, wmv_wks_before_fk)",
+        "quiet": true
       }
     ]
   },
@@ -22461,9 +22508,9 @@
           "Finished",
           "Cancelled"
         ],
-        "default": "In progress",
         "derived": true,
-        "from": "wtm_wor_fk.wor_status"
+        "follows": "wtm_wor_fk.wor_status",
+        "optional": true
       },
       {
         "name": "wtm_wks_fk",
@@ -22902,7 +22949,7 @@
         "label": "Taken out",
         "type": "number",
         "description": "Share of the cost in progress for these units. The last unit takes the rest.",
-        "formula": "out_wip * min(ratio(out_good + out_rejected + out_dropped, out_open), 1)",
+        "formula": "out_wip * (1 - ratio(max(out_open - out_good - out_rejected - out_dropped, 0), out_open))",
         "unit": "USD",
         "minimum": 0
       },
@@ -22911,7 +22958,7 @@
         "label": "Scrap",
         "type": "number",
         "description": "Cost of the units that failed or were given up.",
-        "formula": "out_share * ratio(out_rejected + out_dropped, out_good + out_rejected + out_dropped)",
+        "formula": "ratio(out_good, out_good) * out_share * ratio(out_rejected + out_dropped, out_good + out_rejected + out_dropped) + (1 - ratio(out_good, out_good)) * max(out_share - out_leftover, 0)",
         "unit": "USD",
         "minimum": 0
       },
@@ -23041,7 +23088,8 @@
         "description": "Cost in stock of the units that were not taken back.",
         "formula": "out_cost - sum(obk_cost)",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true
       },
       {
         "name": "out_net_scrap",
@@ -23050,7 +23098,8 @@
         "description": "Scrap of the units that were not taken back.",
         "formula": "out_scrap - sum(obk_scrap)",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true
       },
       {
         "name": "out_net_service",
@@ -23086,7 +23135,9 @@
         "description": "Cost that came out of progress and did not go back.",
         "formula": "out_share - sum(obk_share)",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true,
+        "refusal": "The units that stay would cost less than what was done to them. Take back fewer leftovers, or more units."
       },
       {
         "name": "out_billed",
@@ -23333,6 +23384,14 @@
         "default": 0
       },
       {
+        "name": "obk_net_leftover",
+        "label": "Leftovers were left",
+        "type": "number",
+        "description": "Leftovers before this.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
         "name": "obk_undecided",
         "label": "Were not decided",
         "type": "number",
@@ -23354,6 +23413,15 @@
         "label": "Scrap before",
         "type": "number",
         "description": "Scrap of what was left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_net_share",
+        "label": "Taken out before",
+        "type": "number",
+        "description": "Cost of the work order in these units before this.",
         "default": 0,
         "unit": "USD",
         "minimum": 0
@@ -23436,22 +23504,44 @@
         "refusal": "Enter how many units go back."
       },
       {
+        "name": "obk_even",
+        "label": "Even share",
+        "type": "number",
+        "description": "Even share of the value.",
+        "formula": "obk_net_cost * ratio(obk_good, obk_net)",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "obk_apart",
+        "label": "Before rounding",
+        "type": "number",
+        "description": "What the work order would get with the even share.",
+        "formula": "obk_even + obk_scrap + obk_leftover - obk_service - obk_overhead",
+        "unit": "USD",
+        "signed": true,
+        "quiet": true
+      },
+      {
         "name": "obk_cost",
         "label": "Out of stock",
         "type": "number",
         "description": "Cost of the good units, as they came in.",
-        "formula": "obk_net_cost * ratio(obk_good, obk_net)",
+        "formula": "obk_even + max(0 - obk_apart, 0) * (1 - ratio(max(max(0 - obk_apart, 0) - 0.02, 0), max(max(0 - obk_apart, 0) - 0.02, 0))) - min(max(obk_apart - obk_net_share, 0) * (1 - ratio(max(max(obk_apart - obk_net_share, 0) - 0.02, 0), max(max(obk_apart - obk_net_share, 0) - 0.02, 0))), obk_even)",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true
       },
       {
         "name": "obk_scrap",
         "label": "Scrap back",
         "type": "number",
         "description": "Scrap that was booked for these units.",
-        "formula": "obk_net_scrap * ratio(obk_rejected, obk_net_rejected)",
+        "formula": "obk_net_scrap * max(ratio(obk_rejected, obk_net_rejected), 1 - ratio(obk_net - obk_good + obk_net_rejected - obk_rejected + obk_net_leftover - obk_leftovers, obk_net - obk_good + obk_net_rejected - obk_rejected + obk_net_leftover - obk_leftovers))",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "finally": true
       },
       {
         "name": "obk_service",
@@ -23522,11 +23612,23 @@
         "minimum": 0
       },
       {
+        "name": "obk_short",
+        "label": "Left for the work order",
+        "type": "number",
+        "description": "What the work order gets back, before the limit.",
+        "formula": "obk_booked - obk_service - obk_overhead",
+        "unit": "USD",
+        "minimum": 0,
+        "finally": true,
+        "refusal": "The leftovers of these units are worth more than the units took from the work order. Take their leftovers back too.",
+        "quiet": true
+      },
+      {
         "name": "obk_share",
         "label": "Back in progress",
         "type": "number",
         "description": "Cost that the work order carries again.",
-        "formula": "obk_booked - obk_service - obk_overhead",
+        "formula": "max(obk_short, 0)",
         "unit": "USD",
         "minimum": 0
       }
@@ -23606,21 +23708,6 @@
         "minimum": 0
       },
       {
-        "name": "obl_stock",
-        "label": "In stock before",
-        "type": "number",
-        "description": "Units of the product in stock before these went back.",
-        "default": 0
-      },
-      {
-        "name": "obl_worth",
-        "label": "Stock value before",
-        "type": "number",
-        "description": "What the stock of the product was worth before these went back.",
-        "default": 0,
-        "unit": "USD"
-      },
-      {
         "name": "obl_value",
         "label": "Worth",
         "type": "number",
@@ -23634,7 +23721,7 @@
         "label": "Value out of stock",
         "type": "number",
         "description": "What the stock loses for the leftovers.",
-        "formula": "ratio(obl_stock - obl_quantity, obl_stock - obl_quantity) * ((1 - ratio(max(obl_value - obl_worth, 0), max(obl_value - obl_worth, 0))) * obl_value + ratio(max(obl_value - obl_worth, 0), max(obl_value - obl_worth, 0)) * obl_worth * ratio(obl_quantity, obl_stock)) + (1 - ratio(obl_stock - obl_quantity, obl_stock - obl_quantity)) * obl_worth * ratio(obl_quantity, obl_quantity)",
+        "formula": "sum(mov_used)",
         "unit": "USD"
       }
     ]

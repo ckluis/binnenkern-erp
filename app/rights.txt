@@ -3259,9 +3259,12 @@ role operator never sees oul_net_value
 role operator reads output_backs
 role operator never sees obk_net_cost
 role operator never sees obk_net_scrap
+role operator never sees obk_net_share
 role operator never sees obk_net_service
 role operator never sees obk_net_overhead
 role operator never sees obk_worth
+role operator never sees obk_even
+role operator never sees obk_apart
 role operator never sees obk_cost
 role operator never sees obk_scrap
 role operator never sees obk_service
@@ -3272,10 +3275,10 @@ role operator never sees obk_leftover_used
 role operator never sees obk_lost
 role operator never sees obk_gained
 role operator never sees obk_booked
+role operator never sees obk_short
 role operator never sees obk_share
 role operator reads output_back_lines with output_backs
 role operator never sees obl_net_value
-role operator never sees obl_worth
 role operator never sees obl_value
 role operator never sees obl_used
 role operator reads lots
@@ -9375,7 +9378,7 @@ state lot_status can be edited in Expired
 state lot_status freezes lot_name
 state lot_status freezes lot_prd_fk
 state lot_status freezes lot_since
-state lot_status reaches Available through ["release_lot","accept_inspection","reject_inspection","use_rejected"]
+state lot_status reaches Available through ["release_lot","accept_inspection","reject_inspection","use_rejected","undo_output"]
 state lot_status reaches Blocked through "block_lot"
 state lot_status reaches Expired through "expire_lot"
 state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work"]
@@ -9861,7 +9864,6 @@ lock books closes mov_date through per_end of periods closed
 lock books closes cnt_date through per_end of periods closed
 lock books closes mis_date through per_end of periods closed
 lock books closes wtm_date through per_end of periods closed
-lock books closes out_date through per_end of periods closed
 lock books closes tka_date through per_end of periods closed
 lock books closes ind_date through per_end of periods closed
 lock books closes dsp_date through per_end of periods closed
