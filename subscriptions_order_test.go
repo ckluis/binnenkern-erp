@@ -1,0 +1,342 @@
+package erp_test
+
+import (
+	"fmt"
+	"os"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+// tenancy is a company with subscriptions and a clock that the test moves.
+type tenancy struct {
+	*suite
+	ahead *atomic.Int64
+}
+
+func newTenancy(t *testing.T) *tenancy {
+	t.Helper()
+	l := &tenancy{ahead: &atomic.Int64{}}
+	o := bk.Options{Now: func() time.Time { return clock().Add(time.Duration(l.ahead.Load())) }, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}}
+	if o.DatabaseURL != "" {
+		o.File, o.InitDatabase = "", true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{{Login: "controller", User: 4, Role: "finance", Secret: "finance"}, {Login: "admin", User: 1, Role: "admin", Secret: "admin"}}
+	l.suite = open(t, o)
+	l.token = "finance"
+	l.at("2027-01-01")
+	return l
+}
+
+func (l *tenancy) at(day string) {
+	l.t.Helper()
+	d, e := time.Parse(time.DateOnly, day)
+	if e != nil {
+		l.t.Fatal(e)
+	}
+	l.ahead.Store(int64(d.Add(9 * time.Hour).Sub(clock())))
+}
+
+// starts makes a subscription and tells its number and those of its lines.
+func (l *tenancy) starts(head string, lines ...string) (string, []string) {
+	l.t.Helper()
+	id := numberIn(l.t, "rin_id", l.do("POST", "/api/recurring_invoices", `{"rin_name":"S","rin_acc_fk":2,`+head+`,"recurring_invoice_lines":[`+strings.Join(lines, ",")+`]}`, 200))
+	var out []string
+	for _, x := range l.rows("recurring_invoice_lines") {
+		if fmt.Sprint(x["rnl_rin_fk"]) == id {
+			out = append(out, fmt.Sprint(x["rnl_id"]))
+		}
+	}
+	return id, out
+}
+
+func (l *tenancy) act(name, id, more string, status int) string {
+	l.t.Helper()
+	return l.perform(name, "recurring_invoices", id, more, status)
+}
+
+func (l *tenancy) edit(id, body string, status int) string {
+	l.t.Helper()
+	return l.do("PATCH", "/api/recurring_invoices/"+id, fmt.Sprintf(`{"rin_version":%v,%s}`, l.entry("recurring_invoices", id)["rin_version"], body), status)
+}
+
+func (l *tenancy) quantity(id, line string, to int, day string, status int) string {
+	l.t.Helper()
+	return l.act("change_quantity", id, fmt.Sprintf(`,"rch_rnl_fk":%s,"rch_to":%d,"rch_from":"%s"`, line, to, day), status)
+}
+
+func (l *tenancy) use(line, day string, n, status int) string {
+	l.t.Helper()
+	return l.do("POST", "/api/subscription_usage", fmt.Sprintf(`{"usg_rnl_fk":%s,"usg_date":"%s","usg_quantity":%d}`, line, day, n), status)
+}
+
+// bill makes the next invoice, or the one that another action makes, and tells
+// its number and what is on it.
+func (l *tenancy) bill(id string, action ...string) (string, string) {
+	l.t.Helper()
+	was, do := l.last("invoices", "inv"), "make_invoice"
+	if len(action) > 0 {
+		do = action[0]
+	}
+	l.act(do, id, "", 200)
+	now := l.last("invoices", "inv")
+	if now == was {
+		return "", ""
+	}
+	var out []string
+	for _, x := range l.rows("invoice_lines") {
+		if int(x["ivl_inv_fk"].(float64)) == now {
+			out = append(out, fmt.Sprintf("%v %v..%v %v x %v", x["ivl_name"], x["ivl_from"], x["ivl_through"], x["ivl_quantity"], x["ivl_price"]))
+		}
+	}
+	return fmt.Sprint(now), strings.Join(out, "; ")
+}
+
+func (l *tenancy) undo(invoice string) {
+	l.t.Helper()
+	l.perform("cancel_invoice", "invoices", invoice, "", 200)
+}
+
+func (l *tenancy) tells(what string, got any, want string) {
+	l.t.Helper()
+	if fmt.Sprint(got) != want {
+		l.t.Errorf("%s:\n got %v\nwant %s", what, got, want)
+	}
+}
+
+func (l *tenancy) of(id, field string) any {
+	l.t.Helper()
+	return l.entry("recurring_invoices", id)[field]
+}
+
+const (
+	monthly = `"rin_every":"Month","rin_start":"2027-01-01","rin_next":"2027-01-01"`
+	later   = `"rin_every":"Month","rin_when":"Afterwards","rin_start":"2027-01-01","rin_next":"2027-02-01"`
+	seats   = `{"rnl_name":"Seats","rnl_quantity":10,"rnl_price":31}`
+	calls   = `{"rnl_name":"Calls","rnl_kind":"Use","rnl_included":100,"rnl_price":1}`
+)
+
+// A date without anything to bill moves on, and a subscription ends after its last day.
+func TestSubscriptionDatesMoveOn(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, calls)
+	_, got := l.bill(id)
+	l.tells("nothing on the first day", got, "")
+	l.tells("next date", l.of(id, "rin_next"), "2027-02-01")
+	l.use(n[0], "2027-01-10", 160, 200)
+	l.at("2027-02-01")
+	_, got = l.bill(id)
+	l.tells("use of January", got, "Calls 2027-01-01..2027-01-31 60 x 1")
+
+	id, _ = l.starts(strings.Replace(later, "2027-02-01", "2027-01-01", 1), seats)
+	_, got = l.bill(id)
+	l.tells("afterwards on the first day", got, "")
+	_, got = l.bill(id)
+	l.tells("afterwards", got, "Seats 2027-01-01..2027-01-31 10 x 31")
+
+	id, _ = l.starts(monthly, seats)
+	l.at("2027-01-05")
+	l.bill(id)
+	l.act("let_end", id, `,"rin_until":"2027-01-20"`, 200)
+	l.act("close_subscription", id, "", 409)
+	l.at("2027-01-21")
+	l.act("close_subscription", id, "", 200)
+	l.tells("status", l.of(id, "rin_status"), "Ended")
+	l.tells("a month", l.of(id, "rin_monthly"), "0")
+}
+
+// Every change counts from its day, and nothing is billed twice.
+func TestSubscriptionQuantities(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 5, "2027-06-10", 200)
+	var got string
+	for _, want := range []string{"Seats 2027-02-01..2027-02-28 10 x 31", "Seats 2027-03-01..2027-03-31 10 x 31", "Seats 2027-04-01..2027-04-30 10 x 31", "Seats 2027-05-01..2027-05-31 10 x 31", "Seats 2027-06-01..2027-06-30 10 x 31", "Seats 2027-07-01..2027-07-31 5 x 31"} {
+		_, got = l.bill(id)
+		l.tells("less from June on", got, want)
+	}
+
+	l.at("2027-01-20")
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 5, "2027-01-10", 200)
+	l.quantity(id, n[0], 10, "2027-01-20", 200)
+	_, got = l.bill(id)
+	l.tells("less and more again", got, "Seats 2027-02-01..2027-02-28 10 x 31")
+
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 100, "2027-01-10", 200)
+	l.quantity(id, n[0], 11, "2027-01-10", 200)
+	_, got = l.bill(id)
+	l.tells("a mistake put right", got, "Seats 2027-01-10..2027-01-31 1 x 22; Seats 2027-02-01..2027-02-28 11 x 31")
+
+	id, n = l.starts(monthly, seats)
+	l.bill(id)
+	l.quantity(id, n[0], 5, "2027-01-10", 200)
+	l.quantity(id, n[0], 12, "2027-01-20", 200)
+	_, got = l.bill(id)
+	l.tells("less and then more than before", got, "Seats 2027-01-20..2027-01-31 2 x 12; Seats 2027-02-01..2027-02-28 12 x 31")
+
+	id, n = l.starts(later, seats)
+	l.quantity(id, n[0], 0, "2027-01-10", 200)
+	l.quantity(id, n[0], 10, "2027-01-20", 200)
+	_, got = l.bill(id)
+	l.tells("the same afterwards", got, "Seats 2027-01-01..2027-01-31 10 x 31")
+
+	id, n = l.starts(monthly, seats)
+	has(t, l.quantity(id, n[0], 11, "2026-01-01", 422), "begins on")
+
+	// A price for a part of a period is not rounded away.
+	id, n = l.starts(monthly, `{"rnl_name":"Sensors","rnl_quantity":1000,"rnl_price":0.1}`)
+	l.bill(id)
+	l.quantity(id, n[0], 6000, "2027-01-31", 200)
+	l.tells("a small price", l.of(id, "rin_open"), "616.13")
+}
+
+// Whatever comes back from an invoice is planned as the subscription is now.
+func TestSubscriptionInvoicesTakenBack(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats)
+	l.bill(id)
+	february, _ := l.bill(id)
+	l.act("let_end", id, `,"rin_until":"2027-02-10"`, 200)
+	l.undo(february)
+	_, got := l.bill(id)
+	l.tells("up to the last day", got, "Seats 2027-02-01..2027-02-10 10 x 11.07")
+
+	id, n = l.starts(monthly, seats)
+	january, _ := l.bill(id)
+	l.undo(january)
+	l.edit(id, `"recurring_invoice_lines":[{"rnl_id":`+n[0]+`,"rnl_name":"Places","rnl_quantity":12,"rnl_price":20}]`, 200)
+	_, got = l.bill(id)
+	l.tells("with what was put right", got, "Places 2027-01-01..2027-01-31 12 x 20; Places 2027-02-01..2027-02-28 12 x 20")
+
+	// The quantity of each day is the one that counted then.
+	id, n = l.starts(monthly, seats)
+	january, _ = l.bill(id)
+	l.quantity(id, n[0], 15, "2027-01-22", 200)
+	february, _ = l.bill(id)
+	l.undo(january)
+	l.undo(february)
+	_, got = l.bill(id)
+	l.tells("two at once", got, "Seats 2027-01-01..2027-01-31 10 x 31; Seats 2027-01-22..2027-01-31 5 x 10; Seats 2027-02-01..2027-02-28 15 x 31; Seats 2027-03-01..2027-03-31 15 x 31")
+}
+
+// Use is billed once, for days that are over, however late it is reported.
+func TestSubscriptionUse(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats, calls)
+	l.bill(id)
+	l.at("2027-01-15")
+	l.use(n[1], "2027-01-15", 50, 200)
+	_, got := l.bill(id)
+	l.tells("an early invoice", got, "Seats 2027-02-01..2027-02-28 10 x 31")
+	l.at("2027-03-01")
+	l.use(n[1], "2027-01-25", 70, 200)
+	l.use(n[1], "2027-02-25", 60, 200)
+	_, got = l.bill(id)
+	l.tells("each month has its own free ones", got, "Calls 2027-01-01..2027-01-31 20 x 1; Seats 2027-03-01..2027-03-31 10 x 31")
+	has(t, l.use(n[1], "2027-01-25", -5, 422), "Credit that document")
+
+	l.act("let_end", id, `,"rin_until":"2027-03-15"`, 200)
+	l.at("2027-04-01")
+	_, got = l.bill(id)
+	l.tells("nothing left", got, "")
+	l.tells("ended", l.of(id, "rin_status"), "Ended")
+	l.use(n[1], "2027-03-14", 500, 200)
+	has(t, l.get("/recurring_invoices/"+id), "Still to bill", "Bill what is left")
+	_, got = l.bill(id, "bill_left")
+	l.tells("reported after the end", got, "Calls 2027-03-14..2027-03-14 400 x 1")
+
+	id, n = l.starts(monthly, calls)
+	l.use(n[0], "2027-01-10", 5, 200)
+	has(t, l.edit(id, `"recurring_invoice_lines":[{"rnl_id":`+n[0]+`,"rnl_name":"Calls","rnl_kind":"Quantity","rnl_price":1}]`, 422), "not billed yet")
+	// Another customer never sees it.
+	has(t, l.edit(id, `"rin_acc_fk":3`, 422), "under way")
+	id, _ = l.starts(monthly, seats)
+	l.edit(id, `"rin_acc_fk":3`, 200)
+}
+
+// Days before a pause are billed, and those of the pause are not.
+func TestSubscriptionPauses(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, _ := l.starts(later, seats)
+	l.at("2027-01-20")
+	l.act("pause_invoices", id, "", 200)
+	l.at("2027-03-01")
+	l.act("resume_invoices", id, `,"rin_next":"2027-03-01"`, 200)
+	_, got := l.bill(id)
+	l.tells("afterwards", got, "Seats 2027-01-01..2027-01-20 10 x 20")
+	l.at("2027-04-01")
+	_, got = l.bill(id)
+	l.tells("after the pause", got, "Seats 2027-03-01..2027-03-31 10 x 31")
+
+	l.at("2027-01-01")
+	id, _ = l.starts(monthly, `{"rnl_name":"Seats","rnl_quantity":10,"rnl_price":28}`)
+	l.bill(id)
+	l.at("2027-02-10")
+	l.act("pause_invoices", id, "", 200)
+	l.at("2027-03-01")
+	l.act("resume_invoices", id, `,"rin_next":"2027-03-01"`, 200)
+	_, got = l.bill(id)
+	l.tells("in advance", got, "Seats 2027-02-01..2027-02-10 10 x 10; Seats 2027-03-01..2027-03-31 10 x 28")
+	l.tells("nothing is open", l.of(id, "rin_open"), "280")
+	l.act("end_invoices", id, "", 200)
+	l.tells("nothing is open at the end", l.of(id, "rin_open"), "0")
+
+	// Whoever leaves during a pause has left.
+	id, _ = l.starts(monthly, seats)
+	l.act("pause_invoices", id, "", 200)
+	l.at("2027-03-02")
+	l.act("end_invoices", id, `,"rin_reason":"Price"`, 200)
+	var kinds []string
+	for _, x := range l.rows("recurring_steps") {
+		if fmt.Sprint(x["rst_rin_fk"]) == id {
+			kinds = append(kinds, fmt.Sprint(x["rst_kind"]))
+		}
+	}
+	l.tells("steps", strings.Join(kinds, " "), "New Paused Ended")
+}
+
+// A line of its own days is billed for them, and each day has the price of then.
+func TestSubscriptionLinesAndPrices(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	id, n := l.starts(monthly, seats)
+	l.bill(id)
+	l.at("2027-01-15")
+	l.edit(id, `"recurring_invoice_lines":[{"rnl_id":`+n[0]+`,"rnl_name":"Seats","rnl_quantity":10,"rnl_price":31},{"rnl_name":"Desk","rnl_price":31,"rnl_from":"2027-01-10"},{"rnl_name":"Van","rnl_price":31,"rnl_from":"2027-01-10","rnl_until":"2027-01-14"}]`, 200)
+	_, got := l.bill(id)
+	l.tells("lines from a day", got, "Desk 2027-01-10..2027-02-28 1 x 53; Van 2027-01-10..2027-01-14 1 x 5; Seats 2027-02-01..2027-02-28 10 x 31")
+	l.tells("a month", l.of(id, "rin_monthly"), "341")
+
+	id, _ = l.starts(monthly+`,"rin_rise":100,"rin_rises":"2027-03-01"`, seats)
+	l.bill(id)
+	l.edit(id, `"rin_next":"2027-05-01"`, 200)
+	_, got = l.bill(id)
+	l.tells("the price of each period", got, "Seats 2027-02-01..2027-02-28 10 x 31; Seats 2027-03-01..2027-05-31 10 x 186")
+
+	id, _ = l.starts(`"rin_every":"Quarter","rin_start":"2025-01-01","rin_next":"2025-01-01","rin_rise":10,"rin_rises":"2025-04-01"`, `{"rnl_name":"Rent","rnl_price":100}`)
+	l.act("raise_prices", id, "", 200)
+	has(t, l.act("raise_prices", id, "", 422), "not billed yet")
+	_, got = l.bill(id)
+	l.tells("before the first rise", got, "Rent 2025-01-01..2025-03-31 1 x 100")
+	l.act("raise_prices", id, "", 200)
+}

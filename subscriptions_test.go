@@ -106,7 +106,8 @@ func TestSubscriptions(t *testing.T) {
 	}
 	line := fmt.Sprint(a.entry("subscription_usage", used)["usg_rnl_fk"])
 	a.do("POST", "/api/subscription_usage", `{"usg_rnl_fk":`+line+`,"usg_date":"2027-02-03","usg_quantity":130}`, 200)
-	a.do("POST", "/api/subscription_usage", `{"usg_rnl_fk":`+line+`,"usg_date":"2027-01-20","usg_quantity":-10}`, 200)
+	has(t, a.do("POST", "/api/subscription_usage", `{"usg_rnl_fk":`+line+`,"usg_date":"2027-01-20","usg_quantity":-10}`, 422), "Credit that document")
+	a.do("POST", "/api/subscription_usage", `{"usg_rnl_fk":`+line+`,"usg_date":"2027-02-04","usg_quantity":-10}`, 200)
 
 	// The rise counts for days from its own, so days that are billed already
 	// keep their price. The next one is a year later.

@@ -8353,6 +8353,24 @@
         "default": 0
       },
       {
+        "name": "rch_paid",
+        "label": "Paid already",
+        "type": "number",
+        "description": "The most that those days were billed for already.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "rch_part",
+        "label": "Part billed",
+        "type": "number",
+        "description": "Multiplies the quantity. It is 1, unless the price of a part of a period would be too small to round.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true
+      },
+      {
         "name": "rch_included",
         "label": "Included",
         "type": "number",
@@ -8401,7 +8419,7 @@
         "type": "number",
         "description": "Units on the invoice. It is what goes above the included use, or the number of units.",
         "minimum": 0,
-        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - rch_was) * is(rch_kind, More)) / max(1, rch_per)"
+        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - max(rch_was, rch_paid)) * is(rch_kind, More)) * rch_part / max(1, rch_per)"
       },
       {
         "name": "rch_price",
@@ -8567,7 +8585,7 @@
         "name": "usg_quantity",
         "label": "Quantity",
         "type": "number",
-        "description": "How much was used. A negative number corrects an earlier one."
+        "description": "How much was used. A negative number corrects an earlier one that is not billed yet."
       },
       {
         "name": "usg_unit",

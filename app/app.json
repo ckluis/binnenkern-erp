@@ -4664,6 +4664,30 @@
             "0"
           ]
         }
+      ],
+      "finished": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Active",
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "rin_open",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "reminders": {
@@ -14624,7 +14648,7 @@
         "correct a meter",
         "usage was too high"
       ],
-      "Answer": "Use that is on an invoice cannot be changed. Add use with the difference, with a minus when it was less. It counts on the next invoice.",
+      "Answer": "Use that is on an invoice cannot be changed. When it was more, add use with the difference, and it goes on the next invoice. When it was less, credit that invoice.",
       "Link": "/subscription_usage",
       "Fields": [
         "usg_quantity"
@@ -14855,7 +14879,7 @@
         "make the next invoice"
       ],
       "Tool": "act_make_invoice",
-      "Answer": "Open the subscription and choose Make next invoice. It holds what is under On the next invoice and gets the date it would have had. The schedule goes on with the date after it.",
+      "Answer": "Open the subscription and choose Make next invoice. It holds what is under On the next invoice and gets the date it would have had. Use of days that are not over yet waits for the invoice after it. The schedule goes on with the date after it.",
       "Link": "/recurring_invoices",
       "Fields": [
         "rin_next"
@@ -14869,7 +14893,7 @@
         "subscription ended but not billed"
       ],
       "Tool": "act_bill_left",
-      "Answer": "When an invoice of a subscription is voided or its draft is cancelled, its days and its use can be billed again. They go along with the next invoice. If the subscription has ended there is no next one: open it, check what is under Still to bill, and choose Bill what is left. Choose Do not bill next to a line that should not be billed.",
+      "Answer": "When an invoice of a subscription is voided or its draft is cancelled, its days and its use can be billed again, up to the last day. They go along with the next invoice, and changes you make first count for them too. If the subscription has ended there is no next one. The same goes for use that was reported after the last invoice. Open it, check what is under Still to bill, and choose Bill what is left. Choose Do not bill next to a line that should not be billed.",
       "Link": "/recurring_invoices",
       "Fields": [
         "rin_open"
@@ -14899,7 +14923,7 @@
         "resume a recurring invoice"
       ],
       "Tool": "act_resume_invoices",
-      "Answer": "Open it, choose Start again and set the next date. Days before that date are not billed.",
+      "Answer": "Open it, choose Start again and set the next date. The days of the pause are not billed. What was delivered before it and is on no invoice yet goes on the next one.",
       "Link": "/recurring_invoices?scope=paused",
       "Fields": [
         "rin_next"
@@ -14919,6 +14943,20 @@
       "Fields": [
         "rin_until",
         "rin_reason"
+      ]
+    },
+    {
+      "Title": "Close a subscription whose last day is over",
+      "Terms": [
+        "close_subscription",
+        "last day is over",
+        "subscription should have ended"
+      ],
+      "Tool": "act_close_subscription",
+      "Answer": "The app ends a subscription by itself on the day after its last day, once nothing is left to bill. To do it at once, open it and choose Close it.",
+      "Link": "/recurring_invoices?scope=ending",
+      "Fields": [
+        "rin_until"
       ]
     },
     {
@@ -27852,7 +27890,7 @@
     },
     "bill_left": {
       "Label": "Bill what is left",
-      "Description": "Make an invoice for days and use of an ended subscription that are on no invoice, because one was voided or cancelled.",
+      "Description": "Make an invoice for what is left of an ended subscription: days and use of an invoice that was voided or cancelled, and use that was reported later.",
       "Resource": "recurring_invoices",
       "Scope": "unbilled",
       "Creates": {
@@ -27888,6 +27926,17 @@
             }
           }
         ]
+      },
+      "Batch": true
+    },
+    "close_subscription": {
+      "Label": "Close it",
+      "Description": "End a subscription whose last day is over and that has nothing left to bill. The app does this by itself every day.",
+      "Resource": "recurring_invoices",
+      "Scope": "finished",
+      "Set": {
+        "rin_status": "Ended",
+        "rin_next": null
       },
       "Batch": true
     }
@@ -28629,6 +28678,7 @@
         "pause_invoices",
         "resume_invoices",
         "end_invoices",
+        "close_subscription",
         "skip_reminder",
         "mark_reminder_sent",
         "bill_project",
@@ -42150,6 +42200,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_bill_left"
+    },
+    "close_subscription": {
+      "question": "Close a subscription whose last day is over",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_close_subscription"
     }
   },
   "Stewards": {
@@ -43777,7 +43833,8 @@
         "keep_on",
         "let_end",
         "pause_invoices",
-        "end_invoices"
+        "end_invoices",
+        "close_subscription"
       ]
     },
     "recurring_bill_lines": {
@@ -48283,7 +48340,8 @@
         "Active": "resume_invoices",
         "Ended": [
           "end_invoices",
-          "make_invoice"
+          "make_invoice",
+          "close_subscription"
         ]
       },
       "ActionOnly": true,
@@ -57228,6 +57286,18 @@
         ],
         "Result": "/invoices"
       },
+      "ended_subscriptions": {
+        "Label": "Subscriptions that are over",
+        "Description": "Ends subscriptions on the day after their last day, when nothing is left to bill.",
+        "Resource": "recurring_invoices",
+        "Scope": "finished",
+        "Do": "close_subscription",
+        "Every": "day",
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/recurring_invoices?scope=ended"
+      },
       "payment_reminders": {
         "Label": "Payment reminders",
         "Description": "Looks for customers with overdue invoices who got no reminder in the last two weeks, and puts them in the inbox. Nothing is written or sent until someone chooses Remind.",
@@ -60542,7 +60612,10 @@
         "Start": "rin_start",
         "Since": "rin_since",
         "When": "rin_when",
-        "Later": "Afterwards"
+        "Later": "Afterwards",
+        "Fixed": [
+          "rin_acc_fk"
+        ]
       },
       "Lines": {
         "Resource": "recurring_invoice_lines",
@@ -60568,7 +60641,10 @@
         "Line": "usg_rnl_fk",
         "Charge": "usg_rch_fk",
         "Date": "usg_date"
-      }
+      },
+      "To": "rch_to",
+      "Paid": "rch_paid",
+      "Part": "rch_part"
     }
   },
   "Trends": {

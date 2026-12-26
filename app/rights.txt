@@ -2042,6 +2042,7 @@ role finance runs clock_out
 role finance runs clock_out only as its clk_usr_fk
 role finance runs close_again
 role finance runs close_budget
+role finance runs close_subscription
 role finance runs close_work
 role finance runs collect_account
 role finance runs collect_invoice
@@ -8281,6 +8282,9 @@ action close_recall needs rca_waiting eq 0
 action close_request needs rfq_status eq Draft Sent
 action close_shift needs shf_status eq Open
 action close_shift can go without shf_note
+action close_subscription needs rin_status eq Active Paused
+action close_subscription needs rin_until lt today
+action close_subscription needs rin_open eq 0
 action close_work needs wor_status eq In progress
 action collect_account can go without pay_bnk_fk
 action collect_account can go without pay_got
@@ -9742,7 +9746,7 @@ state rin_status freezes rin_notice
 state rin_status freezes rin_rise
 state rin_status freezes rin_rises
 state rin_status reaches Active through "resume_invoices"
-state rin_status reaches Ended through ["end_invoices","make_invoice"]
+state rin_status reaches Ended through ["end_invoices","make_invoice","close_subscription"]
 state rin_status reaches Paused through "pause_invoices"
 state rin_status changes only through actions
 state rmd_status goes from  to Posted
