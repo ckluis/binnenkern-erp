@@ -1,8 +1,8 @@
-{{$single := true}}{{if resource "warehouses"}}{{if gt (len (scope (rows "warehouses") "warehouses" "places")) 1}}{{$single = false}}{{end}}{{end}}{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency books) books}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
+{{$single := true}}{{if resource "warehouses"}}{{if gt (len (scope (rows "warehouses") "warehouses" "places")) 1}}{{$single = false}}{{end}}{{end}}{{$at := .i}}{{$route := .route}}{{$row := .row}}{{$more := ""}}{{if eq $route "recurring_invoice_lines"}}{{$more = "rnl_unit rnl_included rnl_per rnl_meter rnl_from rnl_until rnl_rises rnl_lac_fk"}}{{else if eq $route "plan_lines"}}{{$more = "pll_unit pll_included pll_per pll_rises"}}{{end}}{{$abroad := false}}{{if eq $route "posting_lines"}}{{range rows "ledger"}}{{if ne (or .lac_currency books) books}}{{$abroad = true}}{{break}}{{end}}{{end}}{{end}}
 <tr data-line {{if .spare}}data-spare{{end}}>
   <td class="grip"><button type="button" tabindex="-1" data-move-line aria-label="Drag to reorder"><span data-position></span></button>
-    {{if $row}}{{$id := fieldname $route "id"}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{index $row $id}}">{{end}}</td>
-  {{range (presentation $route).Columns}}{{$f := field .}}{{$value := ""}}{{if $row}}{{$value = index $row .}}{{else if and $f.Default (not $f.From) (not (or $f.Unit $f.IsMoney))}}{{$value = $f.Default}}{{end}}
+    {{if $row}}{{$id := fieldname $route "id"}}{{with index $row $id}}<input type="hidden" name="{{lineName $route $at $id}}" value="{{.}}">{{end}}{{end}}</td>
+  {{range (presentation $route).Columns}}{{$away := false}}{{$at_ := .}}{{range words $more}}{{if eq . $at_}}{{$away = true}}{{end}}{{end}}{{if $away}}{{continue}}{{end}}{{$f := field .}}{{$value := ""}}{{if $row}}{{$value = index $row .}}{{else if and $f.Default (not $f.From) (not (or $f.Unit $f.IsMoney))}}{{$value = $f.Default}}{{end}}
   {{if and (eq . "jln_foreign") (not $abroad)}}{{continue}}{{end}}{{if and (eq . "sol_whs_own_fk") $single}}{{continue}}{{end}}{{if and (eq . "qul_lac_fk" "sol_lac_fk") (not (may "open" "ledger"))}}{{/* Products bring their account, and bookkeeping can change it. */}}{{continue}}{{end}}
   {{if and $f.Own (not $f.Formula)}}{{template "line-own" (dict "route" $route "at" $at "f" $f "row" $row)}}
   {{else if or $f.Formula $f.Derived}}<td data-label="{{$f.Label}}" class="{{if or $f.Formula (eq $f.Type "number" "integer")}}num{{end}}"><output data-show="{{.}}">{{if $row}}{{exact . $value $row}}{{end}}</output></td>
@@ -15,5 +15,6 @@
   {{else if eq $f.Type "date"}}<td data-label="{{$f.Label}}"><input type="date" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
   {{else if eq . "cdy_from" "cdy_to"}}<td data-label="{{$f.Label}}"><input type="time" name="{{lineName $route $at .}}" value="{{plain $value}}" aria-label="{{$f.Label}}"></td>
   {{else}}<td data-label="{{$f.Label}}" class="wide"><input name="{{lineName $route $at .}}" value="{{plain $value}}" {{if $f.Limit}}maxlength="{{$f.Limit}}"{{end}} {{if $f.From}}data-from="{{sourceOf $f}}"{{end}} aria-label="{{$f.Label}}" autocomplete="off" {{if eq $route "territory_rules"}}list="known-{{slice . 4}}" placeholder="Any"{{else}}placeholder="{{$f.Label}}"{{end}}></td>{{end}}{{end}}
+  {{if $more}}{{template "line-more" (dict "i" $at "route" $route "row" $row "names" $more)}}{{end}}
   <td class="drop"><button type="button" data-remove-line aria-label="Remove line">{{template "icon-close"}}</button></td>
 </tr>
