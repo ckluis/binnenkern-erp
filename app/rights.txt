@@ -8353,9 +8353,7 @@ action freight_bill needs bil_status eq Open Paid Credited
 action freight_bill needs bil_loose not 0
 action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
 action give_discount needs inv_status eq Open
-action give_discount needs inv_early not 0
-action give_discount needs inv_discounted eq 0
-action give_discount needs inv_short eq 0
+action give_discount needs inv_early_left not 0
 action give_notice needs emp_status eq Active
 action give_notice can go without emp_reason
 action grant_leave needs emp_here not 0
@@ -8766,9 +8764,7 @@ action take_dealing needs dea_status eq Waiting
 action take_dealing needs dea_way eq Received
 action take_dealing can go without dea_day
 action take_discount needs bil_status eq Open
-action take_discount needs bil_early not 0
-action take_discount needs bil_discounted eq 0
-action take_discount needs bil_short eq 0
+action take_discount needs bil_early_left not 0
 action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
@@ -8792,6 +8788,7 @@ action undo_credit needs crd_status eq Posted
 action undo_credit needs crd_refunded eq 0
 action undo_credit needs crd_used eq 0
 action undo_credit_use needs cru_status eq Posted
+action undo_credit_use needs cru_given eq 0
 action undo_discount needs dsc_status eq Posted
 action undo_discount needs dsc_cut eq 0
 action undo_output needs out_status eq Posted
@@ -8806,6 +8803,7 @@ action undo_return needs ret_status eq Posted
 action undo_return needs ret_refunded eq 0
 action undo_return needs ret_used eq 0
 action undo_return_use needs rtu_status eq Posted
+action undo_return_use needs rtu_given eq 0
 action undo_scrap needs ind_status eq Posted
 action undo_scrap needs ind_scrapped not 0
 action unmatch_line needs bkl_status eq Matched
