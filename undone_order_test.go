@@ -3,8 +3,13 @@ package erp_test
 import (
 	"fmt"
 	"net/http"
+	"os"
+	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
 )
 
 // Documents are not always undone in the order in which they were made. Each
@@ -296,4 +301,112 @@ func TestUndoneCreditOfClosedMonth(t *testing.T) {
 	if now := sales("2026-12"); now == before || !strings.Contains(now, "Closed") {
 		t.Fatalf("December does not show it:\n%.600s", now)
 	}
+}
+
+// A count that was put right is no reason to refuse a number that comes back.
+func TestUndoneAfterCorrectedCount(t *testing.T) {
+	a := easy(t)
+	c := a.client("Counted")
+	count := func(p, n int, numbers string) {
+		t.Helper()
+		a.does("count_stock", "products", p, fmt.Sprintf(`"cnt_whs_fk":1,"cnt_quantity":%d,"cnt_numbers":%q,"cnt_price":10,"cnt_date":"2026-12-12","cnt_reason":"Count"`, n, numbers), 200)
+	}
+	p := a.thing("Scale", "Serial")
+	a.takes(p, 2, 10, "SC-1, SC-2")
+	inv := a.sells(c, p, 1, "SC-1")
+	count(p, 2, "SC-1, SC-2")
+	a.does("credit_invoice", "invoices", inv, `"crd_date":"2026-12-12","crd_reason":"Sent back"`, 422)
+	count(p, 1, "SC-2")
+	a.does("undo_credit", "credits", a.credits(inv), "", 200)
+	a.is("sold", a.onHand("SC-1"), 0.0)
+
+	p = a.thing("Meter", "Serial")
+	r := a.takes(p, 1, 10, "ME-1")
+	a.takes(p, 1, 10, "ME-2")
+	back := a.sendsBack(r)
+	count(p, 2, "ME-1, ME-2")
+	count(p, 1, "ME-2")
+	a.does("undo_return", "returns", back, "", 200)
+	a.is("back", a.onHand("ME-1"), 1.0)
+	a.stockAgrees()
+	a.numbersAgree()
+}
+
+// The sales figures take the cost at which goods left again, as the books do.
+func TestUndoneCreditCostInSales(t *testing.T) {
+	a := easy(t)
+	p, c := a.thing("Lamp", "None"), a.client("Cost of sales")
+	was := a.ledgers()[5000]
+	a.takes(p, 3, 10, "")
+	crd := a.credits(a.sells(c, p, 3, ""))
+	a.takes(p, 3, 20, "")
+	a.sells(c, p, 3, "")
+	a.does("undo_credit", "credits", crd, "", 200)
+	cost := fmt.Sprintf("%.2f", a.ledgers()[5000]-was)
+	a.is("ledger", cost, "90.00")
+	line := regexp.MustCompile(`(?m)^Cost of sales,.*$`).FindString(a.get("/api/analyses/sales?period=2026-12&format=csv"))
+	if !strings.Contains(line, ","+cost+",") {
+		t.Fatal("other cost in the sales figures: ", line)
+	}
+}
+
+// Entries of documents are not reversed by hand, whichever document it is.
+func TestEntriesStayWithTheirDocument(t *testing.T) {
+	a := easy(t)
+	tried := map[string]bool{}
+	for _, x := range a.rows("postings") {
+		for k, v := range x {
+			if strings.HasSuffix(k, "_fk") && v != nil && !tried[k] {
+				tried[k] = true
+				has(t, a.does("reverse_entry", "postings", int(x["jrn_id"].(float64)), "", 409), "Undo that document")
+			}
+		}
+	}
+	for _, k := range []string{"jrn_ast_fk", "jrn_dfr_fk", "jrn_pyr_fk"} {
+		if !tried[k] {
+			t.Error("no entry with", k)
+		}
+	}
+}
+
+// A return that was filed on a later day is opened again from that day on.
+func TestReopenedReturnOfLaterDay(t *testing.T) {
+	a := easy(t)
+	r := a.last("tax_returns", "txr")
+	a.does("file_return", "tax_returns", r, `"txr_filed":"2027-01-10"`, 200)
+	a.does("reopen_return", "tax_returns", r, "", 200)
+	a.is("day", a.row("postings", a.last("postings", "jrn"))["jrn_date"], "2027-01-10")
+}
+
+// Equipment of before the upgrade does not say which credit note it came back
+// with. Taking that credit note back still puts it back in use.
+func TestUndoneCreditOfBeforeUpgrade(t *testing.T) {
+	apart(t)
+	if os.Getenv("BK_COMMERCE_DB") != "" {
+		t.Skip("changes the file of the workspace")
+	}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), File: filepath.Join(t.TempDir(), "state.json"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "finance", User: 4, Role: "finance", Secret: "finance"}}}
+	a := open(t, o)
+	a.token = "admin"
+	p, c := a.thing("Pump", "Serial"), a.client("Waterworks")
+	a.takes(p, 1, 10, "SN-1")
+	crd := a.credits(a.sells(c, p, 1, "SN-1"))
+	eqp := a.last("equipment", "eqp")
+	a.is("before", a.row("equipment", eqp)["eqp_status"], "Retired")
+	b, e := os.ReadFile(o.File)
+	if e != nil {
+		t.Fatal(e)
+	}
+	b = regexp.MustCompile(`"unmarked":\s*0`).ReplaceAll(b, []byte(`"unmarked":1`))
+	b = regexp.MustCompile(`"crd_fk":\s*\d+,(\s*"[a-z_]+":[^{}]*"status":\s*"Retired")`).ReplaceAll(b, []byte(`"crd_fk":null,$1`))
+	o.File = filepath.Join(t.TempDir(), "state.json")
+	if e = os.WriteFile(o.File, b, 0o600); e != nil {
+		t.Fatal(e)
+	}
+	a = open(t, o)
+	a.token = "admin"
+	a.is("unmarked", a.row("credits", crd)["crd_unmarked"], 1.0)
+	a.is("link", a.row("equipment", eqp)["eqp_crd_fk"], nil)
+	a.does("undo_credit", "credits", crd, "", 200)
+	a.is("after", a.row("equipment", eqp)["eqp_status"], "In use")
 }

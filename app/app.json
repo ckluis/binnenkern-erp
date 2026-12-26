@@ -2746,6 +2746,50 @@
         {
           "Field": "jrn_wor_fk",
           "Op": "missing"
+        },
+        {
+          "Field": "jrn_lco_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_tka_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_ins_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_ast_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_job_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_dfr_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_exc_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_adv_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_pyr_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_rvl_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_dpu_fk",
+          "Op": "missing"
         }
       ],
       "booked": [
@@ -5239,6 +5283,26 @@
           "Values": [
             "1"
           ]
+        }
+      ],
+      "single_unmarked": [
+        {
+          "Field": "eqp_status",
+          "Op": "eq",
+          "Values": [
+            "Retired"
+          ]
+        },
+        {
+          "Field": "eqp_quantity",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "eqp_crd_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -19842,7 +19906,7 @@
           }
         ]
       },
-      "Refusal": "This entry belongs to a document. Undo that document instead."
+      "Refusal": "This entry belongs to a document. Undo that document, or post your own entry when that is not possible."
     },
     "close_order": {
       "Label": "Close order",
@@ -19921,7 +19985,8 @@
           "crd_acc_fk": "$inv_acc_fk",
           "crd_open": "$inv_balance",
           "crd_address": "$inv_address",
-          "crd_open_home": "$inv_balance_home"
+          "crd_open_home": "$inv_balance_home",
+          "crd_unmarked": 0
         },
         "Lines": [
           {
@@ -20800,7 +20865,7 @@
         "txr_status": "Draft",
         "txr_filed": null,
         "txr_reference": null,
-        "txr_reopened": "$today"
+        "txr_reopened": "$latest(txr_filed)"
       },
       "Attach": {
         "Each": "posting_lines",
@@ -36647,7 +36712,8 @@
               "mov_used": "= (1 - ratio(crl_prd_fk.prd_onhand - crl_taken, crl_prd_fk.prd_onhand - crl_taken)) * crl_prd_fk.prd_worth + (1 - (1 - ratio(crl_prd_fk.prd_onhand - crl_taken, crl_prd_fk.prd_onhand - crl_taken))) * ((1 - ratio(max(crl_cost - crl_prd_fk.prd_worth, 0), max(crl_cost - crl_prd_fk.prd_worth, 0))) * crl_cost + ratio(max(crl_cost - crl_prd_fk.prd_worth, 0), max(crl_cost - crl_prd_fk.prd_worth, 0)) * ratio(crl_prd_fk.prd_worth * crl_taken, crl_prd_fk.prd_onhand))",
               "mov_crd_back_fk": "$crd_id",
               "mov_whs_fk": "$crl_dll_fk.dll_whs_fk",
-              "mov_numbers": "$crl_numbers"
+              "mov_numbers": "$crl_numbers",
+              "mov_crl_fk": "$crl_id"
             }
           }
         },
@@ -36669,6 +36735,24 @@
             "eqp_status": "In use",
             "eqp_crd_fk": null
           }
+        },
+        {
+          "Of": "equipment",
+          "Each": "credit_lines",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$crl_prd_fk",
+            "Numbers": "$crl_numbers",
+            "Values": {
+              "eqp_lot_fk": "$number.id",
+              "eqp_acc_fk": "$crd_acc_fk"
+            }
+          },
+          "When": "single_unmarked",
+          "Set": {
+            "eqp_status": "In use"
+          },
+          "If": "$crd_unmarked"
         },
         {
           "Create": {
@@ -37049,7 +37133,7 @@
             "Filled": true,
             "Values": {
               "jrn_status": "Posted",
-              "jrn_date": "$today",
+              "jrn_date": "$txr_reopened",
               "jrn_name": "$txr_name",
               "jrn_txr_fk": "$txr_id"
             },
@@ -55071,7 +55155,7 @@
           "Sums": {
             "net": "crl_home",
             "quantity": "crl_units",
-            "cost": "crl_cost"
+            "cost": "crl_cost_again"
           },
           "By": {
             "customer": "crl_crd_fk.crd_acc_fk",

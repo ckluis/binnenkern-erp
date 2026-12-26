@@ -7505,6 +7505,16 @@
         "derived": true
       },
       {
+        "name": "crd_unmarked",
+        "label": "Equipment not marked",
+        "type": "number",
+        "description": "1 for a credit note from before equipment remembered which credit note it came back with.",
+        "default": 1,
+        "minimum": 0,
+        "maximum": 1,
+        "derived": true
+      },
+      {
         "name": "crd_currency",
         "label": "Currency",
         "type": "string",
@@ -8083,6 +8093,14 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "crl_taken * crl_average"
+      },
+      {
+        "name": "crl_cost_again",
+        "label": "Cost taken back",
+        "type": "number",
+        "description": "Cost of the goods that went out again when the credit note was taken back.",
+        "unit": "USD",
+        "formula": "sum(mov_used) + (1 - ratio(sum(mov_out), sum(mov_out))) * crl_cost"
       }
     ]
   },
@@ -14851,6 +14869,15 @@
         "type": "integer",
         "description": "The credit note that was taken back.",
         "optional": true
+      },
+      {
+        "name": "mov_crl_fk",
+        "label": "Credit line taken back",
+        "type": "integer",
+        "description": "Line of the credit note that was taken back.",
+        "ref": "credit_lines",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "mov_jpa_fk",
