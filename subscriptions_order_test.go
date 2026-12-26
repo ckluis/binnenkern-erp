@@ -719,3 +719,74 @@ func TestSubscriptionNothingForgotten(t *testing.T) {
 	_, got = l.bill(id)
 	l.tells("at the old price", got, "Seats 2027-01-01..2027-01-23 10 x 23; Seats 2027-01-26..2027-01-31 10 x 6; Seats 2027-04-01..2027-04-30 10 x 37.51")
 }
+
+// A cancelled invoice brings its own days and free use back, and nothing twice.
+func TestSubscriptionNothingTwice(t *testing.T) {
+	apart(t)
+	l := newTenancy(t)
+	for _, last := range []bool{false, true} {
+		id, n := l.starts(monthly, seats)
+		january, _ := l.bill(id)
+		l.quantity(id, n[0], 14, "2027-01-10", 200)
+		_, got := l.bill(id)
+		l.tells("the first increase", got, "Seats 2027-01-10..2027-01-31 4 x 22; Seats 2027-02-01..2027-02-28 14 x 31")
+		if !last {
+			l.undo(january)
+		}
+		l.quantity(id, n[0], 16, "2027-01-20", 200)
+		if last {
+			l.undo(january)
+		}
+		_, got = l.bill(id)
+		l.tells("the second increase", got, "Seats 2027-01-01..2027-01-31 10 x 31; Seats 2027-01-20..2027-02-28 2 x 43; Seats 2027-03-01..2027-03-31 16 x 31")
+	}
+
+	// A new rhythm leaves the months before it as they were.
+	id, n := l.starts(later, calls)
+	l.use(n[0], "2027-01-10", 150, 200)
+	l.at("2027-02-01")
+	january, _ := l.bill(id)
+	l.at("2027-02-20")
+	l.use(n[0], "2027-02-10", 150, 200)
+	l.edit(id, `"rin_every":"Quarter"`, 200)
+	l.tells("February", l.of(id, "rin_open"), "50")
+	l.edit(id, `"rin_every":"Year"`, 200)
+	l.edit(id, `"rin_name":"Again"`, 200)
+	l.tells("February after another change", l.of(id, "rin_open"), "50")
+	l.at("2027-03-01")
+	_, got := l.bill(id)
+	l.tells("the month before a year", got, "Calls 2027-02-01..2027-02-28 50 x 1")
+	february := fmt.Sprint(l.last("invoices", "inv"))
+	l.undo(january)
+	l.undo(february)
+	l.tells("both months again", l.of(id, "rin_open"), "100")
+
+	// The first of two invoices for one month.
+	l.at("2027-01-22")
+	id, n = l.starts(later, calls)
+	l.use(n[0], "2027-01-10", 150, 200)
+	l.act("let_end", id, `,"rin_until":"2027-01-21"`, 200)
+	l.act("pause_invoices", id, "", 200)
+	first, _ := l.bill(id, "bill_last")
+	l.act("keep_on", id, "", 200)
+	l.act("resume_invoices", id, `,"rin_next":"2027-02-01"`, 200)
+	l.at("2027-01-25")
+	l.use(n[0], "2027-01-25", 150, 200)
+	l.at("2027-02-01")
+	l.bill(id)
+	l.undo(first)
+	l.tells("50 of 150 again", l.of(id, "rin_open"), "50")
+
+	// Two invoices after the end, both cancelled, and more use.
+	l.at("2027-01-01")
+	id, n = l.starts(later+`,"rin_until":"2027-01-31"`, calls)
+	l.use(n[0], "2027-01-10", 70, 200)
+	l.at("2027-02-01")
+	l.bill(id)
+	l.use(n[0], "2027-01-12", 70, 200)
+	first, got = l.bill(id, "bill_left")
+	l.tells("140 used", got, "Calls 2027-01-12..2027-01-12 40 x 1")
+	l.undo(first)
+	l.use(n[0], "2027-01-14", 70, 200)
+	l.tells("210 used", l.of(id, "rin_open"), "110")
+}
