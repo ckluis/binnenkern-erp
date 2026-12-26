@@ -246,7 +246,7 @@ func scaleSeed(t *testing.T, seed map[string]json.RawMessage, n, all int) map[st
 	pick("payments", "id", 1)
 	pick("postings", "id", 3, 4)
 	pick("posting_lines", "jrn_fk", 3, 4)
-	links := map[string]bool{"id": true, "order": true, "invoice": true, "payment": true, "sor_fk": true, "sol_fk": true, "delivery": true, "dlv_fk": true, "inv_fk": true, "jrn_fk": true}
+	links := map[string]bool{"id": true, "order": true, "invoice": true, "payment": true, "sor_fk": true, "sol_fk": true, "delivery": true, "dlv_fk": true, "dll_fk": true, "inv_fk": true, "jrn_fk": true}
 	for i := 1; i <= n; i++ {
 		for route, rows := range copies {
 			for _, x := range rows {
