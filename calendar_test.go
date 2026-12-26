@@ -204,7 +204,7 @@ func TestCalendarBooking(t *testing.T) {
 		t.Fatal(code, page)
 	}
 	has(t, page, "Call with Maya Chen", "Europe/Berlin", "10:00")
-	without(t, page, "Dentist", "Walk through", "Busy", "@fieldwork.example")
+	without(t, page, "With Maya Chen", "Dentist", "Walk through", "Busy", "@fieldwork.example")
 	if code, _ = a.outside("GET", "/portal/meet/nobody", nil); code != 404 {
 		t.Fatal(code)
 	}
