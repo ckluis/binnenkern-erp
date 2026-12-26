@@ -2965,6 +2965,15 @@
         "formula": "sum(mov_in) - sum(mov_out)"
       },
       {
+        "name": "prd_checking",
+        "label": "In inspection",
+        "type": "number",
+        "description": "Arrived or finished in any warehouse, and not accepted yet.",
+        "minimum": 0,
+        "formula": "sum(bin_checking)",
+        "quiet": true
+      },
+      {
         "name": "prd_average",
         "label": "Average cost",
         "type": "number",
@@ -12898,12 +12907,22 @@
         "unique": true
       },
       {
+        "name": "bll_units",
+        "label": "Units asked for",
+        "type": "number",
+        "description": "What the finished units put on this line. Another quantity means that somebody changed it.",
+        "minimum": 0,
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "bll_tied",
         "label": "For finished units",
         "type": "number",
-        "description": "One for a line that goes with finished units.",
+        "description": "One for a line that still asks for the finished units.",
         "minimum": 0,
-        "formula": "given(bll_out_fk)",
+        "formula": "given(bll_out_fk) * (1 - ratio(max(bll_quantity - bll_units, bll_units - bll_quantity), max(bll_quantity - bll_units, bll_units - bll_quantity)))",
         "quiet": true
       },
       {
@@ -14859,6 +14878,13 @@
         "label": "Finished goods taken back",
         "type": "integer",
         "description": "Finished units that went back to the workshop.",
+        "optional": true
+      },
+      {
+        "name": "mov_out_made_fk",
+        "label": "Finished goods",
+        "type": "integer",
+        "description": "Finished units these goods came in with.",
         "optional": true
       },
       {
@@ -23064,12 +23090,30 @@
         "formula": "sum(ins_undecided)"
       },
       {
+        "name": "out_waiting",
+        "label": "In inspection",
+        "type": "number",
+        "description": "Units whose inspection is still open.",
+        "minimum": 0,
+        "formula": "sum(ins_waiting)",
+        "quiet": true
+      },
+      {
         "name": "out_gone",
         "label": "All taken back",
         "type": "number",
         "description": "One when nothing of it is left.",
         "minimum": 0,
         "formula": "1 - ratio(out_net + out_net_rejected + out_net_leftover + out_dropped, out_net + out_net_rejected + out_net_leftover + out_dropped)",
+        "quiet": true
+      },
+      {
+        "name": "out_counts",
+        "label": "Counts in reports",
+        "type": "number",
+        "description": "One for what was finished on its day. Units taken back later count on the day they went back.",
+        "minimum": 0,
+        "formula": "1 - is(out_status, Taken back) * ratio(out_net + out_net_rejected, out_net + out_net_rejected)",
         "quiet": true
       },
       {
@@ -23319,6 +23363,15 @@
         "description": "Order that goes on."
       },
       {
+        "name": "obk_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Product that goes back.",
+        "derived": true,
+        "optional": true,
+        "from": "obk_out_fk.out_prd_made_fk"
+      },
+      {
         "name": "obk_date",
         "label": "Date",
         "type": "date",
@@ -23398,6 +23451,24 @@
         "description": "Rejected units that waited for a decision.",
         "minimum": 0,
         "default": 0
+      },
+      {
+        "name": "obk_waiting",
+        "label": "Were in inspection",
+        "type": "number",
+        "description": "Units of these that were not inspected yet.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true
+      },
+      {
+        "name": "obk_checking",
+        "label": "Product in inspection",
+        "type": "number",
+        "description": "Units of the product that were not inspected yet, also from elsewhere.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true
       },
       {
         "name": "obk_net_cost",
@@ -23485,6 +23556,15 @@
         "minimum": 0,
         "formula": "(obk_room - obk_good - obk_undecided) * ratio(obk_net - obk_good, obk_net - obk_good)",
         "refusal": "An inspection rejected some of these units and nobody decided on them yet. Decide on those first, or take back every unit if none was scrapped."
+      },
+      {
+        "name": "obk_free",
+        "label": "Nothing else to inspect",
+        "type": "number",
+        "description": "One when every unit goes back and nothing else of the product waits for an inspection.",
+        "minimum": 0,
+        "formula": "(1 - ratio(obk_net - obk_good, obk_net - obk_good)) * (1 - ratio(max(obk_checking - obk_waiting, 0), max(obk_checking - obk_waiting, 0)))",
+        "quiet": true
       },
       {
         "name": "obk_leftovers",

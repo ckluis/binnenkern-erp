@@ -100,9 +100,6 @@ func TestClosedMonths(t *testing.T) {
 	for _, x := range read("app.json")["Locks"].(map[string]any)["books"].(map[string]any)["Dates"].([]any) {
 		closed = append(closed, x.(string))
 	}
-	// Units take the day of their stock and their entry, which is what the month
-	// keeps out. They can go back later.
-	closed = append(closed, "out_date")
 	slices.Sort(closed)
 	if want := slices.Sorted(maps.Keys(steps)); !slices.Equal(closed, want) {
 		t.Fatalf("a closed month keeps out %v, and this test tries %v", closed, want)
@@ -118,7 +115,11 @@ func TestClosedMonths(t *testing.T) {
 					}
 				}
 				rules, seed := read("app.json"), read("seed.json")
-				rules["Locks"].(map[string]any)["books"].(map[string]any)["Dates"] = []string{field}
+				lock := rules["Locks"].(map[string]any)["books"].(map[string]any)
+				lock["Dates"] = []string{field}
+				if field != "out_date" {
+					delete(lock, "Later")
+				}
 				if status == 422 {
 					seed["periods"].([]any)[0].(map[string]any)["end"] = clock().UTC().AddDate(0, 0, 7).Format(time.DateOnly)
 				}

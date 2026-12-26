@@ -2702,6 +2702,16 @@
             "0"
           ]
         }
+      ],
+      "dropped": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Cancelled",
+            "Void"
+          ]
+        }
       ]
     },
     "postings": {
@@ -4821,6 +4831,23 @@
           "Values": [
             "Draft"
           ]
+        },
+        {
+          "Field": "bll_tied",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "work_gone": [
+        {
+          "Field": "bll_state",
+          "Op": "eq",
+          "Values": [
+            "Cancelled",
+            "Void"
+          ]
         }
       ]
     },
@@ -6095,10 +6122,10 @@
       ],
       "recent": [
         {
-          "Field": "out_status",
-          "Op": "eq",
+          "Field": "out_counts",
+          "Op": "not",
           "Values": [
-            "Posted"
+            "0"
           ]
         },
         {
@@ -6111,10 +6138,10 @@
       ],
       "quarter": [
         {
-          "Field": "out_status",
-          "Op": "eq",
+          "Field": "out_counts",
+          "Op": "not",
           "Values": [
-            "Posted"
+            "0"
           ]
         },
         {
@@ -6127,10 +6154,10 @@
       ],
       "year": [
         {
-          "Field": "out_status",
-          "Op": "eq",
+          "Field": "out_counts",
+          "Op": "not",
           "Values": [
-            "Posted"
+            "0"
           ]
         },
         {
@@ -11561,6 +11588,35 @@
           "Op": "eq",
           "Values": [
             "Taken back"
+          ]
+        }
+      ]
+    },
+    "output_backs": {
+      "recent": [
+        {
+          "Field": "obk_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "obk_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "obk_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
           ]
         }
       ]
@@ -23023,7 +23079,10 @@
           "obk_stock": "$out_prd_made_fk.prd_onhand",
           "obk_worth": "$out_prd_made_fk.prd_worth",
           "obk_net_leftover": "$out_net_leftover",
-          "obk_net_share": "$out_net_share"
+          "obk_net_share": "$out_net_share",
+          "obk_waiting": "$out_waiting",
+          "obk_checking": "$out_prd_made_fk.prd_checking",
+          "obk_prd_fk": "$out_prd_made_fk"
         },
         "Lines": [
           {
@@ -33167,7 +33226,8 @@
               "mov_added": "$new.outputs.out_cost",
               "mov_wor_fk": "$wor_id",
               "mov_whs_fk": "$new.outputs.out_whs_fk",
-              "mov_numbers": "$new.outputs.out_numbers"
+              "mov_numbers": "$new.outputs.out_numbers",
+              "mov_out_made_fk": "$new.outputs"
             }
           }
         },
@@ -33185,7 +33245,8 @@
               "mov_added": "$oul_value",
               "mov_wor_fk": "$wor_id",
               "mov_whs_fk": "$new.outputs.out_whs_fk",
-              "mov_numbers": "$oul_numbers"
+              "mov_numbers": "$oul_numbers",
+              "mov_out_made_fk": "$new.outputs"
             }
           }
         },
@@ -33244,7 +33305,8 @@
                   "bll_quantity": "$new.outputs.out_good",
                   "bll_price": "$new.outputs.out_fee",
                   "bll_lac_fk": 2050,
-                  "bll_out_fk": "$new.outputs"
+                  "bll_out_fk": "$new.outputs",
+                  "bll_units": "$new.outputs.out_good"
                 }
               }
             ]
@@ -33344,7 +33406,8 @@
               "mov_added": "$new.outputs.out_cost",
               "mov_wor_fk": "$wor_id",
               "mov_whs_fk": "$new.outputs.out_whs_fk",
-              "mov_numbers": "$new.outputs.out_numbers"
+              "mov_numbers": "$new.outputs.out_numbers",
+              "mov_out_made_fk": "$new.outputs"
             }
           }
         },
@@ -33362,7 +33425,8 @@
               "mov_added": "$oul_value",
               "mov_wor_fk": "$wor_id",
               "mov_whs_fk": "$new.outputs.out_whs_fk",
-              "mov_numbers": "$oul_numbers"
+              "mov_numbers": "$oul_numbers",
+              "mov_out_made_fk": "$new.outputs"
             }
           }
         },
@@ -35847,9 +35911,17 @@
           "Do": "cancel_bill"
         },
         {
+          "Of": "bill_lines",
+          "If": "$out_net_service",
+          "When": "work_gone",
+          "Set": {
+            "bll_out_fk": null
+          }
+        },
+        {
           "Of": "bills",
           "If": "$out_net_service",
-          "When": "cancelled",
+          "When": "dropped",
           "Set": {
             "bil_out_fk": null
           }
@@ -35874,7 +35946,8 @@
                   "bll_quantity": "$out_net",
                   "bll_price": "$out_fee",
                   "bll_lac_fk": 2050,
-                  "bll_out_fk": "$out_id"
+                  "bll_out_fk": "$out_id",
+                  "bll_units": "$out_net"
                 }
               }
             ]
@@ -35882,15 +35955,16 @@
         },
         {
           "Of": "bill_lines",
-          "If": "$out_net_service",
+          "If": "$new.output_backs.obk_service",
           "When": "work_draft",
           "Set": {
-            "bll_quantity": "$out_net"
+            "bll_quantity": "$out_net",
+            "bll_units": "$out_net"
           }
         },
         {
           "Of": "lots",
-          "If": "$out_cleared",
+          "If": "$new.output_backs.obk_free",
           "Split": {
             "Trace": "numbers",
             "Item": "$out_prd_made_fk",
@@ -48833,6 +48907,7 @@
         "mov_date",
         "cnt_date",
         "mis_date",
+        "out_date",
         "wtm_date",
         "tka_date",
         "ind_date",
@@ -48844,7 +48919,11 @@
         "trt_date",
         "csh_date"
       ],
-      "Message": "The books are closed through {date}. Use a later date."
+      "Message": "The books are closed through {date}. Use a later date.",
+      "Later": [
+        "out_status",
+        "out_undone"
+      ]
     }
   },
   "SavedViews": {
@@ -54990,8 +55069,7 @@
         "mov_tka_fk"
       ],
       "Among": {
-        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers",
-        "mov_out_fk": "mov_out_fk.out_numbers"
+        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers"
       },
       "Back": {
         "mov_crd_fk": [
@@ -55053,6 +55131,10 @@
           }
         ],
         "mov_out_fk": [
+          {
+            "Path": "mov_out_fk",
+            "Link": "mov_out_made_fk"
+          },
           {
             "Path": "mov_out_fk.out_wor_fk",
             "Link": "mov_wor_fk"
