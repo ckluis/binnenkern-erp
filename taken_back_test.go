@@ -207,3 +207,40 @@ func TestTakenBackCents(t *testing.T) {
 		a.taxAgrees()
 	}
 }
+
+// One delivery can leave from two warehouses. Goods that came back to both
+// leave each of them again, and nothing happens when one has too few.
+func TestTakenBackTwoWarehouses(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	order := a.released("Two depots", fmt.Sprintf(`{"sol_prd_fk":%d,"sol_quantity":20,"sol_price":150}`, dock))
+	first := int(a.firstLine("orders", order, "order_lines")["sol_id"].(float64))
+	a.does("split_order", "orders", order, fmt.Sprintf(`"spl_whs_fk":%d,"split_lines":[{"sll_sol_fk":%d,"sll_quantity":8}]`, reno, first), 200)
+	a.does("deliver_order", "orders", order, `"dlv_date":"2026-12-23"`, 200)
+	here, there := a.bin(dock, mainHouse), a.bin(dock, reno)
+	invoice := a.last("invoices", "inv")
+	a.does("credit_invoice", "invoices", invoice, `"crd_date":"2026-12-24","crd_reason":"All back"`, 200)
+	credit := a.last("credits", "crd")
+	if a.bin(dock, mainHouse) != here+12 || a.bin(dock, reno) != there+8 {
+		t.Fatal(a.bin(dock, mainHouse), a.bin(dock, reno))
+	}
+	a.does("undo_credit", "credits", credit, "", 200)
+	if a.bin(dock, mainHouse) != here || a.bin(dock, reno) != there {
+		t.Fatal(a.bin(dock, mainHouse), a.bin(dock, reno))
+	}
+	a.placesAgreeAs(as, "admin")
+
+	// The goods left Reno in the meantime, and the main warehouse has plenty.
+	a.does("credit_invoice", "invoices", invoice, `"crd_date":"2026-12-24","crd_reason":"All back"`, 200)
+	credit = a.last("credits", "crd")
+	move := a.add("transfers", fmt.Sprintf(`{"trf_name":"To main","trf_whs_from_fk":%d,"trf_whs_to_fk":%d,"transfer_lines":[{"tfl_prd_fk":%d,"tfl_quantity":%v}]}`, reno, mainHouse, dock, a.bin(dock, reno)-3))
+	as("ops")
+	a.does("send_transfer", "transfers", move, `"trf_date":"2026-12-24"`, 200)
+	as("admin")
+	a.does("undo_credit", "credits", credit, "", 422)
+	a.holds("credits", credit, map[string]any{"crd_status": "Posted"})
+	if a.bin(dock, reno) != 3 || a.bin(dock, mainHouse) != here+12 {
+		t.Fatal(a.bin(dock, mainHouse), a.bin(dock, reno))
+	}
+	a.placesAgreeAs(as, "admin")
+}
