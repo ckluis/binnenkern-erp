@@ -6565,11 +6565,21 @@
         "quiet": true
       },
       {
+        "name": "inv_declined",
+        "label": "Discount taken back",
+        "type": "number",
+        "description": "Discounts for paying early that somebody took back. From then on only a person gives it.",
+        "formula": "sum(dsc_amount, undone)",
+        "minimum": 0,
+        "currencyField": "inv_currency",
+        "quiet": true
+      },
+      {
         "name": "inv_early_open",
         "label": "Discount still to earn",
         "type": "number",
         "description": "Discount that a payment in time still earns. A payment after the last day ends that.",
-        "formula": "inv_early_left * (1 - ratio(inv_late, inv_late))",
+        "formula": "inv_early_left * (1 - ratio(inv_late, inv_late)) * (1 - ratio(inv_declined, inv_declined))",
         "minimum": 0,
         "currencyField": "inv_currency",
         "quiet": true
@@ -9191,7 +9201,7 @@
         "label": "Used in time",
         "type": "number",
         "description": "One when it was used by the last day of the discount. Between your own companies the discount is given by hand.",
-        "formula": "by(cru_date, cru_until) * (1 - given(cru_company))",
+        "formula": "by(cru_date, cru_until)",
         "minimum": 0,
         "quiet": true
       },
@@ -9225,7 +9235,7 @@
         "type": "number",
         "description": "As much of the credit as fits.",
         "minimum": 0,
-        "formula": "min(cru_before, cru_due - cru_off * cru_early)",
+        "formula": "min(cru_before, cru_due - cru_off * cru_early * (1 - given(cru_company)) * ratio(cru_due - cru_off, cru_due - cru_off))",
         "currencyField": "cru_currency",
         "home": "cru_home"
       },
@@ -12926,7 +12936,7 @@
         "label": "Used in time",
         "type": "number",
         "description": "One when it was used by the last day of the discount. Between your own companies the discount is given by hand.",
-        "formula": "by(rtu_date, rtu_until) * (1 - given(rtu_company))",
+        "formula": "by(rtu_date, rtu_until)",
         "minimum": 0,
         "quiet": true
       },
@@ -12960,7 +12970,7 @@
         "type": "number",
         "description": "As much of the credit as fits.",
         "minimum": 0,
-        "formula": "min(rtu_before, rtu_due - rtu_off * rtu_early)",
+        "formula": "min(rtu_before, rtu_due - rtu_off * rtu_early * (1 - given(rtu_company)) * ratio(rtu_due - rtu_off, rtu_due - rtu_off))",
         "currencyField": "rtu_currency",
         "home": "rtu_home"
       },
@@ -13733,11 +13743,21 @@
         "quiet": true
       },
       {
+        "name": "bil_declined",
+        "label": "Discount taken back",
+        "type": "number",
+        "description": "Discounts for paying early that somebody took back. From then on only a person gives it.",
+        "formula": "sum(dsc_amount, undone)",
+        "minimum": 0,
+        "currencyField": "bil_currency",
+        "quiet": true
+      },
+      {
         "name": "bil_early_open",
         "label": "Discount still to earn",
         "type": "number",
         "description": "Discount that a payment in time still earns. A payment after the last day ends that.",
-        "formula": "bil_early_left * (1 - ratio(bil_late, bil_late))",
+        "formula": "bil_early_left * (1 - ratio(bil_late, bil_late)) * (1 - ratio(bil_declined, bil_declined))",
         "minimum": 0,
         "currencyField": "bil_currency",
         "quiet": true
@@ -14301,11 +14321,41 @@
         "quiet": true
       },
       {
+        "name": "bll_more",
+        "label": "Difference with their invoice",
+        "type": "number",
+        "description": "Part of the difference between their invoice and what you received.",
+        "signed": true,
+        "default": 0,
+        "derived": true,
+        "currencyField": "bll_currency",
+        "share": {
+          "of": "bil_net_more",
+          "by": "bll_amount"
+        },
+        "quiet": true
+      },
+      {
+        "name": "bll_more_tax",
+        "label": "Difference in tax with their invoice",
+        "type": "number",
+        "description": "Part of the difference between their invoice and what you received.",
+        "signed": true,
+        "default": 0,
+        "derived": true,
+        "currencyField": "bll_currency",
+        "share": {
+          "of": "bil_tax_more",
+          "by": "bll_amount"
+        },
+        "quiet": true
+      },
+      {
         "name": "bll_early",
         "label": "Discount when paid early",
         "type": "number",
         "description": "The part of the discount that belongs to this line, before tax.",
-        "formula": "max(bll_amount - bll_returned, 0) * bll_early_share / 100",
+        "formula": "max(bll_amount + bll_more - bll_returned, 0) * bll_early_share / 100",
         "minimum": 0,
         "currencyField": "bll_currency",
         "quiet": true
@@ -14315,7 +14365,7 @@
         "label": "Tax on the discount",
         "type": "number",
         "description": "Tax that comes off with the discount.",
-        "formula": "max(bll_tax - (bll_amount - bll_early) * bll_rate / 100, 0)",
+        "formula": "max(bll_tax - (bll_amount - bll_early) * bll_rate / 100 + (bll_more_tax - bll_more * bll_rate / 100) * bll_early_share / 100, 0)",
         "minimum": 0,
         "currencyField": "bll_currency",
         "quiet": true
@@ -15929,7 +15979,7 @@
         "label": "Used in time",
         "type": "number",
         "description": "One when it was used by the last day of the discount. Between your own companies the discount is given by hand.",
-        "formula": "(by(dpu_date, dpu_inv_until) + by(dpu_date, dpu_bil_until)) * (1 - given(dpu_company))",
+        "formula": "by(dpu_date, dpu_inv_until) + by(dpu_date, dpu_bil_until)",
         "minimum": 0,
         "quiet": true
       },
@@ -15974,7 +16024,7 @@
         "label": "Deposit used",
         "type": "number",
         "description": "As much of the deposit as fits.",
-        "formula": "min(dpu_before, dpu_due + dpu_owed - dpu_off * dpu_early) + dpu_back",
+        "formula": "min(dpu_before, dpu_due + dpu_owed - dpu_off * dpu_early * (1 - given(dpu_company)) * ratio(dpu_due + dpu_owed - dpu_off, dpu_due + dpu_owed - dpu_off)) + dpu_back",
         "minimum": 0,
         "currencyField": "dpu_currency",
         "home": "dpu_home"

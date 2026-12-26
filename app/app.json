@@ -2197,36 +2197,6 @@
           ]
         }
       ],
-      "early": [
-        {
-          "Field": "inv_status",
-          "Op": "eq",
-          "Values": [
-            "Open"
-          ]
-        },
-        {
-          "Field": "inv_early_open",
-          "Op": "not",
-          "Values": [
-            "0"
-          ]
-        },
-        {
-          "Field": "inv_early_until",
-          "Op": "gte",
-          "Values": [
-            "today"
-          ]
-        },
-        {
-          "Field": "inv_less",
-          "Op": "not",
-          "Values": [
-            "0"
-          ]
-        }
-      ],
       "lower": [
         {
           "Field": "inv_status",
@@ -2821,36 +2791,6 @@
         {
           "Field": "bil_less",
           "Op": "eq",
-          "Values": [
-            "0"
-          ]
-        }
-      ],
-      "early": [
-        {
-          "Field": "bil_status",
-          "Op": "eq",
-          "Values": [
-            "Open"
-          ]
-        },
-        {
-          "Field": "bil_early_open",
-          "Op": "not",
-          "Values": [
-            "0"
-          ]
-        },
-        {
-          "Field": "bil_early_until",
-          "Op": "gte",
-          "Values": [
-            "today"
-          ]
-        },
-        {
-          "Field": "bil_less",
-          "Op": "not",
           "Values": [
             "0"
           ]
@@ -11974,6 +11914,15 @@
           "Field": "dsc_bil_fk",
           "Op": "present"
         }
+      ],
+      "undone": [
+        {
+          "Field": "dsc_status",
+          "Op": "eq",
+          "Values": [
+            "Taken back"
+          ]
+        }
       ]
     },
     "discount_lines": {
@@ -20517,9 +20466,12 @@
           "First": true
         }
       },
-      "SuggestIn": {
-        "early": {
-          "pay_amount": "$inv_less"
+      "Early": {
+        "pay_amount": {
+          "Value": "$inv_less",
+          "Until": "$inv_early_until",
+          "Day": "pay_date",
+          "If": "$inv_early_open"
         }
       }
     },
@@ -20608,9 +20560,12 @@
           "First": true
         }
       },
-      "SuggestIn": {
-        "early": {
-          "pay_amount": "$bil_less"
+      "Early": {
+        "pay_amount": {
+          "Value": "$bil_less",
+          "Until": "$bil_early_until",
+          "Day": "pay_date",
+          "If": "$bil_early_open"
         }
       }
     },
@@ -27099,7 +27054,7 @@
     },
     "undo_discount": {
       "Label": "Take back",
-      "Description": "This discount was a mistake. The amount is due again. This posts an opposite entry dated today, and the number stays.",
+      "Description": "This discount was a mistake. The amount is due again, and from now on the app gives it only when a person does. This posts an opposite entry dated today, and the number stays.",
       "Refusal": "Take back the credit note or return that came after this discount first.",
       "Resource": "discounts",
       "Scope": "undoable",
@@ -50886,7 +50841,7 @@
           ],
           "Ends": true
         },
-        "discount_given": {
+        "terms_given": {
           "Label": "Discount for paying early",
           "Resource": "discounts",
           "When": "inside_given",
@@ -50900,7 +50855,7 @@
           },
           "Day": "dsc_date"
         },
-        "discount_taken": {
+        "terms_taken": {
           "Label": "Discount for paying early",
           "Resource": "discounts",
           "When": "inside_taken",
@@ -50914,7 +50869,7 @@
           },
           "Day": "dsc_date"
         },
-        "discount_given_undone": {
+        "terms_given_undone": {
           "Label": "Discount taken back",
           "Resource": "discounts",
           "When": "inside_given_undone",
@@ -50924,7 +50879,7 @@
           ],
           "Ends": true
         },
-        "discount_taken_undone": {
+        "terms_taken_undone": {
           "Label": "Discount taken back",
           "Resource": "discounts",
           "When": "inside_taken_undone",

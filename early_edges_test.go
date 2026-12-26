@@ -12,9 +12,10 @@ import (
 // left, several invoices at once, credits, and what the figures say.
 func TestDiscountAtTheEdges(t *testing.T) {
 	apart(t)
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "finance", User: 4, Role: "finance", Secret: "finance"}}}
 	o.InitDatabase = o.DatabaseURL != ""
 	a := open(t, o)
+	a.token = "admin"
 	agree := func(what string) {
 		t.Helper()
 		t.Log(what)
@@ -160,6 +161,61 @@ func TestDiscountAtTheEdges(t *testing.T) {
 	a.sums("invoices", id, "inv_status", "Open", "inv_balance", 48.8)
 	agree("deposits and credits")
 
+	// Once somebody took it back, only a person gives it again.
+	acc = customer("")
+	a.perform("collect_account", "accounts", acc, `,"pay_amount":35.3,"pay_date":"2026-12-10","pay_reference":"BACK"`, 200)
+	deposit = id2(a.most("payments", "pay_id"))
+	id = invoice(acc, "2026-12-15", line(10, 100, high))
+	pay(id, 1185.8, "2026-12-16")
+	a.perform("undo_discount", "discounts", id2(a.most("discounts", "dsc_id")), "", 200)
+	a.sums("invoices", id, "inv_status", "Open", "inv_balance", 24.2, "inv_less", 24.2)
+	pay(id, 1, "2026-12-17")
+	a.sums("invoices", id, "inv_status", "Open", "inv_balance", 23.2, "inv_discounted", 0.0)
+	a.perform("use_deposit", "payments", deposit, `,"dpu_inv_paid_fk":`+id+`,"dpu_date":"2026-12-20"`, 200)
+	a.sums("invoices", id, "inv_status", "Paid", "inv_discounted", 0.0)
+	a.sums("payments", deposit, "pay_left", 12.1)
+	// A use is never for nothing, also when a credit note brought the invoice
+	// down to its discount.
+	id = invoice(acc, "2026-12-15", line(10, 100, high))
+	pay(id, 592.9, "2026-12-16")
+	a.perform("credit_invoice", "invoices", id, `,"crd_date":"2026-12-17","crd_reason":"Half","credit_lines":[{"crl_ivl_fk":`+id2(a.most("invoice_lines", "ivl_id"))+`,"crl_quantity":5,"crl_returned":0}]`, 200)
+	a.sums("invoices", id, "inv_balance", 12.1, "inv_less", 0.0)
+	has(t, a.get("/aging/"+acc), `value="12.10"`)
+	a.perform("use_deposit", "payments", deposit, `,"dpu_inv_paid_fk":`+id+`,"dpu_date":"2026-12-20"`, 200)
+	a.sums("invoices", id, "inv_status", "Paid", "inv_discounted", 0.0)
+	a.sums("payments", deposit, "pay_left", 0.0)
+	agree("taken back")
+
+	// Payments for many follow the date of the payment, not the day of today.
+	for _, x := range []struct {
+		on  string
+		off float64
+	}{{"2026-12-20", 24.2}, {"2026-12-28", 0}} {
+		one, two := invoice(acc, "2026-12-15", line(10, 100, high)), customer("")
+		three := invoice(two, "2026-12-15", line(10, 100, high))
+		a.do("POST", "/api/actions/collect_invoice/each", fmt.Sprintf(`{"rows":[{"id":%s,"version":%v}],"pay_date":%q,"pay_reference":"RUN"}`, one, a.entry("invoices", one)["inv_version"], x.on), 200)
+		a.do("POST", "/api/actions/collect_account/each", fmt.Sprintf(`{"rows":[{"id":%s,"version":%v}],"pay_date":%q,"pay_reference":"RUN"}`, two, a.entry("accounts", two)["acc_version"], x.on), 200)
+		for _, id := range []string{one, three} {
+			a.sums("invoices", id, "inv_status", "Paid", "inv_discounted", x.off, "inv_paid", 1210-x.off)
+		}
+	}
+	agree("many at once")
+
+	// The discount follows the invoice of the supplier, not what was expected.
+	for _, x := range [][3]float64{{1200, 252, 1422.96}, {500, 105, 592.9}, {1000, 200, 1176}} {
+		order := a.made("purchases", "pur", fmt.Sprintf(`{"pur_name":"Goods","pur_sup_fk":%s,"pur_ter_fk":%s,"purchase_lines":[{"pul_prd_fk":1,"pul_name":"Tablet","pul_quantity":4,"pul_price":100,"pul_txc_fk":%s},{"pul_prd_fk":1,"pul_name":"Tablet","pul_quantity":6,"pul_price":100,"pul_txc_fk":%s}]}`, supplier, terms, high, high))
+		a.token = "finance"
+		a.perform("approve_purchase", "purchases", order, "", 200)
+		a.token = "admin"
+		a.perform("receive_purchase", "purchases", order, `,"rcp_date":"2026-12-15"`, 200)
+		id := id2(a.most("bills", "bil_id"))
+		a.perform("enter_bill", "bills", id, fmt.Sprintf(`,"bil_reference":"T-%v","bil_told":%v,"bil_told_tax":%v`, x[0]+x[1], x[0], x[1]), 200)
+		a.sums("bills", id, "bil_less", x[2])
+		a.perform("settle_bill", "bills", id, fmt.Sprintf(`,"pay_amount":%v,"pay_date":"2026-12-16","pay_reference":"T-%v"`, x[2], x[2]), 200)
+		a.sums("bills", id, "bil_status", "Paid", "bil_balance", 0.0)
+	}
+	agree("their invoice")
+
 	// The sales and the spending of the month are lower by what was given.
 	total := func(name string) string {
 		return fmt.Sprintf("%.2f", a.figure(name))
@@ -202,7 +258,7 @@ func (a *suite) figure(name string) float64 {
 // Companies of one group have the same discount on both sides, whoever decides.
 func TestDiscountBetweenCompanies(t *testing.T) {
 	apart(t)
-	a, b, customer, _ := pair(t)
+	a, b, customer, supplier := pair(t)
 	terms := a.made("terms", "ter", `{"ter_name":"2% in 10 days","ter_early":2,"ter_early_days":10,"term_lines":[{"tel_share":100,"tel_days":30}]}`)
 	same := func(what string, inv, bil int, status string, off float64) {
 		t.Helper()
@@ -235,6 +291,33 @@ func TestDiscountBetweenCompanies(t *testing.T) {
 	same("late", inv, bil, "Open", 0)
 	a.does("give_discount", "invoices", inv, `"dsc_date":"2026-12-20"`, 200)
 	same("given after all", inv, bil, "Paid", 20)
+
+	// A little more than the lower amount leaves the same discount on both
+	// sides, whoever writes the payment down and however.
+	for i, one := range []struct {
+		s           *suite
+		do, on, ref string
+		other       int
+	}{{a, "collect_invoice", "invoices", "", 0}, {b, "settle_bill", "bills", "", 0}, {a, "collect_account", "accounts", "pml_inv_paid_fk", customer}, {b, "settle_supplier", "suppliers", "pml_bil_paid_fk", supplier}} {
+		inv, bil = service("2026-12-02")
+		id, lines := inv, ""
+		if one.s == b {
+			id = bil
+		}
+		if one.ref != "" {
+			id, lines = one.other, fmt.Sprintf(`,"payment_lines":[{%q:%d,"pml_amount":985}]`, one.ref, id)
+		}
+		one.s.does(one.do, one.on, id, fmt.Sprintf(`"pay_amount":985,"pay_date":"2026-12-10","pay_reference":"M-%d"%s`, i, lines), 200)
+		same(one.do, inv, bil, "Paid", 15)
+	}
+	// A deposit that is used in time is no late money. It first pays the 20 that
+	// an older bill still asks for.
+	b.does("settle_supplier", "suppliers", supplier, `"pay_amount":120,"pay_date":"2026-12-02","pay_reference":"AHEAD"`, 200)
+	deposit := b.last("payments", "pay")
+	inv, bil = service("2026-12-02")
+	b.does("use_advance", "payments", deposit, fmt.Sprintf(`"dpu_bil_paid_fk":%d,"dpu_date":"2026-12-05"`, bil), 200)
+	b.does("settle_bill", "bills", bil, `"pay_amount":880,"pay_date":"2026-12-06","pay_reference":"REST"`, 200)
+	same("deposit in time", inv, bil, "Paid", 20)
 
 	// The bill for goods counts from the day they came, a few days later. The
 	// buyer pays by its own last day, and the seller follows.
