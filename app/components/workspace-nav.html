@@ -102,7 +102,10 @@
 {{if may "open" "spending"}}<a href="/spending">{{template "icon-reports"}}Spending</a>{{end}}
 {{if may "open" "supplier_prices"}}<a href="/supplier_prices">{{template "icon-tag"}}Supplier prices</a>{{end}}
 {{if may "open" "invoices"}}<a href="/invoices">{{template "icon-reports"}}Receivables<b data-region="unposted" title="Drafts to post">{{with tally "invoices" "draft"}}{{.}}{{end}}</b></a>{{end}}
-{{if may "open" "recurring_invoices"}}<a href="/recurring_invoices">{{template "icon-repeat"}}Recurring invoices</a>{{end}}
+{{if may "open" "recurring_invoices"}}<a href="/recurring_invoices">{{template "icon-repeat"}}Subscriptions<b data-region="rises-to-tell" title="Price rises to tell the customer">{{with tally "recurring_invoices" "to_tell"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "subscriptions"}}<a href="/subscriptions">{{template "icon-chart"}}Subscription figures</a>{{end}}
+{{if may "open" "subscription_usage"}}<a href="/subscription_usage">{{template "icon-clock"}}Use</a>{{end}}
+{{if may "open" "plans"}}<a href="/plans">{{template "icon-tag"}}Plans</a>{{end}}
 {{if may "open" "credits"}}<a href="/credits">{{template "icon-credit"}}Credit notes<b data-region="refunds" title="Refunds to send">{{with tally "credits" "to_refund"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "bills"}}<a href="/bills">{{template "icon-in"}}Payables</a>{{end}}
 {{if may "open" "recurring_bills"}}<a href="/recurring_bills">{{template "icon-repeat"}}Recurring bills</a>{{end}}

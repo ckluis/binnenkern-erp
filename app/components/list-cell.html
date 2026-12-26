@@ -4,7 +4,7 @@
 {{else if eq $c.name "ivp_position"}}<td class="num">{{plain $v}} of {{plain $row.ivp_of}}</td>
 {{else if eq $c.name "blp_position"}}<td class="num">{{plain $v}} of {{plain $row.blp_of}}</td>
 {{else if eq $c.name "ivp_due" "blp_due"}}<td {{if and (lt $v (today 0)) (gt (index $row $p.Value) 0.0)}}class="doclate"{{end}}>{{date $v}}</td>
-{{else if eq $c.name "rbl_every" "rin_every"}}<td>{{template "how-often" $v}}</td>
+{{else if eq $c.name "rbl_every" "rin_every" "pln_every"}}<td>{{template "how-often" $v}}</td>
 {{else if eq $c.name "rbl_auto" "rin_auto"}}<td>{{if $v}}Yes{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if and (eq $c.name "rbl_next" "rin_next") (eq (index $row $p.State) "Paused")}}<td class="nil">–</td>
 {{else if and (eq $c.name "rcp_date") (ne (coalesce (index $row "rcp_status") "Received") "Received")}}<td>{{template "document-state" (dict "route" "receipts" "row" $row)}}</td>
@@ -15,6 +15,11 @@
 {{else if and (eq $c.name "apv_role") (not $v) (not (index $row "apv_usr_fk"))}}<td>Everybody else</td>
 {{else if eq $c.name "apv_most"}}<td class="num">{{if eq $v nil}}Any amount{{else}}{{exact "apv_most" $v}}{{end}}</td>
 {{else if and (eq $c.name "prl_active") $v}}<td>Yes</td>
+{{else if eq $c.name "pln_term"}}<td>{{label $v}}</td>
+{{else if and (eq $c.name "pln_rise") (gt $v 0.0)}}<td class="num">{{plain $v}}%</td>
+{{else if and (eq $c.name "rch_rin_fk" "rst_rin_fk") $v}}<td><a class="rowtitle" href="/recurring_invoices/{{$v}}">{{recordTitle "recurring_invoices" $v}}</a></td>
+{{else if and (eq $c.name "usg_rnl_fk") $v}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{recordTitle "recurring_invoice_lines" $v}}</a></td>
+{{else if eq $c.name "rst_change"}}<td class="num">{{if gt $v 0.0}}+{{end}}{{exact "rst_change" $v}}</td>
 {{else if and (eq $c.name "prc_prd_fk") (not $v)}}<td class="quiet">{{if $row.prc_fam_fk}}Whole family{{else if $row.prc_pgr_fk}}Whole group{{else}}Everything{{end}}</td>
 {{else if eq $c.name "opp_stage"}}<td><span class="stage"><i class="s{{choice $f $v}}"></i>{{label $v}}</span></td>
 {{else if and (eq $c.name "opp_amount" "acc_arr") (ne $v nil)}}<td class="num">{{show $c.name $v}}</td>

@@ -1,0 +1,1 @@
+{{if eq .rch_kind "Use"}}<small>{{plain .rch_used}} used{{if gt .rch_included 0.0}}, {{plain .rch_included}} included{{end}}{{if gt .rch_per 1.0}}, price per {{plain .rch_per}}{{end}}</small>{{else if eq .rch_kind "More"}}<small>From {{plain .rch_was}} to {{plain .rch_to}} for the rest of the period</small>{{else if lt .rch_share 1.0}}<small>Part of a period</small>{{end}}

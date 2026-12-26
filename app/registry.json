@@ -6637,7 +6637,7 @@
       },
       {
         "name": "ivl_from",
-        "label": "From",
+        "label": "First day",
         "type": "date",
         "description": "First day that this line covers.",
         "optional": true,
@@ -6645,7 +6645,7 @@
       },
       {
         "name": "ivl_through",
-        "label": "Through",
+        "label": "Last day",
         "type": "date",
         "description": "Last day that this line covers.",
         "optional": true,
@@ -6917,7 +6917,7 @@
     "fields": [
       {
         "name": "pln_id",
-        "label": "Plan ID",
+        "label": "Price plan ID",
         "type": "integer",
         "description": "Stable record identifier."
       },
@@ -7118,7 +7118,7 @@
       },
       {
         "name": "pll_pln_fk",
-        "label": "Plan",
+        "label": "Price plan",
         "type": "integer",
         "description": "The plan this line belongs to.",
         "key": "plan"
@@ -7302,7 +7302,7 @@
       },
       {
         "name": "rin_pln_fk",
-        "label": "Plan",
+        "label": "Price plan",
         "type": "integer",
         "description": "The lines and terms are copied from it. A later change to the plan leaves this subscription alone.",
         "optional": true,
@@ -7483,6 +7483,19 @@
         "minimum": 0,
         "maximum": 366,
         "from": "rin_pln_fk.pln_notice"
+      },
+      {
+        "name": "rin_say",
+        "label": "Say so by",
+        "type": "date",
+        "description": "Last day to say that it ends before a new term begins.",
+        "optional": true,
+        "derived": true,
+        "ends": {
+          "from": "rin_renews",
+          "days": "rin_notice",
+          "before": true
+        }
       },
       {
         "name": "rin_rise",
@@ -8041,14 +8054,14 @@
       },
       {
         "name": "rch_from",
-        "label": "From",
+        "label": "First day",
         "type": "date",
         "description": "First day it covers.",
         "default": "$today"
       },
       {
         "name": "rch_through",
-        "label": "Through",
+        "label": "Last day",
         "type": "date",
         "description": "Last day it covers.",
         "default": "$today",
@@ -8139,7 +8152,7 @@
         "type": "number",
         "description": "Units on the invoice. It is what goes above the included use, or the number of units.",
         "minimum": 0,
-        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - rch_was) * is(rch_kind, More)) / rch_per"
+        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - rch_was) * is(rch_kind, More)) / max(1, rch_per)"
       },
       {
         "name": "rch_price",

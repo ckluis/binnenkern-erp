@@ -13738,15 +13738,254 @@
       ]
     },
     {
-      "Title": "Make an invoice recurring",
+      "Title": "Start a subscription",
+      "Terms": [
+        "new subscription",
+        "bill a customer every month",
+        "customer agreement",
+        "subscription of a customer"
+      ],
+      "Answer": "Choose New subscription under Subscriptions. Start from a plan, or add lines yourself. First day to bill is the first day that invoices cover, and Next invoice is the day the next one is made. A line can have its own first and last day under More.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_start",
+        "rin_next",
+        "rin_when",
+        "rin_every"
+      ]
+    },
+    {
+      "Title": "Start a subscription from a plan",
+      "Terms": [
+        "subscribe",
+        "customer takes a plan",
+        "use a plan"
+      ],
+      "Tool": "act_subscribe",
+      "Answer": "Open the plan and choose Start a subscription. The lines and terms are copied, and you can change them for this customer. Later changes to the plan leave existing subscriptions alone.",
+      "Link": "/plans",
+      "Fields": [
+        "rin_pln_fk"
+      ]
+    },
+    {
+      "Title": "Make a plan for subscriptions",
+      "Terms": [
+        "subscription plan",
+        "price plan",
+        "package with a fixed price per month"
+      ],
+      "Answer": "Add it under Plans. A plan has lines, a rhythm, a term, a notice period and a yearly rise. Its page shows who has it and what it brings in per month.",
+      "Link": "/plans",
+      "Fields": [
+        "pln_every",
+        "pln_term",
+        "pln_rise",
+        "pln_notice"
+      ]
+    },
+    {
+      "Title": "Bill what a customer used",
+      "Terms": [
+        "billing by use",
+        "billing by usage",
+        "metered billing",
+        "pay per use",
+        "meter"
+      ],
+      "Answer": "Set Billed by to Use on a line of the subscription. Under More you say how much is included and for how many units the price is. What goes above the included use is on the next invoice, always for days that are over.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rnl_kind",
+        "rnl_included",
+        "rnl_per",
+        "rnl_meter"
+      ]
+    },
+    {
+      "Title": "Report what a customer used",
+      "Terms": [
+        "import use",
+        "report usage",
+        "add use",
+        "usage import"
+      ],
+      "Answer": "Choose Add use on the subscription, or import a file under Use. Each row names the meter of a line, a day and a quantity. A reference makes sure that nothing counts twice. Other systems can send it over the API.",
+      "Link": "/subscription_usage",
+      "Fields": [
+        "usg_rnl_fk",
+        "usg_date",
+        "usg_quantity",
+        "usg_reference"
+      ]
+    },
+    {
+      "Title": "Correct use that is billed",
+      "Terms": [
+        "wrong usage",
+        "correct a meter",
+        "usage was too high"
+      ],
+      "Answer": "Use that is on an invoice cannot be changed. Add use with the difference, with a minus when it was less. It counts on the next invoice.",
+      "Link": "/subscription_usage",
+      "Fields": [
+        "usg_quantity"
+      ]
+    },
+    {
+      "Title": "Raise the prices of a subscription each year",
+      "Terms": [
+        "set_rise",
+        "yearly price rise",
+        "indexation",
+        "index the prices",
+        "price increase"
+      ],
+      "Tool": "act_set_rise",
+      "Answer": "Open the subscription and choose Set the price rise. Give a percentage and the day. New prices count for days from there, and the day moves on by a year. Lines with Price rises set to No keep their price.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_rise",
+        "rin_rises",
+        "rnl_rises"
+      ]
+    },
+    {
+      "Title": "Raise the prices of a subscription now",
+      "Terms": [
+        "raise_prices",
+        "raise prices before the day",
+        "new prices now"
+      ],
+      "Tool": "act_raise_prices",
+      "Answer": "The app raises the prices by itself on the day of the rise. Choose Raise the prices to do it earlier. Days before the day of the rise keep the old price either way.",
+      "Link": "/recurring_invoices?scope=active",
+      "Fields": [
+        "rin_rises",
+        "rin_raised"
+      ]
+    },
+    {
+      "Title": "Tell a customer that prices rise",
+      "Terms": [
+        "tell_rise",
+        "announce a price rise",
+        "customer told about new prices"
+      ],
+      "Tool": "act_tell_rise",
+      "Answer": "Rise to tell lists subscriptions whose prices rise within 60 days while the customer does not know. Choose Email for a letter that is written already. After sending it, the subscription says that the customer knows. If you told them another way, choose Customer knows.",
+      "Link": "/recurring_invoices?scope=to_tell",
+      "Fields": [
+        "rin_told"
+      ]
+    },
+    {
+      "Title": "Change the quantity of a subscription",
+      "Terms": [
+        "change_quantity",
+        "add seats",
+        "fewer seats",
+        "more units halfway a month"
+      ],
+      "Tool": "act_change_quantity",
+      "Answer": "Open it and choose Change a quantity. Give the new number and the day. More is billed for the rest of the days that are billed already. Less counts from the next period, and nothing is given back.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rch_to",
+        "rch_from"
+      ]
+    },
+    {
+      "Title": "Let a subscription end on a day",
+      "Terms": [
+        "let_end",
+        "cancel a subscription",
+        "customer gives notice",
+        "last day of a subscription"
+      ],
+      "Tool": "act_let_end",
+      "Answer": "Open it, choose Let it end and give the last day. Everything up to it is billed, also a part of a period. Write down why the customer leaves, so that Subscription figures can show it.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_until",
+        "rin_reason",
+        "rin_why"
+      ]
+    },
+    {
+      "Title": "Keep a customer who wanted to leave",
+      "Terms": [
+        "keep_on",
+        "customer stays",
+        "take back a cancellation"
+      ],
+      "Tool": "act_keep_on",
+      "Answer": "Open the subscription and choose Keep it. The last day and the reason are removed.",
+      "Link": "/recurring_invoices?scope=ending",
+      "Fields": [
+        "rin_until"
+      ]
+    },
+    {
+      "Title": "Renew the term of a subscription",
+      "Terms": [
+        "renew_term",
+        "new term",
+        "contract renewal",
+        "notice period of a customer"
+      ],
+      "Tool": "act_renew_term",
+      "Answer": "A new term begins by itself on New term on, unless the subscription has a last day. Say so by is the last day to give notice. Choose Begin the next term to do it earlier.",
+      "Link": "/recurring_invoices?scope=renews_soon",
+      "Fields": [
+        "rin_term",
+        "rin_renews",
+        "rin_notice",
+        "rin_say"
+      ]
+    },
+    {
+      "Title": "Leave something out of the next invoice",
+      "Terms": [
+        "leave_charge",
+        "leave out of the next invoice",
+        "waive a charge"
+      ],
+      "Tool": "act_leave_charge",
+      "Answer": "Open the subscription. Under On the next invoice, choose Do not bill on the line. It is left out for good, and the next period is billed as usual.",
+      "Link": "/recurring_charges?scope=to_bill",
+      "Fields": [
+        "rch_left"
+      ]
+    },
+    {
+      "Title": "See what subscriptions bring in per month",
+      "Terms": [
+        "report_subscriptions",
+        "monthly recurring revenue",
+        "subscriptions per month",
+        "customers who left",
+        "why customers left"
+      ],
+      "Tool": "report_subscriptions",
+      "Answer": "Subscription figures shows the amount per month, how it changed in a period and why customers left. Fixed lines count, less discount and before tax. What is billed by use is not in it.",
+      "Link": "/subscriptions",
+      "Fields": [
+        "rin_monthly",
+        "rst_change",
+        "rst_reason"
+      ]
+    },
+    {
+      "Title": "Make a subscription from an invoice",
       "Terms": [
         "recur_invoice",
+        "make an invoice recurring",
         "recurring invoice",
-        "subscription of a customer",
         "retainer"
       ],
       "Tool": "act_recur_invoice",
-      "Answer": "Open an invoice without an order and choose Make recurring, or add one under Recurring invoices. Set how often it goes out and whether it posts itself.",
+      "Answer": "Open an invoice without an order and choose Make a subscription. Set how often it goes out and whether it posts itself. The lines are copied.",
       "Link": "/recurring_invoices",
       "Fields": [
         "rin_every",
@@ -13818,52 +14057,56 @@
         "make the next invoice"
       ],
       "Tool": "act_make_invoice",
-      "Answer": "Open the recurring invoice and choose Make next invoice. It gets the date it would have had, and the schedule goes on with the date after it.",
+      "Answer": "Open the subscription and choose Make next invoice. It holds what is under On the next invoice and gets the date it would have had. The schedule goes on with the date after it.",
       "Link": "/recurring_invoices",
       "Fields": [
         "rin_next"
       ]
     },
     {
-      "Title": "Pause a recurring invoice",
+      "Title": "Pause a subscription",
       "Terms": [
         "pause_invoices",
-        "pause a recurring invoice",
-        "hold a recurring invoice"
+        "pause a subscription",
+        "hold a subscription",
+        "pause a recurring invoice"
       ],
       "Tool": "act_pause_invoices",
-      "Answer": "Open it and choose Pause. No invoices are made until you choose Start again.",
+      "Answer": "Open it and choose Pause. Nothing is billed until you choose Start again. Days that are billed already are not given back.",
       "Link": "/recurring_invoices?scope=active",
       "Fields": [
         "rin_status"
       ]
     },
     {
-      "Title": "Start a paused recurring invoice",
+      "Title": "Start a paused subscription",
       "Terms": [
         "resume_invoices",
-        "start a paused recurring invoice",
+        "start a paused subscription",
+        "resume a subscription",
         "resume a recurring invoice"
       ],
       "Tool": "act_resume_invoices",
-      "Answer": "Open it, choose Start again and set the next date. Every date since then is made up for.",
+      "Answer": "Open it, choose Start again and set the next date. Days before that date are not billed.",
       "Link": "/recurring_invoices?scope=paused",
       "Fields": [
         "rin_next"
       ]
     },
     {
-      "Title": "End a recurring invoice",
+      "Title": "End a subscription at once",
       "Terms": [
         "end_invoices",
-        "end a recurring invoice",
+        "end a subscription now",
+        "stop a subscription",
         "stop a recurring invoice"
       ],
       "Tool": "act_end_invoices",
-      "Answer": "Open it and choose End. The invoices it made stay as they are. To end it on a day in the future, set Until instead.",
+      "Answer": "Open it and choose End now. What is not on an invoice yet is not billed any more. To bill the last days too, choose Let it end and give the last day.",
       "Link": "/recurring_invoices",
       "Fields": [
-        "rin_until"
+        "rin_until",
+        "rin_reason"
       ]
     },
     {
@@ -38183,7 +38426,7 @@
       "tool": "act_recur_bill"
     },
     "recur_invoice": {
-      "question": "Make an invoice recurring",
+      "question": "Make a subscription from an invoice",
       "role": "finance",
       "expect": "available",
       "tool": "act_recur_invoice"
@@ -38219,19 +38462,19 @@
       "tool": "act_make_invoice"
     },
     "pause_invoices": {
-      "question": "Pause a recurring invoice",
+      "question": "Pause a subscription",
       "role": "finance",
       "expect": "available",
       "tool": "act_pause_invoices"
     },
     "resume_invoices": {
-      "question": "Start a paused recurring invoice",
+      "question": "Start a paused subscription",
       "role": "finance",
       "expect": "available",
       "tool": "act_resume_invoices"
     },
     "end_invoices": {
-      "question": "End a recurring invoice",
+      "question": "End a subscription at once",
       "role": "finance",
       "expect": "available",
       "tool": "act_end_invoices"
@@ -39819,6 +40062,66 @@
       "role": "people",
       "expect": "available",
       "tool": "act_seen_signup"
+    },
+    "subscribe": {
+      "question": "Start a subscription from a plan",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_subscribe"
+    },
+    "set_rise": {
+      "question": "Raise the prices of a subscription each year",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_set_rise"
+    },
+    "raise_prices": {
+      "question": "Raise the prices of a subscription now",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_raise_prices"
+    },
+    "tell_rise": {
+      "question": "Tell a customer that prices rise",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_tell_rise"
+    },
+    "change_quantity": {
+      "question": "Change the quantity of a subscription",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_change_quantity"
+    },
+    "let_end": {
+      "question": "Let a subscription end on a day",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_let_end"
+    },
+    "keep_on": {
+      "question": "Keep a customer who wanted to leave",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_keep_on"
+    },
+    "renew_term": {
+      "question": "Renew the term of a subscription",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_renew_term"
+    },
+    "leave_charge": {
+      "question": "Leave something out of the next invoice",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_leave_charge"
+    },
+    "report_subscriptions": {
+      "question": "See what subscriptions bring in per month",
+      "role": "finance",
+      "expect": "available",
+      "tool": "report_subscriptions"
     }
   },
   "Stewards": {
@@ -41418,14 +41721,14 @@
         "rin_start",
         "rin_next",
         "rin_until",
+        "rin_ter_fk",
+        "rin_auto",
+        "rin_txc_fk",
         "rin_term",
         "rin_renews",
         "rin_notice",
         "rin_rise",
-        "rin_rises",
-        "rin_ter_fk",
-        "rin_auto",
-        "rin_txc_fk"
+        "rin_rises"
       ],
       "Party": "rin_acc_fk",
       "Actions": [
@@ -45040,13 +45343,13 @@
         "pln_name",
         "pln_active",
         "pln_currency",
+        "pln_note",
         "pln_every",
         "pln_when",
+        "pln_auto",
         "pln_term",
         "pln_notice",
-        "pln_rise",
-        "pln_auto",
-        "pln_note"
+        "pln_rise"
       ],
       "Actions": [
         "subscribe"
@@ -53957,7 +54260,7 @@
           "rin_next",
           "rin_until",
           "rin_renews",
-          "rin_notice",
+          "rin_say",
           "rin_rises",
           "rin_open"
         ],
@@ -53965,7 +54268,8 @@
           "rin_subtotal": "Fixed amount",
           "rin_renews": "New term begins",
           "rin_open": "Ready to bill, before tax",
-          "rin_rises": "Prices change on"
+          "rin_rises": "Prices change on",
+          "rin_say": "To end it, tell us by"
         },
         "State": "rin_status",
         "States": {
@@ -56132,7 +56436,7 @@
         },
         {
           "Name": "agreements",
-          "Label": "Recurring invoices",
+          "Label": "Subscriptions",
           "Resource": "recurring_invoices",
           "Scope": "active",
           "Amount": "rin_home",
