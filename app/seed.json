@@ -8630,7 +8630,13 @@
       "ter_fk": 1,
       "auto": true,
       "day": 31,
-      "account": 5
+      "account": 5,
+      "plan": 1,
+      "term": "Year",
+      "renews": "2027-04-01",
+      "notice": 60,
+      "rise": 3,
+      "rises": "2027-02-01"
     },
     {
       "id": 2,
@@ -8642,7 +8648,12 @@
       "ter_fk": 3,
       "auto": false,
       "day": 5,
-      "account": 4
+      "account": 4,
+      "term": "Year",
+      "renews": "2027-10-05",
+      "notice": 30,
+      "rise": 4,
+      "rises": "2027-10-05"
     },
     {
       "id": 3,
@@ -8656,6 +8667,39 @@
       "auto": false,
       "day": 1,
       "account": 1
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "name": "Monitoring",
+      "status": "Active",
+      "plan": 1,
+      "every": "Month",
+      "next": "2027-01-10",
+      "ter_fk": 1,
+      "auto": false,
+      "day": 10,
+      "account": 7,
+      "term": "Year",
+      "renews": "2027-02-10",
+      "notice": 30,
+      "rise": 3,
+      "rises": "2027-02-10",
+      "told": "2026-12-15"
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "name": "Route planning",
+      "status": "Ended",
+      "every": "Month",
+      "ter_fk": 1,
+      "auto": false,
+      "day": 1,
+      "account": 8,
+      "until": "2026-11-30",
+      "reason": "Went elsewhere",
+      "why": "Their new freight partner brings its own planning."
     }
   ],
   "recurring_invoice_lines": [
@@ -8669,7 +8713,8 @@
       "price": 18.0,
       "discount": 0,
       "txc_fk": 1,
-      "lac_fk": 4100
+      "lac_fk": 4100,
+      "unit": "sensor"
     },
     {
       "id": 2,
@@ -8694,6 +8739,68 @@
       "discount": 0,
       "txc_fk": 1,
       "lac_fk": 4200
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rin_fk": 1,
+      "position": 2,
+      "name": "Text messages",
+      "kind": "Use",
+      "quantity": 1,
+      "unit": "100 messages",
+      "included": 500,
+      "per": 100,
+      "meter": "SMS-ARCWELL",
+      "price": 6,
+      "rises": false,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4100
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "rin_fk": 4,
+      "position": 1,
+      "name": "Monitoring, per sensor",
+      "quantity": 12,
+      "unit": "sensor",
+      "price": 18,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4100
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "rin_fk": 4,
+      "position": 2,
+      "name": "Text messages",
+      "kind": "Use",
+      "quantity": 1,
+      "unit": "100 messages",
+      "included": 500,
+      "per": 100,
+      "meter": "SMS-MERIDIAN",
+      "price": 6,
+      "rises": false,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4100
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "rin_fk": 5,
+      "position": 1,
+      "name": "Route planning, 4 trucks",
+      "quantity": 4,
+      "unit": "truck",
+      "price": 55,
+      "discount": 0,
+      "txc_fk": 1,
+      "lac_fk": 4100
     }
   ],
   "projects": [
@@ -24880,6 +24987,191 @@
       "status": "Valid",
       "newest": true,
       "issuer": "Harbor Safety School"
+    }
+  ],
+  "plans": [
+    {
+      "id": 1,
+      "version": 1,
+      "name": "Monitoring",
+      "every": "Month",
+      "when": "In advance",
+      "term": "Year",
+      "notice": 60,
+      "rise": 3,
+      "note": "For cold rooms and trucks. Text messages above the first 500 are billed by use."
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "name": "Support, by the quarter",
+      "every": "Quarter",
+      "when": "Afterwards",
+      "term": "Year",
+      "notice": 30,
+      "rise": 4
+    }
+  ],
+  "plan_lines": [
+    {
+      "id": 1,
+      "version": 1,
+      "plan": 1,
+      "position": 1,
+      "name": "Monitoring, per sensor",
+      "kind": "Quantity",
+      "quantity": 10,
+      "unit": "sensor",
+      "price": 18
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "plan": 1,
+      "position": 2,
+      "name": "Text messages",
+      "kind": "Use",
+      "quantity": 1,
+      "unit": "100 messages",
+      "included": 500,
+      "per": 100,
+      "price": 6,
+      "rises": false
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "plan": 2,
+      "position": 1,
+      "name": "Support hours",
+      "kind": "Quantity",
+      "quantity": 10,
+      "unit": "hour",
+      "price": 185
+    }
+  ],
+  "subscription_usage": [
+    {
+      "id": 1,
+      "version": 1,
+      "rnl_fk": 4,
+      "date": "2026-12-05",
+      "quantity": 310,
+      "reference": "SMS-ARCWELL-W49"
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rnl_fk": 4,
+      "date": "2026-12-12",
+      "quantity": 280,
+      "reference": "SMS-ARCWELL-W50"
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rnl_fk": 4,
+      "date": "2026-12-19",
+      "quantity": 450,
+      "reference": "SMS-ARCWELL-W51"
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rnl_fk": 6,
+      "date": "2026-12-19",
+      "quantity": 120,
+      "reference": "SMS-MERIDIAN-W51"
+    }
+  ],
+  "recurring_steps": [
+    {
+      "id": 1,
+      "version": 1,
+      "rin_fk": 3,
+      "day": "2026-02-02",
+      "kind": "New",
+      "before": 0,
+      "after": 316.67,
+      "change": 316.67,
+      "own": 316.67
+    },
+    {
+      "id": 2,
+      "version": 1,
+      "rin_fk": 1,
+      "day": "2026-04-01",
+      "kind": "New",
+      "before": 0,
+      "after": 540,
+      "change": 540,
+      "own": 540
+    },
+    {
+      "id": 3,
+      "version": 1,
+      "rin_fk": 5,
+      "day": "2026-05-04",
+      "kind": "New",
+      "before": 0,
+      "after": 220,
+      "change": 220,
+      "own": 220
+    },
+    {
+      "id": 4,
+      "version": 1,
+      "rin_fk": 2,
+      "day": "2026-10-05",
+      "kind": "New",
+      "before": 0,
+      "after": 1665,
+      "change": 1665,
+      "own": 1665
+    },
+    {
+      "id": 5,
+      "version": 1,
+      "rin_fk": 4,
+      "day": "2026-10-12",
+      "kind": "New",
+      "before": 0,
+      "after": 144,
+      "change": 144,
+      "own": 144
+    },
+    {
+      "id": 6,
+      "version": 1,
+      "rin_fk": 1,
+      "day": "2026-11-02",
+      "kind": "More",
+      "before": 540,
+      "after": 720,
+      "change": 180,
+      "own": 720
+    },
+    {
+      "id": 7,
+      "version": 1,
+      "rin_fk": 4,
+      "day": "2026-11-16",
+      "kind": "More",
+      "before": 144,
+      "after": 216,
+      "change": 72,
+      "own": 216
+    },
+    {
+      "id": 8,
+      "version": 1,
+      "rin_fk": 5,
+      "day": "2026-11-30",
+      "kind": "Ended",
+      "before": 220,
+      "after": 0,
+      "change": -220,
+      "own": 0
     }
   ]
 }
