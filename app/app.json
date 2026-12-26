@@ -850,6 +850,9 @@
     "splits": {
       "": "-spl_id"
     },
+    "discounts": {
+      "": "-dsc_date,-dsc_id"
+    },
     "output_backs": {
       "": "-obk_id"
     },
@@ -1860,6 +1863,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "inv_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "settled": [
@@ -2142,6 +2152,117 @@
         },
         {
           "Field": "inv_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "discountable": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "earned": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_less",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "early": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_early_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "inv_less",
           "Op": "not",
           "Values": [
             "0"
@@ -2472,6 +2593,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "bil_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "automatic": [
@@ -2678,6 +2806,117 @@
           ]
         }
       ],
+      "discountable": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "earned": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_less",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "early": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "bil_early",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_discounted",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_short",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "bil_early_until",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "bil_less",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
       "cancelled": [
         {
           "Field": "bil_status",
@@ -2830,6 +3069,10 @@
         },
         {
           "Field": "jrn_dpu_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_dsc_fk",
           "Op": "missing"
         }
       ],
@@ -11592,6 +11835,56 @@
         }
       ]
     },
+    "discounts": {
+      "posted": [
+        {
+          "Field": "dsc_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "undoable": [
+        {
+          "Field": "dsc_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "dsc_cut",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "given": [
+        {
+          "Field": "dsc_inv_fk",
+          "Op": "present"
+        }
+      ],
+      "taken": [
+        {
+          "Field": "dsc_bil_fk",
+          "Op": "present"
+        }
+      ]
+    },
+    "discount_lines": {
+      "posted": [
+        {
+          "Field": "dsl_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
     "output_backs": {
       "recent": [
         {
@@ -13090,6 +13383,57 @@
         "tel_share",
         "tel_days",
         "tel_month_end"
+      ]
+    },
+    {
+      "Title": "Discount for paying early",
+      "Terms": [
+        "discount for paying early",
+        "early payment discount",
+        "cash discount",
+        "give_discount",
+        "settlement discount"
+      ],
+      "Tool": "act_give_discount",
+      "Answer": "Open Payment terms and fill in a percentage and a number of days. An invoice with those terms says what is due until which day. A payment of that lower amount in time closes the invoice, and the discount and its tax are booked with it. When a customer pays the lower amount late and you accept that, open the invoice and choose Give the discount.",
+      "Link": "/terms",
+      "Fields": [
+        "ter_early",
+        "ter_early_days",
+        "inv_early_until",
+        "inv_less"
+      ]
+    },
+    {
+      "Title": "Discount from a supplier",
+      "Terms": [
+        "discount from a supplier",
+        "supplier discount for paying early",
+        "take_discount",
+        "pay a bill early"
+      ],
+      "Tool": "act_take_discount",
+      "Answer": "Give the bill payment terms with a discount. Pay the lower amount in time, and the discount books itself, with less tax to reclaim. When the supplier still accepts the lower amount later, open the bill and choose Take the discount.",
+      "Link": "/bills",
+      "Fields": [
+        "bil_early_until",
+        "bil_less",
+        "bil_discounted"
+      ]
+    },
+    {
+      "Title": "Take a discount for paying early back",
+      "Terms": [
+        "take a discount for paying early back",
+        "undo_discount",
+        "discount by mistake"
+      ],
+      "Tool": "act_undo_discount",
+      "Answer": "Open the invoice or bill, find the discount and choose Take back. The amount is due again. Take back a credit note or return that came later first.",
+      "Link": "/discounts",
+      "Fields": [
+        "dsc_undone",
+        "dsc_status"
       ]
     },
     {
@@ -20014,6 +20358,11 @@
         "pay_bnk_fk": {
           "First": true
         }
+      },
+      "SuggestIn": {
+        "early": {
+          "pay_amount": "$inv_less"
+        }
       }
     },
     "void_invoice": {
@@ -20025,7 +20374,8 @@
         "inv_status": "Void"
       },
       "Refusals": {
-        "inv_noted": "This invoice has a credit note. Use that credit on this invoice, or take the credit note back."
+        "inv_noted": "This invoice has a credit note. Use that credit on this invoice, or take the credit note back.",
+        "inv_discounted": "This was paid early for less. Take that discount back first."
       }
     },
     "cancel_purchase": {
@@ -20098,6 +20448,11 @@
       "Choices": {
         "pay_bnk_fk": {
           "First": true
+        }
+      },
+      "SuggestIn": {
+        "early": {
+          "pay_amount": "$bil_less"
         }
       }
     },
@@ -20242,7 +20597,10 @@
               "crl_txc_fk": "$ivl_txc_fk",
               "crl_numbers": null,
               "crl_home_before": "$ivl_credited_home",
-              "crl_tax_home_before": "$ivl_credited_tax_home"
+              "crl_tax_home_before": "$ivl_credited_tax_home",
+              "crl_off": "$ivl_off",
+              "crl_off_left": "$ivl_left",
+              "crl_cut_before": "$ivl_cut"
             }
           }
         ]
@@ -20345,7 +20703,10 @@
               "rtl_home_before": "$rcl_credited_home",
               "rtl_tax_home_before": "$rcl_credited_tax_home",
               "rtl_discount": "$rcl_discount",
-              "rtl_due_before": "$rcl_credited_due"
+              "rtl_due_before": "$rcl_credited_due",
+              "rtl_off": "$rcl_off",
+              "rtl_off_left": "$rcl_left",
+              "rtl_cut_before": "$rcl_cut"
             }
           }
         ]
@@ -21020,7 +21381,8 @@
         "bil_status": "Void"
       },
       "Refusals": {
-        "bil_noted": "Goods or services on this bill were returned. Use that credit on this bill, or take the return back."
+        "bil_noted": "Goods or services on this bill were returned. Use that credit on this bill, or take the return back.",
+        "bil_discounted": "This was paid early for less. Take that discount back first."
       }
     },
     "repeat_bill": {
@@ -26447,6 +26809,95 @@
         "tpe_news": false
       }
     },
+    "give_discount": {
+      "Label": "Give the discount",
+      "Description": "Take the discount for paying early off this invoice. A payment in time does this by itself, so use it only when the customer paid the lower amount late and you accept that. The tax goes down with it.",
+      "Resource": "invoices",
+      "Scope": "discountable",
+      "Inputs": [
+        "dsc_date"
+      ],
+      "Creates": {
+        "Create": "discounts",
+        "Values": {
+          "dsc_name": "$inv_name",
+          "dsc_status": "Posted",
+          "dsc_inv_fk": "$inv_id",
+          "dsc_acc_fk": "$inv_acc_fk",
+          "dsc_share": "$inv_early_share",
+          "dsc_open": "$inv_balance",
+          "dsc_open_home": "$inv_balance_home"
+        },
+        "Lines": [
+          {
+            "Into": "discount_lines",
+            "Each": "invoice_lines",
+            "Nonzero": "dsl_amount",
+            "Values": {
+              "dsl_ivl_fk": "$ivl_id",
+              "dsl_name": "$ivl_name",
+              "dsl_txc_fk": "$ivl_txc_fk",
+              "dsl_rate": "$ivl_rate",
+              "dsl_amount": "$ivl_early",
+              "dsl_tax": "$ivl_early_tax",
+              "dsl_home": "$ivl_early_home",
+              "dsl_tax_home": "$ivl_early_tax_home"
+            }
+          }
+        ]
+      }
+    },
+    "take_discount": {
+      "Label": "Take the discount",
+      "Description": "Take the discount for paying early off this bill. A payment in time does this by itself, so use it only when the supplier still accepts the lower amount. The tax goes down with it.",
+      "Resource": "bills",
+      "Scope": "discountable",
+      "Inputs": [
+        "dsc_date"
+      ],
+      "Creates": {
+        "Create": "discounts",
+        "Values": {
+          "dsc_name": "$bil_name",
+          "dsc_status": "Posted",
+          "dsc_bil_fk": "$bil_id",
+          "dsc_sup_fk": "$bil_sup_fk",
+          "dsc_share": "$bil_early_share",
+          "dsc_open": "$bil_balance",
+          "dsc_open_home": "$bil_balance_home"
+        },
+        "Lines": [
+          {
+            "Into": "discount_lines",
+            "Each": "bill_lines",
+            "Nonzero": "dsl_amount",
+            "Values": {
+              "dsl_bll_fk": "$bll_id",
+              "dsl_name": "$bll_name",
+              "dsl_txc_fk": "$bll_txc_fk",
+              "dsl_rate": "$bll_rate",
+              "dsl_amount": "$bll_early",
+              "dsl_tax": "$bll_early_tax",
+              "dsl_home": "$bll_early_home",
+              "dsl_tax_home": "$bll_early_tax_home",
+              "dsl_declared": "$bll_early_due",
+              "dsl_reclaim": "$bll_reclaim"
+            }
+          }
+        ]
+      }
+    },
+    "undo_discount": {
+      "Label": "Take back",
+      "Description": "This discount was a mistake. The amount is due again. This posts an opposite entry dated today, and the number stays.",
+      "Refusal": "Take back the credit note or return that came after this discount first.",
+      "Resource": "discounts",
+      "Scope": "undoable",
+      "Set": {
+        "dsc_status": "Taken back",
+        "dsc_undone": "$latest(dsc_date)"
+      }
+    },
     "move_work": {
       "Label": "Move an operation",
       "Description": "Put an operation on another day or another workstation. It then goes before other work there, and the rest of the plan goes around it.",
@@ -26780,6 +27231,7 @@
         "counts",
         "movements",
         "credits",
+        "discounts",
         "users",
         "ledger",
         "returns",
@@ -26877,6 +27329,7 @@
         "packages",
         "receipts",
         "credits",
+        "discounts",
         "returns",
         "search",
         "create",
@@ -27033,6 +27486,7 @@
         "splits",
         "invoices",
         "credits",
+        "discounts",
         "purchases",
         "bills",
         "payments",
@@ -27244,7 +27698,10 @@
         "revalue",
         "take_dealing",
         "decline_dealing",
-        "undo_return"
+        "undo_return",
+        "give_discount",
+        "take_discount",
+        "undo_discount"
       ],
       "Reports": [
         "working_capital",
@@ -27266,6 +27723,7 @@
         "suppliers",
         "invoices",
         "credits",
+        "discounts",
         "bills",
         "products",
         "options",
@@ -28101,6 +28559,7 @@
         "picks",
         "packages",
         "credits",
+        "discounts",
         "payments",
         "credit_uses",
         "return_uses",
@@ -30363,6 +30822,14 @@
           }
         },
         {
+          "If": "$new.payments.pay_early",
+          "When": "earned",
+          "Do": "give_discount",
+          "With": {
+            "dsc_date": "$new.payments.pay_date"
+          }
+        },
+        {
           "When": "settled",
           "Set": {
             "inv_status": "Paid"
@@ -30402,7 +30869,8 @@
                   "bll_txc_fk": "$rcl_txc_fk",
                   "bll_stock": "$rcl_stocked",
                   "bll_discount": "$rcl_discount",
-                  "bll_unit": "$rcl_unit"
+                  "bll_unit": "$rcl_unit",
+                  "bll_rcl_fk": "$rcl_id"
                 }
               }
             ]
@@ -30620,6 +31088,14 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "If": "$new.payments.pay_early",
+          "When": "earned",
+          "Do": "take_discount",
+          "With": {
+            "dsc_date": "$new.payments.pay_date"
           }
         },
         {
@@ -31421,6 +31897,16 @@
         {
           "Each": "payment_lines",
           "Of": "$pml_inv_paid_fk",
+          "If": "$pml_early",
+          "When": "earned",
+          "Do": "give_discount",
+          "With": {
+            "dsc_date": "$pml_day"
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_inv_paid_fk",
           "When": "settled",
           "Set": {
             "inv_status": "Paid"
@@ -31477,6 +31963,16 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_bil_paid_fk",
+          "If": "$pml_early",
+          "When": "earned",
+          "Do": "take_discount",
+          "With": {
+            "dsc_date": "$pml_day"
           }
         },
         {
@@ -31794,6 +32290,16 @@
         {
           "Each": "payment_lines",
           "Of": "$pml_inv_paid_fk",
+          "If": "$pml_early",
+          "When": "earned",
+          "Do": "give_discount",
+          "With": {
+            "dsc_date": "$pml_day"
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_inv_paid_fk",
           "When": "settled",
           "Set": {
             "inv_status": "Paid"
@@ -31851,6 +32357,16 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Each": "payment_lines",
+          "Of": "$pml_bil_paid_fk",
+          "If": "$pml_early",
+          "When": "earned",
+          "Do": "take_discount",
+          "With": {
+            "dsc_date": "$pml_day"
           }
         },
         {
@@ -36563,7 +37079,8 @@
                   "bll_txc_fk": "$rcl_txc_fk",
                   "bll_stock": "$rcl_stocked",
                   "bll_discount": "$rcl_discount",
-                  "bll_unit": "$rcl_unit"
+                  "bll_unit": "$rcl_unit",
+                  "bll_rcl_fk": "$rcl_id"
                 }
               }
             ]
@@ -37782,6 +38299,370 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    "give_discount_documents": {
+      "Resource": "invoices",
+      "On": "give_discount",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.discounts.dsc_date",
+              "jrn_name": "$inv_name",
+              "jrn_sor_fk": "$inv_sor_fk",
+              "jrn_inv_fk": "$inv_id",
+              "jrn_dsc_fk": "$new.discounts"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4700,
+                  "jln_debit": "$dsl_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "-$dsl_home",
+                  "jln_debit": "$dsl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_credit": "$new.discounts.dsc_owed_home",
+                  "jln_currency": "$new.discounts.dsc_currency",
+                  "jln_foreign": "-$new.discounts.dsc_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.discounts.dsc_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.discounts.dsc_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        }
+      ]
+    },
+    "take_discount_documents": {
+      "Resource": "bills",
+      "On": "take_discount",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.discounts.dsc_date",
+              "jrn_name": "$bil_name",
+              "jrn_pur_fk": "$bil_pur_fk",
+              "jrn_bil_fk": "$bil_id",
+              "jrn_dsc_fk": "$new.discounts"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.discounts.dsc_owed_home",
+                  "jln_currency": "$new.discounts.dsc_currency",
+                  "jln_foreign": "$new.discounts.dsc_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5500,
+                  "jln_credit": "$dsl_landed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "-$dsl_claimed",
+                  "jln_credit": "$dsl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "-$dsl_home",
+                  "jln_debit": "$dsl_declared",
+                  "jln_declared": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.discounts.dsc_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.discounts.dsc_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "undo_discount_documents": {
+      "Resource": "discounts",
+      "On": "undo_discount",
+      "Steps": [
+        {
+          "If": "$dsc_inv_fk",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$latest(dsc_date)",
+              "jrn_name": "$dsc_name",
+              "jrn_sor_fk": "$dsc_inv_fk.inv_sor_fk",
+              "jrn_inv_fk": "$dsc_inv_fk",
+              "jrn_dsc_fk": "$dsc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4700,
+                  "jln_credit": "$dsl_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "$dsl_home",
+                  "jln_credit": "$dsl_tax_home"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$dsc_owed_home",
+                  "jln_currency": "$dsc_currency",
+                  "jln_foreign": "$dsc_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$dsc_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$dsc_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "If": "$dsc_bil_fk",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$latest(dsc_date)",
+              "jrn_name": "$dsc_name",
+              "jrn_pur_fk": "$dsc_bil_fk.bil_pur_fk",
+              "jrn_bil_fk": "$dsc_bil_fk",
+              "jrn_dsc_fk": "$dsc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_credit": "$dsc_owed_home",
+                  "jln_currency": "$dsc_currency",
+                  "jln_foreign": "-$dsc_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5500,
+                  "jln_debit": "$dsl_landed"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "$dsl_claimed",
+                  "jln_debit": "$dsl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "discount_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$dsl_txc_fk",
+                  "jln_net": "$dsl_home",
+                  "jln_credit": "$dsl_declared",
+                  "jln_declared": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$dsc_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$dsc_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Of": "$dsc_inv_fk",
+          "When": "reopened",
+          "Set": {
+            "inv_status": "Open"
+          }
+        },
+        {
+          "Of": "$dsc_bil_fk",
+          "When": "reopened",
+          "Set": {
+            "bil_status": "Open"
           }
         }
       ]
@@ -40070,6 +40951,24 @@
       "expect": "available",
       "tool": "act_seen_signup"
     },
+    "early discount": {
+      "question": "early payment discount",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_give_discount"
+    },
+    "supplier early discount": {
+      "question": "pay a bill early",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_take_discount"
+    },
+    "undo early discount": {
+      "question": "discount by mistake",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_undo_discount"
+    },
     "move_work": {
       "question": "Move an operation to another machine",
       "role": "production",
@@ -40528,6 +41427,7 @@
         "inv_paid",
         "inv_credited",
         "inv_used",
+        "inv_discounted",
         "inv_balance"
       ],
       "List": [
@@ -40625,6 +41525,7 @@
         "bil_paid",
         "bil_credited",
         "bil_used",
+        "bil_discounted",
         "bil_balance"
       ],
       "List": [
@@ -41321,10 +42222,14 @@
     "terms": {
       "Title": "ter_name",
       "List": [
-        "ter_name"
+        "ter_name",
+        "ter_early",
+        "ter_early_days"
       ],
       "Columns": [
-        "ter_name"
+        "ter_name",
+        "ter_early",
+        "ter_early_days"
       ],
       "Totals": [
         "ter_share"
@@ -45254,6 +46159,44 @@
         "sll_quantity"
       ]
     },
+    "discounts": {
+      "Title": "dsc_name",
+      "State": "dsc_status",
+      "Value": "dsc_amount",
+      "Views": [
+        "given",
+        "taken"
+      ],
+      "Columns": [
+        "dsc_name",
+        "dsc_date",
+        "dsc_share"
+      ],
+      "Totals": [
+        "dsc_subtotal",
+        "dsc_tax",
+        "dsc_amount"
+      ],
+      "List": [
+        "dsc_date",
+        "dsc_name",
+        "dsc_acc_fk",
+        "dsc_sup_fk",
+        "dsc_status",
+        "dsc_amount"
+      ],
+      "Actions": [
+        "undo_discount"
+      ]
+    },
+    "discount_lines": {
+      "Columns": [
+        "dsl_name",
+        "dsl_rate",
+        "dsl_tax",
+        "dsl_amount"
+      ]
+    },
     "output_backs": {
       "Title": "obk_name",
       "State": "obk_status",
@@ -45438,14 +46381,16 @@
           "use_credit",
           "collect_account",
           "use_deposit",
-          "receive_line"
+          "receive_line",
+          "give_discount"
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice",
         "Open": [
           "post_invoice",
           "undo_credit",
-          "undo_credit_use"
+          "undo_credit_use",
+          "undo_discount"
         ],
         "Cancelled": "cancel_invoice"
       },
@@ -45540,13 +46485,15 @@
           "settle_supplier",
           "use_advance",
           "settle_line",
-          "enter_bill"
+          "enter_bill",
+          "take_discount"
         ],
         "Credited": "return_receipt",
         "Open": [
           "post_bill",
           "undo_return",
-          "undo_return_use"
+          "undo_return_use",
+          "undo_discount"
         ],
         "Cancelled": "cancel_bill",
         "Void": "void_bill"
@@ -47780,6 +48727,22 @@
         "Valid"
       ]
     },
+    "dsc_status": {
+      "Resource": "discounts",
+      "Allowed": {
+        "": [
+          "Posted"
+        ],
+        "Posted": [
+          "Taken back"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_discount"
+      }
+    },
     "obk_status": {
       "Resource": "output_backs",
       "Allowed": {
@@ -48179,6 +49142,12 @@
       "Position": "sll_position",
       "Minimum": 1
     },
+    "discount_lines": {
+      "Parent": "discounts",
+      "Link": "dsl_dsc_fk",
+      "Position": "dsl_position",
+      "Minimum": 1
+    },
     "output_back_lines": {
       "Parent": "output_backs",
       "Link": "obl_obk_fk",
@@ -48383,6 +49352,18 @@
         "lac_id": 7150,
         "lac_name": "Exchange results on open amounts",
         "lac_type": "Income",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 4700,
+        "lac_name": "Discounts given for paying early",
+        "lac_type": "Income",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 5500,
+        "lac_name": "Discounts received for paying early",
+        "lac_type": "Expense",
         "lac_direct": false
       }
     ],
@@ -49883,6 +50864,17 @@
           "Scope": "posted"
         },
         {
+          "Resource": "discounts",
+          "Scope": "posted",
+          "Party": [
+            "dsc_acc_fk"
+          ],
+          "Date": "dsc_date",
+          "Amount": "dsc_amount",
+          "Less": true,
+          "Label": "Discount for paying early"
+        },
+        {
           "Resource": "payments",
           "Scope": "received",
           "Party": [
@@ -49932,6 +50924,17 @@
           "Less": true,
           "Label": "Return",
           "Scope": "posted"
+        },
+        {
+          "Resource": "discounts",
+          "Scope": "posted",
+          "Party": [
+            "dsc_sup_fk"
+          ],
+          "Date": "dsc_date",
+          "Amount": "dsc_amount",
+          "Less": true,
+          "Label": "Discount for paying early"
         },
         {
           "Resource": "payments",
@@ -50008,6 +51011,21 @@
           }
         },
         {
+          "Resource": "invoices",
+          "Scope": "discountable",
+          "Amount": "inv_less",
+          "Date": "inv_early_until",
+          "Names": [
+            "inv_acc_fk.acc_name"
+          ],
+          "Label": "Open invoice, less the discount",
+          "Number": true,
+          "Action": "receive_line",
+          "Inputs": {
+            "pay_acc_fk": "$inv_acc_fk"
+          }
+        },
+        {
           "Resource": "bills",
           "Scope": "open",
           "Amount": "bil_balance",
@@ -50016,6 +51034,22 @@
             "bil_sup_fk.sup_name"
           ],
           "Label": "Open bill",
+          "Less": true,
+          "Number": true,
+          "Action": "settle_line",
+          "Inputs": {
+            "pay_sup_fk": "$bil_sup_fk"
+          }
+        },
+        {
+          "Resource": "bills",
+          "Scope": "discountable",
+          "Amount": "bil_less",
+          "Date": "bil_early_until",
+          "Names": [
+            "bil_sup_fk.sup_name"
+          ],
+          "Label": "Open bill, less the discount",
           "Less": true,
           "Number": true,
           "Action": "settle_line",
@@ -53987,7 +55021,8 @@
           "inv_paid",
           "inv_credited",
           "inv_used",
-          "inv_balance"
+          "inv_balance",
+          "inv_discounted"
         ],
         "Links": [
           "inv_sor_fk",

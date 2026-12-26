@@ -2258,6 +2258,24 @@
         "unique": true
       },
       {
+        "name": "ter_early",
+        "label": "Discount for paying early, %",
+        "type": "number",
+        "description": "What comes off the amount for whoever pays within the days below. Leave it at 0 for no discount.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 50
+      },
+      {
+        "name": "ter_early_days",
+        "label": "Days for the discount",
+        "type": "integer",
+        "description": "The discount counts when the payment is made within this many days after the date of the document.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 365
+      },
+      {
         "name": "ter_share",
         "label": "Share",
         "type": "number",
@@ -6310,6 +6328,40 @@
         "from": "inv_acc_fk.acc_ter_usual_fk"
       },
       {
+        "name": "inv_early_share",
+        "label": "Discount for paying early, %",
+        "type": "number",
+        "description": "Copied from the payment terms.",
+        "from": "inv_ter_fk.ter_early",
+        "derived": true,
+        "default": 0,
+        "minimum": 0,
+        "maximum": 50
+      },
+      {
+        "name": "inv_early_days",
+        "label": "Days for the discount",
+        "type": "integer",
+        "description": "Copied from the payment terms.",
+        "from": "inv_ter_fk.ter_early_days",
+        "derived": true,
+        "default": 0,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "inv_early_until",
+        "label": "Discount until",
+        "type": "date",
+        "description": "The last day a payment still gets the discount for paying early.",
+        "ends": {
+          "from": "inv_issued",
+          "days": "inv_early_days"
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "inv_txc_fk",
         "label": "Tax for this customer",
         "type": "integer",
@@ -6446,12 +6498,21 @@
         "currencyField": "inv_currency"
       },
       {
+        "name": "inv_discounted",
+        "label": "Discount for paying early",
+        "type": "number",
+        "description": "What came off because it was paid early.",
+        "formula": "sum(dsc_amount, posted)",
+        "minimum": 0,
+        "currencyField": "inv_currency"
+      },
+      {
         "name": "inv_balance",
         "label": "Balance due",
         "type": "number",
         "description": "Total less payments, credit notes and credit used.",
         "minimum": 0,
-        "formula": "inv_amount - inv_paid - inv_credited - inv_used",
+        "formula": "inv_amount - inv_paid - inv_credited - inv_used - inv_discounted",
         "currencyField": "inv_currency",
         "home": "inv_balance_home"
       },
@@ -6461,7 +6522,7 @@
         "type": "number",
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
-        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home, posted) + sum(cru_home, posted)",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home, posted) + sum(cru_home, posted) + sum(dsc_owed_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -6473,6 +6534,44 @@
         "unit": "USD",
         "formula": "inv_home - inv_settled_home",
         "minimum": 0
+      },
+      {
+        "name": "inv_early",
+        "label": "Discount when paid early",
+        "type": "number",
+        "description": "What comes off the open amount when it is paid in time.",
+        "formula": "sum(ivl_early) + sum(ivl_early_tax)",
+        "minimum": 0,
+        "currencyField": "inv_currency"
+      },
+      {
+        "name": "inv_less",
+        "label": "Due when paid early",
+        "type": "number",
+        "description": "What settles the document as long as the discount counts.",
+        "formula": "max(inv_balance - inv_early, 0)",
+        "minimum": 0,
+        "currencyField": "inv_currency"
+      },
+      {
+        "name": "inv_short",
+        "label": "Discount above what is due",
+        "type": "number",
+        "description": "More than 0 when less is due than the discount.",
+        "formula": "max(inv_early - inv_balance, 0)",
+        "minimum": 0,
+        "currencyField": "inv_currency",
+        "quiet": true
+      },
+      {
+        "name": "inv_cut",
+        "label": "Discount taken off again",
+        "type": "number",
+        "description": "The part of the discount that belonged to what was credited afterwards.",
+        "formula": "sum(crd_cut, posted)",
+        "minimum": 0,
+        "currencyField": "inv_currency",
+        "quiet": true
       },
       {
         "name": "inv_next",
@@ -6879,7 +6978,7 @@
         "label": "Left after credit",
         "type": "number",
         "description": "Amount less what was credited.",
-        "formula": "ivl_home - ivl_credited_home",
+        "formula": "ivl_home - ivl_credited_home - ivl_off_home",
         "unit": "USD"
       },
       {
@@ -6911,6 +7010,87 @@
         "formula": "sum(crl_tax_home, posted)",
         "minimum": 0,
         "quiet": true
+      },
+      {
+        "name": "ivl_early_share",
+        "label": "Discount for paying early, %",
+        "type": "number",
+        "description": "Copied from the invoice.",
+        "follows": "ivl_inv_fk.inv_early_share",
+        "derived": true,
+        "optional": true,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "ivl_early",
+        "label": "Discount when paid early",
+        "type": "number",
+        "description": "The part of the discount that belongs to this line, before tax.",
+        "formula": "max(ivl_amount - ivl_credited_net, 0) * ivl_early_share / 100",
+        "minimum": 0,
+        "currencyField": "ivl_currency",
+        "quiet": true
+      },
+      {
+        "name": "ivl_early_tax",
+        "label": "Tax on the discount",
+        "type": "number",
+        "description": "Tax that comes off with the discount.",
+        "formula": "max(ivl_tax - (ivl_amount - ivl_early) * ivl_rate / 100, 0)",
+        "minimum": 0,
+        "currencyField": "ivl_currency",
+        "quiet": true
+      },
+      {
+        "name": "ivl_early_home",
+        "label": "Discount in our currency",
+        "type": "number",
+        "description": "The discount at the rate of the invoice.",
+        "formula": "max(ivl_home - (ivl_amount - ivl_early) * ivl_worth, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ivl_early_tax_home",
+        "label": "Tax on the discount in our currency",
+        "type": "number",
+        "description": "The tax on the discount at the rate of the invoice.",
+        "formula": "max(ivl_tax_home - (ivl_tax - ivl_early_tax) * ivl_worth, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ivl_cut",
+        "label": "Discount credited",
+        "type": "number",
+        "description": "Discount that belonged to what was credited afterwards.",
+        "formula": "sum(crl_cut, posted)",
+        "minimum": 0,
+        "currencyField": "ivl_currency",
+        "quiet": true
+      },
+      {
+        "name": "ivl_off",
+        "label": "Discount for paying early",
+        "type": "number",
+        "description": "Discount that was given on what is left of this line.",
+        "formula": "sum(dsl_amount, posted) - ivl_cut",
+        "minimum": 0,
+        "currencyField": "ivl_currency",
+        "quiet": true
+      },
+      {
+        "name": "ivl_off_home",
+        "label": "Discount given in our currency",
+        "type": "number",
+        "description": "Discount that was given on this line.",
+        "formula": "sum(dsl_home, posted)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -7606,6 +7786,16 @@
         "home": "crd_home"
       },
       {
+        "name": "crd_cut",
+        "label": "Discount already given",
+        "type": "number",
+        "description": "The part of the discount for paying early that belongs to these lines.",
+        "formula": "sum(crl_cut)",
+        "minimum": 0,
+        "currencyField": "crd_currency",
+        "quiet": true
+      },
+      {
         "name": "crd_net_home",
         "label": "Net in the books",
         "type": "number",
@@ -8003,6 +8193,44 @@
         "currencyField": "crl_currency"
       },
       {
+        "name": "crl_off",
+        "label": "Discount still on the line",
+        "type": "number",
+        "description": "Discount for paying early on what was left of the line.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "crl_currency",
+        "quiet": true
+      },
+      {
+        "name": "crl_off_left",
+        "label": "Left before",
+        "type": "number",
+        "description": "How much of the line was left just before.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true
+      },
+      {
+        "name": "crl_cut_before",
+        "label": "Discount taken off before",
+        "type": "number",
+        "description": "Discount that earlier documents already took off.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "crl_currency",
+        "quiet": true
+      },
+      {
+        "name": "crl_cut",
+        "label": "Discount already given",
+        "type": "number",
+        "description": "The part of the discount for paying early that belongs to this quantity. It comes off what is credited.",
+        "formula": "ratio(crl_off * crl_quantity, crl_off_left)",
+        "minimum": 0,
+        "currencyField": "crl_currency"
+      },
+      {
         "name": "crl_tax_before",
         "label": "Tax credited before",
         "type": "number",
@@ -8037,7 +8265,7 @@
         "type": "number",
         "description": "Amount before tax. The credit notes for a line never add up to more than the line.",
         "minimum": 0,
-        "formula": "(crl_before + crl_quantity) * crl_price * (100 - crl_discount) / 100 - crl_net_before",
+        "formula": "(crl_before + crl_quantity) * crl_price * (100 - crl_discount) / 100 - crl_net_before - crl_cut_before - crl_cut",
         "currencyField": "crl_currency",
         "home": "crl_home"
       },
@@ -8110,6 +8338,499 @@
         "description": "Cost of the goods that went out again when the credit note was taken back.",
         "unit": "USD",
         "formula": "sum(mov_used) + (1 - ratio(sum(mov_out), sum(mov_out))) * crl_cost"
+      }
+    ]
+  },
+  {
+    "route": "discounts",
+    "table": "payment_discount_dsc",
+    "fields": [
+      {
+        "name": "dsc_id",
+        "label": "Discount ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dsc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dsc_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the discount is for.",
+        "limit": 256
+      },
+      {
+        "name": "dsc_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Posted, or taken back because it was a mistake.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "dsc_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that was paid early.",
+        "key": "invoice",
+        "optional": true,
+        "agrees": {
+          "dsc_currency": "inv_currency"
+        }
+      },
+      {
+        "name": "dsc_bil_fk",
+        "label": "Bill",
+        "type": "integer",
+        "description": "Bill that we paid early.",
+        "key": "bill",
+        "optional": true,
+        "agrees": {
+          "dsc_currency": "bil_currency"
+        }
+      },
+      {
+        "name": "dsc_acc_fk",
+        "label": "Account",
+        "type": "integer",
+        "description": "Customer who gets the discount.",
+        "key": "account",
+        "optional": true
+      },
+      {
+        "name": "dsc_sup_fk",
+        "label": "Supplier",
+        "type": "integer",
+        "description": "Supplier who gives the discount.",
+        "key": "supplier",
+        "optional": true
+      },
+      {
+        "name": "dsc_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the discount counts in the books. It is the day of the payment.",
+        "default": "$today"
+      },
+      {
+        "name": "dsc_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day the discount was taken back.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "dsc_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the invoice or bill.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD",
+        "derived": true,
+        "from": "dsc_acc_fk.acc_currency, dsc_sup_fk.sup_currency"
+      },
+      {
+        "name": "dsc_worth",
+        "label": "Exchange rate",
+        "type": "number",
+        "description": "Exchange rate of the invoice.",
+        "rate": "dsc_currency",
+        "from": "dsc_inv_fk.inv_worth, dsc_bil_fk.bil_worth",
+        "quiet": true
+      },
+      {
+        "name": "dsc_share",
+        "label": "Discount, %",
+        "type": "number",
+        "description": "Percentage from the payment terms.",
+        "minimum": 0,
+        "maximum": 50
+      },
+      {
+        "name": "dsc_subtotal",
+        "label": "Subtotal",
+        "type": "number",
+        "description": "Discount before tax.",
+        "minimum": 0,
+        "formula": "sum(dsl_amount)",
+        "currencyField": "dsc_currency",
+        "home": "dsc_net_home"
+      },
+      {
+        "name": "dsc_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax that comes off with it.",
+        "minimum": 0,
+        "formula": "sum(dsl_tax)",
+        "currencyField": "dsc_currency"
+      },
+      {
+        "name": "dsc_amount",
+        "label": "Discount",
+        "type": "number",
+        "description": "What comes off the open amount.",
+        "minimum": 0,
+        "formula": "dsc_subtotal + dsc_tax",
+        "currencyField": "dsc_currency",
+        "home": "dsc_home"
+      },
+      {
+        "name": "dsc_net_home",
+        "label": "Before tax in our currency",
+        "type": "number",
+        "description": "Discount before tax at the rate of the document.",
+        "minimum": 0,
+        "formula": "sum(dsl_home)",
+        "unit": "USD"
+      },
+      {
+        "name": "dsc_home",
+        "label": "Discount in our currency",
+        "type": "number",
+        "description": "Discount with tax at the rate of the document.",
+        "minimum": 0,
+        "formula": "dsc_net_home + sum(dsl_tax_home)",
+        "unit": "USD"
+      },
+      {
+        "name": "dsc_open",
+        "label": "Was still due",
+        "type": "number",
+        "description": "What was due just before the discount.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "dsc_currency",
+        "home": "dsc_open_home"
+      },
+      {
+        "name": "dsc_open_home",
+        "label": "Was still due in our currency",
+        "type": "number",
+        "description": "What was due just before, in our currency.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "dsc_owed_home",
+        "label": "Off the open amount",
+        "type": "number",
+        "description": "What comes off the open amount in our currency.",
+        "minimum": 0,
+        "formula": "ratio(dsc_open_home * dsc_amount, dsc_open)",
+        "unit": "USD"
+      },
+      {
+        "name": "dsc_round_up",
+        "label": "Rounding up",
+        "type": "number",
+        "description": "Cents that the rounding leaves.",
+        "minimum": 0,
+        "formula": "max(dsc_home - dsc_owed_home, 0)",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "dsc_round_down",
+        "label": "Rounding down",
+        "type": "number",
+        "description": "Cents that the rounding leaves.",
+        "minimum": 0,
+        "formula": "max(dsc_owed_home - dsc_home, 0)",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "dsc_inv_cut",
+        "label": "Credited on the invoice",
+        "type": "number",
+        "description": "Discount that credit notes already took into account.",
+        "follows": "dsc_inv_fk.inv_cut",
+        "derived": true,
+        "optional": true,
+        "minimum": 0,
+        "currencyField": "dsc_currency",
+        "quiet": true
+      },
+      {
+        "name": "dsc_bil_cut",
+        "label": "Returned on the bill",
+        "type": "number",
+        "description": "Discount that returns already took into account.",
+        "follows": "dsc_bil_fk.bil_cut",
+        "derived": true,
+        "optional": true,
+        "minimum": 0,
+        "currencyField": "dsc_currency",
+        "quiet": true
+      },
+      {
+        "name": "dsc_cut",
+        "label": "Used in credit notes",
+        "type": "number",
+        "description": "Discount that later credit notes or returns took into account.",
+        "minimum": 0,
+        "formula": "dsc_inv_cut + dsc_bil_cut",
+        "currencyField": "dsc_currency",
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "discount_lines",
+    "table": "payment_discount_line_dsl",
+    "fields": [
+      {
+        "name": "dsl_id",
+        "label": "Discount line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "dsl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "dsl_dsc_fk",
+        "label": "Discount",
+        "type": "integer",
+        "description": "Discount this line belongs to.",
+        "key": "discount"
+      },
+      {
+        "name": "dsl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the line on the document."
+      },
+      {
+        "name": "dsl_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amounts.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "dsl_dsc_fk.dsc_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "dsl_ivl_fk",
+        "label": "Invoice line",
+        "type": "integer",
+        "description": "Line of the invoice.",
+        "optional": true,
+        "agrees": {
+          "dsl_currency": "ivl_currency"
+        }
+      },
+      {
+        "name": "dsl_bll_fk",
+        "label": "Bill line",
+        "type": "integer",
+        "description": "Line of the bill.",
+        "optional": true,
+        "agrees": {
+          "dsl_currency": "bll_currency"
+        }
+      },
+      {
+        "name": "dsl_rcl_fk",
+        "label": "Receipt line",
+        "type": "integer",
+        "description": "Received goods that the bill line is for.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "agrees": {
+          "dsl_currency": "rcl_currency"
+        },
+        "from": "dsl_bll_fk.bll_rcl_fk"
+      },
+      {
+        "name": "dsl_name",
+        "label": "Description",
+        "type": "string",
+        "description": "What the line is for.",
+        "limit": 256
+      },
+      {
+        "name": "dsl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Posted, or taken back.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted",
+        "derived": true,
+        "quiet": true,
+        "from": "dsl_dsc_fk.dsc_status"
+      },
+      {
+        "name": "dsl_txc_fk",
+        "label": "Tax",
+        "type": "integer",
+        "description": "Tax the supplier charges on this line.",
+        "default": 1
+      },
+      {
+        "name": "dsl_rate",
+        "label": "Tax %",
+        "type": "number",
+        "description": "Percentage of tax on the line.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "dsl_amount",
+        "label": "Discount",
+        "type": "number",
+        "description": "Discount before tax.",
+        "minimum": 0,
+        "currencyField": "dsl_currency",
+        "home": "dsl_home"
+      },
+      {
+        "name": "dsl_tax",
+        "label": "Tax",
+        "type": "number",
+        "description": "Tax that comes off with it.",
+        "minimum": 0,
+        "currencyField": "dsl_currency",
+        "home": "dsl_tax_home"
+      },
+      {
+        "name": "dsl_home",
+        "label": "Discount in our currency",
+        "type": "number",
+        "description": "Discount before tax at the rate of the document.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "dsl_tax_home",
+        "label": "Tax in our currency",
+        "type": "number",
+        "description": "Tax at the rate of the document.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "dsl_declared",
+        "label": "Declared tax",
+        "type": "number",
+        "description": "Tax that we declare ourselves and that comes off again.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "dsl_reclaim",
+        "label": "Tax reclaimed",
+        "type": "boolean",
+        "description": "Whether we reclaim the tax on this line.",
+        "default": false,
+        "quiet": true
+      },
+      {
+        "name": "dsl_reclaimed",
+        "label": "Reclaimed tax",
+        "type": "number",
+        "description": "Tax that we reclaim less.",
+        "minimum": 0,
+        "formula": "(dsl_tax_home + dsl_declared) * dsl_reclaim",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "dsl_claimed",
+        "label": "Amount behind the reclaimed tax",
+        "type": "number",
+        "description": "Amount that the reclaimed tax was for.",
+        "minimum": 0,
+        "formula": "dsl_home * dsl_reclaim",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "dsl_landed",
+        "label": "Lower cost",
+        "type": "number",
+        "description": "What the discount takes off our costs.",
+        "minimum": 0,
+        "formula": "dsl_home + dsl_tax_home + dsl_declared - dsl_reclaimed",
+        "unit": "USD",
+        "quiet": true
       }
     ]
   },
@@ -10505,6 +11226,26 @@
         "minimum": 0,
         "formula": "sum(rtl_declared, posted)",
         "quiet": true
+      },
+      {
+        "name": "rcl_cut",
+        "label": "Discount returned",
+        "type": "number",
+        "description": "Discount that belonged to what was returned afterwards.",
+        "formula": "sum(rtl_cut, posted)",
+        "minimum": 0,
+        "currencyField": "rcl_currency",
+        "quiet": true
+      },
+      {
+        "name": "rcl_off",
+        "label": "Discount for paying early",
+        "type": "number",
+        "description": "Discount we got on what is left of this line.",
+        "formula": "sum(dsl_amount, posted) - rcl_cut",
+        "minimum": 0,
+        "currencyField": "rcl_currency",
+        "quiet": true
       }
     ]
   },
@@ -11014,6 +11755,16 @@
         "home": "ret_home"
       },
       {
+        "name": "ret_cut",
+        "label": "Discount already given",
+        "type": "number",
+        "description": "The part of the discount for paying early that belongs to these lines.",
+        "formula": "sum(rtl_cut)",
+        "minimum": 0,
+        "currencyField": "ret_currency",
+        "quiet": true
+      },
+      {
         "name": "ret_net_home",
         "label": "Net in the books",
         "type": "number",
@@ -11472,6 +12223,44 @@
         "currencyField": "rtl_currency"
       },
       {
+        "name": "rtl_off",
+        "label": "Discount still on the line",
+        "type": "number",
+        "description": "Discount for paying early on what was left of the line.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "rtl_currency",
+        "quiet": true
+      },
+      {
+        "name": "rtl_off_left",
+        "label": "Left before",
+        "type": "number",
+        "description": "How much of the line was left just before.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true
+      },
+      {
+        "name": "rtl_cut_before",
+        "label": "Discount taken off before",
+        "type": "number",
+        "description": "Discount that earlier documents already took off.",
+        "minimum": 0,
+        "default": 0,
+        "currencyField": "rtl_currency",
+        "quiet": true
+      },
+      {
+        "name": "rtl_cut",
+        "label": "Discount already given",
+        "type": "number",
+        "description": "The part of the discount for paying early that belongs to this quantity. It comes off what is credited.",
+        "formula": "ratio(rtl_off * rtl_quantity, rtl_off_left)",
+        "minimum": 0,
+        "currencyField": "rtl_currency"
+      },
+      {
         "name": "rtl_tax_before",
         "label": "Tax credited before",
         "type": "number",
@@ -11516,7 +12305,7 @@
         "type": "number",
         "description": "Credit before tax. Returns of one line always add up to its receipt.",
         "minimum": 0,
-        "formula": "(rtl_before + rtl_quantity) * rtl_price * (100 - rtl_discount) / 100 - rtl_net_before",
+        "formula": "(rtl_before + rtl_quantity) * rtl_price * (100 - rtl_discount) / 100 - rtl_net_before - rtl_cut_before - rtl_cut",
         "currencyField": "rtl_currency",
         "home": "rtl_home"
       },
@@ -12094,6 +12883,40 @@
         "from": "bil_sup_fk.sup_ter_usual_fk"
       },
       {
+        "name": "bil_early_share",
+        "label": "Discount for paying early, %",
+        "type": "number",
+        "description": "Copied from the payment terms.",
+        "from": "bil_ter_fk.ter_early",
+        "derived": true,
+        "default": 0,
+        "minimum": 0,
+        "maximum": 50
+      },
+      {
+        "name": "bil_early_days",
+        "label": "Days for the discount",
+        "type": "integer",
+        "description": "Copied from the payment terms.",
+        "from": "bil_ter_fk.ter_early_days",
+        "derived": true,
+        "default": 0,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "bil_early_until",
+        "label": "Discount until",
+        "type": "date",
+        "description": "The last day a payment still gets the discount for paying early.",
+        "ends": {
+          "from": "bil_date",
+          "days": "bil_early_days"
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "bil_due",
         "label": "Payment due",
         "type": "date",
@@ -12447,12 +13270,21 @@
         "currencyField": "bil_currency"
       },
       {
+        "name": "bil_discounted",
+        "label": "Discount for paying early",
+        "type": "number",
+        "description": "What came off because it was paid early.",
+        "formula": "sum(dsc_amount, posted)",
+        "minimum": 0,
+        "currencyField": "bil_currency"
+      },
+      {
         "name": "bil_balance",
         "label": "Balance due",
         "type": "number",
         "description": "Total less payments, returns and credit used.",
         "minimum": 0,
-        "formula": "bil_amount - bil_paid - bil_credited - bil_used",
+        "formula": "bil_amount - bil_paid - bil_credited - bil_used - bil_discounted",
         "currencyField": "bil_currency",
         "home": "bil_balance_home"
       },
@@ -12462,7 +13294,7 @@
         "type": "number",
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
-        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home, posted) + sum(rtu_home, posted)",
+        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(ret_applied_home, posted) + sum(rtu_home, posted) + sum(dsc_owed_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -12474,6 +13306,44 @@
         "unit": "USD",
         "formula": "bil_home - bil_settled_home",
         "minimum": 0
+      },
+      {
+        "name": "bil_early",
+        "label": "Discount when paid early",
+        "type": "number",
+        "description": "What comes off the open amount when it is paid in time.",
+        "formula": "sum(bll_early) + sum(bll_early_tax)",
+        "minimum": 0,
+        "currencyField": "bil_currency"
+      },
+      {
+        "name": "bil_less",
+        "label": "Due when paid early",
+        "type": "number",
+        "description": "What settles the document as long as the discount counts.",
+        "formula": "max(bil_balance - bil_early, 0)",
+        "minimum": 0,
+        "currencyField": "bil_currency"
+      },
+      {
+        "name": "bil_short",
+        "label": "Discount above what is due",
+        "type": "number",
+        "description": "More than 0 when less is due than the discount.",
+        "formula": "max(bil_early - bil_balance, 0)",
+        "minimum": 0,
+        "currencyField": "bil_currency",
+        "quiet": true
+      },
+      {
+        "name": "bil_cut",
+        "label": "Discount taken off again",
+        "type": "number",
+        "description": "The part of the discount that belonged to what was credited afterwards.",
+        "formula": "sum(ret_cut, posted)",
+        "minimum": 0,
+        "currencyField": "bil_currency",
+        "quiet": true
       },
       {
         "name": "bil_next",
@@ -12978,6 +13848,91 @@
         "optional": true,
         "derived": true,
         "follows": "bll_inv_fk.inv_status"
+      },
+      {
+        "name": "bll_rcl_fk",
+        "label": "Receipt line",
+        "type": "integer",
+        "description": "The received goods this line bills.",
+        "agrees": {
+          "bll_currency": "rcl_currency"
+        },
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "bll_early_share",
+        "label": "Discount for paying early, %",
+        "type": "number",
+        "description": "Copied from the bill.",
+        "follows": "bll_bil_fk.bil_early_share",
+        "derived": true,
+        "optional": true,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "bll_returned",
+        "label": "Returned",
+        "type": "number",
+        "description": "What the supplier already credited on this line, before tax.",
+        "follows": "bll_rcl_fk.rcl_credited_net",
+        "derived": true,
+        "optional": true,
+        "minimum": 0,
+        "currencyField": "bll_currency",
+        "quiet": true
+      },
+      {
+        "name": "bll_early",
+        "label": "Discount when paid early",
+        "type": "number",
+        "description": "The part of the discount that belongs to this line, before tax.",
+        "formula": "max(bll_amount - bll_returned, 0) * bll_early_share / 100",
+        "minimum": 0,
+        "currencyField": "bll_currency",
+        "quiet": true
+      },
+      {
+        "name": "bll_early_tax",
+        "label": "Tax on the discount",
+        "type": "number",
+        "description": "Tax that comes off with the discount.",
+        "formula": "max(bll_tax - (bll_amount - bll_early) * bll_rate / 100, 0)",
+        "minimum": 0,
+        "currencyField": "bll_currency",
+        "quiet": true
+      },
+      {
+        "name": "bll_early_home",
+        "label": "Discount in our currency",
+        "type": "number",
+        "description": "The discount at the rate of the bill.",
+        "formula": "max(bll_home - (bll_amount - bll_early) * bll_worth, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bll_early_tax_home",
+        "label": "Tax on the discount in our currency",
+        "type": "number",
+        "description": "The tax on the discount at the rate of the bill.",
+        "formula": "max(bll_tax_home - (bll_tax - bll_early_tax) * bll_worth, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "bll_early_due",
+        "label": "Declared tax on the discount",
+        "type": "number",
+        "description": "Tax that we declare ourselves and that comes off with the discount.",
+        "formula": "max(bll_declared - (bll_home - bll_early_home) * bll_due_rate / 100, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -13989,6 +14944,35 @@
         }
       },
       {
+        "name": "pay_inv_until",
+        "label": "Invoice discount until",
+        "type": "date",
+        "description": "Last day of the discount on the invoice.",
+        "follows": "pay_inv_fk.inv_early_until",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pay_bil_until",
+        "label": "Bill discount until",
+        "type": "date",
+        "description": "Last day of the discount on the bill.",
+        "follows": "pay_bil_fk.bil_early_until",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pay_early",
+        "label": "Paid early",
+        "type": "number",
+        "description": "1 when the payment is in time for the discount.",
+        "formula": "by(pay_date, pay_inv_until) + by(pay_date, pay_bil_until)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
         "name": "pay_crd_fk",
         "label": "Credit note",
         "type": "integer",
@@ -14242,6 +15226,45 @@
         "agrees": {
           "pml_currency": "bil_currency"
         }
+      },
+      {
+        "name": "pml_day",
+        "label": "Paid on",
+        "type": "date",
+        "description": "Date of the payment.",
+        "follows": "pml_pay_fk.pay_date",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pml_inv_until",
+        "label": "Invoice discount until",
+        "type": "date",
+        "description": "Last day of the discount on the invoice.",
+        "follows": "pml_inv_paid_fk.inv_early_until",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pml_bil_until",
+        "label": "Bill discount until",
+        "type": "date",
+        "description": "Last day of the discount on the bill.",
+        "follows": "pml_bil_paid_fk.bil_early_until",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pml_early",
+        "label": "Paid early",
+        "type": "number",
+        "description": "1 when the payment is in time for the discount.",
+        "formula": "by(pml_day, pml_inv_until) + by(pml_day, pml_bil_until)",
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "pml_open",
@@ -16905,6 +17928,14 @@
         "type": "integer",
         "description": "Credit note that caused the entry.",
         "key": "credit",
+        "optional": true
+      },
+      {
+        "name": "jrn_dsc_fk",
+        "label": "Discount for paying early",
+        "type": "integer",
+        "description": "Discount that caused the entry.",
+        "key": "discount",
         "optional": true
       },
       {
