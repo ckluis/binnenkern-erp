@@ -7693,6 +7693,15 @@
         "derived": true
       },
       {
+        "name": "rin_log",
+        "label": "Pauses",
+        "type": "string",
+        "description": "Since when the app plans the charges, and the days of each pause. The app keeps it.",
+        "optional": true,
+        "derived": true,
+        "limit": 4000
+      },
+      {
         "name": "rin_term",
         "label": "Term",
         "type": "string",
@@ -8383,6 +8392,15 @@
         "optional": true
       },
       {
+        "name": "rch_taken",
+        "label": "Billed before",
+        "type": "number",
+        "description": "Use of the same period on an earlier invoice, when more was reported after the subscription ended.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
         "name": "rch_per",
         "label": "Price is for",
         "type": "number",
@@ -8419,7 +8437,7 @@
         "type": "number",
         "description": "Units on the invoice. It is what goes above the included use, or the number of units.",
         "minimum": 0,
-        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - rch_included) * is(rch_kind, Use) + max(0, rch_to - max(rch_was, rch_paid)) * is(rch_kind, More)) * rch_part / max(1, rch_per)"
+        "formula": "(rch_number * is(rch_kind, Period) + max(0, rch_used - max(0, rch_included - rch_taken)) * is(rch_kind, Use) + max(0, rch_to - max(rch_was, rch_paid)) * is(rch_kind, More)) * rch_part / max(1, rch_per)"
       },
       {
         "name": "rch_price",

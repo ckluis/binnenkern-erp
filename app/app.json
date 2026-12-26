@@ -4665,6 +4665,29 @@
           ]
         }
       ],
+      "last_open": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Paused"
+          ]
+        },
+        {
+          "Field": "rin_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        },
+        {
+          "Field": "rin_open",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
       "finished": [
         {
           "Field": "rin_status",
@@ -12268,6 +12291,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "rch_kind",
+          "Op": "eq",
+          "Values": [
+            "More"
+          ]
         }
       ],
       "billed": [
@@ -14897,6 +14927,20 @@
       "Link": "/recurring_invoices",
       "Fields": [
         "rin_open"
+      ]
+    },
+    {
+      "Title": "Make the last invoice of a paused subscription",
+      "Terms": [
+        "bill_last",
+        "paused and last day is over",
+        "last invoice of a paused subscription"
+      ],
+      "Tool": "act_bill_last",
+      "Answer": "When the last day of a paused subscription is over and something from before the pause is not billed yet, it is in your inbox. Open it and choose Make the last invoice. After that the subscription ends by itself.",
+      "Link": "/recurring_invoices?scope=paused",
+      "Fields": [
+        "rin_until"
       ]
     },
     {
@@ -27939,6 +27983,47 @@
         "rin_next": null
       },
       "Batch": true
+    },
+    "bill_last": {
+      "Label": "Make the last invoice",
+      "Description": "Make an invoice for what is left of a paused subscription whose last day is over. After that it ends by itself.",
+      "Resource": "recurring_invoices",
+      "Scope": "last_open",
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$rin_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$rin_acc_fk",
+          "inv_rin_fk": "$rin_id",
+          "inv_ter_fk": "$rin_ter_fk",
+          "inv_issued": "$today"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "recurring_charges",
+            "Link": "rch_rin_fk",
+            "Scope": "to_bill",
+            "Sort": "rch_from",
+            "Marks": "rch_inv_fk",
+            "Nonzero": "ivl_quantity",
+            "Values": {
+              "ivl_prd_fk": "$rch_prd_fk",
+              "ivl_name": "$rch_name",
+              "ivl_from": "$rch_from",
+              "ivl_through": "$rch_through",
+              "ivl_quantity": "$rch_quantity",
+              "ivl_unit": "$rch_unit",
+              "ivl_price": "$rch_price",
+              "ivl_discount": "$rch_discount",
+              "ivl_txc_fk": "$rch_txc_fk",
+              "ivl_lac_fk": "$rch_lac_fk"
+            }
+          }
+        ]
+      },
+      "Batch": true
     }
   },
   "Policies": {
@@ -28670,6 +28755,7 @@
         "make_bill",
         "make_invoice",
         "bill_left",
+        "bill_last",
         "recur_bill",
         "recur_invoice",
         "pause_bills",
@@ -39841,6 +39927,17 @@
           "Do": "post_invoice"
         }
       ]
+    },
+    "bill_last_documents": {
+      "Resource": "recurring_invoices",
+      "On": "bill_last",
+      "Steps": [
+        {
+          "Of": "$new.invoices",
+          "When": "automatic",
+          "Do": "post_invoice"
+        }
+      ]
     }
   },
   "Notices": [
@@ -42206,6 +42303,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_close_subscription"
+    },
+    "bill_last": {
+      "question": "Make the last invoice of a paused subscription",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_bill_last"
     }
   },
   "Stewards": {
@@ -43826,6 +43929,7 @@
       "Actions": [
         "make_invoice",
         "bill_left",
+        "bill_last",
         "resume_invoices",
         "change_quantity",
         "set_rise",
@@ -53710,6 +53814,20 @@
         "Detail": "rin_acc_fk"
       },
       {
+        "Name": "last_invoices",
+        "Label": "Paused and over, last invoice to make",
+        "Resource": "recurring_invoices",
+        "Scope": "last_open",
+        "Actions": [
+          "bill_last"
+        ],
+        "Roles": [
+          "finance"
+        ],
+        "Due": "rin_until",
+        "Detail": "rin_acc_fk"
+      },
+      {
         "Name": "terms_renewing",
         "Label": "Subscriptions that begin a new term soon",
         "Resource": "recurring_invoices",
@@ -60615,7 +60733,8 @@
         "Later": "Afterwards",
         "Fixed": [
           "rin_acc_fk"
-        ]
+        ],
+        "Log": "rin_log"
       },
       "Lines": {
         "Resource": "recurring_invoice_lines",
@@ -60640,7 +60759,8 @@
         "Resource": "subscription_usage",
         "Line": "usg_rnl_fk",
         "Charge": "usg_rch_fk",
-        "Date": "usg_date"
+        "Date": "usg_date",
+        "Taken": "rch_taken"
       },
       "To": "rch_to",
       "Paid": "rch_paid",

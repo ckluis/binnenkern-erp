@@ -2015,6 +2015,7 @@ role finance runs approve_signup
 role finance runs approve_swap
 role finance runs approve_swap only as its sws_usr_lead_fk
 role finance runs bill_issue
+role finance runs bill_last
 role finance runs bill_left
 role finance runs bill_project
 role finance runs book_claim
@@ -8209,6 +8210,9 @@ action ask_supplier needs rfq_status to be "Sent"
 action assign_issue needs iss_status eq Open Waiting
 action bill_issue needs iss_acc_fk present
 action bill_issue needs iss_ready not 0
+action bill_last needs rin_status eq Paused
+action bill_last needs rin_until lt today
+action bill_last needs rin_open gt 0
 action bill_left needs rin_status eq Ended
 action bill_left needs rin_open gt 0
 action bill_project needs prj_status not Cancelled
