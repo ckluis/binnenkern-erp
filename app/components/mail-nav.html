@@ -6,7 +6,8 @@
 <a href="/conversations?view=waiting{{$at}}" {{if eq $view "waiting"}}aria-current="page"{{end}}>{{template "icon-out"}}<span>Waiting for an answer</span></a>
 <a href="/conversations?view=mine{{$at}}" {{if eq $view "mine"}}aria-current="page"{{end}}>{{template "icon-person"}}<span>Taken by me</span></a>
 <a href="/conversations?view=done{{$at}}" {{if eq $view "done"}}aria-current="page"{{end}}>{{template "icon-check"}}<span>Done</span></a>
-<a href="/conversations?view=all{{$at}}" {{if eq $view "all"}}aria-current="page"{{end}}>{{template "icon-mail"}}<span>All emails</span></a>{{end}}
+<a href="/conversations?view=all{{$at}}" {{if eq $view "all"}}aria-current="page"{{end}}>{{template "icon-mail"}}<span>All emails</span></a>
+<a href="/conversations?view=trash{{$at}}" {{if eq $view "trash"}}aria-current="page"{{end}}>{{template "icon-trash"}}<span>Deleted</span></a>{{end}}
 <h5>Mailboxes<div class="spacer"></div><a class="square" href="/mailboxes" aria-label="Set up mailboxes" title="Set up mailboxes">{{template "icon-wrench"}}</a></h5>
 {{if gt (len $boxes) 1}}<a href="/conversations?view={{or $view "open"}}" {{if not $box}}aria-current="true"{{end}}>{{template "icon-list"}}<span>All of mine</span></a>{{end}}
 {{range $boxes}}<a href="/conversations?view={{or $view "open"}}&amp;box={{.id}}" {{if same .id $box}}aria-current="true"{{end}} title="{{.address}}">{{if .team}}{{template "icon-people"}}{{else}}{{template "icon-person"}}{{end}}<span>{{.name}}</span>{{if .problem}}<i class="dot" data-bad title="{{.problem}}"></i>{{end}}{{with .unread}}<b title="Unread">{{.}}</b>{{end}}</a>{{else}}<p class="nil">You are in no mailbox yet.</p>{{end}}</nav>

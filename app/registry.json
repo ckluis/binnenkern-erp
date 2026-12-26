@@ -35123,10 +35123,11 @@
         "name": "cnv_state",
         "label": "State",
         "type": "string",
-        "description": "Open until somebody is done with it.",
+        "description": "Open until somebody is done with it or deletes it.",
         "enum": [
           "open",
-          "done"
+          "done",
+          "trash"
         ],
         "default": "open"
       },
@@ -35227,6 +35228,86 @@
           "subject": "contact",
           "purpose": "sales"
         }
+      }
+    ]
+  },
+  {
+    "route": "email_copies",
+    "table": "email_copy_ecp",
+    "fields": [
+      {
+        "name": "ecp_id",
+        "label": "Email copy ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ecp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ecp_eml_fk",
+        "label": "Email",
+        "type": "integer",
+        "description": "Email that is also in a mailbox on another server."
+      },
+      {
+        "name": "ecp_mbx_fk",
+        "label": "Mailbox",
+        "type": "integer",
+        "description": "Mailbox it belongs to."
+      },
+      {
+        "name": "ecp_folder",
+        "label": "Kind of folder",
+        "type": "string",
+        "description": "Whether it is in the inbox, among the sent ones, archived or deleted there.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "ecp_name",
+        "label": "Folder",
+        "type": "string",
+        "description": "Name of a folder that a person made there.",
+        "limit": 200,
+        "optional": true,
+        "privacy": {
+          "class": "personal",
+          "subject": "contact",
+          "purpose": "sales"
+        }
+      },
+      {
+        "name": "ecp_epoch",
+        "label": "Numbering",
+        "type": "string",
+        "description": "Which numbering of the folder the number belongs to.",
+        "limit": 20,
+        "optional": true
+      },
+      {
+        "name": "ecp_number",
+        "label": "Number",
+        "type": "integer",
+        "description": "Number of the email in the folder."
+      },
+      {
+        "name": "ecp_read",
+        "label": "Read there",
+        "type": "boolean",
+        "description": "Somebody read it there.",
+        "default": false
+      },
+      {
+        "name": "ecp_want",
+        "label": "To do there",
+        "type": "string",
+        "description": "What still has to change on the other server.",
+        "limit": 40,
+        "optional": true
       }
     ]
   },

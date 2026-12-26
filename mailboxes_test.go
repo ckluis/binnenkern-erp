@@ -158,6 +158,18 @@ func TestMailboxes(t *testing.T) {
 	has(t, a.get("/app/conversations?view=waiting"), "Zoe Ash", "Hi Zoe")
 	a.post("/api/emails", 403, "do", "send", "box", "5", "to", "zoe@acme.example", "subject", "Hello", "body", "Hi Zoe")
 
+	// What somebody deletes is in no list and on no page of a customer, until
+	// they bring it back.
+	a.token = "support"
+	a.post("/api/mailbox", 200, "do", "trash", "id", "13")
+	without(t, a.get("/app/conversations?view=all")+a.get("/app/conversations?view=done")+a.get("/app/conversations"), "Do you deliver to Norway?")
+	without(t, a.get("/app/conversations?q=Norway"), "Do you deliver to Norway?")
+	has(t, a.get("/app/conversations?view=trash"), "Do you deliver to Norway?", "Back to the inbox")
+	has(t, a.get("/app/conversations/13?view=trash"), "<strong>Deleted</strong>", "Back to the inbox")
+	a.post("/api/mailbox", 200, "do", "open", "id", "13")
+	has(t, a.get("/app/conversations"), "Do you deliver to Norway?")
+	a.do("GET", "/api/email_copies", "", 404)
+
 	// Whoever leaves a mailbox reads nothing of it any more.
 	a.token = "support"
 	has(t, a.get("/app/conversations/13"), "Do you deliver to Norway?")
