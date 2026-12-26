@@ -4242,6 +4242,10 @@
           "Op": "missing"
         },
         {
+          "Field": "rin_term",
+          "Op": "present"
+        },
+        {
           "Field": "rin_renews",
           "Op": "present"
         }
@@ -4258,6 +4262,10 @@
         {
           "Field": "rin_until",
           "Op": "missing"
+        },
+        {
+          "Field": "rin_term",
+          "Op": "present"
         },
         {
           "Field": "rin_renews",
@@ -4283,6 +4291,13 @@
         {
           "Field": "rin_rises",
           "Op": "present"
+        },
+        {
+          "Field": "rin_rises",
+          "Op": "lte",
+          "Values": [
+            "in60days"
+          ]
         }
       ],
       "to_tell": [
@@ -13858,7 +13873,7 @@
         "new prices now"
       ],
       "Tool": "act_raise_prices",
-      "Answer": "The app raises the prices by itself on the day of the rise. Choose Raise the prices to do it earlier. Days before the day of the rise keep the old price either way.",
+      "Answer": "The app raises the prices by itself on the day of the rise. Choose Raise the prices to do it up to 60 days earlier. Days before the day of the rise keep the old price either way.",
       "Link": "/recurring_invoices?scope=active",
       "Fields": [
         "rin_rises",
@@ -13935,7 +13950,7 @@
         "notice period of a customer"
       ],
       "Tool": "act_renew_term",
-      "Answer": "A new term begins by itself on New term on, unless the subscription has a last day. Say so by is the last day to give notice. Choose Begin the next term to do it earlier.",
+      "Answer": "A new term begins by itself on New term on, unless the subscription has a last day. Say so by is the last day to give notice. Choose Begin the next term to do it up to 60 days earlier.",
       "Link": "/recurring_invoices?scope=renews_soon",
       "Fields": [
         "rin_term",
@@ -26698,7 +26713,7 @@
       "Label": "Begin the next term",
       "Description": "The subscription goes on for another term.",
       "Resource": "recurring_invoices",
-      "Scope": "renewing",
+      "Scope": "renews_soon",
       "Set": {
         "rin_renewed": "$rin_renews"
       }
@@ -51125,6 +51140,9 @@
           "Memo",
           "Comment"
         ]
+      },
+      "By": {
+        "usg_rnl_fk": "rnl_meter"
       }
     }
   },
@@ -53657,8 +53675,15 @@
           "last day": "rin_until"
         },
         "Then": "tell_rise",
-        "Subject": "New prices for {title}",
-        "Body": "Hello {first name},\n\nFrom {day} the prices of {title} go up by {percentage} %. Invoices for days before that keep the current prices.\n\nPlease let me know if you have any questions.\n\nKind regards,\n{me}\n{company}"
+        "Subject": "Your subscription {title}",
+        "Body": "Hello {first name},\n\nThis is about your subscription {title}.\n\n\n\nKind regards,\n{me}\n{company}",
+        "Starts": [
+          {
+            "View": "to_tell",
+            "Subject": "New prices for {title}",
+            "Body": "Hello {first name},\n\nFrom {day} the prices of {title} go up by {percentage} %. Invoices for days before that keep the current prices.\n\nPlease let me know if you have any questions.\n\nKind regards,\n{me}\n{company}"
+          }
+        ]
       }
     },
     "Incoming": {
@@ -54719,7 +54744,14 @@
         "Do": "raise_prices",
         "Date": "rin_rises",
         "Repeat": {
-          "Length": "12m"
+          "Length": "12m",
+          "First": {
+            "From": [
+              "rin_start",
+              "rin_next"
+            ],
+            "With": "rin_rise"
+          }
         },
         "Roles": [
           "finance"
@@ -54730,7 +54762,7 @@
         "Label": "New terms",
         "Description": "Begins the next term of a subscription when nobody has ended it.",
         "Resource": "recurring_invoices",
-        "Scope": "renewing",
+        "Scope": "renews_soon",
         "Do": "renew_term",
         "Date": "rin_renews",
         "Repeat": {
@@ -54742,6 +54774,13 @@
             "Year": "12m",
             "Two years": "24m",
             "Three years": "36m"
+          },
+          "First": {
+            "From": [
+              "rin_start",
+              "rin_next"
+            ],
+            "With": "rin_term"
           }
         },
         "Roles": [

@@ -35,6 +35,16 @@ func idIn(t *testing.T, text string) string {
 }
 
 // rows reads a resource through the API.
+// numberIn reads one number of an answer that holds several records.
+func numberIn(t *testing.T, field, text string) string {
+	t.Helper()
+	m := regexp.MustCompile(`"` + field + `":(\d+)`).FindStringSubmatch(text)
+	if m == nil {
+		t.Fatal("no ", field, " in ", text)
+	}
+	return m[1]
+}
+
 func (a *suite) rows(route string) []map[string]any {
 	a.t.Helper()
 	var out []map[string]any
@@ -86,7 +96,7 @@ func TestRecurring(t *testing.T) {
 	// A bill every week since two weeks ago, posted without a review, and an
 	// invoice that waits as a draft.
 	bill := idIn(t, a.do("POST", "/api/recurring_bills", `{"rbl_name":"Coffee","rbl_sup_fk":1,"rbl_every":"Week","rbl_next":"`+day(0, -14)+`","rbl_auto":true,"recurring_bill_lines":[{"rbn_name":"Beans","rbn_quantity":3,"rbn_price":20,"rbn_lac_fk":6000}]}`, 200))
-	invoice := idIn(t, a.do("POST", "/api/recurring_invoices", `{"rin_name":"Advice","rin_acc_fk":2,"rin_every":"Week","rin_next":"`+day(0, 0)+`","rin_until":"`+day(0, 6)+`","recurring_invoice_lines":[{"rnl_name":"Hours","rnl_quantity":2,"rnl_price":100,"rnl_txc_fk":2}]}`, 200))
+	invoice := numberIn(t, "rin_id", a.do("POST", "/api/recurring_invoices", `{"rin_name":"Advice","rin_acc_fk":2,"rin_every":"Week","rin_next":"`+day(0, 0)+`","rin_until":"`+day(0, 6)+`","recurring_invoice_lines":[{"rnl_name":"Hours","rnl_quantity":2,"rnl_price":100,"rnl_txc_fk":2}]}`, 200))
 	// This one cannot be booked, because its month is closed.
 	shut := idIn(t, a.do("POST", "/api/recurring_bills", `{"rbl_name":"Old rent","rbl_sup_fk":1,"rbl_every":"Year","rbl_next":"2026-10-20","rbl_auto":true,"recurring_bill_lines":[{"rbn_name":"Rent","rbn_quantity":1,"rbn_price":20,"rbn_lac_fk":6000}]}`, 200))
 	bills, invoices, entries := len(a.rows("bills")), len(a.rows("invoices")), len(a.rows("postings"))
@@ -102,12 +112,12 @@ func TestRecurring(t *testing.T) {
 	for i := 0; i < 80 && !strings.Contains(a.get("/api/recurring_bills/"+bill), `"rbl_next":"`+day(0, 7)+`"`); i++ {
 		time.Sleep(100 * time.Millisecond)
 	}
-	for i := 0; i < 50 && !strings.Contains(a.get("/api/recurring_invoices/"+invoice), `"Ended"`); i++ {
+	for i := 0; i < 50 && !strings.Contains(a.get("/api/recurring_invoices/"+invoice), `"rin_next":"`+day(0, 7)+`"`); i++ {
 		time.Sleep(100 * time.Millisecond)
 	}
 	has(t, a.get("/api/recurring_bills/"+bill), `"rbl_next":"`+day(0, 7)+`"`, `"rbl_made":180`)
-	// The day after the last one is past the end, so the agreement ended.
-	has(t, a.get("/api/recurring_invoices/"+invoice), `"rin_status":"Ended"`, `"rin_made":0`)
+	// Its last day is still to come, so the subscription goes on until then.
+	has(t, a.get("/api/recurring_invoices/"+invoice), `"rin_status":"Active"`, `"rin_made":0`, `"rin_next":"`+day(0, 7)+`"`, `"rin_open":0`)
 	made := []string{}
 	for _, x := range a.rows("bills") {
 		if fmt.Sprint(x["bil_rbl_fk"]) == bill {
@@ -157,7 +167,7 @@ func TestRecurring(t *testing.T) {
 	has(t, a.perform("recur_bill", "bills", "6", `,"rbl_every":"Quarter","rbl_next":"`+day(1, 0)+`","rbl_auto":false`, 200), `"bil_id":6`)
 
 	// Every month has its last day.
-	last := idIn(t, a.do("POST", "/api/recurring_invoices", `{"rin_name":"Month end","rin_acc_fk":2,"rin_every":"Month","rin_next":"2031-01-31","recurring_invoice_lines":[{"rnl_name":"Hours","rnl_price":10}]}`, 200))
+	last := numberIn(t, "rin_id", a.do("POST", "/api/recurring_invoices", `{"rin_name":"Month end","rin_acc_fk":2,"rin_every":"Month","rin_next":"2031-01-31","recurring_invoice_lines":[{"rnl_name":"Hours","rnl_price":10}]}`, 200))
 	has(t, a.get("/recurring_invoices/"+last), "Jan 31, 2031", "Feb 28, 2031", "Mar 31, 2031", "Apr 30, 2031")
 
 	// Other roles neither see nor change any of this.
@@ -165,7 +175,13 @@ func TestRecurring(t *testing.T) {
 		b := &suite{t, a.h, token}
 		b.do("GET", "/schedules", "", 404)
 		b.do("GET", "/recurring_bills", "", 404)
-		b.do("GET", "/api/recurring_invoices", "", 404)
+		// Sales see what their customers pay for, and only finance changes it.
+		status := 404
+		if token == "sales" {
+			status = 200
+		}
+		b.do("GET", "/api/recurring_invoices", "", status)
+		b.do("POST", "/api/actions/let_end", `{"id":2,"version":1,"rin_until":"2030-01-01"}`, 403)
 		b.post("/api/schedules", 403, "name", "recurring_bills", "do", "pause")
 		b.do("POST", "/api/actions/post_invoice", `{"id":1,"version":1}`, 403)
 	}
