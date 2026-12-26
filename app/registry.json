@@ -17458,6 +17458,17 @@
         "currencyField": "bkl_currency"
       },
       {
+        "name": "bkl_jln_part_fk",
+        "label": "Part of",
+        "type": "integer",
+        "description": "The entry in the books that this line is a part of. Other bank lines have the rest.",
+        "ref": "posting_lines",
+        "optional": true,
+        "agrees": {
+          "bkl_currency": "jln_held"
+        }
+      },
+      {
         "name": "bkl_batch",
         "label": "Import",
         "type": "string",
@@ -17526,7 +17537,7 @@
         "type": "number",
         "description": "Journal lines that are tied to this line.",
         "signed": true,
-        "formula": "sum(jln_own)",
+        "formula": "sum(jln_own) + bkl_amount * given(bkl_jln_part_fk)",
         "currencyField": "bkl_currency"
       }
     ]
@@ -18367,6 +18378,35 @@
         "agrees": {
           "jln_held": "bkl_currency"
         }
+      },
+      {
+        "name": "jln_parts",
+        "label": "On the bank in parts",
+        "type": "number",
+        "description": "What bank lines have of this entry so far, when it is spread over several.",
+        "currencyField": "jln_held",
+        "signed": true,
+        "formula": "sum(bkl_amount)"
+      },
+      {
+        "name": "jln_left",
+        "label": "Not on the bank yet",
+        "type": "number",
+        "description": "What is left of this entry after the bank lines that are a part of it.",
+        "currencyField": "jln_held",
+        "signed": true,
+        "formula": "jln_own - jln_parts"
+      },
+      {
+        "name": "jln_beyond",
+        "label": "More than the entry",
+        "type": "number",
+        "description": "What bank lines have more than the entry, which is never allowed.",
+        "currencyField": "jln_held",
+        "minimum": 0,
+        "maximum": 0,
+        "formula": "max(sum(bkl_in) - max(jln_own, 0), 0) + max(sum(bkl_out) - max(0 - jln_own, 0), 0)",
+        "refusal": "That is more than what is left of this entry."
       }
     ]
   },

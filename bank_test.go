@@ -27,6 +27,12 @@ func (a *suite) bankAgrees() {
 	for _, p := range list("postings?limit=500") {
 		dates[p["jrn_id"]] = p["jrn_date"].(string)
 	}
+	parts := map[any]float64{}
+	for _, l := range lines {
+		if l["bkl_jln_part_fk"] != nil {
+			parts[l["bkl_jln_part_fk"]] += l["bkl_amount"].(float64)
+		}
+	}
 	for _, b := range banks {
 		books, waiting, open, bank := 0.0, 0.0, 0.0, b["bnk_opening"].(float64)
 		tied := map[any]float64{}
@@ -39,7 +45,7 @@ func (a *suite) bankAgrees() {
 			if x["jln_bkl_cleared_fk"] != nil {
 				tied[x["jln_bkl_cleared_fk"]] += change
 			} else if dates[x["jln_jrn_fk"]] > b["bnk_start"].(string) {
-				waiting += change
+				waiting += change - parts[x["jln_id"]]
 			}
 		}
 		for _, l := range lines {
@@ -53,6 +59,9 @@ func (a *suite) bankAgrees() {
 				open += amount
 			} else {
 				want = amount
+			}
+			if l["bkl_jln_part_fk"] != nil {
+				tied[l["bkl_id"]] += amount
 			}
 			if math.Abs(tied[l["bkl_id"]]-want) > .001 || math.Abs(l["bkl_matched"].(float64)-want) > .001 {
 				a.t.Fatalf("line %v is %v for %.2f, but its entries add up to %.2f", l["bkl_id"], l["bkl_status"], amount, tied[l["bkl_id"]])

@@ -3744,6 +3744,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "jln_parts",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "untaxed": [
@@ -3764,6 +3771,39 @@
           "Op": "eq",
           "Values": [
             "false"
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "jln_bkl_cleared_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jln_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "parted": [
+        {
+          "Field": "jln_bkl_cleared_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jln_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "jln_parts",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -13147,6 +13187,22 @@
       ]
     },
     {
+      "Title": "Match one entry with several bank lines",
+      "Terms": [
+        "match_part",
+        "payment arrived in two parts",
+        "split an entry over bank lines",
+        "part of a payment on the bank"
+      ],
+      "Tool": "act_match_part",
+      "Answer": "Open the first bank line, choose Match with the books and then Part of this next to the entry. The entry keeps what is left and waits for the next line. When the last part arrives, the bank account suggests it by itself.",
+      "Link": "/banks",
+      "Fields": [
+        "bkl_jln_part_fk",
+        "jln_left"
+      ]
+    },
+    {
       "Title": "Undo a bank match",
       "Terms": [
         "unmatch_line",
@@ -21188,13 +21244,36 @@
         "Suggest": "bank"
       }
     },
+    "match_part": {
+      "Label": "Match a part",
+      "Description": "This bank line is a part of one entry in the books, such as a payment that arrives in two amounts. The rest of the entry waits for the other bank lines.",
+      "Resource": "bank_lines",
+      "Require": {
+        "bkl_status": "Open"
+      },
+      "Inputs": [
+        "bkl_jln_part_fk"
+      ],
+      "Choices": {
+        "bkl_jln_part_fk": {
+          "Scope": "waiting",
+          "Match": {
+            "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk"
+          }
+        }
+      },
+      "Set": {
+        "bkl_status": "Matched"
+      }
+    },
     "unmatch_line": {
       "Label": "Undo match",
       "Description": "Open this bank line again. The payments and entries stay in the books.",
       "Resource": "bank_lines",
       "Scope": "tied",
       "Set": {
-        "bkl_status": "Open"
+        "bkl_status": "Open",
+        "bkl_jln_part_fk": null
       },
       "Attach": {
         "Each": "posting_lines",
@@ -27622,6 +27701,7 @@
         "settle_supplier",
         "remind_account",
         "match_line",
+        "match_part",
         "unmatch_line",
         "receive_line",
         "settle_line",
@@ -40969,6 +41049,12 @@
       "expect": "available",
       "tool": "act_undo_discount"
     },
+    "bank line in parts": {
+      "question": "payment arrived in two parts",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_match_part"
+    },
     "move_work": {
       "question": "Move an operation to another machine",
       "role": "production",
@@ -42165,6 +42251,7 @@
       ],
       "Actions": [
         "match_line",
+        "match_part",
         "book_line",
         "receive_line",
         "settle_line",
@@ -46744,6 +46831,7 @@
       "Via": {
         "Matched": [
           "match_line",
+          "match_part",
           "receive_line",
           "settle_line",
           "book_line"
@@ -50996,6 +51084,28 @@
           "Action": "match_line"
         },
         {
+          "Resource": "posting_lines",
+          "Scope": "parted",
+          "Amount": "jln_left",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Names": [
+            "jln_jrn_fk.jrn_name",
+            "jln_jrn_fk.jrn_pay_fk.pay_acc_fk.acc_name",
+            "jln_jrn_fk.jrn_pay_fk.pay_sup_fk.sup_name"
+          ],
+          "Label": "The rest of an entry",
+          "Match": {
+            "jln_lac_fk": "$bkl_bnk_fk.bnk_lac_fk"
+          },
+          "Codes": [
+            "jln_jrn_fk.jrn_pay_fk.pay_reference"
+          ],
+          "Action": "match_part",
+          "Inputs": {
+            "bkl_jln_part_fk": "$jln_id"
+          }
+        },
+        {
           "Resource": "invoices",
           "Scope": "open",
           "Amount": "inv_balance",
@@ -52859,6 +52969,7 @@
         "Scope": "open",
         "Actions": [
           "match_line",
+          "match_part",
           "receive_line",
           "settle_line",
           "book_line"

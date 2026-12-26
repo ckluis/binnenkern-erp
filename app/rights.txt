@@ -2072,6 +2072,7 @@ role finance runs make_bill
 role finance runs make_invoice
 role finance runs mark_reminder_sent
 role finance runs match_line
+role finance runs match_part
 role finance runs miss_training
 role finance runs miss_training only as its tpe_usr_lead_fk
 role finance runs move_asset
@@ -8413,6 +8414,8 @@ action mark_notice_sent needs rcn_sent missing
 action mark_reminder_sent needs rmd_sent missing
 action mark_reminder_sent needs rmd_date gte last13days
 action match_line needs bkl_status to be "Open"
+action match_part needs bkl_status to be "Open"
+action match_part chooses bkl_jln_part_fk from {"Scope":"waiting","Match":{"jln_lac_fk":"$bkl_bnk_fk.bnk_lac_fk"}}
 action merge_issue needs iss_status eq Open Waiting
 action merge_issue chooses iss_iss_duplicate_fk from {"Scope":"active"}
 action miss_training needs tpe_status eq Invited Accepted
@@ -8989,7 +8992,7 @@ state bil_status changes only through actions
 state bkl_status goes from  to Open
 state bkl_status goes from Matched to Open
 state bkl_status goes from Open to Matched
-state bkl_status reaches Matched through ["match_line","receive_line","settle_line","book_line"]
+state bkl_status reaches Matched through ["match_line","match_part","receive_line","settle_line","book_line"]
 state bkl_status reaches Open through ["unmatch_line","reverse_booking"]
 state bkl_status changes only through actions
 state bom_status goes from  to Draft
