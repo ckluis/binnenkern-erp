@@ -170,3 +170,40 @@ func TestTakenBack(t *testing.T) {
 }
 
 func id2(v any) string { return fmt.Sprint(v) }
+
+// Credits taken back in another order than they came leave no cent behind.
+func TestTakenBackCents(t *testing.T) {
+	apart(t)
+	a := easy(t)
+	code := a.add("tax_codes", `{"txc_name":"Odd 8.25%","txc_rate":8.25}`)
+	for _, price := range []string{"33.35", "0.07", "12.47"} {
+		inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"Trays","inv_acc_fk":1,"invoice_lines":[{"ivl_name":"Tray","ivl_quantity":7,"ivl_price":%s,"ivl_discount":3.3,"ivl_lac_fk":4000,"ivl_txc_fk":%d}]}`, price, code))
+		a.does("post_invoice", "invoices", inv, "", 200)
+		amount := a.row("invoices", inv)["inv_amount"]
+		line := a.last("invoice_lines", "ivl")
+		credit := func(n int) int {
+			a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-21","crd_reason":"Less","credit_lines":[{"crl_ivl_fk":%d,"crl_quantity":%d,"crl_returned":0}]`, line, n), 200)
+			a.receivablesHold()
+			return a.last("credits", "crd")
+		}
+		undo := func(id int) { a.does("undo_credit", "credits", id, "", 200); a.receivablesHold() }
+		first := credit(1)
+		second := credit(2)
+		third := credit(1)
+		undo(first)
+		credit(4)
+		a.holds("invoices", inv, map[string]any{"inv_balance": 0, "inv_status": "Credited"})
+		undo(third)
+		undo(second)
+		credit(3)
+		a.holds("invoices", inv, map[string]any{"inv_balance": 0, "inv_status": "Credited"})
+		for _, x := range a.rows("credits") {
+			if x["crd_inv_fk"] == float64(inv) && x["crd_status"] == "Posted" {
+				undo(int(x["crd_id"].(float64)))
+			}
+		}
+		a.holds("invoices", inv, map[string]any{"inv_balance": amount, "inv_status": "Open"})
+		a.balancesAgree()
+		a.taxAgrees()
+	}
+}
