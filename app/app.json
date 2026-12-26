@@ -3790,6 +3790,19 @@
             "Picked"
           ]
         }
+      ],
+      "unlisted": [
+        {
+          "Field": "sol_pck_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "sol_asked",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "purchase_lines": {
@@ -35709,6 +35722,14 @@
                 "Marks": "sol_pck_fk"
               }
             ]
+          }
+        },
+        {
+          "Of": "order_lines",
+          "Each": "order_lines",
+          "When": "unlisted",
+          "Set": {
+            "sol_pck_fk": null
           }
         },
         {

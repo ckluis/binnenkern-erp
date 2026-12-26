@@ -43,7 +43,10 @@ func TestPicking(t *testing.T) {
 	if line["pkl_place"] != "B-03-2" || line["pkl_asked"] != 18.0 || len(a.row("picks", pick)["pick_lines"].([]any)) != 1 {
 		t.Fatal(line)
 	}
-	a.holds("orders", order, map[string]any{"sor_reserved": 18, "sor_pck_fk": pick})
+	a.holds("orders", order, map[string]any{"sor_reserved": 18, "sor_picks": 1})
+	if x := a.firstLine("orders", order, "order_lines")["sol_pck_fk"]; x != float64(pick) {
+		t.Fatal(x)
+	}
 	as("admin")
 	a.placesAgree()
 	as("ops")
@@ -97,7 +100,7 @@ func TestPicking(t *testing.T) {
 	}
 	has(t, a.get(fmt.Sprintf("/print/deliveries/%d", delivery)), "Northern Freight", "NF-1", "Packages", "2, 12.5 kg")
 	has(t, a.does("unpack_package", "packages", third, "", 409), "left already")
-	a.holds("orders", order, map[string]any{"sor_status": "Released", "sor_pck_fk": nil, "sor_to_pick": 4})
+	a.holds("orders", order, map[string]any{"sor_status": "Released", "sor_picks": 0, "sor_to_pick": 4})
 	as("admin")
 	a.placesAgree()
 	as("ops")

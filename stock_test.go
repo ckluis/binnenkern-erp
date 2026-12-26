@@ -177,13 +177,13 @@ func TestTransfers(t *testing.T) {
 		t.Fatal("the goods are not in transit")
 	}
 	a.placesAgree()
-	has(t, a.act("return_transfer", 5, "", 200), `"trf_status":"Cancelled"`)
+	has(t, a.act("return_transfer", 5, `,"arv_date":"2026-12-21"`, 200), `"trf_status":"Cancelled"`)
 	send(1, 3, 1, "2.5", 200)
 	has(t, a.act("move_transfer", 6, `,"trf_date":"2026-12-20"`, 200), `"trf_status":"Received"`, `"trf_arrived":"2026-12-20"`)
 	if a.bin(1, 1) != 57.5 || a.bin(1, 2) != 0 || a.bin(1, 3) != 2.5 {
 		t.Fatal("the goods did not arrive")
 	}
-	has(t, a.act("receive_transfer", 2, `,"trf_arrived":"2026-12-21"`, 200), `"trf_status":"Received"`)
+	has(t, a.act("receive_transfer", 2, `,"arv_date":"2026-12-21"`, 200), `"trf_status":"Received"`)
 	a.placesAgree()
 	if n := a.stockAgrees(); n != worth {
 		t.Fatalf("moving goods changed their value from %v to %v", worth, n)
