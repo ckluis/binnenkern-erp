@@ -168,3 +168,75 @@ func TestPeoplePage(t *testing.T) {
 	alex.do("POST", "/login", 303, "do", "leave")
 	alex.do("GET", "/access", 303)
 }
+
+// The directory of a company adds somebody, a group there decides the role, and
+// whoever leaves is out.
+func TestDirectoryKeepsPeople(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if o.DatabaseURL != "" {
+		o.File, o.InitDatabase = "", true
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	inDatabase(&o)
+	a, e := bk.Open(o)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer a.Close()
+	h := a.Handler()
+	visit := func() *browser { return &browser{t: t, h: h, cookies: map[string]string{}} }
+	join := func(page string) {
+		t.Helper()
+		m := regexp.MustCompile(`/join\?key=([A-Za-z0-9_-]+)`).FindStringSubmatch(page)
+		if m == nil {
+			t.Fatal("no link on the page")
+		}
+		visit().do("POST", "/join", 200, "key", m[1], "password", quietWords)
+	}
+	alex := visit()
+	join(alex.do("POST", "/access", 200, "do", "invite", "user", "1", "login", "alex@example.com", "role", "admin"))
+	alex.do("POST", "/login", 303, "login", "alex@example.com", "password", quietWords)
+	page := alex.do("POST", "/access/directory", 200, "do", "start", "role", "sales", "old", quietWords)
+	key := regexp.MustCompile(`value="(bks_[A-Za-z0-9_-]+)"`).FindStringSubmatch(page)
+	if key == nil {
+		t.Fatal("no key on the page")
+	}
+	directory := func(method, path, body string, status int) map[string]any {
+		t.Helper()
+		r := httptest.NewRequest(method, "http://localhost/app/scim/v2/"+path, strings.NewReader(body))
+		r.Header.Set("Authorization", "Bearer "+key[1])
+		w := httptest.NewRecorder()
+		h.ServeHTTP(w, r)
+		out := map[string]any{}
+		json.Unmarshal(w.Body.Bytes(), &out)
+		if w.Code != status {
+			t.Fatalf("%s %s: %d, wanted %d: %s", method, path, w.Code, status, w.Body)
+		}
+		return out
+	}
+	id := directory("POST", "Users", `{"userName":"rosa@example.com","externalId":"r1","displayName":"Rosa Lind","active":true}`, 201)["id"].(string)
+	has(t, alex.do("GET", "/access", 200), "Rosa Lind", "Not signed in yet")
+	join(alex.do("POST", "/access", 200, "do", "link", "person", id))
+	rosa := visit()
+	rosa.do("POST", "/login", 303, "login", "rosa@example.com", "password", quietWords)
+	rosa.do("GET", "/leads", 200)
+	rosa.do("GET", "/postings", 404)
+
+	group := directory("POST", "Groups", `{"displayName":"Finance team","members":[{"value":"`+id+`"}]}`, 201)["id"].(string)
+	has(t, alex.do("GET", "/access?tab=directory", 200), "Finance team", "Decides nothing")
+	alex.do("POST", "/access/directory", 303, "do", "save", "role", "sales", "role_"+group, "finance", "old", quietWords)
+	rosa.do("GET", "/postings", 303)
+	rosa.do("POST", "/login", 303, "login", "rosa@example.com", "password", quietWords)
+	rosa.do("GET", "/postings", 200)
+
+	directory("PATCH", "Users/"+id, `{"Operations":[{"op":"replace","path":"active","value":false}]}`, 200)
+	rosa.do("GET", "/postings", 303)
+	rosa.do("POST", "/login", 422, "login", "rosa@example.com", "password", quietWords)
+	directory("DELETE", "Users/1", "", 403)
+}
