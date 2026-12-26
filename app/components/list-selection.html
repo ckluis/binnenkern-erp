@@ -3,8 +3,8 @@
 <span><b data-selected>0</b> selected{{if .amount}} · <b data-sum="{{or (index . "cur") books}}"></b>{{end}}</span>
 {{range $batches}}{{$quiet := eq .name "cancel_order" "close_order" "cancel_purchase" "close_purchase" "unreserve_order" "cancel_transfer" "skip_reminder" "propose_reminder" "pause_bills" "pause_invoices" "mark_reminder_sent" "cancel_work" "reserve_work" "make_order" "drop_lead" "invite_lead" "invite_contact" "place_lead" "place_account"}}<button type="button" class="{{if $quiet}}outline{{else}}primary{{end}}" data-when="{{.name}}" popovertarget="each-{{.name}}">{{.label}} <i data-fits></i></button>{{end}}
 {{$changes := changes $r}}{{if $changes}}<button type="button" class="outline" data-when="-change" popovertarget="each-change">{{template "icon-edit"}}Change <i data-fits></i></button>{{end}}
-{{if mails $r}}<a class="outline" data-rows href="/email?about={{$r}}">{{template "icon-mail"}}Email</a>{{end}}
-{{if printable $r}}<a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/print/%s" $r)}}">{{template "icon-print"}}{{if eq $r "accounts"}}Statements{{else}}Print{{end}}</a>{{end}}
+{{if mails $r}}<a class="outline" data-rows href="/email?about={{$r}}">{{template "icon-mail"}}{{if eq $r "accounts"}}Email statements{{else}}Email{{end}}</a>{{end}}
+{{if printable $r}}<a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/print/%s" $r)}}">{{template "icon-print"}}{{if eq $r "accounts"}}Print statements{{else}}Print{{end}}</a>{{end}}
 {{if may "open" $r}}<a class="outline" data-export-picked="{{fieldname $r "id"}}" href="{{address (printf "/export/%s" $r)}}" download>{{template "icon-out"}}Export</a>{{end}}
 <button type="button" class="square" data-unpick aria-label="Clear the selection">{{template "icon-close"}}</button>
 {{range $batches}}{{$choices := .choices}}<form popover id="each-{{.name}}" class="actionbox" action="/api/actions/{{.name}}/each" method="post" data-each="{{.name}}">

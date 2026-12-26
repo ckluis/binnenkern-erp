@@ -1,4 +1,4 @@
-{{$period := query "period"}}{{if not (periodName $period)}}{{$period = index (periods "year" 1) 0}}{{end}}{{$s := statement "receivable" .acc_id $period}}{{$us := single "company"}}{{$id := .acc_id}}
+{{$period := query "period"}}{{$s := statement "receivable" .acc_id $period}}{{$us := single "company"}}{{$id := .acc_id}}
 {{$open := orderBy (scope (related "inv_acc_fk" $id) "invoices" "open") "inv_due"}}{{$credits := scope (related "crd_acc_fk" $id) "credits" "to_refund"}}{{$parts := orderBy (scope (related "ivp_acc_fk" $id) "invoice_parts" "open") "ivp_due"}}{{$due := totalIn $open "inv_balance" .acc_currency}}{{$deposits := scope (related "pay_acc_fk" $id) "payments" "deposits"}}{{$has := sum (totalIn $credits "crd_balance" .acc_currency) (totalIn $deposits "pay_left" .acc_currency)}}
 {{template "print-head" (dict "name" "Statement" "number" (periodName $period) "mark" "")}}
 <section data-columns="3 2" class="parties"><div><h2>For</h2><strong>{{acc_name}}</strong>{{with .acc_address}}<p class="address">{{.}}</p>{{end}}</div>

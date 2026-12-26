@@ -90,7 +90,7 @@ func TestCorrespondence(t *testing.T) {
 	has(t, a.get("/email?about=leads/1"), "dana.whitfield@kestrelfreight.example")
 	a.token = "finance"
 	page = a.get("/email?about=accounts/1")
-	has(t, page, "accounts@northwind.example", "Your current statement")
+	has(t, page, "accounts@northwind.example", "Your statement for "+clock().Format("2006")+" is attached", `name="period"`)
 	if strings.Contains(page, "elena.brooks") {
 		t.Fatal("finance sees the address of a person")
 	}
@@ -175,4 +175,44 @@ func TestUpgradeToFiles(t *testing.T) {
 	}
 	a.statementsAgree()
 	a.placesAgree()
+}
+
+// Many customers get their own statement of the same month at once.
+func TestStatementsOfAMonth(t *testing.T) {
+	apart(t)
+	outbox := t.TempDir()
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	if o.InitDatabase {
+		x, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{{Login: "controller", User: 1, Role: "finance", Secret: "finance"}, {Login: "seller", User: 1, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}
+	a := open(t, o)
+	a.token = "finance"
+	has(t, a.get("/aging"), "Email statements", "Print statements")
+	has(t, a.get("/aging/5?period=2026-11"), "about=accounts/5&amp;period=2026-11")
+	page := a.get("/email?about=accounts&rows=1,4,5&period=2026-11")
+	has(t, page, "Your statement from Fieldwork Supply Co.: November 2026", "Your statement for November 2026 is attached", "November 2026.pdf", `name="period" value="2026-11"`, "about=accounts%2f4&amp;period=2026-11", `<option value="2026-11" selected`)
+	has(t, a.get("/app/print/accounts?where=acc_id:eq:1&where=acc_id:eq:4&period=2026-11"), "2 documents", "November 2026")
+	a.email(422, "do", "each", "about", "accounts", "rows", "1,4,5", "period", "soon")
+	has(t, a.email(200, "do", "each", "about", "accounts", "rows", "1,4,5", "period", "2026-11"), "Northwind", "Orbit Labs", "Arcwell", "period=2026-11")
+	has(t, a.get("/accounts/5"), "Your statement from Fieldwork Supply Co.: November 2026", "ACC-5 Arcwell November 2026.pdf")
+	var letters []string
+	for i := 0; i < 120 && len(letters) < 3; i++ {
+		time.Sleep(250 * time.Millisecond)
+		letters, _ = filepath.Glob(filepath.Join(outbox, "*.eml"))
+	}
+	if len(letters) != 3 {
+		t.Fatal(len(letters), "statements left")
+	}
+	for _, name := range letters {
+		raw, _ := os.ReadFile(name)
+		has(t, string(raw), "November 2026.pdf")
+	}
+	a.token = "sales"
+	without(t, a.get("/email?about=accounts/1&period=2026-11"), "is attached", "November 2026.pdf")
 }
