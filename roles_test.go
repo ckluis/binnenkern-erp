@@ -155,7 +155,8 @@ func TestRoleScreens(t *testing.T) {
 					}
 					seen[path] = true
 					page := a.get(path)
-					if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") || strings.Contains(page, "no value") {
+					// The till and the panel of the assistant have no menu.
+					if !strings.Contains(page, "<workspace-nav>") && !strings.HasPrefix(path, "/till") && !strings.HasPrefix(path, "/assistant_panel") || strings.Contains(page, "no value") {
 						t.Fatalf("%s sees a plain or broken %s", token, path)
 					}
 					for _, m := range button.FindAllString(page, -1) {
