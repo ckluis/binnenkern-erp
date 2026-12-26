@@ -136,7 +136,7 @@ func TestAssistant(t *testing.T) {
 	page = a.get("/app/assistant_panel?at=" + url.QueryEscape("/orders/4"))
 	has(t, page, "SOR-4 Clinic tablet rollout", "Catch me up on this", `name="at" value="/orders/4"`)
 	page = a.get("/app/orders/4")
-	has(t, page, `data-helper="/assistant_panel"`, `data-ask="Catch me up on this"`, `data-write="orders/4"`)
+	has(t, page, `data-helper="/assistant_panel"`)
 	id, _ = ask("sales", "text", "Catch me up on this", "at", "/orders/4", "panel", "1")
 	page = a.get(fmt.Sprintf("/app/assistant_panel?at=/orders/4&chat=%d", id))
 	has(t, page, "Read what happened to SOR-4", "The newest first:", `<a data-open href="/app/orders/4">SOR-4 Clinic tablet rollout</a>`)
@@ -144,6 +144,13 @@ func TestAssistant(t *testing.T) {
 	without(t, a.get("/app/assistant_panel?at="+url.QueryEscape("/orders/4")), "Clinic tablet rollout", "Catch me up on this")
 	a.token = "admin"
 	has(t, a.get("/app/assistant_panel?at=/issues"), "What stands out here?")
+	// The newest comes first, also among entries whose time has no zone.
+	page = a.get("/app/opportunities/100")
+	page = page[strings.Index(page, `id="activity"`):]
+	has(t, page, `data-ask="Catch me up on this"`, `data-write="opportunities/100"`)
+	if newer, older := strings.Index(page, "Elena wants the Midwest routes"), strings.Index(page, "Stage set to Proposal"); newer < 0 || older < newer || !strings.Contains(page[:older], "Dec 13") {
+		t.Fatal("the activity is out of order or lacks its day")
+	}
 
 	// Without a model it is not in the way.
 	o.Model = nil

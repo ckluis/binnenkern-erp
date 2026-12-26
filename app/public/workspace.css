@@ -169,9 +169,9 @@ dt .square{padding:2px;vertical-align:middle}
 .plainLink{padding:8px 10px;font-size:12px}
 
 /* Native destinations and framework components */
-.menurows>a,.pinned>a,.viewline a,.primary,.actions a,.tabs a,.seg a,header>a,.outline{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:6px 9px;white-space:nowrap;color:inherit}
-.menurows>a,.pinned>a,.viewline a{min-height:33px;color:var(--quiet);overflow:hidden;text-overflow:ellipsis}
-.menurows>a:hover,.pinned>a:hover,.viewline a:hover,.related:hover,.metric:hover,.current{background:var(--press)}
+.menurows>a,.pinned>a,.navhelper>a,.viewline a,.primary,.actions a,.tabs a,.seg a,header>a,.outline{display:inline-flex;align-items:center;gap:8px;border-radius:6px;padding:6px 9px;white-space:nowrap;color:inherit}
+.menurows>a,.pinned>a,.navhelper>a,.viewline a{min-height:33px;color:var(--quiet);overflow:hidden;text-overflow:ellipsis}
+.menurows>a:hover,.pinned>a:hover,.navhelper>a:hover,.viewline a:hover,.related:hover,.metric:hover,.current{background:var(--press)}
 .viewline a{flex:1}.account{color:inherit;padding:5px 9px}
 .primary{background:linear-gradient(var(--go),var(--go));color:white;box-shadow:0 1px 2px #25205220;font-weight:550}
 .tabs>a{border-radius:0;padding:12px 0;color:var(--dim)}
@@ -1283,6 +1283,9 @@ dialog.calnew{width:min(560px,96vw);height:fit-content;max-height:90dvh;overflow
 .navhelper{display:flex;align-items:center;position:relative}.navhelper>a{flex:1}.navhelper>button{position:absolute;right:6px;height:22px;padding:0 6px;border:0;border-radius:5px;background:none;color:var(--dim);font-size:11px;cursor:pointer}.navhelper kbd{font:inherit}.navhelper>button:hover{background:var(--press);color:var(--brand)}
 .writehelp{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 8px;border:0;border-radius:7px;background:none;color:var(--brand);font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none;white-space:nowrap;cursor:pointer}.writehelp:hover{background:var(--tint)}.writehelp svg{width:14px;height:14px}.history h4 .writehelp{float:right;margin:-6px -8px 0 0}.noteacts .writehelp{margin-right:auto}
 .asked>a{display:block;margin-top:3px;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.beside .helper .chatlines{padding:16px 14px 12px}.beside .chathead{min-height:44px;padding:0 10px 0 14px}.beside .chathead h1{font-size:14px}.beside .chatfoot{padding-inline:12px}.beside assistant-beside{display:contents}.beside .helperstart{justify-content:flex-start}.beside .helperstart h1{font-size:18px}.besideplace{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--dim);font-size:12px}.besideplace svg{width:13px;height:13px;flex:none}.besideplace span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.beside .chatlines>.recordcard:first-child{display:none}.beside .helper .chatlines{padding:16px 14px 12px}.beside .chathead{min-height:44px;padding:0 10px 0 14px}.beside .chathead h1{font-size:14px}.beside .chatfoot{padding-inline:12px}.beside assistant-beside{display:contents}.beside .helperstart{justify-content:flex-start}.beside .helperstart h1{font-size:18px}.besideplace{display:flex;align-items:center;gap:6px;margin:0 0 6px;color:var(--dim);font-size:12px}.besideplace svg{width:13px;height:13px;flex:none}.besideplace span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .besidechats{display:grid;gap:2px}.besidechats a{display:flex;align-items:center;gap:8px;padding:7px 9px;margin:0 -9px;border-radius:7px;color:var(--ink)}.besidechats a:hover{background:var(--haze)}.besidechats a span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.helperstart h5{margin:14px 0 0;color:var(--dim);font-size:12px;font-weight:500}
 @media(pointer:coarse){.writehelp{height:40px}}@media(max-width:760px){.navhelper>button{display:none}}
+.nowrap{white-space:nowrap}
+/* What is placed inside a page scrolls with it, so the window itself never does. */
+#app,#center,#content,#center>main,.homepage{position:relative}

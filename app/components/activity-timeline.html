@@ -1,5 +1,5 @@
 {{$items := activity .route .id}}{{$me := printf "/%s/%v" .route .id}}
-<section class="block history" id="activity"><h4>Activity{{if and (may "open" "assistant_panel") hasAssistant $items}}<button type="button" class="writehelp" data-helper="/assistant_panel" data-full="/assistant" data-ask="Catch me up on this" title="Ask the assistant what happened and what is open">{{template "icon-spark"}}Catch me up</button>{{end}}</h4>
+<section class="block history" id="activity"><h4>Activity{{if and (may "open" "assistant_panel") hasAssistant $items}}<button type="button" class="writehelp" data-helper="/assistant_panel" data-full="/assistant" data-ask="{{tr "Catch me up on this" "Catch me up on this"}}" title="Ask the assistant what happened and what is open">{{template "icon-spark"}}Catch me up</button>{{end}}</h4>
 {{if may "note" .route}}
 <form method="post" action="/actions/{{.route}}/{{.id}}" class="note">
   <input type="hidden" name="_action" value="note">
