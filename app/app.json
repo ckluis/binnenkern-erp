@@ -12179,16 +12179,29 @@
       "Terms": [
         "undo the use of a credit",
         "undo_credit_use",
-        "credit used on the wrong invoice",
-        "undo_return_use",
-        "credit used on the wrong bill"
+        "credit used on the wrong invoice"
       ],
       "Tool": "act_undo_credit_use",
-      "Answer": "Open the credit note and choose Take back next to the invoice it was used on. The credit is free again, and the invoice is open for that amount. A credit of a supplier works the same, from the return.",
+      "Answer": "Open the credit note and choose Take back next to the invoice it was used on. The credit is free again, and the invoice is open for that amount.",
       "Link": "/credits",
       "Fields": [
         "cru_undone",
         "crd_used"
+      ]
+    },
+    {
+      "Title": "Free the credit of a supplier",
+      "Terms": [
+        "undo_return_use",
+        "credit used on the wrong bill",
+        "undo the use of a supplier credit"
+      ],
+      "Tool": "act_undo_return_use",
+      "Answer": "Open the return and choose Take back next to the bill it was used on. The credit is free again, and the bill is open for that amount.",
+      "Link": "/returns",
+      "Fields": [
+        "rtu_undone",
+        "ret_used"
       ]
     },
     {
@@ -37222,6 +37235,12 @@
       "expect": "available",
       "tool": "act_credit_invoice"
     },
+    "undo_credit": {
+      "question": "Take a credit note back",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_undo_credit"
+    },
     "refund_credit": {
       "question": "Record a refund",
       "role": "finance",
@@ -37233,6 +37252,12 @@
       "role": "fulfillment",
       "expect": "available",
       "tool": "act_return_receipt"
+    },
+    "undo_return": {
+      "question": "Take a supplier return back",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_undo_return"
     },
     "refund_return": {
       "question": "Record a supplier refund",
@@ -37246,11 +37271,23 @@
       "expect": "available",
       "tool": "act_use_credit"
     },
+    "undo_credit_use": {
+      "question": "Take back the use of a credit",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_undo_credit_use"
+    },
     "use_return": {
       "question": "Use a supplier credit on another bill",
       "role": "finance",
       "expect": "available",
       "tool": "act_use_return"
+    },
+    "undo_return_use": {
+      "question": "Free the credit of a supplier",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_undo_return_use"
     },
     "income": {
       "question": "Profit and loss",
@@ -37413,6 +37450,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_file_return"
+    },
+    "reopen_return": {
+      "question": "Correct a filed tax return",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reopen_return"
     },
     "remit_return": {
       "question": "Pay the tax office",

@@ -713,6 +713,7 @@ role buyer runs take_shift only as a member
 role buyer runs take_swap
 role buyer runs take_swap only as a member
 role buyer runs track_product
+role buyer runs undo_return
 role buyer runs update_goal
 role buyer runs update_personal
 role buyer runs withdraw_leave
@@ -2102,6 +2103,7 @@ role finance runs remove_clocking
 role finance runs reopen_budget
 role finance runs reopen_goal
 role finance runs reopen_project
+role finance runs reopen_return
 role finance runs reopen_talk
 role finance runs reopen_talk only as its apr_usr_fk
 role finance runs reopen_task
@@ -2142,6 +2144,10 @@ role finance runs take_shift
 role finance runs take_shift only as a member
 role finance runs take_swap
 role finance runs take_swap only as a member
+role finance runs undo_credit
+role finance runs undo_credit_use
+role finance runs undo_return
+role finance runs undo_return_use
 role finance runs unmatch_line
 role finance runs update_goal
 role finance runs update_personal
@@ -2676,6 +2682,7 @@ role fulfillment runs take_swap
 role fulfillment runs take_swap only as a member
 role fulfillment runs track_package
 role fulfillment runs track_product
+role fulfillment runs undo_return
 role fulfillment runs unpack_package
 role fulfillment runs unreserve_order
 role fulfillment runs update_goal
@@ -8463,6 +8470,8 @@ action reopen_project needs prj_status eq Completed Cancelled
 action reopen_request needs rfq_status eq Ordered Closed
 action reopen_request needs rfq_remaining not 0
 action reopen_request needs rfq_asked not 0
+action reopen_return needs txr_status not Draft
+action reopen_return needs txr_paid eq 0
 action reopen_run needs pyr_status eq Approved
 action reopen_talk needs apr_status eq To confirm
 action reopen_task needs tsk_done eq true
@@ -8631,10 +8640,18 @@ action turn_down_applicant needs cnd_status eq New Shortlisted Interview Offer
 action turn_down_applicant needs cnd_offers eq 0
 action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
+action undo_credit needs crd_status eq Posted
+action undo_credit needs crd_refunded eq 0
+action undo_credit needs crd_used eq 0
+action undo_credit_use needs cru_status eq Posted
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
 action undo_output needs out_lost eq 0
 action undo_output needs out_billed eq 0
+action undo_return needs ret_status eq Posted
+action undo_return needs ret_refunded eq 0
+action undo_return needs ret_used eq 0
+action undo_return_use needs rtu_status eq Posted
 action undo_scrap needs ind_status eq Posted
 action undo_scrap needs ind_scrapped not 0
 action unmatch_line needs bkl_status eq Matched
@@ -8789,11 +8806,13 @@ state bdg_status reaches Closed through "close_budget"
 state bdg_status changes only through actions
 state bil_status goes from  to Draft
 state bil_status goes from  to Open
+state bil_status goes from Credited to Open
 state bil_status goes from Draft to Open
 state bil_status goes from Draft to Cancelled
 state bil_status goes from Open to Paid
 state bil_status goes from Open to Credited
 state bil_status goes from Open to Void
+state bil_status goes from Paid to Open
 state bil_status can be edited in Draft
 state bil_status freezes bil_name
 state bil_status freezes bil_pur_fk
@@ -8808,7 +8827,7 @@ state bil_status freezes bil_rebill
 state bil_status freezes bil_dep_fk
 state bil_status reaches Cancelled through "cancel_bill"
 state bil_status reaches Credited through "return_receipt"
-state bil_status reaches Open through "post_bill"
+state bil_status reaches Open through ["post_bill","undo_return","undo_return_use"]
 state bil_status reaches Paid through ["settle_bill","return_receipt","use_return","settle_supplier","use_advance","settle_line","enter_bill"]
 state bil_status reaches Void through "void_bill"
 state bil_status changes only through actions
@@ -8877,6 +8896,8 @@ state cnt_status goes from  to Posted
 state cnt_status changes only through actions
 state cnt_status starts only through a workflow
 state crd_status goes from  to Posted
+state crd_status goes from Posted to Taken back
+state crd_status reaches Taken back through "undo_credit"
 state crd_status changes only through actions
 state crd_status starts only through a workflow
 state crt_status goes from  to Valid
@@ -8887,6 +8908,8 @@ state crt_status reaches Valid through "restore_certificate"
 state crt_status reaches Withdrawn through ["withdraw_certificate","redo_result"]
 state crt_status changes only through actions
 state cru_status goes from  to Posted
+state cru_status goes from Posted to Taken back
+state cru_status reaches Taken back through "undo_credit_use"
 state cru_status changes only through actions
 state cru_status starts only through a workflow
 state csh_status goes from  to Posted
@@ -8931,7 +8954,7 @@ state eqp_status goes from In use to Retired
 state eqp_status goes from Retired to In use
 state eqp_status can be edited in In use
 state eqp_status can be edited in Retired
-state eqp_status reaches In use through "restore_equipment"
+state eqp_status reaches In use through ["restore_equipment","undo_credit"]
 state eqp_status reaches Retired through ["retire_equipment","credit_invoice"]
 state eqp_status changes only through actions
 state etk_status goes from  to Open
@@ -8993,11 +9016,13 @@ state ins_status reaches Rejected through "reject_inspection"
 state ins_status changes only through actions
 state inv_status goes from  to Draft
 state inv_status goes from  to Open
+state inv_status goes from Credited to Open
 state inv_status goes from Draft to Open
 state inv_status goes from Draft to Cancelled
 state inv_status goes from Open to Paid
 state inv_status goes from Open to Void
 state inv_status goes from Open to Credited
+state inv_status goes from Paid to Open
 state inv_status can be edited in Draft
 state inv_status freezes inv_name
 state inv_status freezes inv_sor_fk
@@ -9013,7 +9038,7 @@ state inv_status freezes inv_until
 state inv_status freezes inv_prl_fk
 state inv_status reaches Cancelled through "cancel_invoice"
 state inv_status reaches Credited through "credit_invoice"
-state inv_status reaches Open through "post_invoice"
+state inv_status reaches Open through ["post_invoice","undo_credit","undo_credit_use"]
 state inv_status reaches Paid through ["collect_invoice","credit_invoice","use_credit","collect_account","use_deposit","receive_line"]
 state inv_status reaches Void through "void_invoice"
 state inv_status changes only through actions
@@ -9421,6 +9446,8 @@ state rcp_status reaches Received through "receive_sent"
 state rcp_status changes only through actions
 state rcp_status starts only through a workflow
 state ret_status goes from  to Posted
+state ret_status goes from Posted to Taken back
+state ret_status reaches Taken back through "undo_return"
 state ret_status changes only through actions
 state ret_status starts only through a workflow
 state rfq_status sets rfq_usr_fk to the person who starts it
@@ -9469,6 +9496,8 @@ state rsv_status goes from  to Released
 state rsv_status changes only through actions
 state rsv_status starts only through a workflow
 state rtu_status goes from  to Posted
+state rtu_status goes from Posted to Taken back
+state rtu_status reaches Taken back through "undo_return_use"
 state rtu_status changes only through actions
 state rtu_status starts only through a workflow
 state shf_status goes from  to Open
@@ -9647,9 +9676,12 @@ state tsl_status changes only through actions
 state txr_status goes from  to Draft
 state txr_status goes from Draft to Filed
 state txr_status goes from Filed to Settled
+state txr_status goes from Filed to Draft
+state txr_status goes from Settled to Draft
 state txr_status can be edited in Draft
 state txr_status freezes txr_name
 state txr_status freezes txr_until
+state txr_status reaches Draft through "reopen_return"
 state txr_status reaches Filed through "file_return"
 state txr_status reaches Settled through ["file_return","remit_return","collect_return"]
 state txr_status changes only through actions
