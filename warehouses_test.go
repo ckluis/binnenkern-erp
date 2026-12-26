@@ -38,9 +38,16 @@ func (a *suite) place(product, warehouse int) map[string]any {
 	return nil
 }
 
-func (a *suite) level(product, warehouse, least, lot int, more string) int {
+// level sets how much of a product a warehouse keeps.
+func (a *suite) level(product, warehouse, least, lot int, from string) int {
 	a.t.Helper()
-	return a.add("levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":%d,"lvl_reorder":%d,"lvl_lot":%d%s}`, product, warehouse, least, lot, more))
+	for _, x := range a.list("levels") {
+		if x["lvl_prd_fk"] == float64(product) && x["lvl_whs_fk"] == float64(warehouse) {
+			a.do("PATCH", fmt.Sprintf("/api/levels/%v", x["lvl_id"]), fmt.Sprintf(`{"lvl_version":%v,"lvl_reorder":%d,"lvl_lot":%d,"lvl_whs_from_fk":%s}`, x["lvl_version"], least, lot, from), 200)
+			return int(x["lvl_id"].(float64))
+		}
+	}
+	return a.add("levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":%d,"lvl_reorder":%d,"lvl_lot":%d,"lvl_whs_from_fk":%s}`, product, warehouse, least, lot, from))
 }
 
 // preview shows what an action would make, with the amounts it suggests.
@@ -57,11 +64,11 @@ func TestLevelsPerWarehouse(t *testing.T) {
 	a, as := trade(t)
 	as("ops")
 	before := a.row("products", dock)["prd_suggest"]
-	docks := a.level(dock, reno, 35, 25, `,"lvl_whs_from_fk":1`)
+	docks := a.level(dock, reno, 35, 25, "1")
 	a.holds("levels", docks, map[string]any{"lvl_have": 20, "lvl_short": 15, "lvl_suggest": 25})
 	a.do("POST", "/api/levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":3,"lvl_reorder":5}`, dock), 422)
-	a.do("POST", "/api/levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":3,"lvl_reorder":5,"lvl_whs_from_fk":3}`, bay), 422)
-	a.do("POST", "/api/levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":2,"lvl_reorder":5}`, bay), 422)
+	a.do("POST", "/api/levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":3,"lvl_reorder":5,"lvl_whs_from_fk":3}`, gateway), 422)
+	a.do("POST", "/api/levels", fmt.Sprintf(`{"lvl_prd_fk":%d,"lvl_whs_fk":2,"lvl_reorder":5}`, gateway), 422)
 	a.do("POST", "/api/levels", `{"lvl_prd_fk":3,"lvl_whs_fk":3,"lvl_reorder":5}`, 422)
 	// Moving goods is not buying them, so the company does not order more.
 	if x := a.row("products", dock)["prd_suggest"]; x != before {
@@ -75,7 +82,7 @@ func TestLevelsPerWarehouse(t *testing.T) {
 	has(t, a.get("/levels"), "Vehicle dock", "Reno depot")
 
 	// A second product comes from the same place, and only 20 bays are free.
-	a.level(bay, reno, 50, 0, `,"lvl_whs_from_fk":1`)
+	a.level(bay, reno, 50, 0, "1")
 	a.does("fill_warehouse", "warehouses", reno, "", 200)
 	made := a.last("transfers", "trf")
 	a.holds("transfers", made, map[string]any{"trf_status": "Draft", "trf_whs_from_fk": 1, "trf_whs_to_fk": reno})
@@ -101,13 +108,14 @@ func TestLevelsPerWarehouse(t *testing.T) {
 func TestBuyingForAWarehouse(t *testing.T) {
 	a, as := trade(t)
 	as("buyer")
+	a.level(bay, reno, 0, 0, "null")
 	// The company needs 20 tablets. Reno wants ten of its own, also 20 at a time.
 	a.holds("products", ruggedTablet, map[string]any{"prd_suggest": 20})
-	level := a.level(ruggedTablet, reno, 10, 20, "")
+	level := a.level(ruggedTablet, reno, 10, 20, "null")
 	a.holds("levels", level, map[string]any{"lvl_have": 0, "lvl_suggest": 20})
 	a.holds("products", ruggedTablet, map[string]any{"prd_filling": 20, "prd_suggest": 0})
 	// A product without a supplier waits, and says so.
-	a.level(dock, reno, 30, 0, "")
+	a.level(dock, reno, 30, 0, "null")
 	a.does("buy_warehouse", "warehouses", reno, "", 200)
 	made := a.last("purchases", "pur")
 	a.holds("purchases", made, map[string]any{"pur_status": "Requested", "pur_whs_fk": reno, "pur_sup_fk": 6, "pur_usr_fk": 3})

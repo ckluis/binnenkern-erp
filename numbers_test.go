@@ -180,7 +180,7 @@ func TestNumbers(t *testing.T) {
 	transfer := ownID(t, "trf", a.do("POST", "/api/transfers", `{"trf_name":"To Reno","trf_whs_from_fk":1,"trf_whs_to_fk":3,"trf_date":"2026-12-22","transfer_lines":[{"tfl_prd_fk":7,"tfl_quantity":1,"tfl_numbers":"GW-NEW-1"},{"tfl_prd_fk":6,"tfl_quantity":5}]}`, 200))
 	a.perform("send_transfer", "transfers", transfer, `,"trf_date":"2026-12-22"`, 200)
 	a.numbersAgree()
-	a.perform("receive_transfer", "transfers", transfer, `,"trf_arrived":"2026-12-22"`, 200)
+	a.perform("receive_transfer", "transfers", transfer, `,"arv_date":"2026-12-22"`, 200)
 	a.numbersAgree()
 	has(t, a.get(fmt.Sprintf("/lots/%v", a.lot("GW-NEW-1")["lot_id"])), "Reno depot", "To Reno")
 
