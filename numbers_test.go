@@ -145,6 +145,20 @@ func TestNumbers(t *testing.T) {
 			a.perform("credit_invoice", "invoices", invoice, fmt.Sprintf(back, "GW-20403"), 422)
 			a.perform("credit_invoice", "invoices", invoice, fmt.Sprintf(back, "GW-20401"), 200)
 			a.perform("credit_invoice", "invoices", invoice, fmt.Sprintf(back, "GW-20401"), 422)
+			// Taken back, the gateway is at the customer again, and can come back once more.
+			a.perform("undo_credit", "credits", a.newest("credits", "crd_id"), "", 200)
+			a.numbersAgree()
+			if a.lot("GW-20401")["lot_onhand"] != 0.0 {
+				t.Fatal("the gateway stayed in stock")
+			}
+			used := ""
+			for _, x := range a.rows("equipment") {
+				if x["eqp_lot_fk"] == a.lot("GW-20401")["lot_id"] {
+					used = fmt.Sprint(x["eqp_status"])
+				}
+			}
+			a.is("the equipment of the customer", used, "In use")
+			a.perform("credit_invoice", "invoices", invoice, fmt.Sprintf(back, "GW-20401"), 200)
 		}
 	}
 	if back == "" || a.lot("GW-20401")["lot_onhand"] != 1.0 {

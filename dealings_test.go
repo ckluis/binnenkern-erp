@@ -187,6 +187,16 @@ func TestDealingsReturns(t *testing.T) {
 	a.holds("products", 8, map[string]any{"prd_onhand": stock + 2})
 	b.is("credited", b.deal(fmt.Sprintf("returns/%d", b.last("returns", "ret")))["dea_status"], "Done")
 
+	// The return was a mistake, and the credit goes with it.
+	b.does("undo_return", "returns", b.last("returns", "ret"), "", 200)
+	a.holds("credits", a.last("credits", "crd"), map[string]any{"crd_status": "Taken back"})
+	a.holds("invoices", inv, map[string]any{"inv_credited": 0})
+	a.holds("products", 8, map[string]any{"prd_onhand": stock})
+	b.holds("bills", bil, map[string]any{"bil_credited": 0})
+	b.does("return_receipt", "receipts", rcp, fmt.Sprintf(`"ret_date":"2026-12-07","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":2,"rtl_returned":2}]`, b.last("receipt_lines", "rcl")), 200)
+	a.does("take_dealing", "dealings", a.last("dealings", "dea"), "", 200)
+	a.holds("products", 8, map[string]any{"prd_onhand": stock + 2})
+
 	// The seller credits by itself, and the buyer says no.
 	a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-08","crd_reason":"Late","credit_lines":[{"crl_ivl_fk":%d,"crl_quantity":1,"crl_returned":0}]`, a.last("invoice_lines", "ivl")), 200)
 	b.does("decline_dealing", "dealings", b.last("dealings", "dea"), `"dea_why":"We keep the price"`, 200)
@@ -347,6 +357,11 @@ func TestDealingsMoney(t *testing.T) {
 	crd, ret := a.last("credits", "crd"), b.last("returns", "ret")
 	inv, bil = bill(50)
 	inv2, bil2 = bill(45)
+	a.does("use_credit", "credits", crd, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-10"`, inv), 200)
+	b.holds("bills", bil, map[string]any{"bil_status": "Paid"})
+	a.does("undo_credit_use", "credit_uses", a.last("credit_uses", "cru"), "", 200)
+	b.holds("bills", bil, map[string]any{"bil_status": "Open", "bil_used": 0})
+	b.holds("returns", ret, map[string]any{"ret_used": 0})
 	a.does("use_credit", "credits", crd, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-10"`, inv), 200)
 	b.holds("bills", bil, map[string]any{"bil_status": "Paid"})
 	b.does("use_return", "returns", ret, fmt.Sprintf(`"rtu_bil_paid_fk":%d,"rtu_date":"2026-12-10"`, bil2), 200)

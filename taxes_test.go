@@ -56,6 +56,12 @@ func TestCombinedTax(t *testing.T) {
 	is(city, 2200, 61.21, -1.23+.61)
 	is(transit, 2200, 61.21, -1.22+.61)
 	a.balancesAgree()
+	a.does("undo_credit", "credits", a.last("credits", "crd"), "", 200)
+	is(state, 2200, 222.42, -13.9)
+	is(city, 2200, 122.42, -1.23)
+	is(transit, 2200, 122.42, -1.22)
+	a.balancesAgree()
+	a.taxAgrees()
 
 	// A purchase divides what is claimed back in the same way.
 	a.token = "admin"
@@ -119,6 +125,11 @@ func TestDeclaredTax(t *testing.T) {
 	is(200, 200)
 	a.does("return_receipt", "receipts", a.last("receipts", "rcp"), fmt.Sprintf(`"ret_date":"2026-12-21","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":1,"rtl_returned":1}]`, a.last("receipt_lines", "rcl")), 200)
 	is(150, 150)
+	a.does("undo_return", "returns", a.last("returns", "ret"), "", 200)
+	is(200, 200)
+	a.moved(1200, stock, 200)
+	a.does("return_receipt", "receipts", a.last("receipts", "rcp"), fmt.Sprintf(`"ret_date":"2026-12-21","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":1,"rtl_returned":1}]`, a.last("receipt_lines", "rcl")), 200)
+	is(150, 150)
 	last := a.last("bills", "bil")
 	a.does("enter_bill", "bills", last, `"bil_reference":"WN-1","bil_told":220,"bil_told_tax":0`, 200)
 	is(170, 170)
@@ -144,6 +155,9 @@ func TestDeclaredTax(t *testing.T) {
 	has(t, a.get(page), "Purchases where you declare the tax", "From abroad 21%", "21%", "declared by you", "Sold abroad")
 	has(t, a.get("/print"+page), "Purchases where you declare the tax")
 	a.does("file_return", "tax_returns", ret, `"txr_filed":"2026-12-21"`, 200)
+	is(240, 140)
+	has(t, a.get(page), "Purchases where you declare the tax")
+	a.does("reopen_return", "tax_returns", ret, "", 200)
 	is(240, 140)
 	has(t, a.get(page), "Purchases where you declare the tax")
 }

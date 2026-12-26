@@ -161,6 +161,14 @@ func TestCurrencies(t *testing.T) {
 	a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-09","crd_reason":"One was damaged","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, last), 200)
 	a.holds("invoices", inv, map[string]any{"inv_balance": 266.66})
 	a.currenciesAgree()
+	// Taken back and given again, it is the same to the cent.
+	open := a.row("invoices", inv)["inv_balance_home"]
+	a.does("undo_credit", "credits", a.last("credits", "crd"), "", 200)
+	a.holds("invoices", inv, map[string]any{"inv_balance": 599.99, "inv_balance_home": 659.99})
+	a.currenciesAgree()
+	a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-09","crd_reason":"One was damaged","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, last), 200)
+	a.holds("invoices", inv, map[string]any{"inv_balance": 266.66, "inv_balance_home": open})
+	a.currenciesAgree()
 
 	// The rest and a deposit. The deposit pays the next invoice later.
 	a.does("collect_account", "accounts", customer, `"pay_amount":500,"pay_date":"2026-12-10","pay_reference":"LUNE-2","pay_bnk_fk":1`, 200)
@@ -191,6 +199,10 @@ func TestCurrencies(t *testing.T) {
 	rcp, bil := a.last("receipts", "rcp"), a.last("bills", "bil")
 	a.rate("EUR", "2026-12-11", 1.13)
 	part := a.last("receipt_lines", "rcl")
+	a.does("return_receipt", "receipts", rcp, fmt.Sprintf(`"ret_date":"2026-12-11","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":2,"rtl_returned":2}]`, part), 200)
+	a.currenciesAgree()
+	a.does("undo_return", "returns", a.last("returns", "ret"), "", 200)
+	a.currenciesAgree()
 	a.does("return_receipt", "receipts", rcp, fmt.Sprintf(`"ret_date":"2026-12-11","ret_reason":"Broken","return_lines":[{"rtl_rcl_fk":%d,"rtl_quantity":2,"rtl_returned":2}]`, part), 200)
 	a.currenciesAgree()
 	a.does("settle_bill", "bills", bil, `"pay_amount":50,"pay_date":"2026-12-12","pay_reference":"NORD-1","pay_bnk_fk":1`, 200)
@@ -242,6 +254,14 @@ func TestCurrencies(t *testing.T) {
 	a.currenciesAgree()
 	small := made(t, bill("2026-12-13", `{"ivl_name":"Tray","ivl_quantity":3,"ivl_price":33.35,"ivl_lac_fk":4000}`, 200), "inv_id")
 	a.does("post_invoice", "invoices", small, "", 200)
+	a.does("use_credit", "credits", credit, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-14"`, small), 200)
+	a.holds("invoices", small, map[string]any{"inv_status": "Paid", "inv_balance_home": 0})
+	a.currenciesAgree()
+	// The difference in the rate leaves the books with the use.
+	a.does("undo_credit_use", "credit_uses", a.last("credit_uses", "cru"), "", 200)
+	a.holds("invoices", small, map[string]any{"inv_status": "Open", "inv_balance": 100.05})
+	a.holds("credits", credit, map[string]any{"crd_balance": 666.66, "crd_balance_home": 799.99})
+	a.currenciesAgree()
 	a.does("use_credit", "credits", credit, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-14"`, small), 200)
 	a.holds("invoices", small, map[string]any{"inv_status": "Paid", "inv_balance_home": 0})
 	a.currenciesAgree()
