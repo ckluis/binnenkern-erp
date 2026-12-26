@@ -442,8 +442,11 @@ role buyer reads work_operations with works
 role buyer reads work_leftovers with works
 role buyer reads material_issues
 role buyer reads material_issue_lines with material_issues
+role buyer reads work_moves
 role buyer reads outputs
 role buyer reads output_lines with outputs
+role buyer reads output_backs
+role buyer reads output_back_lines with output_backs
 role buyer reads lots
 role buyer reads check_plans
 role buyer reads check_plan_lines with check_plans
@@ -1770,9 +1773,12 @@ role finance reads work_operations with works
 role finance reads work_leftovers with works
 role finance reads material_issues
 role finance reads material_issue_lines with material_issues
+role finance reads work_moves
 role finance reads work_times
 role finance reads outputs
 role finance reads output_lines with outputs
+role finance reads output_backs
+role finance reads output_back_lines with output_backs
 role finance reads disassemblies
 role finance reads disassembly_lines with disassemblies
 role finance reads lots
@@ -2348,13 +2354,18 @@ role fulfillment reads service_targets with service_levels
 role fulfillment reads equipment
 role fulfillment reads works
 role fulfillment never sees wor_fee
+role fulfillment never sees wor_overhead_share
+role fulfillment never sees wor_overhead_unit
 role fulfillment never sees wor_planned_material
 role fulfillment never sees wor_planned_work
 role fulfillment never sees wor_planned_fee
+role fulfillment never sees wor_planned_overhead
 role fulfillment never sees wor_planned
 role fulfillment never sees wor_material
 role fulfillment never sees wor_work
 role fulfillment never sees wor_service
+role fulfillment never sees wor_overhead_unit_booked
+role fulfillment never sees wor_overhead
 role fulfillment never sees wor_spent
 role fulfillment never sees wor_settled
 role fulfillment never sees wor_wip
@@ -2362,14 +2373,19 @@ role fulfillment never sees wor_scrap
 role fulfillment never sees wor_value
 role fulfillment never sees wor_unit
 role fulfillment reads work_materials with works
+role fulfillment never sees wom_share
 role fulfillment never sees wom_price
 role fulfillment never sees wom_planned
 role fulfillment never sees wom_cost
+role fulfillment never sees wom_overhead
 role fulfillment never sees wom_average
 role fulfillment reads work_operations with works
 role fulfillment never sees wop_rate
+role fulfillment never sees wop_overhead
 role fulfillment never sees wop_planned
 role fulfillment never sees wop_cost
+role fulfillment never sees wop_planned_overhead
+role fulfillment never sees wop_overhead_cost
 role fulfillment reads work_leftovers with works
 role fulfillment never sees wol_price
 role fulfillment reads lots
@@ -3156,22 +3172,30 @@ role operator reads calendar_days with calendars
 role operator reads calendar_closings with calendars
 role operator reads workstations
 role operator never sees wks_rate
+role operator never sees wks_overhead
 role operator reads boms
+role operator never sees bom_overhead_share
+role operator never sees bom_overhead_unit
 role operator reads bom_lines with boms
 role operator reads bom_operations with boms
 role operator reads bom_leftovers with boms
 role operator never sees bmb_price
 role operator reads works
 role operator never sees wor_fee
+role operator never sees wor_overhead_share
+role operator never sees wor_overhead_unit
 role operator never sees wor_sol_fk
 role operator never sees wor_sor_fk
 role operator never sees wor_planned_material
 role operator never sees wor_planned_work
 role operator never sees wor_planned_fee
+role operator never sees wor_planned_overhead
 role operator never sees wor_planned
 role operator never sees wor_material
 role operator never sees wor_work
 role operator never sees wor_service
+role operator never sees wor_overhead_unit_booked
+role operator never sees wor_overhead
 role operator never sees wor_spent
 role operator never sees wor_settled
 role operator never sees wor_wip
@@ -3179,35 +3203,81 @@ role operator never sees wor_scrap
 role operator never sees wor_value
 role operator never sees wor_unit
 role operator reads work_materials with works
+role operator never sees wom_share
 role operator never sees wom_price
 role operator never sees wom_planned
 role operator never sees wom_cost
+role operator never sees wom_overhead
 role operator never sees wom_average
 role operator reads work_operations with works
 role operator never sees wop_rate
+role operator never sees wop_overhead
 role operator never sees wop_planned
 role operator never sees wop_cost
+role operator never sees wop_planned_overhead
+role operator never sees wop_overhead_cost
 role operator reads work_leftovers with works
 role operator never sees wol_price
+role operator reads work_moves
+role operator never sees wmv_rate
+role operator never sees wmv_overhead
 role operator reads work_times owned by wtm_usr_fk
 role operator never sees wtm_rate
+role operator never sees wtm_overhead
 role operator never sees wtm_cost
+role operator never sees wtm_overhead_cost
+role operator never sees wtm_full
 role operator never sees wtm_was
 role operator never sees wtm_more
 role operator never sees wtm_less
+role operator never sees wtm_overhead_was
+role operator never sees wtm_overhead_more
+role operator never sees wtm_overhead_less
+role operator never sees wtm_full_more
+role operator never sees wtm_full_less
 role operator reads outputs
 role operator never sees out_wip
 role operator never sees out_fee
+role operator never sees out_overhead_unit
 role operator never sees out_service
+role operator never sees out_overhead
 role operator never sees out_booked
 role operator never sees out_share
 role operator never sees out_scrap
 role operator never sees out_leftover
 role operator never sees out_cost
 role operator never sees out_unit
+role operator never sees out_net_cost
+role operator never sees out_net_scrap
+role operator never sees out_net_service
+role operator never sees out_net_overhead
+role operator never sees out_net_share
 role operator reads output_lines with outputs
 role operator never sees oul_price
 role operator never sees oul_value
+role operator never sees oul_net_value
+role operator reads output_backs
+role operator never sees obk_net_cost
+role operator never sees obk_net_scrap
+role operator never sees obk_net_service
+role operator never sees obk_net_overhead
+role operator never sees obk_worth
+role operator never sees obk_cost
+role operator never sees obk_scrap
+role operator never sees obk_service
+role operator never sees obk_overhead
+role operator never sees obk_leftover
+role operator never sees obk_used
+role operator never sees obk_leftover_used
+role operator never sees obk_lost
+role operator never sees obk_gained
+role operator never sees obk_booked
+role operator never sees obk_share
+role operator reads output_back_lines with output_backs
+role operator never sees obl_net_value
+role operator never sees obl_worth
+role operator never sees obl_value
+role operator never sees obl_used
 role operator reads lots
 role operator reads check_plans
 role operator reads check_plan_lines with check_plans
@@ -4157,9 +4227,12 @@ role production reads work_operations with works
 role production reads work_leftovers with works
 role production reads material_issues
 role production reads material_issue_lines with material_issues
+role production reads work_moves
 role production reads work_times
 role production reads outputs
 role production reads output_lines with outputs
+role production reads output_backs
+role production reads output_back_lines with output_backs
 role production reads disassemblies
 role production reads disassembly_lines with disassemblies
 role production reads lots
@@ -4417,6 +4490,7 @@ role production runs make_product
 role production runs miss_training
 role production runs miss_training only as its tpe_usr_lead_fk
 role production runs move_asset
+role production runs move_work
 role production runs offer_shift
 role production runs offer_shift only as its wsh_usr_fk
 role production runs open_plan_job
@@ -5155,22 +5229,30 @@ role quality reads equipment
 role quality reads issues
 role quality reads workstations
 role quality never sees wks_rate
+role quality never sees wks_overhead
 role quality reads boms
+role quality never sees bom_overhead_share
+role quality never sees bom_overhead_unit
 role quality reads bom_lines with boms
 role quality reads bom_operations with boms
 role quality reads bom_leftovers with boms
 role quality never sees bmb_price
 role quality reads works
 role quality never sees wor_fee
+role quality never sees wor_overhead_share
+role quality never sees wor_overhead_unit
 role quality never sees wor_sol_fk
 role quality never sees wor_sor_fk
 role quality never sees wor_planned_material
 role quality never sees wor_planned_work
 role quality never sees wor_planned_fee
+role quality never sees wor_planned_overhead
 role quality never sees wor_planned
 role quality never sees wor_material
 role quality never sees wor_work
 role quality never sees wor_service
+role quality never sees wor_overhead_unit_booked
+role quality never sees wor_overhead
 role quality never sees wor_spent
 role quality never sees wor_settled
 role quality never sees wor_wip
@@ -5178,14 +5260,19 @@ role quality never sees wor_scrap
 role quality never sees wor_value
 role quality never sees wor_unit
 role quality reads work_materials with works
+role quality never sees wom_share
 role quality never sees wom_price
 role quality never sees wom_planned
 role quality never sees wom_cost
+role quality never sees wom_overhead
 role quality never sees wom_average
 role quality reads work_operations with works
 role quality never sees wop_rate
+role quality never sees wop_overhead
 role quality never sees wop_planned
 role quality never sees wop_cost
+role quality never sees wop_planned_overhead
+role quality never sees wop_overhead_cost
 role quality reads work_leftovers with works
 role quality never sees wol_price
 role quality reads lots
@@ -6011,13 +6098,18 @@ role sales reads issues
 role sales creates issues
 role sales reads works
 role sales never sees wor_fee
+role sales never sees wor_overhead_share
+role sales never sees wor_overhead_unit
 role sales never sees wor_planned_material
 role sales never sees wor_planned_work
 role sales never sees wor_planned_fee
+role sales never sees wor_planned_overhead
 role sales never sees wor_planned
 role sales never sees wor_material
 role sales never sees wor_work
 role sales never sees wor_service
+role sales never sees wor_overhead_unit_booked
+role sales never sees wor_overhead
 role sales never sees wor_spent
 role sales never sees wor_settled
 role sales never sees wor_wip
@@ -6025,14 +6117,19 @@ role sales never sees wor_scrap
 role sales never sees wor_value
 role sales never sees wor_unit
 role sales reads work_materials with works
+role sales never sees wom_share
 role sales never sees wom_price
 role sales never sees wom_planned
 role sales never sees wom_cost
+role sales never sees wom_overhead
 role sales never sees wom_average
 role sales reads work_operations with works
 role sales never sees wop_rate
+role sales never sees wop_overhead
 role sales never sees wop_planned
 role sales never sees wop_cost
+role sales never sees wop_planned_overhead
+role sales never sees wop_overhead_cost
 role sales reads work_leftovers with works
 role sales never sees wol_price
 role sales reads lots
@@ -7265,15 +7362,20 @@ role support changes issues
 role support emails about issues
 role support reads works
 role support never sees wor_fee
+role support never sees wor_overhead_share
+role support never sees wor_overhead_unit
 role support never sees wor_sol_fk
 role support never sees wor_sor_fk
 role support never sees wor_planned_material
 role support never sees wor_planned_work
 role support never sees wor_planned_fee
+role support never sees wor_planned_overhead
 role support never sees wor_planned
 role support never sees wor_material
 role support never sees wor_work
 role support never sees wor_service
+role support never sees wor_overhead_unit_booked
+role support never sees wor_overhead
 role support never sees wor_spent
 role support never sees wor_settled
 role support never sees wor_wip
@@ -8312,6 +8414,11 @@ action move_transfer needs trf_status to be "Draft"
 action move_up needs tpe_status eq Waiting
 action move_up needs tpe_stage eq Planned
 action move_up needs tpe_date gte today
+action move_work needs wor_status eq Planned Released In progress
+action move_work can go without wmv_wks_fk
+action move_work can go without wmv_day
+action move_work can go without wmv_note
+action move_work chooses wmv_wop_fk from {"Scope":"movable","Match":{"wop_wor_fk":"$wor_id"}}
 action offer_shift needs wsh_status eq Published
 action offer_shift needs wsh_date gte today
 action offer_shift needs wsh_usr_fk present
@@ -8661,8 +8768,12 @@ action undo_credit needs crd_used eq 0
 action undo_credit_use needs cru_status eq Posted
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
-action undo_output needs out_lost eq 0
 action undo_output needs out_billed eq 0
+action undo_output needs out_takeable not 0
+action undo_output can go without obk_good
+action undo_output can go without obk_rejected
+action undo_output can go without obk_numbers
+action undo_output can go without obk_note
 action undo_return needs ret_status eq Posted
 action undo_return needs ret_refunded eq 0
 action undo_return needs ret_used eq 0
@@ -8862,6 +8973,8 @@ state bom_status can be edited in Draft
 state bom_status freezes bom_name
 state bom_status freezes bom_prd_made_fk
 state bom_status freezes bom_quantity
+state bom_status freezes bom_overhead_share
+state bom_status freezes bom_overhead_unit
 state bom_status freezes bom_note
 state bom_status freezes bom_bom_before_fk
 state bom_status reaches Active through "activate_bom"
@@ -9275,6 +9388,9 @@ state mis_status starts only through a workflow
 state mov_status goes from  to Posted
 state mov_status changes only through actions
 state mov_status starts only through a workflow
+state obk_status goes from  to Posted
+state obk_status changes only through actions
+state obk_status starts only through a workflow
 state out_status goes from  to Posted
 state out_status goes from Posted to Taken back
 state out_status reaches Taken back through "undo_output"
@@ -9702,6 +9818,9 @@ state txr_status reaches Draft through "reopen_return"
 state txr_status reaches Filed through "file_return"
 state txr_status reaches Settled through ["file_return","remit_return","collect_return"]
 state txr_status changes only through actions
+state wmv_status goes from  to Posted
+state wmv_status changes only through actions
+state wmv_status starts only through a workflow
 state wor_status goes from  to Planned
 state wor_status goes from Finished to In progress
 state wor_status goes from In progress to Finished
@@ -9863,3 +9982,7 @@ everybody makes leads with the form contact and {"led_company":"{company}","led_
 everybody makes applicants with the form jobs and {"cnd_email":"{address}","cnd_link":"{link}","cnd_name":"{name}","cnd_phone":"{phone}","cnd_source":"Website","cnd_text":"{text}"}
 everybody sees openings in published [{"Field":"jop_status","Op":"eq","Values":["Open"]},{"Field":"jop_public","Op":"eq","Values":["true"]},{"Field":"jop_private","Op":"eq","Values":["false"]},{"Field":"jop_until","Op":"gte","Values":["today"]}] with ["jop_place","jop_contract","jop_hours","jop_pay","jop_from","jop_until","jop_text"]
 everybody makes issues with the form support and {"iss_address":"{address}","iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}
+whoever has the address answers supplier_quotes in answerable [{"Field":"sqo_status","Op":"eq","Values":["Asked","Answered"]},{"Field":"sqo_request","Op":"eq","Values":["Sent"]}], sees ["sqo_rfq_fk.rfq_until","sqo_rfq_fk.rfq_due","sqo_rfq_fk.rfq_whs_fk","sqo_ter_fk","sqo_rfq_fk.rfq_notes","sqo_goods","sqo_extra","sqo_amount"] and fills in ["sqo_delivery","sqo_valid","sqo_extra","sqo_reference","sqo_notes"]
+whoever has the address of supplier_quotes sees supplier_quote_lines with ["sql_name","sql_quantity","sql_unit"] and fills in ["sql_price"]
+whoever has the address of supplier_quotes runs answer_request
+whoever has the address of supplier_quotes runs decline_request with ["sqo_reason"]

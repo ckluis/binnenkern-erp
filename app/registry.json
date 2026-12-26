@@ -20586,6 +20586,15 @@
         "minimum": 0
       },
       {
+        "name": "wks_overhead",
+        "label": "Overhead per hour",
+        "type": "number",
+        "description": "Rent, power, cleaning and management for one hour at this workstation. It is part of the cost of what is made here.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wks_places",
         "label": "Jobs side by side",
         "type": "integer",
@@ -20669,6 +20678,24 @@
         "description": "How many come out of the amounts below.",
         "minimum": 0.001,
         "default": 1
+      },
+      {
+        "name": "bom_overhead_share",
+        "label": "Overhead on materials %",
+        "type": "number",
+        "description": "Buying, storing and moving materials, as a percentage of what they cost.",
+        "minimum": 0,
+        "maximum": 500,
+        "default": 0
+      },
+      {
+        "name": "bom_overhead_unit",
+        "label": "Overhead per unit",
+        "type": "number",
+        "description": "A fixed amount for each good unit, such as a license or packing.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "bom_bom_before_fk",
@@ -21104,6 +21131,26 @@
         "from": "wor_prd_made_fk.prd_fee"
       },
       {
+        "name": "wor_overhead_share",
+        "label": "Overhead on materials %",
+        "type": "number",
+        "description": "Percentage of the cost of the materials that is added.",
+        "minimum": 0,
+        "maximum": 500,
+        "default": 0,
+        "from": "wor_bom_fk.bom_overhead_share"
+      },
+      {
+        "name": "wor_overhead_unit",
+        "label": "Overhead per unit",
+        "type": "number",
+        "description": "Fixed amount for each good unit.",
+        "default": 0,
+        "from": "wor_bom_fk.bom_overhead_unit",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wor_sol_fk",
         "label": "Order line",
         "type": "integer",
@@ -21168,7 +21215,7 @@
         "type": "number",
         "description": "Good units in stock.",
         "minimum": 0,
-        "formula": "sum(out_good, posted)"
+        "formula": "sum(out_net, posted)"
       },
       {
         "name": "wor_rejected",
@@ -21176,7 +21223,7 @@
         "type": "number",
         "description": "Units that failed.",
         "minimum": 0,
-        "formula": "sum(out_rejected, posted)"
+        "formula": "sum(out_net_rejected, posted)"
       },
       {
         "name": "wor_dropped",
@@ -21328,11 +21375,20 @@
         "minimum": 0
       },
       {
+        "name": "wor_planned_overhead",
+        "label": "Planned overhead",
+        "type": "number",
+        "description": "Overhead of the planned hours, materials and units.",
+        "formula": "sum(wop_planned_overhead) + wor_planned_material * wor_overhead_share / 100 + wor_overhead_unit * wor_quantity",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wor_planned",
         "label": "Planned cost",
         "type": "number",
         "description": "Materials, work and suppliers.",
-        "formula": "wor_planned_material + wor_planned_work + wor_planned_fee",
+        "formula": "wor_planned_material + wor_planned_work + wor_planned_fee + wor_planned_overhead",
         "unit": "USD",
         "minimum": 0
       },
@@ -21359,7 +21415,26 @@
         "label": "Work of the supplier",
         "type": "number",
         "description": "Price of the units the supplier delivered.",
-        "formula": "sum(out_service, posted)",
+        "formula": "sum(out_net_service, posted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_overhead_unit_booked",
+        "label": "Fixed overhead",
+        "type": "number",
+        "description": "Fixed overhead of the finished units.",
+        "formula": "sum(out_net_overhead, posted)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wor_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead of the hours, materials and units so far.",
+        "formula": "sum(wop_overhead_cost) + sum(wom_overhead) + wor_overhead_unit_booked",
         "unit": "USD",
         "minimum": 0
       },
@@ -21368,7 +21443,7 @@
         "label": "Real cost",
         "type": "number",
         "description": "Materials, work and suppliers so far.",
-        "formula": "wor_material + wor_work + wor_service",
+        "formula": "wor_material + wor_work + wor_overhead + wor_service",
         "unit": "USD",
         "minimum": 0
       },
@@ -21377,7 +21452,7 @@
         "label": "Taken out",
         "type": "number",
         "description": "Went into stock, or was written off as scrap.",
-        "formula": "sum(out_share, posted) + wor_service",
+        "formula": "sum(out_net_share, posted) + wor_service + wor_overhead_unit_booked",
         "unit": "USD",
         "minimum": 0
       },
@@ -21396,7 +21471,7 @@
         "label": "Scrap",
         "type": "number",
         "description": "Cost of rejected units.",
-        "formula": "sum(out_scrap, posted)",
+        "formula": "sum(out_net_scrap, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -21405,7 +21480,7 @@
         "label": "Into stock",
         "type": "number",
         "description": "Cost of the good units.",
-        "formula": "sum(out_cost, posted)",
+        "formula": "sum(out_net_cost, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -21482,6 +21557,16 @@
         "default": 1,
         "derived": true,
         "from": "wom_wor_fk.wor_whs_fk"
+      },
+      {
+        "name": "wom_share",
+        "label": "Overhead on materials %",
+        "type": "number",
+        "description": "Percentage of the work order.",
+        "minimum": 0,
+        "derived": true,
+        "default": 0,
+        "from": "wom_wor_fk.wor_overhead_share"
       },
       {
         "name": "wom_prd_fk",
@@ -21604,6 +21689,15 @@
         "minimum": 0
       },
       {
+        "name": "wom_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead on what was issued.",
+        "formula": "sum(mil_overhead) - sum(mil_overhead_back)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wom_average",
         "label": "Cost per unit",
         "type": "number",
@@ -21706,6 +21800,14 @@
         "optional": true
       },
       {
+        "name": "wop_day",
+        "label": "Planned by hand",
+        "type": "date",
+        "description": "Day somebody chose. Without one the plan finds the first free hours.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "wop_rate",
         "label": "Cost per hour",
         "type": "number",
@@ -21714,6 +21816,16 @@
         "unit": "USD",
         "minimum": 0,
         "from": "wop_wks_fk.wks_rate"
+      },
+      {
+        "name": "wop_overhead",
+        "label": "Overhead per hour",
+        "type": "number",
+        "description": "Overhead of the workstation when the work was planned.",
+        "default": 0,
+        "from": "wop_wks_fk.wks_overhead",
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "wop_hours",
@@ -21794,6 +21906,24 @@
         "type": "number",
         "description": "Hours worked at the rate.",
         "formula": "sum(wtm_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wop_planned_overhead",
+        "label": "Planned overhead",
+        "type": "number",
+        "description": "Overhead of the planned hours.",
+        "formula": "wop_hours * wop_overhead",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wop_overhead_cost",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead of the hours that were worked.",
+        "formula": "sum(wtm_overhead_cost)",
         "unit": "USD",
         "minimum": 0
       }
@@ -21883,7 +22013,7 @@
         "type": "number",
         "description": "What was left over so far.",
         "minimum": 0,
-        "formula": "sum(oul_quantity, posted)"
+        "formula": "sum(oul_net, posted)"
       },
       {
         "name": "wol_left",
@@ -21963,6 +22093,42 @@
         "type": "number",
         "description": "Cost of what came back.",
         "formula": "sum(mil_back)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mis_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead on these materials.",
+        "formula": "sum(mil_overhead)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mis_overhead_back",
+        "label": "Overhead returned",
+        "type": "number",
+        "description": "Overhead on what came back.",
+        "formula": "sum(mil_overhead_back)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mis_full",
+        "label": "Issued with overhead",
+        "type": "number",
+        "description": "What these materials add to the order.",
+        "formula": "mis_cost + mis_overhead",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mis_full_back",
+        "label": "Returned with overhead",
+        "type": "number",
+        "description": "What comes off the order.",
+        "formula": "mis_back + mis_overhead_back",
         "unit": "USD",
         "minimum": 0
       }
@@ -22084,6 +22250,152 @@
         "formula": "mil_returned * mil_rate",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "mil_share",
+        "label": "Overhead on materials %",
+        "type": "number",
+        "description": "Percentage of the work order.",
+        "minimum": 0,
+        "derived": true,
+        "default": 0,
+        "from": "mil_wom_fk.wom_share"
+      },
+      {
+        "name": "mil_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead on what is issued.",
+        "formula": "mil_cost * mil_share / 100",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "mil_overhead_back",
+        "label": "Overhead returned",
+        "type": "number",
+        "description": "Overhead on what comes back.",
+        "formula": "mil_back * mil_share / 100",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "work_moves",
+    "table": "work_move_wmv",
+    "fields": [
+      {
+        "name": "wmv_id",
+        "label": "Move ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wmv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wmv_name",
+        "label": "Operation",
+        "type": "string",
+        "description": "Copied from the operation.",
+        "limit": 160,
+        "derived": true,
+        "from": "wmv_wop_fk.wop_name"
+      },
+      {
+        "name": "wmv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once it is posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "wmv_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Order the operation belongs to."
+      },
+      {
+        "name": "wmv_wop_fk",
+        "label": "Operation",
+        "type": "integer",
+        "description": "Operation that is moved."
+      },
+      {
+        "name": "wmv_wks_before_fk",
+        "label": "Was at",
+        "type": "integer",
+        "description": "Workstation before the move.",
+        "optional": true,
+        "derived": true,
+        "from": "wmv_wop_fk.wop_wks_fk"
+      },
+      {
+        "name": "wmv_wks_fk",
+        "label": "Workstation",
+        "type": "integer",
+        "description": "Where it is done now. Without one it stays where it is.",
+        "fits": "active",
+        "from": "wmv_wop_fk.wop_wks_fk"
+      },
+      {
+        "name": "wmv_day",
+        "label": "Not before",
+        "type": "date",
+        "description": "Day it is planned on, before other work. Empty lets the plan choose the first free hours.",
+        "optional": true
+      },
+      {
+        "name": "wmv_note",
+        "label": "Why",
+        "type": "string",
+        "description": "Reason for whoever reads this later.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "wmv_at",
+        "label": "Moved",
+        "type": "string",
+        "description": "Moment of the move.",
+        "default": "$now",
+        "derived": true
+      },
+      {
+        "name": "wmv_usr_fk",
+        "label": "Moved by",
+        "type": "integer",
+        "description": "Who moved it.",
+        "optional": true
+      },
+      {
+        "name": "wmv_rate",
+        "label": "Cost per hour",
+        "type": "number",
+        "description": "Copied from the workstation.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "wmv_wks_fk.wks_rate"
+      },
+      {
+        "name": "wmv_overhead",
+        "label": "Overhead per hour",
+        "type": "number",
+        "description": "Copied from the workstation.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "wmv_wks_fk.wks_overhead"
       }
     ]
   },
@@ -22277,11 +22589,39 @@
         "from": "wtm_wop_fk.wop_rate"
       },
       {
+        "name": "wtm_overhead",
+        "label": "Overhead per hour",
+        "type": "number",
+        "description": "Copied from the operation.",
+        "default": 0,
+        "from": "wtm_wop_fk.wop_overhead",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "wtm_cost",
         "label": "Cost",
         "type": "number",
         "description": "Hours at the rate.",
         "formula": "wtm_hours * wtm_rate",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_overhead_cost",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Overhead of these hours.",
+        "formula": "wtm_hours * wtm_overhead",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_full",
+        "label": "Cost with overhead",
+        "type": "number",
+        "description": "What these hours add to the order.",
+        "formula": "wtm_cost + wtm_overhead_cost",
         "unit": "USD",
         "minimum": 0
       },
@@ -22312,6 +22652,52 @@
         "minimum": 0,
         "unit": "USD",
         "formula": "max(wtm_was - wtm_cost, 0) * given(wtm_was)"
+      },
+      {
+        "name": "wtm_overhead_was",
+        "label": "Overhead before the correction",
+        "type": "number",
+        "description": "Overhead that was booked for this work before.",
+        "optional": true,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_overhead_more",
+        "label": "Overhead corrected up",
+        "type": "number",
+        "description": "Overhead that a correction added.",
+        "formula": "max(wtm_overhead_cost - wtm_overhead_was, 0) * given(wtm_overhead_was)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_overhead_less",
+        "label": "Overhead corrected down",
+        "type": "number",
+        "description": "Overhead that a correction took off.",
+        "formula": "max(wtm_overhead_was - wtm_overhead_cost, 0) * given(wtm_overhead_was)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_full_more",
+        "label": "Corrected up in all",
+        "type": "number",
+        "description": "Cost and overhead that a correction added.",
+        "formula": "wtm_more + wtm_overhead_more",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "wtm_full_less",
+        "label": "Corrected down in all",
+        "type": "number",
+        "description": "Cost and overhead that a correction took off.",
+        "formula": "wtm_less + wtm_overhead_less",
+        "unit": "USD",
+        "minimum": 0
       }
     ]
   },
@@ -22342,7 +22728,7 @@
         "name": "out_status",
         "label": "Status",
         "type": "string",
-        "description": "Final once it is posted.",
+        "description": "Taken back once none of it is left.",
         "enum": [
           "Posted",
           "Taken back"
@@ -22468,6 +22854,15 @@
         "minimum": 0
       },
       {
+        "name": "out_overhead_unit",
+        "label": "Overhead per unit",
+        "type": "number",
+        "description": "Fixed overhead for each good unit.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "out_sup_fk",
         "label": "Supplier",
         "type": "integer",
@@ -22485,11 +22880,20 @@
         "minimum": 0
       },
       {
+        "name": "out_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Fixed overhead of the good units.",
+        "formula": "out_good * out_overhead_unit",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "out_booked",
         "label": "Booked",
         "type": "number",
         "description": "Cost of materials and work.",
-        "formula": "out_share + out_service",
+        "formula": "out_share + out_service + out_overhead",
         "unit": "USD",
         "minimum": 0
       },
@@ -22525,7 +22929,7 @@
         "label": "Into stock",
         "type": "number",
         "description": "Real cost of the good units.",
-        "formula": "out_share - out_scrap - out_leftover + out_service",
+        "formula": "out_share - out_scrap - out_leftover + out_service + out_overhead",
         "refusal": "The leftovers are worth more than these units cost. Enter fewer leftovers, or issue the materials first.",
         "unit": "USD",
         "minimum": 0
@@ -22546,6 +22950,143 @@
         "description": "Units thrown away after an inspection.",
         "minimum": 0,
         "formula": "sum(ins_scrapped)"
+      },
+      {
+        "name": "out_back",
+        "label": "Taken back",
+        "type": "number",
+        "description": "Good units that went back to the workshop.",
+        "minimum": 0,
+        "formula": "sum(obk_good)"
+      },
+      {
+        "name": "out_back_rejected",
+        "label": "Rejected taken back",
+        "type": "number",
+        "description": "Rejected units that went back to the workshop.",
+        "minimum": 0,
+        "formula": "sum(obk_rejected)"
+      },
+      {
+        "name": "out_net",
+        "label": "Good units left",
+        "type": "number",
+        "description": "Good units that were not taken back.",
+        "minimum": 0,
+        "formula": "out_good - out_back"
+      },
+      {
+        "name": "out_net_rejected",
+        "label": "Rejected units left",
+        "type": "number",
+        "description": "Rejected units that were not taken back.",
+        "minimum": 0,
+        "formula": "out_rejected - out_back_rejected"
+      },
+      {
+        "name": "out_room",
+        "label": "Can be taken back",
+        "type": "number",
+        "description": "Good units that were not taken back or scrapped.",
+        "minimum": 0,
+        "formula": "out_net - out_lost",
+        "refusal": "That is more than is left of these units."
+      },
+      {
+        "name": "out_net_leftover",
+        "label": "Leftovers left",
+        "type": "number",
+        "description": "Leftovers that were not taken back.",
+        "minimum": 0,
+        "formula": "sum(oul_net)"
+      },
+      {
+        "name": "out_takeable",
+        "label": "Something to take back",
+        "type": "number",
+        "description": "Units and leftovers that can still go back.",
+        "minimum": 0,
+        "formula": "out_room + out_net_rejected + out_net_leftover"
+      },
+      {
+        "name": "out_undecided",
+        "label": "Rejected and not decided",
+        "type": "number",
+        "description": "Units an inspection rejected and nobody decided on yet.",
+        "minimum": 0,
+        "formula": "sum(ins_undecided)"
+      },
+      {
+        "name": "out_gone",
+        "label": "All taken back",
+        "type": "number",
+        "description": "One when nothing of it is left.",
+        "minimum": 0,
+        "formula": "1 - ratio(out_net + out_net_rejected + out_net_leftover + out_dropped, out_net + out_net_rejected + out_net_leftover + out_dropped)",
+        "quiet": true
+      },
+      {
+        "name": "out_cleared",
+        "label": "No good units left",
+        "type": "number",
+        "description": "One when every good unit went back.",
+        "minimum": 0,
+        "formula": "1 - ratio(out_net, out_net)",
+        "quiet": true
+      },
+      {
+        "name": "out_net_cost",
+        "label": "Value left",
+        "type": "number",
+        "description": "Cost in stock of the units that were not taken back.",
+        "formula": "out_cost - sum(obk_cost)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_net_scrap",
+        "label": "Scrap left",
+        "type": "number",
+        "description": "Scrap of the units that were not taken back.",
+        "formula": "out_scrap - sum(obk_scrap)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_net_service",
+        "label": "Work of the supplier left",
+        "type": "number",
+        "description": "For the units that were not taken back.",
+        "formula": "out_service - sum(obk_service)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_rebill",
+        "label": "Bill again",
+        "type": "number",
+        "description": "One when what is left needs a new draft bill.",
+        "minimum": 0,
+        "formula": "ratio(out_net_service, out_net_service) * (1 - min(sum(bil_made), 1))",
+        "quiet": true
+      },
+      {
+        "name": "out_net_overhead",
+        "label": "Overhead left",
+        "type": "number",
+        "description": "Fixed overhead of the units that were not taken back.",
+        "formula": "out_overhead - sum(obk_overhead)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "out_net_share",
+        "label": "Taken out and left",
+        "type": "number",
+        "description": "Cost that came out of progress and did not go back.",
+        "formula": "out_share - sum(obk_share)",
+        "unit": "USD",
+        "minimum": 0
       },
       {
         "name": "out_billed",
@@ -22652,6 +23193,449 @@
         "formula": "oul_quantity * oul_price",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "oul_back",
+        "label": "Taken back",
+        "type": "number",
+        "description": "What went back to the workshop.",
+        "minimum": 0,
+        "formula": "sum(obl_quantity)"
+      },
+      {
+        "name": "oul_net",
+        "label": "Left",
+        "type": "number",
+        "description": "What was not taken back.",
+        "minimum": 0,
+        "formula": "oul_quantity - oul_back",
+        "refusal": "That is more than is left of this leftover."
+      },
+      {
+        "name": "oul_net_value",
+        "label": "Worth of what is left",
+        "type": "number",
+        "description": "Worth of what was not taken back.",
+        "formula": "oul_value - sum(obl_value)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "output_backs",
+    "table": "work_output_back_obk",
+    "fields": [
+      {
+        "name": "obk_id",
+        "label": "Take-back ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "obk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "obk_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the work order.",
+        "limit": 160
+      },
+      {
+        "name": "obk_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Final once it is posted.",
+        "enum": [
+          "Posted"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "obk_out_fk",
+        "label": "Finished goods",
+        "type": "integer",
+        "description": "Units it comes from."
+      },
+      {
+        "name": "obk_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Order that goes on."
+      },
+      {
+        "name": "obk_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the units went back.",
+        "default": "$today"
+      },
+      {
+        "name": "obk_good",
+        "label": "Good units",
+        "type": "number",
+        "description": "How many good units go back to the workshop. Without it all that are left.",
+        "minimum": 0,
+        "default": 0,
+        "from": "obk_out_fk.out_room"
+      },
+      {
+        "name": "obk_rejected",
+        "label": "Rejected units",
+        "type": "number",
+        "description": "How many units were not rejected after all. Without it all that are left.",
+        "minimum": 0,
+        "default": 0,
+        "from": "obk_out_fk.out_net_rejected"
+      },
+      {
+        "name": "obk_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batch or serial numbers of the good units that go back.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "obk_note",
+        "label": "Why",
+        "type": "string",
+        "description": "Reason for whoever reads this later.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "obk_net",
+        "label": "Were left",
+        "type": "number",
+        "description": "Good units that were not taken back before.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obk_room",
+        "label": "Could go back",
+        "type": "number",
+        "description": "Good units that were not taken back or scrapped before.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obk_net_rejected",
+        "label": "Rejected were left",
+        "type": "number",
+        "description": "Rejected units that were not taken back before.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obk_undecided",
+        "label": "Were not decided",
+        "type": "number",
+        "description": "Rejected units that waited for a decision.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obk_net_cost",
+        "label": "Value before",
+        "type": "number",
+        "description": "Cost in stock of what was left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_net_scrap",
+        "label": "Scrap before",
+        "type": "number",
+        "description": "Scrap of what was left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_net_service",
+        "label": "Work of the supplier before",
+        "type": "number",
+        "description": "For the units that were left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_net_overhead",
+        "label": "Overhead before",
+        "type": "number",
+        "description": "For the units that were left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_stock",
+        "label": "In stock before",
+        "type": "number",
+        "description": "Units of the product in stock before these went back.",
+        "default": 0
+      },
+      {
+        "name": "obk_worth",
+        "label": "Stock value before",
+        "type": "number",
+        "description": "What the stock of the product was worth before these went back.",
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "obk_over",
+        "label": "Good units after",
+        "type": "number",
+        "description": "Good units that can still be taken back.",
+        "minimum": 0,
+        "formula": "obk_room - obk_good",
+        "refusal": "That is more good units than can go back. Units that were scrapped after an inspection, or taken back before, do not count."
+      },
+      {
+        "name": "obk_over_rejected",
+        "label": "Rejected units after",
+        "type": "number",
+        "description": "Rejected units that can still be taken back.",
+        "minimum": 0,
+        "formula": "obk_net_rejected - obk_rejected",
+        "refusal": "Fewer units than that were rejected here."
+      },
+      {
+        "name": "obk_after",
+        "label": "Good units decided on",
+        "type": "number",
+        "description": "Good units that stay, without the ones that wait for a decision.",
+        "minimum": 0,
+        "formula": "(obk_room - obk_good - obk_undecided) * ratio(obk_net - obk_good, obk_net - obk_good)",
+        "refusal": "An inspection rejected some of these units and nobody decided on them yet. Decide on those first, or take back every unit if none was scrapped."
+      },
+      {
+        "name": "obk_leftovers",
+        "label": "Leftovers",
+        "type": "number",
+        "description": "Leftovers that go back.",
+        "minimum": 0,
+        "formula": "sum(obl_quantity)"
+      },
+      {
+        "name": "obk_total",
+        "label": "In all",
+        "type": "number",
+        "description": "Everything that goes back.",
+        "minimum": 1e-06,
+        "formula": "obk_good + obk_rejected + obk_leftovers",
+        "refusal": "Enter how many units go back."
+      },
+      {
+        "name": "obk_cost",
+        "label": "Out of stock",
+        "type": "number",
+        "description": "Cost of the good units, as they came in.",
+        "formula": "obk_net_cost * ratio(obk_good, obk_net)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_scrap",
+        "label": "Scrap back",
+        "type": "number",
+        "description": "Scrap that was booked for these units.",
+        "formula": "obk_net_scrap * ratio(obk_rejected, obk_net_rejected)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_service",
+        "label": "Work of the supplier",
+        "type": "number",
+        "description": "What the supplier would have asked for these units.",
+        "formula": "obk_net_service * ratio(obk_good, obk_net)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_overhead",
+        "label": "Overhead",
+        "type": "number",
+        "description": "Fixed overhead of these units.",
+        "formula": "obk_net_overhead * ratio(obk_good, obk_net)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_leftover",
+        "label": "Leftovers",
+        "type": "number",
+        "description": "Worth of the leftovers that go back.",
+        "formula": "sum(obl_value)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_used",
+        "label": "Value out of stock",
+        "type": "number",
+        "description": "What the stock loses. It is the cost the units came in with, unless the stock is worth less by now or these were the last units.",
+        "formula": "ratio(obk_stock - obk_good, obk_stock - obk_good) * ((1 - ratio(max(obk_cost - obk_worth, 0), max(obk_cost - obk_worth, 0))) * obk_cost + ratio(max(obk_cost - obk_worth, 0), max(obk_cost - obk_worth, 0)) * obk_worth * ratio(obk_good, obk_stock)) + (1 - ratio(obk_stock - obk_good, obk_stock - obk_good)) * obk_worth * ratio(obk_good, obk_good)",
+        "unit": "USD"
+      },
+      {
+        "name": "obk_leftover_used",
+        "label": "Value of leftovers out of stock",
+        "type": "number",
+        "description": "What the stock loses for the leftovers.",
+        "formula": "sum(obl_used)",
+        "unit": "USD"
+      },
+      {
+        "name": "obk_lost",
+        "label": "Lost value",
+        "type": "number",
+        "description": "What the stock loses on top of what the work order carries again.",
+        "formula": "max(obk_used + obk_leftover_used - obk_cost - obk_leftover, 0)",
+        "unit": "USD"
+      },
+      {
+        "name": "obk_gained",
+        "label": "Value not in stock any more",
+        "type": "number",
+        "description": "What the work order carries again and the stock no longer had.",
+        "formula": "max(obk_cost + obk_leftover - obk_used - obk_leftover_used, 0)",
+        "unit": "USD"
+      },
+      {
+        "name": "obk_booked",
+        "label": "Booked",
+        "type": "number",
+        "description": "Everything that leaves stock and scrap.",
+        "formula": "obk_cost + obk_scrap + obk_leftover",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obk_share",
+        "label": "Back in progress",
+        "type": "number",
+        "description": "Cost that the work order carries again.",
+        "formula": "obk_booked - obk_service - obk_overhead",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "output_back_lines",
+    "table": "work_output_back_leftover_obl",
+    "fields": [
+      {
+        "name": "obl_id",
+        "label": "Leftover taken back ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "obl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "obl_obk_fk",
+        "label": "Take-back",
+        "type": "integer",
+        "description": "Units it went back with."
+      },
+      {
+        "name": "obl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "obl_oul_fk",
+        "label": "Leftover",
+        "type": "integer",
+        "description": "Leftover that went into stock."
+      },
+      {
+        "name": "obl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What goes back."
+      },
+      {
+        "name": "obl_quantity",
+        "label": "Take back",
+        "type": "number",
+        "description": "How much of it leaves stock.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batch or serial numbers that go back.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "obl_net",
+        "label": "Was left",
+        "type": "number",
+        "description": "What was not taken back before.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "obl_net_value",
+        "label": "Worth before",
+        "type": "number",
+        "description": "Worth of what was left.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obl_stock",
+        "label": "In stock before",
+        "type": "number",
+        "description": "Units of the product in stock before these went back.",
+        "default": 0
+      },
+      {
+        "name": "obl_worth",
+        "label": "Stock value before",
+        "type": "number",
+        "description": "What the stock of the product was worth before these went back.",
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "obl_value",
+        "label": "Worth",
+        "type": "number",
+        "description": "Worth of what goes back.",
+        "formula": "obl_net_value * ratio(obl_quantity, obl_net)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "obl_used",
+        "label": "Value out of stock",
+        "type": "number",
+        "description": "What the stock loses for the leftovers.",
+        "formula": "ratio(obl_stock - obl_quantity, obl_stock - obl_quantity) * ((1 - ratio(max(obl_value - obl_worth, 0), max(obl_value - obl_worth, 0))) * obl_value + ratio(max(obl_value - obl_worth, 0), max(obl_value - obl_worth, 0)) * obl_worth * ratio(obl_quantity, obl_stock)) + (1 - ratio(obl_stock - obl_quantity, obl_stock - obl_quantity)) * obl_worth * ratio(obl_quantity, obl_quantity)",
+        "unit": "USD"
       }
     ]
   },

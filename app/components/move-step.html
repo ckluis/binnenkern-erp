@@ -1,0 +1,9 @@
+{{$w := .work}}{{$o := .step}}{{$box := printf "move_step-%v" (plain $o.wop_id)}}<button type="button" class="outline" popovertarget="{{$box}}">Move</button>
+<form popover id="{{$box}}" class="actionbox" action="/api/actions/move_work" method="post"><strong>Move {{$o.wop_name}}</strong><p>It goes before other work on that day, and the rest of the plan goes around it. It waits for the operation in front of it.</p>
+<input type="hidden" name="id" value="{{plain $w.wor_id}}"><input type="hidden" name="version" value="{{plain $w.wor_version}}"><input type="hidden" name="wmv_wop_fk" value="{{plain $o.wop_id}}">
+<label><span>Workstation</span><select name="wmv_wks_fk" required>{{range orderBy (rows "workstations") "wks_name"}}{{if or .wks_active (same .wks_id $o.wop_wks_fk)}}<option value="{{plain .wks_id}}" {{if same .wks_id $o.wop_wks_fk}}selected{{end}}>{{wks_name}}</option>{{end}}{{end}}</select></label>
+<label><span>Not before <small class="quiet">optional</small></span><input type="date" name="wmv_day" value="{{$o.wop_day}}" min="{{today 0}}"></label>
+<label><span>Why <small class="quiet">optional</small></span><input name="wmv_note" maxlength="400" autocomplete="off"></label>
+{{if $o.wop_day}}<button class="plainlink" form="plan_step-{{plain $o.wop_id}}">Let the plan choose the day again</button>{{end}}
+<div class="boxfoot"><button type="button" class="outline" popovertarget="{{$box}}" popovertargetaction="hide">Not now</button><button class="primary">Move</button></div></form>
+{{if $o.wop_day}}<form id="plan_step-{{plain $o.wop_id}}" action="/api/actions/move_work" method="post" hidden><input type="hidden" name="id" value="{{plain $w.wor_id}}"><input type="hidden" name="version" value="{{plain $w.wor_version}}"><input type="hidden" name="wmv_wop_fk" value="{{plain $o.wop_id}}"></form>{{end}}

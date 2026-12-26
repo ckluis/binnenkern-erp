@@ -849,6 +849,12 @@
     },
     "splits": {
       "": "-spl_id"
+    },
+    "output_backs": {
+      "": "-obk_id"
+    },
+    "work_moves": {
+      "": "-wmv_id"
     }
   },
   "FeedbackWorkflows": {
@@ -2669,6 +2675,15 @@
           "Op": "not",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "cancelled": [
+        {
+          "Field": "bil_status",
+          "Op": "eq",
+          "Values": [
+            "Cancelled"
           ]
         }
       ]
@@ -5848,6 +5863,53 @@
             "0"
           ]
         }
+      ],
+      "movable": [
+        {
+          "Field": "wop_state",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wop_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wop_running",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "by_hand": [
+        {
+          "Field": "wop_state",
+          "Op": "eq",
+          "Values": [
+            "Planned",
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wop_open",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "wop_day",
+          "Op": "present"
+        }
       ]
     },
     "work_times": {
@@ -5976,15 +6038,15 @@
           ]
         },
         {
-          "Field": "out_lost",
+          "Field": "out_billed",
           "Op": "eq",
           "Values": [
             "0"
           ]
         },
         {
-          "Field": "out_billed",
-          "Op": "eq",
+          "Field": "out_takeable",
+          "Op": "not",
           "Values": [
             "0"
           ]
@@ -6035,6 +6097,22 @@
           "Op": "gte",
           "Values": [
             "last365days"
+          ]
+        }
+      ],
+      "gone": [
+        {
+          "Field": "out_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "out_gone",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -6235,6 +6313,22 @@
           "Op": "eq",
           "Values": [
             "Rejected"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "checked_out": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "In inspection"
           ]
         },
         {
@@ -14634,6 +14728,23 @@
       ]
     },
     {
+      "Title": "Move work when a machine is full",
+      "Terms": [
+        "move_work",
+        "move an operation",
+        "move work to another machine",
+        "reschedule an operation",
+        "level the load"
+      ],
+      "Tool": "act_move_work",
+      "Answer": "Open Capacity and drag an operation to another day or workstation, or choose it and press Move. It goes before other work there, and everything else is planned around it. It never starts before the operation in front of it is done. Leave the day empty to give the choice back to the plan.",
+      "Link": "/capacity",
+      "Fields": [
+        "wop_day",
+        "wmv_wks_fk"
+      ]
+    },
+    {
       "Title": "How busy people are",
       "Terms": [
         "workload",
@@ -14660,13 +14771,30 @@
         "cost of a work order",
         "work in progress"
       ],
-      "Answer": "Each work order shows planned and real cost of materials and hours. Production compares them for a period, with scrap and late orders.",
+      "Answer": "Each work order shows planned and real cost of materials, hours and overhead. Production compares them for a period, with scrap and late orders.",
       "Link": "/production",
       "Fields": [
         "wor_planned",
         "wor_spent",
         "wor_wip",
         "wor_scrap"
+      ]
+    },
+    {
+      "Title": "Add overhead to what is made",
+      "Terms": [
+        "overhead",
+        "overhead costs",
+        "indirect costs",
+        "overhead per hour",
+        "overhead on materials"
+      ],
+      "Answer": "Set an overhead per hour on the workstation, for rent, power and management. On a draft bill of materials you can add a percentage on materials and an amount per unit. Work orders copy both, show Overhead next to materials and work, and put it into the value of the finished goods. The books show it on Overhead in products.",
+      "Link": "/workstations",
+      "Fields": [
+        "wks_overhead",
+        "bom_overhead_share",
+        "wor_overhead"
       ]
     },
     {
@@ -16102,10 +16230,11 @@
       "Terms": [
         "record the prices of a supplier",
         "answer_request",
-        "enter a supplier quotation"
+        "enter a supplier quotation",
+        "page where suppliers enter their prices"
       ],
       "Tool": "act_answer_request",
-      "Answer": "Open the request, choose Enter prices below the supplier, fill in the prices and save the answer.",
+      "Answer": "The email of a request has a link to a page where the supplier fills in the prices without signing in. You can also copy that link from the request. To enter them yourself, open the request, choose Enter prices below the supplier, fill in the prices and save the answer.",
       "Link": "/supplier_quotes?scope=open",
       "Fields": [
         "sqo_status"
@@ -16470,13 +16599,15 @@
       "Terms": [
         "undo_output",
         "undo finish units",
-        "take finished units back"
+        "take finished units back",
+        "take back part of the units"
       ],
       "Tool": "act_undo_output",
-      "Answer": "Open the work order and choose Take back next to the units under Put into stock. They leave stock at the same cost, their inspection and a draft bill of the supplier are cancelled, and the order goes on. If some were scrapped after an inspection, bring those back first. If the bill is booked, void it first.",
+      "Answer": "Open the work order and choose Take back next to the units under Put into stock. All of them are filled in, so enter less to take back a part. They leave stock at the cost they came in with, and the order goes on. If the stock is worth less by then, or nothing is left of it, the difference goes to Stock adjustments. The draft bill of a supplier then asks for what is left. If the bill is booked, void it first. Units that were scrapped after an inspection have to be brought back first.",
       "Link": "/works?scope=recent",
       "Fields": [
-        "out_status"
+        "out_status",
+        "obk_good"
       ]
     },
     {
@@ -22282,7 +22413,9 @@
           "bom_prd_made_fk": "$bom_prd_made_fk",
           "bom_quantity": "$bom_quantity",
           "bom_bom_before_fk": "$bom_id",
-          "bom_note": "$bom_note"
+          "bom_note": "$bom_note",
+          "bom_overhead_share": "$bom_overhead_share",
+          "bom_overhead_unit": "$bom_overhead_unit"
         },
         "Lines": [
           {
@@ -22731,7 +22864,8 @@
         "wtm_note": "$wtm_note"
       },
       "Set": {
-        "wtm_was": "$wtm_cost"
+        "wtm_was": "$wtm_cost",
+        "wtm_overhead_was": "$wtm_overhead_cost"
       }
     },
     "finish_work": {
@@ -22762,7 +22896,8 @@
           "out_wip": "$wor_wip",
           "out_fee": "$wor_fee",
           "out_sup_fk": "$wor_sup_fk",
-          "out_ready": "$wor_ready"
+          "out_ready": "$wor_ready",
+          "out_overhead_unit": "$wor_overhead_unit"
         },
         "Lines": [
           {
@@ -22810,13 +22945,64 @@
     },
     "undo_output": {
       "Label": "Take back",
-      "Description": "These units were not finished after all. They leave stock at the cost they came in with, their inspection and the draft bill of the supplier are cancelled, and the work order goes on. All of them have to be in the warehouse, so take back a delivery or a sale first.",
-      "Refusal": "These units can no longer be taken back. Some were scrapped after an inspection, the bill of the supplier is booked, or they were taken back already.",
+      "Description": "Units were counted wrong or are not finished after all. Take back all of them or a part. They leave stock at the cost they came in with, and the work order goes on. If the stock is worth less by then, or nothing is left of it, the difference goes to Stock adjustments. They have to be in the warehouse, so take back a delivery or a sale first.",
+      "Refusal": "These units can no longer be taken back. The bill of the supplier is booked, all of them were scrapped after an inspection, or they were taken back already.",
       "Resource": "outputs",
       "Scope": "undoable",
-      "Set": {
-        "out_status": "Taken back",
-        "out_undone": "$today"
+      "Inputs": [
+        "obk_good",
+        "obk_rejected",
+        "obk_numbers",
+        "obk_note"
+      ],
+      "Optional": [
+        "obk_good",
+        "obk_rejected",
+        "obk_numbers",
+        "obk_note"
+      ],
+      "Suggest": {
+        "obk_good": "$out_room",
+        "obk_rejected": "$out_net_rejected"
+      },
+      "Creates": {
+        "Create": "output_backs",
+        "Values": {
+          "obk_name": "$out_name",
+          "obk_out_fk": "$out_id",
+          "obk_wor_fk": "$out_wor_fk",
+          "obk_net": "$out_net",
+          "obk_room": "$out_room",
+          "obk_net_rejected": "$out_net_rejected",
+          "obk_undecided": "$out_undecided",
+          "obk_net_cost": "$out_net_cost",
+          "obk_net_scrap": "$out_net_scrap",
+          "obk_net_service": "$out_net_service",
+          "obk_net_overhead": "$out_net_overhead",
+          "obk_stock": "$out_prd_made_fk.prd_onhand",
+          "obk_worth": "$out_prd_made_fk.prd_worth"
+        },
+        "Lines": [
+          {
+            "Into": "output_back_lines",
+            "Each": "output_lines",
+            "Inputs": [
+              "obl_quantity",
+              "obl_numbers"
+            ],
+            "Nonzero": "obl_quantity",
+            "Values": {
+              "obl_oul_fk": "$oul_id",
+              "obl_prd_fk": "$oul_prd_fk",
+              "obl_quantity": "$oul_net",
+              "obl_numbers": null,
+              "obl_net": "$oul_net",
+              "obl_net_value": "$oul_net_value",
+              "obl_stock": "$oul_prd_fk.prd_onhand",
+              "obl_worth": "$oul_prd_fk.prd_worth"
+            }
+          }
+        ]
       }
     },
     "take_apart": {
@@ -26160,6 +26346,38 @@
       "Set": {
         "tpe_news": false
       }
+    },
+    "move_work": {
+      "Label": "Move an operation",
+      "Description": "Put an operation on another day or another workstation. It then goes before other work there, and the rest of the plan goes around it.",
+      "Resource": "works",
+      "Scope": "open",
+      "Inputs": [
+        "wmv_wop_fk",
+        "wmv_wks_fk",
+        "wmv_day",
+        "wmv_note"
+      ],
+      "Optional": [
+        "wmv_wks_fk",
+        "wmv_day",
+        "wmv_note"
+      ],
+      "Choices": {
+        "wmv_wop_fk": {
+          "Scope": "movable",
+          "Match": {
+            "wop_wor_fk": "$wor_id"
+          }
+        }
+      },
+      "Creates": {
+        "Create": "work_moves",
+        "Values": {
+          "wmv_wor_fk": "$wor_id",
+          "wmv_usr_fk": "$me"
+        }
+      }
     }
   },
   "Policies": {
@@ -26623,18 +26841,28 @@
           "wor_unit",
           "wor_fee",
           "wor_planned_fee",
-          "wor_service"
+          "wor_service",
+          "wor_overhead_share",
+          "wor_overhead_unit",
+          "wor_planned_overhead",
+          "wor_overhead_unit_booked",
+          "wor_overhead"
         ],
         "work_materials": [
           "wom_price",
           "wom_planned",
           "wom_cost",
-          "wom_average"
+          "wom_average",
+          "wom_share",
+          "wom_overhead"
         ],
         "work_operations": [
           "wop_rate",
           "wop_planned",
-          "wop_cost"
+          "wop_cost",
+          "wop_overhead",
+          "wop_planned_overhead",
+          "wop_overhead_cost"
         ],
         "work_leftovers": [
           "wol_price"
@@ -26756,12 +26984,14 @@
         "equipment",
         "service_levels",
         "works",
+        "work_moves",
         "boms",
         "workstations",
         "calendars",
         "material_issues",
         "work_times",
         "outputs",
+        "output_backs",
         "disassemblies",
         "lots",
         "inspections",
@@ -27155,6 +27385,7 @@
         "movements",
         "email_templates",
         "works",
+        "work_moves",
         "boms",
         "workstations",
         "calendars",
@@ -27163,6 +27394,7 @@
         "check_plans",
         "problems",
         "outputs",
+        "output_backs",
         "material_issues",
         "assets",
         "asset_categories",
@@ -27525,18 +27757,28 @@
           "wor_unit",
           "wor_fee",
           "wor_planned_fee",
-          "wor_service"
+          "wor_service",
+          "wor_overhead_share",
+          "wor_overhead_unit",
+          "wor_planned_overhead",
+          "wor_overhead_unit_booked",
+          "wor_overhead"
         ],
         "work_materials": [
           "wom_price",
           "wom_planned",
           "wom_cost",
-          "wom_average"
+          "wom_average",
+          "wom_share",
+          "wom_overhead"
         ],
         "work_operations": [
           "wop_rate",
           "wop_planned",
-          "wop_cost"
+          "wop_cost",
+          "wop_overhead",
+          "wop_planned_overhead",
+          "wop_overhead_cost"
         ],
         "work_leftovers": [
           "wol_price"
@@ -28039,7 +28281,12 @@
           "wor_unit",
           "wor_fee",
           "wor_planned_fee",
-          "wor_service"
+          "wor_service",
+          "wor_overhead_share",
+          "wor_overhead_unit",
+          "wor_planned_overhead",
+          "wor_overhead_unit_booked",
+          "wor_overhead"
         ],
         "families": [
           "fam_cost",
@@ -28160,10 +28407,12 @@
       "Home": "home",
       "Shared": [
         "works",
+        "work_moves",
         "boms",
         "workstations",
         "material_issues",
         "outputs",
+        "output_backs",
         "disassemblies",
         "warehouses",
         "bins",
@@ -28340,6 +28589,7 @@
         "make_product",
         "make_order",
         "replan_work",
+        "move_work",
         "release_work",
         "unrelease_work",
         "cancel_work",
@@ -28455,6 +28705,7 @@
       "Home": "shop",
       "Shared": [
         "works",
+        "work_moves",
         "workstations",
         "warehouses",
         "bins",
@@ -28475,7 +28726,8 @@
         "locations",
         "asset_jobs",
         "asset_plans",
-        "outputs"
+        "outputs",
+        "output_backs"
       ],
       "Owner": {
         "work_times": "wtm_usr_fk"
@@ -28501,7 +28753,8 @@
           "prd_asc_fk"
         ],
         "workstations": [
-          "wks_rate"
+          "wks_rate",
+          "wks_overhead"
         ],
         "works": [
           "wor_sol_fk",
@@ -28519,18 +28772,28 @@
           "wor_unit",
           "wor_fee",
           "wor_planned_fee",
-          "wor_service"
+          "wor_service",
+          "wor_overhead_share",
+          "wor_overhead_unit",
+          "wor_planned_overhead",
+          "wor_overhead_unit_booked",
+          "wor_overhead"
         ],
         "work_materials": [
           "wom_price",
           "wom_planned",
           "wom_cost",
-          "wom_average"
+          "wom_average",
+          "wom_share",
+          "wom_overhead"
         ],
         "work_operations": [
           "wop_rate",
           "wop_planned",
-          "wop_cost"
+          "wop_cost",
+          "wop_overhead",
+          "wop_planned_overhead",
+          "wop_overhead_cost"
         ],
         "work_leftovers": [
           "wol_price"
@@ -28540,7 +28803,15 @@
           "wtm_cost",
           "wtm_was",
           "wtm_more",
-          "wtm_less"
+          "wtm_less",
+          "wtm_overhead",
+          "wtm_overhead_cost",
+          "wtm_full",
+          "wtm_overhead_was",
+          "wtm_overhead_more",
+          "wtm_overhead_less",
+          "wtm_full_more",
+          "wtm_full_less"
         ],
         "bom_leftovers": [
           "bmb_price"
@@ -28601,11 +28872,19 @@
           "out_scrap",
           "out_leftover",
           "out_cost",
-          "out_unit"
+          "out_unit",
+          "out_overhead_unit",
+          "out_overhead",
+          "out_net_cost",
+          "out_net_scrap",
+          "out_net_service",
+          "out_net_overhead",
+          "out_net_share"
         ],
         "output_lines": [
           "oul_price",
-          "oul_value"
+          "oul_value",
+          "oul_net_value"
         ],
         "packings": [
           "pun_price"
@@ -28614,6 +28893,38 @@
           "fam_price",
           "fam_cost",
           "fam_sup_fk"
+        ],
+        "boms": [
+          "bom_overhead_share",
+          "bom_overhead_unit"
+        ],
+        "output_backs": [
+          "obk_net_cost",
+          "obk_net_scrap",
+          "obk_net_service",
+          "obk_net_overhead",
+          "obk_cost",
+          "obk_scrap",
+          "obk_service",
+          "obk_overhead",
+          "obk_leftover",
+          "obk_booked",
+          "obk_share",
+          "obk_worth",
+          "obk_used",
+          "obk_leftover_used",
+          "obk_lost",
+          "obk_gained"
+        ],
+        "output_back_lines": [
+          "obl_net_value",
+          "obl_value",
+          "obl_worth",
+          "obl_used"
+        ],
+        "work_moves": [
+          "wmv_rate",
+          "wmv_overhead"
         ]
       },
       "Actions": [
@@ -28799,24 +29110,35 @@
           "wor_service",
           "wor_fee",
           "wor_planned_fee",
-          "wor_service"
+          "wor_service",
+          "wor_overhead_share",
+          "wor_overhead_unit",
+          "wor_planned_overhead",
+          "wor_overhead_unit_booked",
+          "wor_overhead"
         ],
         "work_materials": [
           "wom_price",
           "wom_planned",
           "wom_cost",
-          "wom_average"
+          "wom_average",
+          "wom_share",
+          "wom_overhead"
         ],
         "work_operations": [
           "wop_rate",
           "wop_planned",
-          "wop_cost"
+          "wop_cost",
+          "wop_overhead",
+          "wop_planned_overhead",
+          "wop_overhead_cost"
         ],
         "work_leftovers": [
           "wol_price"
         ],
         "workstations": [
-          "wks_rate"
+          "wks_rate",
+          "wks_overhead"
         ],
         "bom_leftovers": [
           "bmb_price"
@@ -28873,6 +29195,10 @@
         ],
         "families": [
           "fam_price"
+        ],
+        "boms": [
+          "bom_overhead_share",
+          "bom_overhead_unit"
         ]
       },
       "Actions": [
@@ -32569,7 +32895,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$new.material_issues.mis_cost",
+            "If": "$new.material_issues.mis_full",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$new.material_issues.mis_date",
@@ -32582,7 +32908,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_debit": "$new.material_issues.mis_cost"
+                  "jln_debit": "$new.material_issues.mis_full"
                 }
               },
               {
@@ -32591,6 +32917,14 @@
                 "Values": {
                   "jln_lac_fk": 1200,
                   "jln_credit": "$new.material_issues.mis_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$new.material_issues.mis_overhead"
                 }
               }
             ]
@@ -32629,7 +32963,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$new.material_issues.mis_back",
+            "If": "$new.material_issues.mis_full_back",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$new.material_issues.mis_date",
@@ -32650,7 +32984,15 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_credit": "$new.material_issues.mis_back"
+                  "jln_credit": "$new.material_issues.mis_full_back"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_debit": "$new.material_issues.mis_overhead_back"
                 }
               }
             ]
@@ -32677,7 +33019,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$new.work_times.wtm_cost",
+            "If": "$new.work_times.wtm_full",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$new.work_times.wtm_date",
@@ -32690,7 +33032,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_debit": "$new.work_times.wtm_cost"
+                  "jln_debit": "$new.work_times.wtm_full"
                 }
               },
               {
@@ -32699,6 +33041,14 @@
                 "Values": {
                   "jln_lac_fk": 5200,
                   "jln_credit": "$new.work_times.wtm_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$new.work_times.wtm_overhead_cost"
                 }
               }
             ]
@@ -32719,7 +33069,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$wtm_cost",
+            "If": "$wtm_full",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$wtm_date",
@@ -32732,7 +33082,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_debit": "$wtm_cost"
+                  "jln_debit": "$wtm_full"
                 }
               },
               {
@@ -32741,6 +33091,14 @@
                 "Values": {
                   "jln_lac_fk": 5200,
                   "jln_credit": "$wtm_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$wtm_overhead_cost"
                 }
               }
             ]
@@ -32896,6 +33254,14 @@
                 "Values": {
                   "jln_lac_fk": 2050,
                   "jln_credit": "$new.outputs.out_service"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$new.outputs.out_overhead"
                 }
               }
             ]
@@ -35409,19 +35775,62 @@
       "Steps": [
         {
           "Of": "inspections",
+          "If": "$out_cleared",
           "When": "standing",
           "Set": {
             "ins_status": "Cancelled"
           }
         },
         {
+          "Of": "inspections",
+          "If": "$out_net",
+          "When": "open",
+          "Set": {
+            "ins_quantity": "$out_net"
+          }
+        },
+        {
           "Of": "bills",
+          "If": "$new.output_backs.obk_service",
           "When": "draft",
           "Do": "cancel_bill"
         },
         {
+          "Of": "bills",
+          "If": "$out_net_service",
+          "When": "cancelled",
+          "Set": {
+            "bil_out_fk": null
+          }
+        },
+        {
+          "Create": {
+            "Create": "bills",
+            "If": "$out_rebill",
+            "Values": {
+              "bil_name": "$out_name",
+              "bil_status": "Draft",
+              "bil_sup_fk": "$out_sup_fk",
+              "bil_wor_fk": "$out_wor_fk",
+              "bil_date": "$out_date",
+              "bil_out_fk": "$out_id"
+            },
+            "Lines": [
+              {
+                "Into": "bill_lines",
+                "Values": {
+                  "bll_name": "$out_name",
+                  "bll_quantity": "$out_net",
+                  "bll_price": "$out_fee",
+                  "bll_lac_fk": 2050
+                }
+              }
+            ]
+          }
+        },
+        {
           "Of": "lots",
-          "If": "$out_check",
+          "If": "$out_cleared",
           "Split": {
             "Trace": "numbers",
             "Item": "$out_prd_made_fk",
@@ -35438,42 +35847,42 @@
         {
           "Create": {
             "Create": "movements",
-            "If": "$out_good",
+            "If": "$new.output_backs.obk_good",
             "Values": {
               "mov_name": "$out_name",
               "mov_status": "Posted",
               "mov_prd_fk": "$out_prd_made_fk",
               "mov_date": "$latest(out_date)",
-              "mov_out": "$out_good",
-              "mov_used": "$out_cost",
+              "mov_out": "$new.output_backs.obk_good",
+              "mov_used": "$new.output_backs.obk_used",
               "mov_out_fk": "$out_id",
               "mov_whs_fk": "$out_whs_fk",
-              "mov_numbers": "$out_numbers"
+              "mov_numbers": "$new.output_backs.obk_numbers"
             }
           }
         },
         {
           "Create": {
             "Create": "movements",
-            "Each": "output_lines",
-            "If": "$oul_quantity",
+            "Each": "output_back_lines",
+            "If": "$obl_quantity",
             "Values": {
               "mov_name": "$out_name",
               "mov_status": "Posted",
-              "mov_prd_fk": "$oul_prd_fk",
+              "mov_prd_fk": "$obl_prd_fk",
               "mov_date": "$latest(out_date)",
-              "mov_out": "$oul_quantity",
-              "mov_used": "$oul_value",
+              "mov_out": "$obl_quantity",
+              "mov_used": "$obl_used",
               "mov_out_fk": "$out_id",
               "mov_whs_fk": "$out_whs_fk",
-              "mov_numbers": "$oul_numbers"
+              "mov_numbers": "$obl_numbers"
             }
           }
         },
         {
           "Create": {
             "Create": "postings",
-            "If": "$out_booked",
+            "If": "$new.output_backs.obk_booked",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$latest(out_date)",
@@ -35486,7 +35895,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_debit": "$out_share"
+                  "jln_debit": "$new.output_backs.obk_share"
                 }
               },
               {
@@ -35494,7 +35903,15 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 2050,
-                  "jln_debit": "$out_service"
+                  "jln_debit": "$new.output_backs.obk_service"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_debit": "$new.output_backs.obk_overhead"
                 }
               },
               {
@@ -35502,7 +35919,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1200,
-                  "jln_credit": "$out_cost"
+                  "jln_credit": "$new.output_backs.obk_used"
                 }
               },
               {
@@ -35510,7 +35927,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1200,
-                  "jln_credit": "$out_leftover"
+                  "jln_credit": "$new.output_backs.obk_leftover_used"
                 }
               },
               {
@@ -35518,7 +35935,23 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 5400,
-                  "jln_credit": "$out_scrap"
+                  "jln_credit": "$new.output_backs.obk_scrap"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_debit": "$new.output_backs.obk_lost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5100,
+                  "jln_credit": "$new.output_backs.obk_gained"
                 }
               }
             ]
@@ -35530,7 +35963,7 @@
           "Split": {
             "Trace": "numbers",
             "Item": "$out_prd_made_fk",
-            "Numbers": "$out_numbers",
+            "Numbers": "$new.output_backs.obk_numbers",
             "Values": {
               "lot_id": "$number.id"
             }
@@ -35538,6 +35971,29 @@
           "When": "used_up",
           "Set": {
             "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "If": "$out_check",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$out_prd_made_fk",
+            "Numbers": "$new.output_backs.obk_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "checked_out",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "When": "gone",
+          "Set": {
+            "out_status": "Taken back",
+            "out_undone": "$latest(out_date)"
           }
         },
         {
@@ -35557,7 +36013,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$wtm_more",
+            "If": "$wtm_full_more",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$today",
@@ -35570,7 +36026,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_debit": "$wtm_more"
+                  "jln_debit": "$wtm_full_more"
                 }
               },
               {
@@ -35580,6 +36036,14 @@
                   "jln_lac_fk": 5200,
                   "jln_credit": "$wtm_more"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$wtm_overhead_more"
+                }
               }
             ]
           }
@@ -35587,7 +36051,7 @@
         {
           "Create": {
             "Create": "postings",
-            "If": "$wtm_less",
+            "If": "$wtm_full_less",
             "Values": {
               "jrn_status": "Posted",
               "jrn_date": "$today",
@@ -35608,7 +36072,15 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": 1250,
-                  "jln_credit": "$wtm_less"
+                  "jln_credit": "$wtm_full_less"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_debit": "$wtm_overhead_less"
                 }
               }
             ]
@@ -37167,6 +37639,21 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    "move_work_documents": {
+      "Resource": "works",
+      "On": "move_work",
+      "Steps": [
+        {
+          "Of": "$new.work_moves.wmv_wop_fk",
+          "Set": {
+            "wop_wks_fk": "$new.work_moves.wmv_wks_fk",
+            "wop_day": "$new.work_moves.wmv_day",
+            "wop_rate": "$new.work_moves.wmv_rate",
+            "wop_overhead": "$new.work_moves.wmv_overhead"
           }
         }
       ]
@@ -39433,6 +39920,12 @@
       "role": "people",
       "expect": "available",
       "tool": "act_seen_signup"
+    },
+    "move_work": {
+      "question": "Move an operation to another machine",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_move_work"
     }
   },
   "Stewards": {
@@ -41306,11 +41799,13 @@
         "wks_active",
         "wks_places",
         "wks_cal_fk",
-        "wks_rate"
+        "wks_rate",
+        "wks_overhead"
       ],
       "Columns": [
         "wks_name",
         "wks_rate",
+        "wks_overhead",
         "wks_places",
         "wks_cal_fk",
         "wks_ctk_fk",
@@ -41338,6 +41833,8 @@
         "bom_prd_made_fk",
         "bom_name",
         "bom_quantity",
+        "bom_overhead_share",
+        "bom_overhead_unit",
         "bom_note"
       ],
       "Actions": [
@@ -44607,6 +45104,34 @@
         "sll_name",
         "sll_quantity"
       ]
+    },
+    "output_backs": {
+      "Title": "obk_name",
+      "State": "obk_status",
+      "List": [
+        "obk_date",
+        "obk_wor_fk",
+        "obk_good",
+        "obk_rejected",
+        "obk_note"
+      ]
+    },
+    "output_back_lines": {
+      "Columns": [
+        "obl_prd_fk",
+        "obl_quantity"
+      ]
+    },
+    "work_moves": {
+      "Title": "wmv_name",
+      "State": "wmv_status",
+      "List": [
+        "wmv_name",
+        "wmv_wor_fk",
+        "wmv_wks_fk",
+        "wmv_day",
+        "wmv_note"
+      ]
     }
   },
   "Quality": {
@@ -45555,6 +46080,8 @@
         "bom_name",
         "bom_prd_made_fk",
         "bom_quantity",
+        "bom_overhead_share",
+        "bom_overhead_unit",
         "bom_note",
         "bom_bom_before_fk"
       ]
@@ -47102,6 +47629,26 @@
       "Editable": [
         "Valid"
       ]
+    },
+    "obk_status": {
+      "Resource": "output_backs",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "wmv_status": {
+      "Resource": "work_moves",
+      "Allowed": {
+        "": [
+          "Posted"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -47481,6 +48028,11 @@
       "Link": "sll_spl_fk",
       "Position": "sll_position",
       "Minimum": 1
+    },
+    "output_back_lines": {
+      "Parent": "output_backs",
+      "Link": "obl_obk_fk",
+      "Position": "obl_position"
     }
   },
   "Records": {
@@ -47524,6 +48076,12 @@
       {
         "lac_id": 5200,
         "lac_name": "Workshop hours in products",
+        "lac_type": "Expense",
+        "lac_direct": true
+      },
+      {
+        "lac_id": 5250,
+        "lac_name": "Overhead in products",
         "lac_type": "Expense",
         "lac_direct": true
       },
@@ -52690,7 +53248,7 @@
           "supplier": "sqo_sup_fk"
         },
         "Subject": "Request for a quotation {number}: {title}",
-        "Body": "Hello {first name},\n\nPlease give us your best price for the items in the attached request {number}. Let us know when you can deliver and how long your prices are valid.\n\nIf you cannot offer some of the items, please tell us which ones.\n\nKind regards,\n{me}\n{company}"
+        "Body": "Hello {first name},\n\nPlease give us your best price for the items in the attached request {number}. Let us know when you can deliver and how long your prices are valid.\n\nThe quickest way is this page, where you fill in your prices without signing in: {answer page}\n\nIf you cannot offer some of the items, please tell us which ones.\n\nKind regards,\n{me}\n{company}"
       },
       "conversations": {
         "Subject": "",
@@ -53623,6 +54181,114 @@
           }
         ]
       }
+    },
+    "Answers": {
+      "prices": {
+        "Resource": "supplier_quotes",
+        "Party": "sqo_sup_fk",
+        "Title": "Your prices",
+        "Brand": "Fieldwork",
+        "Text": "Fill in what you can offer. Leave a price empty when you do not have the item.",
+        "Button": "Send prices",
+        "Subject": "sqo_rfq_fk",
+        "Scope": "answerable",
+        "Answered": "answered",
+        "Fields": [
+          "sqo_rfq_fk.rfq_until",
+          "sqo_rfq_fk.rfq_due",
+          "sqo_rfq_fk.rfq_whs_fk",
+          "sqo_ter_fk",
+          "sqo_rfq_fk.rfq_notes"
+        ],
+        "Names": {
+          "sqo_rfq_fk.rfq_notes": "Notes from us",
+          "sql_name": "Item",
+          "sqo_extra": "Shipping and other costs",
+          "sql_unit": "Unit"
+        },
+        "Lines": {
+          "Resource": "supplier_quote_lines",
+          "Columns": [
+            "sql_name",
+            "sql_quantity",
+            "sql_unit"
+          ],
+          "Inputs": [
+            {
+              "Name": "sql_price",
+              "Label": "Price for one",
+              "Kind": "number",
+              "Optional": true
+            }
+          ]
+        },
+        "Inputs": [
+          {
+            "Name": "sqo_delivery",
+            "Label": "You can deliver on",
+            "Kind": "date",
+            "Optional": true
+          },
+          {
+            "Name": "sqo_valid",
+            "Label": "Prices are valid until",
+            "Kind": "date",
+            "Optional": true
+          },
+          {
+            "Name": "sqo_extra",
+            "Label": "Shipping and other costs",
+            "Kind": "number",
+            "Optional": true,
+            "Hint": "For everything together, without tax."
+          },
+          {
+            "Name": "sqo_reference",
+            "Label": "Your quotation number",
+            "Optional": true,
+            "Limit": 64
+          },
+          {
+            "Name": "sqo_notes",
+            "Label": "Anything we should know",
+            "Kind": "long",
+            "Optional": true,
+            "Limit": 1000
+          }
+        ],
+        "Totals": [
+          "sqo_goods",
+          "sqo_extra",
+          "sqo_amount"
+        ],
+        "Files": {
+          "Label": "Your quotation as a file",
+          "Kinds": [
+            "pdf",
+            "docx",
+            "odt"
+          ],
+          "Most": 3,
+          "Size": 5,
+          "Optional": true
+        },
+        "Action": "answer_request",
+        "Done": "Thank you. We have your prices and get back to you.",
+        "Decline": {
+          "Action": "decline_request",
+          "Label": "We cannot make an offer",
+          "Text": "Then we do not wait for you. You can tell us why.",
+          "Inputs": [
+            {
+              "Name": "sqo_reason",
+              "Label": "Why not?",
+              "Optional": true,
+              "Limit": 250
+            }
+          ],
+          "Done": "Thank you for telling us."
+        }
+      }
     }
   },
   "Schedules": {
@@ -54087,8 +54753,11 @@
         "Station": "bmo_wks_fk",
         "Rate": "wks_rate",
         "Setup": "bmo_setup",
-        "Each": "bmo_minutes"
-      }
+        "Each": "bmo_minutes",
+        "Overhead": "wks_overhead"
+      },
+      "Share": "bom_overhead_share",
+      "Unit": "bom_overhead_unit"
     }
   },
   "Supply": {
@@ -54152,7 +54821,8 @@
       "Order": "wop_position",
       "Job": "wop_wor_fk",
       "Start": "wor_start",
-      "Due": "wor_due"
+      "Due": "wor_due",
+      "Day": "wop_day"
     }
   },
   "Loads": {
@@ -54304,6 +54974,12 @@
           {
             "Path": "mov_ret_back_fk",
             "Link": "mov_ret_fk"
+          }
+        ],
+        "mov_out_fk": [
+          {
+            "Path": "mov_out_fk.out_wor_fk",
+            "Link": "mov_wor_fk"
           }
         ]
       }
