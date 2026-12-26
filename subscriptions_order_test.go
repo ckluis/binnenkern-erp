@@ -365,8 +365,21 @@ func TestSubscriptionOlderInvoiceTakenBack(t *testing.T) {
 		l.tells("kept after "+day, got, "Seats 2027-02-01..2027-02-28 10 x 31; Seats 2027-04-01..2027-04-30 10 x 31")
 	}
 
+	// An invoice that was sent is voided. The others stay as they are.
+	id, _, february := three(seats)
+	for _, x := range l.rows("invoices") {
+		if fmt.Sprint(x["inv_rin_fk"]) == id {
+			l.perform("post_invoice", "invoices", fmt.Sprint(x["inv_id"]), "", 200)
+		}
+	}
+	was := fmt.Sprint(l.entry("invoices", fmt.Sprint(l.last("invoices", "inv"))))
+	l.perform("void_invoice", "invoices", february, "", 200)
+	l.tells("the invoice of March", l.entry("invoices", fmt.Sprint(l.last("invoices", "inv"))), was)
+	_, got := l.bill(id)
+	l.tells("after a voided invoice", got, "Seats 2027-02-01..2027-02-28 10 x 31; Seats 2027-04-01..2027-04-30 10 x 31")
+
 	// A small price is right for a part of a month too.
-	id, _, february := three(`{"rnl_name":"Sensors","rnl_quantity":1000,"rnl_price":0.1}`)
+	id, _, february = three(`{"rnl_name":"Sensors","rnl_quantity":1000,"rnl_price":0.1}`)
 	l.act("let_end", id, `,"rin_until":"2027-02-10"`, 200)
 	l.undo(february)
 	l.tells("a small price", l.of(id, "rin_open"), "35.71")
@@ -375,7 +388,7 @@ func TestSubscriptionOlderInvoiceTakenBack(t *testing.T) {
 	id, n, february := three(seats, desk)
 	l.edit(id, `"recurring_invoice_lines":[{"rnl_id":`+n[0]+`,"rnl_name":"Seats","rnl_quantity":10,"rnl_price":20},{"rnl_id":`+n[1]+`,"rnl_name":"Desk","rnl_price":100,"rnl_until":"2027-01-20"}]`, 200)
 	l.undo(february)
-	_, got := l.bill(id)
+	_, got = l.bill(id)
 	l.tells("a line that stopped", got, "Seats 2027-02-01..2027-02-28 10 x 20; Seats 2027-04-01..2027-04-30 10 x 20")
 
 	// A line that is on an invoice cannot be removed.
