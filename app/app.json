@@ -4335,6 +4335,22 @@
             "0"
           ]
         }
+      ],
+      "unbilled": [
+        {
+          "Field": "rin_status",
+          "Op": "eq",
+          "Values": [
+            "Ended"
+          ]
+        },
+        {
+          "Field": "rin_open",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "reminders": {
@@ -14079,6 +14095,20 @@
       ]
     },
     {
+      "Title": "Bill what is left of a subscription that ended",
+      "Terms": [
+        "bill_left",
+        "last invoice was voided",
+        "subscription ended but not billed"
+      ],
+      "Tool": "act_bill_left",
+      "Answer": "When an invoice of a subscription is voided or its draft is cancelled, its days and its use can be billed again. They go along with the next invoice. If the subscription has ended there is no next one: open it, check what is under Still to bill, and choose Bill what is left. Choose Do not bill next to a line that should not be billed.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_open"
+      ]
+    },
+    {
       "Title": "Pause a subscription",
       "Terms": [
         "pause_invoices",
@@ -22080,6 +22110,47 @@
       },
       "Batch": true
     },
+    "bill_left": {
+      "Label": "Bill what is left",
+      "Description": "Make an invoice for days and use of an ended subscription that are on no invoice, because one was voided or cancelled.",
+      "Resource": "recurring_invoices",
+      "Scope": "unbilled",
+      "Creates": {
+        "Create": "invoices",
+        "Values": {
+          "inv_name": "$rin_name",
+          "inv_status": "Draft",
+          "inv_acc_fk": "$rin_acc_fk",
+          "inv_rin_fk": "$rin_id",
+          "inv_ter_fk": "$rin_ter_fk",
+          "inv_issued": "$today"
+        },
+        "Lines": [
+          {
+            "Into": "invoice_lines",
+            "Each": "recurring_charges",
+            "Link": "rch_rin_fk",
+            "Scope": "to_bill",
+            "Sort": "rch_from",
+            "Marks": "rch_inv_fk",
+            "Nonzero": "ivl_quantity",
+            "Values": {
+              "ivl_prd_fk": "$rch_prd_fk",
+              "ivl_name": "$rch_name",
+              "ivl_from": "$rch_from",
+              "ivl_through": "$rch_through",
+              "ivl_quantity": "$rch_quantity",
+              "ivl_unit": "$rch_unit",
+              "ivl_price": "$rch_price",
+              "ivl_discount": "$rch_discount",
+              "ivl_txc_fk": "$rch_txc_fk",
+              "ivl_lac_fk": "$rch_lac_fk"
+            }
+          }
+        ]
+      },
+      "Batch": true
+    },
     "recur_bill": {
       "Label": "Make recurring",
       "Description": "Make a bill like this one again and again, until you pause or end it.",
@@ -27462,6 +27533,7 @@
         "repeat_invoice",
         "make_bill",
         "make_invoice",
+        "bill_left",
         "recur_bill",
         "recur_invoice",
         "pause_bills",
@@ -33064,6 +33136,17 @@
         }
       ]
     },
+    "bill_left_documents": {
+      "Resource": "recurring_invoices",
+      "On": "bill_left",
+      "Steps": [
+        {
+          "Of": "$new.invoices",
+          "When": "automatic",
+          "Do": "post_invoice"
+        }
+      ]
+    },
     "activate_bom_product": {
       "Resource": "boms",
       "On": "activate_bom",
@@ -38476,6 +38559,12 @@
       "expect": "available",
       "tool": "act_make_invoice"
     },
+    "bill_left": {
+      "question": "Bill what is left of a subscription that ended",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_bill_left"
+    },
     "pause_invoices": {
       "question": "Pause a subscription",
       "role": "finance",
@@ -41711,7 +41800,8 @@
         "renews_soon",
         "ending",
         "paused",
-        "ended"
+        "ended",
+        "unbilled"
       ],
       "Totals": [
         "rin_subtotal",
@@ -41748,6 +41838,7 @@
       "Party": "rin_acc_fk",
       "Actions": [
         "make_invoice",
+        "bill_left",
         "resume_invoices",
         "change_quantity",
         "set_rise",
@@ -51342,6 +51433,20 @@
           "finance"
         ],
         "Due": "rin_rises",
+        "Detail": "rin_acc_fk"
+      },
+      {
+        "Name": "unbilled_subscriptions",
+        "Label": "Ended, not billed in full",
+        "Resource": "recurring_invoices",
+        "Scope": "unbilled",
+        "Actions": [
+          "bill_left"
+        ],
+        "Roles": [
+          "finance"
+        ],
+        "Due": "rin_until",
         "Detail": "rin_acc_fk"
       },
       {

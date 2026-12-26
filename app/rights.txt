@@ -1172,11 +1172,15 @@ role executive opens openings
 role executive opens opportunities
 role executive opens outcomes
 role executive opens payslips
+role executive opens plans
 role executive opens recordings
+role executive opens recurring_invoices
+role executive opens recurring_steps
 role executive opens reports
 role executive opens roster
 role executive opens search
 role executive opens shift_swaps
+role executive opens subscriptions
 role executive opens tasks
 role executive opens teams
 role executive opens territories
@@ -1211,6 +1215,13 @@ role executive never sees cpy_bank
 role executive never sees cpy_bank_abroad
 role executive never sees cpy_terms
 role executive never sees cpy_note
+role executive reads plans
+role executive reads plan_lines with plans
+role executive reads recurring_invoices
+role executive reads recurring_invoice_lines with recurring_invoices
+role executive reads recurring_charges
+role executive reads subscription_usage
+role executive reads recurring_steps
 role executive reads leads
 role executive reads time near by tim_usr_fk to team
 role executive never sees tim_pra_fk
@@ -1471,6 +1482,7 @@ role executive runs write_view only as its avw_usr_fk
 role executive reads the report forecast
 role executive reads the report outcomes
 role executive reads the report renewals
+role executive reads the report subscriptions
 role executive reads the figures of deals
 role finance starts at home
 role finance opens accounts
@@ -1562,6 +1574,7 @@ role finance opens payslips
 role finance opens periods
 role finance opens person_rates
 role finance opens picks
+role finance opens plans
 role finance opens postings
 role finance opens price_lists
 role finance opens prices
@@ -1579,7 +1592,9 @@ role finance opens recalls
 role finance opens receipts
 role finance opens recordings
 role finance opens recurring_bills
+role finance opens recurring_charges
 role finance opens recurring_invoices
+role finance opens recurring_steps
 role finance opens reminders
 role finance opens reports
 role finance opens reservations
@@ -1596,6 +1611,8 @@ role finance opens shift_swaps
 role finance opens shifts
 role finance opens spending
 role finance opens stock
+role finance opens subscription_usage
+role finance opens subscriptions
 role finance opens supplier_quotes
 role finance opens suppliers
 role finance opens tasks
@@ -1672,10 +1689,20 @@ role finance changes invoices
 role finance writes notes on invoices
 role finance emails about invoices
 role finance reads invoice_lines with invoices
+role finance reads plans
+role finance creates plans
+role finance changes plans
+role finance reads plan_lines with plans
 role finance reads recurring_invoices
 role finance creates recurring_invoices
 role finance changes recurring_invoices
+role finance emails about recurring_invoices
 role finance reads recurring_invoice_lines with recurring_invoices
+role finance reads recurring_charges
+role finance reads subscription_usage
+role finance creates subscription_usage
+role finance changes subscription_usage
+role finance reads recurring_steps
 role finance reads invoice_parts
 role finance reads credits
 role finance emails about credits
@@ -1979,6 +2006,7 @@ role finance runs approve_signup
 role finance runs approve_swap
 role finance runs approve_swap only as its sws_usr_lead_fk
 role finance runs bill_issue
+role finance runs bill_left
 role finance runs bill_project
 role finance runs book_claim
 role finance runs book_deferral
@@ -1998,6 +2026,7 @@ role finance runs cancel_session only as its tse_usr_fk
 role finance runs cancel_shift
 role finance runs cancel_shift only as its wsh_usr_lead_fk
 role finance runs cancel_task
+role finance runs change_quantity
 role finance runs clock_in
 role finance runs clock_in only as its emp_usr_fk
 role finance runs clock_out
@@ -2056,8 +2085,11 @@ role finance runs invite_again only as its tpe_usr_lead_fk
 role finance runs invite_to_session
 role finance runs invite_to_session only as its tse_usr_fk
 role finance runs invite_training
+role finance runs keep_on
 role finance runs later_work
 role finance runs later_work only as a member
+role finance runs leave_charge
+role finance runs let_end
 role finance runs make_bill
 role finance runs make_invoice
 role finance runs mark_reminder_sent
@@ -2081,6 +2113,7 @@ role finance runs post_invoice
 role finance runs post_landed
 role finance runs publish_shift
 role finance runs publish_shift only as its wsh_usr_lead_fk
+role finance runs raise_prices
 role finance runs reach_goal
 role finance runs receive_line
 role finance runs recur_bill
@@ -2100,6 +2133,7 @@ role finance runs remind_hours
 role finance runs remit_return
 role finance runs remove_asset
 role finance runs remove_clocking
+role finance runs renew_term
 role finance runs reopen_budget
 role finance runs reopen_goal
 role finance runs reopen_project
@@ -2124,6 +2158,7 @@ role finance runs seen_signup
 role finance runs seen_signup only as its tpe_usr_fk
 role finance runs sell_asset
 role finance runs set_limit
+role finance runs set_rise
 role finance runs settle_bill
 role finance runs settle_line
 role finance runs settle_supplier
@@ -2138,12 +2173,14 @@ role finance runs start_appraisal
 role finance runs start_asset
 role finance runs start_budget
 role finance runs start_order_project
+role finance runs subscribe
 role finance runs take_dealing
 role finance runs take_job
 role finance runs take_shift
 role finance runs take_shift only as a member
 role finance runs take_swap
 role finance runs take_swap only as a member
+role finance runs tell_rise
 role finance runs undo_credit
 role finance runs undo_credit_use
 role finance runs undo_return
@@ -2172,6 +2209,7 @@ role finance reads the report balance
 role finance reads the report income
 role finance reads the report stock
 role finance reads the report stock_on
+role finance reads the report subscriptions
 role finance reads the report till_sales
 role finance reads the report trial_balance
 role finance reads the report working_capital
@@ -5889,6 +5927,7 @@ role sales opens packages
 role sales opens packings
 role sales opens payslips
 role sales opens picks
+role sales opens plans
 role sales opens price_lists
 role sales opens products
 role sales opens projects
@@ -5897,6 +5936,9 @@ role sales opens quotes
 role sales opens recall_notices
 role sales opens recalls
 role sales opens recordings
+role sales opens recurring_charges
+role sales opens recurring_invoices
+role sales opens recurring_steps
 role sales opens reports
 role sales opens reservations
 role sales opens roster
@@ -5904,6 +5946,8 @@ role sales opens sales_figures
 role sales opens scan
 role sales opens search
 role sales opens shift_swaps
+role sales opens subscription_usage
+role sales opens subscriptions
 role sales opens tasks
 role sales opens teams
 role sales opens territories
@@ -5970,6 +6014,13 @@ role sales reads split_lines with splits
 role sales reads deliveries
 role sales emails about deliveries
 role sales reads delivery_lines with deliveries
+role sales reads plans
+role sales reads plan_lines with plans
+role sales reads recurring_invoices
+role sales reads recurring_invoice_lines with recurring_invoices
+role sales reads recurring_charges
+role sales reads subscription_usage
+role sales reads recurring_steps
 role sales reads reservations
 role sales reads reservation_lines with reservations
 role sales reads picks
@@ -6353,6 +6404,7 @@ role sales runs write_view
 role sales runs write_view only as its avw_usr_fk
 role sales reads the report outcomes
 role sales reads the report pipeline
+role sales reads the report subscriptions
 role sales reads its own deals
 role sales reads its own sales
 role store_manager starts at home
@@ -8039,6 +8091,8 @@ action ask_supplier needs rfq_status to be "Sent"
 action assign_issue needs iss_status eq Open Waiting
 action bill_issue needs iss_acc_fk present
 action bill_issue needs iss_ready not 0
+action bill_left needs rin_status eq Ended
+action bill_left needs rin_open gt 0
 action bill_project needs prj_status not Cancelled
 action bill_project needs prj_acc_fk present
 action bill_project needs prj_ready not 0
@@ -8080,6 +8134,8 @@ action cancel_work needs wor_status eq Planned Released
 action cancel_work needs wor_issued eq 0
 action cancel_work needs wor_hours eq 0
 action cancel_work needs wor_running eq 0
+action change_quantity needs rin_status eq Active Paused
+action change_quantity chooses rch_rnl_fk from {"Scope":"counted","Match":{"rnl_rin_fk":"$rin_id"},"First":true}
 action check_product needs prd_stocked eq true
 action check_product can go without prd_cpl_receipt_fk
 action check_product can go without prd_cpl_work_fk
@@ -8186,6 +8242,8 @@ action end_cycle needs cyc_closed eq false
 action end_cycle needs cyc_from lte today
 action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
+action end_invoices can go without rin_reason
+action end_invoices can go without rin_why
 action enter_bill needs bil_status eq Open
 action enter_bill needs bil_rcp_fk present
 action enter_bill needs bil_company missing
@@ -8261,11 +8319,20 @@ action judge_deal can go without opp_forecast
 action keep_applicant needs cnd_closed present
 action keep_applicant needs cnd_forgotten eq false
 action keep_employee needs emp_status eq Leaving
+action keep_on needs rin_status eq Active Paused
+action keep_on needs rin_until present
 action keep_prices needs sqo_status eq Answered Ordered
 action keep_prices needs sqo_kept missing
 action keep_prices needs sqo_products not 0
 action later_work needs tsk_done eq false
 action later_work needs tsk_stage eq Triage
+action leave_charge needs rch_left eq false
+action leave_charge needs rch_state not Draft Open Paid Credited
+action leave_charge needs rch_share gt 0
+action let_end needs rin_status eq Active Paused
+action let_end needs rin_until missing
+action let_end can go without rin_reason
+action let_end can go without rin_why
 action log_issue_time needs iss_status not Closed
 action log_issue_time can go without tim_note
 action log_issue_time chooses tim_prd_fk from {"Scope":"hourly"}
@@ -8385,6 +8452,9 @@ action prepare_run needs pyr_slips eq 0
 action propose_reminder needs acc_remind missing
 action publish_shift needs wsh_status eq Draft
 action qualify_lead needs led_status eq New Contacted
+action raise_prices needs rin_status eq Active Paused
+action raise_prices needs rin_rises present
+action raise_prices needs rin_rises lte in60days
 action reach_goal needs gol_status eq Open
 action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
@@ -8454,6 +8524,11 @@ action remove_clocking needs clk_status not Removed
 action remove_clocking needs clk_sheet eq Open
 action renew_agreement needs eqp_status eq In use
 action renew_agreement needs eqp_svl_fk present
+action renew_term needs rin_status eq Active Paused
+action renew_term needs rin_until missing
+action renew_term needs rin_term present
+action renew_term needs rin_renews present
+action renew_term needs rin_renews lte in60days
 action reopen_applicant needs cnd_status eq Turned down Withdrew
 action reopen_applicant needs cnd_forgotten eq false
 action reopen_budget needs bdg_status to be "Closed"
@@ -8556,6 +8631,7 @@ action set_reorder needs prd_stocked to be true
 action set_reorder can go without prd_sup_fk
 action set_reorder can go without prd_cost
 action set_reorder chooses prd_sup_fk from {"First":true}
+action set_rise needs rin_status eq Active Paused
 action settle_bill needs bil_status to be "Open"
 action settle_bill can go without pay_bnk_fk
 action settle_bill can go without pay_got
@@ -8613,6 +8689,7 @@ action start_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk
 action stop_work needs wtm_status eq Running
 action stop_work can go without wtm_hours
 action stop_work can go without wtm_note
+action subscribe needs pln_active eq true
 action take_apart needs prd_bom_usual_fk present
 action take_apart needs prd_onhand not 0
 action take_apart can go without tka_whs_fk
@@ -8630,6 +8707,12 @@ action take_shift needs wsh_date gte today
 action take_shift needs wsh_usr_fk missing
 action take_swap needs sws_status eq Asked
 action take_swap needs sws_checked eq false
+action tell_rise needs rin_status eq Active Paused
+action tell_rise needs rin_until missing
+action tell_rise needs rin_rises present
+action tell_rise needs rin_rises lte in60days
+action tell_rise needs rin_told missing
+action tell_rise needs rin_rise gt 0
 action track_package needs pkg_status to be "Packed"
 action track_package can go without pkg_tracking
 action track_package can go without pkg_weight
@@ -9484,6 +9567,14 @@ state rin_status freezes rin_next
 state rin_status freezes rin_until
 state rin_status freezes rin_ter_fk
 state rin_status freezes rin_auto
+state rin_status freezes rin_pln_fk
+state rin_status freezes rin_when
+state rin_status freezes rin_start
+state rin_status freezes rin_term
+state rin_status freezes rin_renews
+state rin_status freezes rin_notice
+state rin_status freezes rin_rise
+state rin_status freezes rin_rises
 state rin_status reaches Active through "resume_invoices"
 state rin_status reaches Ended through ["end_invoices","make_invoice"]
 state rin_status reaches Paused through "pause_invoices"
@@ -9819,6 +9910,30 @@ portal shows ivl_price
 portal shows ivl_quantity
 portal shows ivl_unit
 portal prints invoices
+portal shows recurring_invoices by rin_acc_fk in going [{"Field":"rin_status","Op":"eq","Values":["Active","Paused"]}]
+portal shows rin_amount
+portal shows rin_every
+portal shows rin_next
+portal shows rin_open
+portal shows rin_renews
+portal shows rin_rises
+portal shows rin_say
+portal shows rin_subtotal
+portal shows rin_tax
+portal shows rin_until
+portal shows rin_when
+portal shows rnl_amount
+portal shows rnl_included
+portal shows rnl_kind
+portal shows rnl_name
+portal shows rnl_price
+portal shows rnl_quantity
+portal shows rnl_unit
+portal takes messages about recurring_invoices
+portal shows subscription_usage by usg_acc_fk in reported [{"Field":"usg_quantity","Op":"present","Values":null}]
+portal shows usg_date
+portal shows usg_note
+portal shows usg_quantity
 portal shows credits by crd_acc_fk in posted [{"Field":"crd_status","Op":"eq","Values":["Posted"]}]
 portal shows crd_address
 portal shows crd_amount
