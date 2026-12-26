@@ -311,6 +311,7 @@ role buyer opens inspections
 role buyer opens interviews
 role buyer opens landed_costs
 role buyer opens leave
+role buyer opens levels
 role buyer opens lots
 role buyer opens mailboxes
 role buyer opens me
@@ -345,6 +346,7 @@ role buyer opens teams
 role buyer opens timesheets
 role buyer opens training_people
 role buyer opens training_sessions
+role buyer opens transfers
 role buyer opens warehouses
 role buyer opens work_shifts
 role buyer opens works
@@ -382,6 +384,9 @@ role buyer changes supplier_prices
 role buyer reads company
 role buyer reads warehouses
 role buyer reads bins
+role buyer reads levels
+role buyer creates levels
+role buyer changes levels
 role buyer reads purchases
 role buyer creates purchases
 role buyer changes purchases
@@ -406,6 +411,10 @@ role buyer reads landed_cost_lines with landed_costs
 role buyer reads returns
 role buyer reads return_lines with returns
 role buyer reads movements
+role buyer reads transfers
+role buyer reads transfer_lines with transfers
+role buyer reads arrivals
+role buyer reads arrival_lines with arrivals
 role buyer reads email_templates
 role buyer creates email_templates
 role buyer changes email_templates
@@ -587,6 +596,7 @@ role buyer runs approve_swap only as its sws_usr_lead_fk
 role buyer runs ask_again
 role buyer runs ask_supplier
 role buyer runs buy_planned
+role buyer runs buy_warehouse
 role buyer runs cancel_appraisal
 role buyer runs cancel_appraisal only as its apr_usr_fk
 role buyer runs cancel_claim
@@ -631,6 +641,7 @@ role buyer runs end_cycle only as a member
 role buyer runs extend_request
 role buyer runs fail_training
 role buyer runs fail_training only as its tpe_usr_lead_fk
+role buyer runs fill_warehouse
 role buyer runs finish_interview
 role buyer runs finish_interview only as its itv_usr_fk
 role buyer runs finish_session
@@ -1646,9 +1657,12 @@ role finance reads quotes
 role finance reads quote_lines with quotes
 role finance reads warehouses
 role finance reads bins
+role finance reads levels
 role finance reads orders
 role finance emails about orders
 role finance reads order_lines with orders
+role finance reads splits
+role finance reads split_lines with splits
 role finance reads deliveries
 role finance reads delivery_lines with deliveries
 role finance reads invoices
@@ -1702,6 +1716,8 @@ role finance reads counts
 role finance reads movements
 role finance reads transfers
 role finance reads transfer_lines with transfers
+role finance reads arrivals
+role finance reads arrival_lines with arrivals
 role finance reads reservations
 role finance reads reservation_lines with reservations
 role finance reads picks
@@ -2199,6 +2215,7 @@ role fulfillment opens inbox
 role fulfillment opens inspections
 role fulfillment opens interviews
 role fulfillment opens leave
+role fulfillment opens levels
 role fulfillment opens locations
 role fulfillment opens lots
 role fulfillment opens mailboxes
@@ -2271,12 +2288,17 @@ role fulfillment reads warehouses
 role fulfillment creates warehouses
 role fulfillment changes warehouses
 role fulfillment reads bins
+role fulfillment reads levels
+role fulfillment creates levels
+role fulfillment changes levels
 role fulfillment reads orders
 role fulfillment creates orders
 role fulfillment changes orders
 role fulfillment writes notes on orders
 role fulfillment emails about orders
 role fulfillment reads order_lines with orders
+role fulfillment reads splits
+role fulfillment reads split_lines with splits
 role fulfillment reads deliveries
 role fulfillment emails about deliveries
 role fulfillment reads delivery_lines with deliveries
@@ -2295,6 +2317,8 @@ role fulfillment reads transfers
 role fulfillment creates transfers
 role fulfillment changes transfers
 role fulfillment reads transfer_lines with transfers
+role fulfillment reads arrivals
+role fulfillment reads arrival_lines with arrivals
 role fulfillment reads reservations
 role fulfillment reads reservation_lines with reservations
 role fulfillment reads picks
@@ -2570,6 +2594,7 @@ role fulfillment runs end_cycle only as a member
 role fulfillment runs expire_lot
 role fulfillment runs fail_training
 role fulfillment runs fail_training only as its tpe_usr_lead_fk
+role fulfillment runs fill_warehouse
 role fulfillment runs finish_interview
 role fulfillment runs finish_interview only as its itv_usr_fk
 role fulfillment runs finish_pick
@@ -2591,6 +2616,7 @@ role fulfillment runs invite_training
 role fulfillment runs issue_materials
 role fulfillment runs later_work
 role fulfillment runs later_work only as a member
+role fulfillment runs lose_transfer
 role fulfillment runs make_order
 role fulfillment runs miss_training
 role fulfillment runs miss_training only as its tpe_usr_lead_fk
@@ -2640,6 +2666,7 @@ role fulfillment runs set_place
 role fulfillment runs shortlist_applicant
 role fulfillment runs sign_up
 role fulfillment runs skip_task
+role fulfillment runs split_order
 role fulfillment runs start_appraisal
 role fulfillment runs start_pick
 role fulfillment runs take_dealing
@@ -4029,6 +4056,7 @@ role production reads suppliers
 role production reads company
 role production reads warehouses
 role production reads bins
+role production reads levels
 role production reads orders
 role production never sees sor_opp_fk
 role production never sees sor_quo_fk
@@ -5930,6 +5958,8 @@ role sales changes orders
 role sales writes notes on orders
 role sales emails about orders
 role sales reads order_lines with orders
+role sales reads splits
+role sales reads split_lines with splits
 role sales reads deliveries
 role sales emails about deliveries
 role sales reads delivery_lines with deliveries
@@ -6293,6 +6323,7 @@ role sales runs settle_notice
 role sales runs shortlist_applicant
 role sales runs sign_up
 role sales runs skip_task
+role sales runs split_order
 role sales runs start_appraisal
 role sales runs start_campaign
 role sales runs start_deal_project
@@ -6354,6 +6385,7 @@ role store_manager opens import
 role store_manager opens inbox
 role store_manager opens interviews
 role store_manager opens leave
+role store_manager opens levels
 role store_manager opens lots
 role store_manager opens mailboxes
 role store_manager opens me
@@ -6430,12 +6462,15 @@ role store_manager never sees sup_low
 role store_manager reads company
 role store_manager reads warehouses
 role store_manager reads bins
+role store_manager reads levels
 role store_manager reads counts
 role store_manager reads movements
 role store_manager reads transfers
 role store_manager creates transfers
 role store_manager changes transfers
 role store_manager reads transfer_lines with transfers
+role store_manager reads arrivals
+role store_manager reads arrival_lines with arrivals
 role store_manager reads email_templates
 role store_manager creates email_templates
 role store_manager changes email_templates
@@ -6676,6 +6711,7 @@ role store_manager runs end_cycle
 role store_manager runs end_cycle only as a member
 role store_manager runs fail_training
 role store_manager runs fail_training only as its tpe_usr_lead_fk
+role store_manager runs fill_warehouse
 role store_manager runs finish_interview
 role store_manager runs finish_interview only as its itv_usr_fk
 role store_manager runs finish_session
@@ -6723,6 +6759,7 @@ role store_manager runs reopen_task
 role store_manager runs return_claim
 role store_manager runs return_hours
 role store_manager runs return_sale
+role store_manager runs return_transfer
 role store_manager runs seen_signup
 role store_manager runs seen_signup only as its tpe_usr_fk
 role store_manager runs send_transfer
@@ -8008,6 +8045,7 @@ action book_order needs sor_status to be "Draft"
 action buy_planned can go without pur_whs_fk
 action buy_planned can go without pur_due
 action buy_planned chooses pur_whs_fk from {"Scope":"places","First":true}
+action buy_warehouse needs whs_buy not 0
 action call_forecast needs qta_usr_fk present
 action call_forecast can go without qta_call
 action call_forecast can go without qta_note
@@ -8126,7 +8164,7 @@ action decline_work needs tsk_done eq false
 action decline_work needs tsk_stage eq Triage
 action deliver_order needs sor_status eq Released
 action deliver_order needs sor_answer not Declined
-action deliver_order needs sor_picking eq 0
+action deliver_order needs sor_waiting eq 0
 action deliver_order can go without dlv_carrier
 action deliver_order can go without dlv_tracking
 action drop_cash needs shf_status eq Open
@@ -8161,6 +8199,7 @@ action file_return needs txr_until lt today
 action file_return can go without txr_reference
 action fill_opening needs jop_status eq Open On hold
 action fill_opening needs jop_left lte 0
+action fill_warehouse needs whs_fill not 0
 action finish_campaign needs cpg_status eq Running
 action finish_interview needs itv_status eq Planned
 action finish_job needs job_status eq Open In progress
@@ -8231,6 +8270,8 @@ action log_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk":
 action lose_deal needs opp_stage not closedWon closedLost
 action lose_deal can go without opp_lostTo
 action lose_deal can go without opp_lossNote
+action lose_transfer needs trf_status to be "In transit"
+action lose_transfer can go without arv_note
 action make_bill needs rbl_status eq Active
 action make_invoice needs rin_status eq Active
 action make_offer needs cnd_status eq New Shortlisted Interview Offer
@@ -8256,6 +8297,7 @@ action move_asset can go without asm_usr_fk
 action move_asset can go without asm_reason
 action move_deal needs opp_stage not closedWon closedLost
 action move_order needs sor_status eq Booked Released
+action move_order needs sor_picks eq 0
 action move_order chooses sor_whs_fk from {"Scope":"places","First":true}
 action move_purchase needs pur_status to be "Approved"
 action move_purchase chooses pur_whs_fk from {"Scope":"places","First":true}
@@ -8347,6 +8389,7 @@ action receive_purchase needs pur_company missing
 action receive_purchase can go without rcp_reference
 action receive_sent needs rcp_status eq On the way
 action receive_transfer needs trf_status to be "In transit"
+action receive_transfer can go without arv_note
 action recur_bill needs bil_pur_fk missing
 action recur_bill needs bil_rbl_fk missing
 action recur_bill needs bil_status not Cancelled Void
@@ -8463,6 +8506,7 @@ action return_sale needs tsl_left not 0
 action return_sale chooses trt_shf_fk from {"Scope":"open","First":true}
 action return_sale chooses trt_tnd_fk from {"Scope":"active","First":true}
 action return_transfer needs trf_status to be "In transit"
+action return_transfer can go without arv_note
 action revalue_asset needs ast_status eq In use
 action reverse_booking needs jrn_bkl_fk gte 1
 action reverse_booking needs jrn_jrn_fk missing
@@ -8526,6 +8570,11 @@ action split_asset needs ast_status eq In use
 action split_asset needs ast_quantity not 1
 action split_asset needs ast_quantity not 0
 action split_asset can go without ast_serial
+action split_order needs sor_status eq Booked Released
+action split_order needs sor_picks eq 0
+action split_order needs sor_company missing
+action split_order needs sor_movable not 0
+action split_order chooses spl_whs_fk from {"Scope":"places","First":true}
 action spread_bill needs bil_status eq Open Paid
 action spread_bill needs bil_unspread not 0
 action spread_bill chooses dfr_lac_fk from {"Scope":"costs"}
@@ -9569,9 +9618,9 @@ state trf_status freezes trf_name
 state trf_status freezes trf_whs_from_fk
 state trf_status freezes trf_whs_to_fk
 state trf_status freezes trf_date
-state trf_status reaches Cancelled through ["cancel_transfer","return_transfer"]
+state trf_status reaches Cancelled through ["cancel_transfer","return_transfer","lose_transfer"]
 state trf_status reaches In transit through "send_transfer"
-state trf_status reaches Received through ["receive_transfer","move_transfer"]
+state trf_status reaches Received through ["receive_transfer","move_transfer","return_transfer","lose_transfer"]
 state trf_status changes only through actions
 state trt_status goes from  to Posted
 state trt_status changes only through actions
