@@ -8,5 +8,5 @@
 
 
 {{.}}{{end}}</textarea><textarea name="styled" hidden></textarea>
-<div class="answerfoot"><label class="mailadd">{{template "icon-link"}}<span>Add files</span><input type="file" name="add" multiple></label><div class="spacer"></div><kbd>⌘ ↵</kbd><button class="primary" name="do" value="send">{{template "icon-mail"}}{{if $d.ready}}Send{{else}}Keep email{{end}}</button></div></form>
+<div class="answerfoot"><label class="mailadd">{{template "icon-link"}}<span>Add files</span><input type="file" name="add" multiple></label>{{template "write-help" ""}}<div class="spacer"></div><kbd>⌘ ↵</kbd><button class="primary" name="do" value="send">{{template "icon-mail"}}{{if $d.ready}}Send{{else}}Keep email{{end}}</button></div></form>
 {{if resource "contacts"}}<datalist id="mail-known">{{range $i, $c := rows "contacts"}}{{if and (lt $i 300) $c.con_email (ne $c.con_email "[masked]")}}<option value="{{$c.con_email}}">{{$c.con_name}}</option>{{end}}{{end}}</datalist>{{end}}{{end}}

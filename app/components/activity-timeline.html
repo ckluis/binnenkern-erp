@@ -1,10 +1,10 @@
 {{$items := activity .route .id}}{{$me := printf "/%s/%v" .route .id}}
-<section class="block history" id="activity"><h4>Activity</h4>
+<section class="block history" id="activity"><h4>Activity{{if and (may "open" "assistant_panel") hasAssistant $items}}<button type="button" class="writehelp" data-helper="/assistant_panel" data-full="/assistant" data-ask="Catch me up on this" title="Ask the assistant what happened and what is open">{{template "icon-spark"}}Catch me up</button>{{end}}</h4>
 {{if may "note" .route}}
 <form method="post" action="/actions/{{.route}}/{{.id}}" class="note">
   <input type="hidden" name="_action" value="note">
   <textarea name="_text" required maxlength="4000" rows="1" aria-label="What happened" placeholder="Write a note, or what was said in a call"></textarea>
-  <div class="noteacts">
+  <div class="noteacts">{{template "write-help" (printf "%s/%v" .route .id)}}
 <button type="reset" class="discard">Discard</button><button class="outline" name="_type" value="Call">{{template "icon-phone"}}Log call</button><button class="primary" name="_type" value="Note">Add note</button></div>
 </form>
 {{end}}

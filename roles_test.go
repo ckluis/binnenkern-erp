@@ -76,7 +76,7 @@ func TestRoleScreens(t *testing.T) {
 	pages["board"] = "home inbox leads opportunities accounts forecast outcomes territories campaigns search"
 	// Everyone has a page of their own, and nobody else gets to the pay.
 	for token := range pages {
-		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles documents canvases assistant articles conversations mailboxes calendar meetings booking_pages openings applicants interviews clock clockings roster work_shifts shift_swaps appraisals appraisal_views goals courses training_sessions training_people certificates"
+		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles documents canvases assistant assistant_panel articles conversations mailboxes calendar meetings booking_pages openings applicants interviews clock clockings roster work_shifts shift_swaps appraisals appraisal_views goals courses training_sessions training_people certificates"
 	}
 	pages["people"] += " job_offers shift_types extra_rules doors certificate_kinds"
 	for _, token := range []string{"plan", "team"} {

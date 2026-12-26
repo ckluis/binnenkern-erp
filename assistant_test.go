@@ -131,12 +131,26 @@ func TestAssistant(t *testing.T) {
 	has(t, page, "Draft an order for two docks")
 	without(t, page, "$0.50", "Cost this month")
 
+	// Beside a page it knows what is open there, as far as the person sees it.
+	a.token = "sales"
+	page = a.get("/app/assistant_panel?at=" + url.QueryEscape("/orders/4"))
+	has(t, page, "SOR-4 Clinic tablet rollout", "Catch me up on this", `name="at" value="/orders/4"`)
+	page = a.get("/app/orders/4")
+	has(t, page, `data-helper="/assistant_panel"`, `data-ask="Catch me up on this"`, `data-write="orders/4"`)
+	id, _ = ask("sales", "text", "Catch me up on this", "at", "/orders/4", "panel", "1")
+	page = a.get(fmt.Sprintf("/app/assistant_panel?at=/orders/4&chat=%d", id))
+	has(t, page, "Read what happened to SOR-4", "The newest first:", `<a data-open href="/app/orders/4">SOR-4 Clinic tablet rollout</a>`)
+	a.token = "team"
+	without(t, a.get("/app/assistant_panel?at="+url.QueryEscape("/orders/4")), "Clinic tablet rollout", "Catch me up on this")
+	a.token = "admin"
+	has(t, a.get("/app/assistant_panel?at=/issues"), "What stands out here?")
+
 	// Without a model it is not in the way.
 	o.Model = nil
 	o.File = t.TempDir() + "/state.json"
 	b := open(t, o)
 	b.token = "sales"
-	without(t, b.get("/app/orders/4"), "/assistant")
+	without(t, b.get("/app/orders/4"), "/assistant", "data-write", "data-helper")
 	has(t, b.get("/app/assistant"), "There is no assistant here yet")
 }
 
