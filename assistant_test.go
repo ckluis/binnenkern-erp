@@ -152,12 +152,48 @@ func TestAssistant(t *testing.T) {
 		t.Fatal("the activity is out of order or lacks its day")
 	}
 
+	// It fills in a form, which the person checks and saves.
+	fill := func(who string, status int, pairs ...string) string {
+		t.Helper()
+		form := url.Values{}
+		for i := 0; i < len(pairs); i += 2 {
+			form.Set(pairs[i], pairs[i+1])
+		}
+		r := httptest.NewRequest("POST", "http://localhost/api/assistant/fill", strings.NewReader(form.Encode()))
+		r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+		r.Header.Set("Accept", "application/json")
+		r.Header.Set("Authorization", "Bearer "+who)
+		w := httptest.NewRecorder()
+		if a.h.ServeHTTP(w, r); w.Code != status {
+			t.Fatalf("%s %v: %d %s", who, pairs, w.Code, w.Body.String())
+		}
+		return w.Body.String()
+	}
+	made := orders()
+	got := fill("sales", 200, "resource", "orders", "text", "Customer: Northwind\n\n3 x Pallet racking bay\n1 x Something unknown")
+	has(t, got, `"name":"sor_acc_fk","ref":true,"text":"Northwind","value":"1"`, `"name":"sol_prd_fk","ref":true,"text":"Pallet racking bay"`, `"name":"sol_quantity","ref":false,"text":"3","value":"3"`, `"text":"Something unknown"`)
+	has(t, fill("sales", 200, "resource", "leads", "text", "From: Bo Boats <bo@boats.example>"), `"value":"bo@boats.example"`, `"value":"Bo Boats"`)
+	fill("team", 403, "resource", "orders", "text", "3 x Pallet racking bay")
+	if orders() != made {
+		t.Fatal("filling in a form saved something")
+	}
+	a.token = "sales"
+	has(t, a.get("/app/create?resource=orders&from=conversations/1"), `data-fill="orders" data-from="conversations/1"`)
+	has(t, a.get("/app/create?resource=leads"), `data-fill="leads"`)
+	without(t, a.get("/app/create?resource=price_lists"), "data-fill")
+	a.token = "admin"
+	has(t, a.get("/app/conversations/1"), "Make from this email", "resource=orders&amp;from=conversations/1")
+	has(t, a.get("/app/documents/1"), `data-write="documents/1"`)
+	has(t, a.get("/app/channels/1"), `data-write="channels/1"`)
+
 	// Without a model it is not in the way.
 	o.Model = nil
 	o.File = t.TempDir() + "/state.json"
 	b := open(t, o)
 	b.token = "sales"
 	without(t, b.get("/app/orders/4"), "/assistant", "data-write", "data-helper")
+	without(t, b.get("/app/create?resource=leads"), "data-fill")
+	without(t, b.get("/app/documents/1"), `data-write="documents`)
 	has(t, b.get("/app/assistant"), "There is no assistant here yet")
 }
 
