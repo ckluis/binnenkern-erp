@@ -1,4 +1,6 @@
 name: Tests
+# The name says what a run has tested, so that main can find it again.
+run-name: Tests${{ inputs.framework && format(' with framework {0}', inputs.framework) || '' }}${{ inputs.days && inputs.days != '0' && format(', {0} days ahead', inputs.days) || '' }}
 
 on:
   push:
@@ -9,6 +11,8 @@ on:
       days:
         description: Move the clock this many days ahead
         default: "0"
+      framework:
+        description: Full commit of the framework to test with, or a branch. Without it, main
 
 permissions:
   contents: read
@@ -21,14 +25,45 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  # What was tested on a branch, commit for commit and with the same commit of
+  # the framework, is not tested once more on main. When this cannot tell, the
+  # tests run.
+  before:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      passed: ${{ steps.look.outputs.passed }}
+      framework: ${{ steps.look.outputs.framework }}
+    steps:
+      - id: look
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          framework=$(gh api repos/ckluis/binnenkern/commits/main --jq .sha) || exit 0
+          echo "framework=$framework" >> "$GITHUB_OUTPUT"
+          found=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/tests.yml/runs?head_sha=$GITHUB_SHA&event=workflow_dispatch&status=success" \
+            --jq "[.workflow_runs[] | select(.display_title == \"Tests with framework $framework\") | .html_url][0] // \"\"") || found=""
+          if [ -n "$found" ]; then
+            echo "This commit passed with framework $framework in $found" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo passed=true >> "$GITHUB_OUTPUT"
+          fi
+
   tests:
+    needs: before
+    if: ${{ !cancelled() && needs.before.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
         # The flows on PostgreSQL take more than an hour one after the other.
-        part: [files, postgres 1, postgres 2, postgres 3, postgres 4]
+        part: [files 1, files 2, postgres 1, postgres 2, postgres 3, postgres 4]
+    env:
+      # The machine has four processors.
+      BK_TOGETHER: "4"
     defaults:
       run:
         working-directory: binnenkern-erp
@@ -40,6 +75,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ckluis/binnenkern
+          ref: ${{ needs.before.outputs.framework || inputs.framework || 'main' }}
           path: binnenkern
       - uses: actions/setup-go@v7
         with:
@@ -49,23 +85,35 @@ jobs:
       - run: bash ../binnenkern/tests/runner.sh "$DAYS"
         env:
           DAYS: ${{ inputs.days || '0' }}
-      - if: matrix.part == 'files'
+      - if: matrix.part == 'files 1'
         run: |
           test -z "$(gofmt -l .)"
           go vet ./...
           go run ../binnenkern/cmd/binnenkern verify -app app
           go run ../binnenkern/cmd/binnenkern rights -app app -compare app/rights.txt
+      - if: startsWith(matrix.part, 'files')
+        run: |
           go test -race -c -o "$RUNNER_TEMP/erp.test" .
-          # All at once they need more memory than this machine has.
-          for part in 'Test[A-L]' 'Test[M-R]' 'Test[^A-R]'; do
-            "$RUNNER_TEMP/erp.test" -test.timeout 30m -test.run "^$part"
+          # All at once they need more memory than this machine has. The two
+          # parts together have every letter.
+          case "$PART" in
+            'files 1') groups='[A-L]' ;;
+            'files 2') groups='[M-R] [^A-R]' ;;
+          esac
+          set -f
+          for group in $groups; do
+            "$RUNNER_TEMP/erp.test" -test.timeout 30m -test.run "^Test$group"
           done
+        env:
+          PART: ${{ matrix.part }}
       - if: startsWith(matrix.part, 'postgres')
         run: bash postgres.sh ${PART#postgres } 4
         env:
           PART: ${{ matrix.part }}
 
   calls:
+    needs: before
+    if: ${{ !cancelled() && needs.before.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     defaults:
@@ -78,6 +126,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: ckluis/binnenkern
+          ref: ${{ needs.before.outputs.framework || inputs.framework || 'main' }}
           path: binnenkern
       - uses: actions/setup-go@v7
         with:
