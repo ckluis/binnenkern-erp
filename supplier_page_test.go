@@ -82,25 +82,50 @@ func TestSuppliersEnterTheirPrices(t *testing.T) {
 	has(t, c.do("POST", at, 422, "version", version, lines[0], "1.234"), "can have 2 decimals at most", "1.234")
 
 	// The first answer comes with the quotation as a file.
-	var body bytes.Buffer
-	f := multipart.NewWriter(&body)
-	for k, v := range map[string]string{"version": version, lines[0]: "400", lines[1]: "30", "sqo_extra": "25", "sqo_delivery": "2027-01-11", "sqo_valid": "2027-02-28", "sqo_reference": "RD-1", "sqo_notes": "Two boxes", "sqo_ter_fk": "3"} {
-		f.WriteField(k, v)
+	send := func(status int, fields map[string]string, files ...string) *httptest.ResponseRecorder {
+		t.Helper()
+		var body bytes.Buffer
+		f := multipart.NewWriter(&body)
+		for k, v := range fields {
+			f.WriteField(k, v)
+		}
+		for _, name := range files {
+			part, _ := f.CreateFormFile("files", name)
+			part.Write([]byte("%PDF-1.4 our quotation"))
+		}
+		f.Close()
+		r := httptest.NewRequest("POST", "http://localhost"+at, &body)
+		r.Header.Set("Content-Type", f.FormDataContentType())
+		w := httptest.NewRecorder()
+		a.h.ServeHTTP(w, r)
+		if w.Code != status {
+			t.Fatal(w.Code, w.Body.String())
+		}
+		return w
 	}
-	part, _ := f.CreateFormFile("files", "quotation.pdf")
-	part.Write([]byte("%PDF-1.4 our quotation"))
-	f.Close()
-	r := httptest.NewRequest("POST", "http://localhost"+at, &body)
-	r.Header.Set("Content-Type", f.FormDataContentType())
-	w := httptest.NewRecorder()
-	a.h.ServeHTTP(w, r)
-	if w.Code != 303 {
-		t.Fatal(w.Code, w.Body.String())
-	}
+	w := send(303, map[string]string{"version": version, lines[0]: "400", lines[1]: "30", "sqo_extra": "25", "sqo_delivery": "2027-01-11", "sqo_valid": "2027-02-28", "sqo_reference": "RD-1", "sqo_notes": "Two boxes", "sqo_ter_fk": "3"}, "quotation.pdf")
 	has(t, c.do("GET", w.Header().Get("Location"), 200), "We have your prices", "$4,085.00")
 	a.holds("supplier_quotes", first, map[string]any{"sqo_status": "Answered", "sqo_goods": 4060, "sqo_amount": 4085, "sqo_missing": 0, "sqo_reference": "RD-1", "sqo_notes": "Two boxes", "sqo_delivery": "2027-01-11", "sqo_ter_fk": 1})
 	page = a.get(fmt.Sprintf("/supplier_quotes/%d", first))
 	has(t, page, "quotation.pdf", "Ridgeline Devices")
+
+	// They can send better versions, up to nine files in all. What does not fit
+	// changes nothing.
+	better := func(status int, price string, files ...string) string {
+		t.Helper()
+		_, version := inputs(c.do("GET", at, 200))
+		return send(status, map[string]string{"version": version, lines[0]: price, lines[1]: "30", "sqo_extra": "25", "sqo_delivery": "2027-01-11"}, files...).Body.String()
+	}
+	better(303, "400", "b1.pdf", "b2.pdf", "b3.pdf")
+	better(303, "400", "c1.pdf", "c2.pdf", "c3.pdf")
+	has(t, better(422, "1", "d1.pdf", "d2.pdf", "d3.pdf"), "You have sent 7 files, and there is no room for more")
+	a.holds("supplier_quotes", first, map[string]any{"sqo_goods": 4060})
+	better(303, "400", "d1.pdf", "d2.pdf")
+	better(422, "1", "e1.pdf")
+	page = a.get(fmt.Sprintf("/supplier_quotes/%d", first))
+	has(t, page, "quotation.pdf", "c3.pdf", "d2.pdf")
+	without(t, page, "d3.pdf", "e1.pdf")
+	better(303, "400")
 
 	// The other one leaves a price out, in their own currency, and changes it.
 	lines, version = inputs(c.do("GET", dutch, 200))
