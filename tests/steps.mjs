@@ -145,6 +145,32 @@ export const steps=(site,headers,colleague)=>{
    const job=await make(page,'asset_jobs',{})
    await press(page,job,'take_job');await press(page,job,'finish_job');await says(job,{job_status:'Done'})
   },
+  async 'count the assets'(page){
+   await make(page,'assets',{ast_price:900}).then(asset=>press(page,asset,'start_asset'))
+   const count=await make(page,'asset_counts',{})
+   await press(page,count,'start_asset_count')
+   const {aco_all}=await read(count);if(!aco_all)throw new Error('there is nothing to count')
+   await page.goto(site+count);await page.getByText('Something differs').first().click()
+   await press(page,'','lost_asset',{aci_note:'Nobody has seen it'});await says(count,{aco_missing:1})
+   for(let n=1;n<aco_all;n++){await press(page,count,'found_asset');await says(count,{aco_done:n+1})}
+   await press(page,count,'finish_asset_count');await says(count,{aco_status:'Finished',aco_open:0})
+  },
+  async 'send an asset back to its supplier'(page){
+   const name='Drill '+word();const product=await make(page,'products',{prd_name:name,prd_code:name.replace(' ','-').toUpperCase()})
+   await page.goto(site+product+'?tab=edit');const form=page.locator('form[action*="/actions/products/"]').filter({has:page.locator('[name=prd_asc_fk]')}).first()
+   await fill(page,form,{prd_lac_buy_fk:'Equipment',prd_asc_fk:'Computers'});saved(await send(page,form))
+   const purchase=await make(page,'purchases',{'purchase_lines[0][pul_prd_fk]':name,'purchase_lines[0][pul_quantity]':1,'purchase_lines[0][pul_price]':900})
+   const buyer=await colleague();await press(buyer,purchase,'approve_purchase');await buyer.context().close()
+   await press(page,purchase,'receive_purchase')
+   const {ast_id}=(await rows('/app/assets')).find(x=>x.ast_name===name)||{};if(!ast_id)throw new Error('there is no asset')
+   const asset='/app/assets/'+ast_id
+   await press(page,asset,'return_asset',{ret_reason:'Broken on arrival'});await says(asset,{ast_status:'Returned'})
+  },
+  async 'give everybody a yearly pay statement'(page){
+   const year=await make(page,'pay_years',{pye_name:'2026',pye_from:'2026-01-01',pye_until:'2026-12-31'})
+   await press(page,year,'prepare_year');if(!(await read(year)).pye_count)throw new Error('nobody has a statement')
+   await press(page,year,'publish_year');await says(year,{pye_status:'Published'})
+  },
   async 'report and close a problem'(page){
    const problem=await make(page,'problems',{})
    await press(page,problem,'take_problem');await press(page,problem,'close_problem');await says(problem,{prb_status:'Closed'})
@@ -191,6 +217,7 @@ export const steps=(site,headers,colleague)=>{
    if(chosen===usual||await terms.inputValue()!==chosen)throw new Error('the terms went back to the usual ones')
   },
  }
- const hours=async()=>{const list=await read('/app/time?limit=500');return {sum:(Array.isArray(list)?list:Object.values(list)[0]).reduce((n,x)=>n+x.tim_hours,0)}}
+ const rows=async path=>{const list=await read(path+'?limit=500');return Array.isArray(list)?list:Object.values(list)[0]}
+ const hours=async()=>({sum:(await rows('/app/time')).reduce((n,x)=>n+x.tim_hours,0)})
  return Object.entries(all).map(([name,run])=>({name:'step '+name,run}))
 }
