@@ -165,7 +165,7 @@ func TestSellingUnitsAtTheTill(t *testing.T) {
 	a.does("count_stock", "products", 13, `"cnt_quantity":100,"cnt_date":"2026-12-22","cnt_price":2,"cnt_reason":"Count","cnt_whs_fk":1`, 200)
 	a.token = "maya"
 	page := a.get("/till")
-	has(t, page, `data-packs="packings"`, `data-packed="tsn_pun_fk"`, `data-each="tsn_size"`)
+	has(t, page, `data-packs="packings"`, `data-packed="tsn_pun_fk"`, `data-packsize="tsn_size"`)
 	// The code on a bag of brackets names the bag, and the bag has its own price.
 	if n := strings.Count(a.get("/scan?code=0850012341301"), "Bag of 50"); n == 0 {
 		t.Fatal("the code on the bag finds nothing")
