@@ -1,0 +1,196 @@
+// The main step of each module, by clicking and typing, with what comes of it.
+// Each one starts with its own records, so that they can run beside each other.
+import {field,fill,open,put,send} from './filling.mjs'
+import {day,monday,word} from './values.mjs'
+
+export const steps=(site,headers,colleague)=>{
+ const one='Mounting bracket',customer='Northwind'
+ const read=async path=>(await fetch(site+path.replace('/app/','/api/'),{headers:{...headers,Accept:'application/json'}})).json()
+ // What a record says in the end. The answer of the server can still be on its way.
+ async function says(path,want){
+  let now
+  for(let i=0;i<30;i++){
+   now=await read(path)
+   if(Object.entries(want).every(([k,v])=>String(now[k])===String(v)))return now
+   await new Promise(r=>setTimeout(r,200))
+  }
+  throw new Error(`${path} has ${JSON.stringify(Object.fromEntries(Object.keys(want).map(k=>[k,now[k]])))} and not ${JSON.stringify(want)}`)
+ }
+ const saved=({status,said})=>{if(status>=300)throw new Error('refused: '+said)}
+ // A new record, from the page for it. Gives its address.
+ async function make(page,route,values){
+  await page.goto(`${site}/app/create?resource=${route}`)
+  const form=page.locator(`form[data-create=yes][action$="/actions/${route}"]`).first(),at=page.url()
+  await fill(page,form,values);saved(await send(page,form))
+  await page.waitForURL(url=>url.href!==at)
+  return new URL(page.url()).pathname
+ }
+ // An action on the page of a record.
+ async function press(page,path,name,values={}){
+  if(path)await page.goto(site+path)
+  const form=page.locator(`form[action$="/api/actions/${name}"]`).first()
+  await form.waitFor({state:'attached'})
+  if(!await open(page,form))throw new Error(`there is no button for ${name}`)
+  await fill(page,form,values);saved(await send(page,form))
+ }
+ // The record that came out of it, by the link on the page.
+ async function next(page,path,route){
+  await page.goto(site+path)
+  const link=page.locator(`main a[href^="/app/${route}/"]`).first();await link.waitFor()
+  return new URL(await link.getAttribute('href'),site).pathname
+ }
+ const all={
+  async 'sell, deliver and get paid'(page){
+   const order=await make(page,'orders',{sor_acc_fk:customer,'order_lines[0][sol_prd_fk]':one,'order_lines[0][sol_quantity]':2})
+   await press(page,order,'book_order');await press(page,order,'release_order');await says(order,{sor_status:'Released'})
+   await press(page,order,'deliver_order');await says(order,{sor_status:'Delivered'})
+   const invoice=await next(page,order,'invoices'),{inv_status}=await read(invoice)
+   if(inv_status==='Draft')await press(page,invoice,'post_invoice')
+   await press(page,invoice,'collect_invoice');await says(invoice,{inv_status:'Paid',inv_balance:0})
+  },
+  async 'buy, receive and pay'(page){
+   const purchase=await make(page,'purchases',{'purchase_lines[0][pul_prd_fk]':one,'purchase_lines[0][pul_quantity]':3})
+   // Somebody else has to approve it.
+   const buyer=await colleague();await press(buyer,purchase,'approve_purchase');await buyer.context().close();await says(purchase,{pur_status:'Approved'})
+   await press(page,purchase,'receive_purchase');await says(purchase,{pur_status:'Received'})
+   const bill=await next(page,purchase,'bills')
+   if((await read(bill)).bil_status==='Draft')await press(page,bill,'post_bill')
+   await press(page,bill,'settle_bill');await says(bill,{bil_status:'Paid',bil_balance:0})
+  },
+  async 'sell at the till'(page){
+   await page.goto(site+'/app/till')
+   const drawer=page.locator('form[action$="/open_till"]').first()
+   if(await drawer.count())saved(await send(page,drawer))
+   const form=page.locator('#tillform')
+   await form.locator(`[data-take][data-title="${one}"]`).click()
+   await form.locator(`[data-take][data-title="${one}"]`).click()
+   await form.locator('[data-pay]').click()
+   await form.locator('[data-tender][data-first]').click()
+   saved(await send(page,form,'[data-finish]'))
+   await page.waitForURL(/sale=\d+/)
+   await says('/app/sales/'+new URL(page.url()).searchParams.get('sale'),{tsl_status:'Paid',tsl_units:2})
+  },
+  async 'quote and win'(page){
+   const quote=await make(page,'quotes',{quo_acc_fk:customer,'quote_lines[0][qul_prd_fk]':one})
+   await press(page,quote,'send_quote');await says(quote,{quo_status:'Sent'})
+   await press(page,quote,'accept_quote');await says(quote,{quo_status:'Accepted'})
+  },
+  async 'turn a lead into a deal'(page){
+   const lead=await make(page,'leads',{})
+   await press(page,lead,'qualify_lead');await says(lead,{led_status:'Qualified'})
+   await press(page,lead,'convert_lead',{opp_amount:500});await says(lead,{led_status:'Converted'})
+   const deal=await next(page,lead,'opportunities')
+   await press(page,deal,'win_deal');await says(deal,{opp_stage:'closedWon'})
+  },
+  async 'make a product'(page){
+   const work=await make(page,'works',{wor_prd_made_fk:'Control box',wor_quantity:1})
+   await press(page,work,'release_work');await says(work,{wor_status:'Released'})
+   await press(page,work,'issue_materials')
+   const parts=await page.locator('form[action$="/api/actions/log_work"] [name=wtm_wop_fk] option:not([value=""])').allTextContents()
+   for(const part of parts)await press(page,work,'log_work',{wtm_wop_fk:part,wtm_hours:1,wtm_good:1})
+   await press(page,work,'finish_work',{out_good:1});await says(work,{wor_status:'Finished'})
+  },
+  async 'move stock'(page){
+   const move=await make(page,'transfers',{trf_whs_from_fk:'Main warehouse',trf_whs_to_fk:'Reno depot','transfer_lines[0][tfl_prd_fk]':one,'transfer_lines[0][tfl_quantity]':1})
+   await press(page,move,'send_transfer');await says(move,{trf_status:'In transit'})
+   await press(page,move,'receive_transfer');await says(move,{trf_status:'Received'})
+  },
+  async 'count stock'(page){
+   await press(page,'/app/products/9','count_stock',{cnt_quantity:31,cnt_reason:undefined})
+  },
+  async 'ask for leave'(page){
+   const leave=await make(page,'leave',{lea_from:monday(-100),lea_until:monday(-100)})
+   await press(page,leave,'approve_leave');await says(leave,{lea_status:'Approved'})
+  },
+  async 'claim expenses'(page){
+   const claim=await make(page,'expense_claims',{'expense_lines[0][exl_exk_fk]':undefined,'expense_lines[0][exl_name]':'Lunch','expense_lines[0][exl_amount]':12})
+   await press(page,claim,'hand_in_claim');await says(claim,{exc_status:'Handed in'})
+   await press(page,claim,'approve_claim');await says(claim,{exc_status:'Approved'})
+   await press(page,claim,'book_claim');await says(claim,{exc_status:'Booked'})
+  },
+  async 'write down hours'(page){
+   const {sum}=await hours(),time=await make(page,'time',{tim_prj_fk:undefined,tim_hours:1.5})
+   await says(time,{tim_hours:1.5})
+   if((await hours()).sum!==sum+1.5)throw new Error('the hours do not add up')
+  },
+  async 'hire somebody'(page){
+   const who=await make(page,'applicants',{cnd_email:'test@example.com'})
+   await press(page,who,'shortlist_applicant');await says(who,{cnd_status:'Shortlisted'})
+   await press(page,who,'plan_interview',{itv_date:monday(20)});await says(who,{cnd_status:'Interview'})
+   await press(page,who,'make_offer',{jof_start:monday(60),jof_until:day(30),jof_salary:3000});await says(who,{cnd_status:'Offer'})
+   const offer=await next(page,who,'job_offers')
+   await press(page,offer,'send_job_offer');await press(page,offer,'accept_job_offer');await press(page,offer,'hire_applicant');await says(who,{cnd_status:'Hired'})
+  },
+  async 'pay wages'(page){
+   const run=await make(page,'pay_runs',{pyr_until:'2027-01-31'})
+   if((await read(run)).pyr_status==='Draft')await press(page,run,'prepare_run').catch(()=>{})
+   await press(page,run,'approve_run');await says(run,{pyr_status:'Approved'})
+  },
+  async 'plan and publish a shift'(page){
+   const shift=await make(page,'work_shifts',{wsh_date:monday(40)})
+   await press(page,shift,'publish_shift');await says(shift,{wsh_status:'Published'})
+  },
+  async 'help a customer'(page){
+   const issue=await make(page,'issues',{iss_acc_fk:customer})
+   await press(page,issue,'take_issue');await press(page,issue,'solve_issue');await says(issue,{iss_status:'Solved'})
+  },
+  async 'work on a project'(page){
+   const project=await make(page,'projects',{}),task=await make(page,'tasks',{})
+   await press(page,project,'report_project',{pup_text:'On our way'});await press(page,project,'activate_project');await press(page,project,'complete_project');await says(project,{prj_status:'Completed'})
+   await press(page,task,'cancel_task');await says(task,{tsk_stage:'Cancelled'})
+  },
+  async 'keep an asset'(page){
+   const asset=await make(page,'assets',{ast_price:900})
+   await press(page,asset,'start_asset');await says(asset,{ast_status:'In use'})
+   const job=await make(page,'asset_jobs',{})
+   await press(page,job,'take_job');await press(page,job,'finish_job');await says(job,{job_status:'Done'})
+  },
+  async 'report and close a problem'(page){
+   const problem=await make(page,'problems',{})
+   await press(page,problem,'take_problem');await press(page,problem,'close_problem');await says(problem,{prb_status:'Closed'})
+  },
+  async 'bill a subscription'(page){
+   const plan=await make(page,'recurring_invoices',{rin_acc_fk:customer,rin_next:day(10)})
+   await press(page,plan,'make_invoice');const invoice=await next(page,plan,'invoices')
+   if(!(await read(invoice)).inv_amount)throw new Error('the invoice is empty')
+  },
+  async 'book an entry'(page){
+   const entry=await make(page,'postings',{'posting_lines[0][jln_lac_fk]':'Cash','posting_lines[0][jln_debit]':5,'posting_lines[1][jln_lac_fk]':'Savings','posting_lines[1][jln_credit]':5})
+   await says(entry,{jrn_status:'Posted',jrn_amount:5})
+  },
+  async 'file a tax return'(page){
+   const tax=await make(page,'tax_returns',{txr_until:'2024-01-31'})
+   await press(page,tax,'file_return');await says(tax,{txr_status:'Settled'})
+  },
+  async 'write to a colleague'(page){
+   await page.goto(site+'/app/channels/1');const form=page.locator('#talk-channels-1'),text='Hello '+word()
+   await fill(page,form,{text});saved(await send(page,form,'[value=post]'))
+   await page.locator('main').getByText(text).first().waitFor()
+  },
+  async 'plan a meeting'(page){
+   await page.goto(site+'/app/calendar');await page.locator('[data-plan-meeting]').click()
+   const form=page.locator('.meetingform').filter({visible:true}),name='Talk '+word()
+   await fill(page,form,{title:name,date:day(0),from:'10:00',until:'11:00'});saved(await send(page,form))
+   await page.locator('main').getByText(name).first().waitFor()
+  },
+  async 'write a document'(page){
+   await page.goto(site+'/app/documents');const form=page.locator('form[action="/actions/documents"]').first();await open(page,form)
+   saved(await send(page,form));await page.waitForURL(/documents\/\d+/)
+   const text=page.locator('main [contenteditable=true]').last();await text.click();const said='Written '+word();await page.keyboard.type(said);await page.waitForTimeout(1500)
+   await page.reload();await page.locator('main').getByText(said).first().waitFor()
+  },
+  // Somebody else saves something while a new document is being filled in.
+  async 'keep what is typed when a colleague saves'(page){
+   await page.goto(site+'/app/create?resource=orders')
+   const form=page.locator('#document-orders')
+   await fill(page,form,{sor_acc_fk:customer,'order_lines[0][sol_prd_fk]':one})
+   const terms=field(form,'sor_ter_fk'),usual=await terms.inputValue(),other=await terms.evaluate(x=>[...x.options].find(o=>o.value&&o.value!==x.value).text)
+   await put(page,terms,other);const chosen=await terms.inputValue()
+   const second=await page.context().newPage();await make(second,'accounts',{});await second.close()
+   await page.waitForTimeout(3000)
+   if(chosen===usual||await terms.inputValue()!==chosen)throw new Error('the terms went back to the usual ones')
+  },
+ }
+ const hours=async()=>{const list=await read('/app/time?limit=500');return {sum:(Array.isArray(list)?list:Object.values(list)[0]).reduce((n,x)=>n+x.tim_hours,0)}}
+ return Object.entries(all).map(([name,run])=>({name:'step '+name,run}))
+}

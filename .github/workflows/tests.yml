@@ -111,7 +111,8 @@ jobs:
         env:
           PART: ${{ matrix.part }}
 
-  calls:
+  # Real browsers: a call between three people, and every form of the app.
+  browser:
     needs: before
     if: ${{ !cancelled() && needs.before.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
@@ -134,4 +135,6 @@ jobs:
           cache-dependency-path: binnenkern-erp/go.sum
       - run: go build -o "$RUNNER_TEMP/binnenkern" github.com/ckluis/binnenkern/cmd/binnenkern
       - run: npm install --no-save --no-package-lock playwright-core@1.66.1
+      - run: node tests/forms.mjs "$RUNNER_TEMP/binnenkern"
       - run: node tests/calls.mjs "$RUNNER_TEMP/binnenkern"
+        if: ${{ !cancelled() }}
