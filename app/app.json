@@ -7448,6 +7448,114 @@
           "Field": "ast_lost",
           "Op": "present"
         }
+      ],
+      "splittable": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_quantity",
+          "Op": "not",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "ast_quantity",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ast_counting",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "removable": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "ast_bound",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "startable": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "ast_bill",
+          "Op": "not",
+          "Values": [
+            "Void"
+          ]
+        }
+      ],
+      "disposable": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_bill",
+          "Op": "not",
+          "Values": [
+            "Void"
+          ]
+        }
+      ],
+      "revertible": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_documented",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "ast_piece",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "ast_changed",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "asset_entries": {
@@ -13037,6 +13145,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "aco_shut",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -17357,10 +17472,25 @@
         "asset sent back"
       ],
       "Tool": "act_remove_asset",
-      "Answer": "A draft that was a mistake, or was sent back, can be removed. Nothing is booked.",
+      "Answer": "A draft that was entered by hand can be removed. One that came with a receipt or a bill is in the ledger, so return it or void its bill.",
       "Link": "/assets?scope=draft",
       "Fields": [
         "ast_status"
+      ]
+    },
+    {
+      "Title": "Put an asset back to draft",
+      "Terms": [
+        "reopen_asset",
+        "asset back to draft",
+        "asset put in use by mistake"
+      ],
+      "Tool": "act_reopen_asset",
+      "Answer": "Open the asset, choose More and then Back to draft. Booked depreciation is reversed today. You can put it in use again, return it, or void its bill.",
+      "Link": "/assets?scope=in_use",
+      "Fields": [
+        "ast_status",
+        "ast_depreciated"
       ]
     },
     {
@@ -23262,7 +23392,7 @@
       "Refusals": {
         "bil_noted": "Goods or services on this bill were returned. Use that credit on this bill, or take the return back.",
         "bil_discounted": "This was paid early for less. Take that discount back first.",
-        "bil_held": "Something on this bill was put in use. Open it in the asset register and choose Return."
+        "bil_held": "Something on this bill was put in use. Open it in the asset register and choose Return, or Back to draft when it was a mistake."
       }
     },
     "repeat_bill": {
@@ -25801,7 +25931,7 @@
       "Label": "Put in use",
       "Description": "Add it to the register from this day, and hand it to a person or a place. Depreciation starts.",
       "Resource": "assets",
-      "Scope": "draft",
+      "Scope": "startable",
       "Inputs": [
         "asm_date",
         "asm_loc_fk",
@@ -25826,7 +25956,15 @@
           "asm_usr_by_fk": "$me"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Choices": {
+        "asm_loc_fk": {
+          "Scope": "active"
+        }
+      },
+      "Refusals": {
+        "ast_bill": "The bill of this asset is void. Remove the draft."
+      }
     },
     "move_asset": {
       "Label": "Move",
@@ -25857,7 +25995,12 @@
           "asm_usr_by_fk": "$me"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Choices": {
+        "asm_loc_fk": {
+          "Scope": "active"
+        }
+      }
     },
     "start_asset_count": {
       "Label": "Start counting",
@@ -25885,8 +26028,7 @@
         "aci_loc_from_fk": "$aci_loc_now_fk",
         "aci_usr_from_fk": "$aci_usr_now_fk",
         "aci_expected": "$aci_right",
-        "aci_seen_from": "$aci_seen",
-        "aci_lost_from": "$aci_lost"
+        "aci_handled_from": "$aci_handled"
       },
       "Batch": true
     },
@@ -25918,10 +26060,14 @@
         "aci_loc_from_fk": "$aci_loc_now_fk",
         "aci_usr_from_fk": "$aci_usr_now_fk",
         "aci_expected": "$aci_right",
-        "aci_seen_from": "$aci_seen",
-        "aci_lost_from": "$aci_lost"
+        "aci_handled_from": "$aci_handled"
       },
-      "Assumes": true
+      "Assumes": true,
+      "Choices": {
+        "aci_loc_here_fk": {
+          "Scope": "active"
+        }
+      }
     },
     "lost_asset": {
       "Label": "Not found",
@@ -25944,8 +26090,7 @@
         "aci_loc_from_fk": "$aci_loc_now_fk",
         "aci_usr_from_fk": "$aci_usr_now_fk",
         "aci_expected": "$aci_right",
-        "aci_seen_from": "$aci_seen",
-        "aci_lost_from": "$aci_lost"
+        "aci_handled_from": "$aci_handled"
       },
       "Batch": true
     },
@@ -25965,8 +26110,7 @@
         "aci_loc_from_fk": "$aci_loc_now_fk",
         "aci_usr_from_fk": "$aci_usr_now_fk",
         "aci_expected": "$aci_right",
-        "aci_seen_from": "$aci_seen",
-        "aci_lost_from": "$aci_lost"
+        "aci_handled_from": "$aci_handled"
       },
       "Batch": true
     },
@@ -25976,7 +26120,8 @@
       "Resource": "asset_counts",
       "Scope": "complete",
       "Refusals": {
-        "aco_open": "Some assets are not counted yet. Count them, or say that they were not found."
+        "aco_open": "Some assets are not counted yet. Count them, or say that they were not found.",
+        "aco_shut": "Something was found at a place that is closed by now. Open that place again, or count it again."
       },
       "Set": {
         "aco_status": "Finished",
@@ -26018,7 +26163,7 @@
       "Label": "Split",
       "Description": "Make a part of it an asset of its own, such as one laptop out of four. Cost and depreciation are shared by quantity.",
       "Resource": "assets",
-      "Scope": "several",
+      "Scope": "splittable",
       "Inputs": [
         "ast_quantity",
         "ast_name",
@@ -26067,13 +26212,16 @@
           "ast_before_tax": "$ast_tax_worn",
           "ast_before_tax_rest": "$ast_tax_rest"
         }
+      },
+      "Refusals": {
+        "ast_counting": "This is on the list of a count that still runs. Finish or cancel that count first, and split it then."
       }
     },
     "sell_asset": {
       "Label": "Sell",
       "Description": "Book the sale of this asset. Depreciation is booked up to that day, the asset leaves the books, and an invoice is drafted.",
       "Resource": "assets",
-      "Scope": "in_use",
+      "Scope": "disposable",
       "Inputs": [
         "dsp_date",
         "dsp_acc_fk",
@@ -26092,13 +26240,16 @@
           "dsp_ast_fk": "$ast_id",
           "dsp_kind": "Sold"
         }
+      },
+      "Refusals": {
+        "ast_bill": "The bill of this asset is void, so it is not in the ledger any more. Choose Back to draft, and then Remove draft."
       }
     },
     "scrap_asset": {
       "Label": "Scrap",
       "Description": "Take it out of the books for good. What it was still worth is booked as a loss.",
       "Resource": "assets",
-      "Scope": "in_use",
+      "Scope": "disposable",
       "Inputs": [
         "dsp_date",
         "dsp_reason"
@@ -26112,7 +26263,10 @@
           "dsp_kind": "Scrapped"
         }
       },
-      "Batch": true
+      "Batch": true,
+      "Refusals": {
+        "ast_bill": "The bill of this asset is void, so it is not in the ledger any more. Choose Back to draft, and then Remove draft."
+      }
     },
     "return_asset": {
       "Label": "Return",
@@ -26124,8 +26278,8 @@
         "ret_reason"
       ],
       "Refusals": {
-        "ast_sendable": "The purchase of this asset is not known here, so there is no bill to lower. Sell it or scrap it instead.",
-        "ast_bill": "The bill of this asset is void, so there is nothing to lower. Remove the draft, or scrap the asset."
+        "ast_sendable": "The purchase of this asset is not known here, so there is no bill to lower. Sell it or scrap it instead, or choose Back to draft when its bill has to be voided.",
+        "ast_bill": "The bill of this asset is void, so there is nothing to lower. Choose Back to draft if it is in use, and then Remove draft."
       },
       "Creates": {
         "Create": "returns",
@@ -26216,13 +26370,27 @@
     },
     "remove_asset": {
       "Label": "Remove draft",
-      "Description": "It was entered by mistake or sent back. Nothing is booked.",
+      "Description": "It was entered by mistake, or its bill is void. Nothing is booked.",
       "Resource": "assets",
-      "Scope": "draft",
+      "Scope": "removable",
       "Set": {
         "ast_status": "Removed"
       },
-      "Batch": true
+      "Batch": true,
+      "Refusals": {
+        "ast_bound": "This came with a receipt or a bill, so it is in the ledger. Choose Return, or void the bill."
+      }
+    },
+    "reopen_asset": {
+      "Label": "Back to draft",
+      "Description": "It was put in use by mistake. Depreciation that was booked is reversed today, and it waits as a draft again.",
+      "Resource": "assets",
+      "Scope": "revertible",
+      "Refusals": {
+        "ast_documented": "This was entered by hand. Scrap it instead.",
+        "ast_changed": "Something was split off or added since it was put in use.",
+        "ast_piece": "This was split off from another asset."
+      }
     },
     "book_depreciation": {
       "Label": "Book",
@@ -27308,7 +27476,9 @@
               "psy_taxed": "$pyl_taxed"
             }
           }
-        ]
+        ],
+        "Filled": true,
+        "Nothing": "This person has no paid payslip in this time."
       }
     },
     "open_till": {
@@ -30349,6 +30519,7 @@
         "sell_asset",
         "scrap_asset",
         "remove_asset",
+        "reopen_asset",
         "book_depreciation",
         "book_tax_depreciation",
         "spread_bill",
@@ -33770,7 +33941,8 @@
               "ast_rcp_fk": "$new.receipts",
               "ast_bil_fk": "$new.bills",
               "ast_rcl_fk": "$rcl_id",
-              "ast_came": "$rcl_units"
+              "ast_came": "$rcl_units",
+              "ast_billed": "$rcl_expense"
             }
           }
         },
@@ -35388,7 +35560,8 @@
               "ast_sup_fk": "$bil_sup_fk",
               "ast_bil_fk": "$bil_id",
               "ast_bll_fk": "$bll_id",
-              "ast_came": "$bll_quantity"
+              "ast_came": "$bll_quantity",
+              "ast_billed": "$bll_landed"
             }
           }
         }
@@ -40305,7 +40478,8 @@
               "ast_rcp_fk": "$rcp_id",
               "ast_bil_fk": "$new.bills",
               "ast_rcl_fk": "$rcl_id",
-              "ast_came": "$rcl_units"
+              "ast_came": "$rcl_units",
+              "ast_billed": "$rcl_expense"
             }
           }
         },
@@ -42400,6 +42574,28 @@
       "On": "finish_asset_count",
       "Steps": [
         {
+          "Create": {
+            "Create": "asset_moves",
+            "Each": "asset_count_items",
+            "Match": {
+              "aci_aco_fk": "$aco_id"
+            },
+            "If": "$aci_goes",
+            "Values": {
+              "asm_ast_fk": "$aci_ast_fk",
+              "asm_status": "Posted",
+              "asm_date": "$aco_date",
+              "asm_loc_from_fk": "$aci_loc_now_fk",
+              "asm_usr_from_fk": "$aci_usr_now_fk",
+              "asm_loc_fk": "$aci_loc_here_fk",
+              "asm_usr_fk": "$aci_usr_fk",
+              "asm_reason": "$aco_name",
+              "asm_usr_by_fk": "$me",
+              "asm_counted": true
+            }
+          }
+        },
+        {
           "Each": "asset_count_items",
           "Match": {
             "aci_aco_fk": "$aco_id"
@@ -42407,12 +42603,9 @@
           "Of": "$aci_ast_fk",
           "When": "in_use",
           "If": "$aci_moves",
-          "Do": "move_asset",
-          "With": {
-            "asm_date": "$aco_date",
-            "asm_loc_fk": "$aci_loc_here_fk",
-            "asm_usr_fk": "$aci_usr_fk",
-            "asm_reason": "$aco_name"
+          "Set": {
+            "ast_loc_fk": "$aci_loc_here_fk",
+            "ast_usr_fk": "$aci_usr_fk"
           }
         },
         {
@@ -42438,6 +42631,74 @@
           "If": "$aci_gone",
           "Set": {
             "ast_lost": "$aco_date"
+          }
+        }
+      ]
+    },
+    "reopen_asset_documents": {
+      "Resource": "assets",
+      "On": "reopen_asset",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ast_depreciated",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_debit": "$ast_depreciated"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_credit": "$ast_depreciated"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Back to draft",
+              "ase_date": "$today",
+              "ase_cost": "-$ast_cost",
+              "ase_worn": "-$ast_depreciated",
+              "ase_tax": "-$ast_tax_worn"
+            }
+          }
+        },
+        {
+          "Book": {
+            "Spread": "asset_parts",
+            "Reverse": true
+          }
+        },
+        {
+          "Book": {
+            "Spread": "asset_tax_parts",
+            "Reverse": true
+          }
+        },
+        {
+          "Set": {
+            "ast_status": "Draft",
+            "ast_usr_fk": null
           }
         }
       ]
@@ -43576,6 +43837,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_remove_asset"
+    },
+    "reopen_asset": {
+      "question": "Put an asset back to draft",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_reopen_asset"
     },
     "book_depreciation": {
       "question": "Book depreciation now",
@@ -47310,6 +47577,7 @@
         "revalue_asset",
         "split_asset",
         "sell_asset",
+        "reopen_asset",
         "scrap_asset",
         "return_asset",
         "remove_asset"
@@ -51779,6 +52047,9 @@
         ],
         "Planned": [
           "Booked"
+        ],
+        "Booked": [
+          "Reversed"
         ]
       },
       "Via": {
@@ -51928,7 +52199,8 @@
         "In use": [
           "Sold",
           "Scrapped",
-          "Returned"
+          "Returned",
+          "Draft"
         ],
         "Returned": [
           "In use",
@@ -53109,6 +53381,9 @@
         ],
         "Planned": [
           "Booked"
+        ],
+        "Booked": [
+          "Reversed"
         ]
       },
       "Via": {

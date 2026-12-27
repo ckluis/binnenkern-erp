@@ -28935,13 +28935,13 @@
       {
         "name": "ast_fewer",
         "key": "fewer",
-        "label": "Fewer than came",
+        "label": "Differs from the document",
         "type": "number",
         "minimum": 0,
         "maximum": 0,
         "quiet": true,
-        "description": "What a draft has less than its receipt or bill.",
-        "formula": "max(ast_came - ast_quantity, 0) * ast_documented * is(ast_status, Draft)",
+        "description": "How far the quantity of a draft is from its receipt or bill.",
+        "formula": "(max(ast_came - ast_quantity, 0) + max(ast_quantity - ast_came, 0)) * ast_documented * is(ast_status, Draft)",
         "refusal": "The number comes from the receipt or the bill. Put it in use first, and split it then."
       },
       {
@@ -29058,6 +29058,18 @@
         "quiet": true
       },
       {
+        "name": "ast_unreturned",
+        "key": "unreturned",
+        "label": "Left of the receipt",
+        "type": "number",
+        "minimum": 0,
+        "description": "How much of its line on the receipt was not returned.",
+        "follows": "ast_rcl_fk.rcl_left",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "ast_bll_fk",
         "label": "Line of the bill",
         "type": "integer",
@@ -29104,6 +29116,32 @@
         "default": 0,
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "ast_billed",
+        "key": "billed",
+        "label": "Cost on the document",
+        "type": "number",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "description": "What the receipt or the bill said it cost.",
+        "derived": true,
+        "quiet": true,
+        "was": "ast_price"
+      },
+      {
+        "name": "ast_repriced",
+        "key": "repriced",
+        "label": "Cost differs from the document",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How far the cost of a draft is from its receipt or bill.",
+        "formula": "(max(ast_billed - ast_price, 0) + max(ast_price - ast_billed, 0)) * ast_documented * is(ast_status, Draft)",
+        "unit": "USD",
+        "maximum": 0,
+        "refusal": "The cost comes from the receipt or the bill, and it is in the ledger already."
       },
       {
         "name": "ast_start",
@@ -29286,6 +29324,26 @@
         "description": "Day of the count that did not find it.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "ast_handled",
+        "key": "handled",
+        "label": "Times moved",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How often somebody moved it or put it in use.",
+        "formula": "sum(asm_hand)"
+      },
+      {
+        "name": "ast_counting",
+        "key": "counting",
+        "label": "Counts that run",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How many counts that are not finished have it on their list.",
+        "formula": "sum(aci_running)"
       },
       {
         "name": "ast_lac_fk",
@@ -29664,9 +29722,40 @@
         "label": "Bought, not in use yet",
         "type": "number",
         "description": "Cost of a draft that a bill has booked.",
-        "formula": "ast_price * ast_documented * is(ast_status, Draft)",
+        "formula": "ast_price * ast_documented * is(ast_status, Draft) * (1 - is(ast_bill, Void))",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "ast_bound",
+        "key": "bound",
+        "label": "Tied to a document",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when a draft is in the ledger because of its receipt or bill.",
+        "formula": "ast_documented * (1 - is(ast_bill, Void)) * max(1 - given(ast_rcl_fk), min(1, ratio(ast_unreturned, ast_unreturned)))"
+      },
+      {
+        "name": "ast_piece",
+        "key": "piece",
+        "label": "Split off",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when it was split off from another asset and the bill still counts.",
+        "formula": "given(ast_ast_fk) * (1 - is(ast_bill, Void))"
+      },
+      {
+        "name": "ast_changed",
+        "key": "changed",
+        "label": "Cost since then",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How far the cost is from what it was when it was put in use.",
+        "formula": "(max(ast_cost - ast_price, 0) + max(ast_price - ast_cost, 0)) * (1 - is(ast_bill, Void))",
+        "unit": "USD"
       },
       {
         "name": "ast_packs",
@@ -29784,7 +29873,8 @@
           "Sold",
           "Scrapped",
           "Returned",
-          "Tax depreciation"
+          "Tax depreciation",
+          "Back to draft"
         ],
         "default": "Bought"
       },
@@ -29909,7 +29999,8 @@
         "description": "A booked part stays as it is.",
         "enum": [
           "Planned",
-          "Booked"
+          "Booked",
+          "Reversed"
         ],
         "default": "Planned"
       },
@@ -30012,7 +30103,8 @@
         "description": "A booked part stays as it is.",
         "enum": [
           "Planned",
-          "Booked"
+          "Booked",
+          "Reversed"
         ],
         "default": "Planned"
       },
@@ -30140,7 +30232,6 @@
         "label": "To place",
         "type": "integer",
         "description": "Where it is now.",
-        "fits": "active",
         "optional": true
       },
       {
@@ -30165,6 +30256,25 @@
         "description": "Who wrote it down.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "asm_counted",
+        "key": "counted",
+        "label": "From a count",
+        "type": "boolean",
+        "default": false,
+        "derived": true,
+        "description": "Whether a count found it there."
+      },
+      {
+        "name": "asm_hand",
+        "key": "hand",
+        "label": "Moved by hand",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when somebody moved it, and no count did.",
+        "formula": "1 - asm_counted"
       }
     ]
   },
@@ -30270,6 +30380,16 @@
         "description": "Assets nobody looked for yet.",
         "minimum": 0,
         "formula": "sum(aci_open)"
+      },
+      {
+        "name": "aco_shut",
+        "key": "shut",
+        "label": "At a closed place",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How many were found at a place that is closed by now.",
+        "formula": "sum(aci_shut)"
       },
       {
         "name": "aco_done",
@@ -30406,9 +30526,19 @@
         "type": "integer",
         "description": "Where it is.",
         "optional": true,
-        "fits": "active",
         "ref": "locations",
         "key": "loc_here_fk"
+      },
+      {
+        "name": "aci_place_open",
+        "key": "place_open",
+        "label": "Place is open",
+        "type": "boolean",
+        "description": "Whether the place where it was found is still in use.",
+        "follows": "aci_loc_here_fk.loc_active",
+        "optional": true,
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "aci_usr_fk",
@@ -30569,21 +30699,26 @@
         "quiet": true
       },
       {
-        "name": "aci_seen_from",
-        "key": "seen_from",
-        "label": "Seen before",
-        "type": "date",
-        "description": "When a count had found it last, at the moment that somebody counted it here.",
+        "name": "aci_handled",
+        "key": "handled",
+        "label": "Times moved",
+        "type": "number",
+        "minimum": 0,
+        "description": "How often somebody moved it or put it in use.",
+        "follows": "aci_ast_fk.ast_handled",
+        "while": "counting",
+        "keep": true,
         "optional": true,
         "derived": true,
         "quiet": true
       },
       {
-        "name": "aci_lost_from",
-        "key": "lost_from",
-        "label": "Not found before",
-        "type": "date",
-        "description": "When a count had not found it, at the moment that somebody counted it here.",
+        "name": "aci_handled_from",
+        "key": "handled_from",
+        "label": "Times moved before",
+        "type": "number",
+        "minimum": 0,
+        "description": "How often it had been moved when somebody counted it.",
         "optional": true,
         "derived": true,
         "quiet": true
@@ -30605,6 +30740,16 @@
         "minimum": 0,
         "formula": "is(aci_status, Not counted) * is(aci_asset, In use) * is(aci_state, Counting)",
         "quiet": true
+      },
+      {
+        "name": "aci_running",
+        "key": "running",
+        "label": "Being counted",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 while the count runs.",
+        "formula": "is(aci_state, Counting)"
       },
       {
         "name": "aci_missing",
@@ -30649,8 +30794,8 @@
         "type": "number",
         "minimum": 0,
         "quiet": true,
-        "description": "1 when the register changed after somebody counted this. The count then leaves the asset alone.",
-        "formula": "(1 - is(aci_status, Not counted)) * (1 - same(aci_loc_now_fk, aci_loc_from_fk) * same(aci_usr_now_fk, aci_usr_from_fk) * (1 - by(aci_day, aci_seen) * (1 - by(aci_seen, aci_seen_from))) * (1 - by(aci_day, aci_lost) * (1 - by(aci_lost, aci_lost_from))))"
+        "description": "1 when somebody moved this after it was counted, or a later count has it. This count then leaves the asset alone.",
+        "formula": "(1 - is(aci_status, Not counted)) * min(1, given(aci_handled_from) * max(aci_handled - aci_handled_from, 0) + by(aci_day, aci_seen) * (1 - by(aci_seen, aci_day)) + by(aci_day, aci_lost) * (1 - by(aci_lost, aci_day)))"
       },
       {
         "name": "aci_moves",
@@ -30660,7 +30805,27 @@
         "minimum": 0,
         "quiet": true,
         "description": "1 when finishing moves the asset.",
-        "formula": "aci_moved * (1 - aci_newer)"
+        "formula": "aci_found * (1 - same(aci_loc_here_fk, aci_loc_now_fk) * same(aci_usr_fk, aci_usr_now_fk)) * (1 - aci_newer)"
+      },
+      {
+        "name": "aci_goes",
+        "key": "goes",
+        "label": "Moves now",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when finishing moves the asset and it is still in use.",
+        "formula": "aci_moves * is(aci_asset, In use)"
+      },
+      {
+        "name": "aci_shut",
+        "key": "shut",
+        "label": "At a closed place",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when it was found at a place that was closed after that.",
+        "formula": "aci_goes * given(aci_loc_here_fk) * (1 - aci_place_open)"
       },
       {
         "name": "aci_sure",
@@ -36218,7 +36383,6 @@
           "Deduction",
           "Employer cost"
         ],
-        "optional": true,
         "derived": true,
         "from": "pyl_pac_fk.pac_kind"
       },
@@ -36229,7 +36393,6 @@
         "type": "string",
         "limit": 40,
         "description": "The short name that the rule had when the payslip was worked out.",
-        "optional": true,
         "derived": true,
         "quiet": true,
         "from": "pyl_pac_fk.pac_code"
@@ -36240,7 +36403,6 @@
         "label": "Taxed",
         "type": "boolean",
         "description": "Whether taxes counted this amount when the payslip was worked out.",
-        "optional": true,
         "derived": true,
         "quiet": true,
         "from": "pyl_pac_fk.pac_taxed"
@@ -36487,7 +36649,9 @@
         "label": "From",
         "type": "date",
         "description": "First pay day that counts.",
-        "default": "$lastYearStart"
+        "default": "$lastYearStart",
+        "apart": "pye_until",
+        "refusal": "Another year already covers part of this time. People get one statement for a day."
       },
       {
         "name": "pye_until",

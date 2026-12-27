@@ -116,11 +116,11 @@ func TestCountLeavesNewerFacts(t *testing.T) {
 	a.perform("found_elsewhere", "asset_count_items", items["1"], `,"aci_quantity":0`, 422)
 	a.countRest(items)
 	a.perform("move_asset", "assets", "4", `,"asm_date":"2026-12-23","asm_loc_fk":3,"asm_usr_fk":3`, 200)
-	has(t, a.get("/asset_counts/"+count), "Changed after the count", "finishing leaves these alone")
+	has(t, a.get("/asset_counts/"+count), "Changed after the count", "Finishing leaves them alone")
 	a.perform("finish_asset_count", "asset_counts", count, "", 200)
 	a.carries("assets", "4", map[string]any{"ast_loc_fk": 3, "ast_usr_fk": 3, "ast_seen": nil})
 	a.carries("assets", "5", map[string]any{"ast_loc_fk": was["ast_loc_fk"], "ast_usr_fk": was["ast_usr_fk"], "ast_seen": "2026-12-22"})
-	has(t, a.get("/asset_counts/"+count), "the count left these alone")
+	has(t, a.get("/asset_counts/"+count), "This count left them alone")
 }
 
 func TestOlderCountFinishedLast(t *testing.T) {
@@ -200,4 +200,124 @@ func TestWorkAddsNothingToAnAssetThatLeft(t *testing.T) {
 	a.perform("finish_job", "asset_jobs", job, done+"false", 200)
 	a.carries("assets", asset, map[string]any{"ast_cost": 0})
 	a.booksAgree()
+}
+
+// Two counts are finished in the order of their days, and the later one wins.
+func TestLaterCountWins(t *testing.T) {
+	a := openAssets(t)
+	was := a.entry("assets", "7")
+	old, first := a.countOf("2026-12-20")
+	late, second := a.countOf("2026-12-23")
+	same, third := a.countOf("2026-12-23")
+	a.perform("found_elsewhere", "asset_count_items", first["5"], `,"aci_loc_here_fk":2,"aci_quantity":4`, 200)
+	a.perform("found_elsewhere", "asset_count_items", first["7"], `,"aci_loc_here_fk":3,"aci_quantity":12`, 200)
+	a.perform("found_elsewhere", "asset_count_items", second["5"], `,"aci_loc_here_fk":3,"aci_quantity":4`, 200)
+	a.perform("found_elsewhere", "asset_count_items", third["5"], `,"aci_loc_here_fk":3,"aci_quantity":4`, 200)
+	a.perform("lost_asset", "asset_count_items", second["4"], "", 200)
+	for _, items := range []map[string]string{first, second, third} {
+		a.countRest(items)
+	}
+	a.perform("finish_asset_count", "asset_counts", old, "", 200)
+	a.carries("assets", "5", map[string]any{"ast_loc_fk": 2, "ast_seen": "2026-12-20"})
+	a.carries("assets", "7", map[string]any{"ast_loc_fk": 3})
+	a.perform("finish_asset_count", "asset_counts", late, "", 200)
+	a.carries("assets", "5", map[string]any{"ast_loc_fk": 3, "ast_seen": "2026-12-23"})
+	a.carries("assets", "7", map[string]any{"ast_loc_fk": was["ast_loc_fk"], "ast_seen": "2026-12-23"})
+	a.carries("assets", "4", map[string]any{"ast_lost": "2026-12-23"})
+	// The third found on the same day what the second did not.
+	a.perform("finish_asset_count", "asset_counts", same, "", 200)
+	a.carries("assets", "4", map[string]any{"ast_lost": nil, "ast_seen": "2026-12-23"})
+
+	// A count of an earlier day that somebody only fills in now stays behind.
+	old, first = a.countOf("2026-12-21")
+	a.perform("lost_asset", "asset_count_items", first["4"], "", 200)
+	a.countRest(first)
+	a.perform("finish_asset_count", "asset_counts", old, "", 200)
+	a.carries("assets", "4", map[string]any{"ast_lost": nil, "ast_seen": "2026-12-23"})
+	a.carries("assets", "5", map[string]any{"ast_seen": "2026-12-23"})
+}
+
+func TestCountWhileOthersWork(t *testing.T) {
+	a := openAssets(t)
+	count, items := a.countOf("2026-12-22")
+	a.perform("lost_asset", "asset_count_items", items["4"], "", 200)
+	// It went somewhere and came back, so it is there.
+	was := a.entry("assets", "4")
+	a.perform("move_asset", "assets", "4", `,"asm_date":"2026-12-23","asm_loc_fk":3,"asm_usr_fk":3`, 200)
+	a.perform("move_asset", "assets", "4", fmt.Sprintf(`,"asm_date":"2026-12-23","asm_loc_fk":%v,"asm_usr_fk":%v`, was["ast_loc_fk"], was["ast_usr_fk"]), 200)
+	has(t, a.perform("split_asset", "assets", "5", `,"ast_quantity":1,"ast_name":"One laptop"`, 409), "count that still runs")
+	// A place that closes keeps what is there.
+	van := fmt.Sprint(a.entry("assets", "3")["ast_loc_fk"])
+	a.perform("found_elsewhere", "asset_count_items", items["5"], `,"aci_loc_here_fk":`+van+`,"aci_quantity":4`, 200)
+	a.adjust("locations", van, `"loc_active":false`, 200)
+	a.countRest(items)
+	has(t, a.perform("finish_asset_count", "asset_counts", count, "", 409), "closed by now")
+	a.perform("recount_asset", "asset_count_items", items["5"], "", 200)
+	a.perform("found_elsewhere", "asset_count_items", items["5"], `,"aci_loc_here_fk":`+van+`,"aci_quantity":4`, 422)
+	a.adjust("locations", van, `"loc_active":true`, 200)
+	a.perform("found_elsewhere", "asset_count_items", items["5"], `,"aci_loc_here_fk":`+van+`,"aci_quantity":4`, 200)
+	a.perform("finish_asset_count", "asset_counts", count, "", 200)
+	a.perform("split_asset", "assets", "5", `,"ast_quantity":1,"ast_name":"One laptop"`, 200)
+	a.adjust("locations", van, `"loc_active":false`, 200)
+	a.carries("assets", "4", map[string]any{"ast_lost": nil, "ast_loc_fk": was["ast_loc_fk"]})
+	a.is("place", a.entry("assets", "5")["ast_loc_fk"], a.entry("assets", "3")["ast_loc_fk"])
+	a.perform("move_asset", "assets", "4", `,"asm_date":"2026-12-24","asm_loc_fk":`+van, 422)
+	next, items := a.countOf("2026-12-24")
+	a.countRest(items)
+	a.perform("finish_asset_count", "asset_counts", next, "", 200)
+	a.booksAgree()
+}
+
+// A draft with a bill is in the ledger already, for exactly what the bill says.
+func TestDraftStaysWithItsBill(t *testing.T) {
+	a := openAssets(t)
+	bill, asset := a.assetBill("", `{"bll_name":"Laptops","bll_asc_fk":4,"bll_quantity":2,"bll_price":1000}`)
+	has(t, a.adjust("assets", asset, `"ast_quantity":3`, 422), "split it then")
+	has(t, a.adjust("assets", asset, `"ast_price":400`, 422), "in the ledger already")
+	has(t, a.perform("remove_asset", "assets", asset, "", 409), "void the bill")
+	a.booksAgree()
+	a.perform("void_bill", "bills", bill, "", 200)
+	a.booksAgree()
+}
+
+// What was put in use by mistake can wait as a draft again.
+func TestAssetBackToDraft(t *testing.T) {
+	a := openAssets(t)
+	a.adjust("asset_categories", "4", `"asc_tax_method":"Straight line","asc_tax_months":24,"asc_tax_every":"Month"`, 200)
+	bill, asset := a.assetBill("", `{"bll_name":"Laptops","bll_asc_fk":4,"bll_quantity":2,"bll_price":1800}`)
+	was := a.ledgers()
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-11-01"`, 200)
+	for _, plan := range [][3]string{{"asset_parts", "asp", "book_depreciation"}, {"asset_tax_parts", "atx", "book_tax_depreciation"}} {
+		for _, p := range a.planned(plan[0], plan[1]+"_ast_fk", asset) {
+			if p[plan[1]+"_first"] == true {
+				a.perform(plan[2], plan[0], fmt.Sprint(p[plan[1]+"_id"]), "", 200)
+			}
+		}
+	}
+	a.booksAgree()
+	a.perform("reopen_asset", "assets", asset, "", 200)
+	a.carries("assets", asset, map[string]any{"ast_status": "Draft", "ast_cost": 0, "ast_depreciated": 0, "ast_tax_worn": 0, "ast_through": nil})
+	a.booksAgree()
+	for k, n := range a.ledgers() {
+		a.is(fmt.Sprint("account ", k), cents(n), cents(was[k]))
+	}
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-12-01"`, 200)
+	sum := 0.0
+	for _, p := range a.planned("asset_parts", "asp_ast_fk", asset) {
+		if p["asp_status"] != "Reversed" {
+			sum += p["asp_amount"].(float64)
+		}
+	}
+	a.is("planned", cents(sum), cents(3600.0))
+	a.booksAgree()
+	a.perform("reopen_asset", "assets", asset, "", 200)
+	a.perform("void_bill", "bills", bill, "", 200)
+	a.booksAgree()
+
+	_, asset = a.assetBill("", `{"bll_name":"Laptops","bll_asc_fk":4,"bll_quantity":2,"bll_price":1800}`)
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-12-01"`, 200)
+	a.perform("split_asset", "assets", asset, `,"ast_quantity":1,"ast_name":"One laptop"`, 200)
+	has(t, a.perform("reopen_asset", "assets", asset, "", 409), "split off or added")
+	has(t, a.perform("reopen_asset", "assets", a.newest("assets", "ast_id"), "", 409), "split off from")
+	has(t, a.perform("reopen_asset", "assets", "1", "", 409), "entered by hand")
 }

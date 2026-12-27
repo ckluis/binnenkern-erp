@@ -2181,6 +2181,7 @@ role finance runs remit_return
 role finance runs remove_asset
 role finance runs remove_clocking
 role finance runs renew_term
+role finance runs reopen_asset
 role finance runs reopen_budget
 role finance runs reopen_goal
 role finance runs reopen_project
@@ -8624,6 +8625,7 @@ action fill_opening needs jop_left lte 0
 action fill_warehouse needs whs_fill not 0
 action finish_asset_count needs aco_status eq Counting
 action finish_asset_count needs aco_open eq 0
+action finish_asset_count needs aco_shut eq 0
 action finish_campaign needs cpg_status eq Running
 action finish_interview needs itv_status eq Planned
 action finish_job needs job_status eq Open In progress
@@ -8656,6 +8658,7 @@ action found_elsewhere needs aci_asset eq In use
 action found_elsewhere can go without aci_loc_here_fk
 action found_elsewhere can go without aci_usr_fk
 action found_elsewhere can go without aci_note
+action found_elsewhere chooses aci_loc_here_fk from {"Scope":"active"}
 action freight_bill needs bil_status eq Open Paid Credited
 action freight_bill needs bil_loose not 0
 action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
@@ -8745,6 +8748,7 @@ action move_asset needs ast_status eq In use
 action move_asset can go without asm_loc_fk
 action move_asset can go without asm_usr_fk
 action move_asset can go without asm_reason
+action move_asset chooses asm_loc_fk from {"Scope":"active"}
 action move_deal needs opp_stage not closedWon closedLost
 action move_order needs sor_status eq Booked Released
 action move_order needs sor_picks eq 0
@@ -8911,6 +8915,7 @@ action remit_return needs txr_balance not 0
 action remit_return can go without pay_bnk_fk
 action remit_return chooses pay_bnk_fk from {"First":true}
 action remove_asset needs ast_status eq Draft
+action remove_asset needs ast_bound eq 0
 action remove_clocking needs clk_status not Removed
 action remove_clocking needs clk_sheet eq Open
 action renew_agreement needs eqp_status eq In use
@@ -8922,6 +8927,10 @@ action renew_term needs rin_renews present
 action renew_term needs rin_renews lte in60days
 action reopen_applicant needs cnd_status eq Turned down Withdrew
 action reopen_applicant needs cnd_forgotten eq false
+action reopen_asset needs ast_status eq In use
+action reopen_asset needs ast_documented eq 1
+action reopen_asset needs ast_piece eq 0
+action reopen_asset needs ast_changed eq 0
 action reopen_budget needs bdg_status to be "Closed"
 action reopen_deal needs opp_stage eq closedLost
 action reopen_goal needs gol_status eq Reached Dropped
@@ -9022,11 +9031,13 @@ action reverse_entry needs jrn_dsc_fk missing
 action revise_bom needs bom_status eq Active Retired
 action revise_quote needs quo_status eq Sent Declined
 action scrap_asset needs ast_status eq In use
+action scrap_asset needs ast_bill not Void
 action scrap_rejected needs ins_status eq Rejected
 action scrap_rejected needs ins_undecided not 0
 action scrap_rejected can go without ind_numbers
 action seen_signup needs tpe_news eq true
 action sell_asset needs ast_status eq In use
+action sell_asset needs ast_bill not Void
 action sell_asset can go without dsp_reason
 action send_job_offer needs jof_status eq Draft
 action send_job_offer needs jof_paid not 0
@@ -9065,6 +9076,7 @@ action solve_issue needs iss_status eq Open Waiting
 action split_asset needs ast_status eq In use
 action split_asset needs ast_quantity not 1
 action split_asset needs ast_quantity not 0
+action split_asset needs ast_counting eq 0
 action split_asset can go without ast_serial
 action split_order needs sor_status eq Booked Released
 action split_order needs sor_picks eq 0
@@ -9082,9 +9094,11 @@ action start_appraisal needs emp_usr_fk present
 action start_appraisal needs the manager {"Person":"emp_usr_fk","Also":["people"]}
 action start_appraisal can go without apr_usr_fk
 action start_asset needs ast_status eq Draft
+action start_asset needs ast_bill not Void
 action start_asset can go without asm_loc_fk
 action start_asset can go without asm_usr_fk
 action start_asset can go without asm_reason
+action start_asset chooses asm_loc_fk from {"Scope":"active"}
 action start_asset_count needs aco_status eq Draft
 action start_budget needs bdg_status to be "Draft"
 action start_campaign needs cpg_status eq Planned
@@ -9290,6 +9304,7 @@ state asm_status changes only through actions
 state asm_status starts only through a workflow
 state asp_status goes from  to Planned
 state asp_status goes from  to Booked
+state asp_status goes from Booked to Reversed
 state asp_status goes from Planned to Booked
 state asp_status reaches Booked through "book_depreciation"
 state asp_status changes only through actions
@@ -9302,6 +9317,7 @@ state ast_status goes from Draft to Returned
 state ast_status goes from In use to Sold
 state ast_status goes from In use to Scrapped
 state ast_status goes from In use to Returned
+state ast_status goes from In use to Draft
 state ast_status goes from Returned to In use
 state ast_status goes from Returned to Draft
 state ast_status can be edited in Draft
@@ -9327,6 +9343,7 @@ state asv_status changes only through actions
 state asv_status starts only through a workflow
 state atx_status goes from  to Planned
 state atx_status goes from  to Booked
+state atx_status goes from Booked to Reversed
 state atx_status goes from Planned to Booked
 state atx_status reaches Booked through "book_tax_depreciation"
 state atx_status changes only through actions
