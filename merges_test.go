@@ -82,3 +82,78 @@ func TestMergeCustomers(t *testing.T) {
 	has(t, a.get("/aging/1"), "Northwind")
 	a.do("GET", "/accounts/2", "", 302)
 }
+
+// A merge of two customers can be taken back, with the documents of each.
+func TestUndoneMergeOfCustomers(t *testing.T) {
+	apart(t)
+	a := selling(t)
+	a.token = "admin"
+	routes := []string{"orders:sor", "invoices:inv", "payments:pay", "deliveries:dlv", "movements:mov", "projects:prj", "contacts:con", "opportunities:opp", "invoice_parts:ivp", "posting_lines:jln", "issues:iss", "quotes:quo"}
+	of := func() map[string]any {
+		t.Helper()
+		out := map[string]any{}
+		for _, route := range routes {
+			name, prefix, _ := strings.Cut(route, ":")
+			for _, x := range a.list(name) {
+				if c := x[prefix+"_acc_fk"]; c != nil {
+					out[fmt.Sprint(name, "/", x[prefix+"_id"])] = c
+				}
+			}
+		}
+		for _, id := range []int{1, 2} {
+			x := a.one(fmt.Sprintf("/api/accounts/%d", id))
+			delete(x, "acc_version")
+			out[fmt.Sprint("accounts/", id)] = fmt.Sprint(x)
+		}
+		return out
+	}
+	was := of()
+	merge := func() {
+		t.Helper()
+		a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"keep":1,"other":2,"keep_version":%s,"other_version":%s}`, a.version("accounts", 1, "acc"), a.version("accounts", 2, "acc")), 200)
+	}
+	back := func(status int) string {
+		t.Helper()
+		return a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":2,"keep_version":%s}`, a.version("accounts", 1, "acc")), status)
+	}
+	merge()
+	has(t, a.get("/merge?resource=accounts"), "Merged lately", "ACC-2 became part of ACC-1", "Take back")
+	page := a.get("/merge?resource=accounts&undo=2")
+	has(t, page, "Make two of one again", "comes back out of", "Make two again")
+	if strings.Contains(page, "reason warn") {
+		t.Fatal(page)
+	}
+	back(200)
+	now := of()
+	for k, v := range was {
+		if now[k] != v {
+			t.Errorf("%s\nwas %v\nnow %v", k, v, now[k])
+		}
+	}
+	if len(now) != len(was) {
+		t.Error(len(was), "records became", len(now))
+	}
+
+	// A quotation of the merged customer that is accepted afterwards makes an
+	// order, and that order goes back with it. An order of no quotation stays,
+	// unless somebody chooses otherwise.
+	const quote = 5
+	a.do("POST", "/api/actions/send_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	merge()
+	orders := len(a.list("orders"))
+	a.do("POST", "/api/actions/accept_quote", fmt.Sprintf(`{"id":%d,"version":%s}`, quote, a.version("quotes", quote, "quo")), 200)
+	made := a.list("orders")
+	if len(made) != orders+1 {
+		t.Fatal(len(made), "orders")
+	}
+	id := 0
+	for _, x := range made {
+		id = max(id, int(x["sor_id"].(float64)))
+	}
+	page = a.get("/merge?resource=accounts&undo=2")
+	has(t, page, "New since the merge", fmt.Sprintf("SOR-%d", id), "Goes back with")
+	back(200)
+	if x := a.one(fmt.Sprintf("/api/orders/%d", id)); fmt.Sprint(x["sor_acc_fk"]) != "2" {
+		t.Error("the order stayed behind", x["sor_acc_fk"])
+	}
+}
