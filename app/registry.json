@@ -38684,7 +38684,7 @@
         "name": "til_back",
         "label": "Returns without a receipt up to",
         "type": "number",
-        "description": "A cashier can give so much store credit without a receipt. The store manager allows everything above it, and every other way to give money back.",
+        "description": "A cashier can give so much store credit without a receipt during one session. The store manager allows everything above it, and every other way to give money back.",
         "unit": "USD",
         "minimum": 0,
         "default": 0
@@ -38962,6 +38962,16 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "sum(trt_amount, without_receipt)"
+      },
+      {
+        "name": "shf_unasked",
+        "label": "Store credit without asking",
+        "type": "number",
+        "description": "What the cashier gave without a receipt and without the store manager.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "sum(trt_amount, unasked)"
       },
       {
         "name": "shf_cash",
@@ -39394,7 +39404,8 @@
             "lyc_acc_fk": "tsl_acc_fk"
           },
           "always": true,
-          "look": true
+          "look": true,
+          "still": true
         },
         "optional": true,
         "derived": true
@@ -39463,13 +39474,32 @@
         "from": "tsl_lyc_fk.lyc_points"
       },
       {
+        "name": "tsl_until",
+        "label": "Points valid until",
+        "type": "date",
+        "description": "The last day that the points on the loyalty card count.",
+        "optional": true,
+        "quiet": true,
+        "derived": true,
+        "from": "tsl_lyc_fk.lyc_until"
+      },
+      {
+        "name": "tsl_valid",
+        "label": "Points count",
+        "type": "number",
+        "description": "1 while the points on the loyalty card can be used.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "1 - given(tsl_until) * (1 - by(tsl_date, tsl_until))"
+      },
+      {
         "name": "tsl_had_worth",
         "label": "Points are worth",
         "type": "number",
         "description": "What the customer can pay with points.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "tsl_had * tsl_point * tsl_member"
+        "formula": "tsl_had * tsl_point * tsl_member * tsl_valid"
       },
       {
         "name": "tsl_units",
@@ -39611,7 +39641,7 @@
         "type": "number",
         "description": "On the card before this sale adds to it.",
         "minimum": 0,
-        "formula": "tsl_had * tsl_member - tsl_used",
+        "formula": "tsl_had * tsl_member * tsl_valid - tsl_used",
         "refusal": "There are fewer points than that on this loyalty card."
       },
       {
@@ -40112,7 +40142,8 @@
             "gfc_name": "tsn_card"
           },
           "always": true,
-          "look": true
+          "look": true,
+          "still": true
         },
         "optional": true,
         "derived": true
@@ -40126,6 +40157,26 @@
         "quiet": true,
         "derived": true,
         "from": "tsn_gfc_fk.gfc_live"
+      },
+      {
+        "name": "tsn_until",
+        "label": "Card valid until",
+        "type": "date",
+        "description": "The last day of the gift card that more goes on.",
+        "optional": true,
+        "quiet": true,
+        "derived": true,
+        "from": "tsn_gfc_fk.gfc_until"
+      },
+      {
+        "name": "tsn_usable",
+        "label": "Card can be used",
+        "type": "number",
+        "description": "Holds back money for a gift card that is blocked or past its date.",
+        "minimum": 1,
+        "quiet": true,
+        "formula": "1 - given(tsn_gfc_fk) * (1 - tsn_known * (1 - given(tsn_until) * (1 - by(tsn_day, tsn_until))))",
+        "refusal": "This gift card is blocked or past its date. Leave the number empty to sell a new one."
       },
       {
         "name": "tsn_new",
@@ -40627,7 +40678,8 @@
             "gfc_until": "$today"
           },
           "always": true,
-          "look": true
+          "look": true,
+          "still": true
         },
         "optional": true,
         "derived": true
@@ -40811,10 +40863,10 @@
       {
         "name": "trt_loose",
         "label": "Without a receipt",
-        "type": "boolean",
-        "description": "The customer had no receipt.",
-        "default": true,
-        "derived": true
+        "type": "number",
+        "description": "1 when the customer had no receipt.",
+        "minimum": 0,
+        "formula": "1 - given(trt_tsl_fk)"
       },
       {
         "name": "trt_shf_fk",
@@ -40949,7 +41001,8 @@
             "gfc_name": "trt_card"
           },
           "always": true,
-          "look": true
+          "look": true,
+          "still": true
         },
         "optional": true,
         "derived": true
@@ -40963,6 +41016,26 @@
         "quiet": true,
         "derived": true,
         "from": "trt_gfc_fk.gfc_live"
+      },
+      {
+        "name": "trt_until",
+        "label": "Card valid until",
+        "type": "date",
+        "description": "The last day of the gift card that the money goes on.",
+        "optional": true,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_gfc_fk.gfc_until"
+      },
+      {
+        "name": "trt_usable",
+        "label": "Card can be used",
+        "type": "number",
+        "description": "Holds back money for a gift card that is blocked or past its date.",
+        "minimum": 1,
+        "quiet": true,
+        "formula": "1 - trt_gift * given(trt_gfc_fk) * (1 - trt_known * (1 - given(trt_until) * (1 - by(trt_date, trt_until))))",
+        "refusal": "This gift card is blocked or past its date. Leave the number empty to make a new one."
       },
       {
         "name": "trt_way_points",
@@ -40981,6 +41054,17 @@
         "description": "Card the points were earned on.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "trt_member",
+        "label": "Loyalty card in use",
+        "type": "number",
+        "description": "1 when the loyalty card of the receipt is in use.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_lyc_fk.lyc_live"
       },
       {
         "name": "trt_had",
@@ -41121,13 +41205,25 @@
         "from": "trt_til_fk.til_back"
       },
       {
+        "name": "trt_before",
+        "label": "Given before",
+        "type": "number",
+        "description": "Store credit that this session gave without a receipt and without asking before this return.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_shf_fk.shf_unasked"
+      },
+      {
         "name": "trt_ask",
         "label": "Has to be allowed",
         "type": "number",
         "description": "1 when the store manager has to allow it.",
         "minimum": 0,
         "quiet": true,
-        "formula": "trt_loose * max(1 - trt_gift, min(max(trt_amount - trt_most, 0) * 100, 1))"
+        "formula": "trt_loose * max(1 - trt_gift, min(max(trt_before + trt_amount - trt_most, 0) * 100, 1))"
       },
       {
         "name": "trt_ready",
@@ -41137,6 +41233,16 @@
         "minimum": 0,
         "quiet": true,
         "formula": "is(trt_status, Allowed) + is(trt_status, Waiting) * (1 - trt_ask)"
+      },
+      {
+        "name": "trt_right",
+        "label": "Is allowed",
+        "type": "number",
+        "description": "Holds back a return that the store manager has to allow first.",
+        "minimum": 1,
+        "quiet": true,
+        "formula": "1 - is(trt_status, Posted) * trt_ask * (1 - given(trt_usr_allowed_fk))",
+        "refusal": "The store manager has to allow this return first."
       },
       {
         "name": "trt_new",
@@ -41210,8 +41316,8 @@
         "description": "Asks for a receipt with a loyalty card.",
         "minimum": 1,
         "quiet": true,
-        "formula": "1 - trt_way_points * (1 - min(trt_point * 100, 1))",
-        "refusal": "This receipt has no loyalty card. Give the money back in another way."
+        "formula": "1 - trt_way_points * (1 - trt_member * min(trt_point * 100, 1))",
+        "refusal": "This receipt has no loyalty card that is in use. Give the money back in another way."
       },
       {
         "name": "trt_cost",
@@ -41286,6 +41392,35 @@
         "from": "trl_prd_fk.prd_goods",
         "minimum": 1,
         "refusal": "A gift card has a page of its own, where what is on it is paid out."
+      },
+      {
+        "name": "trl_counter",
+        "label": "Sold at the till",
+        "type": "boolean",
+        "description": "The till sells this product.",
+        "default": true,
+        "quiet": true,
+        "derived": true,
+        "from": "trl_prd_fk.prd_counter"
+      },
+      {
+        "name": "trl_loose",
+        "label": "Without a receipt",
+        "type": "number",
+        "description": "1 when the customer had no receipt.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "1 - given(trl_tsn_fk)"
+      },
+      {
+        "name": "trl_sold",
+        "label": "Can come back",
+        "type": "number",
+        "description": "Asks for a receipt when the till does not sell this product.",
+        "minimum": 1,
+        "quiet": true,
+        "formula": "1 - trl_loose * (1 - trl_counter)",
+        "refusal": "This product is not sold at the till, so it needs a receipt."
       },
       {
         "name": "trl_state",
@@ -41490,7 +41625,7 @@
         "unit": "USD",
         "minimum": 0,
         "quiet": true,
-        "formula": "trl_most - trl_price",
+        "formula": "trl_loose * (trl_most - trl_price)",
         "refusal": "Without a receipt no more than the price of today is given back."
       },
       {
@@ -42103,6 +42238,28 @@
         "description": "Who was at the till.",
         "default": "$me",
         "derived": true
+      },
+      {
+        "name": "gfc_shf_fk",
+        "label": "Till session",
+        "type": "integer",
+        "description": "The session in which the card was made.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_shift",
+        "label": "Session is",
+        "type": "string",
+        "description": "Whoever made the card reads its number until that session closes.",
+        "enum": [
+          "Open",
+          "Closed"
+        ],
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "follows": "gfc_shf_fk.shf_status"
       },
       {
         "name": "gfc_tsl_fk",

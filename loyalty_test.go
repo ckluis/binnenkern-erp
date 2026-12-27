@@ -25,7 +25,7 @@ func TestLoyalty(t *testing.T) {
 		return text
 	}
 	cash := func(amount float64) string { return fmt.Sprintf(`{"tsp_tnd_fk":1,"tsp_amount":%v}`, amount) }
-	points := func(amount float64) string { return fmt.Sprintf(`{"tsp_tnd_fk":4,"tsp_amount":%v}`, amount) }
+	points := func(amount float64) string { return fmt.Sprintf(`{"tsp_tnd_fk":102,"tsp_amount":%v}`, amount) }
 	hour := `{"tsn_prd_fk":3,"tsn_quantity":1}`
 
 	// Nobody collects before joining, and only a customer with a card pays with
@@ -57,12 +57,12 @@ func TestLoyalty(t *testing.T) {
 
 	// The tablet comes back, first with what it earned, and the rest later as
 	// points. The card keeps what other purchases earned.
-	a.run("return_sale", "sales", 3, `,"trt_shf_fk":1,"trt_tnd_fk":4,"trt_name":"Too late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.5,"trl_shelf":0.5}]`, 200)
+	a.run("return_sale", "sales", 3, `,"trt_shf_fk":1,"trt_tnd_fk":102,"trt_name":"Too late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.5,"trl_shelf":0.5}]`, 200)
 	a.amounts("/api/sale_returns/1", map[string]float64{"trt_given": 10000, "trt_points": 95})
 	a.run("return_sale", "sales", 3, `,"trt_shf_fk":1,"trt_tnd_fk":1,"trt_name":"Too late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.5,"trl_shelf":0.5}]`, 200)
 	a.amounts("/api/sale_returns/2", map[string]float64{"trt_given": 0, "trt_points": 95, "trt_cash": 100})
 	a.amounts("/api/loyalty_cards/1", map[string]float64{"lyc_points": 304 + 10000 - 190})
-	has(t, a.run("return_sale", "sales", 1, `,"trt_shf_fk":1,"trt_tnd_fk":4,"trt_name":"No card","sale_return_lines":[{"trl_tsn_fk":1,"trl_quantity":1,"trl_shelf":1}]`, 422), "no loyalty card")
+	has(t, a.run("return_sale", "sales", 1, `,"trt_shf_fk":1,"trt_tnd_fk":102,"trt_name":"No card","sale_return_lines":[{"trl_tsn_fk":1,"trl_quantity":1,"trl_shelf":1}]`, 422), "no loyalty card")
 
 	a.token = "priya"
 	a.run("give_points", "loyalty_cards", 2, `,"lym_in":0.5,"lym_note":"Sorry"`, 422)
@@ -72,6 +72,28 @@ func TestLoyalty(t *testing.T) {
 	a.token = "maya"
 	sell("6", hour, cash(200), 200)
 	a.amounts("/api/sales/5", map[string]float64{"tsl_points": 0})
+
+	// A sale that waited while somebody joined earns points after all. One that
+	// waited while the card was stopped neither uses points nor earns any.
+	park := func(customer int, payments string) int {
+		t.Helper()
+		a.do("POST", "/api/sales", fmt.Sprintf(`{"tsl_acc_fk":%d,"tsl_til_fk":1,"sale_lines":[%s],"sale_payments":[%s]}`, customer, hour, payments), 200)
+		return a.last("sales", "tsl")
+	}
+	joins := park(7, cash(200))
+	a.run("join_loyalty", "accounts", 7, `,"lyc_lyp_fk":1`, 200)
+	a.run("pay_sale", "sales", joins, `,"tsl_shf_fk":1`, 200)
+	a.amounts("/api/loyalty_cards/3", map[string]float64{"lyc_points": 200})
+	uses, earns := park(7, points(1)+`,`+cash(199)), park(7, cash(200))
+	a.token = "priya"
+	a.run("stop_loyalty", "loyalty_cards", 3, "", 200)
+	a.token = "maya"
+	has(t, a.run("pay_sale", "sales", uses, `,"tsl_shf_fk":1`, 422), "")
+	a.run("pay_sale", "sales", earns, `,"tsl_shf_fk":1`, 200)
+	has(t, a.run("return_sale", "sales", joins, `,"trt_shf_fk":1,"trt_tnd_fk":102,"trt_name":"Late","sale_return_lines":[{"trl_tsn_fk":`+plainNumber(float64(a.lineOf(joins)))+`,"trl_quantity":1,"trl_shelf":1}]`, 422), "no loyalty card that is in use")
+	a.token = "admin"
+	a.amounts("/api/loyalty_cards/3", map[string]float64{"lyc_points": 0})
+	a.token = "maya"
 
 	// Points are a debt, so the ledger agrees with the cards, also when a
 	// change of the scheme counts for who joins later.
@@ -92,6 +114,9 @@ func TestLoyalty(t *testing.T) {
 		t.Fatal(until)
 	}
 	months = 25
+	// They do not pay any more, also when that work has not run yet.
+	a.token = "maya"
+	has(t, sell("3", hour, points(1)+`,`+cash(199), 422), "fewer points")
 	a.token = "noah"
 	a.run("expire_points", "loyalty_cards", 1, "", 200)
 	a.token = "admin"
@@ -101,5 +126,53 @@ func TestLoyalty(t *testing.T) {
 	}
 	a.placesAgree()
 	a.taxAgrees()
+	a.statementsAgree()
+}
+
+// lineOf is the first line of a sale.
+func (a *suite) lineOf(sale int) int {
+	a.t.Helper()
+	was := a.token
+	a.token = "admin"
+	defer func() { a.token = was }()
+	var all []map[string]any
+	a.read("/api/sale_lines", &all)
+	for _, x := range all {
+		if x["tsn_tsl_fk"] == float64(sale) {
+			return int(x["tsn_id"].(float64))
+		}
+	}
+	a.t.Fatal("no lines")
+	return 0
+}
+
+// Two customers who turn out to be one keep the points of both on one card.
+func TestLoyaltyOfOneCustomerTwice(t *testing.T) {
+	apart(t)
+	a := shop(t)
+	a.token = "admin"
+	made := func(name string) int {
+		a.do("POST", "/api/accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1}`, name), 200)
+		return a.last("accounts", "acc")
+	}
+	one, two := made("Corner Bakery"), made("Corner Bakery Ltd")
+	for i, id := range []int{one, two} {
+		a.run("join_loyalty", "accounts", id, `,"lyc_lyp_fk":1`, 200)
+		a.run("give_points", "loyalty_cards", i+1, fmt.Sprintf(`,"lym_in":%d,"lym_note":"Welcome"`, 100*(i+1)), 200)
+	}
+	owed := a.balance(2360)
+	merge := func(status int) string {
+		return a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"keep":%d,"other":%d,"keep_version":%s,"other_version":%s}`, one, two, a.version("accounts", one, "acc"), a.version("accounts", two, "acc")), status)
+	}
+	a.run("stop_loyalty", "loyalty_cards", 1, "", 200)
+	has(t, merge(422), "status differs")
+	a.run("start_loyalty", "loyalty_cards", 1, "", 200)
+	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=%d&other=%d", one, two)), "loyalty card")
+	merge(200)
+	a.amounts("/api/loyalty_cards/1", map[string]float64{"lyc_points": 200, "lyc_acc_fk": float64(one)})
+	a.do("GET", "/api/loyalty_cards/2", "", 302)
+	if owed != -3 || a.balance(2360) != -2 {
+		t.Fatal(owed, a.balance(2360))
+	}
 	a.statementsAgree()
 }

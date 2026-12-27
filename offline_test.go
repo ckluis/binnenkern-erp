@@ -130,3 +130,34 @@ func TestOfflineTill(t *testing.T) {
 	a.taxAgrees()
 	a.statementsAgree()
 }
+
+// A promotion looks at the whole sale, and the till cannot work it out without
+// a connection. The customer paid the price without it, so that is booked.
+func TestOfflineWithoutPromotion(t *testing.T) {
+	apart(t)
+	a := shop(t)
+	a.token = "maya"
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
+	three := `{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":21,"tsn_quantity":3}]}`
+	a.do("POST", "/api/sales", three, 200)
+	online := a.one("/api/sales/1")["tsl_amount"].(float64)
+	var list map[string]any
+	a.read("/api/offline/till", &list)
+	x := a.away(list, "p", 207.84, 220, [3]float64{21, 3, 0})
+	a.sendsTill(x, "Booked")
+	a.amounts("/api/sales/2", map[string]float64{"tsl_amount": 207.84, "tsl_change": 12.16, "tsl_saved": 0})
+	if online >= 207.84 {
+		t.Fatal("there is no promotion for this any more")
+	}
+	// Two things are odd about another one. Booked by hand it is still what the
+	// customer paid.
+	y := a.away(list, "q", 155.88, 160, [3]float64{21, 3, 25})
+	a.sendsTill(y, "Waiting")
+	a.token = "priya"
+	a.run("book_offline_sale", "offline_sales", 2, "", 200)
+	a.amounts("/api/sales/3", map[string]float64{"tsl_amount": 155.88, "tsl_change": 4.12})
+	a.token = "admin"
+	a.amounts("/api/shifts/1", map[string]float64{"shf_cash": 363.72})
+	a.taxAgrees()
+	a.statementsAgree()
+}

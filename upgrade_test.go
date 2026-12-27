@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
 	"testing"
@@ -33,4 +34,53 @@ func TestUpgrade(t *testing.T) {
 	a = open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file})
 	has(t, a.get("/api/products/8"), `"prd_onhand":15`)
 	a.stockAgrees()
+}
+
+// A shop from before gift cards has ways to pay of its own, and returns whose
+// price is above the one of today. It opens, and keeps both as they were.
+func TestUpgradeOfTheTill(t *testing.T) {
+	apart(t)
+	file := filepath.Join(t.TempDir(), "state.json")
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file}
+	a := open(t, o)
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
+	a.do("POST", "/api/sales?then=pay_sale", `{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":8,"tsn_quantity":1}],"sale_payments":[{"tsp_tnd_fk":2,"tsp_amount":1212.4}]}`, 200)
+	a.do("POST", "/api/actions/return_sale", `{"id":1,"version":`+plainNumber(a.one("/api/sales/1")["tsl_version"])+`,"trt_shf_fk":1,"trt_tnd_fk":2,"trt_name":"Too small","sale_return_lines":[{"trl_tsn_fk":1,"trl_quantity":1,"trl_shelf":1}]}`, 200)
+	a.do("PATCH", "/api/products/8", `{"prd_version":`+plainNumber(a.one("/api/products/8")["prd_version"])+`,"prd_price":900}`, 200)
+
+	raw, e := os.ReadFile(file)
+	if e != nil {
+		t.Fatal(e)
+	}
+	var state map[string]any
+	if e = json.Unmarshal(raw, &state); e != nil {
+		t.Fatal(e)
+	}
+	rows := state["rows"].(map[string]any)
+	forgets := func(route string, keys ...string) {
+		for _, x := range rows[route].([]any) {
+			for _, k := range keys {
+				delete(x.(map[string]any), k)
+			}
+		}
+	}
+	forgets("tenders", "gift", "points", "offline")
+	forgets("sale_returns", "loose", "most", "before", "ask", "ready", "right", "gift", "known", "member", "way_points")
+	forgets("sale_return_lines", "most", "room", "loose", "counter", "sold", "goods")
+	rows["tenders"] = append(rows["tenders"].([]any)[:2], map[string]any{"id": 3, "version": 1, "name": "Gift card", "drawer": false, "lac_fk": 1050, "position": 10, "active": true}, map[string]any{"id": 4, "version": 1, "name": "Voucher", "drawer": false, "lac_fk": 1050, "position": 11, "active": true})
+	if raw, e = json.Marshal(state); e != nil {
+		t.Fatal(e)
+	}
+	o.File = filepath.Join(t.TempDir(), "state.json")
+	if e = os.WriteFile(o.File, raw, 0o600); e != nil {
+		t.Fatal(e)
+	}
+	a = open(t, o)
+	for id, want := range map[string][3]any{"1": {"Cash", false, false}, "3": {"Gift card", false, false}, "4": {"Voucher", false, false}, "101": {"Gift card 2", true, false}, "102": {"Loyalty points", false, true}} {
+		if x := a.one("/api/tenders/" + id); x["tnd_name"] != want[0] || x["tnd_gift"] != want[1] || x["tnd_points"] != want[2] {
+			t.Error(x)
+		}
+	}
+	a.amounts("/api/sale_returns/1", map[string]float64{"trt_loose": 0, "trt_amount": 1212.4})
+	a.amounts("/api/shifts/1", map[string]float64{"shf_loose": 0, "shf_refunds": 1212.4})
 }

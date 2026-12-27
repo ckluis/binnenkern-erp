@@ -13672,6 +13672,15 @@
             "In use"
           ]
         }
+      ],
+      "just_made": [
+        {
+          "Field": "gfc_shift",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
       ]
     },
     "loyalty_programs": {
@@ -13743,17 +13752,17 @@
       ],
       "ready": [
         {
-          "Field": "trt_ready",
-          "Op": "eq",
-          "Values": [
-            "1"
-          ]
-        },
-        {
           "Field": "trt_units",
           "Op": "not",
           "Values": [
             "0"
+          ]
+        },
+        {
+          "Field": "trt_ready",
+          "Op": "eq",
+          "Values": [
+            "1"
           ]
         }
       ],
@@ -13778,8 +13787,28 @@
           "Field": "trt_loose",
           "Op": "eq",
           "Values": [
-            "true"
+            "1"
           ]
+        }
+      ],
+      "unasked": [
+        {
+          "Field": "trt_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "trt_loose",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "trt_usr_allowed_fk",
+          "Op": "missing"
         }
       ]
     },
@@ -28458,6 +28487,11 @@
       "Resource": "sales",
       "Scope": "payable",
       "Refusal": "The payments do not cover the total yet.",
+      "Again": [
+        "tsl_lyc_fk",
+        "tsn_gfc_fk",
+        "tsp_gfc_fk"
+      ],
       "Inputs": [
         "tsl_shf_fk"
       ],
@@ -28523,8 +28557,7 @@
           "trt_earned": "$tsl_points",
           "trt_net_of": "$tsl_subtotal",
           "trt_net_before": "$tsl_back_net",
-          "trt_points_before": "$tsl_points_back",
-          "trt_loose": false
+          "trt_points_before": "$tsl_points_back"
         },
         "Lines": [
           {
@@ -28552,8 +28585,7 @@
               "trl_net_before": "$tsn_back_net",
               "trl_tax_before": "$tsn_back_tax",
               "trl_stocked": "$tsn_stocked",
-              "trl_average": "$tsn_average",
-              "trl_most": "$tsn_price"
+              "trl_average": "$tsn_average"
             }
           }
         ]
@@ -30836,7 +30868,8 @@
       "Set": {
         "gfc_name": "$code",
         "gfc_status": "In use",
-        "gfc_live": 1
+        "gfc_live": 1,
+        "gfc_usr_fk": "$me"
       }
     },
     "cash_gift_card": {
@@ -30969,6 +31002,13 @@
       "Resource": "sale_returns",
       "Scope": "ready",
       "Refusal": "The store manager has to allow this return first.",
+      "Refusals": {
+        "trt_units": "Enter what comes back first."
+      },
+      "Again": [
+        "trt_shf_fk",
+        "trt_gfc_fk"
+      ],
       "Inputs": [
         "trt_shf_fk"
       ],
@@ -34590,7 +34630,8 @@
         },
         "gift_cards": {
           "Field": "gfc_usr_fk",
-          "Reach": "self"
+          "Reach": "self",
+          "Scope": "just_made"
         },
         "gift_moves": {
           "Field": "gft_usr_fk",
@@ -40687,7 +40728,8 @@
               "gfc_months": "$tsn_prd_fk.prd_gift_months",
               "gfc_first": "$tsn_new",
               "gfc_acc_fk": "$tsl_acc_fk",
-              "gfc_tsl_fk": "$tsl_id"
+              "gfc_tsl_fk": "$tsl_id",
+              "gfc_shf_fk": "$tsl_shf_fk"
             }
           }
         },
@@ -40895,7 +40937,8 @@
               "gfc_date": "$new.sale_returns.trt_date",
               "gfc_first": "$new.sale_returns.trt_new",
               "gfc_acc_fk": "$tsl_acc_fk",
-              "gfc_trt_fk": "$new.sale_returns"
+              "gfc_trt_fk": "$new.sale_returns",
+              "gfc_shf_fk": "$new.sale_returns.trt_shf_fk"
             }
           }
         },
@@ -44729,7 +44772,8 @@
               "gfc_date": "$trt_date",
               "gfc_first": "$trt_new",
               "gfc_acc_fk": "$trt_acc_fk",
-              "gfc_trt_fk": "$trt_id"
+              "gfc_trt_fk": "$trt_id",
+              "gfc_shf_fk": "$trt_shf_fk"
             }
           }
         },
@@ -57107,14 +57151,14 @@
         "tnd_position": 2
       },
       {
-        "tnd_id": 3,
+        "tnd_id": 101,
         "tnd_name": "Gift card",
         "tnd_gift": true,
         "tnd_lac_fk": 2350,
         "tnd_position": 3
       },
       {
-        "tnd_id": 4,
+        "tnd_id": 102,
         "tnd_name": "Loyalty points",
         "tnd_points": true,
         "tnd_lac_fk": 2360,
@@ -66058,6 +66102,12 @@
         "recurring_invoices": "",
         "orders": "committed",
         "disposals": "posted"
+      },
+      "Along": {
+        "loyalty_cards": [
+          "lyc_point",
+          "lyc_status"
+        ]
       }
     },
     "contacts": {

@@ -47,14 +47,14 @@ func TestGiftCards(t *testing.T) {
 	a.do("POST", "/api/actions/open_till", `{"id":2,"version":1,"shf_float":150}`, 200)
 	without(t, a.get("/api/gift_cards"), first, "GIFT0001")
 	card := func(number string, amount float64) string {
-		return fmt.Sprintf(`{"tsp_tnd_fk":3,"tsp_card":%q,"tsp_amount":%v}`, number, amount)
+		return fmt.Sprintf(`{"tsp_tnd_fk":101,"tsp_card":%q,"tsp_amount":%v}`, number, amount)
 	}
 	other := func(payments string, want int) string {
 		t.Helper()
 		return a.do("POST", "/api/sales", `{"tsl_til_fk":2,"sale_lines":[{"tsn_prd_fk":3,"tsn_quantity":1}],"sale_payments":[`+payments+`]}`, want)
 	}
 	has(t, other(card("NOTHING", 10), 422), "Scan or type the number of a gift card")
-	has(t, other(`{"tsp_tnd_fk":3,"tsp_amount":10}`, 422), "Scan or type the number of a gift card")
+	has(t, other(`{"tsp_tnd_fk":101,"tsp_amount":10}`, 422), "Scan or type the number of a gift card")
 	has(t, other(card(first, 51), 422), "less than that on this gift card")
 	other(card(first[:4]+" "+first[4:], 40)+`,`+card("gift 0001", 25)+`,{"tsp_tnd_fk":1,"tsp_amount":135}`, 200)
 	// The same card pays elsewhere before this sale is finished.
@@ -72,8 +72,8 @@ func TestGiftCards(t *testing.T) {
 	}
 
 	// Goods come back onto the card they were paid with, and onto a new one.
-	a.run("return_sale", "sales", 2, `,"trt_shf_fk":2,"trt_tnd_fk":3,"trt_card":"GIFT-0001","trt_name":"Too late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.5,"trl_shelf":0.5}]`, 200)
-	a.run("return_sale", "sales", 2, `,"trt_shf_fk":2,"trt_tnd_fk":3,"trt_name":"Never came","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.25,"trl_shelf":0.25}]`, 200)
+	a.run("return_sale", "sales", 2, `,"trt_shf_fk":2,"trt_tnd_fk":101,"trt_card":"GIFT-0001","trt_name":"Too late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.5,"trl_shelf":0.5}]`, 200)
+	a.run("return_sale", "sales", 2, `,"trt_shf_fk":2,"trt_tnd_fk":101,"trt_name":"Never came","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.25,"trl_shelf":0.25}]`, 200)
 	a.token = "priya"
 	a.amounts("/api/gift_cards/2", map[string]float64{"gfc_balance": 100, "gfc_added": 100, "gfc_used": 25})
 	a.amounts("/api/gift_cards/3", map[string]float64{"gfc_balance": 50, "gfc_trt_fk": 2})
@@ -81,18 +81,30 @@ func TestGiftCards(t *testing.T) {
 		t.Fatal(a.balance(2350))
 	}
 
-	// A lost card is blocked, then gets a new number.
+	// A lost card is blocked, then gets a new number. A sale that was parked
+	// with the old one no longer pays with it.
+	a.token = "maya"
+	sell(`{"tsn_prd_fk":3,"tsn_quantity":0.05}`, card(first, 10), 200)
+	sell(`{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":10,"tsn_card":"`+first+`"}`, `{"tsp_tnd_fk":1,"tsp_amount":10}`, 200)
+	a.token = "priya"
 	a.run("block_gift_card", "gift_cards", 1, `,"gfc_note":"Lost"`, 200)
 	a.token = "maya"
 	has(t, sell(`{"tsn_prd_fk":3,"tsn_quantity":1}`, card(first, 5), 422), "unknown or blocked")
+	has(t, a.run("pay_sale", "sales", 4, `,"tsl_shf_fk":1`, 422), "unknown or blocked")
+	has(t, a.run("pay_sale", "sales", 5, `,"tsl_shf_fk":1`, 422), "blocked or past its date")
+	has(t, sell(`{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":10,"tsn_card":"`+first+`"}`, ``, 422), "blocked or past its date")
 	a.token = "priya"
 	a.run("renumber_gift_card", "gift_cards", 1, "", 200)
 	second := a.one("/api/gift_cards/1")["gfc_name"].(string)
 	a.token = "maya"
 	sell(`{"tsn_prd_fk":3,"tsn_quantity":1}`, card(first, 5), 422)
+	has(t, a.run("pay_sale", "sales", 4, `,"tsl_shf_fk":1`, 422), "unknown or blocked")
+	// The new number is for the customer, and not for who sold the card.
+	without(t, a.get("/api/gift_cards"), first, second)
+	a.do("GET", "/api/gift_cards/1", "", 404)
 	// More goes on a card that is in use.
 	sell(`{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":15,"tsn_card":"`+second+`"}`, `{"tsp_tnd_fk":2,"tsp_amount":15}`, 200)
-	pay(4, 1)
+	pay(6, 1)
 	a.token = "priya"
 	a.amounts("/api/gift_cards/1", map[string]float64{"gfc_first": 50, "gfc_added": 15, "gfc_used": 40, "gfc_balance": 25})
 
@@ -118,6 +130,8 @@ func TestGiftCards(t *testing.T) {
 	months = 25
 	a.token = "sam"
 	has(t, other(card("GIFT0001", 10), 422), "past its date")
+	has(t, a.do("POST", "/api/sales", `{"tsl_til_fk":2,"sale_lines":[{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":10,"tsn_card":"GIFT0001"}]}`, 422), "past its date")
+	has(t, a.run("return_sale", "sales", 2, `,"trt_shf_fk":2,"trt_tnd_fk":101,"trt_card":"GIFT-0001","trt_name":"Late","sale_return_lines":[{"trl_tsn_fk":4,"trl_quantity":0.1,"trl_shelf":0.1}]`, 422), "past its date")
 	other(card(a.asAdmin("/api/gift_cards/3")["gfc_name"].(string), 10)+`,{"tsp_tnd_fk":1,"tsp_amount":190}`, 200)
 	a.token = "priya"
 	a.run("take_gift_card", "gift_cards", 2, "", 403)
@@ -132,6 +146,22 @@ func TestGiftCards(t *testing.T) {
 	a.placesAgree()
 	a.taxAgrees()
 	a.statementsAgree()
+}
+
+// Who sold a card reads its number for the receipt, until the session closes.
+func TestGiftCardNumbersAfterTheDay(t *testing.T) {
+	apart(t)
+	a := shop(t)
+	a.token = "maya"
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
+	a.do("POST", "/api/sales?then=pay_sale", `{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":50}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":50}]}`, 200)
+	number := a.one("/api/gift_cards/1")["gfc_name"].(string)
+	has(t, a.get("/print/sales/1"), number)
+	a.do("POST", "/api/actions/close_shift", `{"id":1,"version":`+plainNumber(a.one("/api/shifts/1")["shf_version"])+`,"shf_counted":250,"shf_left":200}`, 200)
+	a.do("GET", "/api/gift_cards/1", "", 404)
+	for _, path := range []string{"/print/sales/1", "/sales/1", "/api/gift_cards", "/api/gift_moves"} {
+		without(t, a.get(path), number)
+	}
 }
 
 // asAdmin reads a record as somebody who sees everything.

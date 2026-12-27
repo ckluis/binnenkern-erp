@@ -19,7 +19,7 @@
  <label>Give it back as<select name="trt_tnd_fk">{{range orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{if not .tnd_points}}<option value="{{tnd_id}}" {{if same .tnd_id $gift}}selected{{end}}>{{if .tnd_gift}}Store credit on a gift card{{else}}{{tnd_name}}{{end}}</option>{{end}}{{end}}</select></label>
  <label class="backcard">Card number<input data-code name="trt_card" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Makes a new one"></label>
  <output hidden data-show="trt_gift"></output><output hidden data-show="trt_ask"></output>
- <p class="backask">{{if gt (record "tills" $shift.shf_til_fk).til_back 0.0}}Store credit up to {{exact "til_back" (record "tills" $shift.shf_til_fk).til_back}} needs no permission.{{end}} The store manager has to allow this one first.</p>
+ <p class="backask">{{if gt (record "tills" $shift.shf_til_fk).til_back 0.0}}Store credit up to {{exact "til_back" (record "tills" $shift.shf_til_fk).til_back}} in one session needs no permission.{{end}} The store manager has to allow this one first.</p>
  <p class="refusal" data-problem role="alert" hidden></p>
  <button class="primary big backgive" name="_then" value="post_return" data-finish data-needs="lines" data-next="/till?return={id}" disabled>Give it back</button>
  <button class="primary big backwait" data-finish data-needs="lines" data-next="/till?return={id}" disabled>Ask the store manager</button>
