@@ -3767,6 +3767,23 @@
         "optional": true
       },
       {
+        "name": "quo_cpn_fk",
+        "label": "Coupon code",
+        "type": "integer",
+        "description": "Code the customer gave for a discount.",
+        "optional": true
+      },
+      {
+        "name": "quo_coupon",
+        "label": "Code",
+        "type": "string",
+        "description": "Code that the discount came from.",
+        "limit": 30,
+        "from": "quo_cpn_fk.cpn_code",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "quo_notes",
         "label": "Notes for the customer",
         "type": "string",
@@ -4778,6 +4795,31 @@
         "fits": "active",
         "from": "sor_acc_fk.acc_prl_own_fk, sor_acc_fk.acc_prl_group_fk",
         "optional": true
+      },
+      {
+        "name": "sor_cpn_fk",
+        "label": "Coupon code",
+        "type": "integer",
+        "description": "Code the customer gave for a discount.",
+        "optional": true
+      },
+      {
+        "name": "sor_coupon",
+        "label": "Code",
+        "type": "string",
+        "description": "Code that the discount came from.",
+        "limit": 30,
+        "from": "sor_cpn_fk.cpn_code",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sor_coded",
+        "label": "Used a code",
+        "type": "number",
+        "description": "1 when a code was used.",
+        "formula": "given(sor_cpn_fk)",
+        "quiet": true
       },
       {
         "name": "sor_subtotal",
@@ -37730,9 +37772,33 @@
         "name": "prm_percent",
         "label": "Discount %",
         "type": "number",
-        "description": "How much less those cost. Enter 100 when they are free.",
+        "description": "How much less those cost. Enter 100 when they are free, or 0 for an amount off.",
         "minimum": 0,
-        "maximum": 100
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "prm_off",
+        "label": "Amount off",
+        "type": "number",
+        "description": "A fixed amount off everything it is about, before tax and in the currency of the books. It is shared by what the lines cost, and comes on top of other discounts.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "prm_extra",
+        "label": "On top of other discounts",
+        "type": "boolean",
+        "description": "Whether the percentage comes on top of price lists and other promotions. Otherwise the better one counts.",
+        "default": false
+      },
+      {
+        "name": "prm_coded",
+        "label": "Only with a code",
+        "type": "boolean",
+        "description": "Whether customers need a coupon code for it.",
+        "default": false
       },
       {
         "name": "prm_prd_get_fk",
@@ -37775,7 +37841,7 @@
         "name": "prm_till",
         "label": "Till",
         "type": "boolean",
-        "description": "Whether it counts at the till.",
+        "description": "Whether it counts at the till. Codes, amounts off and discounts on top of others do not count there yet.",
         "default": true
       },
       {
@@ -37812,6 +37878,109 @@
         "description": "What customers paid less because of it.",
         "unit": "USD",
         "formula": "sum(sol_saved, sold) + sum(tsn_saved, sold)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "coupons",
+    "table": "coupon_cpn",
+    "fields": [
+      {
+        "name": "cpn_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cpn_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cpn_code",
+        "label": "Code",
+        "type": "string",
+        "description": "What customers type, such as WELCOME10. Capital letters, digits and dashes.",
+        "limit": 30,
+        "pattern": "^[A-Z0-9][A-Z0-9\\-]{2,29}$",
+        "unique": true
+      },
+      {
+        "name": "cpn_prm_fk",
+        "label": "Promotion",
+        "type": "integer",
+        "description": "What the code gives. The promotion says that it counts only with a code.",
+        "fits": "coded"
+      },
+      {
+        "name": "cpn_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Whether people can enter it.",
+        "default": true
+      },
+      {
+        "name": "cpn_from",
+        "label": "From",
+        "type": "date",
+        "description": "The first day.",
+        "default": "$today"
+      },
+      {
+        "name": "cpn_until",
+        "label": "Until",
+        "type": "date",
+        "description": "The last day. Leave it empty while there is no end.",
+        "optional": true
+      },
+      {
+        "name": "cpn_most",
+        "label": "Most orders",
+        "type": "number",
+        "description": "How many orders can use it. Leave it empty for no limit.",
+        "minimum": 1,
+        "optional": true
+      },
+      {
+        "name": "cpn_each",
+        "label": "Most orders per customer",
+        "type": "number",
+        "description": "How many orders of one customer can use it. Leave it empty for no limit.",
+        "minimum": 1,
+        "optional": true
+      },
+      {
+        "name": "cpn_acc_only_fk",
+        "label": "Only for",
+        "type": "integer",
+        "description": "The one customer who can use it. Leave it empty for everybody.",
+        "optional": true
+      },
+      {
+        "name": "cpn_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Where you hand it out. Customers do not see this.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "cpn_used",
+        "label": "Orders with it",
+        "type": "number",
+        "description": "Orders that use it and are not cancelled.",
+        "formula": "sum(sor_coded, counted)",
+        "minimum": 0
+      },
+      {
+        "name": "cpn_sold",
+        "label": "Sold with it",
+        "type": "number",
+        "description": "What those orders cost customers, before tax.",
+        "unit": "USD",
+        "formula": "sum(sor_net_home, counted)",
         "minimum": 0
       }
     ]

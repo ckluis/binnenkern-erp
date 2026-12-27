@@ -1,0 +1,1 @@
+{{- if not .cpn_active}}Not in use{{else if and .cpn_until (lt (coalesce .cpn_until "") (today 0))}}Ended {{fullDate .cpn_until}}{{else if gt .cpn_from (today 0)}}Starts {{fullDate .cpn_from}}{{else if and .cpn_most (ge .cpn_used (coalesce .cpn_most 0.0))}}Used up{{else}}Running{{with .cpn_until}} until {{fullDate .}}{{end}}{{end -}}

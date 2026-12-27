@@ -468,6 +468,43 @@ func TestCustomerOrders(t *testing.T) {
 		t.Fatal("something was ordered")
 	}
 
+	// A code makes the order cheaper, and they see the price before they send it.
+	a.token = "admin"
+	deal := a.add("promotions", `{"prm_name":"Welcome","prm_off":30,"prm_amount":200,"prm_coded":true}`)
+	code := a.add("coupons", fmt.Sprintf(`{"cpn_code":"welcome-30","cpn_prm_fk":%d,"cpn_most":1}`, deal))
+	form = check(ann, "go=check&i6=2")
+	has(t, page, "Do you have a code?", "$310.00")
+	without(t, page, "Your code counts", "Welcome")
+	with := func(do, text string) []string {
+		out := append(slices.Clone(form), "code", text)
+		out[1] = do
+		return out
+	}
+	has(t, ann.do("POST", "/portal/orders", 422, with("code", "nothing")...), "We do not know this code", "$310.00", `value="nothing"`)
+	has(t, ann.do("POST", "/portal/orders", 422, with("order", "nothing")...), "We do not know this code")
+	has(t, ann.do("POST", "/portal/orders", 409, with("order", "Welcome-30")...), "the price with your code", "$280.00")
+	page = ann.do("POST", "/portal/orders", 200, append(with("code", " welcome-30 "), "reference", "PO-9")...)
+	has(t, page, "Your code counts", "$280.00", `value="PO-9"`)
+	without(t, page, "$310.00")
+	if a.last("orders", "sor") != order {
+		t.Fatal("asking for a price ordered something")
+	}
+	form = []string{"do", "order"}
+	for _, m := range hidden.FindAllStringSubmatch(page, -1) {
+		form = append(form, m[1], m[2])
+	}
+	ann.do("POST", "/portal/orders", 303, with("order", "welcome-30")...)
+	coded := a.last("orders", "sor")
+	if x := a.row("orders", coded); x["sor_subtotal"] != 280.0 || x["sor_cpn_fk"] != float64(code) || x["sor_coupon"] != "WELCOME-30" {
+		t.Fatal(x)
+	}
+	has(t, ann.do("GET", ann.to, 200), "Your code", "WELCOME-30", "$280.00")
+	form = check(bob, "go=check&i6=2")
+	has(t, bob.do("POST", "/portal/orders", 422, with("code", "welcome-30")...), "has been used as often as it can be")
+	form = check(bob, "go=check&i6=1")
+	a.do("PATCH", fmt.Sprintf("/api/coupons/%d", code), `{"cpn_version":`+a.version("coupons", code, "cpn")+`,"cpn_most":null}`, 200)
+	has(t, bob.do("POST", "/portal/orders", 422, with("code", "welcome-30")...), "does not make your order cheaper")
+
 	// The limit of the customer holds the order, as it does for every other one.
 	a.does("set_limit", "accounts", 1, `"acc_limit":1000`, 200)
 	a.does("book_order", "orders", order, "", 200)

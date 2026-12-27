@@ -859,6 +859,9 @@
     "work_moves": {
       "": "-wmv_id"
     },
+    "coupons": {
+      "": "prm_from"
+    },
     "pay_years": {
       "": "-pye_until"
     },
@@ -1804,6 +1807,15 @@
           "Op": "not",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "counted": [
+        {
+          "Field": "sor_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
           ]
         }
       ]
@@ -11415,6 +11427,15 @@
             "today"
           ]
         }
+      ],
+      "coded": [
+        {
+          "Field": "prm_coded",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
       ]
     },
     "inspection_decisions": {
@@ -12862,6 +12883,49 @@
           "Op": "lt",
           "Values": [
             "0"
+          ]
+        }
+      ]
+    },
+    "coupons": {
+      "running": [
+        {
+          "Field": "cpn_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "cpn_from",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "cpn_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "cpn_from",
+          "Op": "gt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "ended": [
+        {
+          "Field": "cpn_until",
+          "Op": "lt",
+          "Values": [
+            "today"
           ]
         }
       ]
@@ -30313,6 +30377,9 @@
         "dealings": [
           "dea_content",
           "dea_lines"
+        ],
+        "orders": [
+          "sor_cpn_fk"
         ]
       },
       "Notes": [
@@ -30426,6 +30493,7 @@
         "sales",
         "sale_returns",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "customer_groups",
@@ -30677,6 +30745,7 @@
         "tenders",
         "product_groups",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "customer_groups",
@@ -30729,6 +30798,7 @@
         "tills",
         "product_groups",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "customer_groups",
@@ -30765,6 +30835,7 @@
         "tills",
         "product_groups",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "customer_groups",
@@ -31029,6 +31100,7 @@
         "inspections",
         "check_plans",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "customer_groups",
@@ -31133,6 +31205,7 @@
         "recall_notices",
         "scan",
         "promotions",
+        "coupons",
         "price_lists",
         "customer_groups",
         "sales_figures",
@@ -31165,7 +31238,8 @@
         "articles",
         "article_topics",
         "campaigns",
-        "campaign_members"
+        "campaign_members",
+        "coupons"
       ],
       "Edit": [
         "quotes",
@@ -31179,7 +31253,8 @@
         "articles",
         "article_topics",
         "campaigns",
-        "campaign_members"
+        "campaign_members",
+        "coupons"
       ],
       "Email": [
         "quotes",
@@ -31596,6 +31671,9 @@
           "acc_used",
           "acc_excess",
           "acc_held"
+        ],
+        "orders": [
+          "sor_cpn_fk"
         ]
       },
       "Notes": [
@@ -31751,6 +31829,9 @@
         "families": [
           "fam_cost",
           "fam_sup_fk"
+        ],
+        "orders": [
+          "sor_cpn_fk"
         ]
       },
       "Actions": [
@@ -31934,7 +32015,8 @@
           "sor_currency",
           "sor_rte_fk",
           "sor_worth",
-          "sor_open_home"
+          "sor_open_home",
+          "sor_cpn_fk"
         ],
         "order_lines": [
           "sol_price",
@@ -32547,7 +32629,8 @@
           "sor_currency",
           "sor_rte_fk",
           "sor_worth",
-          "sor_open_home"
+          "sor_open_home",
+          "sor_cpn_fk"
         ],
         "order_lines": [
           "sol_price",
@@ -33376,6 +33459,7 @@
         "counts",
         "suppliers",
         "promotions",
+        "coupons",
         "price_lists",
         "prices"
       ],
@@ -33462,6 +33546,7 @@
         "email",
         "email_templates",
         "promotions",
+        "coupons",
         "price_lists",
         "prices",
         "import",
@@ -33479,7 +33564,8 @@
         "packings",
         "transfers",
         "email_templates",
-        "promotions"
+        "promotions",
+        "coupons"
       ],
       "Edit": [
         "sales",
@@ -33491,7 +33577,8 @@
         "packings",
         "transfers",
         "email_templates",
-        "promotions"
+        "promotions",
+        "coupons"
       ],
       "Email": [
         "sales"
@@ -34831,7 +34918,8 @@
               "sor_ter_fk": "$quo_ter_fk",
               "sor_txc_fk": "$quo_txc_fk",
               "sor_prl_fk": "$quo_prl_fk",
-              "sor_reference": "$quo_reference"
+              "sor_reference": "$quo_reference",
+              "sor_cpn_fk": "$quo_cpn_fk"
             },
             "Lines": [
               {
@@ -45579,6 +45667,7 @@
         "sor_reference",
         "sor_ter_fk",
         "sor_prl_fk",
+        "sor_cpn_fk",
         "sor_address"
       ],
       "Totals": [
@@ -46254,6 +46343,7 @@
         "quo_until",
         "quo_ter_fk",
         "quo_prl_fk",
+        "quo_cpn_fk",
         "quo_address",
         "quo_notes"
       ],
@@ -49983,6 +50073,7 @@
         "prm_buy",
         "prm_get",
         "prm_percent",
+        "prm_off",
         "prm_sold",
         "prm_active"
       ],
@@ -49996,6 +50087,9 @@
         "prm_buy",
         "prm_get",
         "prm_percent",
+        "prm_off",
+        "prm_extra",
+        "prm_coded",
         "prm_prd_get_fk",
         "prm_amount",
         "prm_cgr_fk",
@@ -50610,6 +50704,35 @@
         "rst_change"
       ],
       "Party": "rst_acc_fk"
+    },
+    "coupons": {
+      "Title": "cpn_code",
+      "List": [
+        "cpn_code",
+        "cpn_prm_fk",
+        "cpn_from",
+        "cpn_until",
+        "cpn_most",
+        "cpn_used",
+        "cpn_sold",
+        "cpn_active"
+      ],
+      "Columns": [
+        "cpn_code",
+        "cpn_prm_fk",
+        "cpn_from",
+        "cpn_until",
+        "cpn_most",
+        "cpn_each",
+        "cpn_acc_only_fk",
+        "cpn_active",
+        "cpn_note"
+      ],
+      "Views": [
+        "running",
+        "planned",
+        "ended"
+      ]
     },
     "pay_years": {
       "Title": "pye_name",
@@ -59628,7 +59751,8 @@
           "quo_ter_fk",
           "quo_reference",
           "quo_address",
-          "quo_notes"
+          "quo_notes",
+          "quo_coupon"
         ],
         "Names": {
           "quo_date": "Date",
@@ -59637,7 +59761,8 @@
           "quo_reference": "Your reference",
           "quo_tax": "Tax",
           "qul_name": "Item",
-          "qul_unit": "Unit"
+          "qul_unit": "Unit",
+          "quo_coupon": "Your code"
         },
         "State": "quo_status",
         "States": {
@@ -59751,7 +59876,8 @@
           "sor_reference",
           "sor_ter_fk",
           "sor_address",
-          "sor_wish"
+          "sor_wish",
+          "sor_coupon"
         ],
         "Names": {
           "sor_booked": "Ordered",
@@ -59763,7 +59889,8 @@
           "sol_delivered": "Delivered",
           "sor_wish": "Your message",
           "sol_quantity": "Quantity",
-          "prd_code": "Code"
+          "prd_code": "Code",
+          "sor_coupon": "Your code"
         },
         "State": "sor_status",
         "States": {
@@ -59881,7 +60008,8 @@
             "sol_amount"
           ],
           "Offers": "prm_name",
-          "Again": "Order again"
+          "Again": "Order again",
+          "Codes": true
         }
       },
       {
@@ -63378,6 +63506,20 @@
     "Get": "prm_get",
     "Percent": "prm_percent",
     "Amount": "prm_amount",
+    "Off": "prm_off",
+    "Extra": "prm_extra",
+    "Coded": "prm_coded",
+    "Coupons": {
+      "Resource": "coupons",
+      "Code": "cpn_code",
+      "Promotion": "cpn_prm_fk",
+      "Active": "cpn_active",
+      "From": "cpn_from",
+      "Until": "cpn_until",
+      "Most": "cpn_most",
+      "Each": "cpn_each",
+      "Customer": "cpn_acc_only_fk"
+    },
     "Lines": {
       "quote_lines": {
         "Link": "qul_prm_fk",
@@ -63399,7 +63541,9 @@
           "prm_cgr_fk": "quo_acc_fk.acc_cgr_fk"
         },
         "Worth": "qul_worth",
-        "Where": "prm_sales"
+        "Where": "prm_sales",
+        "Coupon": "quo_cpn_fk",
+        "Party": "quo_acc_fk"
       },
       "order_lines": {
         "Link": "sol_prm_fk",
@@ -63424,7 +63568,10 @@
         "Where": "prm_sales",
         "Instead": {
           "sor_con_ordered_fk": "prm_portal"
-        }
+        },
+        "Coupon": "sor_cpn_fk",
+        "Party": "sor_acc_fk",
+        "Counts": "counted"
       },
       "sale_lines": {
         "Link": "tsn_prm_fk",

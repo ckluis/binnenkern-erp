@@ -1545,6 +1545,7 @@ role finance opens clockings
 role finance opens companies
 role finance opens company
 role finance opens conversations
+role finance opens coupons
 role finance opens courses
 role finance opens create
 role finance opens credits
@@ -1948,6 +1949,9 @@ role finance reads packings
 role finance reads promotions
 role finance creates promotions
 role finance changes promotions
+role finance reads coupons
+role finance creates coupons
+role finance changes coupons
 role finance reads price_lists
 role finance creates price_lists
 role finance changes price_lists
@@ -2392,6 +2396,7 @@ role fulfillment reads levels
 role fulfillment creates levels
 role fulfillment changes levels
 role fulfillment reads orders
+role fulfillment never sees sor_cpn_fk
 role fulfillment creates orders
 role fulfillment changes orders
 role fulfillment writes notes on orders
@@ -4351,6 +4356,7 @@ role production never sees sor_reference
 role production never sees sor_address
 role production never sees sor_ter_fk
 role production never sees sor_txc_fk
+role production never sees sor_cpn_fk
 role production never sees sor_subtotal
 role production never sees sor_tax
 role production never sees sor_amount
@@ -4912,6 +4918,7 @@ role project_manager never sees prd_asc_fk
 role project_manager reads suppliers
 role project_manager reads company
 role project_manager reads orders
+role project_manager never sees sor_cpn_fk
 role project_manager reads order_lines with orders
 role project_manager reads deliveries
 role project_manager reads delivery_lines with deliveries
@@ -5365,6 +5372,7 @@ role quality never sees sor_reference
 role quality never sees sor_address
 role quality never sees sor_ter_fk
 role quality never sees sor_txc_fk
+role quality never sees sor_cpn_fk
 role quality never sees sor_subtotal
 role quality never sees sor_tax
 role quality never sees sor_amount
@@ -6194,6 +6202,7 @@ role sales opens clock
 role sales opens clockings
 role sales opens contacts
 role sales opens conversations
+role sales opens coupons
 role sales opens courses
 role sales opens create
 role sales opens customer_groups
@@ -6506,6 +6515,9 @@ role sales reads option_values with options
 role sales reads families
 role sales reads packings
 role sales reads promotions
+role sales reads coupons
+role sales creates coupons
+role sales changes coupons
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
@@ -6748,6 +6760,7 @@ role store_manager opens channels
 role store_manager opens clock
 role store_manager opens clockings
 role store_manager opens conversations
+role store_manager opens coupons
 role store_manager opens courses
 role store_manager opens create
 role store_manager opens cycles
@@ -6970,6 +6983,9 @@ role store_manager changes packings
 role store_manager reads promotions
 role store_manager creates promotions
 role store_manager changes promotions
+role store_manager reads coupons
+role store_manager creates coupons
+role store_manager changes coupons
 role store_manager reads price_lists
 role store_manager reads prices
 role store_manager reads tenders
@@ -7586,6 +7602,7 @@ role support never sees sup_reclaim
 role support never sees sup_low
 role support reads company
 role support reads orders
+role support never sees sor_cpn_fk
 role support reads order_lines with orders
 role support reads deliveries
 role support never sees dlv_cost
@@ -10341,6 +10358,7 @@ portal names terms
 portal shows quotes by quo_acc_fk in sent_out [{"Field":"quo_status","Op":"not","Values":["Draft"]}]
 portal shows quo_address
 portal shows quo_amount
+portal shows quo_coupon
 portal shows quo_date
 portal shows quo_notes
 portal shows quo_reference
@@ -10363,6 +10381,7 @@ portal shows orders by sor_acc_fk in placed [{"Field":"sor_status","Op":"eq","Va
 portal shows sor_address
 portal shows sor_amount
 portal shows sor_booked
+portal shows sor_coupon
 portal shows sor_due
 portal shows sor_reference
 portal shows sor_subtotal
