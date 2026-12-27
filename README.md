@@ -133,6 +133,9 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Assets:** keep a register of what the company owns, with its place, who has it, serial number, warranty and files. A bill or a goods receipt drafts the asset, or enter one that you already use. Depreciation follows a straight line, a declining balance or your own amounts, and each asset shows its whole plan.
 - **Depreciation and value:** each month is booked on its last day with its journal entry, and part of a month counts by its days. Change the value or the time it lasts, split off one laptop out of four, or sell or scrap it. You see the gain or loss before you confirm.
 - **Asset register:** cost, depreciation and value at the end of any month, quarter or year, per asset or per category, checked against the ledger.
+- **Depreciation for tax:** give an asset, or a whole category, a second plan with its own method and period. The register shows both values and the difference, and the ledger only follows the plan of the books.
+- **Count of assets:** put everything in use on a list, walk past it with a phone and scan the labels, with several people at once. The register takes over what was found elsewhere, and what nobody found stays on a list.
+- **Back to the supplier:** return an asset, and the bill goes down or a refund waits. It can be taken back as well.
 - **Who has what:** hand an asset to a colleague or move it to another place. The history stays, and you can print a receipt to sign and a label to scan.
 - **Repairs and maintenance:** report a fault, take the job, use parts from stock and note the bill. The cost is an expense or adds to the value. A maintenance plan opens the next job on its day.
 - **Costs over months:** spread a yearly insurance bill or a prepaid subscription over the months it covers. Each month gets its part in the profit and loss statement.
@@ -150,6 +153,8 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Extra pay:** write your own rules for nights, weekends, public holidays, long days and overtime. They look at the hours on the clock, and an approved week goes to the payslip with them. Overtime next to a monthly salary is paid as well. Try a rule first, and see on each payslip where the extra comes from. The rules in the example company are examples, not law.
 - **Expenses:** claim costs with receipts, or a distance by own car. The manager approves, finance books and pays. An advance covers a claim, and what is left comes back.
 - **Payroll:** a salary or a pay per hour from a day, a pay run per month, and payslips to print or email. People who are paid by the hour get their approved weeks, each of them once. You write the rules for deductions and employer costs yourself and try them first. Finance gets the totals and the journal entry, but no names.
+- **Correct pay:** work a payslip out again after it was paid, with the rules of that month. Only the difference is booked and paid, and what was paid too much comes off the next payslips.
+- **Yearly statement of pay:** one per employee, added up from the payslips that were paid in the year. Everyone opens and prints only their own.
 - **Till:** open a till with its change money, then scan, type or touch products on a desktop, a tablet or a phone. The total is always in view. Give a discount within the limit of the till, take cash and card for the same sale, and see the change. Park a sale and go on with the next one. A serial number sells exactly that unit. A product with a serial number asks for it before the payment opens.
 - **Receipts and returns:** print a receipt on a roll of 80 or 58 mm, or email it. Scan it when goods come back, choose what can be sold again and give the money back the way it was paid.
 - **Closing the till:** put cash in, bring it to the safe or pay a small purchase, each with its journal entry. Count the drawer at the end, by notes and coins if you like, and see the difference. *Till figures* compares tills, cashiers, ways to pay and products for a day or a month.
@@ -203,14 +208,14 @@ Set `BINNENKERN_IDENTITIES` to its absolute path and start the app. The browser 
 The main gaps:
 
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
-- Counting all assets in one go, sending an asset in use back to its supplier, and a second depreciation plan for tax.
+- Sending an asset back for another amount than you paid, or one that was split, changed in value or bought long ago without a bill. Sell or scrap those.
 - Undoing a payment.
 - A discount for paying early on each instalment. It is for the whole invoice or bill.
 - Coupons with a code.
 - Asking customers how satisfied they are, and a return or credit note straight from a warranty issue.
 - An agreement that charges for what was used, or raises its price each year.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
-- Correcting a pay run after the wages are paid, and a yearly statement per employee.
+- Official forms for the tax office, such as a yearly statement in the form your country asks for.
 - A till that works without a connection. An unfinished sale stays on the device, but it needs the server to be paid. A card terminal and a cash drawer are not connected either: you type what the terminal took.
 - Sales on account, gift cards and loyalty points at the till, a return without a receipt, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bank feeds. You import a file from your bank.

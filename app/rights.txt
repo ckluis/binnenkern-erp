@@ -704,6 +704,7 @@ role buyer runs reopen_talk only as its apr_usr_fk
 role buyer runs reopen_task
 role buyer runs replan_work
 role buyer runs report_job
+role buyer runs return_asset
 role buyer runs return_claim
 role buyer runs return_hours
 role buyer runs return_materials
@@ -1512,6 +1513,7 @@ role finance opens appraisals
 role finance opens approval_limits
 role finance opens articles
 role finance opens asset_categories
+role finance opens asset_counts
 role finance opens asset_jobs
 role finance opens asset_moves
 role finance opens asset_plans
@@ -1848,7 +1850,12 @@ role finance creates assets
 role finance changes assets
 role finance reads asset_entries
 role finance reads asset_parts
+role finance reads asset_tax_parts
 role finance reads asset_moves
+role finance reads asset_counts
+role finance creates asset_counts
+role finance changes asset_counts
+role finance reads asset_count_items
 role finance reads asset_changes
 role finance reads disposals
 role finance reads asset_plans
@@ -2041,8 +2048,10 @@ role finance runs book_claim
 role finance runs book_deferral
 role finance runs book_depreciation
 role finance runs book_line
+role finance runs book_tax_depreciation
 role finance runs cancel_appraisal
 role finance runs cancel_appraisal only as its apr_usr_fk
+role finance runs cancel_asset_count
 role finance runs cancel_bill
 role finance runs cancel_claim
 role finance runs cancel_interview
@@ -2097,6 +2106,7 @@ role finance runs enter_bill
 role finance runs fail_training
 role finance runs fail_training only as its tpe_usr_lead_fk
 role finance runs file_return
+role finance runs finish_asset_count
 role finance runs finish_interview
 role finance runs finish_interview only as its itv_usr_fk
 role finance runs finish_job
@@ -2107,6 +2117,8 @@ role finance runs finish_talk only as its apr_usr_fk
 role finance runs finish_task
 role finance runs finish_view
 role finance runs finish_view only as its avw_usr_fk
+role finance runs found_asset
+role finance runs found_elsewhere
 role finance runs freight_bill
 role finance runs give_discount
 role finance runs hand_in_claim
@@ -2122,6 +2134,7 @@ role finance runs later_work
 role finance runs later_work only as a member
 role finance runs leave_charge
 role finance runs let_end
+role finance runs lost_asset
 role finance runs make_bill
 role finance runs make_invoice
 role finance runs mark_reminder_sent
@@ -2149,6 +2162,7 @@ role finance runs publish_shift only as its wsh_usr_lead_fk
 role finance runs raise_prices
 role finance runs reach_goal
 role finance runs receive_line
+role finance runs recount_asset
 role finance runs recur_bill
 role finance runs recur_invoice
 role finance runs redo_result
@@ -2180,6 +2194,7 @@ role finance runs report_job
 role finance runs resume_bills
 role finance runs resume_invoices
 role finance runs return_advance
+role finance runs return_asset
 role finance runs return_claim
 role finance runs return_hours
 role finance runs revalue
@@ -2204,6 +2219,7 @@ role finance runs spread_bill
 role finance runs spread_invoice
 role finance runs start_appraisal
 role finance runs start_asset
+role finance runs start_asset_count
 role finance runs start_budget
 role finance runs start_order_project
 role finance runs subscribe
@@ -2259,6 +2275,7 @@ role fulfillment opens applicants
 role fulfillment opens appraisal_views
 role fulfillment opens appraisals
 role fulfillment opens articles
+role fulfillment opens asset_counts
 role fulfillment opens asset_jobs
 role fulfillment opens asset_moves
 role fulfillment opens asset_plans
@@ -2477,6 +2494,10 @@ role fulfillment never sees asc_lac_cost_fk
 role fulfillment never sees asc_lac_worn_fk
 role fulfillment never sees asc_lac_expense_fk
 role fulfillment never sees asc_rate
+role fulfillment never sees asc_tax_method
+role fulfillment never sees asc_tax_months
+role fulfillment never sees asc_tax_every
+role fulfillment never sees asc_tax_rate
 role fulfillment never sees asc_value
 role fulfillment reads locations
 role fulfillment reads assets
@@ -2485,6 +2506,13 @@ role fulfillment never sees ast_price
 role fulfillment never sees ast_rate
 role fulfillment never sees ast_rest
 role fulfillment never sees ast_worn
+role fulfillment never sees ast_tax_method
+role fulfillment never sees ast_tax_months
+role fulfillment never sees ast_tax_every
+role fulfillment never sees ast_tax_rate
+role fulfillment never sees ast_tax_rest
+role fulfillment never sees ast_tax_start
+role fulfillment never sees ast_tax_through
 role fulfillment never sees ast_lac_from_fk
 role fulfillment never sees ast_lac_fk
 role fulfillment never sees ast_lac_worn_fk
@@ -2492,19 +2520,36 @@ role fulfillment never sees ast_lac_expense_fk
 role fulfillment never sees ast_before_cost
 role fulfillment never sees ast_before_worn
 role fulfillment never sees ast_before_rest
+role fulfillment never sees ast_before_tax
+role fulfillment never sees ast_before_tax_rest
 role fulfillment never sees ast_part_cost
 role fulfillment never sees ast_part_worn
 role fulfillment never sees ast_part_rest
 role fulfillment never sees ast_kept_rest
+role fulfillment never sees ast_part_tax
+role fulfillment never sees ast_part_tax_rest
+role fulfillment never sees ast_kept_tax_rest
 role fulfillment never sees ast_cost
 role fulfillment never sees ast_depreciated
 role fulfillment never sees ast_value
+role fulfillment never sees ast_apart
+role fulfillment never sees ast_tax_worn
+role fulfillment never sees ast_tax_value
+role fulfillment never sees ast_tax_basis
+role fulfillment never sees ast_tax_gap
 role fulfillment never sees ast_opening
 role fulfillment never sees ast_basis
 role fulfillment never sees ast_part
+role fulfillment never sees ast_tax_next
+role fulfillment never sees ast_tax_part
+role fulfillment never sees ast_tax_end
 role fulfillment never sees ast_waiting
 role fulfillment never sees ast_upkeep
 role fulfillment reads asset_moves
+role fulfillment reads asset_counts
+role fulfillment creates asset_counts
+role fulfillment changes asset_counts
+role fulfillment reads asset_count_items
 role fulfillment reads asset_plans
 role fulfillment reads asset_jobs
 role fulfillment never sees job_bil_fk
@@ -2650,6 +2695,7 @@ role fulfillment runs block_lot
 role fulfillment runs book_order
 role fulfillment runs cancel_appraisal
 role fulfillment runs cancel_appraisal only as its apr_usr_fk
+role fulfillment runs cancel_asset_count
 role fulfillment runs cancel_claim
 role fulfillment runs cancel_interview
 role fulfillment runs cancel_interview only as its itv_usr_fk
@@ -2692,6 +2738,7 @@ role fulfillment runs expire_lot
 role fulfillment runs fail_training
 role fulfillment runs fail_training only as its tpe_usr_lead_fk
 role fulfillment runs fill_warehouse
+role fulfillment runs finish_asset_count
 role fulfillment runs finish_interview
 role fulfillment runs finish_interview only as its itv_usr_fk
 role fulfillment runs finish_pick
@@ -2702,6 +2749,8 @@ role fulfillment runs finish_talk only as its apr_usr_fk
 role fulfillment runs finish_task
 role fulfillment runs finish_view
 role fulfillment runs finish_view only as its avw_usr_fk
+role fulfillment runs found_asset
+role fulfillment runs found_elsewhere
 role fulfillment runs hand_in_claim
 role fulfillment runs hand_in_hours
 role fulfillment runs inspect_order
@@ -2714,6 +2763,7 @@ role fulfillment runs issue_materials
 role fulfillment runs later_work
 role fulfillment runs later_work only as a member
 role fulfillment runs lose_transfer
+role fulfillment runs lost_asset
 role fulfillment runs make_order
 role fulfillment runs miss_training
 role fulfillment runs miss_training only as its tpe_usr_lead_fk
@@ -2734,6 +2784,7 @@ role fulfillment runs reach_goal
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
+role fulfillment runs recount_asset
 role fulfillment runs redo_result
 role fulfillment runs redo_result only as its tpe_usr_lead_fk
 role fulfillment runs refuse_swap
@@ -2752,6 +2803,7 @@ role fulfillment runs reopen_task
 role fulfillment runs repeat_pick
 role fulfillment runs report_job
 role fulfillment runs reserve_order
+role fulfillment runs return_asset
 role fulfillment runs return_claim
 role fulfillment runs return_hours
 role fulfillment runs return_receipt
@@ -2765,6 +2817,7 @@ role fulfillment runs sign_up
 role fulfillment runs skip_task
 role fulfillment runs split_order
 role fulfillment runs start_appraisal
+role fulfillment runs start_asset_count
 role fulfillment runs start_pick
 role fulfillment runs take_dealing
 role fulfillment runs take_shift
@@ -3373,6 +3426,10 @@ role operator never sees asc_lac_cost_fk
 role operator never sees asc_lac_worn_fk
 role operator never sees asc_lac_expense_fk
 role operator never sees asc_rate
+role operator never sees asc_tax_method
+role operator never sees asc_tax_months
+role operator never sees asc_tax_every
+role operator never sees asc_tax_rate
 role operator never sees asc_value
 role operator reads locations
 role operator reads assets
@@ -3384,6 +3441,13 @@ role operator never sees ast_price
 role operator never sees ast_rate
 role operator never sees ast_rest
 role operator never sees ast_worn
+role operator never sees ast_tax_method
+role operator never sees ast_tax_months
+role operator never sees ast_tax_every
+role operator never sees ast_tax_rate
+role operator never sees ast_tax_rest
+role operator never sees ast_tax_start
+role operator never sees ast_tax_through
 role operator never sees ast_lac_from_fk
 role operator never sees ast_lac_fk
 role operator never sees ast_lac_worn_fk
@@ -3391,16 +3455,29 @@ role operator never sees ast_lac_expense_fk
 role operator never sees ast_before_cost
 role operator never sees ast_before_worn
 role operator never sees ast_before_rest
+role operator never sees ast_before_tax
+role operator never sees ast_before_tax_rest
 role operator never sees ast_part_cost
 role operator never sees ast_part_worn
 role operator never sees ast_part_rest
 role operator never sees ast_kept_rest
+role operator never sees ast_part_tax
+role operator never sees ast_part_tax_rest
+role operator never sees ast_kept_tax_rest
 role operator never sees ast_cost
 role operator never sees ast_depreciated
 role operator never sees ast_value
+role operator never sees ast_apart
+role operator never sees ast_tax_worn
+role operator never sees ast_tax_value
+role operator never sees ast_tax_basis
+role operator never sees ast_tax_gap
 role operator never sees ast_opening
 role operator never sees ast_basis
 role operator never sees ast_part
+role operator never sees ast_tax_next
+role operator never sees ast_tax_part
+role operator never sees ast_tax_end
 role operator never sees ast_waiting
 role operator never sees ast_upkeep
 role operator reads asset_plans
@@ -3788,6 +3865,10 @@ role people never sees asc_lac_cost_fk
 role people never sees asc_lac_worn_fk
 role people never sees asc_lac_expense_fk
 role people never sees asc_rate
+role people never sees asc_tax_method
+role people never sees asc_tax_months
+role people never sees asc_tax_every
+role people never sees asc_tax_rate
 role people never sees asc_value
 role people reads locations
 role people reads assets
@@ -3799,6 +3880,13 @@ role people never sees ast_price
 role people never sees ast_rate
 role people never sees ast_rest
 role people never sees ast_worn
+role people never sees ast_tax_method
+role people never sees ast_tax_months
+role people never sees ast_tax_every
+role people never sees ast_tax_rate
+role people never sees ast_tax_rest
+role people never sees ast_tax_start
+role people never sees ast_tax_through
 role people never sees ast_lac_from_fk
 role people never sees ast_lac_fk
 role people never sees ast_lac_worn_fk
@@ -3806,16 +3894,29 @@ role people never sees ast_lac_expense_fk
 role people never sees ast_before_cost
 role people never sees ast_before_worn
 role people never sees ast_before_rest
+role people never sees ast_before_tax
+role people never sees ast_before_tax_rest
 role people never sees ast_part_cost
 role people never sees ast_part_worn
 role people never sees ast_part_rest
 role people never sees ast_kept_rest
+role people never sees ast_part_tax
+role people never sees ast_part_tax_rest
+role people never sees ast_kept_tax_rest
 role people never sees ast_cost
 role people never sees ast_depreciated
 role people never sees ast_value
+role people never sees ast_apart
+role people never sees ast_tax_worn
+role people never sees ast_tax_value
+role people never sees ast_tax_basis
+role people never sees ast_tax_gap
 role people never sees ast_opening
 role people never sees ast_basis
 role people never sees ast_part
+role people never sees ast_tax_next
+role people never sees ast_tax_part
+role people never sees ast_tax_end
 role people never sees ast_waiting
 role people never sees ast_upkeep
 role people reads asset_moves
@@ -4114,6 +4215,7 @@ role production opens applicants
 role production opens appraisal_views
 role production opens appraisals
 role production opens articles
+role production opens asset_counts
 role production opens asset_jobs
 role production opens asset_moves
 role production opens asset_plans
@@ -4358,6 +4460,10 @@ role production never sees asc_lac_cost_fk
 role production never sees asc_lac_worn_fk
 role production never sees asc_lac_expense_fk
 role production never sees asc_rate
+role production never sees asc_tax_method
+role production never sees asc_tax_months
+role production never sees asc_tax_every
+role production never sees asc_tax_rate
 role production never sees asc_value
 role production reads locations
 role production creates locations
@@ -4368,6 +4474,13 @@ role production never sees ast_price
 role production never sees ast_rate
 role production never sees ast_rest
 role production never sees ast_worn
+role production never sees ast_tax_method
+role production never sees ast_tax_months
+role production never sees ast_tax_every
+role production never sees ast_tax_rate
+role production never sees ast_tax_rest
+role production never sees ast_tax_start
+role production never sees ast_tax_through
 role production never sees ast_lac_from_fk
 role production never sees ast_lac_fk
 role production never sees ast_lac_worn_fk
@@ -4375,18 +4488,35 @@ role production never sees ast_lac_expense_fk
 role production never sees ast_before_cost
 role production never sees ast_before_worn
 role production never sees ast_before_rest
+role production never sees ast_before_tax
+role production never sees ast_before_tax_rest
 role production never sees ast_part_cost
 role production never sees ast_part_worn
 role production never sees ast_part_rest
 role production never sees ast_kept_rest
+role production never sees ast_part_tax
+role production never sees ast_part_tax_rest
+role production never sees ast_kept_tax_rest
 role production never sees ast_cost
 role production never sees ast_depreciated
 role production never sees ast_value
+role production never sees ast_apart
+role production never sees ast_tax_worn
+role production never sees ast_tax_value
+role production never sees ast_tax_basis
+role production never sees ast_tax_gap
 role production never sees ast_opening
 role production never sees ast_basis
 role production never sees ast_part
+role production never sees ast_tax_next
+role production never sees ast_tax_part
+role production never sees ast_tax_end
 role production never sees ast_waiting
 role production reads asset_moves
+role production reads asset_counts
+role production creates asset_counts
+role production changes asset_counts
+role production reads asset_count_items
 role production reads asset_plans
 role production creates asset_plans
 role production changes asset_plans
@@ -4529,6 +4659,7 @@ role production runs approve_swap only as its sws_usr_lead_fk
 role production runs block_lot
 role production runs cancel_appraisal
 role production runs cancel_appraisal only as its apr_usr_fk
+role production runs cancel_asset_count
 role production runs cancel_claim
 role production runs cancel_interview
 role production runs cancel_interview only as its itv_usr_fk
@@ -4569,6 +4700,7 @@ role production runs end_cycle only as a member
 role production runs expire_lot
 role production runs fail_training
 role production runs fail_training only as its tpe_usr_lead_fk
+role production runs finish_asset_count
 role production runs finish_interview
 role production runs finish_interview only as its itv_usr_fk
 role production runs finish_job
@@ -4580,6 +4712,8 @@ role production runs finish_task
 role production runs finish_view
 role production runs finish_view only as its avw_usr_fk
 role production runs finish_work
+role production runs found_asset
+role production runs found_elsewhere
 role production runs hand_in_claim
 role production runs hand_in_hours
 role production runs invite_again
@@ -4591,6 +4725,7 @@ role production runs issue_materials
 role production runs later_work
 role production runs later_work only as a member
 role production runs log_work
+role production runs lost_asset
 role production runs make_order
 role production runs make_product
 role production runs miss_training
@@ -4607,6 +4742,7 @@ role production runs plan_interview
 role production runs publish_shift
 role production runs publish_shift only as its wsh_usr_lead_fk
 role production runs reach_goal
+role production runs recount_asset
 role production runs redo_result
 role production runs redo_result only as its tpe_usr_lead_fk
 role production runs refuse_swap
@@ -4639,6 +4775,7 @@ role production runs shortlist_applicant
 role production runs sign_up
 role production runs skip_task
 role production runs start_appraisal
+role production runs start_asset_count
 role production runs start_work
 role production runs stop_work
 role production runs take_apart
@@ -8313,6 +8450,8 @@ action book_depreciation needs asp_first eq true
 action book_depreciation needs asp_state eq In use
 action book_line needs bkl_status to be "Open"
 action book_order needs sor_status to be "Draft"
+action book_tax_depreciation needs atx_first eq true
+action book_tax_depreciation needs atx_state eq In use
 action buy_planned can go without pur_whs_fk
 action buy_planned can go without pur_due
 action buy_planned chooses pur_whs_fk from {"Scope":"places","First":true}
@@ -8321,6 +8460,7 @@ action call_forecast needs qta_usr_fk present
 action call_forecast can go without qta_call
 action call_forecast can go without qta_note
 action cancel_appraisal needs apr_status eq Preparing To confirm
+action cancel_asset_count needs aco_status eq Draft Counting
 action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
 action cancel_interview needs itv_status eq Planned
@@ -8483,6 +8623,8 @@ action file_return can go without txr_reference
 action fill_opening needs jop_status eq Open On hold
 action fill_opening needs jop_left lte 0
 action fill_warehouse needs whs_fill not 0
+action finish_asset_count needs aco_status eq Counting
+action finish_asset_count needs aco_open eq 0
 action finish_campaign needs cpg_status eq Running
 action finish_interview needs itv_status eq Planned
 action finish_job needs job_status eq Open In progress
@@ -8508,6 +8650,13 @@ action finish_work can go without out_numbers
 action forget_applicant needs cnd_closed present
 action forget_applicant needs cnd_forgotten eq false
 action forget_applicant forgets {"Fields":["cnd_name","cnd_email","cnd_phone","cnd_link","cnd_text","cnd_emp_fk","cnd_from","cnd_wish","cnd_remark"],"With":{"interviews":{"Link":"itv_cnd_fk","Fields":["itv_name","itv_place","itv_notes"]},"job_offers":{"Link":"jof_cnd_fk","Fields":["jof_text","jof_remark"]}},"Unless":["employees","contacts"]}
+action found_asset needs aci_state eq Counting
+action found_asset needs aci_asset eq In use
+action found_elsewhere needs aci_state eq Counting
+action found_elsewhere needs aci_asset eq In use
+action found_elsewhere can go without aci_loc_here_fk
+action found_elsewhere can go without aci_usr_fk
+action found_elsewhere can go without aci_note
 action freight_bill needs bil_status eq Open Paid Credited
 action freight_bill needs bil_loose not 0
 action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
@@ -8569,6 +8718,9 @@ action lose_deal can go without opp_lostTo
 action lose_deal can go without opp_lossNote
 action lose_transfer needs trf_status to be "In transit"
 action lose_transfer can go without arv_note
+action lost_asset needs aci_state eq Counting
+action lost_asset needs aci_asset eq In use
+action lost_asset can go without aci_note
 action make_bill needs rbl_status eq Active
 action make_invoice needs rin_status eq Active
 action make_offer needs cnd_status eq New Shortlisted Interview Offer
@@ -8703,6 +8855,8 @@ action receive_purchase can go without rcp_reference
 action receive_sent needs rcp_status eq On the way
 action receive_transfer needs trf_status to be "In transit"
 action receive_transfer can go without arv_note
+action recount_asset needs aci_state eq Counting
+action recount_asset needs aci_status not Not counted
 action recur_bill needs bil_pur_fk missing
 action recur_bill needs bil_rbl_fk missing
 action recur_bill needs bil_status not Cancelled Void
@@ -8815,6 +8969,8 @@ action retire_equipment needs eqp_status eq In use
 action return_advance needs adv_status eq Paid
 action return_advance can go without pay_bnk_fk
 action return_advance chooses pay_bnk_fk from {"First":true}
+action return_asset needs ast_status eq Draft In use
+action return_asset needs ast_sendable eq 1
 action return_claim needs exc_status eq Handed in Approved
 action return_claim needs the manager {"Person":"exc_emp_fk","Also":["people","finance"]}
 action return_hours needs tms_status eq Handed in Approved
@@ -8929,6 +9085,7 @@ action start_asset needs ast_status eq Draft
 action start_asset can go without asm_loc_fk
 action start_asset can go without asm_usr_fk
 action start_asset can go without asm_reason
+action start_asset_count needs aco_status eq Draft
 action start_budget needs bdg_status to be "Draft"
 action start_campaign needs cpg_status eq Planned
 action start_checklist needs emp_here not 0
@@ -9076,6 +9233,25 @@ action write_view can go without avw_well
 action write_view can go without avw_better
 action write_view can go without avw_next
 action write_view can go without avw_need
+state aci_status goes from  to Not counted
+state aci_status goes from Found to Not counted
+state aci_status goes from Found to Not found
+state aci_status goes from Not counted to Found
+state aci_status goes from Not counted to Not found
+state aci_status goes from Not found to Not counted
+state aci_status goes from Not found to Found
+state aci_status changes only through actions
+state aci_status starts only through a workflow
+state aco_status goes from  to Draft
+state aco_status goes from Counting to Finished
+state aco_status goes from Counting to Cancelled
+state aco_status goes from Draft to Counting
+state aco_status goes from Draft to Cancelled
+state aco_status can be edited in Draft
+state aco_status reaches Cancelled through "cancel_asset_count"
+state aco_status reaches Counting through "start_asset_count"
+state aco_status reaches Finished through "finish_asset_count"
+state aco_status changes only through actions
 state adu_status goes from  to Posted
 state adu_status changes only through actions
 state adu_status starts only through a workflow
@@ -9120,8 +9296,12 @@ state ast_status goes from  to Draft
 state ast_status goes from  to In use
 state ast_status goes from Draft to In use
 state ast_status goes from Draft to Removed
+state ast_status goes from Draft to Returned
 state ast_status goes from In use to Sold
 state ast_status goes from In use to Scrapped
+state ast_status goes from In use to Returned
+state ast_status goes from Returned to In use
+state ast_status goes from Returned to Draft
 state ast_status can be edited in Draft
 state ast_status can partly be edited in In use
 state ast_status freezes ast_asc_fk
@@ -9134,14 +9314,21 @@ state ast_status freezes ast_worn
 state ast_status freezes ast_through
 state ast_status freezes ast_lac_from_fk
 state ast_status freezes ast_start
-state ast_status reaches In use through "start_asset"
+state ast_status reaches In use through ["start_asset","undo_return"]
 state ast_status reaches Removed through "remove_asset"
+state ast_status reaches Returned through "return_asset"
 state ast_status reaches Scrapped through "scrap_asset"
 state ast_status reaches Sold through "sell_asset"
 state ast_status changes only through actions
 state asv_status goes from  to Posted
 state asv_status changes only through actions
 state asv_status starts only through a workflow
+state atx_status goes from  to Planned
+state atx_status goes from  to Booked
+state atx_status goes from Planned to Booked
+state atx_status reaches Booked through "book_tax_depreciation"
+state atx_status changes only through actions
+state atx_status starts only through a workflow
 state avw_status goes from  to Open
 state avw_status goes from Open to Done
 state avw_status can be edited in Open
@@ -9183,9 +9370,9 @@ state bil_status freezes bil_prj_fk
 state bil_status freezes bil_rebill
 state bil_status freezes bil_dep_fk
 state bil_status reaches Cancelled through "cancel_bill"
-state bil_status reaches Credited through "return_receipt"
+state bil_status reaches Credited through ["return_receipt","return_asset"]
 state bil_status reaches Open through ["post_bill","undo_return","undo_return_use","undo_discount"]
-state bil_status reaches Paid through ["settle_bill","return_receipt","use_return","settle_supplier","use_advance","settle_line","enter_bill","take_discount"]
+state bil_status reaches Paid through ["settle_bill","return_receipt","use_return","settle_supplier","use_advance","settle_line","enter_bill","take_discount","return_asset"]
 state bil_status reaches Void through "void_bill"
 state bil_status changes only through actions
 state bkl_status goes from  to Open
@@ -9297,6 +9484,8 @@ state dsc_status reaches Taken back through "undo_discount"
 state dsc_status changes only through actions
 state dsc_status starts only through a workflow
 state dsp_status goes from  to Posted
+state dsp_status goes from Posted to Taken back
+state dsp_status reaches Taken back through "undo_return"
 state dsp_status changes only through actions
 state dsp_status starts only through a workflow
 state emp_status goes from  to Joining

@@ -17150,8 +17150,7 @@
       "Terms": [
         "scrap_asset",
         "scrap an asset",
-        "write off an asset",
-        "lost asset"
+        "write off an asset"
       ],
       "Tool": "act_scrap_asset",
       "Answer": "Choose Scrap. What the asset was still worth is booked as a loss.",
@@ -17159,6 +17158,138 @@
       "Fields": [
         "dsp_reason",
         "dsp_value"
+      ]
+    },
+    {
+      "Title": "Send an asset back to its supplier",
+      "Terms": [
+        "return_asset",
+        "return an asset",
+        "send a machine back",
+        "asset does not work, return it"
+      ],
+      "Tool": "act_return_asset",
+      "Answer": "Open the asset and choose Return. The bill goes down by the price you paid, or a refund waits for you, and the asset leaves the books. Changed your mind? Choose Take back on the return, and the asset is in use again.",
+      "Link": "/assets?scope=returnable",
+      "Fields": [
+        "ret_date",
+        "ret_reason"
+      ]
+    },
+    {
+      "Title": "Depreciation for tax beside the books",
+      "Terms": [
+        "second depreciation plan",
+        "tax depreciation",
+        "fiscal depreciation",
+        "book_tax_depreciation"
+      ],
+      "Tool": "act_book_tax_depreciation",
+      "Answer": "Choose a method for tax on the asset, or on its category for new assets. The page of the asset then has a second plan, and the register compares both values under Beside tax. The ledger only follows the plan of the books. Ask your accountant which method and period your tax office accepts.",
+      "Link": "/asset_register?by=tax",
+      "Fields": [
+        "ast_tax_method",
+        "ast_tax_value"
+      ]
+    },
+    {
+      "Title": "Count all assets",
+      "Terms": [
+        "start_asset_count",
+        "asset stocktake",
+        "physical inventory of assets",
+        "check whether all assets are there"
+      ],
+      "Tool": "act_start_asset_count",
+      "Answer": "Make a count under Asset counts and choose Start counting. Every asset in use at that place goes on the list, grouped by place.",
+      "Link": "/asset_counts",
+      "Fields": [
+        "aco_date",
+        "aco_loc_fk"
+      ]
+    },
+    {
+      "Title": "Tick off an asset you found",
+      "Terms": [
+        "found_asset",
+        "scan an asset label",
+        "found an asset"
+      ],
+      "Tool": "act_found_asset",
+      "Answer": "Scan the label or the serial number on the page of the count, or choose Found on the list. Several people can count at the same time.",
+      "Link": "/asset_counts?scope=counting",
+      "Fields": [
+        "aci_status"
+      ]
+    },
+    {
+      "Title": "An asset is at another place",
+      "Terms": [
+        "found_elsewhere",
+        "asset with somebody else",
+        "fewer assets than on record"
+      ],
+      "Tool": "act_found_elsewhere",
+      "Answer": "Choose Something differs and enter where it is, who has it or how many you found. The register changes when the count is finished.",
+      "Link": "/asset_counts?scope=counting",
+      "Fields": [
+        "aci_loc_here_fk",
+        "aci_quantity"
+      ]
+    },
+    {
+      "Title": "An asset cannot be found",
+      "Terms": [
+        "lost_asset",
+        "missing asset",
+        "asset not found in the count"
+      ],
+      "Tool": "act_lost_asset",
+      "Answer": "Choose Not found during the count. The asset stays in the register and in the inbox. Move it when it turns up, or scrap it.",
+      "Link": "/assets?scope=lost",
+      "Fields": [
+        "aci_note",
+        "ast_lost"
+      ]
+    },
+    {
+      "Title": "Count an asset once more",
+      "Terms": [
+        "recount_asset",
+        "ticked off the wrong asset"
+      ],
+      "Tool": "act_recount_asset",
+      "Answer": "Choose Count again, and it goes back on the list. This works until the count is finished.",
+      "Link": "/asset_counts?scope=counting",
+      "Fields": [
+        "aci_status"
+      ]
+    },
+    {
+      "Title": "Finish a count of assets",
+      "Terms": [
+        "finish_asset_count",
+        "close the asset count"
+      ],
+      "Tool": "act_finish_asset_count",
+      "Answer": "Choose Finish when everything is counted. Assets found at another place are moved, and the ones nobody found are listed.",
+      "Link": "/asset_counts?scope=counting",
+      "Fields": [
+        "aco_moved",
+        "aco_missing"
+      ]
+    },
+    {
+      "Title": "Stop a count of assets",
+      "Terms": [
+        "cancel_asset_count",
+        "cancel the asset count"
+      ],
+      "Tool": "act_cancel_asset_count",
+      "Answer": "Choose Cancel. Nothing in the register changes.",
+      "Link": "/asset_counts",
+      "Fields": [
+        "aco_status"
       ]
     },
     {
@@ -17920,6 +18051,104 @@
       "Fields": [
         "pyr_cost",
         "pyr_net"
+      ]
+    },
+    {
+      "Title": "Correct a payslip that was paid",
+      "Terms": [
+        "correct_payslip",
+        "mistake on a paid payslip",
+        "wrong salary was paid",
+        "change a pay run after it was paid"
+      ],
+      "Tool": "act_correct_payslip",
+      "Answer": "Correct the salary or the hours first, then open the payslip and choose Correct. It is worked out again with the rules of that month, and only the difference is booked and paid. What was paid too much comes off the next payslips.",
+      "Link": "/pay_runs?scope=paid",
+      "Fields": [
+        "psl_note",
+        "psl_net"
+      ]
+    },
+    {
+      "Title": "Take an advance off the pay",
+      "Terms": [
+        "take_from_pay",
+        "repay an advance from wages",
+        "deduct an advance from the salary"
+      ],
+      "Tool": "act_take_from_pay",
+      "Answer": "Choose Take off the pay on the advance, with the most to take each month. Make sure the employee agrees with it.",
+      "Link": "/advances",
+      "Fields": [
+        "adv_monthly"
+      ]
+    },
+    {
+      "Title": "Stop taking an advance off the pay",
+      "Terms": [
+        "keep_from_pay",
+        "leave the advance out of the wages"
+      ],
+      "Tool": "act_keep_from_pay",
+      "Answer": "Choose Leave out of the pay on the advance. The employee pays it back or uses it for expenses.",
+      "Link": "/advances",
+      "Fields": [
+        "adv_monthly"
+      ]
+    },
+    {
+      "Title": "Yearly statements of pay",
+      "Terms": [
+        "prepare_year",
+        "annual statement for employees",
+        "yearly pay overview",
+        "what did I earn last year"
+      ],
+      "Tool": "act_prepare_year",
+      "Answer": "Make a year under Yearly statements and choose Make the statements. Each one adds up the payslips that were paid in that year. It is an overview for the employee, and no official form of a tax office.",
+      "Link": "/pay_years",
+      "Fields": [
+        "pye_from",
+        "pst_gross"
+      ]
+    },
+    {
+      "Title": "Give everyone their yearly statement",
+      "Terms": [
+        "publish_year",
+        "send the yearly statements"
+      ],
+      "Tool": "act_publish_year",
+      "Answer": "Check the statements and choose Publish. Everyone then finds their own statement under My page, and nobody else’s.",
+      "Link": "/pay_years",
+      "Fields": [
+        "pye_status"
+      ]
+    },
+    {
+      "Title": "Yearly statement after a correction",
+      "Terms": [
+        "redo_statement",
+        "make a yearly statement again"
+      ],
+      "Tool": "act_redo_statement",
+      "Answer": "Choose Make it again on the statement. It adds up the payslips as they are now.",
+      "Link": "/pay_years",
+      "Fields": [
+        "pst_net"
+      ]
+    },
+    {
+      "Title": "One more yearly statement",
+      "Terms": [
+        "add_statement",
+        "missing yearly statement"
+      ],
+      "Tool": "act_add_statement",
+      "Answer": "Choose Add somebody on the year.",
+      "Link": "/pay_years",
+      "Fields": [
+        "pst_emp_fk"
       ]
     },
     {
@@ -44455,31 +44684,31 @@
       "tool": "act_take_from_pay"
     },
     "keep_from_pay": {
-      "question": "Leave an advance out of the pay",
+      "question": "Stop taking an advance off the pay",
       "role": "people",
       "expect": "available",
       "tool": "act_keep_from_pay"
     },
     "prepare_year": {
-      "question": "Make the yearly statements of pay",
+      "question": "Yearly statements of pay",
       "role": "people",
       "expect": "available",
       "tool": "act_prepare_year"
     },
     "publish_year": {
-      "question": "Publish the yearly statements of pay",
+      "question": "Give everyone their yearly statement",
       "role": "people",
       "expect": "available",
       "tool": "act_publish_year"
     },
     "redo_statement": {
-      "question": "Make a yearly statement of pay again",
+      "question": "Yearly statement after a correction",
       "role": "people",
       "expect": "available",
       "tool": "act_redo_statement"
     },
     "add_statement": {
-      "question": "Add somebody to the yearly statements",
+      "question": "One more yearly statement",
       "role": "people",
       "expect": "available",
       "tool": "act_add_statement"
@@ -44491,37 +44720,37 @@
       "tool": "act_return_asset"
     },
     "book_tax_depreciation": {
-      "question": "Count depreciation for tax now",
+      "question": "Depreciation for tax beside the books",
       "role": "finance",
       "expect": "available",
       "tool": "act_book_tax_depreciation"
     },
     "start_asset_count": {
-      "question": "Start counting assets",
+      "question": "Count all assets",
       "role": "finance",
       "expect": "available",
       "tool": "act_start_asset_count"
     },
     "found_asset": {
-      "question": "Say that an asset was found",
+      "question": "Tick off an asset you found",
       "role": "finance",
       "expect": "available",
       "tool": "act_found_asset"
     },
     "found_elsewhere": {
-      "question": "Say that an asset was found somewhere else",
+      "question": "An asset is at another place",
       "role": "finance",
       "expect": "available",
       "tool": "act_found_elsewhere"
     },
     "lost_asset": {
-      "question": "Say that an asset was not found",
+      "question": "An asset cannot be found",
       "role": "finance",
       "expect": "available",
       "tool": "act_lost_asset"
     },
     "recount_asset": {
-      "question": "Count an asset again",
+      "question": "Count an asset once more",
       "role": "finance",
       "expect": "available",
       "tool": "act_recount_asset"
@@ -44533,7 +44762,7 @@
       "tool": "act_finish_asset_count"
     },
     "cancel_asset_count": {
-      "question": "Cancel a count of assets",
+      "question": "Stop a count of assets",
       "role": "finance",
       "expect": "available",
       "tool": "act_cancel_asset_count"
@@ -60694,6 +60923,10 @@
       "Resource": "assets",
       "Field": "ast_serial",
       "About": "ast_asc_fk"
+    },
+    {
+      "Resource": "assets",
+      "Field": "ast_serial"
     }
   ],
   "Spreads": {
