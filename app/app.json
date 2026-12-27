@@ -858,6 +858,12 @@
     },
     "work_moves": {
       "": "-wmv_id"
+    },
+    "pay_years": {
+      "": "-pye_until"
+    },
+    "pay_statements": {
+      "": "-pst_until"
     }
   },
   "FeedbackWorkflows": {
@@ -7956,6 +7962,15 @@
             "Left"
           ]
         }
+      ],
+      "had_pay": [
+        {
+          "Field": "emp_status",
+          "Op": "not",
+          "Values": [
+            "Joining"
+          ]
+        }
       ]
     },
     "departments": {
@@ -8509,6 +8524,58 @@
             "0"
           ]
         }
+      ],
+      "from_pay": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "adv_from_pay",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "adv_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "not_from_pay": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "adv_from_pay",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "adv_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "asked_for": [
+        {
+          "Field": "adv_psl_fk",
+          "Op": "missing"
+        }
       ]
     },
     "pay_components": {
@@ -8586,6 +8653,22 @@
             "Deduction"
           ]
         }
+      ],
+      "withheld": [
+        {
+          "Field": "pac_kind",
+          "Op": "eq",
+          "Values": [
+            "Deduction"
+          ]
+        },
+        {
+          "Field": "pac_code",
+          "Op": "not",
+          "Values": [
+            "taken_back"
+          ]
+        }
       ]
     },
     "pay_runs": {
@@ -8611,6 +8694,13 @@
           "Op": "eq",
           "Values": [
             "0"
+          ]
+        },
+        {
+          "Field": "pyr_kind",
+          "Op": "eq",
+          "Values": [
+            "Month"
           ]
         }
       ],
@@ -8645,6 +8735,93 @@
           "Op": "eq",
           "Values": [
             "Paid"
+          ]
+        }
+      ],
+      "reopenable": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pyr_owed",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "payable": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pyr_net",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "correcting": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pyr_kind",
+          "Op": "eq",
+          "Values": [
+            "Correction"
+          ]
+        }
+      ],
+      "even": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Approved"
+          ]
+        },
+        {
+          "Field": "pyr_net",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "ready_month": [
+        {
+          "Field": "pyr_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pyr_slips",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "pyr_kind",
+          "Op": "eq",
+          "Values": [
+            "Month"
           ]
         }
       ]
@@ -8741,6 +8918,31 @@
             "false"
           ]
         }
+      ],
+      "taken": [
+        {
+          "Field": "pyl_pac_fk",
+          "Op": "eq",
+          "Values": [
+            "93"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "pyl_state",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "pyl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
       ]
     },
     "payslips": {
@@ -8815,6 +9017,68 @@
           "Op": "eq",
           "Values": [
             "0"
+          ]
+        }
+      ],
+      "correctable": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "psl_corrected",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "overpaid": [
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "psl_owes",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "regular": [
+        {
+          "Field": "psl_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "psl_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "psl_correcting",
+          "Op": "eq",
+          "Values": [
+            "false"
           ]
         }
       ]
@@ -12367,6 +12631,165 @@
           "Op": "lt",
           "Values": [
             "0"
+          ]
+        }
+      ]
+    },
+    "payslip_advances": {
+      "final": [
+        {
+          "Field": "psh_state",
+          "Op": "eq",
+          "Values": [
+            "Approved",
+            "Paid"
+          ]
+        },
+        {
+          "Field": "psh_skipped",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ]
+    },
+    "pay_years": {
+      "draft": [
+        {
+          "Field": "pye_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "published": [
+        {
+          "Field": "pye_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "Field": "pye_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pye_count",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "pye_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pye_count",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "pay_statements": {
+      "counted": [
+        {
+          "Field": "pst_replaced",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "published": [
+        {
+          "Field": "pst_status",
+          "Op": "eq",
+          "Values": [
+            "Published"
+          ]
+        },
+        {
+          "Field": "pst_replaced",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "pst_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "pst_replaced",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ]
+    },
+    "pay_statement_lines": {
+      "earnings": [
+        {
+          "Field": "psy_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        }
+      ],
+      "taxed": [
+        {
+          "Field": "psy_kind",
+          "Op": "eq",
+          "Values": [
+            "Earning"
+          ]
+        },
+        {
+          "Field": "psy_taxed",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "deductions": [
+        {
+          "Field": "psy_kind",
+          "Op": "eq",
+          "Values": [
+            "Deduction"
+          ]
+        }
+      ],
+      "employer": [
+        {
+          "Field": "psy_kind",
+          "Op": "eq",
+          "Values": [
+            "Employer cost"
           ]
         }
       ]
@@ -25674,6 +26097,30 @@
         }
       }
     },
+    "take_from_pay": {
+      "Label": "Take off the pay",
+      "Description": "The next payslips take this advance off, as far as the pay allows. Make sure the employee agrees with it.",
+      "Resource": "advances",
+      "Scope": "not_from_pay",
+      "Inputs": [
+        "adv_monthly"
+      ],
+      "Optional": [
+        "adv_monthly"
+      ],
+      "Set": {
+        "adv_from_pay": true
+      }
+    },
+    "keep_from_pay": {
+      "Label": "Leave out of the pay",
+      "Description": "The next payslips take nothing off. The employee pays it back or uses it for expenses.",
+      "Resource": "advances",
+      "Scope": "from_pay",
+      "Set": {
+        "adv_from_pay": false
+      }
+    },
     "prepare_run": {
       "Label": "Make the payslips",
       "Description": "Make a payslip for everyone on the payroll in this month. Nothing is booked yet.",
@@ -25692,9 +26139,9 @@
     },
     "reopen_run": {
       "Label": "Open again",
-      "Description": "Take the booking back to correct a payslip. Do this before the wages are paid.",
+      "Description": "Take the booking back to correct a payslip. Do this before the wages are paid. Afterwards, correct the payslip itself.",
       "Resource": "pay_runs",
-      "Scope": "approved",
+      "Scope": "reopenable",
       "Set": {
         "pyr_status": "Draft"
       }
@@ -25712,7 +26159,7 @@
       "Label": "Record payment",
       "Description": "Record that the wages were paid. This posts cash against wages to pay. No funds move.",
       "Resource": "pay_runs",
-      "Scope": "approved",
+      "Scope": "payable",
       "Set": {
         "pyr_status": "Paid"
       },
@@ -25746,7 +26193,7 @@
       "Label": "Add somebody",
       "Description": "Make a payslip for one more person.",
       "Resource": "pay_runs",
-      "Scope": "ready",
+      "Scope": "ready_month",
       "Inputs": [
         "psl_emp_fk"
       ],
@@ -25760,14 +26207,30 @@
         "Values": {
           "psl_name": "Payslip {pyr_name}",
           "psl_pyr_fk": "$pyr_id"
-        }
+        },
+        "Lines": [
+          {
+            "Into": "payslip_advances",
+            "Each": "advances",
+            "Scope": "from_pay",
+            "Match": {
+              "adv_emp_fk": "$psl_emp_fk"
+            },
+            "Sort": "adv_date",
+            "Values": {
+              "psh_adv_fk": "$adv_id",
+              "psh_want": "$adv_take"
+            },
+            "Nonzero": "psh_want"
+          }
+        ]
       }
     },
     "redo_payslip": {
       "Label": "Make it again",
       "Description": "Start over with the salary and rules as they are now. This one is left out.",
       "Resource": "payslips",
-      "Scope": "draft",
+      "Scope": "regular",
       "Set": {
         "psl_skipped": true
       },
@@ -25777,7 +26240,23 @@
           "psl_name": "$psl_name",
           "psl_pyr_fk": "$psl_pyr_fk",
           "psl_emp_fk": "$psl_emp_fk"
-        }
+        },
+        "Lines": [
+          {
+            "Into": "payslip_advances",
+            "Each": "advances",
+            "Scope": "from_pay",
+            "Match": {
+              "adv_emp_fk": "$psl_emp_fk"
+            },
+            "Sort": "adv_date",
+            "Values": {
+              "psh_adv_fk": "$adv_id",
+              "psh_want": "$adv_take"
+            },
+            "Nonzero": "psh_want"
+          }
+        ]
       }
     },
     "skip_payslip": {
@@ -25787,6 +26266,176 @@
       "Scope": "draft",
       "Set": {
         "psl_skipped": true
+      }
+    },
+    "correct_payslip": {
+      "Label": "Correct",
+      "Description": "Work this payslip out again with the rules of that month. Only the difference is booked and paid, and what was paid too much comes off the next payslips. The employee reads the note.",
+      "Resource": "payslips",
+      "Scope": "correctable",
+      "Inputs": [
+        "psl_note",
+        "psl_pyr_fk"
+      ],
+      "Optional": [
+        "psl_pyr_fk"
+      ],
+      "Choices": {
+        "psl_pyr_fk": {
+          "Scope": "correcting"
+        }
+      },
+      "Creates": {
+        "Create": "payslips",
+        "First": [
+          {
+            "Create": "pay_runs",
+            "Fills": "psl_pyr_fk",
+            "Values": {
+              "pyr_name": "Correction of {psl_month}",
+              "pyr_kind": "Correction",
+              "pyr_pyr_fk": "$psl_pyr_fk",
+              "pyr_from": "$psl_from",
+              "pyr_until": "$psl_until",
+              "pyr_date": "$today"
+            }
+          }
+        ],
+        "Values": {
+          "psl_name": "$psl_name",
+          "psl_emp_fk": "$psl_emp_fk",
+          "psl_psl_fk": "$psl_id",
+          "psl_correcting": true,
+          "psl_from": "$psl_from",
+          "psl_until": "$psl_until",
+          "psl_day": "$psl_day",
+          "psl_dep_fk": "$psl_dep_fk",
+          "psl_share": "$psl_share",
+          "psl_kept_worked": "$psl_worked",
+          "psl_kept_extra": "$psl_extra",
+          "psl_kept_over": "$psl_over",
+          "psl_before_gross": "$psl_gross",
+          "psl_before_off": "$psl_off",
+          "psl_before_net": "$psl_net",
+          "psl_before_employer": "$psl_employer",
+          "psl_taken_before": "$psl_taken"
+        },
+        "Lines": [
+          {
+            "Into": "payslip_lines",
+            "Each": "payslip_lines",
+            "Values": {
+              "pyl_pac_fk": "$pyl_pac_fk",
+              "pyl_entered": "$pyl_entered",
+              "pyl_shown": "$pyl_shown",
+              "pyl_kept": true,
+              "pyl_before": "$pyl_amount",
+              "pyl_lac_fk": "$pyl_lac_fk",
+              "pyl_lac_owed_fk": "$pyl_lac_owed_fk"
+            }
+          }
+        ]
+      }
+    },
+    "prepare_year": {
+      "Label": "Make the statements",
+      "Description": "Add up the paid payslips of everyone who got wages in this time. Nobody else sees them yet.",
+      "Resource": "pay_years",
+      "Scope": "empty"
+    },
+    "publish_year": {
+      "Label": "Publish",
+      "Description": "Everyone can then open and print their own statement.",
+      "Resource": "pay_years",
+      "Scope": "ready",
+      "Set": {
+        "pye_status": "Published"
+      }
+    },
+    "redo_statement": {
+      "Label": "Make it again",
+      "Description": "Add the payslips up again, such as after a correction. This statement is replaced.",
+      "Resource": "pay_statements",
+      "Scope": "counted",
+      "Set": {
+        "pst_replaced": true
+      },
+      "Creates": {
+        "Create": "pay_statements",
+        "Values": {
+          "pst_name": "$pst_name",
+          "pst_pye_fk": "$pst_pye_fk",
+          "pst_emp_fk": "$pst_emp_fk",
+          "pst_from": "$pst_from",
+          "pst_until": "$pst_until"
+        },
+        "Lines": [
+          {
+            "Into": "pay_statement_lines",
+            "Each": "payslip_lines",
+            "Scope": "paid",
+            "Match": {
+              "pyl_emp_fk": "$pst_emp_fk"
+            },
+            "Since": {
+              "pyl_day": "pst_from"
+            },
+            "Until": {
+              "pyl_day": "pst_until"
+            },
+            "Merge": true,
+            "Nonzero": "psy_amount",
+            "Values": {
+              "psy_pac_fk": "$pyl_pac_fk",
+              "psy_amount": "$pyl_more"
+            }
+          }
+        ]
+      }
+    },
+    "add_statement": {
+      "Label": "Add somebody",
+      "Description": "Make a statement for one more person, such as somebody who was paid later.",
+      "Resource": "pay_years",
+      "Scope": "ready",
+      "Inputs": [
+        "pst_emp_fk"
+      ],
+      "Choices": {
+        "pst_emp_fk": {
+          "Scope": "had_pay"
+        }
+      },
+      "Creates": {
+        "Create": "pay_statements",
+        "Values": {
+          "pst_name": "Statement {pye_name}",
+          "pst_pye_fk": "$pye_id",
+          "pst_from": "$pye_from",
+          "pst_until": "$pye_until"
+        },
+        "Lines": [
+          {
+            "Into": "pay_statement_lines",
+            "Each": "payslip_lines",
+            "Scope": "paid",
+            "Match": {
+              "pyl_emp_fk": "$pst_emp_fk"
+            },
+            "Since": {
+              "pyl_day": "pst_from"
+            },
+            "Until": {
+              "pyl_day": "pst_until"
+            },
+            "Merge": true,
+            "Nonzero": "psy_amount",
+            "Values": {
+              "psy_pac_fk": "$pyl_pac_fk",
+              "psy_amount": "$pyl_more"
+            }
+          }
+        ]
       }
     },
     "open_till": {
@@ -28796,6 +29445,8 @@
         "cover_claim",
         "pay_advance",
         "return_advance",
+        "take_from_pay",
+        "keep_from_pay",
         "pay_run",
         "allow_order",
         "set_limit",
@@ -31019,6 +31670,8 @@
         "salaries",
         "pay_runs",
         "payslips",
+        "pay_years",
+        "pay_statements",
         "extra_rules",
         "extra_hours",
         "pay_hours",
@@ -31070,6 +31723,8 @@
         "advances",
         "pay_runs",
         "payslips",
+        "pay_years",
+        "pay_statements",
         "salaries",
         "pay_components",
         "extra_rules",
@@ -31135,6 +31790,13 @@
         "add_payslip",
         "redo_payslip",
         "skip_payslip",
+        "correct_payslip",
+        "prepare_year",
+        "publish_year",
+        "redo_statement",
+        "add_statement",
+        "take_from_pay",
+        "keep_from_pay",
         "open_opening",
         "hold_opening",
         "fill_opening",
@@ -31207,6 +31869,7 @@
         "salaries",
         "pay_runs",
         "payslips",
+        "pay_years",
         "calendars",
         "articles",
         "article_topics",
@@ -31241,6 +31904,7 @@
         "salaries",
         "pay_runs",
         "payslips",
+        "pay_years",
         "calendars",
         "articles",
         "article_topics",
@@ -31259,6 +31923,7 @@
       ],
       "Email": [
         "payslips",
+        "pay_statements",
         "applicants"
       ],
       "Hidden": {
@@ -36742,7 +37407,23 @@
               "psl_name": "{emp_name}, {pyr_name}",
               "psl_pyr_fk": "$pyr_id",
               "psl_emp_fk": "$emp_id"
-            }
+            },
+            "Lines": [
+              {
+                "Into": "payslip_advances",
+                "Each": "advances",
+                "Scope": "from_pay",
+                "Match": {
+                  "adv_emp_fk": "$psl_emp_fk"
+                },
+                "Sort": "adv_date",
+                "Values": {
+                  "psh_adv_fk": "$adv_id",
+                  "psh_want": "$adv_take"
+                },
+                "Nonzero": "psh_want"
+              }
+            ]
           }
         },
         {
@@ -36767,6 +37448,17 @@
       "On": "approve_run",
       "Steps": [
         {
+          "Each": "payslips",
+          "Match": {
+            "psl_pyr_fk": "$pyr_id",
+            "psl_correcting": false
+          },
+          "Of": "payslips",
+          "Set": {
+            "psl_day": "$pyr_date"
+          }
+        },
+        {
           "Create": {
             "Create": "postings",
             "Values": {
@@ -36781,7 +37473,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_fk",
-                  "jln_debit": "$pyl_amount"
+                  "jln_debit": "$pyl_up"
                 },
                 "Scope": "paid_earnings",
                 "Match": {
@@ -36795,7 +37487,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_fk",
-                  "jln_debit": "$pyl_amount"
+                  "jln_debit": "$pyl_up"
                 },
                 "Scope": "paid_employer",
                 "Match": {
@@ -36809,7 +37501,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_owed_fk",
-                  "jln_credit": "$pyl_amount"
+                  "jln_credit": "$pyl_up"
                 },
                 "Scope": "paid_deductions",
                 "Match": {
@@ -36823,7 +37515,63 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_owed_fk",
-                  "jln_credit": "$pyl_amount"
+                  "jln_credit": "$pyl_up"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_credit": "$pyl_down"
+                },
+                "Scope": "paid_earnings",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_credit": "$pyl_down"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_debit": "$pyl_down"
+                },
+                "Scope": "paid_deductions",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_debit": "$pyl_down"
                 },
                 "Scope": "paid_employer",
                 "Match": {
@@ -36839,8 +37587,42 @@
                   "jln_lac_fk": 2510,
                   "jln_credit": "$pyr_net"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1450,
+                  "jln_debit": "$pyr_owed"
+                }
               }
-            ]
+            ],
+            "Filled": true
+          }
+        },
+        {
+          "Create": {
+            "Create": "advances",
+            "Each": "payslips",
+            "Scope": "overpaid",
+            "Match": {
+              "psl_pyr_fk": "$pyr_id"
+            },
+            "Values": {
+              "adv_name": "Paid too much, {psl_name}",
+              "adv_status": "Paid",
+              "adv_emp_fk": "$psl_emp_fk",
+              "adv_date": "$pyr_date",
+              "adv_amount": "$psl_owes",
+              "adv_from_pay": true,
+              "adv_psl_fk": "$psl_id"
+            }
+          }
+        },
+        {
+          "When": "even",
+          "Set": {
+            "pyr_status": "Paid"
           }
         }
       ]
@@ -36864,7 +37646,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_fk",
-                  "jln_credit": "$pyl_amount"
+                  "jln_credit": "$pyl_up"
                 },
                 "Scope": "paid_earnings",
                 "Match": {
@@ -36878,7 +37660,7 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_fk",
-                  "jln_credit": "$pyl_amount"
+                  "jln_credit": "$pyl_up"
                 },
                 "Scope": "paid_employer",
                 "Match": {
@@ -36892,7 +37674,7 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_owed_fk",
-                  "jln_debit": "$pyl_amount"
+                  "jln_debit": "$pyl_up"
                 },
                 "Scope": "paid_deductions",
                 "Match": {
@@ -36906,7 +37688,63 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$pyl_lac_owed_fk",
-                  "jln_debit": "$pyl_amount"
+                  "jln_debit": "$pyl_up"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_debit": "$pyl_down"
+                },
+                "Scope": "paid_earnings",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_fk",
+                  "jln_debit": "$pyl_down"
+                },
+                "Scope": "paid_employer",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_credit": "$pyl_down"
+                },
+                "Scope": "paid_deductions",
+                "Match": {
+                  "pyl_pyr_fk": "$pyr_id"
+                },
+                "Each": "payslip_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$pyl_lac_owed_fk",
+                  "jln_credit": "$pyl_down"
                 },
                 "Scope": "paid_employer",
                 "Match": {
@@ -36922,8 +37760,17 @@
                   "jln_lac_fk": 2510,
                   "jln_debit": "$pyr_net"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1450,
+                  "jln_credit": "$pyr_owed"
+                }
               }
-            ]
+            ],
+            "Filled": true
           }
         }
       ]
@@ -36960,6 +37807,17 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Each": "payslip_advances",
+          "Match": {
+            "psh_pyr_fk": "$pyr_id"
+          },
+          "Of": "$psh_adv_fk",
+          "When": "settled",
+          "Set": {
+            "adv_status": "Settled"
           }
         }
       ]
@@ -39938,6 +40796,50 @@
           "Do": "post_invoice"
         }
       ]
+    },
+    "prepare_year_documents": {
+      "Resource": "pay_years",
+      "On": "prepare_year",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "pay_statements",
+            "Each": "employees",
+            "Scope": "had_pay",
+            "Values": {
+              "pst_name": "{emp_name}, {pye_name}",
+              "pst_pye_fk": "$pye_id",
+              "pst_emp_fk": "$emp_id",
+              "pst_from": "$pye_from",
+              "pst_until": "$pye_until"
+            },
+            "Lines": [
+              {
+                "Into": "pay_statement_lines",
+                "Each": "payslip_lines",
+                "Scope": "paid",
+                "Match": {
+                  "pyl_emp_fk": "$pst_emp_fk"
+                },
+                "Since": {
+                  "pyl_day": "pst_from"
+                },
+                "Until": {
+                  "pyl_day": "pst_until"
+                },
+                "Merge": true,
+                "Nonzero": "psy_amount",
+                "Values": {
+                  "psy_pac_fk": "$pyl_pac_fk",
+                  "psy_amount": "$pyl_more"
+                }
+              }
+            ],
+            "Filled": true,
+            "Nothing": "No paid payslip counts in this time."
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -42309,6 +43211,48 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_bill_last"
+    },
+    "correct_payslip": {
+      "question": "Correct a payslip that was paid",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_correct_payslip"
+    },
+    "take_from_pay": {
+      "question": "Take an advance off the pay",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_take_from_pay"
+    },
+    "keep_from_pay": {
+      "question": "Leave an advance out of the pay",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_keep_from_pay"
+    },
+    "prepare_year": {
+      "question": "Make the yearly statements of pay",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_prepare_year"
+    },
+    "publish_year": {
+      "question": "Publish the yearly statements of pay",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_publish_year"
+    },
+    "redo_statement": {
+      "question": "Make a yearly statement of pay again",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_redo_statement"
+    },
+    "add_statement": {
+      "question": "Add somebody to the yearly statements",
+      "role": "people",
+      "expect": "available",
+      "tool": "act_add_statement"
     }
   },
   "Stewards": {
@@ -45337,7 +46281,8 @@
       "Views": [
         "asked",
         "approved",
-        "open"
+        "open",
+        "from_pay"
       ],
       "List": [
         "adv_name",
@@ -45357,7 +46302,9 @@
         "approve_advance",
         "pay_advance",
         "return_advance",
-        "decline_advance"
+        "decline_advance",
+        "take_from_pay",
+        "keep_from_pay"
       ]
     },
     "advance_uses": {
@@ -45437,6 +46384,7 @@
       "Value": "pyr_net",
       "Views": [
         "draft",
+        "correcting",
         "approved",
         "paid"
       ],
@@ -45482,10 +46430,14 @@
         "psl_status",
         "psl_gross",
         "psl_off",
-        "psl_net"
+        "psl_net",
+        "psl_due"
       ],
       "Columns": [
         "psl_share",
+        "psl_kept_worked",
+        "psl_kept_extra",
+        "psl_kept_over",
         "psl_note"
       ],
       "Totals": [
@@ -45496,7 +46448,8 @@
       ],
       "Actions": [
         "redo_payslip",
-        "skip_payslip"
+        "skip_payslip",
+        "correct_payslip"
       ]
     },
     "payslip_lines": {
@@ -47713,6 +48666,87 @@
         "rst_change"
       ],
       "Party": "rst_acc_fk"
+    },
+    "pay_years": {
+      "Title": "pye_name",
+      "State": "pye_status",
+      "Value": "pye_gross",
+      "Views": [
+        "draft",
+        "published"
+      ],
+      "List": [
+        "pye_name",
+        "pye_from",
+        "pye_until",
+        "pye_status",
+        "pye_count",
+        "pye_gross",
+        "pye_net"
+      ],
+      "Columns": [
+        "pye_name",
+        "pye_from",
+        "pye_until",
+        "pye_note"
+      ],
+      "Actions": [
+        "prepare_year",
+        "publish_year",
+        "add_statement"
+      ]
+    },
+    "pay_statements": {
+      "Title": "pst_name",
+      "State": "pst_status",
+      "Value": "pst_gross",
+      "Views": [
+        "published",
+        "draft"
+      ],
+      "List": [
+        "pst_name",
+        "pst_until",
+        "pst_status",
+        "pst_gross",
+        "pst_off",
+        "pst_net"
+      ],
+      "Columns": [
+        "pst_name"
+      ],
+      "Totals": [
+        "pst_gross",
+        "pst_off",
+        "pst_net",
+        "pst_employer"
+      ],
+      "Actions": [
+        "redo_statement"
+      ]
+    },
+    "pay_statement_lines": {
+      "Title": "psy_name",
+      "List": [
+        "psy_pac_fk",
+        "psy_amount"
+      ],
+      "Columns": [
+        "psy_pac_fk",
+        "psy_amount"
+      ]
+    },
+    "payslip_advances": {
+      "Title": "psh_name",
+      "List": [
+        "psh_adv_fk",
+        "psh_want",
+        "psh_amount"
+      ],
+      "Columns": [
+        "psh_adv_fk",
+        "psh_want"
+      ]
     }
   },
   "Quality": {
@@ -49366,7 +50400,8 @@
       "Resource": "advances",
       "Allowed": {
         "": [
-          "Asked"
+          "Asked",
+          "Paid"
         ],
         "Asked": [
           "Approved",
@@ -49391,7 +50426,8 @@
         ],
         "Settled": [
           "cover_claim",
-          "return_advance"
+          "return_advance",
+          "pay_run"
         ]
       },
       "ActionOnly": true,
@@ -49429,7 +50465,8 @@
           "approve_run"
         ],
         "Paid": [
-          "pay_run"
+          "pay_run",
+          "approve_run"
         ],
         "Draft": [
           "reopen_run"
@@ -49454,7 +50491,10 @@
         "psl_emp_fk",
         "psl_note",
         "psl_name",
-        "psl_skipped"
+        "psl_skipped",
+        "psl_kept_worked",
+        "psl_kept_extra",
+        "psl_kept_over"
       ]
     },
     "tsl_status": {
@@ -50261,6 +51301,37 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "pye_status": {
+      "Resource": "pay_years",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Published"
+        ]
+      },
+      "Via": {
+        "Published": [
+          "publish_year"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ]
+    },
+    "pst_status": {
+      "Resource": "pay_statements",
+      "Editable": [
+        "Draft"
+      ],
+      "Frozen": [
+        "pst_name",
+        "pst_pye_fk",
+        "pst_emp_fk"
+      ]
     }
   },
   "Lines": {
@@ -50672,6 +51743,18 @@
       "Link": "pll_pln_fk",
       "Position": "pll_position",
       "Minimum": 1
+    },
+    "payslip_advances": {
+      "Parent": "payslips",
+      "Link": "psh_psl_fk",
+      "Position": "psh_position",
+      "Maximum": 20
+    },
+    "pay_statement_lines": {
+      "Parent": "pay_statements",
+      "Link": "psy_pst_fk",
+      "Position": "psy_position",
+      "Maximum": 200
     }
   },
   "Records": {
@@ -51381,6 +52464,15 @@
         "pac_code": "overtime_pay",
         "pac_rule": "unpaid_hours * max(wage, ratio(salary, hours * 52 / 12))",
         "pac_place": 17
+      },
+      {
+        "pac_id": 93,
+        "pac_name": "Advances taken off",
+        "pac_code": "taken_back",
+        "pac_kind": "Deduction",
+        "pac_rule": "min(to_take, max(gross - withheld, taken_before))",
+        "pac_place": 200,
+        "pac_lac_owed_fk": 1450
       }
     ],
     "tenders": [
@@ -52377,6 +53469,11 @@
       "Component": "print-layout",
       "Paper": "Letter",
       "Name": "lay_name"
+    },
+    "pay_statements": {
+      "Component": "print-pay-statement",
+      "Paper": "Letter",
+      "Name": "pst_name"
     }
   },
   "Statements": {
@@ -56167,6 +57264,17 @@
             "Body": "Hello {first name},\n\nFrom {day} the prices of {title} go up by {percentage}%. Invoices for days before that keep the current prices.\n\nPlease let me know if you have any questions.\n\nKind regards,\n{me}\n{company}"
           }
         ]
+      },
+      "pay_statements": {
+        "Party": "pst_emp_fk",
+        "Words": {
+          "year": "pst_pye_fk"
+        },
+        "Not": [
+          "draft"
+        ],
+        "Subject": "Yearly statement {year}",
+        "Body": "Hello {first name},\n\nYour yearly statement for {year} is attached. It adds up everything on your payslips of that year.\n\nPlease tell me if something does not look right.\n\nKind regards,\n{me}\n{company}"
       }
     },
     "Incoming": {
@@ -58192,7 +59300,8 @@
         "Link": "pyl_pac_fk",
         "Amount": "pyl_amount",
         "Entered": "pyl_entered",
-        "Shown": "pyl_shown"
+        "Shown": "pyl_shown",
+        "Kept": "pyl_kept"
       },
       "Open": "open",
       "Names": {
@@ -58202,12 +59311,15 @@
         "wage": "psl_wage",
         "worked": "psl_worked",
         "extra_hours": "psl_extra",
-        "unpaid_hours": "psl_over"
+        "unpaid_hours": "psl_over",
+        "to_take": "psl_to_take",
+        "taken_before": "psl_taken_before"
       },
       "Totals": {
         "gross": "earnings",
         "taxable": "taxable",
-        "deductions": "deductions"
+        "deductions": "deductions",
+        "withheld": "withheld"
       }
     }
   },
@@ -58286,7 +59398,8 @@
       },
       "advances": {
         "Field": "adv_emp_fk",
-        "Reach": "team"
+        "Reach": "team",
+        "Others": "asked_for"
       },
       "salaries": {
         "Field": "sal_emp_fk",
@@ -58333,6 +59446,11 @@
       "certificates": {
         "Field": "crt_emp_fk",
         "Reach": "team"
+      },
+      "pay_statements": {
+        "Field": "pst_emp_fk",
+        "Reach": "self",
+        "Scope": "published"
       }
     },
     "Hidden": {
@@ -58442,6 +59560,7 @@
       "expense_claims",
       "advances",
       "payslips",
+      "pay_statements",
       "channels",
       "tasks",
       "teams",

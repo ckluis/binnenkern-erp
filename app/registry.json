@@ -33584,6 +33584,31 @@
         "derived": true
       },
       {
+        "name": "adv_from_pay",
+        "label": "Take it off the pay",
+        "type": "boolean",
+        "description": "Yes when the next payslips take it off.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "adv_monthly",
+        "label": "At most a month",
+        "type": "number",
+        "description": "Take off no more than this on each payslip. Leave it empty to take off everything at once.",
+        "unit": "USD",
+        "minimum": 0.01,
+        "optional": true
+      },
+      {
+        "name": "adv_psl_fk",
+        "label": "From payslip",
+        "type": "integer",
+        "description": "Payslip that found out too much was paid.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "adv_used",
         "label": "Used",
         "type": "number",
@@ -33602,12 +33627,31 @@
         "minimum": 0
       },
       {
+        "name": "adv_held",
+        "label": "Taken off the pay",
+        "type": "number",
+        "description": "What payslips took off.",
+        "formula": "sum(psh_amount, final)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "adv_left",
         "label": "Left",
         "type": "number",
         "description": "Not used and not paid back.",
-        "formula": "adv_amount - adv_used - adv_back",
+        "formula": "adv_amount - adv_used - adv_back - adv_held",
         "refusal": "This is more than the advance has left.",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "adv_take",
+        "label": "Next payslip",
+        "type": "number",
+        "description": "What the next payslip takes off.",
+        "formula": "min(adv_left, adv_monthly + adv_left * (1 - given(adv_monthly)))",
+        "quiet": true,
         "unit": "USD",
         "minimum": 0
       }
@@ -33951,6 +33995,26 @@
         "default": "Draft"
       },
       {
+        "name": "pyr_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "A month, or a correction of wages that were paid before.",
+        "enum": [
+          "Month",
+          "Correction"
+        ],
+        "default": "Month",
+        "derived": true
+      },
+      {
+        "name": "pyr_pyr_fk",
+        "label": "Corrects",
+        "type": "integer",
+        "description": "Pay run it corrects.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "pyr_from",
         "label": "From",
         "type": "date",
@@ -34000,25 +34064,34 @@
         "label": "Gross pay",
         "type": "number",
         "description": "All earnings.",
-        "formula": "sum(psl_gross, counted)",
+        "formula": "sum(psl_more_gross, counted)",
         "unit": "USD",
-        "minimum": 0
+        "signed": true
       },
       {
         "name": "pyr_off",
         "label": "Held back",
         "type": "number",
         "description": "All deductions.",
-        "formula": "sum(psl_off, counted)",
+        "formula": "sum(psl_more_off, counted)",
         "unit": "USD",
-        "minimum": 0
+        "signed": true
       },
       {
         "name": "pyr_net",
         "label": "To pay out",
         "type": "number",
         "description": "Wages after deductions.",
-        "formula": "sum(psl_net, counted)",
+        "formula": "sum(psl_pays, counted)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyr_owed",
+        "label": "Paid too much",
+        "type": "number",
+        "description": "What employees got too much before. It becomes an advance, and the next payslips take it off.",
+        "formula": "sum(psl_owes, counted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -34027,9 +34100,9 @@
         "label": "Employer costs",
         "type": "number",
         "description": "On top of the gross pay.",
-        "formula": "sum(psl_employer, counted)",
+        "formula": "sum(psl_more_employer, counted)",
         "unit": "USD",
-        "minimum": 0
+        "signed": true
       },
       {
         "name": "pyr_cost",
@@ -34038,7 +34111,7 @@
         "description": "Gross pay and employer costs.",
         "formula": "pyr_gross + pyr_employer",
         "unit": "USD",
-        "minimum": 0
+        "signed": true
       }
     ]
   },
@@ -34093,6 +34166,33 @@
         "description": "Who is paid."
       },
       {
+        "name": "psl_month",
+        "label": "Month of the run",
+        "type": "string",
+        "description": "Name of its pay run.",
+        "follows": "psl_pyr_fk.pyr_name",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_psl_fk",
+        "label": "Corrects",
+        "type": "integer",
+        "description": "Payslip that this one replaces.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "psl_correcting",
+        "label": "Is a correction",
+        "type": "boolean",
+        "description": "Yes when it replaces a payslip that was paid.",
+        "default": false,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "psl_dep_fk",
         "label": "Department",
         "type": "integer",
@@ -34127,6 +34227,16 @@
         "follows": "psl_pyr_fk.pyr_date",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "psl_day",
+        "label": "Counts on",
+        "type": "date",
+        "description": "Pay day that decides the year it belongs to. A correction belongs to the year of the payslip it corrects.",
+        "was": "psl_date",
+        "from": "psl_pyr_fk.pyr_date",
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "psl_sal_fk",
@@ -34184,7 +34294,7 @@
         "type": "number",
         "description": "Hours of approved weeks that this payslip pays. Rules use it as worked.",
         "minimum": 0,
-        "formula": "sum(phr_hours)"
+        "formula": "sum(phr_hours) + psl_kept_worked * psl_correcting"
       },
       {
         "name": "psl_extra",
@@ -34192,7 +34302,7 @@
         "type": "number",
         "description": "What the rules for extra pay gave in the approved weeks, counted in hours of normal pay. Rules use it as extra_hours.",
         "minimum": 0,
-        "formula": "sum(phr_extra)"
+        "formula": "sum(phr_extra) + psl_kept_extra * psl_correcting"
       },
       {
         "name": "psl_over",
@@ -34200,7 +34310,34 @@
         "type": "number",
         "description": "Overtime of approved weeks that the salary does not cover. Rules use it as unpaid_hours.",
         "minimum": 0,
-        "formula": "sum(phr_over)"
+        "formula": "sum(phr_over) + psl_kept_over * psl_correcting"
+      },
+      {
+        "name": "psl_kept_worked",
+        "label": "Hours paid",
+        "type": "number",
+        "description": "Hours of the payslip that is corrected. Change them when they were wrong.",
+        "default": 0,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "psl_kept_extra",
+        "label": "Hours of extra pay",
+        "type": "number",
+        "description": "Hours that extra pay counts, from the payslip that is corrected.",
+        "default": 0,
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "psl_kept_over",
+        "label": "Overtime paid",
+        "type": "number",
+        "description": "Overtime from the payslip that is corrected.",
+        "default": 0,
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "psl_share",
@@ -34226,6 +34363,24 @@
         "description": "1 if it is paid.",
         "minimum": 0,
         "formula": "1 - psl_skipped"
+      },
+      {
+        "name": "psl_replaces",
+        "label": "Replaces another",
+        "type": "number",
+        "description": "1 while it stands in for the payslip it corrects.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "psl_correcting * psl_counts * (1 - is(psl_status, Cancelled))"
+      },
+      {
+        "name": "psl_corrected",
+        "label": "Corrected",
+        "type": "number",
+        "description": "More than 0 when a correction replaces this payslip.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "sum(psl_replaces)"
       },
       {
         "name": "psl_note",
@@ -34259,9 +34414,8 @@
         "type": "number",
         "description": "Gross pay after deductions.",
         "formula": "psl_gross - psl_off",
-        "refusal": "The deductions are more than the pay.",
         "unit": "USD",
-        "minimum": 0
+        "signed": true
       },
       {
         "name": "psl_employer",
@@ -34269,6 +34423,166 @@
         "type": "number",
         "description": "On top of the gross pay.",
         "formula": "sum(pyl_amount, employer)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_before_gross",
+        "label": "Gross pay before",
+        "type": "number",
+        "description": "Gross pay of the payslip it corrects.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_before_off",
+        "label": "Held back before",
+        "type": "number",
+        "description": "Deductions of the payslip it corrects.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_before_net",
+        "label": "Paid before",
+        "type": "number",
+        "description": "What was paid out with the payslip it corrects.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_before_employer",
+        "label": "Employer costs before",
+        "type": "number",
+        "description": "Employer costs of the payslip it corrects.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_more_gross",
+        "label": "Gross pay, difference",
+        "type": "number",
+        "description": "Gross pay that this payslip adds.",
+        "formula": "psl_gross - psl_before_gross",
+        "quiet": true,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "psl_more_off",
+        "label": "Held back, difference",
+        "type": "number",
+        "description": "Deductions that this payslip adds.",
+        "formula": "psl_off - psl_before_off",
+        "quiet": true,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "psl_more_employer",
+        "label": "Employer costs, difference",
+        "type": "number",
+        "description": "Employer costs that this payslip adds.",
+        "formula": "psl_employer - psl_before_employer",
+        "quiet": true,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "psl_due",
+        "label": "Difference",
+        "type": "number",
+        "description": "What is still to pay, or below zero what was paid too much.",
+        "formula": "psl_net - psl_before_net",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "psl_pays",
+        "label": "To pay",
+        "type": "number",
+        "description": "What this payslip pays out.",
+        "formula": "max(psl_due, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_owes",
+        "label": "Paid too much",
+        "type": "number",
+        "description": "What the employee got too much before.",
+        "formula": "max(0 - psl_due, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_short",
+        "label": "Too little pay",
+        "type": "number",
+        "description": "Deductions that the pay does not cover.",
+        "formula": "max(0 - psl_net, 0) * (1 - psl_correcting)",
+        "unit": "USD",
+        "minimum": 0,
+        "maximum": 0,
+        "quiet": true,
+        "finally": true,
+        "refusal": "The deductions are more than the pay."
+      },
+      {
+        "name": "psl_gone",
+        "label": "Lines that are missing",
+        "type": "number",
+        "description": "Amounts of the corrected payslip without a line here.",
+        "formula": "psl_before_gross + psl_before_off + psl_before_employer - sum(pyl_before)",
+        "unit": "USD",
+        "minimum": 0,
+        "maximum": 0,
+        "quiet": true,
+        "finally": true,
+        "refusal": "A line of the payslip that you correct has to stay. Enter 0 to take it off."
+      },
+      {
+        "name": "psl_taken_before",
+        "label": "Advances taken off before",
+        "type": "number",
+        "description": "What the payslip it corrects took off for advances.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_to_take",
+        "label": "Advances to take off",
+        "type": "number",
+        "description": "Advances that this payslip takes off, as far as the pay allows.",
+        "formula": "sum(psh_want) + psl_taken_before",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psl_taken",
+        "label": "Advances taken off",
+        "type": "number",
+        "description": "What this payslip takes off for advances.",
+        "formula": "sum(pyl_amount, taken)",
+        "quiet": true,
         "unit": "USD",
         "minimum": 0
       }
@@ -34348,6 +34662,56 @@
         "derived": true
       },
       {
+        "name": "pyl_kept",
+        "label": "Keeps its rule",
+        "type": "boolean",
+        "description": "Yes on a correction. The line then follows the rule of the payslip it corrects.",
+        "default": false,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "pyl_before",
+        "label": "Before",
+        "type": "number",
+        "description": "Amount on the payslip that is corrected.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "pyl_more",
+        "label": "Difference",
+        "type": "number",
+        "description": "What this line adds to the payslip before.",
+        "formula": "pyl_amount - pyl_before",
+        "quiet": true,
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pyl_up",
+        "label": "Added",
+        "type": "number",
+        "description": "Difference above zero.",
+        "formula": "max(pyl_more, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "pyl_down",
+        "label": "Taken off",
+        "type": "number",
+        "description": "Difference below zero.",
+        "formula": "max(0 - pyl_more, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "pyl_kind",
         "label": "Kind",
         "type": "string",
@@ -34398,6 +34762,26 @@
         "derived": true
       },
       {
+        "name": "pyl_day",
+        "label": "Counts on",
+        "type": "date",
+        "description": "Day that decides the year it belongs to.",
+        "follows": "pyl_psl_fk.psl_day",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "pyl_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Who is paid.",
+        "follows": "pyl_psl_fk.psl_emp_fk",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "pyl_skipped",
         "label": "Left out",
         "type": "boolean",
@@ -34420,6 +34804,422 @@
         "follows": "pyl_psl_fk.psl_status",
         "optional": true,
         "derived": true
+      }
+    ]
+  },
+  {
+    "route": "payslip_advances",
+    "table": "payslip_advance_psh",
+    "fields": [
+      {
+        "name": "psh_id",
+        "label": "Advance on a payslip ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "psh_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "psh_psl_fk",
+        "label": "Payslip",
+        "type": "integer",
+        "description": "Payslip that takes it off."
+      },
+      {
+        "name": "psh_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order on the payslip."
+      },
+      {
+        "name": "psh_adv_fk",
+        "label": "Advance",
+        "type": "integer",
+        "description": "Advance that it lowers."
+      },
+      {
+        "name": "psh_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the advance was for.",
+        "limit": 200,
+        "optional": true,
+        "derived": true,
+        "from": "psh_adv_fk.adv_name"
+      },
+      {
+        "name": "psh_want",
+        "label": "To take off",
+        "type": "number",
+        "description": "What was planned to take off.",
+        "default": 0,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psh_amount",
+        "label": "Taken off",
+        "type": "number",
+        "description": "What the pay allows of it.",
+        "default": 0,
+        "derived": true,
+        "share": {
+          "of": "psl_taken",
+          "by": "psh_want",
+          "most": "psh_want"
+        },
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "psh_pyr_fk",
+        "label": "Pay run",
+        "type": "integer",
+        "description": "Pay run of the payslip.",
+        "follows": "psh_psl_fk.psl_pyr_fk",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psh_state",
+        "label": "State",
+        "type": "string",
+        "description": "State of the payslip.",
+        "enum": [
+          "Draft",
+          "Approved",
+          "Paid",
+          "Cancelled"
+        ],
+        "follows": "psh_psl_fk.psl_status",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psh_skipped",
+        "label": "Left out",
+        "type": "boolean",
+        "description": "Yes when the payslip does not count.",
+        "follows": "psh_psl_fk.psl_skipped",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "pay_years",
+    "table": "pay_year_pye",
+    "fields": [
+      {
+        "name": "pye_id",
+        "label": "Yearly statements ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pye_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pye_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as 2026. It is on every statement.",
+        "limit": 80
+      },
+      {
+        "name": "pye_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Draft",
+          "Published"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "pye_from",
+        "label": "From",
+        "type": "date",
+        "description": "First pay day that counts.",
+        "default": "$lastYearStart"
+      },
+      {
+        "name": "pye_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last pay day that counts.",
+        "default": "$lastYearEnd"
+      },
+      {
+        "name": "pye_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Text on every statement, such as where to ask questions.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "pye_count",
+        "label": "People",
+        "type": "number",
+        "description": "Employees with a statement.",
+        "minimum": 0,
+        "formula": "sum(pst_counts)"
+      },
+      {
+        "name": "pye_gross",
+        "label": "Gross pay",
+        "type": "number",
+        "description": "All pay before deductions.",
+        "formula": "sum(pst_gross, counted)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pye_net",
+        "label": "Paid out",
+        "type": "number",
+        "description": "What everyone got together.",
+        "formula": "sum(pst_net, counted)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pye_employer",
+        "label": "Employer costs",
+        "type": "number",
+        "description": "What the company paid on top.",
+        "formula": "sum(pst_employer, counted)",
+        "unit": "USD",
+        "signed": true
+      }
+    ]
+  },
+  {
+    "route": "pay_statements",
+    "table": "pay_statement_pst",
+    "fields": [
+      {
+        "name": "pst_id",
+        "label": "Yearly statement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pst_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pst_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Employee and year.",
+        "limit": 260
+      },
+      {
+        "name": "pst_pye_fk",
+        "label": "Year",
+        "type": "integer",
+        "description": "Year it belongs to."
+      },
+      {
+        "name": "pst_status",
+        "label": "Status",
+        "type": "string",
+        "description": "State of the year.",
+        "enum": [
+          "Draft",
+          "Published"
+        ],
+        "follows": "pst_pye_fk.pye_status",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pst_emp_fk",
+        "label": "Employee",
+        "type": "integer",
+        "description": "Whose pay it adds up."
+      },
+      {
+        "name": "pst_from",
+        "label": "From",
+        "type": "date",
+        "description": "First pay day that counts.",
+        "follows": "pst_pye_fk.pye_from",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pst_until",
+        "label": "Until",
+        "type": "date",
+        "description": "Last pay day that counts.",
+        "follows": "pst_pye_fk.pye_until",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "pst_made",
+        "label": "Made on",
+        "type": "date",
+        "description": "Day it was added up.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "pst_replaced",
+        "label": "Replaced",
+        "type": "boolean",
+        "description": "Yes when a newer one took its place.",
+        "default": false,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "pst_counts",
+        "label": "Counts",
+        "type": "number",
+        "description": "1 while it is the latest one.",
+        "minimum": 0,
+        "formula": "1 - pst_replaced",
+        "quiet": true
+      },
+      {
+        "name": "pst_gross",
+        "label": "Gross pay",
+        "type": "number",
+        "description": "Pay before deductions.",
+        "formula": "sum(psy_amount, earnings)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pst_taxed",
+        "label": "Taxed pay",
+        "type": "number",
+        "description": "The part of the gross pay that is taxed.",
+        "formula": "sum(psy_amount, taxed)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pst_off",
+        "label": "Held back",
+        "type": "number",
+        "description": "Taxes, contributions and other deductions.",
+        "formula": "sum(psy_amount, deductions)",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pst_net",
+        "label": "Paid out",
+        "type": "number",
+        "description": "What was paid out.",
+        "formula": "pst_gross - pst_off",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "pst_employer",
+        "label": "Employer costs",
+        "type": "number",
+        "description": "What the company paid on top.",
+        "formula": "sum(psy_amount, employer)",
+        "unit": "USD",
+        "signed": true
+      }
+    ]
+  },
+  {
+    "route": "pay_statement_lines",
+    "table": "pay_statement_line_psy",
+    "fields": [
+      {
+        "name": "psy_id",
+        "label": "Line of a yearly statement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "psy_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "psy_pst_fk",
+        "label": "Yearly statement",
+        "type": "integer",
+        "description": "Statement it belongs to."
+      },
+      {
+        "name": "psy_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order on the statement."
+      },
+      {
+        "name": "psy_pac_fk",
+        "label": "Pay rule",
+        "type": "integer",
+        "description": "Rule that the amounts come from."
+      },
+      {
+        "name": "psy_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the pay rule.",
+        "optional": true,
+        "derived": true,
+        "from": "psy_pac_fk.pac_name"
+      },
+      {
+        "name": "psy_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "Pay, a deduction or a cost of the company.",
+        "enum": [
+          "Earning",
+          "Deduction",
+          "Employer cost"
+        ],
+        "optional": true,
+        "derived": true,
+        "from": "psy_pac_fk.pac_kind"
+      },
+      {
+        "name": "psy_taxed",
+        "label": "Taxed",
+        "type": "boolean",
+        "description": "Whether tax is due on it.",
+        "optional": true,
+        "derived": true,
+        "from": "psy_pac_fk.pac_taxed"
+      },
+      {
+        "name": "psy_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Sum of the year.",
+        "default": 0,
+        "unit": "USD",
+        "signed": true
       }
     ]
   },

@@ -100,7 +100,7 @@ role assistant creates expense_claims
 role assistant changes expense_claims
 role assistant reads expense_lines with expense_claims
 role assistant never sees exl_lac_fk
-role assistant reads advances near by adv_emp_fk to team
+role assistant reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role assistant creates advances
 role assistant changes advances
 role assistant reads salaries near by sal_emp_fk to self
@@ -109,6 +109,9 @@ role assistant reads payslips near by psl_emp_fk to self, in final [{"Field":"ps
 role assistant reads payslip_lines with payslips
 role assistant never sees pyl_lac_fk
 role assistant never sees pyl_lac_owed_fk
+role assistant reads payslip_advances with payslips
+role assistant reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role assistant reads pay_statement_lines with pay_statements
 role assistant reads extra_hours near by xth_usr_fk to team
 role assistant reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role assistant reads channels not in private groups of others
@@ -320,6 +323,7 @@ role buyer opens movements
 role buyer opens openings
 role buyer opens options
 role buyer opens packings
+role buyer opens pay_statements
 role buyer opens payslips
 role buyer opens planning
 role buyer opens problems
@@ -512,7 +516,7 @@ role buyer creates expense_claims
 role buyer changes expense_claims
 role buyer reads expense_lines with expense_claims
 role buyer never sees exl_lac_fk
-role buyer reads advances near by adv_emp_fk to team
+role buyer reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role buyer creates advances
 role buyer changes advances
 role buyer reads salaries near by sal_emp_fk to self
@@ -521,6 +525,9 @@ role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
+role buyer reads payslip_advances with payslips
+role buyer reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role buyer reads pay_statement_lines with pay_statements
 role buyer reads extra_hours near by xth_usr_fk to team
 role buyer reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role buyer reads options
@@ -767,6 +774,7 @@ role cashier opens meetings
 role cashier opens openings
 role cashier opens options
 role cashier opens packings
+role cashier opens pay_statements
 role cashier opens payslips
 role cashier opens products
 role cashier opens recordings
@@ -920,7 +928,7 @@ role cashier creates expense_claims
 role cashier changes expense_claims
 role cashier reads expense_lines with expense_claims
 role cashier never sees exl_lac_fk
-role cashier reads advances near by adv_emp_fk to team
+role cashier reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role cashier creates advances
 role cashier changes advances
 role cashier reads salaries near by sal_emp_fk to self
@@ -929,6 +937,9 @@ role cashier reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role cashier reads payslip_lines with payslips
 role cashier never sees pyl_lac_fk
 role cashier never sees pyl_lac_owed_fk
+role cashier reads payslip_advances with payslips
+role cashier reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role cashier reads pay_statement_lines with pay_statements
 role cashier reads extra_hours near by xth_usr_fk to team
 role cashier reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role cashier reads product_groups
@@ -1174,6 +1185,7 @@ role executive opens meetings
 role executive opens openings
 role executive opens opportunities
 role executive opens outcomes
+role executive opens pay_statements
 role executive opens payslips
 role executive opens plans
 role executive opens recordings
@@ -1310,7 +1322,7 @@ role executive creates expense_claims
 role executive changes expense_claims
 role executive reads expense_lines with expense_claims
 role executive never sees exl_lac_fk
-role executive reads advances near by adv_emp_fk to team
+role executive reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role executive creates advances
 role executive changes advances
 role executive reads salaries near by sal_emp_fk to self
@@ -1319,6 +1331,9 @@ role executive reads payslips near by psl_emp_fk to self, in final [{"Field":"ps
 role executive reads payslip_lines with payslips
 role executive never sees pyl_lac_fk
 role executive never sees pyl_lac_owed_fk
+role executive reads payslip_advances with payslips
+role executive reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role executive reads pay_statement_lines with pay_statements
 role executive reads extra_hours near by xth_usr_fk to team
 role executive reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role executive reads channels not in private groups of others
@@ -1573,6 +1588,7 @@ role finance opens own_statements
 role finance opens packages
 role finance opens packings
 role finance opens pay_runs
+role finance opens pay_statements
 role finance opens payments
 role finance opens payslips
 role finance opens periods
@@ -1910,6 +1926,9 @@ role finance reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role finance reads payslip_lines with payslips
 role finance never sees pyl_lac_fk
 role finance never sees pyl_lac_owed_fk
+role finance reads payslip_advances with payslips
+role finance reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role finance reads pay_statement_lines with pay_statements
 role finance reads extra_hours near by xth_usr_fk to team
 role finance reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role finance reads product_groups
@@ -2097,6 +2116,7 @@ role finance runs invite_again only as its tpe_usr_lead_fk
 role finance runs invite_to_session
 role finance runs invite_to_session only as its tse_usr_fk
 role finance runs invite_training
+role finance runs keep_from_pay
 role finance runs keep_on
 role finance runs later_work
 role finance runs later_work only as a member
@@ -2189,6 +2209,7 @@ role finance runs start_order_project
 role finance runs subscribe
 role finance runs take_dealing
 role finance runs take_discount
+role finance runs take_from_pay
 role finance runs take_job
 role finance runs take_shift
 role finance runs take_shift only as a member
@@ -2287,6 +2308,7 @@ role fulfillment opens options
 role fulfillment opens orders
 role fulfillment opens packages
 role fulfillment opens packings
+role fulfillment opens pay_statements
 role fulfillment opens payslips
 role fulfillment opens picks
 role fulfillment opens problems
@@ -2540,7 +2562,7 @@ role fulfillment creates expense_claims
 role fulfillment changes expense_claims
 role fulfillment reads expense_lines with expense_claims
 role fulfillment never sees exl_lac_fk
-role fulfillment reads advances near by adv_emp_fk to team
+role fulfillment reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role fulfillment creates advances
 role fulfillment changes advances
 role fulfillment reads salaries near by sal_emp_fk to self
@@ -2549,6 +2571,9 @@ role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
+role fulfillment reads payslip_advances with payslips
+role fulfillment reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role fulfillment reads pay_statement_lines with pay_statements
 role fulfillment reads extra_hours near by xth_usr_fk to team
 role fulfillment reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role fulfillment reads options
@@ -2804,6 +2829,7 @@ role manager opens meetings
 role manager opens openings
 role manager opens opportunities
 role manager opens outcomes
+role manager opens pay_statements
 role manager opens payslips
 role manager opens recordings
 role manager opens reports
@@ -2928,7 +2954,7 @@ role manager creates expense_claims
 role manager changes expense_claims
 role manager reads expense_lines with expense_claims
 role manager never sees exl_lac_fk
-role manager reads advances near by adv_emp_fk to team
+role manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role manager creates advances
 role manager changes advances
 role manager reads salaries near by sal_emp_fk to self
@@ -2937,6 +2963,9 @@ role manager reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role manager reads payslip_lines with payslips
 role manager never sees pyl_lac_fk
 role manager never sees pyl_lac_owed_fk
+role manager reads payslip_advances with payslips
+role manager reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role manager reads pay_statement_lines with pay_statements
 role manager reads extra_hours near by xth_usr_fk to team
 role manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role manager reads channels not in private groups of others
@@ -3156,6 +3185,7 @@ role operator opens mailboxes
 role operator opens me
 role operator opens meetings
 role operator opens openings
+role operator opens pay_statements
 role operator opens payslips
 role operator opens recordings
 role operator opens roster
@@ -3428,7 +3458,7 @@ role operator creates expense_claims
 role operator changes expense_claims
 role operator reads expense_lines with expense_claims
 role operator never sees exl_lac_fk
-role operator reads advances near by adv_emp_fk to team
+role operator reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role operator creates advances
 role operator changes advances
 role operator reads salaries near by sal_emp_fk to self
@@ -3437,6 +3467,9 @@ role operator reads payslips near by psl_emp_fk to self, in final [{"Field":"psl
 role operator reads payslip_lines with payslips
 role operator never sees pyl_lac_fk
 role operator never sees pyl_lac_owed_fk
+role operator reads payslip_advances with payslips
+role operator reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role operator reads pay_statement_lines with pay_statements
 role operator reads extra_hours near by xth_usr_fk to team
 role operator reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role operator reads options
@@ -3666,6 +3699,8 @@ role people opens meetings
 role people opens openings
 role people opens pay_components
 role people opens pay_runs
+role people opens pay_statements
+role people opens pay_years
 role people opens payslips
 role people opens person_rates
 role people opens recordings
@@ -3859,6 +3894,13 @@ role people emails about payslips
 role people reads payslip_lines with payslips
 role people never sees pyl_lac_fk
 role people never sees pyl_lac_owed_fk
+role people reads payslip_advances with payslips
+role people reads pay_years
+role people creates pay_years
+role people changes pay_years
+role people reads pay_statements
+role people emails about pay_statements
+role people reads pay_statement_lines with pay_statements
 role people reads extra_rules
 role people creates extra_rules
 role people changes extra_rules
@@ -3943,6 +3985,7 @@ role people runs accept_work
 role people runs accept_work only as a member
 role people runs add_clocking
 role people runs add_payslip
+role people runs add_statement
 role people runs approve_advance
 role people runs approve_claim
 role people runs approve_hours
@@ -3969,6 +4012,7 @@ role people runs confirm_appraisal only as its apr_usr_emp_fk
 role people runs confirm_shift
 role people runs confirm_shift only as its wsh_usr_fk
 role people runs correct_clocking
+role people runs correct_payslip
 role people runs decline_advance
 role people runs decline_job_offer
 role people runs decline_leave
@@ -4002,6 +4046,7 @@ role people runs invite_to_session
 role people runs invite_training
 role people runs keep_applicant
 role people runs keep_employee
+role people runs keep_from_pay
 role people runs later_work
 role people runs later_work only as a member
 role people runs make_offer
@@ -4014,10 +4059,13 @@ role people runs open_week
 role people runs pass_training
 role people runs plan_interview
 role people runs prepare_run
+role people runs prepare_year
 role people runs publish_shift
+role people runs publish_year
 role people runs reach_goal
 role people runs redo_payslip
 role people runs redo_result
+role people runs redo_statement
 role people runs refuse_swap
 role people runs rejoin_training
 role people runs remind_hours
@@ -4041,6 +4089,7 @@ role people runs skip_task
 role people runs start_appraisal
 role people runs start_checklist
 role people runs start_employee
+role people runs take_from_pay
 role people runs take_shift
 role people runs take_shift only as a member
 role people runs take_swap
@@ -4110,6 +4159,7 @@ role production opens movements
 role production opens openings
 role production opens options
 role production opens packings
+role production opens pay_statements
 role production opens payslips
 role production opens planning
 role production opens problems
@@ -4391,7 +4441,7 @@ role production creates expense_claims
 role production changes expense_claims
 role production reads expense_lines with expense_claims
 role production never sees exl_lac_fk
-role production reads advances near by adv_emp_fk to team
+role production reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role production creates advances
 role production changes advances
 role production reads salaries near by sal_emp_fk to self
@@ -4400,6 +4450,9 @@ role production reads payslips near by psl_emp_fk to self, in final [{"Field":"p
 role production reads payslip_lines with payslips
 role production never sees pyl_lac_fk
 role production never sees pyl_lac_owed_fk
+role production reads payslip_advances with payslips
+role production reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role production reads pay_statement_lines with pay_statements
 role production reads extra_hours near by xth_usr_fk to team
 role production reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role production reads options
@@ -4656,6 +4709,7 @@ role project_manager opens me
 role project_manager opens meetings
 role project_manager opens milestones
 role project_manager opens openings
+role project_manager opens pay_statements
 role project_manager opens payslips
 role project_manager opens projects
 role project_manager opens recordings
@@ -4850,7 +4904,7 @@ role project_manager creates expense_claims
 role project_manager changes expense_claims
 role project_manager reads expense_lines with expense_claims
 role project_manager never sees exl_lac_fk
-role project_manager reads advances near by adv_emp_fk to team
+role project_manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role project_manager creates advances
 role project_manager changes advances
 role project_manager reads salaries near by sal_emp_fk to self
@@ -4859,6 +4913,9 @@ role project_manager reads payslips near by psl_emp_fk to self, in final [{"Fiel
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
+role project_manager reads payslip_advances with payslips
+role project_manager reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role project_manager reads pay_statement_lines with pay_statements
 role project_manager reads extra_hours near by xth_usr_fk to team
 role project_manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role project_manager reads options
@@ -5083,6 +5140,7 @@ role quality opens movements
 role quality opens openings
 role quality opens options
 role quality opens packings
+role quality opens pay_statements
 role quality opens payslips
 role quality opens problems
 role quality opens products
@@ -5422,7 +5480,7 @@ role quality creates expense_claims
 role quality changes expense_claims
 role quality reads expense_lines with expense_claims
 role quality never sees exl_lac_fk
-role quality reads advances near by adv_emp_fk to team
+role quality reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role quality creates advances
 role quality changes advances
 role quality reads salaries near by sal_emp_fk to self
@@ -5431,6 +5489,9 @@ role quality reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role quality reads payslip_lines with payslips
 role quality never sees pyl_lac_fk
 role quality never sees pyl_lac_owed_fk
+role quality reads payslip_advances with payslips
+role quality reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role quality reads pay_statement_lines with pay_statements
 role quality reads extra_hours near by xth_usr_fk to team
 role quality reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role quality reads options
@@ -5661,6 +5722,7 @@ role rep opens me
 role rep opens meetings
 role rep opens openings
 role rep opens opportunities
+role rep opens pay_statements
 role rep opens payslips
 role rep opens recordings
 role rep opens reports
@@ -5784,7 +5846,7 @@ role rep creates expense_claims
 role rep changes expense_claims
 role rep reads expense_lines with expense_claims
 role rep never sees exl_lac_fk
-role rep reads advances near by adv_emp_fk to team
+role rep reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role rep creates advances
 role rep changes advances
 role rep reads salaries near by sal_emp_fk to self
@@ -5793,6 +5855,9 @@ role rep reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_stat
 role rep reads payslip_lines with payslips
 role rep never sees pyl_lac_fk
 role rep never sees pyl_lac_owed_fk
+role rep reads payslip_advances with payslips
+role rep reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role rep reads pay_statement_lines with pay_statements
 role rep reads extra_hours near by xth_usr_fk to team
 role rep reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role rep reads channels not in private groups of others
@@ -6029,6 +6094,7 @@ role sales opens outcomes
 role sales opens outsiders
 role sales opens packages
 role sales opens packings
+role sales opens pay_statements
 role sales opens payslips
 role sales opens picks
 role sales opens plans
@@ -6282,7 +6348,7 @@ role sales creates expense_claims
 role sales changes expense_claims
 role sales reads expense_lines with expense_claims
 role sales never sees exl_lac_fk
-role sales reads advances near by adv_emp_fk to team
+role sales reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role sales creates advances
 role sales changes advances
 role sales reads salaries near by sal_emp_fk to self
@@ -6291,6 +6357,9 @@ role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_st
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
+role sales reads payslip_advances with payslips
+role sales reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role sales reads pay_statement_lines with pay_statements
 role sales reads extra_hours near by xth_usr_fk to team
 role sales reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role sales reads product_groups
@@ -6567,6 +6636,7 @@ role store_manager opens movements
 role store_manager opens openings
 role store_manager opens options
 role store_manager opens packings
+role store_manager opens pay_statements
 role store_manager opens payslips
 role store_manager opens price_lists
 role store_manager opens prices
@@ -6732,7 +6802,7 @@ role store_manager creates expense_claims
 role store_manager changes expense_claims
 role store_manager reads expense_lines with expense_claims
 role store_manager never sees exl_lac_fk
-role store_manager reads advances near by adv_emp_fk to team
+role store_manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role store_manager creates advances
 role store_manager changes advances
 role store_manager reads salaries near by sal_emp_fk to self
@@ -6741,6 +6811,9 @@ role store_manager reads payslips near by psl_emp_fk to self, in final [{"Field"
 role store_manager reads payslip_lines with payslips
 role store_manager never sees pyl_lac_fk
 role store_manager never sees pyl_lac_owed_fk
+role store_manager reads payslip_advances with payslips
+role store_manager reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role store_manager reads pay_statement_lines with pay_statements
 role store_manager reads extra_hours near by xth_usr_fk to team
 role store_manager reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role store_manager reads product_groups
@@ -7061,7 +7134,7 @@ role success creates expense_claims
 role success changes expense_claims
 role success reads expense_lines with expense_claims
 role success never sees exl_lac_fk
-role success reads advances near by adv_emp_fk to team
+role success reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role success creates advances
 role success changes advances
 role success reads salaries near by sal_emp_fk to self
@@ -7070,6 +7143,9 @@ role success reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role success reads payslip_lines with payslips
 role success never sees pyl_lac_fk
 role success never sees pyl_lac_owed_fk
+role success reads payslip_advances with payslips
+role success reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role success reads pay_statement_lines with pay_statements
 role success reads extra_hours near by xth_usr_fk to team
 role success reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role success reads channels not in private groups of others
@@ -7284,6 +7360,7 @@ role support opens merge
 role support opens move
 role support opens openings
 role support opens outsiders
+role support opens pay_statements
 role support opens payslips
 role support opens problems
 role support opens recall_notices
@@ -7536,7 +7613,7 @@ role support creates expense_claims
 role support changes expense_claims
 role support reads expense_lines with expense_claims
 role support never sees exl_lac_fk
-role support reads advances near by adv_emp_fk to team
+role support reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role support creates advances
 role support changes advances
 role support reads salaries near by sal_emp_fk to self
@@ -7545,6 +7622,9 @@ role support reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_
 role support reads payslip_lines with payslips
 role support never sees pyl_lac_fk
 role support never sees pyl_lac_owed_fk
+role support reads payslip_advances with payslips
+role support reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role support reads pay_statement_lines with pay_statements
 role support reads extra_hours near by xth_usr_fk to team
 role support reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role support reads options
@@ -7774,6 +7854,7 @@ role team opens me
 role team opens meetings
 role team opens milestones
 role team opens openings
+role team opens pay_statements
 role team opens payslips
 role team opens projects
 role team opens recordings
@@ -7970,7 +8051,7 @@ role team creates expense_claims
 role team changes expense_claims
 role team reads expense_lines with expense_claims
 role team never sees exl_lac_fk
-role team reads advances near by adv_emp_fk to team
+role team reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role team creates advances
 role team changes advances
 role team reads salaries near by sal_emp_fk to self
@@ -7979,6 +8060,9 @@ role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_sta
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
+role team reads payslip_advances with payslips
+role team reads pay_statements near by pst_emp_fk to self, in published [{"Field":"pst_status","Op":"eq","Values":["Published"]},{"Field":"pst_replaced","Op":"eq","Values":["false"]}]
+role team reads pay_statement_lines with pay_statements
 role team reads extra_hours near by xth_usr_fk to team
 role team reads pay_hours near by phr_emp_fk to self, in final [{"Field":"phr_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"phr_skipped","Op":"eq","Values":["false"]}]
 role team reads options
@@ -8177,7 +8261,11 @@ action add_freight can go without lco_amount
 action add_freight chooses lco_bil_fk from {"Scope":"freight"}
 action add_payslip needs pyr_status eq Draft
 action add_payslip needs pyr_slips not 0
+action add_payslip needs pyr_kind eq Month
 action add_payslip chooses psl_emp_fk from {"Scope":"active"}
+action add_statement needs pye_status eq Draft
+action add_statement needs pye_count not 0
+action add_statement chooses pst_emp_fk from {"Scope":"had_pay"}
 action allow_order needs sor_status eq Booked
 action allow_order needs sor_held eq 1
 action answer_issue needs iss_status eq Open
@@ -8315,6 +8403,11 @@ action convert_lead needs led_status eq New Contacted Qualified
 action convert_lead can go without opp_acc_fk
 action correct_clocking needs clk_status not Removed
 action correct_clocking needs clk_sheet eq Open
+action correct_payslip needs psl_status eq Paid
+action correct_payslip needs psl_skipped eq false
+action correct_payslip needs psl_corrected eq 0
+action correct_payslip can go without psl_pyr_fk
+action correct_payslip chooses psl_pyr_fk from {"Scope":"correcting"}
 action correct_work needs wtm_status eq Done
 action correct_work needs wtm_state eq In progress
 action correct_work can go without wtm_note
@@ -8446,6 +8539,9 @@ action judge_deal can go without opp_forecast
 action keep_applicant needs cnd_closed present
 action keep_applicant needs cnd_forgotten eq false
 action keep_employee needs emp_status eq Leaving
+action keep_from_pay needs adv_status eq Paid
+action keep_from_pay needs adv_from_pay eq true
+action keep_from_pay needs adv_left not 0
 action keep_on needs rin_status eq Active Paused
 action keep_on needs rin_until present
 action keep_prices needs sqo_status eq Answered Ordered
@@ -8559,6 +8655,7 @@ action pay_claim can go without pay_bnk_fk
 action pay_claim chooses pay_bnk_fk from {"First":true}
 action pay_out needs shf_status eq Open
 action pay_run needs pyr_status eq Approved
+action pay_run needs pyr_net not 0
 action pay_run can go without pay_bnk_fk
 action pay_run chooses pay_bnk_fk from {"First":true}
 action pay_sale needs tsl_status eq Parked
@@ -8583,8 +8680,13 @@ action post_landed needs lco_rest eq 0
 action post_landed needs lco_shared not 0
 action prepare_run needs pyr_status eq Draft
 action prepare_run needs pyr_slips eq 0
+action prepare_run needs pyr_kind eq Month
+action prepare_year needs pye_status eq Draft
+action prepare_year needs pye_count eq 0
 action propose_reminder needs acc_remind missing
 action publish_shift needs wsh_status eq Draft
+action publish_year needs pye_status eq Draft
+action publish_year needs pye_count not 0
 action qualify_lead needs led_status eq New Contacted
 action raise_prices needs rin_status eq Active Paused
 action raise_prices needs rin_rises present
@@ -8609,7 +8711,9 @@ action recur_invoice needs inv_rin_fk missing
 action recur_invoice needs inv_status not Cancelled Void
 action redo_payslip needs psl_status eq Draft
 action redo_payslip needs psl_skipped eq false
+action redo_payslip needs psl_correcting eq false
 action redo_result needs tpe_status eq Attended Missed
+action redo_statement needs pst_replaced eq false
 action refund_advance needs pay_left not 0
 action refund_advance needs pay_direction eq Sent
 action refund_advance can go without pay_bnk_fk
@@ -8682,6 +8786,7 @@ action reopen_request needs rfq_asked not 0
 action reopen_return needs txr_status not Draft
 action reopen_return needs txr_paid eq 0
 action reopen_run needs pyr_status eq Approved
+action reopen_run needs pyr_owed eq 0
 action reopen_talk needs apr_status eq To confirm
 action reopen_task needs tsk_done eq true
 action repeat_bill needs bil_pur_fk missing
@@ -8850,6 +8955,10 @@ action take_dealing needs dea_way eq Received
 action take_dealing can go without dea_day
 action take_discount needs bil_status eq Open
 action take_discount needs bil_early_left not 0
+action take_from_pay needs adv_status eq Paid
+action take_from_pay needs adv_from_pay eq false
+action take_from_pay needs adv_left not 0
+action take_from_pay can go without adv_monthly
 action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
@@ -8971,6 +9080,7 @@ state adu_status goes from  to Posted
 state adu_status changes only through actions
 state adu_status starts only through a workflow
 state adv_status goes from  to Asked
+state adv_status goes from  to Paid
 state adv_status goes from Approved to Paid
 state adv_status goes from Asked to Approved
 state adv_status goes from Asked to Declined
@@ -8979,7 +9089,7 @@ state adv_status can be edited in Asked
 state adv_status reaches Approved through "approve_advance"
 state adv_status reaches Declined through "decline_advance"
 state adv_status reaches Paid through "pay_advance"
-state adv_status reaches Settled through ["cover_claim","return_advance"]
+state adv_status reaches Settled through ["cover_claim","return_advance","pay_run"]
 state adv_status changes only through actions
 state apr_status goes from  to Preparing
 state apr_status goes from Preparing to To confirm
@@ -9612,6 +9722,13 @@ state psl_status freezes psl_emp_fk
 state psl_status freezes psl_note
 state psl_status freezes psl_name
 state psl_status freezes psl_skipped
+state psl_status freezes psl_kept_worked
+state psl_status freezes psl_kept_extra
+state psl_status freezes psl_kept_over
+state pst_status can be edited in Draft
+state pst_status freezes pst_name
+state pst_status freezes pst_pye_fk
+state pst_status freezes pst_emp_fk
 state pur_status sets pur_usr_fk to the person who starts it
 state pur_status goes from  to Requested
 state pur_status goes from Approved to Received
@@ -9633,6 +9750,11 @@ state pur_status reaches Cancelled through "cancel_purchase"
 state pur_status reaches Closed through "close_purchase"
 state pur_status reaches Received through ["receive_purchase","receive_sent"]
 state pur_status changes only through actions
+state pye_status goes from  to Draft
+state pye_status goes from Draft to Published
+state pye_status can be edited in Draft
+state pye_status reaches Published through "publish_year"
+state pye_status changes only through actions
 state pyr_status goes from  to Draft
 state pyr_status goes from Approved to Paid
 state pyr_status goes from Approved to Draft
@@ -9642,7 +9764,7 @@ state pyr_status can be edited in Draft
 state pyr_status reaches Approved through "approve_run"
 state pyr_status reaches Cancelled through "cancel_run"
 state pyr_status reaches Draft through "reopen_run"
-state pyr_status reaches Paid through "pay_run"
+state pyr_status reaches Paid through ["pay_run","approve_run"]
 state pyr_status changes only through actions
 state quo_status sets quo_usr_owner_fk to the person who starts it
 state quo_status goes from  to Draft
