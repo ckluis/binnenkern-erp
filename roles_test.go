@@ -68,7 +68,7 @@ func TestRoleScreens(t *testing.T) {
 		"support": "home inbox issues equipment service accounts contacts outsiders tasks timesheet time deliveries calendars service_levels email email_templates import schedules search lots problems recalls recall_notices scan",
 		"make":    "home inbox works boms workstations shop planning capacity production products packings families options movements stock warehouses reservations calendars schedules search lots inspections check_plans problems quality scan assets locations asset_jobs asset_plans asset_moves email accounts",
 		"check":   "home inbox inspections check_plans problems quality lots recalls recall_notices scan products packings families options suppliers receipts movements works email email_templates schedules search accounts",
-		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs salaries pay_components calendars schedules email email_templates",
+		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs pay_years salaries pay_components calendars schedules email email_templates",
 		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",
 	}
 	pages["rep"] = "home inbox leads opportunities accounts contacts tasks forecast territories campaigns search"
@@ -76,7 +76,7 @@ func TestRoleScreens(t *testing.T) {
 	pages["board"] = "home inbox leads opportunities accounts forecast outcomes territories campaigns search"
 	// Everyone has a page of their own, and nobody else gets to the pay.
 	for token := range pages {
-		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips channels tasks teams cycles documents canvases assistant assistant_panel articles conversations mailboxes calendar meetings booking_pages openings applicants interviews clock clockings roster work_shifts shift_swaps appraisals appraisal_views goals courses training_sessions training_people certificates"
+		pages[token] += " me employees employee_tasks away leave timesheets expense_claims advances payslips pay_statements channels tasks teams cycles documents canvases assistant assistant_panel articles conversations mailboxes calendar meetings booking_pages openings applicants interviews clock clockings roster work_shifts shift_swaps appraisals appraisal_views goals courses training_sessions training_people certificates"
 	}
 	pages["people"] += " job_offers shift_types extra_rules doors certificate_kinds"
 	for _, token := range []string{"plan", "team"} {
