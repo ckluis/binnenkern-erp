@@ -1627,6 +1627,7 @@ role finance opens roster
 role finance opens sale_returns
 role finance opens sales
 role finance opens sales_figures
+role finance opens sales_targets
 role finance opens scan
 role finance opens schedules
 role finance opens search
@@ -1668,6 +1669,9 @@ role finance reads states not in private groups of others
 role finance reads labels
 role finance reads cycles not in private groups of others
 role finance reads milestones
+role finance reads sales_targets
+role finance creates sales_targets
+role finance changes sales_targets
 role finance reads ledger
 role finance creates ledger
 role finance changes ledger
@@ -3189,6 +3193,7 @@ role manager runs seen_signup only as its tpe_usr_fk
 role manager runs shortlist_applicant
 role manager runs sign_up
 role manager runs skip_task
+role manager runs split_deal
 role manager runs start_appraisal
 role manager runs take_shift
 role manager runs take_shift only as a member
@@ -6164,6 +6169,7 @@ role rep runs seen_signup only as its tpe_usr_fk
 role rep runs shortlist_applicant
 role rep runs sign_up
 role rep runs skip_task
+role rep runs split_deal
 role rep runs start_appraisal
 role rep runs take_shift
 role rep runs take_shift only as a member
@@ -6675,6 +6681,7 @@ role sales runs miss_training
 role sales runs miss_training only as its tpe_usr_lead_fk
 role sales runs move_deal
 role sales runs move_order
+role sales runs move_quote
 role sales runs offer_shift
 role sales runs offer_shift only as its wsh_usr_fk
 role sales runs pass_training
@@ -6714,6 +6721,7 @@ role sales runs settle_notice
 role sales runs shortlist_applicant
 role sales runs sign_up
 role sales runs skip_task
+role sales runs split_deal
 role sales runs split_order
 role sales runs start_appraisal
 role sales runs start_campaign
@@ -8772,6 +8780,9 @@ action move_order needs sor_picks eq 0
 action move_order chooses sor_whs_fk from {"Scope":"places","First":true}
 action move_purchase needs pur_status to be "Approved"
 action move_purchase chooses pur_whs_fk from {"Scope":"places","First":true}
+action move_quote needs quo_status eq Draft Sent
+action move_quote needs quo_opp_fk present
+action move_quote chooses quo_opp_fk from {"Scope":"open","Match":{"opp_acc_fk":"$quo_acc_fk"}}
 action move_transfer needs trf_status to be "Draft"
 action move_up needs tpe_status eq Waiting
 action move_up needs tpe_stage eq Planned
@@ -9095,6 +9106,9 @@ action split_asset needs ast_quantity not 1
 action split_asset needs ast_quantity not 0
 action split_asset needs ast_counting eq 0
 action split_asset can go without ast_serial
+action split_deal needs opp_stage not closedWon closedLost
+action split_deal can go without opp_quo_along_fk
+action split_deal chooses opp_quo_along_fk from {"Scope":"movable","Match":{"quo_opp_fk":"$opp_id"}}
 action split_order needs sor_status eq Booked Released
 action split_order needs sor_picks eq 0
 action split_order needs sor_company missing

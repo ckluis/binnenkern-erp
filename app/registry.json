@@ -889,6 +889,48 @@
         "managed": true
       },
       {
+        "name": "opp_opp_fk",
+        "label": "Split from",
+        "type": "integer",
+        "description": "Deal it was a part of.",
+        "key": "parent",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "opp_quo_along_fk",
+        "label": "Quotation that goes along",
+        "type": "integer",
+        "description": "Quotation of the other deal that belongs to this one from now on.",
+        "key": "along",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "opp_before",
+        "label": "Value before the split",
+        "type": "number",
+        "description": "Of the deal it is split from, while the split is made.",
+        "key": "before",
+        "default": 0,
+        "minimum": 0,
+        "unit": "USD",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "opp_kept",
+        "label": "Value that stays",
+        "type": "number",
+        "description": "What the other deal keeps. The new deal cannot be worth more than the whole.",
+        "key": "kept",
+        "minimum": 0,
+        "unit": "USD",
+        "formula": "opp_before - opp_amount * min(1, opp_before)",
+        "quiet": true
+      },
+      {
         "key": "version",
         "name": "opp_version",
         "type": "integer",
@@ -2019,6 +2061,73 @@
         "type": "integer",
         "label": "Revision",
         "description": "Required for edits."
+      }
+    ]
+  },
+  {
+    "route": "sales_targets",
+    "table": "sales_target_stg",
+    "fields": [
+      {
+        "name": "stg_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "stg_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "stg_name",
+        "label": "Period",
+        "type": "string",
+        "description": "Month, quarter or year the target is for, such as 2027-03, 2027-Q1 or 2027.",
+        "pattern": "^[0-9]{4}(-(Q[1-4]|0[1-9]|1[0-2]))?$",
+        "within": [
+          "stg_usr_fk",
+          "stg_pgr_fk",
+          "stg_cgr_fk"
+        ]
+      },
+      {
+        "name": "stg_usr_fk",
+        "label": "Account owner",
+        "type": "integer",
+        "description": "Whose customers this is for. Leave all three empty for the target of the whole company.",
+        "optional": true
+      },
+      {
+        "name": "stg_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "What to sell. With an account owner as well, it is what that person should sell of it.",
+        "optional": true
+      },
+      {
+        "name": "stg_cgr_fk",
+        "label": "Customer group",
+        "type": "integer",
+        "description": "Whom to sell to.",
+        "optional": true
+      },
+      {
+        "name": "stg_amount",
+        "label": "Target",
+        "type": "number",
+        "description": "Sales to invoice in the period, without tax and in the currency of the books.",
+        "minimum": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "stg_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What the target depends on.",
+        "limit": 400,
+        "optional": true
       }
     ]
   },

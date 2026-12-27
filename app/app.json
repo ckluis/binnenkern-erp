@@ -862,6 +862,9 @@
     "coupons": {
       "": "prm_from"
     },
+    "sales_targets": {
+      "": "-stg_name"
+    },
     "pay_years": {
       "": "-pye_until"
     },
@@ -3665,6 +3668,20 @@
           "Values": [
             "Draft"
           ]
+        }
+      ],
+      "movable": [
+        {
+          "Field": "quo_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Sent"
+          ]
+        },
+        {
+          "Field": "quo_opp_fk",
+          "Op": "present"
         }
       ]
     },
@@ -18964,6 +18981,36 @@
       ]
     },
     {
+      "Title": "Split a deal in two",
+      "Terms": [
+        "split_deal",
+        "split a deal",
+        "divide an opportunity",
+        "two deals out of one",
+        "part of a deal later"
+      ],
+      "Tool": "act_split_deal",
+      "Answer": "Choose Split on an open deal and say what the new deal is called, what it is worth and when you expect it. The first deal keeps the rest, so the forecast stays the same in total. A quotation can go along.",
+      "Link": "/opportunities?scope=open",
+      "Fields": [
+        "opp_opp_fk"
+      ]
+    },
+    {
+      "Title": "Move a quotation to another deal",
+      "Terms": [
+        "move_quote",
+        "quotation on the wrong deal",
+        "link a quote to another opportunity"
+      ],
+      "Tool": "act_move_quote",
+      "Answer": "Choose Move to another deal on an open quotation, and pick an open deal of the same customer. The values of both deals stay as they are.",
+      "Link": "/quotes?scope=open",
+      "Fields": [
+        "quo_opp_fk"
+      ]
+    },
+    {
       "Title": "Renew a service agreement",
       "Terms": [
         "renew_agreement",
@@ -21976,6 +22023,66 @@
       ],
       "Suggest": {
         "opp_closeDate": "$in14days"
+      }
+    },
+    "split_deal": {
+      "Label": "Split",
+      "Description": "Make a deal of its own from a part of this one, such as what is decided later. This deal keeps the rest of the value, so the forecast stays the same in total.",
+      "Resource": "opportunities",
+      "Scope": "open",
+      "Inputs": [
+        "opp_name",
+        "opp_amount",
+        "opp_closeDate",
+        "opp_usr_owner_fk",
+        "opp_quo_along_fk"
+      ],
+      "Optional": [
+        "opp_quo_along_fk"
+      ],
+      "Suggest": {
+        "opp_name": "$opp_name",
+        "opp_closeDate": "$opp_closeDate",
+        "opp_usr_owner_fk": "$opp_usr_owner_fk"
+      },
+      "Choices": {
+        "opp_quo_along_fk": {
+          "Match": {
+            "quo_opp_fk": "$opp_id"
+          },
+          "Scope": "movable"
+        }
+      },
+      "Creates": {
+        "Create": "opportunities",
+        "Values": {
+          "opp_opp_fk": "$opp_id",
+          "opp_acc_fk": "$opp_acc_fk",
+          "opp_con_fk": "$opp_con_fk",
+          "opp_usr_reviewer_fk": "$opp_usr_reviewer_fk",
+          "opp_stage": "$opp_stage",
+          "opp_forecast": "$opp_forecast",
+          "opp_source": "$opp_source",
+          "opp_cpg_fk": "$opp_cpg_fk",
+          "opp_before": "$opp_amount"
+        }
+      }
+    },
+    "move_quote": {
+      "Label": "Move to another deal",
+      "Description": "This quotation belongs to another open deal of the same customer. The values of the deals stay as they are.",
+      "Resource": "quotes",
+      "Scope": "movable",
+      "Inputs": [
+        "quo_opp_fk"
+      ],
+      "Choices": {
+        "quo_opp_fk": {
+          "Match": {
+            "opp_acc_fk": "$quo_acc_fk"
+          },
+          "Scope": "open"
+        }
       }
     },
     "log_call": {
@@ -29814,6 +29921,7 @@
         "complete_task",
         "win_deal",
         "move_deal",
+        "split_deal",
         "log_call",
         "lose_deal",
         "reopen_deal",
@@ -29892,6 +30000,7 @@
         "complete_task",
         "win_deal",
         "move_deal",
+        "split_deal",
         "log_call",
         "lose_deal",
         "reopen_deal",
@@ -30518,7 +30627,8 @@
         "recurring_charges",
         "subscription_usage",
         "recurring_steps",
-        "plans"
+        "plans",
+        "sales_targets"
       ],
       "Actions": [
         "collect_invoice",
@@ -30768,7 +30878,8 @@
         "subscription_usage",
         "recurring_charges",
         "recurring_steps",
-        "subscriptions"
+        "subscriptions",
+        "sales_targets"
       ],
       "Create": [
         "postings",
@@ -30808,6 +30919,7 @@
         "rates",
         "plans",
         "subscription_usage",
+        "sales_targets",
         "asset_counts"
       ],
       "Edit": [
@@ -30845,6 +30957,7 @@
         "rates",
         "plans",
         "subscription_usage",
+        "sales_targets",
         "asset_counts"
       ],
       "Email": [
@@ -31137,6 +31250,7 @@
         "split_order",
         "win_deal",
         "move_deal",
+        "split_deal",
         "lose_deal",
         "reopen_deal",
         "log_call",
@@ -31166,7 +31280,8 @@
         "meet_member",
         "lose_member",
         "invite_lead",
-        "invite_contact"
+        "invite_contact",
+        "move_quote"
       ],
       "Reports": [
         "pipeline",
@@ -42277,6 +42392,31 @@
         }
       ]
     },
+    "split_deal_parts": {
+      "Resource": "opportunities",
+      "On": "split_deal",
+      "Steps": [
+        {
+          "Set": {
+            "opp_amount": "$new.opportunities.opp_kept"
+          }
+        },
+        {
+          "Of": "$new.opportunities.opp_quo_along_fk",
+          "When": "movable",
+          "Set": {
+            "quo_opp_fk": "$new.opportunities"
+          }
+        },
+        {
+          "Of": "$new.opportunities",
+          "Set": {
+            "opp_before": 0,
+            "opp_quo_along_fk": null
+          }
+        }
+      ]
+    },
     "prepare_year_documents": {
       "Resource": "pay_years",
       "On": "prepare_year",
@@ -44420,6 +44560,18 @@
       "expect": "available",
       "tool": "act_move_deal"
     },
+    "split_deal": {
+      "question": "Split a deal in two",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_split_deal"
+    },
+    "move_quote": {
+      "question": "Move a quotation to another deal",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_move_quote"
+    },
     "renew_agreement": {
       "question": "Renew a service agreement",
       "role": "support",
@@ -45465,6 +45617,7 @@
         "win_deal",
         "lose_deal",
         "move_deal",
+        "split_deal",
         "log_call",
         "start_deal_project",
         "apply_discount",
@@ -46365,7 +46518,8 @@
         "send_quote",
         "accept_quote",
         "revise_quote",
-        "decline_quote"
+        "decline_quote",
+        "move_quote"
       ],
       "Inline": [
         "quo_name",
@@ -50732,6 +50886,26 @@
         "running",
         "planned",
         "ended"
+      ]
+    },
+    "sales_targets": {
+      "Title": "stg_name",
+      "Value": "stg_amount",
+      "List": [
+        "stg_name",
+        "stg_usr_fk",
+        "stg_pgr_fk",
+        "stg_cgr_fk",
+        "stg_amount",
+        "stg_note"
+      ],
+      "Columns": [
+        "stg_name",
+        "stg_usr_fk",
+        "stg_pgr_fk",
+        "stg_cgr_fk",
+        "stg_amount",
+        "stg_note"
       ]
     },
     "pay_years": {
@@ -62501,7 +62675,18 @@
           "Label": "Account owner",
           "None": "Nobody"
         }
-      ]
+      ],
+      "Goals": {
+        "Resource": "sales_targets",
+        "Period": "stg_name",
+        "Amount": "stg_amount",
+        "Measure": "net",
+        "Links": {
+          "person": "stg_usr_fk",
+          "kind": "stg_pgr_fk",
+          "group": "stg_cgr_fk"
+        }
+      }
     },
     "spending": {
       "Label": "Spending",
