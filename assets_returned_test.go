@@ -136,3 +136,64 @@ func num64(id string) float64 {
 	fmt.Sscan(id, &n)
 	return n
 }
+
+// Tax has a plan of its own beside the books. It never touches the ledger.
+func TestAssetsForTax(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "finance"
+	x := a.entry("asset_categories", "1")
+	a.do("PATCH", "/api/asset_categories/1", fmt.Sprintf(`{"asc_version":%v,"asc_tax_method":"Straight line","asc_tax_months":24,"asc_tax_every":"Month"}`, x["asc_version"]), 200)
+	asset := ownID(t, "ast", a.do("POST", "/api/assets", `{"ast_name":"Compressors","ast_asc_fk":1,"ast_quantity":2,"ast_price":4800,"ast_bought":"2026-07-01","ast_start":"2026-07-01","ast_worn":480,"ast_through":"2026-11-30","ast_tax_start":1000,"ast_tax_through":"2026-11-30"}`, 200))
+	a.carries("assets", asset, map[string]any{"ast_tax_method": "Straight line", "ast_tax_months": 24, "ast_tax_every": "Month"})
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-07-01"`, 200)
+	// 3,800 is left for 19 months of tax, 4,320 for 55 months of the books.
+	a.carries("assets", asset, map[string]any{"ast_value": 4320, "ast_tax_value": 3800, "ast_tax_worn": 1000, "ast_tax_next": "2026-12-31", "ast_tax_part": 200, "ast_tax_end": "2028-06-30", "ast_tax_gap": -520})
+	a.assetsAgree()
+	next := func() string {
+		for _, x := range a.rows("asset_tax_parts") {
+			if fmt.Sprint(x["atx_ast_fk"]) == asset && x["atx_first"] == true {
+				return fmt.Sprint(x["atx_id"])
+			}
+		}
+		t.Fatal("nothing is planned for tax")
+		return ""
+	}
+	entries := len(a.rows("postings"))
+	a.perform("book_tax_depreciation", "asset_tax_parts", next(), "", 200)
+	if n := len(a.rows("postings")); n != entries {
+		t.Fatal("tax depreciation went to the ledger")
+	}
+	a.carries("assets", asset, map[string]any{"ast_value": 4320, "ast_tax_value": 3600, "ast_tax_next": "2027-01-31"})
+	a.assetsAgree()
+	// A lower value in the books does not change the plan for tax.
+	a.perform("revalue_asset", "assets", asset, `,"asv_date":"2026-12-22","asv_value":4000,"asv_reason":"Damaged"`, 200)
+	a.carries("assets", asset, map[string]any{"ast_value": 4000, "ast_tax_value": 3600, "ast_tax_part": 200})
+	// Half of it goes along with a part.
+	a.perform("split_asset", "assets", asset, `,"ast_quantity":1,"ast_name":"Second compressor"`, 200)
+	second := a.newest("assets", "ast_id")
+	for _, id := range []string{asset, second} {
+		a.carries("assets", id, map[string]any{"ast_value": 2000, "ast_tax_value": 1800, "ast_tax_worn": 600, "ast_tax_part": 100, "ast_tax_next": "2027-01-31"})
+	}
+	a.assetsAgree()
+	// Sold for the same price, the profit for tax is another one.
+	a.perform("sell_asset", "assets", second, `,"dsp_date":"2026-12-31","dsp_price":2500,"dsp_acc_fk":1,"dsp_txc_fk":1`, 200)
+	gone := a.entry("disposals", a.newest("disposals", "dsp_id"))
+	if gone["dsp_tax_value"] != 1800.0 || gone["dsp_tax_result"] != 700.0 {
+		t.Fatal(gone)
+	}
+	a.carries("assets", second, map[string]any{"ast_tax_value": 0, "ast_tax_worn": 0, "ast_tax_next": nil})
+	a.assetsAgree()
+	// In the middle of a month, tax counts through the last day too.
+	a.perform("scrap_asset", "assets", asset, `,"dsp_date":"2027-01-15","dsp_reason":"Worn out"`, 200)
+	gone = a.entry("disposals", a.newest("disposals", "dsp_id"))
+	if v := gone["dsp_tax_value"].(float64); v >= 1800 || v <= 1700 {
+		t.Fatal(gone)
+	}
+	a.assetsAgree()
+	// Without a plan of its own, tax follows the books.
+	x = a.entry("assets", "1")
+	if x["ast_tax_value"] != x["ast_value"] || x["ast_tax_gap"] != 0.0 || x["ast_tax_next"] != nil {
+		t.Fatal(x)
+	}
+}

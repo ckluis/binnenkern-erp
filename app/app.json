@@ -864,6 +864,9 @@
     },
     "pay_statements": {
       "": "-pst_until"
+    },
+    "asset_tax_parts": {
+      "": "atx_date"
     }
   },
   "FeedbackWorkflows": {
@@ -7379,6 +7382,39 @@
             "1"
           ]
         }
+      ],
+      "tax_planned": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_tax_method",
+          "Op": "not",
+          "Values": [
+            "As in the books"
+          ]
+        }
+      ],
+      "apart": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_tax_method",
+          "Op": "not",
+          "Values": [
+            "As in the books"
+          ]
+        }
       ]
     },
     "asset_entries": {
@@ -7427,6 +7463,25 @@
           "Op": "eq",
           "Values": [
             "Depreciation"
+          ]
+        }
+      ],
+      "tax_worn": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Tax depreciation"
+          ]
+        }
+      ],
+      "worn": [
+        {
+          "Field": "ase_kind",
+          "Op": "eq",
+          "Values": [
+            "Depreciation",
+            "Value change"
           ]
         }
       ]
@@ -12809,6 +12864,65 @@
           "Op": "eq",
           "Values": [
             "Employer cost"
+          ]
+        }
+      ]
+    },
+    "asset_tax_parts": {
+      "booked": [
+        {
+          "Field": "atx_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "atx_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "next": [
+        {
+          "Field": "atx_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "atx_state",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "due": [
+        {
+          "Field": "atx_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "atx_state",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "atx_date",
+          "Op": "lte",
+          "Values": [
+            "today"
           ]
         }
       ]
@@ -20852,7 +20966,7 @@
       }
     },
     "assets_on": {
-      "Description": "Cost, depreciation and value of every asset at the end of a day.",
+      "Description": "Cost, depreciation and value of every asset at the end of a day, in the books and for tax.",
       "Collections": {
         "value": {
           "Resource": "asset_entries",
@@ -20888,6 +21002,37 @@
           "NetBy": [
             "jln_lac_fk"
           ]
+        },
+        "tax": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Until": true,
+          "Sum": "ase_cost",
+          "Less": "ase_tax",
+          "Groups": [
+            "ase_ast_fk"
+          ],
+          "NetBy": [
+            "ase_ast_fk"
+          ]
+        },
+        "taxed": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Sum": "ase_tax",
+          "Groups": [
+            "ase_ast_fk"
+          ],
+          "Scope": "tax_worn"
+        },
+        "booked": {
+          "Resource": "asset_entries",
+          "Date": "ase_date",
+          "Sum": "ase_worn",
+          "Groups": [
+            "ase_ast_fk"
+          ],
+          "Scope": "worn"
         }
       },
       "Metrics": {}
@@ -25333,7 +25478,14 @@
           "ast_before_rest": "$ast_rest",
           "ast_rcl_fk": "$ast_rcl_fk",
           "ast_bll_fk": "$ast_bll_fk",
-          "ast_size": "$ast_size"
+          "ast_size": "$ast_size",
+          "ast_tax_method": "$ast_tax_method",
+          "ast_tax_months": "$ast_tax_months",
+          "ast_tax_every": "$ast_tax_every",
+          "ast_tax_rate": "$ast_tax_rate",
+          "ast_tax_through": "$ast_tax_through",
+          "ast_before_tax": "$ast_tax_worn",
+          "ast_before_tax_rest": "$ast_tax_rest"
         }
       }
     },
@@ -25498,6 +25650,16 @@
       "Scope": "next",
       "Set": {
         "asp_status": "Booked"
+      },
+      "Batch": true
+    },
+    "book_tax_depreciation": {
+      "Label": "Count now",
+      "Description": "Count this part of the depreciation for tax now. The schedule does it on its day. Nothing goes to the ledger.",
+      "Resource": "asset_tax_parts",
+      "Scope": "next",
+      "Set": {
+        "atx_status": "Booked"
       },
       "Batch": true
     },
@@ -29324,14 +29486,38 @@
           "ast_waiting",
           "ast_rate",
           "ast_upkeep",
-          "ast_emp_fk"
+          "ast_emp_fk",
+          "ast_tax_method",
+          "ast_tax_months",
+          "ast_tax_every",
+          "ast_tax_rate",
+          "ast_tax_rest",
+          "ast_tax_start",
+          "ast_tax_through",
+          "ast_before_tax",
+          "ast_before_tax_rest",
+          "ast_part_tax",
+          "ast_part_tax_rest",
+          "ast_kept_tax_rest",
+          "ast_apart",
+          "ast_tax_worn",
+          "ast_tax_value",
+          "ast_tax_basis",
+          "ast_tax_gap",
+          "ast_tax_next",
+          "ast_tax_part",
+          "ast_tax_end"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
           "asc_lac_worn_fk",
           "asc_lac_expense_fk",
           "asc_rate",
-          "asc_value"
+          "asc_value",
+          "asc_tax_method",
+          "asc_tax_months",
+          "asc_tax_every",
+          "asc_tax_rate"
         ],
         "asset_jobs": [
           "job_bil_fk",
@@ -29435,6 +29621,7 @@
         "locations",
         "asset_entries",
         "asset_parts",
+        "asset_tax_parts",
         "asset_moves",
         "asset_changes",
         "disposals",
@@ -29552,6 +29739,7 @@
         "scrap_asset",
         "remove_asset",
         "book_depreciation",
+        "book_tax_depreciation",
         "spread_bill",
         "spread_invoice",
         "book_deferral",
@@ -31041,14 +31229,38 @@
           "ast_part",
           "ast_waiting",
           "ast_rate",
-          "ast_emp_fk"
+          "ast_emp_fk",
+          "ast_tax_method",
+          "ast_tax_months",
+          "ast_tax_every",
+          "ast_tax_rate",
+          "ast_tax_rest",
+          "ast_tax_start",
+          "ast_tax_through",
+          "ast_before_tax",
+          "ast_before_tax_rest",
+          "ast_part_tax",
+          "ast_part_tax_rest",
+          "ast_kept_tax_rest",
+          "ast_apart",
+          "ast_tax_worn",
+          "ast_tax_value",
+          "ast_tax_basis",
+          "ast_tax_gap",
+          "ast_tax_next",
+          "ast_tax_part",
+          "ast_tax_end"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
           "asc_lac_worn_fk",
           "asc_lac_expense_fk",
           "asc_rate",
-          "asc_value"
+          "asc_value",
+          "asc_tax_method",
+          "asc_tax_months",
+          "asc_tax_every",
+          "asc_tax_rate"
         ],
         "asset_jobs": [
           "job_bil_fk"
@@ -31322,14 +31534,38 @@
           "ast_sup_fk",
           "ast_bil_fk",
           "ast_rcp_fk",
-          "ast_emp_fk"
+          "ast_emp_fk",
+          "ast_tax_method",
+          "ast_tax_months",
+          "ast_tax_every",
+          "ast_tax_rate",
+          "ast_tax_rest",
+          "ast_tax_start",
+          "ast_tax_through",
+          "ast_before_tax",
+          "ast_before_tax_rest",
+          "ast_part_tax",
+          "ast_part_tax_rest",
+          "ast_kept_tax_rest",
+          "ast_apart",
+          "ast_tax_worn",
+          "ast_tax_value",
+          "ast_tax_basis",
+          "ast_tax_gap",
+          "ast_tax_next",
+          "ast_tax_part",
+          "ast_tax_end"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
           "asc_lac_worn_fk",
           "asc_lac_expense_fk",
           "asc_rate",
-          "asc_value"
+          "asc_value",
+          "asc_tax_method",
+          "asc_tax_months",
+          "asc_tax_every",
+          "asc_tax_rate"
         ],
         "asset_jobs": [
           "job_bil_fk",
@@ -32126,14 +32362,38 @@
           "ast_sup_fk",
           "ast_bil_fk",
           "ast_rcp_fk",
-          "ast_prd_fk"
+          "ast_prd_fk",
+          "ast_tax_method",
+          "ast_tax_months",
+          "ast_tax_every",
+          "ast_tax_rate",
+          "ast_tax_rest",
+          "ast_tax_start",
+          "ast_tax_through",
+          "ast_before_tax",
+          "ast_before_tax_rest",
+          "ast_part_tax",
+          "ast_part_tax_rest",
+          "ast_kept_tax_rest",
+          "ast_apart",
+          "ast_tax_worn",
+          "ast_tax_value",
+          "ast_tax_basis",
+          "ast_tax_gap",
+          "ast_tax_next",
+          "ast_tax_part",
+          "ast_tax_end"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
           "asc_lac_worn_fk",
           "asc_lac_expense_fk",
           "asc_rate",
-          "asc_value"
+          "asc_value",
+          "asc_tax_method",
+          "asc_tax_months",
+          "asc_tax_every",
+          "asc_tax_rate"
         ],
         "packings": [
           "pun_price"
@@ -36421,7 +36681,8 @@
               "ase_kind": "Taken over",
               "ase_date": "$today",
               "ase_cost": "$ast_price",
-              "ase_worn": "$ast_worn"
+              "ase_worn": "$ast_worn",
+              "ase_tax": "$ast_tax_start"
             }
           }
         },
@@ -36565,7 +36826,8 @@
               "ase_kind": "Split",
               "ase_date": "$today",
               "ase_cost": "-$new.assets.ast_part_cost",
-              "ase_worn": "-$new.assets.ast_part_worn"
+              "ase_worn": "-$new.assets.ast_part_worn",
+              "ase_tax": "-$new.assets.ast_part_tax"
             }
           }
         },
@@ -36578,20 +36840,23 @@
               "ase_kind": "Split",
               "ase_date": "$today",
               "ase_cost": "$new.assets.ast_part_cost",
-              "ase_worn": "$new.assets.ast_part_worn"
+              "ase_worn": "$new.assets.ast_part_worn",
+              "ase_tax": "$new.assets.ast_part_tax"
             }
           }
         },
         {
           "Set": {
             "ast_quantity": "$new.assets.ast_kept",
-            "ast_rest": "$new.assets.ast_kept_rest"
+            "ast_rest": "$new.assets.ast_kept_rest",
+            "ast_tax_rest": "$new.assets.ast_kept_tax_rest"
           }
         },
         {
           "Of": "$new.assets",
           "Set": {
-            "ast_rest": "$new.assets.ast_part_rest"
+            "ast_rest": "$new.assets.ast_part_rest",
+            "ast_tax_rest": "$new.assets.ast_part_tax_rest"
           }
         }
       ]
@@ -36600,6 +36865,26 @@
       "Resource": "assets",
       "On": "sell_asset",
       "Steps": [
+        {
+          "Book": {
+            "Spread": "asset_tax_parts",
+            "Through": "$new.disposals.dsp_date"
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_tax_parts.atx_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Tax depreciation",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_tax": "$new.asset_tax_parts.atx_amount",
+              "ase_atx_fk": "$new.asset_tax_parts"
+            }
+          }
+        },
         {
           "Book": {
             "Spread": "asset_parts",
@@ -36698,7 +36983,8 @@
               "ase_date": "$new.disposals.dsp_date",
               "ase_cost": "-$ast_cost",
               "ase_worn": "-$ast_depreciated",
-              "ase_dsp_fk": "$new.disposals"
+              "ase_dsp_fk": "$new.disposals",
+              "ase_tax": "-$ast_tax_worn"
             }
           }
         },
@@ -36738,6 +37024,26 @@
       "Resource": "assets",
       "On": "scrap_asset",
       "Steps": [
+        {
+          "Book": {
+            "Spread": "asset_tax_parts",
+            "Through": "$new.disposals.dsp_date"
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_tax_parts.atx_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Tax depreciation",
+              "ase_date": "$new.disposals.dsp_date",
+              "ase_tax": "$new.asset_tax_parts.atx_amount",
+              "ase_atx_fk": "$new.asset_tax_parts"
+            }
+          }
+        },
         {
           "Book": {
             "Spread": "asset_parts",
@@ -36836,7 +37142,8 @@
               "ase_date": "$new.disposals.dsp_date",
               "ase_cost": "-$ast_cost",
               "ase_worn": "-$ast_depreciated",
-              "ase_dsp_fk": "$new.disposals"
+              "ase_dsp_fk": "$new.disposals",
+              "ase_tax": "-$ast_tax_worn"
             }
           }
         },
@@ -40378,7 +40685,8 @@
               "ase_kind": "Returned",
               "ase_date": "$latest(ret_date)",
               "ase_cost": "$ret_dsp_fk.dsp_cost",
-              "ase_worn": "$ret_dsp_fk.dsp_worn"
+              "ase_worn": "$ret_dsp_fk.dsp_worn",
+              "ase_tax": "$ret_dsp_fk.dsp_tax_worn"
             }
           }
         },
@@ -41072,6 +41380,27 @@
       "Steps": [
         {
           "Book": {
+            "Spread": "asset_tax_parts",
+            "Through": "$new.returns.ret_date"
+          },
+          "When": "in_use"
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_tax_parts.atx_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Tax depreciation",
+              "ase_date": "$new.returns.ret_date",
+              "ase_tax": "$new.asset_tax_parts.atx_amount",
+              "ase_atx_fk": "$new.asset_tax_parts"
+            }
+          }
+        },
+        {
+          "Book": {
             "Spread": "asset_parts",
             "Through": "$new.returns.ret_date"
           },
@@ -41150,7 +41479,8 @@
               "ase_date": "$new.returns.ret_date",
               "ase_cost": "-$ast_cost",
               "ase_worn": "-$ast_depreciated",
-              "ase_dsp_fk": "$new.disposals"
+              "ase_dsp_fk": "$new.disposals",
+              "ase_tax": "-$ast_tax_worn"
             }
           }
         },
@@ -41322,6 +41652,25 @@
           "When": "settled",
           "Set": {
             "bil_status": "Paid"
+          }
+        }
+      ]
+    },
+    "book_tax_depreciation_entries": {
+      "Resource": "asset_tax_parts",
+      "On": "book_tax_depreciation",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$atx_ast_fk",
+              "ase_kind": "Tax depreciation",
+              "ase_date": "$atx_date",
+              "ase_tax": "$atx_amount",
+              "ase_atx_fk": "$atx_id"
+            }
           }
         }
       ]
@@ -43744,6 +44093,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_return_asset"
+    },
+    "book_tax_depreciation": {
+      "question": "Count depreciation for tax now",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_tax_depreciation"
     }
   },
   "Stewards": {
@@ -46128,6 +46483,13 @@
         "ast_rest",
         "ast_worn",
         "ast_through",
+        "ast_tax_method",
+        "ast_tax_months",
+        "ast_tax_every",
+        "ast_tax_rate",
+        "ast_tax_rest",
+        "ast_tax_start",
+        "ast_tax_through",
         "ast_lac_from_fk",
         "ast_note"
       ],
@@ -46171,6 +46533,10 @@
         "asc_months",
         "asc_every",
         "asc_rate",
+        "asc_tax_method",
+        "asc_tax_months",
+        "asc_tax_every",
+        "asc_tax_rate",
         "asc_lac_cost_fk",
         "asc_lac_worn_fk",
         "asc_lac_expense_fk",
@@ -49239,6 +49605,23 @@
         "psh_adv_fk",
         "psh_want"
       ]
+    },
+    "asset_tax_parts": {
+      "Title": "atx_name",
+      "State": "atx_status",
+      "Views": [
+        "due",
+        "next",
+        "booked",
+        "planned"
+      ],
+      "List": [
+        "atx_date",
+        "atx_ast_fk",
+        "atx_status",
+        "atx_amount",
+        "atx_left"
+      ]
     }
   },
   "Quality": {
@@ -51844,6 +52227,23 @@
         "pst_pye_fk",
         "pst_emp_fk"
       ]
+    },
+    "atx_status": {
+      "Resource": "asset_tax_parts",
+      "Allowed": {
+        "": [
+          "Planned",
+          "Booked"
+        ],
+        "Planned": [
+          "Booked"
+        ]
+      },
+      "Via": {
+        "Booked": "book_tax_depreciation"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -56260,6 +56660,21 @@
         "Detail": "asp_ast_fk asp_amount"
       },
       {
+        "Name": "tax_depreciation_due",
+        "Label": "Depreciation for tax that is not counted",
+        "Resource": "asset_tax_parts",
+        "Scope": "due",
+        "Actions": [
+          "book_tax_depreciation"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "atx_date",
+        "Detail": "atx_ast_fk atx_amount"
+      },
+      {
         "Name": "warranties_ending",
         "Label": "Warranties that end soon",
         "Resource": "assets",
@@ -59196,6 +59611,19 @@
         ],
         "Result": "/asset_register"
       },
+      "tax_depreciation": {
+        "Label": "Depreciation for tax",
+        "Description": "Counts the depreciation for tax of every asset that has a plan of its own. Nothing goes to the ledger.",
+        "Resource": "asset_tax_parts",
+        "Scope": "next",
+        "Do": "book_tax_depreciation",
+        "Date": "atx_date",
+        "Past": true,
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/asset_register?by=tax"
+      },
       "spread_amounts": {
         "Label": "Costs and income over months",
         "Description": "Books the part of each month for costs that were paid ahead and income that came early.",
@@ -59749,6 +60177,40 @@
         "Amount": "dfr_part",
         "End": "dfr_end",
         "Scope": "running"
+      }
+    },
+    "asset_tax_parts": {
+      "Link": "atx_ast_fk",
+      "Position": "atx_position",
+      "Status": "atx_status",
+      "From": "atx_from",
+      "Date": "atx_date",
+      "Amount": "atx_amount",
+      "Left": "atx_left",
+      "First": "atx_first",
+      "Document": {
+        "Value": "ast_tax_basis",
+        "Rest": "ast_tax_rest",
+        "Start": "ast_start",
+        "Months": "ast_tax_months",
+        "Every": "ast_tax_every",
+        "Steps": {
+          "Month": 1,
+          "Quarter": 3,
+          "Half year": 6,
+          "Year": 12
+        },
+        "Method": "ast_tax_method",
+        "Methods": {
+          "Straight line": "even",
+          "Declining balance": "declining"
+        },
+        "Rate": "ast_tax_rate",
+        "Through": "ast_tax_through",
+        "Next": "ast_tax_next",
+        "Amount": "ast_tax_part",
+        "End": "ast_tax_end",
+        "Scope": "tax_planned"
       }
     }
   },

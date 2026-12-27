@@ -28702,6 +28702,49 @@
         "maximum": 100
       },
       {
+        "name": "asc_tax_method",
+        "label": "Method for tax",
+        "type": "string",
+        "description": "How the tax office lets you depreciate new assets. As in the books means that there is one plan.",
+        "enum": [
+          "As in the books",
+          "Straight line",
+          "Declining balance"
+        ],
+        "default": "As in the books"
+      },
+      {
+        "name": "asc_tax_months",
+        "label": "Months for tax",
+        "type": "integer",
+        "description": "Time over which new assets are depreciated for tax.",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 1200
+      },
+      {
+        "name": "asc_tax_every",
+        "label": "Part for tax",
+        "type": "string",
+        "description": "How often a part counts for tax.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Year"
+      },
+      {
+        "name": "asc_tax_rate",
+        "label": "Rate for tax",
+        "type": "number",
+        "description": "Percentage a year with a declining balance.",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
         "name": "asc_active",
         "label": "In use",
         "type": "boolean",
@@ -29066,6 +29109,78 @@
         "optional": true
       },
       {
+        "name": "ast_tax_method",
+        "label": "Method for tax",
+        "type": "string",
+        "description": "How it is depreciated for the tax office. As in the books means that there is one plan.",
+        "enum": [
+          "As in the books",
+          "Straight line",
+          "Declining balance"
+        ],
+        "default": "As in the books",
+        "from": "ast_asc_fk.asc_tax_method"
+      },
+      {
+        "name": "ast_tax_months",
+        "label": "Months for tax",
+        "type": "integer",
+        "description": "Time over which it is depreciated for tax.",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 1200,
+        "from": "ast_asc_fk.asc_tax_months"
+      },
+      {
+        "name": "ast_tax_every",
+        "label": "Part for tax",
+        "type": "string",
+        "description": "How often a part counts for tax.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Year",
+        "from": "ast_asc_fk.asc_tax_every"
+      },
+      {
+        "name": "ast_tax_rate",
+        "label": "Rate for tax",
+        "type": "number",
+        "description": "Percentage a year with a declining balance.",
+        "default": 20,
+        "minimum": 0,
+        "maximum": 100,
+        "from": "ast_asc_fk.asc_tax_rate"
+      },
+      {
+        "name": "ast_tax_rest",
+        "label": "Value for tax at the end",
+        "type": "number",
+        "description": "What stays when the plan for tax ends.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_start",
+        "label": "Depreciated for tax so far",
+        "type": "number",
+        "description": "For an asset you had before: what tax returns of earlier years took off.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_through",
+        "label": "Booked for tax through",
+        "type": "date",
+        "description": "Last day that counts for tax so far.",
+        "optional": true
+      },
+      {
         "name": "ast_lac_from_fk",
         "label": "Booked against",
         "type": "integer",
@@ -29147,6 +29262,28 @@
         "minimum": 0
       },
       {
+        "name": "ast_before_tax",
+        "label": "Depreciation for tax before the split",
+        "type": "number",
+        "description": "What the asset had when a part was split off.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "ast_before_tax_rest",
+        "label": "Value for tax at the end before the split",
+        "type": "number",
+        "description": "What the asset had when a part was split off.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "ast_kept",
         "label": "Quantity that stays",
         "type": "number",
@@ -29201,6 +29338,36 @@
         "minimum": 0
       },
       {
+        "name": "ast_part_tax",
+        "label": "Depreciation for tax of the part",
+        "type": "number",
+        "description": "Share that goes along with the part.",
+        "formula": "ratio(ast_before_tax * ast_quantity, ast_before_quantity)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_part_tax_rest",
+        "label": "Value for tax at the end of the part",
+        "type": "number",
+        "description": "Share that goes along with the part.",
+        "formula": "ratio(ast_before_tax_rest * ast_quantity, ast_before_quantity)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_kept_tax_rest",
+        "label": "Value for tax at the end that stays",
+        "type": "number",
+        "description": "What the first asset keeps.",
+        "formula": "ast_before_tax_rest - ast_part_tax_rest",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
         "name": "ast_cost",
         "label": "Cost in the books",
         "type": "number",
@@ -29226,6 +29393,52 @@
         "formula": "ast_cost - ast_depreciated",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "ast_apart",
+        "label": "Own plan for tax",
+        "type": "number",
+        "description": "1 when tax has a plan of its own.",
+        "minimum": 0,
+        "formula": "1 - is(ast_tax_method, As in the books)",
+        "quiet": true
+      },
+      {
+        "name": "ast_tax_worn",
+        "label": "Depreciated for tax",
+        "type": "number",
+        "description": "What counted for tax so far.",
+        "formula": "sum(ase_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_value",
+        "label": "Value for tax",
+        "type": "number",
+        "description": "What is left of the cost for tax.",
+        "formula": "max(ast_cost - ast_tax_worn, 0) * ast_apart + ast_value * (1 - ast_apart)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_basis",
+        "label": "Left to plan for tax",
+        "type": "number",
+        "description": "What the plan for tax starts from.",
+        "formula": "max(ast_cost - ast_tax_worn, 0) + max(ast_price - ast_tax_start, 0) * is(ast_status, Draft)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_gap",
+        "label": "Value for tax above the books",
+        "type": "number",
+        "description": "What the value for tax differs from the value in the books.",
+        "formula": "ast_tax_value - ast_value",
+        "unit": "USD",
+        "signed": true
       },
       {
         "name": "ast_opening",
@@ -29291,6 +29504,29 @@
         "label": "Depreciated by",
         "type": "date",
         "description": "Day of the last booking.",
+        "optional": true
+      },
+      {
+        "name": "ast_tax_next",
+        "label": "Next part for tax",
+        "type": "date",
+        "description": "Day of the next part.",
+        "optional": true
+      },
+      {
+        "name": "ast_tax_part",
+        "label": "Amount of the next part for tax",
+        "type": "number",
+        "description": "What the next part takes off.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "ast_tax_end",
+        "label": "Plan for tax ends",
+        "type": "date",
+        "description": "Last day of the plan for tax.",
         "optional": true
       },
       {
@@ -29434,7 +29670,8 @@
           "Split",
           "Sold",
           "Scrapped",
-          "Returned"
+          "Returned",
+          "Tax depreciation"
         ],
         "default": "Bought"
       },
@@ -29457,6 +29694,15 @@
         "signed": true
       },
       {
+        "name": "ase_tax",
+        "label": "Depreciation for tax",
+        "type": "number",
+        "description": "What it adds to the depreciation for tax.",
+        "default": 0,
+        "unit": "USD",
+        "signed": true
+      },
+      {
         "name": "ase_change",
         "label": "Value",
         "type": "number",
@@ -29470,6 +29716,14 @@
         "label": "Planned part",
         "type": "integer",
         "description": "Part of the plan it books.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ase_atx_fk",
+        "label": "Part for tax",
+        "type": "integer",
+        "description": "Part of the plan for tax.",
         "optional": true,
         "derived": true
       },
@@ -29599,6 +29853,109 @@
         "optional": true,
         "derived": true,
         "follows": "asp_ast_fk.ast_status"
+      }
+    ]
+  },
+  {
+    "route": "asset_tax_parts",
+    "table": "asset_part_tax_atx",
+    "fields": [
+      {
+        "name": "atx_id",
+        "label": "Part of the tax plan ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "atx_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "atx_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "What it belongs to."
+      },
+      {
+        "name": "atx_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the record it belongs to.",
+        "limit": 160,
+        "from": "atx_ast_fk.ast_name"
+      },
+      {
+        "name": "atx_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the parts."
+      },
+      {
+        "name": "atx_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A booked part stays as it is.",
+        "enum": [
+          "Planned",
+          "Booked"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "atx_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day it covers."
+      },
+      {
+        "name": "atx_date",
+        "label": "Booked on",
+        "type": "date",
+        "description": "Last day it covers. It is booked on this day."
+      },
+      {
+        "name": "atx_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What is booked as an expense.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "atx_left",
+        "label": "Value after it",
+        "type": "number",
+        "description": "What is left after this part.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "atx_first",
+        "label": "Next",
+        "type": "boolean",
+        "description": "The next part to book.",
+        "default": false
+      },
+      {
+        "name": "atx_state",
+        "label": "Asset status",
+        "type": "string",
+        "description": "From the asset.",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Returned",
+          "Removed"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "atx_ast_fk.ast_status"
       }
     ]
   },
@@ -29955,6 +30312,44 @@
         "type": "number",
         "description": "Price less value in the books.",
         "formula": "dsp_price - dsp_value",
+        "unit": "USD",
+        "signed": true
+      },
+      {
+        "name": "dsp_tax_worn",
+        "label": "Depreciated for tax",
+        "type": "number",
+        "description": "What counted for tax before it left.",
+        "formula": "0 - sum(ase_tax)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_apart",
+        "label": "Own plan for tax",
+        "type": "number",
+        "description": "1 when tax had a plan of its own.",
+        "minimum": 0,
+        "default": 0,
+        "from": "dsp_ast_fk.ast_apart",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "dsp_tax_value",
+        "label": "Value for tax",
+        "type": "number",
+        "description": "What it was worth for tax when it left.",
+        "formula": "max(dsp_cost + dsp_waiting - dsp_tax_worn, 0) * dsp_apart + dsp_value * (1 - dsp_apart)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_tax_result",
+        "label": "Result for tax",
+        "type": "number",
+        "description": "Price less the value for tax.",
+        "formula": "dsp_price - dsp_tax_value",
         "unit": "USD",
         "signed": true
       },
