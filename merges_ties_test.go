@@ -1,0 +1,334 @@
+package erp_test
+
+import (
+	"bytes"
+	"encoding/json"
+	"fmt"
+	"net/http/httptest"
+	"os"
+	"strings"
+	"testing"
+)
+
+func (a *suite) joinTwo(route, prefix string, keep, other int) {
+	a.t.Helper()
+	a.do("POST", "/api/merges/"+route, fmt.Sprintf(`{"keep":%d,"other":%d,"keep_version":%s,"other_version":%s}`, keep, other, a.version(route, keep, prefix), a.version(route, other, prefix)), 200)
+}
+func (a *suite) partTwo(route, prefix string, keep, other, status int) string {
+	a.t.Helper()
+	return a.do("POST", "/api/merges/"+route, fmt.Sprintf(`{"undo":%d,"keep_version":%s}`, other, a.version(route, keep, prefix)), status)
+}
+
+// Two people of customer B become one, then B becomes part of A. The people
+// are taken apart first, and then the customers. Both people are of B.
+func TestPeopleApartThenCustomersApart(t *testing.T) {
+	peopleApart(t, false)
+}
+
+// The same, when the second person has a deal.
+func TestPeopleApartThenCustomersApartWithDeal(t *testing.T) {
+	peopleApart(t, true)
+}
+func peopleApart(t *testing.T, withDeal bool) {
+	a, as := trade(t)
+	as("admin")
+	A := a.add("accounts", `{"acc_name":"Alpha","acc_usr_owner_fk":1}`)
+	B := a.add("accounts", `{"acc_name":"Beta","acc_usr_owner_fk":1}`)
+	p := a.add("contacts", fmt.Sprintf(`{"con_name":"Paul One","con_acc_fk":%d,"con_usr_owner_fk":1}`, B))
+	q := a.add("contacts", fmt.Sprintf(`{"con_name":"Quin Two","con_acc_fk":%d,"con_usr_owner_fk":1}`, B))
+	if withDeal {
+		a.add("opportunities", fmt.Sprintf(`{"opp_name":"D","opp_acc_fk":%d,"opp_con_fk":%d,"opp_amount":5,"opp_usr_owner_fk":1}`, B, q))
+	}
+	a.joinTwo("contacts", "con", p, q)
+	a.joinTwo("accounts", "acc", A, B)
+	a.partTwo("contacts", "con", p, q, 200)
+	t.Log(a.get(fmt.Sprintf("/api/merges/accounts?undo=%d", B)))
+	a.partTwo("accounts", "acc", A, B, 200)
+	if x := a.row("contacts", p); x["con_acc_fk"] != float64(B) {
+		t.Error("the first person is of", x["con_acc_fk"])
+	}
+	if x := a.row("contacts", q); x["con_acc_fk"] != float64(B) {
+		t.Errorf("the second person of B (%d) is now of %v", B, x["con_acc_fk"])
+	}
+}
+
+// crossedLinks lists the links between records of different customers.
+func (a *suite) crossedLinks() map[string]bool {
+	a.t.Helper()
+	raw, e := os.ReadFile("app/registry.json")
+	if e != nil {
+		a.t.Fatal(e)
+	}
+	var list []struct {
+		Route, Table string
+		Fields       []struct{ Name string }
+	}
+	if json.Unmarshal(raw, &list) != nil {
+		var in struct {
+			Resources []struct {
+				Route, Table string
+				Fields       []struct{ Name string }
+			}
+		}
+		if e := json.Unmarshal(raw, &in); e != nil {
+			a.t.Fatal(e)
+		}
+		list = in.Resources
+	}
+	owner, rows, by := map[string]any{}, map[string][]map[string]any{}, map[string]string{}
+	for _, r := range list {
+		by[r.Table[len(r.Table)-3:]] = r.Route
+	}
+	for _, r := range list {
+		own := false
+		for _, f := range r.Fields {
+			own = own || f.Name[3:] == "_acc_fk"
+		}
+		if !own {
+			continue
+		}
+		p := r.Table[len(r.Table)-3:]
+		rows[r.Route] = a.list(r.Route)
+		for _, x := range rows[r.Route] {
+			if v := x[p+"_acc_fk"]; v != nil {
+				owner[fmt.Sprint(r.Route, "/", x[p+"_id"])] = v
+			}
+		}
+	}
+	out := map[string]bool{}
+	for route, list := range rows {
+		for _, x := range list {
+			var mine any
+			for k, v := range x {
+				if len(k) == 10 && strings.HasSuffix(k, "_acc_fk") {
+					mine = v
+				}
+			}
+			for k, v := range x {
+				parts := strings.Split(k, "_")
+				if v == nil || mine == nil || len(parts) < 3 || parts[len(parts)-1] != "fk" {
+					continue
+				}
+				to := fmt.Sprint(by[parts[1]], "/", v)
+				if o := owner[to]; o != nil && o != mine {
+					out[fmt.Sprintf("%s/%v of %v has %s=%s of %v", route, x[prefixOf(x)+"_id"], mine, k, to, o)] = true
+				}
+			}
+		}
+	}
+	return out
+}
+func prefixOf(x map[string]any) string {
+	for k := range x {
+		if strings.HasSuffix(k, "_version") {
+			return k[:3]
+		}
+	}
+	return ""
+}
+
+// After a merge, all sorts of documents follow from what both had. Taken back,
+// no document names a document of the other customer, and what each owes adds up.
+func TestMergeThenWork(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	before := a.crossedLinks()
+	mk := func(acc int) int {
+		return a.add("orders", fmt.Sprintf(`{"sor_name":"Mine","sor_acc_fk":%d,"order_lines":[{"sol_name":"Clip","sol_quantity":4,"sol_price":25,"sol_lac_fk":4000}]}`, acc))
+	}
+	ship := func(o, n int) int {
+		line := a.row("orders", o)["order_lines"].([]any)[0].(map[string]any)["sol_id"]
+		a.does("deliver_order", "orders", o, fmt.Sprintf(`"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":%v,"dll_quantity":%d}]`, line, n), 200)
+		return a.last("invoices", "inv")
+	}
+	o1, o2 := mk(1), mk(2)
+	for _, o := range []int{o1, o2} {
+		a.does("book_order", "orders", o, "", 200)
+		a.does("release_order", "orders", o, "", 200)
+	}
+	i1, i2 := ship(o1, 1), ship(o2, 1)
+	a.joinTwo("accounts", "acc", 1, 2)
+	fresh := mk(1)
+	a.does("book_order", "orders", fresh, "", 200)
+	a.does("release_order", "orders", fresh, "", 200)
+	for _, o := range []int{o1, o2, fresh} {
+		inv := ship(o, 2)
+		a.does("collect_invoice", "invoices", inv, fmt.Sprintf(`"pay_amount":10,"pay_date":"2026-12-22","pay_reference":"TEN-%d"`, inv), 200)
+		line := a.row("invoices", inv)["invoice_lines"].([]any)[0].(map[string]any)["ivl_id"]
+		a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-22","crd_reason":"R","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, line), 200)
+	}
+	for _, i := range []int{i1, i2} {
+		a.does("collect_invoice", "invoices", i, fmt.Sprintf(`"pay_amount":5,"pay_date":"2026-12-22","pay_reference":"FIVE-%d"`, i), 200)
+	}
+	t.Log(a.get("/api/merges/accounts?undo=2"))
+	a.partTwo("accounts", "acc", 1, 2, 200)
+	for k := range a.crossedLinks() {
+		if !before[k] {
+			t.Error(k)
+		}
+	}
+	for _, id := range []int{1, 2} {
+		owed := 0.0
+		for _, x := range a.list("invoices") {
+			if x["inv_acc_fk"] == float64(id) && x["inv_status"] == "Open" {
+				owed += x["inv_balance"].(float64)
+			}
+		}
+		if x := a.row("accounts", id); !near(x["acc_owed"].(float64), owed) {
+			t.Error(id, "owes", x["acc_owed"], "and its invoices", owed)
+		}
+	}
+	a.receivablesHold()
+}
+
+// The credit of one customer pays an invoice of the other while they are one.
+func TestCreditUsedAcrossMerge(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	credit := a.row("credits", 2)
+	A := int(credit["crd_acc_fk"].(float64)) // has the credit
+	B, invoice := 0, 0
+	for _, x := range a.list("invoices") {
+		if x["inv_status"] == "Open" && x["inv_acc_fk"] != credit["crd_acc_fk"] && x["inv_currency"] == credit["crd_currency"] {
+			B, invoice = int(x["inv_acc_fk"].(float64)), int(x["inv_id"].(float64))
+			break
+		}
+	}
+	owed := a.row("invoices", invoice)["inv_balance"]
+	a.joinTwo("accounts", "acc", A, B)
+	a.does("use_credit", "credits", 2, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-21"`, invoice), 200)
+	use := a.last("credit_uses", "cru")
+	has(t, a.partTwo("accounts", "acc", A, B, 422), "since the merge, and they belong to different records")
+	if a.row("credit_uses", use)["cru_given"] == 0.0 {
+		// Once that is undone, they can be two again.
+		a.does("undo_credit_use", "credit_uses", use, "", 200)
+		a.partTwo("accounts", "acc", A, B, 200)
+		a.holds("invoices", invoice, map[string]any{"inv_acc_fk": B, "inv_balance": owed})
+		a.holds("credits", 2, map[string]any{"crd_acc_fk": A, "crd_balance": credit["crd_balance"]})
+	}
+	a.receivablesHold()
+}
+
+// The same with money that was paid ahead.
+func TestDepositUsedAcrossMerge(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	const A, B = 1, 4
+	invoice := 0
+	for _, x := range a.list("invoices") {
+		if x["inv_status"] == "Open" && x["inv_acc_fk"] == float64(B) {
+			invoice = int(x["inv_id"].(float64))
+		}
+	}
+	a.does("collect_account", "accounts", A, `"pay_amount":100000,"pay_date":"2026-12-21","pay_reference":"AHEAD"`, 200)
+	deposit := a.last("payments", "pay")
+	a.joinTwo("accounts", "acc", A, B)
+	a.does("use_deposit", "payments", deposit, fmt.Sprintf(`"dpu_inv_paid_fk":%d,"dpu_date":"2026-12-21"`, invoice), 200)
+	has(t, a.partTwo("accounts", "acc", A, B, 422), "since the merge, and they belong to different records")
+}
+
+// Hours of a project of one customer on the open invoice of the other, a
+// quotation of one under the deal of the other, a duplicate of the other's
+// issue, and a task: whatever refuses or crosses.
+func TestOldRecordsTiedAcrossMerge(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	const A, B = 1, 4
+	i1 := a.add("issues", fmt.Sprintf(`{"iss_name":"One","iss_acc_fk":%d,"iss_source":"Email","iss_usr_fk":2}`, A))
+	i2 := a.add("issues", fmt.Sprintf(`{"iss_name":"Two","iss_acc_fk":%d,"iss_source":"Email","iss_usr_fk":2}`, B))
+	d1 := a.add("opportunities", fmt.Sprintf(`{"opp_name":"D1","opp_acc_fk":%d,"opp_amount":5,"opp_usr_owner_fk":1}`, A))
+	d2 := a.add("opportunities", fmt.Sprintf(`{"opp_name":"D2","opp_acc_fk":%d,"opp_amount":5,"opp_usr_owner_fk":1}`, B))
+	q2 := a.add("quotes", fmt.Sprintf(`{"quo_name":"Q2","quo_acc_fk":%d,"quo_opp_fk":%d,"quote_lines":[{"qul_prd_fk":7,"qul_quantity":1}]}`, B, d2))
+	before := a.crossedLinks()
+	a.joinTwo("accounts", "acc", A, B)
+	a.does("move_quote", "quotes", q2, fmt.Sprintf(`"quo_opp_fk":%d`, d1), 200)
+	t.Log(a.tried("GET", fmt.Sprintf("/api/merges/accounts?undo=%d", B), ""))
+	a.does("move_quote", "quotes", q2, fmt.Sprintf(`"quo_opp_fk":%d`, d2), 200)
+	t.Log(a.tried("POST", "/api/actions/merge_issue", fmt.Sprintf(`{"id":%d,"version":%s,"iss_iss_duplicate_fk":%d}`, i2, a.version("issues", i2, "iss"), i1)))
+	t.Log(a.tried("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":%d,"keep_version":%s}`, B, a.version("accounts", A, "acc"))))
+	for k := range a.crossedLinks() {
+		if !before[k] {
+			t.Error(k)
+		}
+	}
+}
+
+// B becomes part of A, and then two people of B become one. The customers are
+// taken apart first, and then the people. Both people are of B.
+func TestCustomersApartThenPeopleApart(t *testing.T) {
+	for _, withDeal := range []bool{false, true} {
+		t.Run(fmt.Sprint("deal ", withDeal), func(t *testing.T) {
+			a, as := trade(t)
+			as("admin")
+			A := a.add("accounts", `{"acc_name":"Alpha","acc_usr_owner_fk":1}`)
+			B := a.add("accounts", `{"acc_name":"Beta","acc_usr_owner_fk":1}`)
+			p := a.add("contacts", fmt.Sprintf(`{"con_name":"Paul One","con_acc_fk":%d,"con_usr_owner_fk":1}`, B))
+			q := a.add("contacts", fmt.Sprintf(`{"con_name":"Quin Two","con_acc_fk":%d,"con_usr_owner_fk":1}`, B))
+			if withDeal {
+				a.add("opportunities", fmt.Sprintf(`{"opp_name":"D","opp_acc_fk":%d,"opp_con_fk":%d,"opp_amount":5,"opp_usr_owner_fk":1}`, B, q))
+			}
+			a.joinTwo("accounts", "acc", A, B)
+			a.joinTwo("contacts", "con", p, q)
+			a.partTwo("accounts", "acc", A, B, 200)
+			a.partTwo("contacts", "con", p, q, 200)
+			if x := a.row("contacts", q); x["con_acc_fk"] != float64(B) {
+				t.Errorf("the second person of B (%d) is now of %v", B, x["con_acc_fk"])
+			}
+		})
+	}
+}
+
+// One reminder went to the merged customer, about overdue invoices of both. It
+// was sent, and stays with the one that stayed.
+func TestReminderStaysAfterUndo(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	late := map[any]bool{}
+	for _, x := range a.list("invoice_parts") {
+		if x["ivp_open"].(float64) > 0 && x["ivp_due"].(string) < "2026-12-23" {
+			late[x["ivp_acc_fk"]] = true
+		}
+	}
+	t.Log("late", late)
+	var two []int
+	for id := range 9 {
+		if late[float64(id)] && a.row("accounts", id)["acc_currency"] == "USD" {
+			two = append(two, id)
+		}
+	}
+	if len(two) < 2 {
+		t.Skip(two)
+	}
+	a.joinTwo("accounts", "acc", two[0], two[1])
+	a.does("remind_account", "accounts", two[0], `"rmd_until":"2027-01-10"`, 200)
+	id := a.last("reminders", "rmd")
+	a.partTwo("accounts", "acc", two[0], two[1], 200)
+	a.holds("reminders", id, map[string]any{"rmd_acc_fk": two[0]})
+}
+
+// A payment of both cannot be cancelled, so it keeps them together.
+func TestPaymentHoldsUndo(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	a.joinTwo("accounts", "acc", 1, 4)
+	open := 0.0
+	for _, x := range a.list("invoices") {
+		if x["inv_acc_fk"] == 1.0 && x["inv_status"] == "Open" {
+			open += x["inv_balance"].(float64)
+		}
+	}
+	a.does("collect_account", "accounts", 1, fmt.Sprintf(`"pay_amount":%.2f,"pay_date":"2026-12-21","pay_reference":"BOTH"`, open), 200)
+	id := a.last("payments", "pay")
+	has(t, a.partTwo("accounts", "acc", 1, 4, 422), "belongs to both", fmt.Sprintf("PAY-%d", id))
+}
+
+// tried sends a request and gives whatever comes back.
+func (a *suite) tried(method, path, body string) string {
+	r := httptest.NewRequest(method, "http://localhost"+path, bytes.NewBufferString(body))
+	r.Header.Set("Accept", "application/json")
+	r.Header.Set("Content-Type", "application/json")
+	r.Header.Set("Authorization", "Bearer "+a.token)
+	w := httptest.NewRecorder()
+	a.h.ServeHTTP(w, r)
+	return fmt.Sprint(w.Code, " ", w.Body.String())
+}

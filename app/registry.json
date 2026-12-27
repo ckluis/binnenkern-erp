@@ -923,11 +923,11 @@
         "name": "opp_kept",
         "label": "Value that stays",
         "type": "number",
-        "description": "What the other deal keeps. The new deal cannot be worth more than the whole.",
+        "description": "What the other deal keeps. The new deal cannot be worth more than the whole, unless that has no value yet.",
         "key": "kept",
         "minimum": 0,
         "unit": "USD",
-        "formula": "opp_before - opp_amount * min(1, opp_before)",
+        "formula": "opp_before - opp_amount * ratio(opp_before, opp_before)",
         "quiet": true
       },
       {

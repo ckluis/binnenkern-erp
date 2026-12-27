@@ -30167,8 +30167,16 @@
           "svy_acc_fk": "$dlv_acc_fk",
           "svy_usr_fk": "$dlv_acc_fk.acc_usr_owner_fk",
           "svy_con_fk": "$dlv_sor_fk.sor_con_ordered_fk"
-        }
-      }
+        },
+        "Fitting": [
+          "svy_con_fk"
+        ]
+      },
+      "Without": {
+        "surveys": "resting"
+      },
+      "Of": "dlv_acc_fk",
+      "Refusal": "A survey goes out about finished work, at most once in 90 days, and not to a customer who wants no more of them."
     },
     "ask_issue": {
       "Label": "Ask how it went",
@@ -30184,8 +30192,16 @@
           "svy_acc_fk": "$iss_acc_fk",
           "svy_con_fk": "$iss_con_fk",
           "svy_usr_fk": "$iss_usr_fk"
-        }
-      }
+        },
+        "Fitting": [
+          "svy_con_fk"
+        ]
+      },
+      "Without": {
+        "surveys": "resting"
+      },
+      "Of": "iss_acc_fk",
+      "Refusal": "A survey goes out about finished work, at most once in 90 days, and not to a customer who wants no more of them."
     },
     "answer_survey": {
       "Label": "Record answer",
@@ -30821,7 +30837,8 @@
           "dea_lines"
         ],
         "orders": [
-          "sor_cpn_fk"
+          "sor_cpn_fk",
+          "sor_coupon"
         ]
       },
       "Notes": [
@@ -32127,7 +32144,8 @@
           "acc_held"
         ],
         "orders": [
-          "sor_cpn_fk"
+          "sor_cpn_fk",
+          "sor_coupon"
         ]
       },
       "Notes": [
@@ -32286,7 +32304,8 @@
           "fam_sup_fk"
         ],
         "orders": [
-          "sor_cpn_fk"
+          "sor_cpn_fk",
+          "sor_coupon"
         ]
       },
       "Actions": [
@@ -32476,7 +32495,8 @@
           "sor_rte_fk",
           "sor_worth",
           "sor_open_home",
-          "sor_cpn_fk"
+          "sor_cpn_fk",
+          "sor_coupon"
         ],
         "order_lines": [
           "sol_price",
@@ -33090,7 +33110,8 @@
           "sor_rte_fk",
           "sor_worth",
           "sor_open_home",
-          "sor_cpn_fk"
+          "sor_cpn_fk",
+          "sor_coupon"
         ],
         "order_lines": [
           "sol_price",
@@ -51960,7 +51981,6 @@
       "Frozen": [
         "quo_name",
         "quo_acc_fk",
-        "quo_opp_fk",
         "quo_date",
         "quo_until",
         "quo_address",
@@ -61722,7 +61742,7 @@
       },
       "ask_deliveries": {
         "Label": "Survey after a delivery",
-        "Description": "Asks customers by email how satisfied they are, three days after a delivery. A customer gets one survey in 90 days, whatever it is about.",
+        "Description": "Asks customers by email how satisfied they are, three days after a delivery. Later than two weeks after that it does not ask any more. A customer gets one survey in 90 days, whatever it is about.",
         "Resource": "deliveries",
         "Scope": "sent_out",
         "Do": "ask_delivery",
@@ -61737,11 +61757,12 @@
           "support",
           "sales"
         ],
-        "Result": "/surveys"
+        "Result": "/surveys",
+        "Within": 14
       },
       "ask_issues": {
         "Label": "Survey after a solved issue",
-        "Description": "Asks customers by email how satisfied they are, two days after their issue was solved. A customer gets one survey in 90 days, whatever it is about.",
+        "Description": "Asks customers by email how satisfied they are, two days after their issue was solved. Later than two weeks after that it does not ask any more. A customer gets one survey in 90 days, whatever it is about.",
         "Resource": "issues",
         "Scope": "to_survey",
         "Do": "ask_issue",
@@ -61756,7 +61777,8 @@
           "support",
           "sales"
         ],
-        "Result": "/surveys"
+        "Result": "/surveys",
+        "Within": 14
       }
     }
   },
@@ -64172,7 +64194,11 @@
       "Same": [
         "acc_currency",
         "acc_company"
-      ]
+      ],
+      "Loose": {
+        "reminders": "",
+        "credit_uses": "undone"
+      }
     },
     "contacts": {
       "Alike": [
