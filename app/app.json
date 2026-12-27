@@ -2566,6 +2566,13 @@
           "Values": [
             "0"
           ]
+        },
+        {
+          "Field": "bil_held",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ],
       "automatic": [
@@ -7387,6 +7394,13 @@
           "Values": [
             "1"
           ]
+        },
+        {
+          "Field": "ast_bill",
+          "Op": "not",
+          "Values": [
+            "Void"
+          ]
         }
       ],
       "tax_planned": [
@@ -8669,6 +8683,22 @@
           "Field": "adv_psl_fk",
           "Op": "missing"
         }
+      ],
+      "left_again": [
+        {
+          "Field": "adv_status",
+          "Op": "eq",
+          "Values": [
+            "Settled"
+          ]
+        },
+        {
+          "Field": "adv_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "pay_components": {
@@ -8756,10 +8786,10 @@
           ]
         },
         {
-          "Field": "pac_code",
+          "Field": "pac_does",
           "Op": "not",
           "Values": [
-            "taken_back"
+            "Advances"
           ]
         }
       ]
@@ -9014,10 +9044,10 @@
       ],
       "taken": [
         {
-          "Field": "pyl_pac_fk",
+          "Field": "pyl_does",
           "Op": "eq",
           "Values": [
-            "93"
+            "Advances"
           ]
         }
       ],
@@ -12797,6 +12827,15 @@
             "0"
           ]
         }
+      ],
+      "made": [
+        {
+          "Field": "pye_count",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "pay_statements": {
@@ -13036,16 +13075,16 @@
       ],
       "lost": [
         {
-          "Field": "aci_status",
+          "Field": "aci_gone",
           "Op": "eq",
           "Values": [
-            "Not found"
+            "1"
           ]
         }
       ],
       "elsewhere": [
         {
-          "Field": "aci_moved",
+          "Field": "aci_moves",
           "Op": "eq",
           "Values": [
             "1"
@@ -13083,6 +13122,24 @@
           "Op": "eq",
           "Values": [
             "In use"
+          ]
+        }
+      ],
+      "counting": [
+        {
+          "Field": "aci_state",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        }
+      ],
+      "newer": [
+        {
+          "Field": "aci_newer",
+          "Op": "eq",
+          "Values": [
+            "1"
           ]
         }
       ]
@@ -23204,7 +23261,8 @@
       },
       "Refusals": {
         "bil_noted": "Goods or services on this bill were returned. Use that credit on this bill, or take the return back.",
-        "bil_discounted": "This was paid early for less. Take that discount back first."
+        "bil_discounted": "This was paid early for less. Take that discount back first.",
+        "bil_held": "Something on this bill was put in use. Open it in the asset register and choose Return."
       }
     },
     "repeat_bill": {
@@ -25818,12 +25876,17 @@
       "Scope": "countable",
       "Set": {
         "aci_status": "Found",
-        "aci_quantity": "$aci_expected",
-        "aci_loc_here_fk": "$aci_loc_from_fk",
-        "aci_usr_fk": "$aci_usr_from_fk",
+        "aci_quantity": "$aci_right",
+        "aci_loc_here_fk": "$aci_loc_now_fk",
+        "aci_usr_fk": "$aci_usr_now_fk",
         "aci_note": null,
         "aci_usr_by_fk": "$me",
-        "aci_counted": "$today"
+        "aci_counted": "$today",
+        "aci_loc_from_fk": "$aci_loc_now_fk",
+        "aci_usr_from_fk": "$aci_usr_now_fk",
+        "aci_expected": "$aci_right",
+        "aci_seen_from": "$aci_seen",
+        "aci_lost_from": "$aci_lost"
       },
       "Batch": true
     },
@@ -25844,15 +25907,21 @@
         "aci_note"
       ],
       "Suggest": {
-        "aci_loc_here_fk": "$aci_loc_from_fk",
-        "aci_usr_fk": "$aci_usr_from_fk",
-        "aci_quantity": "$aci_expected"
+        "aci_loc_here_fk": "$aci_loc_now_fk",
+        "aci_usr_fk": "$aci_usr_now_fk",
+        "aci_quantity": "$aci_right"
       },
       "Set": {
         "aci_status": "Found",
         "aci_usr_by_fk": "$me",
-        "aci_counted": "$today"
-      }
+        "aci_counted": "$today",
+        "aci_loc_from_fk": "$aci_loc_now_fk",
+        "aci_usr_from_fk": "$aci_usr_now_fk",
+        "aci_expected": "$aci_right",
+        "aci_seen_from": "$aci_seen",
+        "aci_lost_from": "$aci_lost"
+      },
+      "Assumes": true
     },
     "lost_asset": {
       "Label": "Not found",
@@ -25871,7 +25940,12 @@
         "aci_loc_here_fk": null,
         "aci_usr_fk": null,
         "aci_usr_by_fk": "$me",
-        "aci_counted": "$today"
+        "aci_counted": "$today",
+        "aci_loc_from_fk": "$aci_loc_now_fk",
+        "aci_usr_from_fk": "$aci_usr_now_fk",
+        "aci_expected": "$aci_right",
+        "aci_seen_from": "$aci_seen",
+        "aci_lost_from": "$aci_lost"
       },
       "Batch": true
     },
@@ -25887,7 +25961,12 @@
         "aci_usr_fk": null,
         "aci_note": null,
         "aci_usr_by_fk": null,
-        "aci_counted": null
+        "aci_counted": null,
+        "aci_loc_from_fk": "$aci_loc_now_fk",
+        "aci_usr_from_fk": "$aci_usr_now_fk",
+        "aci_expected": "$aci_right",
+        "aci_seen_from": "$aci_seen",
+        "aci_lost_from": "$aci_lost"
       },
       "Batch": true
     },
@@ -25981,7 +26060,7 @@
           "ast_bll_fk": "$ast_bll_fk",
           "ast_size": "$ast_size",
           "ast_tax_method": "$ast_tax_method",
-          "ast_tax_months": "$ast_tax_months",
+          "ast_tax_months": "$ast_tax_life",
           "ast_tax_every": "$ast_tax_every",
           "ast_tax_rate": "$ast_tax_rate",
           "ast_tax_through": "$ast_tax_through",
@@ -26045,7 +26124,8 @@
         "ret_reason"
       ],
       "Refusals": {
-        "ast_sendable": "The purchase of this asset is not known here, so there is no bill to lower. Sell it or scrap it instead."
+        "ast_sendable": "The purchase of this asset is not known here, so there is no bill to lower. Sell it or scrap it instead.",
+        "ast_bill": "The bill of this asset is void, so there is nothing to lower. Remove the draft, or scrap the asset."
       },
       "Creates": {
         "Create": "returns",
@@ -27115,7 +27195,11 @@
               "pyl_kept": true,
               "pyl_before": "$pyl_amount",
               "pyl_lac_fk": "$pyl_lac_fk",
-              "pyl_lac_owed_fk": "$pyl_lac_owed_fk"
+              "pyl_lac_owed_fk": "$pyl_lac_owed_fk",
+              "pyl_kind": "$pyl_kind",
+              "pyl_code": "$pyl_code",
+              "pyl_taxed": "$pyl_taxed",
+              "pyl_does": "$pyl_does"
             }
           }
         ]
@@ -27142,7 +27226,8 @@
       "Resource": "pay_statements",
       "Scope": "counted",
       "Set": {
-        "pst_replaced": true
+        "pst_replaced": true,
+        "pst_turn": "$pst_id"
       },
       "Creates": {
         "Create": "pay_statements",
@@ -27171,7 +27256,9 @@
             "Nonzero": "psy_amount",
             "Values": {
               "psy_pac_fk": "$pyl_pac_fk",
-              "psy_amount": "$pyl_more"
+              "psy_amount": "$pyl_more",
+              "psy_kind": "$pyl_kind",
+              "psy_taxed": "$pyl_taxed"
             }
           }
         ]
@@ -27179,9 +27266,9 @@
     },
     "add_statement": {
       "Label": "Add somebody",
-      "Description": "Make a statement for one more person, such as somebody who was paid later.",
+      "Description": "Make a statement for one more person, such as somebody who was paid later. In a published year they can open it at once.",
       "Resource": "pay_years",
-      "Scope": "ready",
+      "Scope": "made",
       "Inputs": [
         "pst_emp_fk"
       ],
@@ -27216,7 +27303,9 @@
             "Nonzero": "psy_amount",
             "Values": {
               "psy_pac_fk": "$pyl_pac_fk",
-              "psy_amount": "$pyl_more"
+              "psy_amount": "$pyl_more",
+              "psy_kind": "$pyl_kind",
+              "psy_taxed": "$pyl_taxed"
             }
           }
         ]
@@ -33680,7 +33769,8 @@
               "ast_prd_fk": "$rcl_prd_fk",
               "ast_rcp_fk": "$new.receipts",
               "ast_bil_fk": "$new.bills",
-              "ast_rcl_fk": "$rcl_id"
+              "ast_rcl_fk": "$rcl_id",
+              "ast_came": "$rcl_units"
             }
           }
         },
@@ -35297,7 +35387,8 @@
               "ast_price": "$bll_landed",
               "ast_sup_fk": "$bil_sup_fk",
               "ast_bil_fk": "$bil_id",
-              "ast_bll_fk": "$bll_id"
+              "ast_bll_fk": "$bll_id",
+              "ast_came": "$bll_quantity"
             }
           }
         }
@@ -35375,6 +35466,17 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Each": "assets",
+          "Match": {
+            "ast_bil_fk": "$bil_id"
+          },
+          "Of": "assets",
+          "When": "draft",
+          "Set": {
+            "ast_status": "Removed"
           }
         }
       ]
@@ -37218,8 +37320,7 @@
               "ase_kind": "Taken over",
               "ase_date": "$today",
               "ase_cost": "$ast_price",
-              "ase_worn": "$ast_worn",
-              "ase_tax": "$ast_tax_start"
+              "ase_worn": "$ast_worn"
             }
           }
         },
@@ -37406,7 +37507,8 @@
         {
           "Book": {
             "Spread": "asset_tax_parts",
-            "Through": "$new.disposals.dsp_date"
+            "Through": "$new.disposals.dsp_date",
+            "Behind": true
           }
         },
         {
@@ -37565,7 +37667,8 @@
         {
           "Book": {
             "Spread": "asset_tax_parts",
-            "Through": "$new.disposals.dsp_date"
+            "Through": "$new.disposals.dsp_date",
+            "Behind": true
           }
         },
         {
@@ -38580,7 +38683,7 @@
               "psl_pyr_fk": "$pyr_id"
             },
             "Values": {
-              "adv_name": "Paid too much, {psl_name}",
+              "adv_name": "Pay to settle",
               "adv_status": "Paid",
               "adv_emp_fk": "$psl_emp_fk",
               "adv_date": "$pyr_date",
@@ -38594,6 +38697,18 @@
           "When": "even",
           "Set": {
             "pyr_status": "Paid"
+          }
+        },
+        {
+          "Each": "payslip_advances",
+          "Match": {
+            "psh_pyr_fk": "$pyr_id",
+            "psh_state": "Paid"
+          },
+          "Of": "$psh_adv_fk",
+          "When": "settled",
+          "Set": {
+            "adv_status": "Settled"
           }
         }
       ]
@@ -38742,6 +38857,17 @@
               }
             ],
             "Filled": true
+          }
+        },
+        {
+          "Each": "payslip_advances",
+          "Match": {
+            "psh_pyr_fk": "$pyr_id"
+          },
+          "Of": "$psh_adv_fk",
+          "When": "left_again",
+          "Set": {
+            "adv_status": "Paid"
           }
         }
       ]
@@ -40178,7 +40304,8 @@
               "ast_prd_fk": "$rcl_prd_fk",
               "ast_rcp_fk": "$rcp_id",
               "ast_bil_fk": "$new.bills",
-              "ast_rcl_fk": "$rcl_id"
+              "ast_rcl_fk": "$rcl_id",
+              "ast_came": "$rcl_units"
             }
           }
         },
@@ -41131,9 +41258,21 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$rtl_lac_buy_fk",
-                  "jln_debit": "$rtl_expense",
+                  "jln_debit": "$rtl_goods",
                   "jln_dep_fk": "$ret_pur_fk.pur_dep_fk",
                   "jln_prj_fk": "$ret_pur_fk.pur_prj_fk"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$rtl_lac_buy_fk",
+                  "jln_debit": "$rtl_asset",
+                  "jln_dep_fk": "$ret_bil_fk.bil_dep_fk",
+                  "jln_prj_fk": "$ret_bil_fk.bil_prj_fk"
                 }
               },
               {
@@ -41902,7 +42041,9 @@
                 "Nonzero": "psy_amount",
                 "Values": {
                   "psy_pac_fk": "$pyl_pac_fk",
-                  "psy_amount": "$pyl_more"
+                  "psy_amount": "$pyl_more",
+                  "psy_kind": "$pyl_kind",
+                  "psy_taxed": "$pyl_taxed"
                 }
               }
             ],
@@ -41919,7 +42060,8 @@
         {
           "Book": {
             "Spread": "asset_tax_parts",
-            "Through": "$new.returns.ret_date"
+            "Through": "$new.returns.ret_date",
+            "Behind": true
           },
           "When": "in_use"
         },
@@ -42264,7 +42406,7 @@
           },
           "Of": "$aci_ast_fk",
           "When": "in_use",
-          "If": "$aci_moved",
+          "If": "$aci_moves",
           "Do": "move_asset",
           "With": {
             "asm_date": "$aco_date",
@@ -42280,7 +42422,7 @@
           },
           "Of": "$aci_ast_fk",
           "When": "in_use",
-          "If": "$aci_found",
+          "If": "$aci_sure",
           "Set": {
             "ast_seen": "$aco_date",
             "ast_lost": null
@@ -42293,7 +42435,7 @@
           },
           "Of": "$aci_ast_fk",
           "When": "in_use",
-          "If": "$aci_missing",
+          "If": "$aci_gone",
           "Set": {
             "ast_lost": "$aco_date"
           }
@@ -51798,7 +51940,10 @@
           "start_asset",
           "undo_return"
         ],
-        "Removed": "remove_asset",
+        "Removed": [
+          "remove_asset",
+          "void_bill"
+        ],
         "Sold": "sell_asset",
         "Scrapped": "scrap_asset",
         "Returned": "return_asset"
@@ -52029,6 +52174,9 @@
         ],
         "Paid": [
           "Settled"
+        ],
+        "Settled": [
+          "Paid"
         ]
       },
       "Via": {
@@ -52039,12 +52187,14 @@
           "decline_advance"
         ],
         "Paid": [
-          "pay_advance"
+          "pay_advance",
+          "reopen_run"
         ],
         "Settled": [
           "cover_claim",
           "return_advance",
-          "pay_run"
+          "pay_run",
+          "approve_run"
         ]
       },
       "ActionOnly": true,
@@ -54153,7 +54303,8 @@
         "pac_kind": "Deduction",
         "pac_rule": "min(to_take, max(gross - withheld, taken_before))",
         "pac_place": 200,
-        "pac_lac_owed_fk": 1450
+        "pac_lac_owed_fk": 1450,
+        "pac_does": "Advances"
       }
     ],
     "tenders": [
@@ -60999,7 +61150,7 @@
         "Value": "ast_tax_basis",
         "Rest": "ast_tax_rest",
         "Start": "ast_start",
-        "Months": "ast_tax_months",
+        "Months": "ast_tax_life",
         "Every": "ast_tax_every",
         "Steps": {
           "Month": 1,
@@ -61082,7 +61233,13 @@
         "Amount": "pyl_amount",
         "Entered": "pyl_entered",
         "Shown": "pyl_shown",
-        "Kept": "pyl_kept"
+        "Kept": "pyl_kept",
+        "Keeps": {
+          "pac_code": "pyl_code",
+          "pac_kind": "pyl_kind",
+          "pac_taxed": "pyl_taxed",
+          "pac_does": "pyl_does"
+        }
       },
       "Open": "open",
       "Names": {

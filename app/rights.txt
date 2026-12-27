@@ -8400,7 +8400,6 @@ action add_payslip needs pyr_status eq Draft
 action add_payslip needs pyr_slips not 0
 action add_payslip needs pyr_kind eq Month
 action add_payslip chooses psl_emp_fk from {"Scope":"active"}
-action add_statement needs pye_status eq Draft
 action add_statement needs pye_count not 0
 action add_statement chooses pst_emp_fk from {"Scope":"had_pay"}
 action allow_order needs sor_status eq Booked
@@ -8971,6 +8970,7 @@ action return_advance can go without pay_bnk_fk
 action return_advance chooses pay_bnk_fk from {"First":true}
 action return_asset needs ast_status eq Draft In use
 action return_asset needs ast_sendable eq 1
+action return_asset needs ast_bill not Void
 action return_claim needs exc_status eq Handed in Approved
 action return_claim needs the manager {"Person":"exc_emp_fk","Also":["people","finance"]}
 action return_hours needs tms_status eq Handed in Approved
@@ -9206,6 +9206,7 @@ action void_bill needs bil_used eq 0
 action void_bill needs bil_spread eq 0
 action void_bill needs bil_noted eq 0
 action void_bill needs bil_discounted eq 0
+action void_bill needs bil_held eq 0
 action void_invoice needs inv_status eq Open
 action void_invoice needs inv_paid eq 0
 action void_invoice needs inv_credited eq 0
@@ -9261,11 +9262,12 @@ state adv_status goes from Approved to Paid
 state adv_status goes from Asked to Approved
 state adv_status goes from Asked to Declined
 state adv_status goes from Paid to Settled
+state adv_status goes from Settled to Paid
 state adv_status can be edited in Asked
 state adv_status reaches Approved through "approve_advance"
 state adv_status reaches Declined through "decline_advance"
-state adv_status reaches Paid through "pay_advance"
-state adv_status reaches Settled through ["cover_claim","return_advance","pay_run"]
+state adv_status reaches Paid through ["pay_advance","reopen_run"]
+state adv_status reaches Settled through ["cover_claim","return_advance","pay_run","approve_run"]
 state adv_status changes only through actions
 state apr_status goes from  to Preparing
 state apr_status goes from Preparing to To confirm
@@ -9315,7 +9317,7 @@ state ast_status freezes ast_through
 state ast_status freezes ast_lac_from_fk
 state ast_status freezes ast_start
 state ast_status reaches In use through ["start_asset","undo_return"]
-state ast_status reaches Removed through "remove_asset"
+state ast_status reaches Removed through ["remove_asset","void_bill"]
 state ast_status reaches Returned through "return_asset"
 state ast_status reaches Scrapped through "scrap_asset"
 state ast_status reaches Sold through "sell_asset"

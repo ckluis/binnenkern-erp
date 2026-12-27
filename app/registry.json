@@ -14139,6 +14139,28 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "rtl_landed - rtl_value"
+      },
+      {
+        "name": "rtl_goods",
+        "key": "goods",
+        "label": "Expense of goods",
+        "type": "number",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "description": "The expense when this is not an asset from the register.",
+        "formula": "rtl_expense * (1 - given(rtl_ast_fk))"
+      },
+      {
+        "name": "rtl_asset",
+        "key": "asset",
+        "label": "Cost of an asset",
+        "type": "number",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "description": "The expense when this is an asset from the register.",
+        "formula": "rtl_expense * given(rtl_ast_fk)"
       }
     ]
   },
@@ -15038,6 +15060,16 @@
         "formula": "sum(ret_amount, posted)",
         "currencyField": "bil_currency",
         "minimum": 0
+      },
+      {
+        "name": "bil_held",
+        "key": "held",
+        "label": "Assets in the register",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How many assets of this bill were put in use.",
+        "formula": "sum(ast_entry)"
       },
       {
         "name": "bil_used",
@@ -28889,6 +28921,30 @@
         "default": 1
       },
       {
+        "name": "ast_came",
+        "key": "came",
+        "label": "Quantity on the document",
+        "type": "number",
+        "minimum": 0,
+        "default": 0,
+        "description": "How many came with the receipt or the bill.",
+        "derived": true,
+        "quiet": true,
+        "was": "ast_quantity"
+      },
+      {
+        "name": "ast_fewer",
+        "key": "fewer",
+        "label": "Fewer than came",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0,
+        "quiet": true,
+        "description": "What a draft has less than its receipt or bill.",
+        "formula": "max(ast_came - ast_quantity, 0) * ast_documented * is(ast_status, Draft)",
+        "refusal": "The number comes from the receipt or the bill. Put it in use first, and split it then."
+      },
+      {
         "name": "ast_loc_fk",
         "label": "Place",
         "type": "integer",
@@ -28965,6 +29021,25 @@
         "description": "Bill it was bought with.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "ast_bill",
+        "key": "bill",
+        "label": "State of the bill",
+        "type": "string",
+        "enum": [
+          "Draft",
+          "Open",
+          "Paid",
+          "Credited",
+          "Cancelled",
+          "Void"
+        ],
+        "description": "State of the bill that this asset came with.",
+        "follows": "ast_bil_fk.bil_status",
+        "optional": true,
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "ast_rcl_fk",
@@ -29425,7 +29500,7 @@
         "label": "Depreciated for tax",
         "type": "number",
         "description": "What counted for tax so far.",
-        "formula": "sum(ase_tax)",
+        "formula": "sum(ase_tax) + ast_tax_start",
         "unit": "USD",
         "minimum": 0
       },
@@ -29443,7 +29518,7 @@
         "label": "Left to plan for tax",
         "type": "number",
         "description": "What the plan for tax starts from.",
-        "formula": "max(ast_cost - ast_tax_worn, 0) + max(ast_price - ast_tax_start, 0) * is(ast_status, Draft)",
+        "formula": "max(ast_cost - ast_tax_worn, 0) * (1 - is(ast_status, Draft)) + max(ast_price - ast_tax_worn, 0) * is(ast_status, Draft)",
         "quiet": true,
         "unit": "USD",
         "minimum": 0
@@ -29499,6 +29574,17 @@
         "minimum": 0,
         "maximum": 1200,
         "formula": "min(1200, ast_months + sum(job_longer))"
+      },
+      {
+        "name": "ast_tax_life",
+        "key": "tax_life",
+        "label": "Months for tax, with improvements",
+        "type": "integer",
+        "minimum": 0,
+        "maximum": 1200,
+        "quiet": true,
+        "description": "Months of the plan for tax and those that improvements added.",
+        "formula": "min(1200, ast_tax_months + sum(job_longer))"
       },
       {
         "name": "ast_next",
@@ -29562,6 +29648,16 @@
         "minimum": 0,
         "formula": "is(ast_status, Draft)",
         "quiet": true
+      },
+      {
+        "name": "ast_entry",
+        "key": "entry",
+        "label": "In the register",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when this came with a bill and was put in use, also when it left since.",
+        "formula": "ast_documented * (1 - is(ast_status, Draft) - is(ast_status, Removed) - is(ast_status, Returned))"
       },
       {
         "name": "ast_waiting",
@@ -30189,7 +30285,7 @@
         "type": "number",
         "description": "Assets that were somewhere else, or with somebody else.",
         "minimum": 0,
-        "formula": "sum(aci_moved)"
+        "formula": "sum(aci_moves)"
       },
       {
         "name": "aco_missing",
@@ -30197,7 +30293,7 @@
         "type": "number",
         "description": "Assets that nobody found.",
         "minimum": 0,
-        "formula": "sum(aci_missing)"
+        "formula": "sum(aci_gone)"
       },
       {
         "name": "aco_short",
@@ -30300,8 +30396,9 @@
         "label": "Quantity found",
         "type": "number",
         "description": "How many there are.",
-        "minimum": 0,
-        "optional": true
+        "minimum": 0.0001,
+        "optional": true,
+        "refusal": "Choose Not found when nothing is here."
       },
       {
         "name": "aci_loc_here_fk",
@@ -30381,12 +30478,123 @@
         "quiet": true
       },
       {
+        "name": "aci_loc_now_fk",
+        "key": "loc_now_fk",
+        "label": "Place in the register",
+        "type": "integer",
+        "description": "Where the register says it is now.",
+        "follows": "aci_ast_fk.ast_loc_fk",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "ref": "locations"
+      },
+      {
+        "name": "aci_usr_now_fk",
+        "key": "usr_now_fk",
+        "label": "Person in the register",
+        "type": "integer",
+        "description": "Who has it now according to the register.",
+        "follows": "aci_ast_fk.ast_usr_fk",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "ref": "users"
+      },
+      {
+        "name": "aci_have",
+        "key": "have",
+        "label": "Quantity now",
+        "type": "number",
+        "description": "How many the register has now.",
+        "follows": "aci_ast_fk.ast_quantity",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "minimum": 0
+      },
+      {
+        "name": "aci_right",
+        "key": "right",
+        "label": "Quantity in the register",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "How many the register has now, and none when it is unknown.",
+        "formula": "aci_have"
+      },
+      {
+        "name": "aci_day",
+        "key": "day",
+        "label": "Day of the count",
+        "type": "date",
+        "description": "Day of the count.",
+        "follows": "aci_aco_fk.aco_date",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "aci_seen",
+        "key": "seen",
+        "label": "Seen last",
+        "type": "date",
+        "description": "When a count found it last.",
+        "follows": "aci_ast_fk.ast_seen",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "aci_lost",
+        "key": "lost",
+        "label": "Not found since",
+        "type": "date",
+        "description": "When a count did not find it.",
+        "follows": "aci_ast_fk.ast_lost",
+        "while": "counting",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "aci_seen_from",
+        "key": "seen_from",
+        "label": "Seen before",
+        "type": "date",
+        "description": "When a count had found it last, at the moment that somebody counted it here.",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "aci_lost_from",
+        "key": "lost_from",
+        "label": "Not found before",
+        "type": "date",
+        "description": "When a count had not found it, at the moment that somebody counted it here.",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "aci_counts",
         "label": "On the list",
         "type": "number",
         "description": "1 while the asset is in use, or when it was counted.",
         "minimum": 0,
-        "formula": "max(is(aci_asset, In use), 1 - is(aci_status, Not counted))",
+        "formula": "max(is(aci_asset, In use) * is(aci_state, Counting), 1 - is(aci_status, Not counted))",
         "quiet": true
       },
       {
@@ -30395,7 +30603,7 @@
         "type": "number",
         "description": "1 while nobody looked for it.",
         "minimum": 0,
-        "formula": "is(aci_status, Not counted) * is(aci_asset, In use)",
+        "formula": "is(aci_status, Not counted) * is(aci_asset, In use) * is(aci_state, Counting)",
         "quiet": true
       },
       {
@@ -30433,6 +30641,46 @@
         "minimum": 0,
         "formula": "is(aci_status, Found)",
         "quiet": true
+      },
+      {
+        "name": "aci_newer",
+        "key": "newer",
+        "label": "Changed since",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when the register changed after somebody counted this. The count then leaves the asset alone.",
+        "formula": "(1 - is(aci_status, Not counted)) * (1 - same(aci_loc_now_fk, aci_loc_from_fk) * same(aci_usr_now_fk, aci_usr_from_fk) * (1 - by(aci_day, aci_seen) * (1 - by(aci_seen, aci_seen_from))) * (1 - by(aci_day, aci_lost) * (1 - by(aci_lost, aci_lost_from))))"
+      },
+      {
+        "name": "aci_moves",
+        "key": "moves",
+        "label": "Moves",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when finishing moves the asset.",
+        "formula": "aci_moved * (1 - aci_newer)"
+      },
+      {
+        "name": "aci_sure",
+        "key": "sure",
+        "label": "Seen",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when finishing notes that the asset was seen.",
+        "formula": "aci_found * (1 - aci_newer)"
+      },
+      {
+        "name": "aci_gone",
+        "key": "gone",
+        "label": "Lost",
+        "type": "number",
+        "minimum": 0,
+        "quiet": true,
+        "description": "1 when finishing notes that the asset was not found.",
+        "formula": "aci_missing * (1 - aci_newer)"
       }
     ]
   },
@@ -30959,6 +31207,27 @@
         "description": "What it is about."
       },
       {
+        "name": "job_asset",
+        "key": "asset",
+        "label": "State of the asset",
+        "type": "string",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Returned",
+          "Removed"
+        ],
+        "description": "State of the asset while the work is open.",
+        "follows": "job_ast_fk.ast_status",
+        "while": "open",
+        "keep": true,
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "job_date",
         "label": "Reported on",
         "type": "date",
@@ -31091,6 +31360,19 @@
         "formula": "job_total * job_adds * is(job_status, Done)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "job_late",
+        "key": "late",
+        "label": "Added too late",
+        "type": "number",
+        "unit": "USD",
+        "minimum": 0,
+        "maximum": 0,
+        "quiet": true,
+        "description": "What would be added to an asset that left.",
+        "formula": "job_added * (is(job_asset, Sold) + is(job_asset, Scrapped) + is(job_asset, Returned) + is(job_asset, Removed))",
+        "refusal": "This asset is not in the register any more, so its value cannot go up. Turn off that the work adds value."
       },
       {
         "name": "job_longer",
@@ -34975,6 +35257,20 @@
         "default": true
       },
       {
+        "name": "pac_does",
+        "key": "does",
+        "label": "Work of this rule",
+        "type": "string",
+        "description": "What the application itself does with this rule. Nobody can change it.",
+        "enum": [
+          "Advances"
+        ],
+        "optional": true,
+        "derived": true,
+        "unique": true,
+        "quiet": true
+      },
+      {
         "name": "pac_lac_fk",
         "label": "Expense account",
         "type": "integer",
@@ -35366,6 +35662,34 @@
         "quiet": true
       },
       {
+        "name": "psl_run_kind",
+        "key": "run_kind",
+        "label": "Kind of pay run",
+        "type": "string",
+        "enum": [
+          "Month",
+          "Correction"
+        ],
+        "description": "Whether the pay run is for a month or corrects one.",
+        "follows": "psl_pyr_fk.pyr_kind",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "psl_misplaced",
+        "key": "misplaced",
+        "label": "In the wrong pay run",
+        "type": "number",
+        "minimum": 0,
+        "maximum": 0,
+        "quiet": true,
+        "finally": true,
+        "description": "A correction belongs in a correction run, and other payslips do not.",
+        "formula": "psl_correcting * is(psl_run_kind, Month) + (1 - psl_correcting) * is(psl_run_kind, Correction)",
+        "refusal": "A correction run only has corrections, and a pay run for a month has none. Open the payslip that was paid and choose Correct."
+      },
+      {
         "name": "psl_dep_fk",
         "label": "Department",
         "type": "integer",
@@ -35407,7 +35731,7 @@
         "type": "date",
         "description": "Pay day that decides the year it belongs to. A correction belongs to the year of the payslip it corrects.",
         "was": "psl_date",
-        "from": "psl_pyr_fk.pyr_date",
+        "from": "psl_psl_fk.psl_day, psl_pyr_fk.pyr_date",
         "derived": true,
         "quiet": true
       },
@@ -35628,9 +35952,9 @@
         "description": "What was paid out with the payslip it corrects.",
         "default": 0,
         "unit": "USD",
-        "minimum": 0,
         "derived": true,
-        "quiet": true
+        "quiet": true,
+        "signed": true
       },
       {
         "name": "psl_before_employer",
@@ -35897,6 +36221,43 @@
         "optional": true,
         "derived": true,
         "from": "pyl_pac_fk.pac_kind"
+      },
+      {
+        "name": "pyl_code",
+        "key": "code",
+        "label": "Short name of the rule",
+        "type": "string",
+        "limit": 40,
+        "description": "The short name that the rule had when the payslip was worked out.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "from": "pyl_pac_fk.pac_code"
+      },
+      {
+        "name": "pyl_taxed",
+        "key": "taxed",
+        "label": "Taxed",
+        "type": "boolean",
+        "description": "Whether taxes counted this amount when the payslip was worked out.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "from": "pyl_pac_fk.pac_taxed"
+      },
+      {
+        "name": "pyl_does",
+        "key": "does",
+        "label": "Work of the rule",
+        "type": "string",
+        "enum": [
+          "Advances"
+        ],
+        "description": "What the application itself does with this line.",
+        "optional": true,
+        "derived": true,
+        "quiet": true,
+        "from": "pyl_pac_fk.pac_does"
       },
       {
         "name": "pyl_lac_fk",
@@ -36226,7 +36587,12 @@
         "name": "pst_emp_fk",
         "label": "Employee",
         "type": "integer",
-        "description": "Whose pay it adds up."
+        "description": "Whose pay it adds up.",
+        "within": [
+          "pst_pye_fk",
+          "pst_turn"
+        ],
+        "refusal": "This person already has a statement for this year. Open it and choose Make it again."
       },
       {
         "name": "pst_from",
@@ -36260,6 +36626,17 @@
         "type": "boolean",
         "description": "Yes when a newer one took its place.",
         "default": false,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "pst_turn",
+        "key": "turn",
+        "label": "Round",
+        "type": "integer",
+        "minimum": 0,
+        "default": 0,
+        "description": "0 for the statement that counts. A replaced one gets a number of its own here.",
         "derived": true,
         "quiet": true
       },
