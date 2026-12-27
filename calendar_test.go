@@ -30,7 +30,7 @@ func calendarOffice(t *testing.T, people ...bk.Identity) (*suite, string) {
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Address: "https://fieldwork.example", Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

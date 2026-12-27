@@ -70,7 +70,7 @@ func TestInbox(t *testing.T) {
 	o := bk.Options{Now: func() time.Time { return noon }, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

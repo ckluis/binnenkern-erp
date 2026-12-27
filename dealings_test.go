@@ -20,7 +20,7 @@ func pairIn(t *testing.T, books, rate string) (a, b *suite, customer, supplier i
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

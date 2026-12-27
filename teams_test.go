@@ -21,7 +21,7 @@ func teamwork(t *testing.T) (*suite, *atomic.Pointer[time.Time]) {
 	at.Store(&start)
 	o := bk.Options{HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: func() time.Time { return *at.Load() }}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

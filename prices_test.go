@@ -21,7 +21,7 @@ func trade(t *testing.T) (*suite, func(string)) {
 	}
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

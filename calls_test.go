@@ -34,7 +34,7 @@ func TestCalls(t *testing.T) {
 		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
 	}
 	if o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

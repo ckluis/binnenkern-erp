@@ -61,7 +61,7 @@ func TestCorrespondence(t *testing.T) {
 	outbox := t.TempDir()
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -183,7 +183,7 @@ func TestStatementsOfAMonth(t *testing.T) {
 	outbox := t.TempDir()
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
 	if o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

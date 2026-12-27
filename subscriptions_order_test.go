@@ -24,7 +24,7 @@ func newTenancy(t *testing.T) *tenancy {
 	o := bk.Options{Now: func() time.Time { return clock().Add(time.Duration(l.ahead.Load())) }, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

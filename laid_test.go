@@ -18,7 +18,7 @@ func TestLaidOutRecords(t *testing.T) {
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "seller", User: 1, Role: "sales", Secret: "sales"}}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

@@ -66,7 +66,7 @@ func sameAsOneByOne(t *testing.T, servers int, breaks bool) {
 	}
 	install := func(o bk.Options) {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

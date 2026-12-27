@@ -62,7 +62,7 @@ func TestSupport(t *testing.T) {
 		Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example", Incoming: mailSecret}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

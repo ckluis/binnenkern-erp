@@ -72,7 +72,7 @@ func TestCustomerPortal(t *testing.T) {
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}, {Login: "support", User: 5, Role: "support", Secret: "support", Purposes: []string{"support", "sales"}}, {Login: "stock", User: 3, Role: "fulfillment", Secret: "stock"}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -361,7 +361,7 @@ func TestCustomerOrders(t *testing.T) {
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -506,7 +506,7 @@ func TestCustomerHelp(t *testing.T) {
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

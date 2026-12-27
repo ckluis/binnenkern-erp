@@ -32,7 +32,7 @@ func TestSavesPerSecond(t *testing.T) {
 	o := bk.Options{SaveApart: os.Getenv("BK_APART") == "1", HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase, o.CheckOnly = true, true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

@@ -24,7 +24,7 @@ func TestReports(t *testing.T) {
 	if o.DatabaseURL != "" {
 		first := o
 		first.InitDatabase = true
-		x, e := bk.Open(first)
+		x, e := prepared(t, first)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -116,7 +116,7 @@ func TestReportsByEmail(t *testing.T) {
 	if o.DatabaseURL != "" {
 		first := o
 		first.InitDatabase, first.Mailer = true, nil
-		x, e := bk.Open(first)
+		x, e := prepared(t, first)
 		if e != nil {
 			t.Fatal(e)
 		}

@@ -22,7 +22,7 @@ func TestRacesOnThreeServers(t *testing.T) {
 		t.Skip("needs PostgreSQL")
 	}
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: demo(t), DatabaseURL: address, InitDatabase: true, Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "other", User: 2, Role: "admin", Secret: "other"}}}
-	x, e := bk.Open(o)
+	x, e := prepared(t, o)
 	if e != nil {
 		t.Fatal(e)
 	}

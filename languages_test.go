@@ -49,7 +49,7 @@ func TestDutch(t *testing.T) {
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != "",
 		Identities: []bk.Identity{{Login: "alex", User: 1, Role: "admin", Secret: "alex"}, {Login: "maya", User: 2, Role: "admin", Secret: "maya"}}}
 	if o.DatabaseURL != "" {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

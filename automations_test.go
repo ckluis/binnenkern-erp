@@ -50,7 +50,7 @@ func TestAutomations(t *testing.T) {
 	apart(t)
 	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: clock}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}
@@ -143,7 +143,7 @@ func TestAutomationsOutside(t *testing.T) {
 	outbox := t.TempDir()
 	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: clock, FileDirectory: t.TempDir(), Mailer: &bk.Mailer{Folder: outbox, From: "office@fieldwork.example"}, InsideServices: []string{strings.TrimPrefix(chat.URL, "http://")}}
 	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}
