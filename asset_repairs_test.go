@@ -309,6 +309,9 @@ func TestAssetBackToDraft(t *testing.T) {
 		}
 	}
 	a.is("planned", cents(sum), cents(3600.0))
+	// What was reversed is no part of the plan on the page.
+	has(t, a.get("/assets/"+asset), "Dec 31, 2026")
+	lacks(t, a.get("/assets/"+asset), "Nov 30, 2026")
 	a.booksAgree()
 	a.perform("reopen_asset", "assets", asset, "", 200)
 	a.perform("void_bill", "bills", bill, "", 200)
