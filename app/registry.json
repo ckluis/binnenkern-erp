@@ -23914,6 +23914,141 @@
     ]
   },
   {
+    "route": "surveys",
+    "table": "survey_svy",
+    "fields": [
+      {
+        "name": "svy_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "svy_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "svy_name",
+        "label": "About",
+        "type": "string",
+        "description": "What the customer is asked about: the delivery or the issue.",
+        "limit": 256
+      },
+      {
+        "name": "svy_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who is asked."
+      },
+      {
+        "name": "svy_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "The person who is asked. Without one, the email goes to the address of the customer.",
+        "optional": true
+      },
+      {
+        "name": "svy_dlv_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Delivery it is about.",
+        "optional": true
+      },
+      {
+        "name": "svy_iss_fk",
+        "label": "Issue",
+        "type": "integer",
+        "description": "Issue it is about.",
+        "optional": true
+      },
+      {
+        "name": "svy_usr_fk",
+        "label": "Colleague",
+        "type": "integer",
+        "description": "Who solved the issue, or looks after the customer. They hear about it when somebody is not satisfied.",
+        "optional": true
+      },
+      {
+        "name": "svy_asked",
+        "label": "Asked on",
+        "type": "date",
+        "description": "The day the email was written.",
+        "default": "$today"
+      },
+      {
+        "name": "svy_rest",
+        "label": "Asked again after",
+        "type": "date",
+        "description": "Until then the customer gets no other survey.",
+        "default": "$in90days"
+      },
+      {
+        "name": "svy_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether there is an answer.",
+        "enum": [
+          "Asked",
+          "Answered"
+        ],
+        "default": "Asked"
+      },
+      {
+        "name": "svy_score",
+        "label": "Satisfaction",
+        "type": "string",
+        "description": "What the customer chose.",
+        "enum": [
+          "Very satisfied",
+          "Satisfied",
+          "Neutral",
+          "Dissatisfied",
+          "Very dissatisfied"
+        ],
+        "optional": true
+      },
+      {
+        "name": "svy_text",
+        "label": "Comment",
+        "type": "string",
+        "description": "What the customer wrote.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "svy_answered",
+        "label": "Answered on",
+        "type": "date",
+        "description": "The day of the first answer.",
+        "optional": true
+      },
+      {
+        "name": "svy_never",
+        "label": "No more surveys",
+        "type": "boolean",
+        "description": "The customer does not want to be asked again.",
+        "default": false
+      },
+      {
+        "name": "svy_followed",
+        "label": "Followed up on",
+        "type": "date",
+        "description": "The day somebody got in touch about it.",
+        "optional": true
+      },
+      {
+        "name": "svy_note",
+        "label": "What was done",
+        "type": "string",
+        "description": "What came out of the talk with the customer.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "workstations",
     "table": "workstation_wks",
     "fields": [

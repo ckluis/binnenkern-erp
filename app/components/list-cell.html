@@ -35,7 +35,7 @@
 {{else if eq $c.name "mls_progress"}}<td class="num share">{{if or $row.mls_finished $row.mls_left}}<progress max="100" value="{{printf "%.0f" $v}}" aria-hidden="true"></progress>{{printf "%.0f" $v}}%{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if eq $c.name "ini_progress"}}<td class="num share">{{if or $row.ini_finished $row.ini_left}}<progress max="100" value="{{printf "%.0f" $v}}" aria-hidden="true"></progress>{{printf "%.0f" $v}}%{{else}}<span class="nil">–</span>{{end}}</td>
 {{else if eq $c.name "acc_name"}}<td><a class="rowtitle" href="/accounts/{{$key}}"><i class="mark m{{$key}}">{{first $v}}</i>{{$v}}</a></td>
-{{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
+{{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues" "surveys")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
 {{else if and (eq $c.name "con_email" "con_phone") (eq (print $v) "[masked]")}}<td class="quiet">Only for sales</td>
 {{else if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
 {{else if eq $c.name "lot_expiry"}}<td {{if $v}}{{if le $v (today 30)}}class="doclate"{{end}}{{else}}class="nil"{{end}}>{{if $v}}{{fullDate $v}}{{else}}–{{end}}</td>

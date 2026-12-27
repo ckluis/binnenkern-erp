@@ -6266,11 +6266,13 @@ role sales opens reports
 role sales opens reservations
 role sales opens roster
 role sales opens sales_figures
+role sales opens satisfaction
 role sales opens scan
 role sales opens search
 role sales opens shift_swaps
 role sales opens subscription_usage
 role sales opens subscriptions
+role sales opens surveys
 role sales opens tasks
 role sales opens teams
 role sales opens territories
@@ -6383,6 +6385,7 @@ role sales reads service_targets with service_levels
 role sales reads equipment
 role sales reads issues
 role sales creates issues
+role sales reads surveys
 role sales reads works
 role sales never sees wor_fee
 role sales never sees wor_overhead_share
@@ -6600,6 +6603,7 @@ role sales runs accept_training only as its tpe_usr_fk
 role sales runs accept_work
 role sales runs accept_work only as a member
 role sales runs add_clocking
+role sales runs allow_surveys
 role sales runs approve_advance
 role sales runs approve_claim
 role sales runs approve_hours
@@ -6660,6 +6664,7 @@ role sales runs finish_talk only as its apr_usr_fk
 role sales runs finish_task
 role sales runs finish_view
 role sales runs finish_view only as its avw_usr_fk
+role sales runs follow_up_survey
 role sales runs hand_in_claim
 role sales runs hand_in_hours
 role sales runs hear_member
@@ -6727,6 +6732,7 @@ role sales runs start_appraisal
 role sales runs start_campaign
 role sales runs start_deal_project
 role sales runs start_order_project
+role sales runs stop_surveys
 role sales runs take_dealing
 role sales runs take_shift
 role sales runs take_shift only as a member
@@ -7530,12 +7536,14 @@ role support opens recalls
 role support opens recordings
 role support opens reports
 role support opens roster
+role support opens satisfaction
 role support opens scan
 role support opens schedules
 role support opens search
 role support opens service
 role support opens service_levels
 role support opens shift_swaps
+role support opens surveys
 role support opens tasks
 role support opens teams
 role support opens time
@@ -7669,6 +7677,7 @@ role support reads issues
 role support creates issues
 role support changes issues
 role support emails about issues
+role support reads surveys
 role support reads works
 role support never sees wor_fee
 role support never sees wor_overhead_share
@@ -7858,6 +7867,7 @@ role support runs accept_training only as its tpe_usr_fk
 role support runs accept_work
 role support runs accept_work only as a member
 role support runs add_clocking
+role support runs allow_surveys
 role support runs answer_issue
 role support runs approve_advance
 role support runs approve_claim
@@ -7913,6 +7923,7 @@ role support runs finish_talk only as its apr_usr_fk
 role support runs finish_task
 role support runs finish_view
 role support runs finish_view only as its avw_usr_fk
+role support runs follow_up_survey
 role support runs hand_in_claim
 role support runs hand_in_hours
 role support runs invite_again
@@ -7963,6 +7974,7 @@ role support runs sign_up
 role support runs skip_task
 role support runs solve_issue
 role support runs start_appraisal
+role support runs stop_surveys
 role support runs take_issue
 role support runs take_shift
 role support runs take_shift only as a member
@@ -8430,10 +8442,13 @@ action add_statement needs pye_count not 0
 action add_statement chooses pst_emp_fk from {"Scope":"had_pay"}
 action allow_order needs sor_status eq Booked
 action allow_order needs sor_held eq 1
+action allow_surveys needs svy_never eq true
 action answer_issue needs iss_status eq Open
 action answer_request needs sqo_status eq Asked
 action answer_request needs sqo_request eq Sent
 action answer_request needs sqo_goods not 0
+action answer_survey needs svy_never eq false
+action answer_survey needs svy_asked gte last60days
 action apply_discount needs opp_stage not closedWon closedLost
 action approve_advance needs adv_status eq Asked
 action approve_advance needs the manager {"Person":"adv_emp_fk","Also":["people"]}
@@ -8456,6 +8471,11 @@ action approve_signup needs the manager {"Person":"tpe_emp_fk","Also":["people"]
 action approve_swap needs sws_status eq Taken
 action ask_again needs sqo_status eq Declined
 action ask_again needs sqo_request eq Sent
+action ask_delivery needs dlv_status eq Delivered
+action ask_issue needs iss_status eq Solved Closed
+action ask_issue needs iss_acc_fk present
+action ask_issue needs iss_iss_duplicate_fk missing
+action ask_issue needs iss_source eq Email Phone Visit Website
 action ask_supplier needs rfq_status to be "Sent"
 action assign_issue needs iss_status eq Open Waiting
 action bill_issue needs iss_acc_fk present
@@ -8673,6 +8693,8 @@ action finish_view can go without avw_next
 action finish_view can go without avw_need
 action finish_work needs wor_status eq Released In progress
 action finish_work can go without out_numbers
+action follow_up_survey needs svy_score eq Dissatisfied Very dissatisfied
+action follow_up_survey needs svy_followed missing
 action forget_applicant needs cnd_closed present
 action forget_applicant needs cnd_forgotten eq false
 action forget_applicant forgets {"Fields":["cnd_name","cnd_email","cnd_phone","cnd_link","cnd_text","cnd_emp_fk","cnd_from","cnd_wish","cnd_remark"],"With":{"interviews":{"Link":"itv_cnd_fk","Fields":["itv_name","itv_place","itv_notes"]},"job_offers":{"Link":"jof_cnd_fk","Fields":["jof_text","jof_remark"]}},"Unless":["employees","contacts"]}
@@ -9143,6 +9165,7 @@ action start_order_project needs sor_delivered eq 0
 action start_pick needs pck_status to be "To pick"
 action start_work needs wor_status eq Released In progress
 action start_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk":"$wor_id"}}
+action stop_surveys needs svy_never eq false
 action stop_work needs wtm_status eq Running
 action stop_work can go without wtm_hours
 action stop_work can go without wtm_note
@@ -10508,3 +10531,6 @@ whoever has the address answers supplier_quotes in answerable [{"Field":"sqo_sta
 whoever has the address of supplier_quotes sees supplier_quote_lines with ["sql_name","sql_quantity","sql_unit"] and fills in ["sql_price"]
 whoever has the address of supplier_quotes runs answer_request
 whoever has the address of supplier_quotes runs decline_request with ["sqo_reason"]
+whoever has the address answers surveys in answerable [{"Field":"svy_never","Op":"eq","Values":["false"]},{"Field":"svy_asked","Op":"gte","Values":["last60days"]}], sees null and fills in ["svy_score","svy_text"]
+whoever has the address of surveys runs answer_survey
+whoever has the address of surveys runs stop_surveys with null

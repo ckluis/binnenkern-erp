@@ -865,6 +865,9 @@
     "sales_targets": {
       "": "-stg_name"
     },
+    "surveys": {
+      "": "-svy_asked"
+    },
     "pay_years": {
       "": "-pye_until"
     },
@@ -5635,6 +5638,34 @@
         }
       ],
       "from_customers": [
+        {
+          "Field": "iss_source",
+          "Op": "eq",
+          "Values": [
+            "Email",
+            "Phone",
+            "Visit",
+            "Website"
+          ]
+        }
+      ],
+      "to_survey": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Solved",
+            "Closed"
+          ]
+        },
+        {
+          "Field": "iss_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "iss_iss_duplicate_fk",
+          "Op": "missing"
+        },
         {
           "Field": "iss_source",
           "Op": "eq",
@@ -12947,6 +12978,144 @@
         }
       ]
     },
+    "surveys": {
+      "waiting": [
+        {
+          "Field": "svy_status",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        }
+      ],
+      "answered": [
+        {
+          "Field": "svy_status",
+          "Op": "eq",
+          "Values": [
+            "Answered"
+          ]
+        }
+      ],
+      "answerable": [
+        {
+          "Field": "svy_never",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "svy_asked",
+          "Op": "gte",
+          "Values": [
+            "last60days"
+          ]
+        }
+      ],
+      "satisfied": [
+        {
+          "Field": "svy_score",
+          "Op": "eq",
+          "Values": [
+            "Very satisfied",
+            "Satisfied"
+          ]
+        }
+      ],
+      "unhappy": [
+        {
+          "Field": "svy_score",
+          "Op": "eq",
+          "Values": [
+            "Dissatisfied",
+            "Very dissatisfied"
+          ]
+        }
+      ],
+      "to_follow": [
+        {
+          "Field": "svy_score",
+          "Op": "eq",
+          "Values": [
+            "Dissatisfied",
+            "Very dissatisfied"
+          ]
+        },
+        {
+          "Field": "svy_followed",
+          "Op": "missing"
+        }
+      ],
+      "resting": [
+        {
+          "Field": "svy_rest",
+          "Op": "gte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "no_more": [
+        {
+          "Field": "svy_never",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "after_delivery": [
+        {
+          "Field": "svy_dlv_fk",
+          "Op": "present"
+        }
+      ],
+      "after_issue": [
+        {
+          "Field": "svy_iss_fk",
+          "Op": "present"
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "svy_asked",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "svy_asked",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ],
+      "asking": [
+        {
+          "Field": "svy_never",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "not_satisfied": [
+        {
+          "Field": "svy_score",
+          "Op": "eq",
+          "Values": [
+            "Neutral",
+            "Dissatisfied",
+            "Very dissatisfied"
+          ]
+        }
+      ]
+    },
     "payslip_advances": {
       "final": [
         {
@@ -18994,6 +19163,94 @@
       "Link": "/opportunities?scope=open",
       "Fields": [
         "opp_opp_fk"
+      ]
+    },
+    {
+      "Title": "Ask customers how a delivery went",
+      "Terms": [
+        "ask_delivery",
+        "customer satisfaction survey",
+        "satisfaction survey",
+        "ask for feedback after a delivery"
+      ],
+      "Answer": "Start Survey after a delivery on the page Schedules. Customers then get an email with one question three days later, at most once in 90 days. The page Satisfaction shows the answers.",
+      "Link": "/satisfaction",
+      "Fields": [
+        "svy_score",
+        "svy_rest"
+      ],
+      "Tool": "act_ask_delivery"
+    },
+    {
+      "Title": "Ask customers how an issue was solved",
+      "Terms": [
+        "ask_issue",
+        "survey after a solved issue",
+        "ask for feedback about support"
+      ],
+      "Tool": "act_ask_issue",
+      "Answer": "Start Survey after a solved issue on the page Schedules. Customers then get an email with one question two days later, at most once in 90 days. The page Satisfaction shows the answers.",
+      "Link": "/satisfaction",
+      "Fields": [
+        "svy_score",
+        "svy_rest"
+      ]
+    },
+    {
+      "Title": "Record the answer to a survey",
+      "Terms": [
+        "answer_survey",
+        "record a survey answer"
+      ],
+      "Tool": "act_answer_survey",
+      "Answer": "Customers answer on the page behind the link in their email. You do not have to record anything.",
+      "Link": "/surveys?scope=waiting",
+      "Fields": [
+        "svy_score",
+        "svy_text"
+      ]
+    },
+    {
+      "Title": "Handle a low score of a survey",
+      "Terms": [
+        "follow_up_survey",
+        "unhappy customer",
+        "dissatisfied customer",
+        "low score of a survey"
+      ],
+      "Tool": "act_follow_up_survey",
+      "Answer": "The answer comes in the inbox of whoever solved the issue or looks after the customer. Talk to the customer, choose Followed up and write what came out.",
+      "Link": "/surveys?scope=to_follow",
+      "Fields": [
+        "svy_note",
+        "svy_followed"
+      ]
+    },
+    {
+      "Title": "Stop surveys to a customer",
+      "Terms": [
+        "stop_surveys",
+        "no more surveys",
+        "customer does not want surveys"
+      ],
+      "Tool": "act_stop_surveys",
+      "Answer": "Open a survey of the customer and choose No more surveys. Customers can also choose that themselves on the page of the survey.",
+      "Link": "/surveys",
+      "Fields": [
+        "svy_never"
+      ]
+    },
+    {
+      "Title": "Allow surveys to a customer again",
+      "Terms": [
+        "allow_surveys",
+        "send surveys again"
+      ],
+      "Tool": "act_allow_surveys",
+      "Answer": "Open the survey on which they were stopped and choose Allow again.",
+      "Link": "/surveys?scope=no_more",
+      "Fields": [
+        "svy_never"
       ]
     },
     {
@@ -29895,6 +30152,82 @@
         ]
       },
       "Batch": true
+    },
+    "ask_delivery": {
+      "Label": "Ask how it went",
+      "Description": "Send the customer an email with a short question about this delivery.",
+      "Resource": "deliveries",
+      "Scope": "sent_out",
+      "Email": true,
+      "Creates": {
+        "Create": "surveys",
+        "Values": {
+          "svy_name": "$dlv_name",
+          "svy_dlv_fk": "$dlv_id",
+          "svy_acc_fk": "$dlv_acc_fk",
+          "svy_usr_fk": "$dlv_acc_fk.acc_usr_owner_fk",
+          "svy_con_fk": "$dlv_sor_fk.sor_con_ordered_fk"
+        }
+      }
+    },
+    "ask_issue": {
+      "Label": "Ask how it went",
+      "Description": "Send the customer an email with a short question about this solved issue.",
+      "Resource": "issues",
+      "Scope": "to_survey",
+      "Email": true,
+      "Creates": {
+        "Create": "surveys",
+        "Values": {
+          "svy_name": "$iss_name",
+          "svy_iss_fk": "$iss_id",
+          "svy_acc_fk": "$iss_acc_fk",
+          "svy_con_fk": "$iss_con_fk",
+          "svy_usr_fk": "$iss_usr_fk"
+        }
+      }
+    },
+    "answer_survey": {
+      "Label": "Record answer",
+      "Description": "The customer answered the survey.",
+      "Resource": "surveys",
+      "Scope": "answerable",
+      "Set": {
+        "svy_status": "Answered",
+        "svy_answered": "$today"
+      }
+    },
+    "stop_surveys": {
+      "Label": "No more surveys",
+      "Description": "This customer does not want surveys any more. None goes out until you choose Allow again.",
+      "Resource": "surveys",
+      "Scope": "asking",
+      "Set": {
+        "svy_never": true,
+        "svy_rest": "2999-12-31"
+      }
+    },
+    "allow_surveys": {
+      "Label": "Allow again",
+      "Description": "The customer can get surveys again from tomorrow.",
+      "Resource": "surveys",
+      "Scope": "no_more",
+      "Set": {
+        "svy_never": false,
+        "svy_rest": "$today"
+      }
+    },
+    "follow_up_survey": {
+      "Label": "Followed up",
+      "Description": "Write down what came out of the talk with a customer who was not satisfied.",
+      "Resource": "surveys",
+      "Scope": "to_follow",
+      "Inputs": [
+        "svy_note"
+      ],
+      "Set": {
+        "svy_followed": "$today"
+      }
     }
   },
   "Policies": {
@@ -31204,6 +31537,7 @@
         "email_templates",
         "projects",
         "issues",
+        "surveys",
         "equipment",
         "service_levels",
         "works",
@@ -31281,7 +31615,10 @@
         "lose_member",
         "invite_lead",
         "invite_contact",
-        "move_quote"
+        "move_quote",
+        "follow_up_survey",
+        "stop_surveys",
+        "allow_surveys"
       ],
       "Reports": [
         "pipeline",
@@ -31314,6 +31651,8 @@
         "email_templates",
         "projects",
         "issues",
+        "surveys",
+        "satisfaction",
         "equipment",
         "lots",
         "recalls",
@@ -31803,6 +32142,7 @@
         "accounts",
         "contacts",
         "issues",
+        "surveys",
         "equipment",
         "calendars",
         "service_levels",
@@ -31970,12 +32310,17 @@
         "settle_notice",
         "mark_notice_sent",
         "cancel_task",
-        "reopen_task"
+        "reopen_task",
+        "follow_up_survey",
+        "stop_surveys",
+        "allow_surveys"
       ],
       "Pages": [
         "home",
         "inbox",
         "issues",
+        "surveys",
+        "satisfaction",
         "equipment",
         "service",
         "accounts",
@@ -45328,6 +45673,48 @@
       "expect": "available",
       "tool": "act_bill_last"
     },
+    "follow up survey": {
+      "question": "Handle a low score of a survey",
+      "role": "support",
+      "tool": "act_follow_up_survey",
+      "shape": "input",
+      "expect": "available"
+    },
+    "stop surveys": {
+      "question": "Stop surveys to a customer",
+      "role": "support",
+      "tool": "act_stop_surveys",
+      "shape": "input",
+      "expect": "available"
+    },
+    "allow surveys": {
+      "question": "Allow surveys to a customer again",
+      "role": "support",
+      "tool": "act_allow_surveys",
+      "shape": "input",
+      "expect": "available"
+    },
+    "ask delivery": {
+      "question": "Ask customers how a delivery went",
+      "role": "admin",
+      "tool": "act_ask_delivery",
+      "shape": "input",
+      "expect": "available"
+    },
+    "ask issue": {
+      "question": "Ask customers how an issue was solved",
+      "role": "admin",
+      "tool": "act_ask_issue",
+      "shape": "input",
+      "expect": "available"
+    },
+    "answer survey": {
+      "question": "Record the answer to a survey",
+      "role": "admin",
+      "tool": "act_answer_survey",
+      "shape": "input",
+      "expect": "available"
+    },
     "correct_payslip": {
       "question": "Correct a payslip that was paid",
       "role": "people",
@@ -50906,6 +51293,44 @@
         "stg_cgr_fk",
         "stg_amount",
         "stg_note"
+      ]
+    },
+    "surveys": {
+      "Title": "svy_name",
+      "State": "svy_status",
+      "Party": "svy_acc_fk",
+      "List": [
+        "svy_name",
+        "svy_acc_fk",
+        "svy_score",
+        "svy_text",
+        "svy_status",
+        "svy_usr_fk",
+        "svy_asked"
+      ],
+      "Columns": [
+        "svy_name",
+        "svy_acc_fk",
+        "svy_con_fk",
+        "svy_score",
+        "svy_text",
+        "svy_usr_fk",
+        "svy_asked",
+        "svy_answered",
+        "svy_followed"
+      ],
+      "Views": [
+        "waiting",
+        "answered",
+        "satisfied",
+        "unhappy",
+        "to_follow",
+        "no_more"
+      ],
+      "Actions": [
+        "follow_up_survey",
+        "stop_surveys",
+        "allow_surveys"
       ]
     },
     "pay_years": {
@@ -57280,6 +57705,19 @@
         "Detail": "iss_acc_fk iss_priority"
       },
       {
+        "Name": "surveys_unhappy",
+        "Label": "Customers who are not satisfied",
+        "Resource": "surveys",
+        "Scope": "to_follow",
+        "Actions": [
+          "follow_up_survey"
+        ],
+        "Owner": "svy_usr_fk",
+        "Due": "svy_answered",
+        "Detail": "svy_acc_fk svy_score",
+        "Open": "Read the answer"
+      },
+      {
         "Name": "agreements_ending",
         "Label": "Service agreements that end soon",
         "Resource": "equipment",
@@ -59101,6 +59539,12 @@
         "Alert": true
       },
       {
+        "Label": "Not satisfied",
+        "Resource": "surveys",
+        "Scope": "to_follow",
+        "Alert": true
+      },
+      {
         "Label": "Waiting for the customer",
         "Resource": "issues",
         "Scope": "waiting"
@@ -59725,6 +60169,15 @@
             "Body": "Hello {first name},\n\nFrom {day} the prices of {title} go up by {percentage}%. Invoices for days before that keep the current prices.\n\nPlease let me know if you have any questions.\n\nKind regards,\n{me}\n{company}"
           }
         ]
+      },
+      "surveys": {
+        "Party": "svy_acc_fk",
+        "Person": "svy_con_fk",
+        "Words": {
+          "customer": "svy_acc_fk"
+        },
+        "Subject": "How did we do? {title}",
+        "Body": "Hello {first name},\n\nWe would like to know if you are satisfied with \"{title}\". It is one question and takes less than a minute: {answer page}\n\nYou can also tell us there that you do not want these questions.\n\nThank you,\n{company}"
       },
       "pay_statements": {
         "Party": "pst_emp_fk",
@@ -60852,6 +61305,38 @@
           ],
           "Done": "Thank you for telling us."
         }
+      },
+      "survey": {
+        "Resource": "surveys",
+        "Party": "svy_acc_fk",
+        "Title": "How did we do?",
+        "Brand": "Fieldwork",
+        "Text": "One question about what we did for you. You can still change your answer for 60 days.",
+        "Button": "Send",
+        "Scope": "answerable",
+        "Answered": "answered",
+        "Inputs": [
+          {
+            "Name": "svy_score",
+            "Label": "How satisfied are you?",
+            "Kind": "choice"
+          },
+          {
+            "Name": "svy_text",
+            "Label": "What went well, or what can be better?",
+            "Kind": "long",
+            "Optional": true,
+            "Limit": 1000
+          }
+        ],
+        "Action": "answer_survey",
+        "Done": "Thank you. We read every answer.",
+        "Decline": {
+          "Action": "stop_surveys",
+          "Label": "No more surveys",
+          "Text": "Then we do not send you these questions again.",
+          "Done": "We do not send you these questions again."
+        }
       }
     }
   },
@@ -61235,6 +61720,44 @@
           "people"
         ],
         "Result": "/applicants?scope=turned_down"
+      },
+      "ask_deliveries": {
+        "Label": "Survey after a delivery",
+        "Description": "Asks customers by email how satisfied they are, three days after a delivery. A customer gets one survey in 90 days, whatever it is about.",
+        "Resource": "deliveries",
+        "Scope": "sent_out",
+        "Do": "ask_delivery",
+        "Date": "dlv_date",
+        "Days": 3,
+        "Of": "dlv_acc_fk",
+        "Without": {
+          "surveys": "resting"
+        },
+        "Off": true,
+        "Roles": [
+          "support",
+          "sales"
+        ],
+        "Result": "/surveys"
+      },
+      "ask_issues": {
+        "Label": "Survey after a solved issue",
+        "Description": "Asks customers by email how satisfied they are, two days after their issue was solved. A customer gets one survey in 90 days, whatever it is about.",
+        "Resource": "issues",
+        "Scope": "to_survey",
+        "Do": "ask_issue",
+        "Date": "iss_solved",
+        "Days": 2,
+        "Of": "iss_acc_fk",
+        "Without": {
+          "surveys": "resting"
+        },
+        "Off": true,
+        "Roles": [
+          "support",
+          "sales"
+        ],
+        "Result": "/surveys"
       }
     }
   },
