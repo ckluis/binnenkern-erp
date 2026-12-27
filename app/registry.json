@@ -28894,7 +28894,8 @@
         "type": "integer",
         "description": "Where it is now.",
         "fits": "active",
-        "optional": true
+        "optional": true,
+        "loose": true
       },
       {
         "name": "ast_usr_fk",
@@ -29194,6 +29195,22 @@
         "description": "Anything worth knowing.",
         "limit": 2000,
         "optional": true
+      },
+      {
+        "name": "ast_seen",
+        "label": "Last counted",
+        "type": "date",
+        "description": "Day of the last count that found it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ast_lost",
+        "label": "Not found on",
+        "type": "date",
+        "description": "Day of the count that did not find it.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "ast_lac_fk",
@@ -30052,6 +30069,370 @@
         "description": "Who wrote it down.",
         "optional": true,
         "derived": true
+      }
+    ]
+  },
+  {
+    "route": "asset_counts",
+    "table": "asset_count_aco",
+    "fields": [
+      {
+        "name": "aco_id",
+        "label": "Asset count ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "aco_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "aco_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What the count is called.",
+        "limit": 120,
+        "default": "Count of all assets"
+      },
+      {
+        "name": "aco_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where the count stands.",
+        "enum": [
+          "Draft",
+          "Counting",
+          "Finished",
+          "Cancelled"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "aco_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the count.",
+        "default": "$today"
+      },
+      {
+        "name": "aco_loc_fk",
+        "label": "Only this place",
+        "type": "integer",
+        "description": "Leave it empty to count the assets of every place.",
+        "optional": true,
+        "fits": "active"
+      },
+      {
+        "name": "aco_whole",
+        "label": "All places",
+        "type": "number",
+        "description": "1 when the count covers every place.",
+        "minimum": 0,
+        "formula": "1 - given(aco_loc_fk)",
+        "quiet": true
+      },
+      {
+        "name": "aco_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Anything the people who count should know.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "aco_usr_by_fk",
+        "label": "Started by",
+        "type": "integer",
+        "description": "Who started the count.",
+        "optional": true,
+        "derived": true,
+        "ref": "users",
+        "key": "usr_by_fk"
+      },
+      {
+        "name": "aco_finished",
+        "label": "Finished on",
+        "type": "date",
+        "description": "Day the count was finished.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "aco_all",
+        "label": "Assets",
+        "type": "number",
+        "description": "Assets on the list.",
+        "minimum": 0,
+        "formula": "sum(aci_counts)"
+      },
+      {
+        "name": "aco_open",
+        "label": "Not counted yet",
+        "type": "number",
+        "description": "Assets nobody looked for yet.",
+        "minimum": 0,
+        "formula": "sum(aci_open)"
+      },
+      {
+        "name": "aco_done",
+        "label": "Counted",
+        "type": "number",
+        "description": "Assets that were counted.",
+        "minimum": 0,
+        "formula": "aco_all - aco_open"
+      },
+      {
+        "name": "aco_moved",
+        "label": "At another place",
+        "type": "number",
+        "description": "Assets that were somewhere else, or with somebody else.",
+        "minimum": 0,
+        "formula": "sum(aci_moved)"
+      },
+      {
+        "name": "aco_missing",
+        "label": "Not found",
+        "type": "number",
+        "description": "Assets that nobody found.",
+        "minimum": 0,
+        "formula": "sum(aci_missing)"
+      },
+      {
+        "name": "aco_short",
+        "label": "Fewer than on record",
+        "type": "number",
+        "description": "Assets with a quantity that is lower than on record.",
+        "minimum": 0,
+        "formula": "sum(aci_short)"
+      }
+    ]
+  },
+  {
+    "route": "asset_count_items",
+    "table": "asset_count_item_aci",
+    "fields": [
+      {
+        "name": "aci_id",
+        "label": "Counted asset ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "aci_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "aci_aco_fk",
+        "label": "Count",
+        "type": "integer",
+        "description": "Count it belongs to."
+      },
+      {
+        "name": "aci_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Asset to look for."
+      },
+      {
+        "name": "aci_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the asset.",
+        "limit": 160,
+        "from": "aci_ast_fk.ast_name"
+      },
+      {
+        "name": "aci_serial",
+        "label": "Serial number",
+        "type": "string",
+        "description": "Number on the asset.",
+        "limit": 80,
+        "optional": true,
+        "from": "aci_ast_fk.ast_serial"
+      },
+      {
+        "name": "aci_status",
+        "label": "Result",
+        "type": "string",
+        "description": "Whether it was found.",
+        "enum": [
+          "Not counted",
+          "Found",
+          "Not found"
+        ],
+        "default": "Not counted"
+      },
+      {
+        "name": "aci_loc_from_fk",
+        "label": "Place on record",
+        "type": "integer",
+        "description": "Where it should be.",
+        "optional": true,
+        "derived": true,
+        "ref": "locations",
+        "key": "loc_from_fk"
+      },
+      {
+        "name": "aci_usr_from_fk",
+        "label": "Person on record",
+        "type": "integer",
+        "description": "Who should have it.",
+        "optional": true,
+        "derived": true,
+        "ref": "users",
+        "key": "usr_from_fk"
+      },
+      {
+        "name": "aci_expected",
+        "label": "Quantity on record",
+        "type": "number",
+        "description": "How many there should be.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true
+      },
+      {
+        "name": "aci_quantity",
+        "label": "Quantity found",
+        "type": "number",
+        "description": "How many there are.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
+        "name": "aci_loc_here_fk",
+        "label": "Place",
+        "type": "integer",
+        "description": "Where it is.",
+        "optional": true,
+        "fits": "active",
+        "ref": "locations",
+        "key": "loc_here_fk"
+      },
+      {
+        "name": "aci_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who has it.",
+        "optional": true
+      },
+      {
+        "name": "aci_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Such as damage that you saw.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "aci_usr_by_fk",
+        "label": "Counted by",
+        "type": "integer",
+        "description": "Who looked for it.",
+        "optional": true,
+        "derived": true,
+        "ref": "users",
+        "key": "usr_by_fk"
+      },
+      {
+        "name": "aci_counted",
+        "label": "Counted on",
+        "type": "date",
+        "description": "Day somebody looked for it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "aci_state",
+        "label": "Status of the count",
+        "type": "string",
+        "description": "Where the count stands.",
+        "enum": [
+          "Draft",
+          "Counting",
+          "Finished",
+          "Cancelled"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "aci_aco_fk.aco_status",
+        "quiet": true
+      },
+      {
+        "name": "aci_asset",
+        "label": "Status of the asset",
+        "type": "string",
+        "description": "Whether it is still in use.",
+        "enum": [
+          "Draft",
+          "In use",
+          "Sold",
+          "Scrapped",
+          "Returned",
+          "Removed"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "aci_ast_fk.ast_status",
+        "quiet": true
+      },
+      {
+        "name": "aci_counts",
+        "label": "On the list",
+        "type": "number",
+        "description": "1 while the asset is in use, or when it was counted.",
+        "minimum": 0,
+        "formula": "max(is(aci_asset, In use), 1 - is(aci_status, Not counted))",
+        "quiet": true
+      },
+      {
+        "name": "aci_open",
+        "label": "Not counted yet",
+        "type": "number",
+        "description": "1 while nobody looked for it.",
+        "minimum": 0,
+        "formula": "is(aci_status, Not counted) * is(aci_asset, In use)",
+        "quiet": true
+      },
+      {
+        "name": "aci_missing",
+        "label": "Not found",
+        "type": "number",
+        "description": "1 when nobody found it.",
+        "minimum": 0,
+        "formula": "is(aci_status, Not found)",
+        "quiet": true
+      },
+      {
+        "name": "aci_short",
+        "label": "Fewer than on record",
+        "type": "number",
+        "description": "1 when fewer were found than there should be.",
+        "minimum": 0,
+        "formula": "is(aci_status, Found) * min(1, ratio(max(aci_expected - aci_quantity, 0), max(aci_expected - aci_quantity, 0)))",
+        "quiet": true
+      },
+      {
+        "name": "aci_moved",
+        "label": "At another place",
+        "type": "number",
+        "description": "1 when it was somewhere else, or with somebody else.",
+        "minimum": 0,
+        "formula": "is(aci_status, Found) * (1 - same(aci_loc_here_fk, aci_loc_from_fk) * same(aci_usr_fk, aci_usr_from_fk))",
+        "quiet": true
+      },
+      {
+        "name": "aci_found",
+        "label": "Found",
+        "type": "number",
+        "description": "1 when it was found.",
+        "minimum": 0,
+        "formula": "is(aci_status, Found)",
+        "quiet": true
       }
     ]
   },

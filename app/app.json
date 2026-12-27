@@ -867,6 +867,12 @@
     },
     "asset_tax_parts": {
       "": "atx_date"
+    },
+    "asset_counts": {
+      "": "-aco_date"
+    },
+    "asset_count_items": {
+      "": "aci_name"
     }
   },
   "FeedbackWorkflows": {
@@ -7415,6 +7421,19 @@
             "As in the books"
           ]
         }
+      ],
+      "lost": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_lost",
+          "Op": "present"
+        }
       ]
     },
     "asset_entries": {
@@ -12923,6 +12942,147 @@
           "Op": "lte",
           "Values": [
             "today"
+          ]
+        }
+      ]
+    },
+    "asset_counts": {
+      "draft": [
+        {
+          "Field": "aco_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "counting": [
+        {
+          "Field": "aco_status",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        }
+      ],
+      "finished": [
+        {
+          "Field": "aco_status",
+          "Op": "eq",
+          "Values": [
+            "Finished"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "aco_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Counting"
+          ]
+        }
+      ],
+      "complete": [
+        {
+          "Field": "aco_status",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        },
+        {
+          "Field": "aco_open",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "asset_count_items": {
+      "open": [
+        {
+          "Field": "aci_state",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        },
+        {
+          "Field": "aci_open",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "changeable": [
+        {
+          "Field": "aci_state",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        },
+        {
+          "Field": "aci_status",
+          "Op": "not",
+          "Values": [
+            "Not counted"
+          ]
+        }
+      ],
+      "lost": [
+        {
+          "Field": "aci_status",
+          "Op": "eq",
+          "Values": [
+            "Not found"
+          ]
+        }
+      ],
+      "elsewhere": [
+        {
+          "Field": "aci_moved",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "fewer": [
+        {
+          "Field": "aci_short",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ],
+      "found": [
+        {
+          "Field": "aci_status",
+          "Op": "eq",
+          "Values": [
+            "Found"
+          ]
+        }
+      ],
+      "countable": [
+        {
+          "Field": "aci_state",
+          "Op": "eq",
+          "Values": [
+            "Counting"
+          ]
+        },
+        {
+          "Field": "aci_asset",
+          "Op": "eq",
+          "Values": [
+            "In use"
           ]
         }
       ]
@@ -25412,6 +25572,118 @@
       },
       "Batch": true
     },
+    "start_asset_count": {
+      "Label": "Start counting",
+      "Description": "Put every asset that is in use on the list. Several people can count at the same time.",
+      "Resource": "asset_counts",
+      "Scope": "draft",
+      "Set": {
+        "aco_status": "Counting",
+        "aco_usr_by_fk": "$me"
+      }
+    },
+    "found_asset": {
+      "Label": "Found",
+      "Description": "It is where the register says, with the person who should have it.",
+      "Resource": "asset_count_items",
+      "Scope": "countable",
+      "Set": {
+        "aci_status": "Found",
+        "aci_quantity": "$aci_expected",
+        "aci_loc_here_fk": "$aci_loc_from_fk",
+        "aci_usr_fk": "$aci_usr_from_fk",
+        "aci_note": null,
+        "aci_usr_by_fk": "$me",
+        "aci_counted": "$today"
+      },
+      "Batch": true
+    },
+    "found_elsewhere": {
+      "Label": "Something differs",
+      "Description": "You found it, but at another place, with somebody else, or fewer of them. The register changes when the count is finished.",
+      "Resource": "asset_count_items",
+      "Scope": "countable",
+      "Inputs": [
+        "aci_loc_here_fk",
+        "aci_usr_fk",
+        "aci_quantity",
+        "aci_note"
+      ],
+      "Optional": [
+        "aci_loc_here_fk",
+        "aci_usr_fk",
+        "aci_note"
+      ],
+      "Suggest": {
+        "aci_loc_here_fk": "$aci_loc_from_fk",
+        "aci_usr_fk": "$aci_usr_from_fk",
+        "aci_quantity": "$aci_expected"
+      },
+      "Set": {
+        "aci_status": "Found",
+        "aci_usr_by_fk": "$me",
+        "aci_counted": "$today"
+      }
+    },
+    "lost_asset": {
+      "Label": "Not found",
+      "Description": "You looked for it and it is not here.",
+      "Resource": "asset_count_items",
+      "Scope": "countable",
+      "Inputs": [
+        "aci_note"
+      ],
+      "Optional": [
+        "aci_note"
+      ],
+      "Set": {
+        "aci_status": "Not found",
+        "aci_quantity": null,
+        "aci_loc_here_fk": null,
+        "aci_usr_fk": null,
+        "aci_usr_by_fk": "$me",
+        "aci_counted": "$today"
+      },
+      "Batch": true
+    },
+    "recount_asset": {
+      "Label": "Count again",
+      "Description": "Put it back among the assets that nobody counted yet.",
+      "Resource": "asset_count_items",
+      "Scope": "changeable",
+      "Set": {
+        "aci_status": "Not counted",
+        "aci_quantity": null,
+        "aci_loc_here_fk": null,
+        "aci_usr_fk": null,
+        "aci_note": null,
+        "aci_usr_by_fk": null,
+        "aci_counted": null
+      },
+      "Batch": true
+    },
+    "finish_asset_count": {
+      "Label": "Finish",
+      "Description": "The register takes over the places and people you found. Assets that nobody found are listed, so that you can look again or scrap them.",
+      "Resource": "asset_counts",
+      "Scope": "complete",
+      "Refusals": {
+        "aco_open": "Some assets are not counted yet. Count them, or say that they were not found."
+      },
+      "Set": {
+        "aco_status": "Finished",
+        "aco_finished": "$today"
+      }
+    },
+    "cancel_asset_count": {
+      "Label": "Cancel",
+      "Description": "Stop this count. Nothing in the register changes.",
+      "Resource": "asset_counts",
+      "Scope": "open",
+      "Set": {
+        "aco_status": "Cancelled"
+      }
+    },
     "revalue_asset": {
       "Label": "Change value",
       "Description": "Set what it is worth now. The difference is booked as depreciation, and the plan for the months to come follows.",
@@ -29295,6 +29567,8 @@
         "asset_categories",
         "locations",
         "asset_moves",
+        "asset_counts",
+        "asset_count_items",
         "asset_plans",
         "asset_jobs",
         "asset_job_parts",
@@ -29342,6 +29616,13 @@
         "expire_lot",
         "inspect_order",
         "move_asset",
+        "start_asset_count",
+        "found_asset",
+        "found_elsewhere",
+        "lost_asset",
+        "recount_asset",
+        "finish_asset_count",
+        "cancel_asset_count",
         "report_job",
         "receive_sent",
         "take_dealing",
@@ -29390,6 +29671,7 @@
         "asset_plans",
         "locations",
         "asset_moves",
+        "asset_counts",
         "dealings",
         "accounts",
         "reports",
@@ -29401,7 +29683,8 @@
         "warehouses",
         "levels",
         "problems",
-        "asset_jobs"
+        "asset_jobs",
+        "asset_counts"
       ],
       "Edit": [
         "orders",
@@ -29410,7 +29693,8 @@
         "warehouses",
         "levels",
         "lots",
-        "problems"
+        "problems",
+        "asset_counts"
       ],
       "Email": [
         "deliveries",
@@ -29623,6 +29907,8 @@
         "asset_parts",
         "asset_tax_parts",
         "asset_moves",
+        "asset_counts",
+        "asset_count_items",
         "asset_changes",
         "disposals",
         "asset_plans",
@@ -29733,6 +30019,13 @@
         "close_work",
         "start_asset",
         "move_asset",
+        "start_asset_count",
+        "found_asset",
+        "found_elsewhere",
+        "lost_asset",
+        "recount_asset",
+        "finish_asset_count",
+        "cancel_asset_count",
         "revalue_asset",
         "split_asset",
         "sell_asset",
@@ -29874,6 +30167,7 @@
         "deferrals",
         "scan",
         "asset_moves",
+        "asset_counts",
         "expense_categories",
         "pay_runs",
         "person_rates",
@@ -29946,7 +30240,8 @@
         "cash_plans",
         "rates",
         "plans",
-        "subscription_usage"
+        "subscription_usage",
+        "asset_counts"
       ],
       "Edit": [
         "ledger",
@@ -29981,7 +30276,8 @@
         "cash_plans",
         "rates",
         "plans",
-        "subscription_usage"
+        "subscription_usage",
+        "asset_counts"
       ],
       "Email": [
         "invoices",
@@ -31108,6 +31404,8 @@
         "asset_categories",
         "locations",
         "asset_moves",
+        "asset_counts",
+        "asset_count_items",
         "asset_plans",
         "asset_jobs",
         "asset_job_parts"
@@ -31312,6 +31610,13 @@
         "reopen_problem",
         "outsource_product",
         "move_asset",
+        "start_asset_count",
+        "found_asset",
+        "found_elsewhere",
+        "lost_asset",
+        "recount_asset",
+        "finish_asset_count",
+        "cancel_asset_count",
         "report_job",
         "take_job",
         "finish_job",
@@ -31352,6 +31657,7 @@
         "asset_plans",
         "locations",
         "asset_moves",
+        "asset_counts",
         "email",
         "accounts",
         "reports",
@@ -31370,7 +31676,8 @@
         "check_plans",
         "asset_jobs",
         "asset_plans",
-        "locations"
+        "locations",
+        "asset_counts"
       ],
       "Edit": [
         "works",
@@ -31383,7 +31690,8 @@
         "check_plans",
         "asset_jobs",
         "asset_plans",
-        "locations"
+        "locations",
+        "asset_counts"
       ],
       "Email": [
         "works"
@@ -36742,7 +37050,8 @@
         {
           "Set": {
             "ast_loc_fk": "$new.asset_moves.asm_loc_fk",
-            "ast_usr_fk": "$new.asset_moves.asm_usr_fk"
+            "ast_usr_fk": "$new.asset_moves.asm_usr_fk",
+            "ast_lost": null
           }
         }
       ]
@@ -41674,6 +41983,93 @@
           }
         }
       ]
+    },
+    "start_asset_count_items": {
+      "Resource": "asset_counts",
+      "On": "start_asset_count",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "asset_count_items",
+            "Each": "assets",
+            "Scope": "in_use",
+            "If": "$aco_whole",
+            "Values": {
+              "aci_aco_fk": "$aco_id",
+              "aci_ast_fk": "$ast_id",
+              "aci_status": "Not counted",
+              "aci_loc_from_fk": "$ast_loc_fk",
+              "aci_usr_from_fk": "$ast_usr_fk",
+              "aci_expected": "$ast_quantity"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_count_items",
+            "Each": "assets",
+            "Scope": "in_use",
+            "Match": {
+              "ast_loc_fk": "$aco_loc_fk"
+            },
+            "Values": {
+              "aci_aco_fk": "$aco_id",
+              "aci_ast_fk": "$ast_id",
+              "aci_status": "Not counted",
+              "aci_loc_from_fk": "$ast_loc_fk",
+              "aci_usr_from_fk": "$ast_usr_fk",
+              "aci_expected": "$ast_quantity"
+            }
+          }
+        }
+      ]
+    },
+    "finish_asset_count_register": {
+      "Resource": "asset_counts",
+      "On": "finish_asset_count",
+      "Steps": [
+        {
+          "Each": "asset_count_items",
+          "Match": {
+            "aci_aco_fk": "$aco_id"
+          },
+          "Of": "$aci_ast_fk",
+          "When": "in_use",
+          "If": "$aci_moved",
+          "Do": "move_asset",
+          "With": {
+            "asm_date": "$aco_date",
+            "asm_loc_fk": "$aci_loc_here_fk",
+            "asm_usr_fk": "$aci_usr_fk",
+            "asm_reason": "$aco_name"
+          }
+        },
+        {
+          "Each": "asset_count_items",
+          "Match": {
+            "aci_aco_fk": "$aco_id"
+          },
+          "Of": "$aci_ast_fk",
+          "When": "in_use",
+          "If": "$aci_found",
+          "Set": {
+            "ast_seen": "$aco_date",
+            "ast_lost": null
+          }
+        },
+        {
+          "Each": "asset_count_items",
+          "Match": {
+            "aci_aco_fk": "$aco_id"
+          },
+          "Of": "$aci_ast_fk",
+          "When": "in_use",
+          "If": "$aci_missing",
+          "Set": {
+            "ast_lost": "$aco_date"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -44099,6 +44495,48 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_book_tax_depreciation"
+    },
+    "start_asset_count": {
+      "question": "Start counting assets",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_start_asset_count"
+    },
+    "found_asset": {
+      "question": "Say that an asset was found",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_found_asset"
+    },
+    "found_elsewhere": {
+      "question": "Say that an asset was found somewhere else",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_found_elsewhere"
+    },
+    "lost_asset": {
+      "question": "Say that an asset was not found",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_lost_asset"
+    },
+    "recount_asset": {
+      "question": "Count an asset again",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_recount_asset"
+    },
+    "finish_asset_count": {
+      "question": "Finish a count of assets",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_finish_asset_count"
+    },
+    "cancel_asset_count": {
+      "question": "Cancel a count of assets",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_cancel_asset_count"
     }
   },
   "Stewards": {
@@ -46450,6 +46888,7 @@
         "in_use",
         "draft",
         "faulty",
+        "lost",
         "warranty_ends",
         "written_off",
         "gone"
@@ -49622,6 +50061,60 @@
         "atx_amount",
         "atx_left"
       ]
+    },
+    "asset_counts": {
+      "Title": "aco_name",
+      "State": "aco_status",
+      "Views": [
+        "open",
+        "finished"
+      ],
+      "List": [
+        "aco_date",
+        "aco_name",
+        "aco_status",
+        "aco_loc_fk",
+        "aco_done",
+        "aco_all",
+        "aco_missing"
+      ],
+      "Columns": [
+        "aco_name",
+        "aco_date",
+        "aco_loc_fk",
+        "aco_note"
+      ],
+      "Actions": [
+        "start_asset_count",
+        "finish_asset_count",
+        "cancel_asset_count"
+      ]
+    },
+    "asset_count_items": {
+      "Title": "aci_name",
+      "State": "aci_status",
+      "Views": [
+        "open",
+        "lost",
+        "elsewhere",
+        "fewer"
+      ],
+      "List": [
+        "aci_name",
+        "aci_serial",
+        "aci_status",
+        "aci_loc_from_fk",
+        "aci_usr_from_fk",
+        "aci_loc_here_fk",
+        "aci_usr_fk",
+        "aci_note"
+      ],
+      "Actions": [
+        "found_asset",
+        "found_elsewhere",
+        "lost_asset",
+        "recount_asset"
+      ]
     }
   },
   "Quality": {
@@ -52241,6 +52734,53 @@
       },
       "Via": {
         "Booked": "book_tax_depreciation"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "aco_status": {
+      "Resource": "asset_counts",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Counting",
+          "Cancelled"
+        ],
+        "Counting": [
+          "Finished",
+          "Cancelled"
+        ]
+      },
+      "Via": {
+        "Counting": "start_asset_count",
+        "Finished": "finish_asset_count",
+        "Cancelled": "cancel_asset_count"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ]
+    },
+    "aci_status": {
+      "Resource": "asset_count_items",
+      "Allowed": {
+        "": [
+          "Not counted"
+        ],
+        "Not counted": [
+          "Found",
+          "Not found"
+        ],
+        "Found": [
+          "Not counted",
+          "Not found"
+        ],
+        "Not found": [
+          "Not counted",
+          "Found"
+        ]
       },
       "WorkflowOnly": true,
       "ActionOnly": true
@@ -56673,6 +57213,40 @@
         ],
         "Due": "atx_date",
         "Detail": "atx_ast_fk atx_amount"
+      },
+      {
+        "Name": "asset_counts_open",
+        "Label": "Counts of assets to finish",
+        "Resource": "asset_counts",
+        "Scope": "counting",
+        "Actions": [
+          "finish_asset_count"
+        ],
+        "Roles": [
+          "finance",
+          "production",
+          "fulfillment",
+          "admin"
+        ],
+        "Due": "aco_date",
+        "Detail": "aco_open aco_all",
+        "Open": "Count"
+      },
+      {
+        "Name": "assets_lost",
+        "Label": "Assets that nobody found",
+        "Resource": "assets",
+        "Scope": "lost",
+        "Actions": [
+          "move_asset",
+          "scrap_asset"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Due": "ast_lost",
+        "Detail": "ast_loc_fk ast_usr_fk"
       },
       {
         "Name": "warranties_ending",

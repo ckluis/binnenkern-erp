@@ -197,3 +197,76 @@ func TestAssetsForTax(t *testing.T) {
 		t.Fatal(x)
 	}
 }
+
+// A count goes past every asset in use. Finishing it moves what was somewhere
+// else, and names what nobody found.
+func TestAssetCounts(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "make"
+	count := ownID(t, "aco", a.do("POST", "/api/asset_counts", `{"aco_name":"December","aco_date":"2026-12-22"}`, 200))
+	using := map[string]map[string]any{}
+	for _, x := range a.rows("assets") {
+		if x["ast_status"] == "In use" {
+			using[fmt.Sprint(x["ast_id"])] = x
+		}
+	}
+	a.perform("start_asset_count", "asset_counts", count, "", 200)
+	a.carries("asset_counts", count, map[string]any{"aco_status": "Counting", "aco_all": len(using), "aco_open": len(using)})
+	items := map[string]string{}
+	for _, x := range a.rows("asset_count_items") {
+		if fmt.Sprint(x["aci_aco_fk"]) == count {
+			items[fmt.Sprint(x["aci_ast_fk"])] = fmt.Sprint(x["aci_id"])
+		}
+	}
+	if len(items) != len(using) {
+		t.Fatal(items)
+	}
+	a.do("PATCH", "/api/asset_count_items/"+items["1"], fmt.Sprintf(`{"aci_version":%v,"aci_status":"Found"}`, a.entry("asset_count_items", items["1"])["aci_version"]), 403)
+	refused := a.perform("finish_asset_count", "asset_counts", count, "", 409)
+	has(t, refused, "Some assets are not counted yet")
+	for id, item := range items {
+		if id != "2" && id != "3" && id != "4" {
+			a.perform("found_asset", "asset_count_items", item, "", 200)
+		}
+	}
+	a.token = "ops"
+	a.perform("found_elsewhere", "asset_count_items", items["2"], `,"aci_loc_here_fk":1,"aci_usr_fk":3,"aci_quantity":1`, 200)
+	a.perform("lost_asset", "asset_count_items", items["3"], `,"aci_note":"Nobody knows"`, 200)
+	a.perform("found_asset", "asset_count_items", items["4"], "", 200)
+	a.perform("recount_asset", "asset_count_items", items["4"], "", 200)
+	a.carries("asset_count_items", items["4"], map[string]any{"aci_status": "Not counted", "aci_quantity": nil, "aci_counted": nil})
+	a.perform("lost_asset", "asset_count_items", items["4"], "", 200)
+	a.carries("asset_counts", count, map[string]any{"aco_open": 0, "aco_moved": 1, "aco_missing": 2})
+	moves := len(a.rows("asset_moves"))
+	a.perform("finish_asset_count", "asset_counts", count, "", 200)
+	if n := len(a.rows("asset_moves")); n != moves+1 {
+		t.Fatalf("%d moves for one asset at another place", n-moves)
+	}
+	a.carries("assets", "2", map[string]any{"ast_loc_fk": 1, "ast_usr_fk": 3, "ast_seen": "2026-12-22", "ast_lost": nil})
+	a.carries("assets", "3", map[string]any{"ast_lost": "2026-12-22", "ast_seen": nil, "ast_loc_fk": using["3"]["ast_loc_fk"]})
+	a.perform("found_asset", "asset_count_items", items["3"], "", 409)
+	// Somebody finds it after all. It had moved before, and can move again.
+	a.perform("move_asset", "assets", "3", `,"asm_date":"2026-12-23","asm_loc_fk":1`, 200)
+	a.perform("move_asset", "assets", "3", `,"asm_date":"2026-12-24","asm_loc_fk":3`, 200)
+	a.carries("assets", "3", map[string]any{"ast_lost": nil, "ast_loc_fk": 3})
+	a.token = "finance"
+	a.assetsAgree()
+
+	// One place only, and an asset that is sold while somebody counts.
+	place := fmt.Sprint(a.entry("assets", "1")["ast_loc_fk"])
+	there := 0
+	for _, x := range a.rows("assets") {
+		if x["ast_status"] == "In use" && fmt.Sprint(x["ast_loc_fk"]) == place {
+			there++
+		}
+	}
+	count = ownID(t, "aco", a.do("POST", "/api/asset_counts", `{"aco_name":"Workshop","aco_loc_fk":`+place+`}`, 200))
+	a.perform("start_asset_count", "asset_counts", count, "", 200)
+	a.carries("asset_counts", count, map[string]any{"aco_all": there})
+	a.perform("scrap_asset", "assets", "1", `,"dsp_date":"2026-12-23","dsp_reason":"Broken"`, 200)
+	a.carries("asset_counts", count, map[string]any{"aco_all": there - 1, "aco_open": there - 1})
+	a.perform("cancel_asset_count", "asset_counts", count, "", 200)
+	a.token = "sales"
+	a.do("GET", "/api/asset_counts", "", 404)
+}
