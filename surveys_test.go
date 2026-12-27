@@ -20,7 +20,7 @@ func TestSatisfactionSurveys(t *testing.T) {
 	o := bk.Options{Now: func() time.Time { return clock().Add(time.Duration(ahead.Load())) }, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Address: "https://erp.example", Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, Accounts: true}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
-		x, e := bk.Open(o)
+		x, e := prepared(t, o)
 		if e != nil {
 			t.Fatal(e)
 		}

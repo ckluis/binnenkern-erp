@@ -95,6 +95,9 @@ func TestRoleScreens(t *testing.T) {
 	for _, token := range []string{"finance", "sales"} {
 		pages[token] += " recurring_invoices subscriptions plans subscription_usage recurring_charges recurring_steps"
 	}
+	for _, token := range []string{"sales", "support"} {
+		pages[token] += " surveys satisfaction"
+	}
 	pages["board"] += " recurring_invoices subscriptions plans recurring_steps"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	for token := range pages {
@@ -120,7 +123,7 @@ func TestRoleScreens(t *testing.T) {
 	}
 	for token, list := range map[string]string{
 		"till": "price_lists promotions approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
-		"ops": "promotions coupons prices supplier_prices quote_requests approval_limits", "buyer": "promotions coupons price_lists prices customer_groups", "finance": "supplier_prices", "plan": "promotions price_lists supplier_quotes approval_limits",
+		"ops": "promotions coupons prices supplier_prices quote_requests approval_limits", "buyer": "promotions coupons price_lists prices customer_groups", "finance": "supplier_prices surveys satisfaction", "plan": "promotions price_lists supplier_quotes approval_limits",
 	} {
 		closed[token] += " " + list
 	}
