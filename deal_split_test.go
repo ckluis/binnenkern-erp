@@ -30,6 +30,8 @@ func TestSplitDeal(t *testing.T) {
 	a.holds("quotes", two, map[string]any{"quo_opp_fk": part})
 	has(t, a.get(fmt.Sprintf("/opportunities/%d", part)), "Split from", "Two halls")
 	has(t, a.get(fmt.Sprintf("/opportunities/%d", deal)), "Split off", "Hall two")
+	// The only quotation left does not go along unless somebody says so.
+	has(t, a.get(fmt.Sprintf("/opportunities/%d", deal)), fmt.Sprintf(`<option value="%d" >Hall one`, one))
 	// The new deal may grow later, also past what the whole was worth.
 	v := a.one(fmt.Sprintf("/api/opportunities/%d", part))["opp_version"]
 	a.do("PATCH", fmt.Sprintf("/api/opportunities/%d", part), fmt.Sprintf(`{"opp_amount":5000,"opp_version":%v}`, v), 200)

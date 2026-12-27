@@ -1,7 +1,7 @@
 {{$id := .svy_id}}{{$x := .}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">SVY-{{$id}}</span>{{template "document-state" (dict "route" "surveys" "row" .)}}{{if .svy_never}}<span class="quiet">No more surveys</span>{{end}}</div>
 <div class="doctitle"><div><h1>{{.svy_name}}</h1><p><a {{if may "open" "accounts"}}data-open href="/accounts/{{.svy_acc_fk}}"{{end}}>{{recordTitle "accounts" .svy_acc_fk}}</a>{{with .svy_con_fk}}{{if resource "contacts"}}, {{recordTitle "contacts" .}}{{end}}{{end}}</p></div>
-<div class="docactions" data-keep="2"><document-actions></document-actions></div></div></header>
+<div class="docactions" data-keep="2">{{template "document-actions" (dict "route" "surveys" "id" $id "skip" "answer_survey")}}</div></div></header>
 <div class="docgrid"><section class="docmain">
 {{if .svy_score}}<h4 class="sub first">What the customer says</h4><blockquote class="surveysaid"><strong>{{label .svy_score}}</strong>{{with .svy_text}}<p>{{.}}</p>{{end}}</blockquote>{{else}}<p class="nil">No answer yet. The email went out on {{fullDate .svy_asked}}, and the page takes an answer for 60 days.</p>{{end}}
 {{if .svy_followed}}<h4 class="sub">What was done</h4><p class="notes">{{.svy_note}}</p><p class="quiet">{{fullDate .svy_followed}}</p>{{end}}

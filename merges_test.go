@@ -35,7 +35,7 @@ func TestMergeCustomers(t *testing.T) {
 	has(t, a.get(fmt.Sprintf("/accounts/%d", same)), "This may be the same", "Northwind")
 	has(t, a.get("/accounts/1"), "/merge?resource=accounts&amp;keep=1")
 	has(t, a.get("/merge?resource=accounts&keep=1"), "Which account is the same?", "Probably these", "Nortwind Inc.")
-	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=1&opp_acc_fk=%d", same)), "Make one account of two", `name="take.acc_city" value="other"`, "Chicago", "Boston", "Merge into ACC-1", "<b>1</b> contact")
+	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=1&opp_acc_fk=%d", same)), "Make one account of two", `name="take.acc_city" value="other"`, "Chicago", "Boston", "Merge into ACC-1", "<b>1</b> contact", `data-next="/accounts/1"`, `data-next="/merge?resource=accounts"`)
 	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=1&other=%d", other)), "different currency, so they stay apart")
 	// People of two accounts belong together only once the accounts do.
 	has(t, a.get(fmt.Sprintf("/merge?resource=contacts&keep=201&other=%d", person)), "different account, so they stay apart")
