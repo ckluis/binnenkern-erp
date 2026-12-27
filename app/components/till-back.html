@@ -1,0 +1,27 @@
+{{$shift := .shift}}{{$gift := 0}}{{range scope (rows "tenders") "tenders" "active"}}{{if .tnd_gift}}{{$gift = .tnd_id}}{{end}}{{end}}
+<form id="tillform" class="sell back" action="/actions/sale_returns" method="post" data-calculate="sale_returns" data-once data-sounds data-create="yes" data-entry="sale_return_lines" data-item="trl_prd_fk" data-amount="trl_quantity" data-from="products" data-numbered="trl_numbers" data-mark="trl_track" data-opens="sales">
+<input type="hidden" name="trt_shf_fk" value="{{$shift.shf_id}}">
+<input type="checkbox" id="showticket" class="tillswitch" aria-label="Show the list">
+{{template "till-wares" (dict "shift" $shift "home" "/till?back=1" "more" "/till?back=1&" "back" true)}}
+<section class="ticket" aria-label="What comes back">
+ <div class="tickethead"><p class="backhead"><strong>Return without a receipt</strong><span>With a receipt, scan it here or find it under Receipts.</span></p></div>
+ <div class="ticketlines"><table data-lines="sale_return_lines" data-start="0"><tbody></tbody><template>{{template "till-back-line" .}}</template></table><input type="hidden" name="sale_return_lines" value="">
+ <p class="nothing">Scan what came back or touch it.</p></div>
+ <div class="ticketfoot"><p class="refusal" data-problem role="status" hidden></p>
+ <dl><div><dt>Subtotal</dt><dd data-show="trt_subtotal"></dd></div><div><dt>Tax</dt><dd data-show="trt_tax"></dd></div></dl>
+ <div class="ticketdo"><a class="outline" href="/till">Cancel</a><button type="button" class="primary pay" data-pay data-needs="lines" data-show-dialog="backbox" disabled><span>Give back</span><strong data-show="trt_amount"></strong></button></div></div>
+</section>
+<div class="tillphone"><label for="showticket" class="toticket"><span>Items <b data-units>0</b></span><strong data-mirror="trt_amount"></strong><span class="go">List</span></label><label for="showticket" class="toproducts">{{template "icon-left"}}Products</label></div>
+<dialog id="backbox" class="paybox" aria-label="Give back">
+ <header><div><small>To give back</small><strong data-mirror="trt_amount"></strong></div><button type="button" class="square" data-close aria-label="Back to the list">{{template "icon-close"}}</button></header>
+ <label>Why it comes back<input name="trt_name" required maxlength="160" autocomplete="off" placeholder="e.g. Wrong size"></label>
+ <label class="customer">Customer{{template "reference" (reference "sale_returns" (field "trt_acc_fk") "" false "Unknown")}}</label>
+ <label>Give it back as<select name="trt_tnd_fk">{{range orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{if not .tnd_points}}<option value="{{tnd_id}}" {{if same .tnd_id $gift}}selected{{end}}>{{if .tnd_gift}}Store credit on a gift card{{else}}{{tnd_name}}{{end}}</option>{{end}}{{end}}</select></label>
+ <label class="backcard">Card number<input data-code name="trt_card" maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Makes a new one"></label>
+ <output hidden data-show="trt_gift"></output><output hidden data-show="trt_ask"></output>
+ <p class="backask">{{if gt (record "tills" $shift.shf_til_fk).til_back 0.0}}Store credit up to {{exact "til_back" (record "tills" $shift.shf_til_fk).til_back}} needs no permission.{{end}} The store manager has to allow this one first.</p>
+ <p class="refusal" data-problem role="alert" hidden></p>
+ <button class="primary big backgive" name="_then" value="post_return" data-finish data-needs="lines" data-next="/till?return={id}" disabled>Give it back</button>
+ <button class="primary big backwait" data-finish data-needs="lines" data-next="/till?return={id}" disabled>Ask the store manager</button>
+</dialog>
+</form>

@@ -46,6 +46,9 @@
 .gift label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.gift input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px}.gift input[data-lead]{text-align:right}
 .giftsum:has(dd:empty),.ticket:not(:has(tr[data-kind="0"])) .giftsum{display:none!important}
 .cardcode{display:none!important}tr[data-asks] .cardcode{display:grid!important;gap:3px;margin-top:4px}.paybox td .cardcode input{text-align:left;height:46px;font-size:15px;font-weight:500}.paybox tr[data-asks]{align-items:end}.paybox tr:not([data-card]) .cardcode small{display:none}.paybox td .cardcode small{font:12px/1.4 inherit;font-family:inherit;color:var(--dim)}.cardcode small:has(span:empty){display:none}
+.backhead{display:grid;gap:3px;margin:0}.backhead span{font-size:12.5px;color:var(--dim)}
+.ticketlines .shelf{grid-area:3/1/4/4;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-right:9px!important}.shelf label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.shelf input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px;text-align:right}
+#backbox:not(:has([data-show=trt_gift][data-value="1"],[data-show=trt_gift][data-value="true"])) .backcard,#backbox:has([data-show=trt_ask][data-value="1"]) .backgive,#backbox:not(:has([data-show=trt_ask][data-value="1"])) :is(.backask,.backwait),#backbox:not(:has([data-show=trt_ask][data-value="1"])) .backwait,.back #backbox .backask:empty{display:none}
 .member{display:none;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:12.5px;color:var(--dim)}.member b{color:var(--ink);font-weight:600}.member:has([data-show=tsl_member][data-value="1"]){display:flex}.sell:not(:has([data-show=tsl_member][data-value="1"])) [data-points]{display:none}
 .newcards{display:grid;gap:4px;justify-items:center}.newcards strong{letter-spacing:.06em}
 .nothing{padding:60px 30px;text-align:center}.sell:is([data-state=open],[data-state=covered]) .nothing,.ticketlines:has(tbody [data-line]) .nothing{display:none}
@@ -61,7 +64,7 @@
 .paybox::backdrop{background:#181c3355}
 .paybox[open]{display:grid;gap:14px}.paybox form{display:grid;gap:14px}
 .paybox header{display:flex;justify-content:space-between;align-items:flex-start}.paybox header small{display:block;font-size:13px}.paybox header strong{font-size:32px;letter-spacing:-.04em;line-height:1.1;font-weight:680}.paybox:is(#parkbox,#dropbox) header strong{font-size:19px}
-.paybox label{display:grid;gap:5px}.paybox label input{height:44px;padding:8px 11px;font-size:16px}
+.paybox label{display:grid;gap:5px}.paybox label :is(input,select){height:44px;padding:8px 11px;font-size:16px}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}.ways button{min-height:48px;font-size:15px;font-weight:550}
 .paybox table,.paybox tbody{display:block;width:100%}.paybox tr{display:grid;grid-template-columns:1fr 150px 36px;align-items:center;gap:8px;padding:5px 0}.paybox td{display:block;padding:0!important;border:0!important;width:auto!important;overflow:visible}
 .paybox td input{width:100%;height:46px;text-align:right;font-size:19px;font-weight:600;padding:6px 11px;border:1px solid var(--frame);border-radius:9px}.paybox td strong{font-size:15px}
@@ -73,7 +76,7 @@
 .tillcards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px;width:100%}
 .tillcard{width:min(350px,100%);text-align:left;background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:13px;align-content:start}.tillcard h2{font-size:18px}.tillcard h2+p{margin-top:-10px}.tillcard>label{display:grid;gap:5px}.tillcard>label input{height:48px;font-size:20px;font-weight:600;padding:6px 12px}.tillcard[data-busy]{opacity:.7}
 .tilldone small{font-size:16px}.tilldone .change{font-size:clamp(58px,13vw,104px);letter-spacing:-.055em;line-height:1;font-weight:680}.tilldone p{font-size:14px;margin:6px 0 24px}
-.donedo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}.donedo kbd{background:#ffffff26;border-color:#ffffff40;color:white}
+.donedo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:end}.donedo form{display:grid;gap:8px;justify-items:center}.donedo kbd{background:#ffffff26;border-color:#ffffff40;color:white}
 
 @media(max-width:719px){
  .tillbar{padding:7px 9px;gap:6px}.tillbar .outline span{display:none}
@@ -85,7 +88,7 @@
  .tillphone .toproducts,.tillswitch:checked~.tillphone .toticket{display:none}.tillswitch:checked~.tillphone .toproducts{display:flex;border:1px solid var(--rule);justify-content:center}
  .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tillkeys{display:none}
  .ticketfoot{padding-bottom:10px}
- .nums input,.gift input,.many input,.ticketlines .off input,.ticketfoot .off input,.customer select{font-size:16px}
+ .nums input,.gift input,.shelf input,.many input,.ticketlines .off input,.ticketfoot .off input,.customer select{font-size:16px}
  .paybox{margin:auto 0 0;width:100%;max-width:none;border-radius:18px 18px 0 0;padding-bottom:max(20px,env(safe-area-inset-bottom))}
 }
 @media(min-width:720px) and (max-width:1080px){.sell{grid-template-columns:minmax(0,1fr) 340px}}

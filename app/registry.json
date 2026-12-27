@@ -38961,7 +38961,7 @@
         "description": "What was given back without a receipt.",
         "unit": "USD",
         "minimum": 0,
-        "formula": "sum(trt_amount, loose)"
+        "formula": "sum(trt_amount, without_receipt)"
       },
       {
         "name": "shf_cash",
@@ -41406,6 +41406,15 @@
         "description": "Batches or serial numbers that came back.",
         "limit": 8000,
         "optional": true
+      },
+      {
+        "name": "trl_track",
+        "label": "Counted by",
+        "type": "string",
+        "description": "Copied from the product.",
+        "default": "None",
+        "derived": true,
+        "from": "trl_prd_fk.prd_track"
       },
       {
         "name": "trl_prc_fk",
