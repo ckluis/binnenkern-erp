@@ -87,10 +87,12 @@
 {{if may "open" "shifts"}}<a href="/shifts">{{template "icon-clock"}}Till sessions<b data-region="shifts-open" title="Open">{{with tally "shifts" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "offline_sales"}}<a href="/offline_sales">{{template "icon-out"}}Sales without a connection<b data-region="offline-waiting" title="Waiting">{{with tally "offline_sales" "waiting"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "gift_cards"}}<a href="/gift_cards">{{template "icon-gift"}}Gift cards</a>{{end}}
+{{if may "open" "loyalty_cards"}}<a href="/loyalty_cards">{{template "icon-star"}}Loyalty cards</a>{{end}}
 {{if may "open" "cash_moves"}}<a href="/cash_moves">{{template "icon-move"}}Cash in and out</a>{{end}}
 {{if may "open" "till_report"}}<a href="/till_report">{{template "icon-reports"}}Till figures</a>{{end}}
 {{if may "open" "tills"}}<a href="/tills">{{template "icon-home"}}Tills</a>{{end}}
 {{if may "open" "tenders"}}<a href="/tenders">{{template "icon-credit"}}Ways to pay</a>{{end}}
+{{if may "open" "loyalty_programs"}}<a href="/loyalty_programs">{{template "icon-star"}}Loyalty schemes</a>{{end}}
 {{if may "open" "product_groups"}}<a href="/product_groups">{{template "icon-list"}}Product groups</a>{{end}}
 {{template "own-links" (menuLists "Shop")}}
 {{if or (menuLists "Operations") (may "open" "quote_requests") (may "open" "price_lists") (may "open" "quotes") (may "open" "orders") (may "open" "purchases") (may "open" "suppliers") (may "open" "invoices") (may "open" "credits") (may "open" "bills")}}<h5>{{label "Operations"}}</h5>{{end}}

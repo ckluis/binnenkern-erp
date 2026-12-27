@@ -20340,6 +20340,13 @@
         "optional": true
       },
       {
+        "name": "jrn_lyc_fk",
+        "label": "Loyalty card",
+        "type": "integer",
+        "description": "Loyalty card whose points changed.",
+        "optional": true
+      },
+      {
         "name": "jrn_shf_fk",
         "label": "Till session",
         "type": "integer",
@@ -38587,6 +38594,13 @@
         "default": false
       },
       {
+        "name": "tnd_points",
+        "label": "Loyalty points",
+        "type": "boolean",
+        "description": "The customer pays with points from a loyalty card.",
+        "default": false
+      },
+      {
         "name": "tnd_offline",
         "label": "Works without a connection",
         "type": "boolean",
@@ -39353,6 +39367,93 @@
         "optional": true
       },
       {
+        "name": "tsl_lyc_fk",
+        "label": "Loyalty card",
+        "type": "integer",
+        "description": "Card of this customer.",
+        "infer": {
+          "match": {
+            "lyc_acc_fk": "tsl_acc_fk"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsl_lyp_fk",
+        "label": "Loyalty scheme",
+        "type": "integer",
+        "description": "Scheme of the card.",
+        "optional": true,
+        "derived": true,
+        "from": "tsl_lyc_fk.lyc_lyp_fk"
+      },
+      {
+        "name": "tsl_member",
+        "label": "Collects points",
+        "type": "number",
+        "description": "1 when the customer has a card that works.",
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsl_lyc_fk.lyc_live"
+      },
+      {
+        "name": "tsl_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "What one point is worth when somebody pays with it.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsl_lyc_fk.lyc_point"
+      },
+      {
+        "name": "tsl_earn",
+        "label": "Points for each 1.00",
+        "type": "number",
+        "description": "Copied from the scheme.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsl_lyp_fk.lyp_earn"
+      },
+      {
+        "name": "tsl_least",
+        "label": "Points needed",
+        "type": "number",
+        "description": "So many points are needed before the customer can use them.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsl_lyp_fk.lyp_least"
+      },
+      {
+        "name": "tsl_had",
+        "label": "Points before",
+        "type": "number",
+        "description": "Points on the card when the sale was made.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "tsl_lyc_fk.lyc_points"
+      },
+      {
+        "name": "tsl_had_worth",
+        "label": "Points are worth",
+        "type": "number",
+        "description": "What the customer can pay with points.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsl_had * tsl_point * tsl_member"
+      },
+      {
         "name": "tsl_units",
         "label": "Units",
         "type": "number",
@@ -39442,6 +39543,70 @@
         "minimum": 0
       },
       {
+        "name": "tsl_used",
+        "label": "Points used",
+        "type": "number",
+        "description": "Taken off the card.",
+        "minimum": 0,
+        "formula": "sum(tsp_points)"
+      },
+      {
+        "name": "tsl_by_points",
+        "label": "Paid with points",
+        "type": "number",
+        "description": "What those points were worth.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(tsp_by_points)"
+      },
+      {
+        "name": "tsl_points",
+        "label": "Points earned",
+        "type": "number",
+        "description": "For what was bought, before tax. Gift cards and what was paid with points earn nothing.",
+        "minimum": 0,
+        "formula": "tsl_member * (0 - up(0 - max(tsl_subtotal - tsl_by_points, 0) * tsl_earn))"
+      },
+      {
+        "name": "tsl_points_worth",
+        "label": "Points earned are worth",
+        "type": "number",
+        "description": "Booked as a discount and as a debt to the customer.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "tsl_points * tsl_point"
+      },
+      {
+        "name": "tsl_spare",
+        "label": "Part of a point",
+        "type": "number",
+        "description": "Points are whole. What was used on top of the amount is booked back.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "tsl_used * tsl_point - tsl_by_points"
+      },
+      {
+        "name": "tsl_points_left",
+        "label": "Points left",
+        "type": "number",
+        "description": "On the card before this sale adds to it.",
+        "minimum": 0,
+        "formula": "tsl_had * tsl_member - tsl_used",
+        "refusal": "There are fewer points than that on this loyalty card."
+      },
+      {
+        "name": "tsl_enough",
+        "label": "Enough points",
+        "type": "number",
+        "description": "Asks for the points that the scheme needs.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "0 - min(tsl_used, max(tsl_least - tsl_had, 0))",
+        "refusal": "This customer needs more points before using them. The scheme says how many."
+      },
+      {
         "name": "tsl_due",
         "label": "Still to pay",
         "type": "number",
@@ -39521,6 +39686,25 @@
         "formula": "sum(trt_amount)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "tsl_back_net",
+        "label": "Came back before tax",
+        "type": "number",
+        "description": "Value of what came back, before tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "sum(trt_subtotal)"
+      },
+      {
+        "name": "tsl_points_back",
+        "label": "Points for what came back",
+        "type": "number",
+        "description": "Points this sale earned for goods that came back.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "sum(trt_points_due)"
       }
     ]
   },
@@ -40372,6 +40556,38 @@
         "from": "tsp_tnd_fk.tnd_gift"
       },
       {
+        "name": "tsp_way_points",
+        "label": "From loyalty points",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "quiet": true,
+        "derived": true,
+        "from": "tsp_tnd_fk.tnd_points"
+      },
+      {
+        "name": "tsp_member",
+        "label": "Has a loyalty card",
+        "type": "number",
+        "description": "1 when the customer has a card that works.",
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsp_tsl_fk.tsl_member"
+      },
+      {
+        "name": "tsp_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "Copied from the sale.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsp_tsl_fk.tsl_point"
+      },
+      {
         "name": "tsp_card",
         "label": "Card number",
         "type": "string",
@@ -40491,6 +40707,34 @@
         "minimum": 0,
         "formula": "tsp_has - tsp_spent * tsp_live",
         "refusal": "There is less than that on this gift card."
+      },
+      {
+        "name": "tsp_by_points",
+        "label": "Paid with points",
+        "type": "number",
+        "description": "The amount, when it comes from points.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "tsp_amount * tsp_way_points"
+      },
+      {
+        "name": "tsp_points",
+        "label": "Points",
+        "type": "number",
+        "description": "Points that this amount takes.",
+        "minimum": 0,
+        "formula": "up(ratio(tsp_by_points, tsp_point))"
+      },
+      {
+        "name": "tsp_loyal",
+        "label": "Has points",
+        "type": "number",
+        "description": "Asks for a customer with a loyalty card.",
+        "formula": "1 - tsp_way_points * (1 - tsp_member)",
+        "minimum": 1,
+        "quiet": true,
+        "refusal": "Choose a customer with a loyalty card first."
       },
       {
         "name": "tsp_paid",
@@ -40661,6 +40905,88 @@
         "from": "trt_gfc_fk.gfc_live"
       },
       {
+        "name": "trt_way_points",
+        "label": "As points",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_tnd_fk.tnd_points"
+      },
+      {
+        "name": "trt_lyc_fk",
+        "label": "Loyalty card",
+        "type": "integer",
+        "description": "Card the points were earned on.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "trt_had",
+        "label": "Points before",
+        "type": "number",
+        "description": "Points on the card when the goods came back.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_lyc_fk.lyc_points"
+      },
+      {
+        "name": "trt_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "trt_earned",
+        "label": "Points of the receipt",
+        "type": "number",
+        "description": "Points the receipt earned.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "trt_net_of",
+        "label": "Receipt before tax",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "trt_net_before",
+        "label": "Came back before",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "trt_points_before",
+        "label": "Points for what came back before",
+        "type": "number",
+        "description": "Copied from the receipt.",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true
+      },
+      {
         "name": "trt_lac_fk",
         "label": "Ledger account",
         "type": "integer",
@@ -40741,6 +41067,61 @@
         "minimum": 0,
         "quiet": true,
         "formula": "trt_other * trt_gift * trt_known"
+      },
+      {
+        "name": "trt_points_due",
+        "label": "Points earned with these goods",
+        "type": "number",
+        "description": "The part of the points of the receipt that belongs to these goods.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "0 - up(0 - ratio(trt_earned * (trt_net_before + trt_subtotal), trt_net_of)) - trt_points_before"
+      },
+      {
+        "name": "trt_points",
+        "label": "Points taken back",
+        "type": "number",
+        "description": "Never more than there are on the card.",
+        "minimum": 0,
+        "formula": "min(trt_points_due, trt_had)"
+      },
+      {
+        "name": "trt_points_worth",
+        "label": "Points taken back are worth",
+        "type": "number",
+        "description": "Booked back.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trt_points * trt_point"
+      },
+      {
+        "name": "trt_given",
+        "label": "Points given back",
+        "type": "number",
+        "description": "When the money goes back as points.",
+        "minimum": 0,
+        "formula": "up(ratio(trt_other * trt_way_points, trt_point))"
+      },
+      {
+        "name": "trt_spare",
+        "label": "Part of a point",
+        "type": "number",
+        "description": "Points are whole. What was given on top of the amount is booked as a discount.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trt_given * trt_point - trt_other * trt_way_points * min(trt_given, 1)"
+      },
+      {
+        "name": "trt_loyal",
+        "label": "Has a loyalty card",
+        "type": "number",
+        "description": "Asks for a receipt with a loyalty card.",
+        "minimum": 1,
+        "quiet": true,
+        "formula": "1 - trt_way_points * (1 - min(trt_point * 100, 1))",
+        "refusal": "This receipt has no loyalty card. Give the money back in another way."
       },
       {
         "name": "trt_cost",
@@ -40975,6 +41356,361 @@
         "formula": "trl_taken * trl_average",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "loyalty_programs",
+    "table": "loyalty_program_lyp",
+    "fields": [
+      {
+        "name": "lyp_id",
+        "label": "Loyalty scheme ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lyp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lyp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What customers know it by.",
+        "limit": 100,
+        "unique": true
+      },
+      {
+        "name": "lyp_active",
+        "label": "Active",
+        "type": "boolean",
+        "description": "New customers can join it.",
+        "default": true
+      },
+      {
+        "name": "lyp_earn",
+        "label": "Points for each 1.00",
+        "type": "number",
+        "description": "Points a customer earns for each 1.00 spent, before tax.",
+        "minimum": 0,
+        "maximum": 1000,
+        "default": 1
+      },
+      {
+        "name": "lyp_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "What one point is worth when a customer pays with it. A change counts for customers who join from then on.",
+        "unit": "USD",
+        "minimum": 0.01,
+        "maximum": 100,
+        "default": 0.01
+      },
+      {
+        "name": "lyp_least",
+        "label": "Points needed",
+        "type": "number",
+        "description": "So many points are needed before a customer can use them.",
+        "minimum": 0,
+        "maximum": 1000000,
+        "default": 100
+      },
+      {
+        "name": "lyp_months",
+        "label": "Points expire after months",
+        "type": "integer",
+        "description": "Without a purchase in so many months the points expire. Empty is never.",
+        "minimum": 1,
+        "maximum": 240,
+        "optional": true
+      },
+      {
+        "name": "lyp_cards",
+        "label": "Customers",
+        "type": "integer",
+        "description": "Customers in this scheme.",
+        "minimum": 0,
+        "formula": "sum(lyc_live)"
+      }
+    ]
+  },
+  {
+    "route": "loyalty_cards",
+    "table": "loyalty_card_lyc",
+    "fields": [
+      {
+        "name": "lyc_id",
+        "label": "Loyalty card ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lyc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lyc_name",
+        "label": "Card number",
+        "type": "string",
+        "description": "Number on the card. Scan it at the till to choose the customer.",
+        "limit": 60,
+        "unique": true,
+        "bare": true,
+        "default": "$code"
+      },
+      {
+        "name": "lyc_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who has the card.",
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "lyc_lyp_fk",
+        "label": "Scheme",
+        "type": "integer",
+        "description": "Scheme the customer joined.",
+        "fits": "active"
+      },
+      {
+        "name": "lyc_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A stopped card collects no points.",
+        "enum": [
+          "In use",
+          "Stopped"
+        ],
+        "default": "In use",
+        "derived": true
+      },
+      {
+        "name": "lyc_live",
+        "label": "Works",
+        "type": "number",
+        "description": "1 while the card is in use.",
+        "default": 1,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "lyc_date",
+        "label": "Since",
+        "type": "date",
+        "description": "Day the customer joined.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "lyc_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "What one point is worth. It stays what it was when the customer joined.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0.01,
+        "derived": true,
+        "from": "lyc_lyp_fk.lyp_point"
+      },
+      {
+        "name": "lyc_months",
+        "label": "Points expire after months",
+        "type": "integer",
+        "description": "Copied from the scheme.",
+        "minimum": 1,
+        "maximum": 240,
+        "optional": true,
+        "derived": true,
+        "from": "lyc_lyp_fk.lyp_months"
+      },
+      {
+        "name": "lyc_last",
+        "label": "Last purchase",
+        "type": "date",
+        "description": "Points stay as long as the customer comes back.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "lyc_until",
+        "label": "Points until",
+        "type": "date",
+        "description": "The points expire after this day. A purchase moves it.",
+        "ends": {
+          "from": "lyc_last",
+          "months": "lyc_months"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lyc_in",
+        "label": "Points added",
+        "type": "number",
+        "description": "Everything that was added.",
+        "minimum": 0,
+        "formula": "sum(lym_in)"
+      },
+      {
+        "name": "lyc_out",
+        "label": "Points taken off",
+        "type": "number",
+        "description": "Everything that was used, taken back or expired.",
+        "minimum": 0,
+        "formula": "sum(lym_out)"
+      },
+      {
+        "name": "lyc_points",
+        "label": "Points",
+        "type": "number",
+        "description": "What is on the card now.",
+        "minimum": 0,
+        "formula": "lyc_in - lyc_out",
+        "refusal": "There are fewer points than that on this loyalty card."
+      },
+      {
+        "name": "lyc_worth",
+        "label": "Worth",
+        "type": "number",
+        "description": "What the customer can pay with the points.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "lyc_points * lyc_point"
+      }
+    ]
+  },
+  {
+    "route": "loyalty_moves",
+    "table": "loyalty_move_lym",
+    "fields": [
+      {
+        "name": "lym_id",
+        "label": "Change of points ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lym_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lym_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Why the points changed.",
+        "enum": [
+          "Earned",
+          "Used",
+          "Given back",
+          "Taken back",
+          "Given",
+          "Expired"
+        ],
+        "derived": true
+      },
+      {
+        "name": "lym_lyc_fk",
+        "label": "Loyalty card",
+        "type": "integer",
+        "description": "Card it is about.",
+        "derived": true
+      },
+      {
+        "name": "lym_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the change.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "lym_usr_fk",
+        "label": "By",
+        "type": "integer",
+        "description": "Who did it.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "lym_in",
+        "label": "Points added",
+        "type": "number",
+        "description": "Whole points.",
+        "minimum": 0,
+        "maximum": 1000000,
+        "default": 0
+      },
+      {
+        "name": "lym_out",
+        "label": "Points taken off",
+        "type": "number",
+        "description": "Whole points.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "lym_whole",
+        "label": "Whole points",
+        "type": "number",
+        "description": "Points are whole.",
+        "formula": "lym_in - up(lym_in)",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "Enter whole points."
+      },
+      {
+        "name": "lym_point",
+        "label": "Worth of a point",
+        "type": "number",
+        "description": "Copied from the card.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "lym_lyc_fk.lyc_point"
+      },
+      {
+        "name": "lym_worth",
+        "label": "Worth",
+        "type": "number",
+        "description": "What these points are worth.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "(lym_in + lym_out) * lym_point"
+      },
+      {
+        "name": "lym_note",
+        "label": "Reason",
+        "type": "string",
+        "description": "Why points were given.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "lym_tsl_fk",
+        "label": "Sale",
+        "type": "integer",
+        "description": "Sale it was part of.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lym_trt_fk",
+        "label": "Return",
+        "type": "integer",
+        "description": "Return it was part of.",
+        "optional": true,
+        "derived": true
       }
     ]
   },

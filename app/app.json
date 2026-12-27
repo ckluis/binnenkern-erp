@@ -13673,6 +13673,46 @@
           ]
         }
       ]
+    },
+    "loyalty_programs": {
+      "active": [
+        {
+          "Field": "lyp_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "loyalty_cards": {
+      "in_use": [
+        {
+          "Field": "lyc_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "stopped": [
+        {
+          "Field": "lyc_status",
+          "Op": "eq",
+          "Values": [
+            "Stopped"
+          ]
+        }
+      ],
+      "with_points": [
+        {
+          "Field": "lyc_points",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -18939,6 +18979,88 @@
       "Fields": [
         "gfc_until",
         "gfc_balance"
+      ]
+    },
+    {
+      "Title": "Let a customer collect loyalty points",
+      "Terms": [
+        "join the loyalty scheme",
+        "give a customer a loyalty card",
+        "collect points"
+      ],
+      "Tool": "act_join_loyalty",
+      "Answer": "Open the customer and choose Join the loyalty scheme. The card gets a number that you can print, or type the number of a card you have. At the till, choose the customer or scan the card.",
+      "Link": "/loyalty_cards",
+      "Fields": [
+        "lyc_points",
+        "lyp_earn"
+      ]
+    },
+    {
+      "Title": "Give loyalty points by hand",
+      "Terms": [
+        "add points to a loyalty card",
+        "points are missing"
+      ],
+      "Tool": "act_give_points",
+      "Answer": "Open the loyalty card, choose Give points and say why.",
+      "Link": "/loyalty_cards",
+      "Fields": [
+        "lym_in",
+        "lym_note"
+      ]
+    },
+    {
+      "Title": "Replace a loyalty card",
+      "Terms": [
+        "loyalty card was lost",
+        "new number for a loyalty card"
+      ],
+      "Tool": "act_renumber_loyalty_card",
+      "Answer": "The old number stops working at once, and the points stay. Print the card again.",
+      "Link": "/loyalty_cards",
+      "Fields": [
+        "lyc_name"
+      ]
+    },
+    {
+      "Title": "Let loyalty points expire",
+      "Terms": [
+        "loyalty points expire",
+        "take points off a loyalty card"
+      ],
+      "Tool": "act_expire_points",
+      "Answer": "The scheme says after how many months without a purchase points expire. Scheduled work takes them off each day, and you can do it yourself.",
+      "Link": "/loyalty_cards?scope=with_points",
+      "Fields": [
+        "lyp_months",
+        "lyc_until"
+      ]
+    },
+    {
+      "Title": "A customer leaves the loyalty scheme",
+      "Terms": [
+        "stop a loyalty card",
+        "customer wants no loyalty card"
+      ],
+      "Tool": "act_stop_loyalty",
+      "Answer": "Open the loyalty card and stop it. Points that are left expire.",
+      "Link": "/loyalty_cards",
+      "Fields": [
+        "lyc_status"
+      ]
+    },
+    {
+      "Title": "A customer joins the loyalty scheme again",
+      "Terms": [
+        "start a loyalty card again",
+        "stopped loyalty card"
+      ],
+      "Tool": "act_start_loyalty",
+      "Answer": "Open the stopped card and start it again. Points that expired do not come back.",
+      "Link": "/loyalty_cards?scope=stopped",
+      "Fields": [
+        "lyc_status"
       ]
     },
     {
@@ -28274,7 +28396,13 @@
           "trt_status": "Posted",
           "trt_tsl_fk": "$tsl_id",
           "trt_acc_fk": "$tsl_acc_fk",
-          "trt_at": "$now"
+          "trt_at": "$now",
+          "trt_lyc_fk": "$tsl_lyc_fk",
+          "trt_point": "$tsl_point",
+          "trt_earned": "$tsl_points",
+          "trt_net_of": "$tsl_subtotal",
+          "trt_net_before": "$tsl_back_net",
+          "trt_points_before": "$tsl_points_back"
         },
         "Lines": [
           {
@@ -30625,6 +30753,92 @@
       "Set": {
         "gfc_status": "In use"
       }
+    },
+    "join_loyalty": {
+      "Label": "Join the loyalty scheme",
+      "Description": "Give this customer a loyalty card. Purchases earn points from then on.",
+      "Resource": "accounts",
+      "Inputs": [
+        "lyc_lyp_fk",
+        "lyc_name"
+      ],
+      "Optional": [
+        "lyc_name"
+      ],
+      "Choices": {
+        "lyc_lyp_fk": {
+          "Scope": "active",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "loyalty_cards",
+        "Values": {
+          "lyc_acc_fk": "$acc_id"
+        }
+      }
+    },
+    "give_points": {
+      "Label": "Give points",
+      "Description": "Add points by hand, for example to make up for a mistake.",
+      "Resource": "loyalty_cards",
+      "Scope": "in_use",
+      "Refusal": "This card is stopped.",
+      "Inputs": [
+        "lym_in",
+        "lym_note"
+      ],
+      "Creates": {
+        "Create": "loyalty_moves",
+        "Values": {
+          "lym_kind": "Given",
+          "lym_lyc_fk": "$lyc_id"
+        }
+      }
+    },
+    "renumber_loyalty_card": {
+      "Label": "New number",
+      "Description": "Give the customer a new card. The old number stops working at once, and the points stay.",
+      "Resource": "loyalty_cards",
+      "Scope": "in_use",
+      "Refusal": "This card is stopped.",
+      "Set": {
+        "lyc_name": "$code"
+      }
+    },
+    "expire_points": {
+      "Label": "Let the points expire",
+      "Description": "Take all points off the card. They cannot be used any more.",
+      "Resource": "loyalty_cards",
+      "Scope": "with_points",
+      "Refusal": "There are no points on this card.",
+      "Batch": true,
+      "Set": {
+        "lyc_last": "$today"
+      }
+    },
+    "stop_loyalty": {
+      "Label": "Stop",
+      "Description": "The customer leaves the scheme. Points that are left expire.",
+      "Resource": "loyalty_cards",
+      "Scope": "in_use",
+      "Refusal": "This card is stopped already.",
+      "Set": {
+        "lyc_status": "Stopped",
+        "lyc_live": 0
+      }
+    },
+    "start_loyalty": {
+      "Label": "Start again",
+      "Description": "The customer collects points again.",
+      "Resource": "loyalty_cards",
+      "Scope": "stopped",
+      "Refusal": "This card is in use.",
+      "Set": {
+        "lyc_status": "In use",
+        "lyc_live": 1,
+        "lyc_last": "$today"
+      }
     }
   },
   "Policies": {
@@ -31361,6 +31575,9 @@
         "plans",
         "gift_cards",
         "gift_moves",
+        "loyalty_programs",
+        "loyalty_cards",
+        "loyalty_moves",
         "sales_targets"
       ],
       "Actions": [
@@ -31487,7 +31704,8 @@
         "give_discount",
         "take_discount",
         "undo_discount",
-        "take_gift_card"
+        "take_gift_card",
+        "expire_points"
       ],
       "Reports": [
         "working_capital",
@@ -31584,6 +31802,7 @@
         "sales",
         "sale_returns",
         "gift_cards",
+        "loyalty_cards",
         "shifts",
         "cash_moves",
         "tills",
@@ -31970,7 +32189,10 @@
         "recurring_charges",
         "subscription_usage",
         "recurring_steps",
-        "plans"
+        "plans",
+        "loyalty_programs",
+        "loyalty_cards",
+        "loyalty_moves"
       ],
       "Actions": [
         "send_quote",
@@ -32017,6 +32239,7 @@
         "lose_member",
         "invite_lead",
         "invite_contact",
+        "join_loyalty",
         "move_quote",
         "follow_up_survey",
         "stop_surveys",
@@ -34178,7 +34401,9 @@
         "warehouses",
         "bins",
         "lots",
-        "email_templates"
+        "email_templates",
+        "loyalty_programs",
+        "loyalty_cards"
       ],
       "Near": {
         "shifts": {
@@ -34300,7 +34525,8 @@
         "add_cash",
         "drop_cash",
         "pay_out",
-        "close_shift"
+        "close_shift",
+        "join_loyalty"
       ],
       "Reports": [],
       "Pages": [
@@ -34365,7 +34591,10 @@
         "offline_sales",
         "till_devices",
         "gift_cards",
-        "gift_moves"
+        "gift_moves",
+        "loyalty_programs",
+        "loyalty_cards",
+        "loyalty_moves"
       ],
       "Hidden": {
         "products": [
@@ -34421,7 +34650,12 @@
         "block_gift_card",
         "unblock_gift_card",
         "renumber_gift_card",
-        "cash_gift_card"
+        "cash_gift_card",
+        "join_loyalty",
+        "give_points",
+        "renumber_loyalty_card",
+        "stop_loyalty",
+        "start_loyalty"
       ],
       "Reports": [
         "till_sales",
@@ -34435,6 +34669,8 @@
         "sales",
         "sale_returns",
         "gift_cards",
+        "loyalty_cards",
+        "loyalty_programs",
         "shifts",
         "offline_sales",
         "cash_moves",
@@ -34478,6 +34714,7 @@
         "transfers",
         "email_templates",
         "promotions",
+        "loyalty_programs",
         "coupons"
       ],
       "Edit": [
@@ -34491,6 +34728,7 @@
         "transfers",
         "email_templates",
         "promotions",
+        "loyalty_programs",
         "coupons"
       ],
       "Email": [
@@ -40229,6 +40467,38 @@
                   "jln_lac_fk": 1200,
                   "jln_credit": "$tsl_cost"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_debit": "$tsl_points_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_credit": "$tsl_points_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_debit": "$tsl_spare"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_credit": "$tsl_spare"
+                }
               }
             ]
           }
@@ -40274,6 +40544,39 @@
               "gft_out": "$tsp_spent",
               "gft_tsl_fk": "$tsl_id"
             }
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$tsl_used",
+            "Values": {
+              "lym_kind": "Used",
+              "lym_lyc_fk": "$tsl_lyc_fk",
+              "lym_date": "$tsl_date",
+              "lym_out": "$tsl_used",
+              "lym_tsl_fk": "$tsl_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$tsl_points",
+            "Values": {
+              "lym_kind": "Earned",
+              "lym_lyc_fk": "$tsl_lyc_fk",
+              "lym_date": "$tsl_date",
+              "lym_in": "$tsl_points",
+              "lym_tsl_fk": "$tsl_id"
+            }
+          }
+        },
+        {
+          "Of": "$tsl_lyc_fk",
+          "When": "in_use",
+          "Set": {
+            "lyc_last": "$tsl_date"
           }
         }
       ]
@@ -40374,6 +40677,38 @@
                   "jln_lac_fk": 5000,
                   "jln_credit": "$new.sale_returns.trt_cost"
                 }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_debit": "$new.sale_returns.trt_points_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_credit": "$new.sale_returns.trt_points_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_debit": "$new.sale_returns.trt_spare"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_credit": "$new.sale_returns.trt_spare"
+                }
               }
             ]
           }
@@ -40401,6 +40736,32 @@
               "gft_date": "$new.sale_returns.trt_date",
               "gft_in": "$new.sale_returns.trt_more",
               "gft_trt_fk": "$new.sale_returns"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$new.sale_returns.trt_given",
+            "Values": {
+              "lym_kind": "Given back",
+              "lym_lyc_fk": "$new.sale_returns.trt_lyc_fk",
+              "lym_date": "$new.sale_returns.trt_date",
+              "lym_in": "$new.sale_returns.trt_given",
+              "lym_trt_fk": "$new.sale_returns"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$new.sale_returns.trt_points",
+            "Values": {
+              "lym_kind": "Taken back",
+              "lym_lyc_fk": "$new.sale_returns.trt_lyc_fk",
+              "lym_date": "$new.sale_returns.trt_date",
+              "lym_out": "$new.sale_returns.trt_points",
+              "lym_trt_fk": "$new.sale_returns"
             }
           }
         }
@@ -43950,6 +44311,135 @@
           }
         }
       ]
+    },
+    "give_points_documents": {
+      "Resource": "loyalty_cards",
+      "On": "give_points",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.loyalty_moves.lym_date",
+              "jrn_name": "Loyalty points given",
+              "jrn_lyc_fk": "$lyc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_debit": "$new.loyalty_moves.lym_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_credit": "$new.loyalty_moves.lym_worth"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "expire_points_documents": {
+      "Resource": "loyalty_cards",
+      "On": "expire_points",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$lyc_worth",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "Loyalty points expired",
+              "jrn_lyc_fk": "$lyc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_debit": "$lyc_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_credit": "$lyc_worth"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$lyc_points",
+            "Values": {
+              "lym_kind": "Expired",
+              "lym_lyc_fk": "$lyc_id",
+              "lym_out": "$lyc_points"
+            }
+          }
+        }
+      ]
+    },
+    "stop_loyalty_documents": {
+      "Resource": "loyalty_cards",
+      "On": "stop_loyalty",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$lyc_worth",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "Loyalty points expired",
+              "jrn_lyc_fk": "$lyc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2360,
+                  "jln_debit": "$lyc_worth"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4600,
+                  "jln_credit": "$lyc_worth"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "loyalty_moves",
+            "If": "$lyc_points",
+            "Values": {
+              "lym_kind": "Expired",
+              "lym_lyc_fk": "$lyc_id",
+              "lym_out": "$lyc_points"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -46519,6 +47009,42 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_take_gift_card"
+    },
+    "join_loyalty": {
+      "question": "Give a customer a loyalty card",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_join_loyalty"
+    },
+    "give_points": {
+      "question": "Points are missing",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_give_points"
+    },
+    "renumber_loyalty_card": {
+      "question": "Loyalty card was lost",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_renumber_loyalty_card"
+    },
+    "expire_points": {
+      "question": "Loyalty points expire",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_expire_points"
+    },
+    "stop_loyalty": {
+      "question": "Stop a loyalty card",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_stop_loyalty"
+    },
+    "start_loyalty": {
+      "question": "Start a loyalty card again",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_start_loyalty"
     }
   },
   "Stewards": {
@@ -46859,7 +47385,8 @@
         "propose_reminder",
         "skip_reminder",
         "set_limit",
-        "place_account"
+        "place_account",
+        "join_loyalty"
       ],
       "Quick": [
         "acc_name",
@@ -52255,6 +52782,59 @@
         "gft_in",
         "gft_out"
       ]
+    },
+    "loyalty_programs": {
+      "Title": "lyp_name",
+      "List": [
+        "lyp_name",
+        "lyp_active",
+        "lyp_earn",
+        "lyp_point",
+        "lyp_least",
+        "lyp_months",
+        "lyp_cards"
+      ]
+    },
+    "loyalty_cards": {
+      "Title": "lyc_name",
+      "State": "lyc_status",
+      "Value": "lyc_points",
+      "Views": [
+        "in_use",
+        "with_points",
+        "stopped"
+      ],
+      "List": [
+        "lyc_date",
+        "lyc_name",
+        "lyc_acc_fk",
+        "lyc_lyp_fk",
+        "lyc_until",
+        "lyc_status",
+        "lyc_worth",
+        "lyc_points"
+      ],
+      "Totals": [
+        "lyc_points",
+        "lyc_worth"
+      ],
+      "Actions": [
+        "give_points",
+        "renumber_loyalty_card",
+        "stop_loyalty",
+        "start_loyalty",
+        "expire_points"
+      ]
+    },
+    "loyalty_moves": {
+      "Title": "lym_kind",
+      "List": [
+        "lym_date",
+        "lym_kind",
+        "lym_lyc_fk",
+        "lym_in",
+        "lym_out"
+      ]
     }
   },
   "Quality": {
@@ -54974,6 +55554,22 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "lyc_status": {
+      "Resource": "loyalty_cards",
+      "Allowed": {
+        "": [
+          "In use"
+        ],
+        "In use": [
+          "Stopped"
+        ],
+        "Stopped": [
+          "In use"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -55622,6 +56218,18 @@
         "lac_name": "Gift cards never used",
         "lac_type": "Income",
         "lac_direct": false
+      },
+      {
+        "lac_id": 2360,
+        "lac_name": "Loyalty points",
+        "lac_type": "Liability",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 4600,
+        "lac_name": "Loyalty points given",
+        "lac_type": "Income",
+        "lac_direct": false
       }
     ],
     "tax_codes": [
@@ -56150,6 +56758,13 @@
         "tnd_gift": true,
         "tnd_lac_fk": 2350,
         "tnd_position": 3
+      },
+      {
+        "tnd_id": 4,
+        "tnd_name": "Loyalty points",
+        "tnd_points": true,
+        "tnd_lac_fk": 2360,
+        "tnd_position": 4
       }
     ]
   },
@@ -56174,7 +56789,8 @@
         "tsl_date",
         "trt_date",
         "csh_date",
-        "gft_date"
+        "gft_date",
+        "lym_date"
       ],
       "Message": "The books are closed through {date}. Use a later date.",
       "Later": [
@@ -57143,6 +57759,12 @@
       "Component": "print-card",
       "Paper": "80mm",
       "Name": "gfc_name",
+      "Outside": true
+    },
+    "loyalty_cards": {
+      "Component": "print-loyalty",
+      "Paper": "80mm",
+      "Name": "lyc_name",
       "Outside": true
     }
   },
@@ -62615,6 +63237,18 @@
         ],
         "Result": "/surveys",
         "Within": 14
+      },
+      "expired_points": {
+        "Label": "Expired loyalty points",
+        "Description": "Takes the points off the cards of customers who did not buy anything for as long as their scheme says.",
+        "Resource": "loyalty_cards",
+        "Scope": "with_points",
+        "Do": "expire_points",
+        "Date": "lyc_until",
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/loyalty_cards"
       }
     }
   },
@@ -63043,6 +63677,11 @@
     {
       "Resource": "gift_cards",
       "Field": "gfc_name"
+    },
+    {
+      "Resource": "loyalty_cards",
+      "Field": "lyc_name",
+      "About": "lyc_acc_fk"
     },
     {
       "Resource": "assets",

@@ -38,6 +38,7 @@
 {{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues" "surveys")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
 {{else if and (eq $c.name "con_email" "con_phone") (eq (print $v) "[masked]")}}<td class="quiet">Only for sales</td>
 {{else if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
+{{else if and (eq $c.name "lyc_until") $v}}<td>{{fullDate $v}}</td>
 {{else if and (eq $c.name "gfc_until") $v}}<td {{if and (lt $v (today 0)) (gt $row.gfc_balance 0.0)}}class="doclate"{{end}}>{{fullDate $v}}</td>
 {{else if eq $c.name "lot_expiry"}}<td {{if $v}}{{if le $v (today 30)}}class="doclate"{{end}}{{else}}class="nil"{{end}}>{{if $v}}{{fullDate $v}}{{else}}–{{end}}</td>
 {{else if eq $c.name "prb_severity"}}<td>{{template "problem-weight" $v}}</td>
@@ -58,7 +59,7 @@
 {{else if and (eq $c.name $p.State) (ne $r "payments")}}<td>{{template "document-state" (dict "route" $r "row" $row)}}</td>
 {{else if eq $v nil}}<td {{if eq $c.kind "number"}}class="num nil"{{else}}class="nil"{{end}}>–</td>
 {{else if eq $c.kind "link"}}{{if eq $f.Ref "accounts"}}<td><i class="mark m{{$v}}">{{first (recordTitle "accounts" $v)}}</i>{{recordTitle "accounts" $v}}</td>
-{{else if eq $f.Ref "territories" "campaigns" "leads" "contacts" "promotions" "coupons" "price_lists" "product_groups" "families" "options" "customer_groups" "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "tills" "tenders" "shifts" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations" "employees" "departments" "leave_types" "expense_categories" "teams" "cycles" "milestones" "initiatives" "states" "openings" "applicants" "appraisals" "shift_types" "certificate_kinds" "courses"}}<td>{{cell $f $row}}</td>
+{{else if eq $f.Ref "loyalty_programs" "territories" "campaigns" "leads" "contacts" "promotions" "coupons" "price_lists" "product_groups" "families" "options" "customer_groups" "suppliers" "products" "users" "ledger" "opportunities" "banks" "tax_codes" "terms" "warehouses" "tills" "tenders" "shifts" "projects" "tasks" "equipment" "service_levels" "calendars" "boms" "workstations" "lots" "check_plans" "assets" "asset_categories" "locations" "employees" "departments" "leave_types" "expense_categories" "teams" "cycles" "milestones" "initiatives" "states" "openings" "applicants" "appraisals" "shift_types" "certificate_kinds" "courses"}}<td>{{cell $f $row}}</td>
 {{else if eq $f.Ref "work_shifts"}}<td>{{template "shift-words" $v}}</td>
 {{else}}<td class="docnum">{{with prefix $f.Ref}}{{.}}-{{end}}{{$v}}</td>{{end}}
 {{else if eq $c.kind "date"}}<td {{if and (eq $c.name $p.Due) (eq (index $row $p.State) "Open" "Planned" "Active" "On hold" "Released" "In progress") (lt $v (today 0))}}class="doclate"{{end}}>{{if eq $r "certificates"}}{{fullDate $v}}{{else}}{{date $v}}{{end}}</td>

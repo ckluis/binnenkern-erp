@@ -1,6 +1,6 @@
 {{$shift := .shift}}{{$sale := .sale}}{{$group := query "group"}}{{$ways := orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{$who := ""}}{{if $sale}}{{with $sale.tsl_acc_fk}}{{$who = .}}{{end}}{{end}}
 <form id="tillform" class="sell" action="/actions/sales{{if $sale}}/{{$sale.tsl_id}}{{end}}" method="post" data-calculate="sales" data-once data-sounds data-offline="till"
- data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-packs="packings" data-packed="tsn_pun_fk" data-packsize="tsn_size" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount" data-kind="tsn_goods" data-holds="tsp_has"
+ data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-packs="packings" data-packed="tsn_pun_fk" data-packsize="tsn_size" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount" data-kind="tsn_goods" data-holds="tsp_has" data-party="tsl_acc_fk" data-parties="accounts"
  {{if $sale}}data-record="{{$sale.tsl_id}}"{{else}}data-keep="till" data-create="yes"{{end}}>
 {{if $sale}}<input type="hidden" name="tsl_version" value="{{$sale.tsl_version}}">{{end}}<input type="hidden" name="tsl_til_fk" value="{{$shift.shf_til_fk}}">{{if not $sale}}<input type="hidden" name="tsl_key" value="">{{end}}
 <input type="checkbox" id="showticket" class="tillswitch" aria-label="Show the ticket">
@@ -13,7 +13,7 @@
  <p class="tillkeys" id="tillkeys"><kbd>Enter</kbd> pay <kbd>+</kbd><kbd>−</kbd> last line <kbd>3*code</kbd> several at once</p>
 </section>
 <section class="ticket" aria-label="Ticket">
- <div class="tickethead"><label class="customer">Customer{{template "reference" (reference "sales" (field "tsl_acc_fk") $who false "Passer-by")}}</label></div>
+ <div class="tickethead"><label class="customer">Customer{{template "reference" (reference "sales" (field "tsl_acc_fk") $who false "Passer-by")}}</label><p class="member"><output hidden data-show="tsl_member" data-value="{{if $sale}}{{plain $sale.tsl_member}}{{end}}"></output><span><b data-show="tsl_had">{{if $sale}}{{plain $sale.tsl_had}}{{end}}</b> points, worth <b data-show="tsl_had_worth" data-value="{{if $sale}}{{plain $sale.tsl_had_worth}}{{end}}">{{if $sale}}{{exact "tsl_had_worth" $sale.tsl_had_worth}}{{end}}</b></span><span>Earns <b data-show="tsl_points">{{if $sale}}{{plain $sale.tsl_points}}{{end}}</b></span></p></div>
  <div class="ticketlines"><table data-lines="sale_lines" data-start="0"><tbody>{{if $sale}}{{range $i, $l := lines "sale_lines" $sale.tsl_id}}{{template "till-line" (dict "i" $i "line" $l "percent" $sale.tsl_percent)}}{{end}}{{end}}</tbody><template>{{template "till-line" (dict "i" 0 "line" false "percent" 0.0)}}</template></table><input type="hidden" name="sale_lines" value="">
  <p class="nothing">Scan a product or touch one to start.</p></div>
  <div class="ticketfoot"><p class="refusal" data-problem role="status" hidden></p>
@@ -27,7 +27,7 @@
 <div class="tillphone"><label for="showticket" class="toticket"><span>Items <b data-units>0</b></span><strong data-mirror="tsl_amount"></strong><span class="go">Ticket</span></label><label for="showticket" class="toproducts">{{template "icon-left"}}Products</label></div>
 <dialog id="paybox" class="paybox" aria-label="Payment">
  <header><div><small>To pay</small><strong data-mirror="tsl_amount"></strong></div><button type="button" class="square" data-close aria-label="Back to the ticket">{{template "icon-close"}}</button></header>
- <div class="ways">{{range $i, $w := $ways}}<button type="button" class="outline" data-tender="{{tnd_id}}" data-title="{{tnd_name}}" {{if not $i}}data-first{{end}} {{if .tnd_gift}}data-asks="tsp_card"{{end}}>{{tnd_name}}</button>{{end}}</div>
+ <div class="ways">{{range $i, $w := $ways}}{{if and .tnd_points (not (rows "loyalty_programs"))}}{{continue}}{{end}}<button type="button" class="outline" data-tender="{{tnd_id}}" data-title="{{tnd_name}}" {{if not $i}}data-first{{end}} {{if .tnd_gift}}data-asks="tsp_card"{{else if .tnd_points}}data-points data-upto="tsl_had_worth"{{end}}>{{tnd_name}}</button>{{end}}</div>
  <table data-lines="sale_payments" data-start="0"><tbody></tbody><template>{{template "till-paid" .}}</template></table><input type="hidden" name="sale_payments" value="">
  {{range $ways}}{{if .tnd_drawer}}<div class="notes" data-notes="{{tnd_id}}" data-title="{{tnd_name}}" data-unit="{{print books}}" aria-label="Cash the customer hands over"></div>{{break}}{{end}}{{end}}
  <dl class="paysums"><div class="left"><dt>Still to pay</dt><dd data-due data-show="tsl_due"></dd></div><div class="change"><dt>Change due</dt><dd data-show="tsl_change"></dd></div></dl>
