@@ -40434,7 +40434,8 @@
         "type": "number",
         "description": "What the customer handed over.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "default": 0
       },
       {
         "name": "tsp_reference",
@@ -40479,7 +40480,7 @@
         "formula": "1 - tsp_gift * (1 - tsp_live)",
         "minimum": 1,
         "quiet": true,
-        "refusal": "Scan or type the number of the gift card. This one is not known, is blocked or is past its date."
+        "refusal": "Scan or type the number of a gift card that works. An unknown or blocked card cannot pay, and neither can one that is past its date."
       },
       {
         "name": "tsp_rest",
@@ -40995,7 +40996,7 @@
       },
       {
         "name": "gfc_name",
-        "label": "Number",
+        "label": "Card number",
         "type": "string",
         "description": "Whoever has this number can pay with the card. Treat it like cash.",
         "limit": 60,

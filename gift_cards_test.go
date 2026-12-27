@@ -53,13 +53,18 @@ func TestGiftCards(t *testing.T) {
 		t.Helper()
 		return a.do("POST", "/api/sales", `{"tsl_til_fk":2,"sale_lines":[{"tsn_prd_fk":3,"tsn_quantity":1}],"sale_payments":[`+payments+`]}`, want)
 	}
-	has(t, other(card("NOTHING", 10), 422), "Scan or type the number of the gift card")
-	has(t, other(`{"tsp_tnd_fk":3,"tsp_amount":10}`, 422), "Scan or type the number of the gift card")
+	has(t, other(card("NOTHING", 10), 422), "Scan or type the number of a gift card")
+	has(t, other(`{"tsp_tnd_fk":3,"tsp_amount":10}`, 422), "Scan or type the number of a gift card")
 	has(t, other(card(first, 51), 422), "less than that on this gift card")
 	other(card(first[:4]+" "+first[4:], 40)+`,`+card("gift 0001", 25)+`,{"tsp_tnd_fk":1,"tsp_amount":135}`, 200)
 	// The same card pays elsewhere before this sale is finished.
 	other(card(first, 20)+`,{"tsp_tnd_fk":1,"tsp_amount":180}`, 200)
 	pay(2, 2)
+	// Whoever knows a number can pay with it, so a cashier types it and never
+	// reads it back, not even by looking for it.
+	for path, status := range map[string]int{"/api/sales/2": 200, "/api/sales": 200, "/api/sale_payments": 200, "/api/sale_lines": 200, "/api/sale_payments?tsp_card=" + first: 200, "/sales/2": 200, "/print/sales/2": 200, "/print/sales/1": 200, "/search?q=" + first[:6]: 200} {
+		without(t, a.do("GET", path, "", status), first, "GIFT0001", `"tsp_card"`)
+	}
 	has(t, a.run("pay_sale", "sales", 3, `,"tsl_shf_fk":2`, 422), "less than that on this gift card")
 	a.amounts("/api/shifts/2", map[string]float64{"shf_sold": 200, "shf_cash": 135, "shf_other": 65})
 	if a.balance(2350) != -10 {
@@ -79,7 +84,7 @@ func TestGiftCards(t *testing.T) {
 	// A lost card is blocked, then gets a new number.
 	a.run("block_gift_card", "gift_cards", 1, `,"gfc_note":"Lost"`, 200)
 	a.token = "maya"
-	has(t, sell(`{"tsn_prd_fk":3,"tsn_quantity":1}`, card(first, 5), 422), "is blocked")
+	has(t, sell(`{"tsn_prd_fk":3,"tsn_quantity":1}`, card(first, 5), 422), "unknown or blocked")
 	a.token = "priya"
 	a.run("renumber_gift_card", "gift_cards", 1, "", 200)
 	second := a.one("/api/gift_cards/1")["gfc_name"].(string)

@@ -30552,8 +30552,8 @@
       "Label": "Block",
       "Description": "Nobody can pay with it until somebody unblocks it, for example because it was lost.",
       "Resource": "gift_cards",
-      "Scope": "in_use",
-      "Refusal": "This card is blocked already.",
+      "Scope": "working",
+      "Refusal": "This card is blocked already, or there is nothing left on it.",
       "Inputs": [
         "gfc_note"
       ],
@@ -34227,15 +34227,18 @@
         "sale_lines": [
           "tsn_average",
           "tsn_cost",
-          "tsn_lac_fk"
+          "tsn_lac_fk",
+          "tsn_card"
         ],
         "sale_payments": [
-          "tsp_lac_fk"
+          "tsp_lac_fk",
+          "tsp_card"
         ],
         "sale_returns": [
           "trt_cost",
           "trt_lac_fk",
-          "trt_lac_cash_fk"
+          "trt_lac_cash_fk",
+          "trt_card"
         ],
         "sale_return_lines": [
           "trl_average",
@@ -34276,6 +34279,17 @@
         ],
         "offline_sales": [
           "ofs_data"
+        ]
+      },
+      "Enters": {
+        "sale_lines": [
+          "tsn_card"
+        ],
+        "sale_payments": [
+          "tsp_card"
+        ],
+        "sale_returns": [
+          "trt_card"
         ]
       },
       "Actions": [
@@ -49845,6 +49859,7 @@
         "tsl_subtotal",
         "tsl_saved",
         "tsl_tax",
+        "tsl_gifts",
         "tsl_amount"
       ],
       "List": [
@@ -57123,6 +57138,12 @@
       "Component": "print-pay-statement",
       "Paper": "Letter",
       "Name": "pst_name"
+    },
+    "gift_cards": {
+      "Component": "print-card",
+      "Paper": "80mm",
+      "Name": "gfc_name",
+      "Outside": true
     }
   },
   "Statements": {

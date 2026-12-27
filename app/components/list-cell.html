@@ -38,6 +38,7 @@
 {{else if and (eq $f.Ref "users") $v (eq $r "opportunities" "accounts" "contacts" "tasks" "leads" "issues" "surveys")}}<td><span class="person"><i class="avatar a{{$v}}">{{initials (recordTitle "users" $v)}}</i>{{recordTitle "users" $v}}</span></td>
 {{else if and (eq $c.name "con_email" "con_phone") (eq (print $v) "[masked]")}}<td class="quiet">Only for sales</td>
 {{else if eq $c.name $p.Title}}<td><a class="rowtitle" href="/{{$r}}/{{$key}}">{{$v}}</a></td>
+{{else if and (eq $c.name "gfc_until") $v}}<td {{if and (lt $v (today 0)) (gt $row.gfc_balance 0.0)}}class="doclate"{{end}}>{{fullDate $v}}</td>
 {{else if eq $c.name "lot_expiry"}}<td {{if $v}}{{if le $v (today 30)}}class="doclate"{{end}}{{else}}class="nil"{{end}}>{{if $v}}{{fullDate $v}}{{else}}–{{end}}</td>
 {{else if eq $c.name "prb_severity"}}<td>{{template "problem-weight" $v}}</td>
 {{else if eq $c.name "ins_open"}}<td class="num">{{if eq $row.ins_status "Open"}}{{plain $v}} left{{else}}<span class="nil">–</span>{{end}}</td>
