@@ -80,6 +80,17 @@ func TestClosedMonths(t *testing.T) {
 			a.do("POST", "/api/sales?then=pay_sale", `{"tsl_til_fk":1,"tsl_acc_fk":1,"sale_lines":[{"tsn_prd_fk":13,"tsn_quantity":1}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":500}]}`, 200)
 			return a.perform("return_sale", "sales", "1", `,"trt_name":"Wrong size","trt_shf_fk":1,"trt_tnd_fk":1,"sale_return_lines":[{"trl_tsn_fk":1,"trl_quantity":1,"trl_shelf":1}]`, status)
 		},
+		"gft_date": func(a *suite, status int) string {
+			a.perform("open_till", "tills", "1", `,"shf_float":100`, 200)
+			// The second sale adds to the card of the first.
+			sale := `{"tsl_til_fk":1,"tsl_acc_fk":1,"sale_lines":[{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":50,"tsn_card":"gift-0001"}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":50}]}`
+			a.do("POST", "/api/sales?then=pay_sale", sale, 200)
+			return a.do("POST", "/api/sales?then=pay_sale", sale, status)
+		},
+		"lym_date": func(a *suite, status int) string {
+			a.perform("join_loyalty", "accounts", "6", `,"lyc_lyp_fk":1`, 200)
+			return a.perform("give_points", "loyalty_cards", "1", `,"lym_in":100,"lym_note":"Sorry"`, status)
+		},
 		"csh_date": func(a *suite, status int) string {
 			a.perform("open_till", "tills", "1", `,"shf_float":100`, 200)
 			return a.perform("add_cash", "shifts", "1", `,"csh_in":50,"csh_name":"Coins"`, status)

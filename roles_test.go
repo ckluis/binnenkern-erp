@@ -99,6 +99,8 @@ func TestRoleScreens(t *testing.T) {
 		pages[token] += " surveys satisfaction"
 	}
 	pages["board"] += " recurring_invoices subscriptions plans recurring_steps"
+	pages["finance"] += " gift_cards loyalty_cards"
+	pages["store"] += " gift_cards loyalty_cards loyalty_programs offline_sales"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	for token := range pages {
 		if token == "till" || token == "shop" {
@@ -134,6 +136,15 @@ func TestRoleScreens(t *testing.T) {
 	for token := range pages {
 		if token != "people" {
 			closed[token] += " salaries pay_components extra_rules doors checklists leave_types leave_rights departments job_offers shift_types"
+		}
+	}
+	for token := range pages {
+		switch token {
+		case "store":
+		case "finance":
+			closed[token] += " offline_sales loyalty_programs"
+		default:
+			closed[token] += " offline_sales loyalty_programs loyalty_cards gift_cards"
 		}
 	}
 	// Every role follows its own links, all roles at the same time.
