@@ -3427,6 +3427,29 @@
           "Values": [
             "None"
           ]
+        },
+        {
+          "Field": "prd_gift",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "gifts": [
+        {
+          "Field": "prd_counter",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_gift",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
         }
       ]
     },
@@ -13580,6 +13603,76 @@
           ]
         }
       ]
+    },
+    "gift_cards": {
+      "working": [
+        {
+          "Field": "gfc_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        },
+        {
+          "Field": "gfc_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "blocked": [
+        {
+          "Field": "gfc_status",
+          "Op": "eq",
+          "Values": [
+            "Blocked"
+          ]
+        }
+      ],
+      "used": [
+        {
+          "Field": "gfc_balance",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "filled": [
+        {
+          "Field": "gfc_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "expired": [
+        {
+          "Field": "gfc_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "gfc_until",
+          "Op": "lt",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "in_use": [
+        {
+          "Field": "gfc_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -18773,6 +18866,79 @@
       "Fields": [
         "ofs_why",
         "ofs_counted"
+      ]
+    },
+    {
+      "Title": "Block a gift card",
+      "Terms": [
+        "gift card was lost",
+        "gift card was stolen",
+        "stop a gift card"
+      ],
+      "Tool": "act_block_gift_card",
+      "Answer": "Open the card and block it. Nobody can pay with it until somebody unblocks it. When the customer can show the receipt, give the card a new number instead.",
+      "Link": "/gift_cards",
+      "Fields": [
+        "gfc_status",
+        "gfc_note"
+      ]
+    },
+    {
+      "Title": "Use a blocked gift card again",
+      "Terms": [
+        "unblock a gift card",
+        "lost gift card was found"
+      ],
+      "Tool": "act_unblock_gift_card",
+      "Answer": "Open the card and unblock it. What was left on it is there again.",
+      "Link": "/gift_cards?scope=blocked",
+      "Fields": [
+        "gfc_status",
+        "gfc_balance"
+      ]
+    },
+    {
+      "Title": "Give a gift card a new number",
+      "Terms": [
+        "replace a gift card",
+        "new number for a gift card",
+        "somebody copied a gift card"
+      ],
+      "Tool": "act_renumber_gift_card",
+      "Answer": "The old number stops working at once, and the amount stays. Print the card again for the customer.",
+      "Link": "/gift_cards",
+      "Fields": [
+        "gfc_name",
+        "gfc_balance"
+      ]
+    },
+    {
+      "Title": "Pay out a gift card in cash",
+      "Terms": [
+        "cash for a gift card",
+        "pay out what is left on a gift card"
+      ],
+      "Tool": "act_cash_gift_card",
+      "Answer": "Give the customer what is left on the card, from the drawer of a till that is open. The card is empty afterwards.",
+      "Link": "/gift_cards?scope=working",
+      "Fields": [
+        "gfc_balance",
+        "csh_out"
+      ]
+    },
+    {
+      "Title": "Gift cards that are past their date",
+      "Terms": [
+        "expired gift cards",
+        "gift card that nobody used",
+        "gift card as income"
+      ],
+      "Tool": "act_take_gift_card",
+      "Answer": "A sold gift card is a debt to the customer, not income. When a card is past its last day, take what is left as income. Check first whether the law lets a card expire where you sell it.",
+      "Link": "/gift_cards?scope=expired",
+      "Fields": [
+        "gfc_until",
+        "gfc_balance"
       ]
     },
     {
@@ -28089,6 +28255,7 @@
       "Inputs": [
         "trt_shf_fk",
         "trt_tnd_fk",
+        "trt_card",
         "trt_name"
       ],
       "Choices": {
@@ -28139,7 +28306,10 @@
             }
           }
         ]
-      }
+      },
+      "Optional": [
+        "trt_card"
+      ]
     },
     "add_cash": {
       "Label": "Add change money",
@@ -30377,6 +30547,84 @@
       "Set": {
         "ofs_status": "Set aside"
       }
+    },
+    "block_gift_card": {
+      "Label": "Block",
+      "Description": "Nobody can pay with it until somebody unblocks it, for example because it was lost.",
+      "Resource": "gift_cards",
+      "Scope": "in_use",
+      "Refusal": "This card is blocked already.",
+      "Inputs": [
+        "gfc_note"
+      ],
+      "Optional": [
+        "gfc_note"
+      ],
+      "Set": {
+        "gfc_status": "Blocked",
+        "gfc_live": 0
+      }
+    },
+    "unblock_gift_card": {
+      "Label": "Unblock",
+      "Description": "The card can be used again.",
+      "Resource": "gift_cards",
+      "Scope": "blocked",
+      "Refusal": "This card is not blocked.",
+      "Set": {
+        "gfc_status": "In use",
+        "gfc_live": 1
+      }
+    },
+    "renumber_gift_card": {
+      "Label": "New number",
+      "Description": "Give the card a new number. The old number stops working at once, and the amount stays.",
+      "Resource": "gift_cards",
+      "Scope": "filled",
+      "Refusal": "There is nothing left on this card.",
+      "Set": {
+        "gfc_name": "$code",
+        "gfc_status": "In use",
+        "gfc_live": 1
+      }
+    },
+    "cash_gift_card": {
+      "Label": "Pay out in cash",
+      "Description": "Give the customer what is left on the card, from the drawer.",
+      "Resource": "gift_cards",
+      "Scope": "working",
+      "Refusal": "This card is blocked, or there is nothing left on it.",
+      "Inputs": [
+        "csh_shf_fk"
+      ],
+      "Choices": {
+        "csh_shf_fk": {
+          "Scope": "open",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "cash_moves",
+        "Values": {
+          "csh_status": "Posted",
+          "csh_kind": "Paid out",
+          "csh_name": "Gift card paid out",
+          "csh_out": "$gfc_balance",
+          "csh_at": "$now",
+          "csh_lac_fk": 2350
+        }
+      }
+    },
+    "take_gift_card": {
+      "Label": "Take as income",
+      "Description": "The card is past its date. What is left on it becomes income.",
+      "Resource": "gift_cards",
+      "Scope": "expired",
+      "Refusal": "This card can still be used, or there is nothing left on it.",
+      "Batch": true,
+      "Set": {
+        "gfc_status": "In use"
+      }
     }
   },
   "Policies": {
@@ -31111,6 +31359,8 @@
         "subscription_usage",
         "recurring_steps",
         "plans",
+        "gift_cards",
+        "gift_moves",
         "sales_targets"
       ],
       "Actions": [
@@ -31236,7 +31486,8 @@
         "return_asset",
         "give_discount",
         "take_discount",
-        "undo_discount"
+        "undo_discount",
+        "take_gift_card"
       ],
       "Reports": [
         "working_capital",
@@ -31332,6 +31583,7 @@
         "till_report",
         "sales",
         "sale_returns",
+        "gift_cards",
         "shifts",
         "cash_moves",
         "tills",
@@ -33944,6 +34196,14 @@
         "till_devices": {
           "Field": "tdv_usr_fk",
           "Reach": "self"
+        },
+        "gift_cards": {
+          "Field": "gfc_usr_fk",
+          "Reach": "self"
+        },
+        "gift_moves": {
+          "Field": "gft_usr_fk",
+          "Reach": "self"
         }
       },
       "Hidden": {
@@ -33992,7 +34252,8 @@
           "til_lac_spend_fk"
         ],
         "cash_moves": [
-          "csh_lac_fk"
+          "csh_lac_fk",
+          "csh_lac_cash_fk"
         ],
         "accounts": [
           "acc_arr",
@@ -34088,7 +34349,9 @@
         "price_lists",
         "prices",
         "offline_sales",
-        "till_devices"
+        "till_devices",
+        "gift_cards",
+        "gift_moves"
       ],
       "Hidden": {
         "products": [
@@ -34119,7 +34382,8 @@
           "til_lac_spend_fk"
         ],
         "cash_moves": [
-          "csh_lac_fk"
+          "csh_lac_fk",
+          "csh_lac_cash_fk"
         ]
       },
       "Actions": [
@@ -34139,7 +34403,11 @@
         "return_transfer",
         "cancel_transfer",
         "fill_warehouse",
-        "set_place"
+        "set_place",
+        "block_gift_card",
+        "unblock_gift_card",
+        "renumber_gift_card",
+        "cash_gift_card"
       ],
       "Reports": [
         "till_sales",
@@ -34152,6 +34420,7 @@
         "till_report",
         "sales",
         "sale_returns",
+        "gift_cards",
         "shifts",
         "offline_sales",
         "cash_moves",
@@ -39903,6 +40172,14 @@
               },
               {
                 "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 2350,
+                  "jln_credit": "$tsl_gifts"
+                }
+              },
+              {
+                "Into": "posting_lines",
                 "Nonzero": "jln_net",
                 "Values": {
                   "jln_lac_fk": 2200,
@@ -39940,6 +40217,49 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_cards",
+            "Each": "sale_lines",
+            "If": "$tsn_new",
+            "Values": {
+              "gfc_name": "$tsn_card",
+              "gfc_date": "$tsl_date",
+              "gfc_months": "$tsn_prd_fk.prd_gift_months",
+              "gfc_first": "$tsn_new",
+              "gfc_acc_fk": "$tsl_acc_fk",
+              "gfc_tsl_fk": "$tsl_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "Each": "sale_lines",
+            "If": "$tsn_more",
+            "Values": {
+              "gft_kind": "Added",
+              "gft_gfc_fk": "$tsn_gfc_fk",
+              "gft_date": "$tsl_date",
+              "gft_in": "$tsn_more",
+              "gft_tsl_fk": "$tsl_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "Each": "sale_payments",
+            "If": "$tsp_spent",
+            "Values": {
+              "gft_kind": "Used",
+              "gft_gfc_fk": "$tsp_gfc_fk",
+              "gft_date": "$tsl_date",
+              "gft_out": "$tsp_spent",
+              "gft_tsl_fk": "$tsl_id"
+            }
           }
         }
       ]
@@ -40042,6 +40362,32 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_cards",
+            "If": "$new.sale_returns.trt_new",
+            "Values": {
+              "gfc_name": "$new.sale_returns.trt_card",
+              "gfc_date": "$new.sale_returns.trt_date",
+              "gfc_first": "$new.sale_returns.trt_new",
+              "gfc_acc_fk": "$tsl_acc_fk",
+              "gfc_trt_fk": "$new.sale_returns"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "If": "$new.sale_returns.trt_more",
+            "Values": {
+              "gft_kind": "Given back",
+              "gft_gfc_fk": "$new.sale_returns.trt_gfc_fk",
+              "gft_date": "$new.sale_returns.trt_date",
+              "gft_in": "$new.sale_returns.trt_more",
+              "gft_trt_fk": "$new.sale_returns"
+            }
           }
         }
       ]
@@ -43497,6 +43843,99 @@
           }
         }
       ]
+    },
+    "cash_gift_card_documents": {
+      "Resource": "gift_cards",
+      "On": "cash_gift_card",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "Values": {
+              "gft_kind": "Paid out",
+              "gft_gfc_fk": "$gfc_id",
+              "gft_date": "$new.cash_moves.csh_date",
+              "gft_out": "$new.cash_moves.csh_out",
+              "gft_csh_fk": "$new.cash_moves"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.cash_moves.csh_date",
+              "jrn_name": "$new.cash_moves.csh_name",
+              "jrn_shf_fk": "$new.cash_moves.csh_shf_fk",
+              "jrn_csh_fk": "$new.cash_moves"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2350,
+                  "jln_debit": "$new.cash_moves.csh_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.cash_moves.csh_lac_cash_fk",
+                  "jln_credit": "$new.cash_moves.csh_out"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "take_gift_card_documents": {
+      "Resource": "gift_cards",
+      "On": "take_gift_card",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "Gift card past its date",
+              "jrn_gfc_fk": "$gfc_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2350,
+                  "jln_debit": "$gfc_balance"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4300,
+                  "jln_credit": "$gfc_balance"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "Values": {
+              "gft_kind": "Taken as income",
+              "gft_gfc_fk": "$gfc_id",
+              "gft_out": "$gfc_balance"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -46036,6 +46475,36 @@
       "role": "store_manager",
       "expect": "available",
       "tool": "act_leave_offline_sale"
+    },
+    "block_gift_card": {
+      "question": "Gift card was lost",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_block_gift_card"
+    },
+    "unblock_gift_card": {
+      "question": "Unblock a gift card",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_unblock_gift_card"
+    },
+    "renumber_gift_card": {
+      "question": "Replace a gift card",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_renumber_gift_card"
+    },
+    "cash_gift_card": {
+      "question": "Cash for a gift card",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_cash_gift_card"
+    },
+    "take_gift_card": {
+      "question": "Expired gift cards",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_take_gift_card"
     }
   },
   "Stewards": {
@@ -51731,6 +52200,46 @@
         "book_offline_sale",
         "leave_offline_sale"
       ]
+    },
+    "gift_cards": {
+      "Title": "gfc_name",
+      "State": "gfc_status",
+      "Value": "gfc_balance",
+      "Views": [
+        "working",
+        "expired",
+        "blocked",
+        "used"
+      ],
+      "List": [
+        "gfc_date",
+        "gfc_name",
+        "gfc_acc_fk",
+        "gfc_until",
+        "gfc_status",
+        "gfc_first",
+        "gfc_balance"
+      ],
+      "Totals": [
+        "gfc_balance"
+      ],
+      "Actions": [
+        "renumber_gift_card",
+        "block_gift_card",
+        "unblock_gift_card",
+        "cash_gift_card",
+        "take_gift_card"
+      ]
+    },
+    "gift_moves": {
+      "Title": "gft_kind",
+      "List": [
+        "gft_date",
+        "gft_kind",
+        "gft_gfc_fk",
+        "gft_in",
+        "gft_out"
+      ]
     }
   },
   "Quality": {
@@ -54433,6 +54942,23 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "gfc_status": {
+      "Resource": "gift_cards",
+      "Allowed": {
+        "": [
+          "In use"
+        ],
+        "In use": [
+          "Blocked",
+          "In use"
+        ],
+        "Blocked": [
+          "In use"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -55069,6 +55595,18 @@
         "lac_name": "Discounts received for paying early",
         "lac_type": "Expense",
         "lac_direct": false
+      },
+      {
+        "lac_id": 2350,
+        "lac_name": "Gift cards",
+        "lac_type": "Liability",
+        "lac_direct": false
+      },
+      {
+        "lac_id": 4300,
+        "lac_name": "Gift cards never used",
+        "lac_type": "Income",
+        "lac_direct": false
       }
     ],
     "tax_codes": [
@@ -55590,6 +56128,13 @@
         "tnd_id": 2,
         "tnd_name": "Card",
         "tnd_position": 2
+      },
+      {
+        "tnd_id": 3,
+        "tnd_name": "Gift card",
+        "tnd_gift": true,
+        "tnd_lac_fk": 2350,
+        "tnd_position": 3
       }
     ]
   },
@@ -55613,7 +56158,8 @@
         "adu_date",
         "tsl_date",
         "trt_date",
-        "csh_date"
+        "csh_date",
+        "gft_date"
       ],
       "Message": "The books are closed through {date}. Use a later date.",
       "Later": [
@@ -62474,6 +63020,10 @@
       "About": "ast_asc_fk"
     },
     {
+      "Resource": "gift_cards",
+      "Field": "gfc_name"
+    },
+    {
       "Resource": "assets",
       "Field": "ast_serial"
     }
@@ -65321,6 +65871,7 @@
         "Keeps": [
           "tsn_price",
           "tsn_name",
+          "tsn_goods",
           "tsn_unit",
           "tsn_size",
           "tsn_most",

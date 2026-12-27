@@ -24,7 +24,7 @@ func (a *suite) one(path string) map[string]any {
 
 func (a *suite) run(name, route string, id int, more string, status int) string {
 	a.t.Helper()
-	prefix := map[string]string{"leads": "led", "opportunities": "opp", "accounts": "acc", "contacts": "con", "quotas": "qta", "campaigns": "cpg", "campaign_members": "cpm", "offline_sales": "ofs"}[route]
+	prefix := map[string]string{"leads": "led", "opportunities": "opp", "accounts": "acc", "contacts": "con", "quotas": "qta", "campaigns": "cpg", "campaign_members": "cpm", "offline_sales": "ofs", "gift_cards": "gfc", "sales": "tsl"}[route]
 	return a.do("POST", "/api/actions/"+name, fmt.Sprintf(`{"id":%d,"version":%s%s}`, id, a.version(route, id, prefix), more), status)
 }
 

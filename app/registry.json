@@ -2783,6 +2783,40 @@
         "once": true
       },
       {
+        "name": "prd_gift",
+        "label": "Gift card",
+        "type": "boolean",
+        "description": "The customer chooses what it is worth. Selling one is not income yet, and has no tax.",
+        "default": false
+      },
+      {
+        "name": "prd_gift_months",
+        "label": "Valid for months",
+        "type": "integer",
+        "description": "How long a gift card can be used. Empty is without an end.",
+        "minimum": 1,
+        "maximum": 240,
+        "optional": true
+      },
+      {
+        "name": "prd_goods",
+        "label": "Not a gift card",
+        "type": "number",
+        "description": "0 for a gift card and 1 for everything else.",
+        "formula": "1 - prd_gift",
+        "quiet": true
+      },
+      {
+        "name": "prd_gift_stock",
+        "label": "Not in stock",
+        "type": "number",
+        "description": "A gift card is not counted in stock.",
+        "formula": "1 - prd_gift * prd_stocked",
+        "minimum": 1,
+        "quiet": true,
+        "refusal": "A gift card is not kept in stock. Turn one of the two off."
+      },
+      {
         "name": "prd_outside",
         "type": "boolean",
         "label": "Customers can order it",
@@ -20296,6 +20330,13 @@
         "label": "Till return",
         "type": "integer",
         "description": "Return the entry records.",
+        "optional": true
+      },
+      {
+        "name": "jrn_gfc_fk",
+        "label": "Gift card",
+        "type": "integer",
+        "description": "Gift card whose rest became income.",
         "optional": true
       },
       {
@@ -38539,6 +38580,13 @@
         "default": false
       },
       {
+        "name": "tnd_gift",
+        "label": "Gift card",
+        "type": "boolean",
+        "description": "The customer pays with a gift card. The till asks for its number and takes the amount off it.",
+        "default": false
+      },
+      {
         "name": "tnd_offline",
         "label": "Works without a connection",
         "type": "boolean",
@@ -38857,6 +38905,15 @@
         "minimum": 0
       },
       {
+        "name": "shf_gifts",
+        "label": "Gift cards sold",
+        "type": "number",
+        "description": "Put on gift cards in this session.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(tsl_gifts, paid)"
+      },
+      {
         "name": "shf_discounts",
         "label": "Discounts",
         "type": "number",
@@ -39127,6 +39184,24 @@
         "description": "Ledger account on the other side."
       },
       {
+        "name": "csh_til_fk",
+        "label": "Till",
+        "type": "integer",
+        "description": "Till of the session.",
+        "from": "csh_shf_fk.shf_til_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "csh_lac_cash_fk",
+        "label": "Cash account",
+        "type": "integer",
+        "description": "Account of the drawer.",
+        "from": "csh_til_fk.til_lac_fk",
+        "default": 1030,
+        "derived": true
+      },
+      {
         "name": "csh_amount",
         "label": "Amount",
         "type": "number",
@@ -39313,11 +39388,20 @@
         "minimum": 0
       },
       {
+        "name": "tsl_gifts",
+        "label": "Gift cards",
+        "type": "number",
+        "description": "Put on gift cards. It becomes income when somebody buys something with them.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(tsn_worth)"
+      },
+      {
         "name": "tsl_amount",
         "label": "Total",
         "type": "number",
         "description": "What the customer pays.",
-        "formula": "tsl_subtotal + tsl_tax",
+        "formula": "tsl_subtotal + tsl_tax + tsl_gifts",
         "unit": "USD",
         "minimum": 0
       },
@@ -39789,6 +39873,79 @@
         "from": "tsn_prd_fk.prd_name"
       },
       {
+        "name": "tsn_goods",
+        "label": "Goods or work",
+        "type": "number",
+        "description": "0 for a gift card and 1 for everything else.",
+        "default": 1,
+        "quiet": true,
+        "derived": true,
+        "from": "tsn_prd_fk.prd_goods"
+      },
+      {
+        "name": "tsn_worth",
+        "label": "Put on the card",
+        "type": "number",
+        "description": "What a gift card is worth.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "tsn_card",
+        "label": "Card number",
+        "type": "string",
+        "description": "Number printed on a gift card. Empty makes a new number.",
+        "limit": 60,
+        "bare": true,
+        "optional": true
+      },
+      {
+        "name": "tsn_gfc_fk",
+        "label": "Gift card",
+        "type": "integer",
+        "description": "A card with this number that is in use already. The amount is added to it.",
+        "infer": {
+          "match": {
+            "gfc_name": "tsn_card"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsn_known",
+        "label": "Card in use",
+        "type": "number",
+        "description": "1 when the card is in use already.",
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsn_gfc_fk.gfc_live"
+      },
+      {
+        "name": "tsn_new",
+        "label": "On a new card",
+        "type": "number",
+        "description": "Worth of a card that starts with this sale.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "tsn_worth * (1 - tsn_known)"
+      },
+      {
+        "name": "tsn_more",
+        "label": "Added to a card",
+        "type": "number",
+        "description": "Added to a card that is in use already.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "tsn_worth * tsn_known"
+      },
+      {
         "name": "tsn_quantity",
         "label": "Quantity",
         "type": "number",
@@ -39994,16 +40151,55 @@
         "label": "Amount",
         "type": "number",
         "description": "Quantity at the price, less the discount.",
-        "formula": "tsn_quantity * tsn_price * (100 - tsn_percent) / 100",
+        "formula": "tsn_quantity * tsn_price * tsn_goods * (100 - tsn_percent) / 100",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "tsn_sum",
+        "label": "Together",
+        "type": "number",
+        "description": "The amount, or what a gift card is worth.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsn_amount + tsn_worth"
+      },
+      {
+        "name": "tsn_alone",
+        "label": "Fits the product",
+        "type": "number",
+        "description": "Keeps an amount of its own for gift cards.",
+        "formula": "tsn_goods * (0 - tsn_worth)",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "Only a gift card has an amount that the customer chooses."
+      },
+      {
+        "name": "tsn_single",
+        "label": "One by one",
+        "type": "number",
+        "description": "Every gift card has a number of its own.",
+        "formula": "(1 - tsn_goods) * (1 - tsn_quantity)",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "Sell gift cards one by one, so that each has its own number."
+      },
+      {
+        "name": "tsn_filled",
+        "label": "Has an amount",
+        "type": "number",
+        "description": "Asks for an amount on every gift card.",
+        "formula": "tsn_goods + tsn_worth * 100",
+        "minimum": 1,
+        "quiet": true,
+        "refusal": "Enter what the gift card is worth."
       },
       {
         "name": "tsn_saved",
         "label": "Discount",
         "type": "number",
         "description": "What the discount is worth.",
-        "formula": "tsn_quantity * tsn_price - tsn_amount",
+        "formula": "tsn_quantity * tsn_price * tsn_goods - tsn_amount",
         "unit": "USD",
         "minimum": 0
       },
@@ -40091,7 +40287,7 @@
         "type": "number",
         "description": "Units the customer kept.",
         "minimum": 0,
-        "formula": "tsn_quantity - tsn_back"
+        "formula": "tsn_quantity * tsn_goods - tsn_back"
       },
       {
         "name": "tsn_back_net",
@@ -40167,6 +40363,63 @@
         "from": "tsp_tnd_fk.tnd_drawer"
       },
       {
+        "name": "tsp_gift",
+        "label": "From a gift card",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "derived": true,
+        "from": "tsp_tnd_fk.tnd_gift"
+      },
+      {
+        "name": "tsp_card",
+        "label": "Card number",
+        "type": "string",
+        "description": "Number of the gift card. Scan or type it.",
+        "limit": 60,
+        "bare": true,
+        "optional": true
+      },
+      {
+        "name": "tsp_gfc_fk",
+        "label": "Gift card",
+        "type": "integer",
+        "description": "The card with this number.",
+        "infer": {
+          "match": {
+            "gfc_name": "tsp_card"
+          },
+          "until": {
+            "gfc_until": "$today"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "tsp_live",
+        "label": "Card works",
+        "type": "number",
+        "description": "1 when the card can be used.",
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "tsp_gfc_fk.gfc_live"
+      },
+      {
+        "name": "tsp_has",
+        "label": "On the card",
+        "type": "number",
+        "description": "What the card was worth when its number was entered.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "from": "tsp_gfc_fk.gfc_balance"
+      },
+      {
         "name": "tsp_lac_fk",
         "label": "Ledger account",
         "type": "integer",
@@ -40208,6 +40461,35 @@
         "formula": "tsp_amount - tsp_cash",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "tsp_spent",
+        "label": "Off the card",
+        "type": "number",
+        "description": "The amount, when it comes from a gift card.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsp_amount * tsp_gift"
+      },
+      {
+        "name": "tsp_works",
+        "label": "Card is right",
+        "type": "number",
+        "description": "Asks for a card that can be used.",
+        "formula": "1 - tsp_gift * (1 - tsp_live)",
+        "minimum": 1,
+        "quiet": true,
+        "refusal": "Scan or type the number of the gift card. This one is not known, is blocked or is past its date."
+      },
+      {
+        "name": "tsp_rest",
+        "label": "Left on the card",
+        "type": "number",
+        "description": "What stays on the gift card.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsp_has - tsp_spent * tsp_live",
+        "refusal": "There is less than that on this gift card."
       },
       {
         "name": "tsp_paid",
@@ -40335,6 +40617,49 @@
         "from": "trt_tnd_fk.tnd_drawer"
       },
       {
+        "name": "trt_gift",
+        "label": "On a gift card",
+        "type": "boolean",
+        "description": "Copied from the way to pay.",
+        "default": false,
+        "derived": true,
+        "from": "trt_tnd_fk.tnd_gift"
+      },
+      {
+        "name": "trt_card",
+        "label": "Card number",
+        "type": "string",
+        "description": "Gift card to put the money on. Empty makes a new one.",
+        "limit": 60,
+        "bare": true,
+        "optional": true
+      },
+      {
+        "name": "trt_gfc_fk",
+        "label": "Gift card",
+        "type": "integer",
+        "description": "A card with this number that is in use already.",
+        "infer": {
+          "match": {
+            "gfc_name": "trt_card"
+          },
+          "always": true,
+          "look": true
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "trt_known",
+        "label": "Card in use",
+        "type": "number",
+        "description": "1 when the card is in use already.",
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_gfc_fk.gfc_live"
+      },
+      {
         "name": "trt_lac_fk",
         "label": "Ledger account",
         "type": "integer",
@@ -40395,6 +40720,26 @@
         "formula": "trt_amount - trt_cash",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "trt_new",
+        "label": "On a new card",
+        "type": "number",
+        "description": "Worth of a card that starts with this return.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trt_other * trt_gift * (1 - trt_known)"
+      },
+      {
+        "name": "trt_more",
+        "label": "Added to a card",
+        "type": "number",
+        "description": "Added to a card that is in use already.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trt_other * trt_gift * trt_known"
       },
       {
         "name": "trt_cost",
@@ -40629,6 +40974,262 @@
         "formula": "trl_taken * trl_average",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "gift_cards",
+    "table": "gift_card_gfc",
+    "fields": [
+      {
+        "name": "gfc_id",
+        "label": "Gift card ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "gfc_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "gfc_name",
+        "label": "Number",
+        "type": "string",
+        "description": "Whoever has this number can pay with the card. Treat it like cash.",
+        "limit": 60,
+        "unique": true,
+        "bare": true,
+        "default": "$code"
+      },
+      {
+        "name": "gfc_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A blocked card cannot be used.",
+        "enum": [
+          "In use",
+          "Blocked"
+        ],
+        "default": "In use",
+        "derived": true
+      },
+      {
+        "name": "gfc_live",
+        "label": "Can be used",
+        "type": "number",
+        "description": "1 while the card is in use.",
+        "default": 1,
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_date",
+        "label": "Since",
+        "type": "date",
+        "description": "Day it was sold or given.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "gfc_months",
+        "label": "Valid for months",
+        "type": "integer",
+        "description": "Copied from the product. Empty is without an end.",
+        "minimum": 1,
+        "maximum": 240,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_until",
+        "label": "Valid until",
+        "type": "date",
+        "description": "Last day on which it can be used. Empty is without an end.",
+        "ends": {
+          "from": "gfc_date",
+          "months": "gfc_months"
+        },
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_first",
+        "label": "Worth at the start",
+        "type": "number",
+        "description": "What was put on it first.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "gfc_added",
+        "label": "Added later",
+        "type": "number",
+        "description": "What was added to it.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(gft_in)"
+      },
+      {
+        "name": "gfc_used",
+        "label": "Used",
+        "type": "number",
+        "description": "What was taken off it.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(gft_out)"
+      },
+      {
+        "name": "gfc_balance",
+        "label": "Left on it",
+        "type": "number",
+        "description": "What the card is worth now.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "gfc_first + gfc_added - gfc_used",
+        "refusal": "There is less than that on this gift card."
+      },
+      {
+        "name": "gfc_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who bought it, if known. Anybody can use it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_usr_fk",
+        "label": "Sold by",
+        "type": "integer",
+        "description": "Who was at the till.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "gfc_tsl_fk",
+        "label": "Sold with",
+        "type": "integer",
+        "description": "Sale the card started with.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_trt_fk",
+        "label": "Given for",
+        "type": "integer",
+        "description": "Return the card was given for.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gfc_note",
+        "label": "Note",
+        "type": "string",
+        "description": "Why it was blocked, for example.",
+        "limit": 400,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "gift_moves",
+    "table": "gift_move_gft",
+    "fields": [
+      {
+        "name": "gft_id",
+        "label": "Change of a gift card ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "gft_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "gft_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Why the amount changed.",
+        "enum": [
+          "Added",
+          "Used",
+          "Given back",
+          "Paid out",
+          "Taken as income"
+        ],
+        "derived": true
+      },
+      {
+        "name": "gft_gfc_fk",
+        "label": "Gift card",
+        "type": "integer",
+        "description": "Card it is about.",
+        "derived": true
+      },
+      {
+        "name": "gft_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the change.",
+        "default": "$today",
+        "derived": true
+      },
+      {
+        "name": "gft_usr_fk",
+        "label": "By",
+        "type": "integer",
+        "description": "Who did it.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "gft_in",
+        "label": "Put on",
+        "type": "number",
+        "description": "Added to the card.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "gft_out",
+        "label": "Taken off",
+        "type": "number",
+        "description": "Taken off the card.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "gft_tsl_fk",
+        "label": "Sale",
+        "type": "integer",
+        "description": "Sale it was part of.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gft_trt_fk",
+        "label": "Return",
+        "type": "integer",
+        "description": "Return it was part of.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "gft_csh_fk",
+        "label": "Cash movement",
+        "type": "integer",
+        "description": "Money from the drawer.",
+        "optional": true,
+        "derived": true
       }
     ]
   },

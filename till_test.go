@@ -7,15 +7,19 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
 
 // shop opens the workspace with a cashier, a second one, a store manager and
 // finance. Set BK_COMMERCE_DB to repeat the same steps on PostgreSQL.
-func shop(t *testing.T) *suite {
+func shop(t *testing.T, now ...func() time.Time) *suite {
 	t.Helper()
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if len(now) > 0 {
+		o.Now = now[0]
+	}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := prepared(t, o)
