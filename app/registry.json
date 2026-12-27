@@ -38681,6 +38681,15 @@
         "default": 10
       },
       {
+        "name": "til_back",
+        "label": "Returns without a receipt up to",
+        "type": "number",
+        "description": "A cashier can give so much store credit without a receipt. The store manager allows everything above it, and every other way to give money back.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0
+      },
+      {
         "name": "til_prl_fk",
         "label": "Price list",
         "type": "integer",
@@ -38941,9 +38950,18 @@
         "label": "Given back",
         "type": "number",
         "description": "Total of the returns, with tax.",
-        "formula": "sum(trt_amount)",
+        "formula": "sum(trt_amount, posted)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "shf_loose",
+        "label": "Of that without a receipt",
+        "type": "number",
+        "description": "What was given back without a receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(trt_amount, loose)"
       },
       {
         "name": "shf_cash",
@@ -38986,7 +39004,7 @@
         "label": "Cash given back",
         "type": "number",
         "description": "Returns paid from the drawer.",
-        "formula": "sum(trt_cash)",
+        "formula": "sum(trt_cash, posted)",
         "unit": "USD",
         "minimum": 0
       },
@@ -40773,17 +40791,30 @@
         "name": "trt_status",
         "label": "Status",
         "type": "string",
-        "description": "Final once saved.",
+        "description": "A return without a receipt can wait until the store manager allows it.",
         "enum": [
-          "Posted"
+          "Waiting",
+          "Allowed",
+          "Posted",
+          "Dropped"
         ],
-        "default": "Posted"
+        "default": "Waiting"
       },
       {
         "name": "trt_tsl_fk",
         "label": "Receipt",
         "type": "integer",
-        "description": "Sale the goods come from."
+        "description": "The receipt the goods came from. Empty without a receipt.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "trt_loose",
+        "label": "Without a receipt",
+        "type": "boolean",
+        "description": "The customer had no receipt.",
+        "default": true,
+        "derived": true
       },
       {
         "name": "trt_shf_fk",
@@ -40822,7 +40853,16 @@
         "label": "Cashier",
         "type": "integer",
         "description": "Who took it back.",
-        "default": "$me"
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "trt_usr_allowed_fk",
+        "label": "Allowed by",
+        "type": "integer",
+        "description": "Who allowed this return without a receipt.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "trt_acc_fk",
@@ -40832,18 +40872,38 @@
         "optional": true
       },
       {
+        "name": "trt_txc_fk",
+        "label": "Tax for this customer",
+        "type": "integer",
+        "description": "Takes the place of the tax of each product.",
+        "optional": true,
+        "derived": true,
+        "from": "trt_acc_fk.acc_txc_own_fk"
+      },
+      {
+        "name": "trt_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "Whose prices this sale uses.",
+        "from": "trt_acc_fk.acc_prl_own_fk, trt_acc_fk.acc_prl_group_fk, trt_til_fk.til_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "trt_date",
         "label": "Date",
         "type": "date",
         "description": "Day it came back.",
-        "default": "$today"
+        "default": "$today",
+        "derived": true
       },
       {
         "name": "trt_at",
         "label": "Time",
         "type": "string",
         "description": "UTC time.",
-        "optional": true
+        "optional": true,
+        "derived": true
       },
       {
         "name": "trt_tnd_fk",
@@ -41049,6 +41109,36 @@
         "minimum": 0
       },
       {
+        "name": "trt_most",
+        "label": "Without asking",
+        "type": "number",
+        "description": "How much store credit a cashier gives without a receipt.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trt_til_fk.til_back"
+      },
+      {
+        "name": "trt_ask",
+        "label": "Has to be allowed",
+        "type": "number",
+        "description": "1 when the store manager has to allow it.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trt_loose * max(1 - trt_gift, min(max(trt_amount - trt_most, 0) * 100, 1))"
+      },
+      {
+        "name": "trt_ready",
+        "label": "Can be given back",
+        "type": "number",
+        "description": "1 when the money can be given back.",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "is(trt_status, Allowed) + is(trt_status, Waiting) * (1 - trt_ask)"
+      },
+      {
         "name": "trt_new",
         "label": "On a new card",
         "type": "number",
@@ -41166,7 +41256,9 @@
         "name": "trl_tsn_fk",
         "label": "Sale line",
         "type": "integer",
-        "description": "Line of the receipt."
+        "description": "The line of the receipt. Empty without a receipt.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "trl_prd_fk",
@@ -41179,7 +41271,81 @@
         "label": "Description",
         "type": "string",
         "description": "Copied from the receipt.",
-        "limit": 160
+        "limit": 160,
+        "derived": true,
+        "from": "trl_prd_fk.prd_name"
+      },
+      {
+        "name": "trl_goods",
+        "label": "Goods or work",
+        "type": "number",
+        "description": "0 for a gift card and 1 for everything else.",
+        "default": 1,
+        "quiet": true,
+        "derived": true,
+        "from": "trl_prd_fk.prd_goods",
+        "minimum": 1,
+        "refusal": "A gift card has a page of its own, where what is on it is paid out."
+      },
+      {
+        "name": "trl_state",
+        "label": "Status",
+        "type": "string",
+        "description": "Follows the return.",
+        "enum": [
+          "Waiting",
+          "Allowed",
+          "Posted",
+          "Dropped"
+        ],
+        "follows": "trl_trt_fk.trt_status",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "trl_prl_fk",
+        "label": "Price list",
+        "type": "integer",
+        "description": "The price list of the document.",
+        "from": "trl_trt_fk.trt_prl_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "trl_pgr_fk",
+        "label": "Product group",
+        "type": "integer",
+        "description": "The group of the product, to find its price.",
+        "from": "trl_prd_fk.prd_pgr_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "trl_fam_fk",
+        "label": "Family",
+        "type": "integer",
+        "description": "The family of the product, to find its price.",
+        "optional": true,
+        "derived": true,
+        "from": "trl_prd_fk.prd_fam_fk"
+      },
+      {
+        "name": "trl_pun_fk",
+        "label": "Packing",
+        "type": "integer",
+        "description": "The packing on the receipt.",
+        "optional": true,
+        "derived": true,
+        "from": "trl_tsn_fk.tsn_pun_fk"
+      },
+      {
+        "name": "trl_day",
+        "label": "Price of",
+        "type": "date",
+        "description": "The day whose prices count.",
+        "from": "trl_trt_fk.trt_date",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "trl_quantity",
@@ -41206,7 +41372,7 @@
         "limit": 40,
         "optional": true,
         "derived": true,
-        "from": "trl_tsn_fk.tsn_unit"
+        "from": "trl_tsn_fk.tsn_unit, trl_prd_fk.prd_unit"
       },
       {
         "name": "trl_units",
@@ -41242,12 +41408,81 @@
         "optional": true
       },
       {
+        "name": "trl_prc_fk",
+        "label": "List price",
+        "type": "integer",
+        "description": "The price from the list that applies to this quantity and day.",
+        "infer": {
+          "match": {
+            "prc_prl_fk": "trl_prl_fk",
+            "prc_prd_fk": "trl_prd_fk",
+            "prc_pgr_fk": "trl_pgr_fk",
+            "prc_pun_fk": "trl_pun_fk",
+            "prc_fam_fk": "trl_fam_fk"
+          },
+          "wide": [
+            "prc_prd_fk",
+            "prc_pun_fk",
+            "prc_fam_fk",
+            "prc_pgr_fk"
+          ],
+          "upto": {
+            "prc_units": "trl_quantity * trl_size"
+          },
+          "latest": {
+            "prc_from": "trl_day"
+          },
+          "until": {
+            "prc_until": "trl_day"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "trl_prc_size",
+        "label": "Units in the price",
+        "type": "number",
+        "description": "How many units the listed price is for.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "quiet": true,
+        "from": "trl_prc_fk.prc_size"
+      },
+      {
         "name": "trl_price",
         "label": "Price",
         "type": "number",
         "description": "Copied from the receipt.",
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "from": "trl_prc_fk.prc_price * trl_size / trl_prc_size, trl_prd_fk.prd_price * trl_size"
+      },
+      {
+        "name": "trl_most",
+        "label": "Highest price",
+        "type": "number",
+        "description": "The price on the receipt, or the price of today without one.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "quiet": true,
+        "derived": true,
+        "from": "trl_prc_fk.prc_price * trl_size / trl_prc_size, trl_prd_fk.prd_price * trl_size"
+      },
+      {
+        "name": "trl_room",
+        "label": "Below the highest price",
+        "type": "number",
+        "description": "Not more than was paid can be given back.",
+        "unit": "USD",
+        "minimum": 0,
+        "quiet": true,
+        "formula": "trl_most - trl_price",
+        "refusal": "Without a receipt no more than the price of today is given back."
       },
       {
         "name": "trl_percent",
@@ -41256,14 +41491,18 @@
         "description": "Copied from the receipt.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "trl_prc_fk.prc_percent"
       },
       {
         "name": "trl_txc_fk",
         "label": "Tax",
         "type": "integer",
         "description": "Copied from the receipt.",
-        "default": 1
+        "default": 1,
+        "derived": true,
+        "from": "trl_trt_fk.trt_txc_fk, trl_prd_fk.prd_txc_sell_fk"
       },
       {
         "name": "trl_rate",
@@ -41272,14 +41511,18 @@
         "description": "Copied from the receipt.",
         "minimum": 0,
         "maximum": 100,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "trl_txc_fk.txc_rate"
       },
       {
         "name": "trl_lac_fk",
         "label": "Income account",
         "type": "integer",
         "description": "Copied from the receipt.",
-        "default": 4000
+        "default": 4000,
+        "derived": true,
+        "from": "trl_prd_fk.prd_lac_fk"
       },
       {
         "name": "trl_before",
@@ -41287,7 +41530,8 @@
         "type": "number",
         "description": "Units that came back earlier.",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "derived": true
       },
       {
         "name": "trl_net_before",
@@ -41296,7 +41540,8 @@
         "description": "What was given back earlier, before tax.",
         "default": 0,
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "derived": true
       },
       {
         "name": "trl_tax_before",
@@ -41305,7 +41550,8 @@
         "description": "Tax that was given back earlier.",
         "default": 0,
         "unit": "USD",
-        "minimum": 0
+        "minimum": 0,
+        "derived": true
       },
       {
         "name": "trl_amount",
@@ -41330,7 +41576,9 @@
         "label": "Kept in stock",
         "type": "boolean",
         "description": "Copied from the receipt.",
-        "default": false
+        "default": false,
+        "derived": true,
+        "from": "trl_prd_fk.prd_stocked"
       },
       {
         "name": "trl_average",
@@ -41338,7 +41586,9 @@
         "type": "number",
         "description": "What it cost when it was sold.",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "derived": true,
+        "from": "trl_prd_fk.prd_average"
       },
       {
         "name": "trl_taken",

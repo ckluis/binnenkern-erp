@@ -13713,6 +13713,86 @@
           ]
         }
       ]
+    },
+    "sale_returns": {
+      "waiting": [
+        {
+          "Field": "trt_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting",
+            "Allowed"
+          ]
+        }
+      ],
+      "asking": [
+        {
+          "Field": "trt_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "trt_ask",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "ready": [
+        {
+          "Field": "trt_ready",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        },
+        {
+          "Field": "trt_units",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "posted": [
+        {
+          "Field": "trt_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "loose": [
+        {
+          "Field": "trt_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        },
+        {
+          "Field": "trt_loose",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
+    "sale_return_lines": {
+      "posted": [
+        {
+          "Field": "trl_state",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -18877,6 +18957,46 @@
       ]
     },
     {
+      "Title": "Take something back without a receipt",
+      "Terms": [
+        "return without a receipt",
+        "the customer lost the receipt",
+        "store credit for a return"
+      ],
+      "Tool": "act_post_return",
+      "Answer": "At the till, choose Return without a receipt and scan what came back. Small amounts become store credit at once. The store manager allows the others first.",
+      "Link": "/till?back=1",
+      "Fields": [
+        "trt_ready"
+      ]
+    },
+    {
+      "Title": "Allow a return without a receipt",
+      "Terms": [
+        "approve a return at the till",
+        "a cashier asks to give money back"
+      ],
+      "Tool": "act_allow_return",
+      "Answer": "Open the return that waits, look at what came back and press Allow. The cashier then gives the money back.",
+      "Link": "/sale_returns?scope=asking",
+      "Fields": [
+        "trt_ask"
+      ]
+    },
+    {
+      "Title": "Refuse a return without a receipt",
+      "Terms": [
+        "refuse goods at the till",
+        "drop a return that waits"
+      ],
+      "Tool": "act_drop_return",
+      "Answer": "Open the return that waits and press Drop. Nothing is booked.",
+      "Link": "/sale_returns?scope=waiting",
+      "Fields": [
+        "trt_status"
+      ]
+    },
+    {
       "Title": "Sell while the connection is down",
       "Terms": [
         "sell without internet",
@@ -22573,7 +22693,8 @@
             "trt_til_fk",
             "trt_usr_fk",
             "trt_tnd_fk"
-          ]
+          ],
+          "Scope": "posted"
         },
         "over": {
           "Resource": "shifts",
@@ -28402,7 +28523,8 @@
           "trt_earned": "$tsl_points",
           "trt_net_of": "$tsl_subtotal",
           "trt_net_before": "$tsl_back_net",
-          "trt_points_before": "$tsl_points_back"
+          "trt_points_before": "$tsl_points_back",
+          "trt_loose": false
         },
         "Lines": [
           {
@@ -28430,7 +28552,8 @@
               "trl_net_before": "$tsn_back_net",
               "trl_tax_before": "$tsn_back_tax",
               "trl_stocked": "$tsn_stocked",
-              "trl_average": "$tsn_average"
+              "trl_average": "$tsn_average",
+              "trl_most": "$tsn_price"
             }
           }
         ]
@@ -30838,6 +30961,49 @@
         "lyc_status": "In use",
         "lyc_live": 1,
         "lyc_last": "$today"
+      }
+    },
+    "post_return": {
+      "Label": "Give it back",
+      "Description": "Give the money or the store credit back. This puts what can be sold again back into stock and posts the return.",
+      "Resource": "sale_returns",
+      "Scope": "ready",
+      "Refusal": "The store manager has to allow this return first.",
+      "Inputs": [
+        "trt_shf_fk"
+      ],
+      "Choices": {
+        "trt_shf_fk": {
+          "Scope": "open",
+          "First": true
+        }
+      },
+      "Set": {
+        "trt_status": "Posted",
+        "trt_date": "$today",
+        "trt_at": "$now",
+        "trt_usr_fk": "$me"
+      }
+    },
+    "allow_return": {
+      "Label": "Allow",
+      "Description": "Allow this return without a receipt. The cashier can then give the money back.",
+      "Resource": "sale_returns",
+      "Scope": "asking",
+      "Refusal": "This return needs no permission, or it is finished.",
+      "Set": {
+        "trt_status": "Allowed",
+        "trt_usr_allowed_fk": "$me"
+      }
+    },
+    "drop_return": {
+      "Label": "Drop",
+      "Description": "Do not take the goods back. Nothing was booked.",
+      "Resource": "sale_returns",
+      "Scope": "waiting",
+      "Refusal": "This return is finished.",
+      "Set": {
+        "trt_status": "Dropped"
       }
     }
   },
@@ -34522,6 +34688,8 @@
         "pay_sale",
         "drop_sale",
         "return_sale",
+        "post_return",
+        "drop_return",
         "add_cash",
         "drop_cash",
         "pay_out",
@@ -34547,7 +34715,8 @@
       ],
       "Create": [
         "sales",
-        "accounts"
+        "accounts",
+        "sale_returns"
       ],
       "Edit": [
         "sales"
@@ -34634,6 +34803,9 @@
         "pay_sale",
         "drop_sale",
         "return_sale",
+        "post_return",
+        "allow_return",
+        "drop_return",
         "book_offline_sale",
         "leave_offline_sale",
         "add_cash",
@@ -34715,6 +34887,7 @@
         "email_templates",
         "promotions",
         "loyalty_programs",
+        "sale_returns",
         "coupons"
       ],
       "Edit": [
@@ -44440,6 +44613,140 @@
           }
         }
       ]
+    },
+    "post_return_documents": {
+      "Resource": "sale_returns",
+      "On": "post_return",
+      "Steps": [
+        {
+          "Of": "sale_return_lines",
+          "Each": "sale_return_lines",
+          "Set": {
+            "trl_average": "$trl_prd_fk.prd_average"
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "sale_return_lines",
+            "If": "$trl_taken",
+            "Values": {
+              "mov_name": "$trt_til_fk.til_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$trl_prd_fk",
+              "mov_date": "$trt_date",
+              "mov_in": "$trl_taken",
+              "mov_added": "$trl_cost",
+              "mov_trt_fk": "$trt_id",
+              "mov_whs_fk": "$trt_whs_fk",
+              "mov_numbers": "$trl_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$trt_date",
+              "jrn_name": "$trt_til_fk.til_name",
+              "jrn_trt_fk": "$trt_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$trl_lac_fk",
+                  "jln_debit": "$trl_amount"
+                },
+                "Each": "sale_return_lines",
+                "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$trl_txc_fk",
+                  "jln_net": "-$trl_amount",
+                  "jln_debit": "$trl_tax"
+                },
+                "Each": "sale_return_lines",
+                "Merge": true,
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$trt_lac_cash_fk",
+                  "jln_credit": "$trt_cash"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$trt_lac_fk",
+                  "jln_credit": "$trt_other"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_debit": "$trt_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5000,
+                  "jln_credit": "$trt_cost"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_cards",
+            "If": "$trt_new",
+            "Values": {
+              "gfc_name": "$trt_card",
+              "gfc_date": "$trt_date",
+              "gfc_first": "$trt_new",
+              "gfc_acc_fk": "$trt_acc_fk",
+              "gfc_trt_fk": "$trt_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "gift_moves",
+            "If": "$trt_more",
+            "Values": {
+              "gft_kind": "Given back",
+              "gft_gfc_fk": "$trt_gfc_fk",
+              "gft_date": "$trt_date",
+              "gft_in": "$trt_more",
+              "gft_trt_fk": "$trt_id"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -47045,6 +47352,24 @@
       "role": "store_manager",
       "expect": "available",
       "tool": "act_start_loyalty"
+    },
+    "post_return": {
+      "question": "The customer lost the receipt",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_post_return"
+    },
+    "allow_return": {
+      "question": "A cashier asks to give money back",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_allow_return"
+    },
+    "drop_return": {
+      "question": "Drop a return that waits",
+      "role": "cashier",
+      "expect": "available",
+      "tool": "act_drop_return"
     }
   },
   "Stewards": {
@@ -50433,7 +50758,9 @@
       "List": [
         "trt_date",
         "trt_name",
+        "trt_status",
         "trt_tsl_fk",
+        "trt_loose",
         "trt_til_fk",
         "trt_tnd_fk",
         "trt_units",
@@ -54665,11 +54992,28 @@
       "Resource": "sale_returns",
       "Allowed": {
         "": [
+          "Waiting",
           "Posted"
+        ],
+        "Waiting": [
+          "Allowed",
+          "Posted",
+          "Dropped"
+        ],
+        "Allowed": [
+          "Posted",
+          "Dropped"
         ]
       },
-      "WorkflowOnly": true,
-      "ActionOnly": true
+      "Via": {
+        "Allowed": "allow_return",
+        "Posted": "post_return",
+        "Dropped": "drop_return"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Waiting"
+      ]
     },
     "rfq_status": {
       "Resource": "quote_requests",
@@ -59978,6 +60322,21 @@
         ]
       },
       {
+        "Name": "returns_waiting",
+        "Label": "Returns without a receipt to allow",
+        "Resource": "sale_returns",
+        "Scope": "asking",
+        "Actions": [
+          "allow_return",
+          "drop_return"
+        ],
+        "Detail": "trt_usr_fk trt_amount",
+        "Roles": [
+          "store_manager",
+          "admin"
+        ]
+      },
+      {
         "Name": "tax_to_file",
         "Label": "Tax returns to file",
         "Resource": "tax_returns",
@@ -64600,7 +64959,8 @@
             "kind": "trl_prd_fk.prd_pgr_fk",
             "person": "trl_trt_fk.trt_acc_fk.acc_usr_owner_fk",
             "family": "trl_prd_fk.prd_fam_fk"
-          }
+          },
+          "Scope": "posted"
         },
         {
           "Resource": "discount_lines",
