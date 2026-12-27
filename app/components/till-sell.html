@@ -1,8 +1,8 @@
 {{$shift := .shift}}{{$sale := .sale}}{{$group := query "group"}}{{$ways := orderBy (scope (rows "tenders") "tenders" "active") "tnd_position"}}{{$who := ""}}{{if $sale}}{{with $sale.tsl_acc_fk}}{{$who = .}}{{end}}{{end}}
-<form id="tillform" class="sell" action="/actions/sales{{if $sale}}/{{$sale.tsl_id}}{{end}}" method="post" data-calculate="sales" data-once data-sounds
+<form id="tillform" class="sell" action="/actions/sales{{if $sale}}/{{$sale.tsl_id}}{{end}}" method="post" data-calculate="sales" data-once data-sounds data-offline="till"
  data-entry="sale_lines" data-item="tsn_prd_fk" data-amount="tsn_quantity" data-from="products" data-numbered="tsn_numbers" data-mark="tsn_track" data-packs="packings" data-packed="tsn_pun_fk" data-packsize="tsn_size" data-opens="sales" data-payments="sale_payments" data-tender="tsp_tnd_fk" data-paid="tsp_amount"
  {{if $sale}}data-record="{{$sale.tsl_id}}"{{else}}data-keep="till" data-create="yes"{{end}}>
-{{if $sale}}<input type="hidden" name="tsl_version" value="{{$sale.tsl_version}}">{{end}}<input type="hidden" name="tsl_til_fk" value="{{$shift.shf_til_fk}}">
+{{if $sale}}<input type="hidden" name="tsl_version" value="{{$sale.tsl_version}}">{{end}}<input type="hidden" name="tsl_til_fk" value="{{$shift.shf_til_fk}}">{{if not $sale}}<input type="hidden" name="tsl_key" value="">{{end}}
 <input type="checkbox" id="showticket" class="tillswitch" aria-label="Show the ticket">
 <section class="wares" aria-label="Products">
  <div class="enter"><label class="input">{{template "icon-search"}}<input data-enter type="search" enterkeyhint="done" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Scan or type a product" aria-label="Scan or type a product" aria-describedby="tillkeys" value=""></label><button type="button" class="outline" data-scan="enter" aria-label="Scan with the camera">{{template "icon-scan"}}</button></div>
@@ -37,3 +37,5 @@
  <label>Name to find it by<input name="tsl_label" maxlength="60" autocomplete="off" placeholder="e.g. Red coat" value="{{if $sale}}{{coalesce $sale.tsl_label ""}}{{end}}"></label><p>It waits under Parked. Nothing is booked, and the goods are not set aside.</p><button class="primary big" data-next="/till">Park</button></dialog>
 </form>
 {{if $sale}}<dialog id="dropbox" class="paybox" aria-label="Drop the sale"><form action="/api/actions/drop_sale" method="post" data-next="/till"><input type="hidden" name="id" value="{{$sale.tsl_id}}"><input type="hidden" name="version" value="{{$sale.tsl_version}}"><header><div><strong>Drop this sale?</strong></div></header><p>Nothing was booked. You cannot open it again.</p><div class="boxfoot"><button type="button" class="outline" data-close>Keep it</button><button class="danger">Drop</button></div></form></dialog>{{end}}
+<template data-offline-item><button type="button" class="tile"><strong data-name></strong><span data-price></span></button></template>
+<dialog class="paybox offlinedone" data-offline-done aria-label="Sold"><header><div><small>Change due</small><strong data-show="tsl_change"></strong></div></header><p>Paid, <span data-show="tsl_amount"></span> in total. It is kept on this device and sent when the connection is back. You can print the receipt then.</p><button type="button" class="primary big" data-close autofocus>New sale</button></dialog>

@@ -3412,6 +3412,22 @@
             "true"
           ]
         }
+      ],
+      "offline": [
+        {
+          "Field": "prd_counter",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_track",
+          "Op": "eq",
+          "Values": [
+            "None"
+          ]
+        }
       ]
     },
     "credits": {
@@ -9383,6 +9399,22 @@
             "true"
           ]
         }
+      ],
+      "offline": [
+        {
+          "Field": "tnd_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "tnd_offline",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
       ]
     },
     "tills": {
@@ -13516,6 +13548,35 @@
           "Op": "eq",
           "Values": [
             "Posted"
+          ]
+        }
+      ]
+    },
+    "offline_sales": {
+      "waiting": [
+        {
+          "Field": "ofs_status",
+          "Op": "eq",
+          "Values": [
+            "Waiting"
+          ]
+        }
+      ],
+      "booked": [
+        {
+          "Field": "ofs_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "aside": [
+        {
+          "Field": "ofs_status",
+          "Op": "eq",
+          "Values": [
+            "Set aside"
           ]
         }
       ]
@@ -18680,6 +18741,38 @@
       "Link": "/sales",
       "Fields": [
         "tsn_left"
+      ]
+    },
+    {
+      "Title": "Sell while the connection is down",
+      "Terms": [
+        "sell without internet",
+        "the connection is down at the till",
+        "sell offline",
+        "no connection at the till",
+        "book an offline sale"
+      ],
+      "Tool": "act_book_offline_sale",
+      "Answer": "Go on selling on the same screen with cash, and with other ways to pay that are marked to work without a connection. The sales wait on that device and are sent when the connection is back. A sale the server is not sure about waits in Sales without a connection until a store manager books it.",
+      "Link": "/offline_sales?scope=waiting",
+      "Fields": [
+        "ofs_reason",
+        "tnd_offline"
+      ]
+    },
+    {
+      "Title": "Leave a sale without a connection out of the books",
+      "Terms": [
+        "set an offline sale aside",
+        "offline sale is in the books twice",
+        "reject an offline sale"
+      ],
+      "Tool": "act_leave_offline_sale",
+      "Answer": "Set it aside and say why. When its cash was part of the count of a closed session, that cash is booked as a difference.",
+      "Link": "/offline_sales?scope=waiting",
+      "Fields": [
+        "ofs_why",
+        "ofs_counted"
       ]
     },
     {
@@ -30255,6 +30348,35 @@
       "Set": {
         "svy_followed": "$today"
       }
+    },
+    "book_offline_sale": {
+      "Label": "Book it",
+      "Description": "Book the sale as it happened at the till, at what the customer paid. Look at the prices first when they did not come from the server.",
+      "Resource": "offline_sales",
+      "Scope": "waiting",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "ofs_date"
+      ],
+      "Optional": [
+        "ofs_date"
+      ],
+      "Set": {
+        "ofs_status": "Booked"
+      }
+    },
+    "leave_offline_sale": {
+      "Label": "Set aside",
+      "Description": "Leave it out of the books, for example because it is in there in another way. It stays in this list.",
+      "Resource": "offline_sales",
+      "Scope": "waiting",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "ofs_why"
+      ],
+      "Set": {
+        "ofs_status": "Set aside"
+      }
     }
   },
   "Policies": {
@@ -33814,6 +33936,14 @@
         "cash_moves": {
           "Field": "csh_usr_fk",
           "Reach": "self"
+        },
+        "offline_sales": {
+          "Field": "ofs_usr_fk",
+          "Reach": "self"
+        },
+        "till_devices": {
+          "Field": "tdv_usr_fk",
+          "Reach": "self"
         }
       },
       "Hidden": {
@@ -33882,6 +34012,9 @@
         "families": [
           "fam_cost",
           "fam_sup_fk"
+        ],
+        "offline_sales": [
+          "ofs_data"
         ]
       },
       "Actions": [
@@ -33953,7 +34086,9 @@
         "promotions",
         "coupons",
         "price_lists",
-        "prices"
+        "prices",
+        "offline_sales",
+        "till_devices"
       ],
       "Hidden": {
         "products": [
@@ -33992,6 +34127,8 @@
         "pay_sale",
         "drop_sale",
         "return_sale",
+        "book_offline_sale",
+        "leave_offline_sale",
         "add_cash",
         "drop_cash",
         "pay_out",
@@ -34016,6 +34153,7 @@
         "sales",
         "sale_returns",
         "shifts",
+        "offline_sales",
         "cash_moves",
         "tills",
         "tenders",
@@ -39732,7 +39870,15 @@
                 "Nonzero": "jln_debit",
                 "Values": {
                   "jln_lac_fk": "$tsl_til_fk.til_lac_fk",
-                  "jln_debit": "$tsl_kept"
+                  "jln_debit": "$tsl_counted"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$tsl_til_fk.til_lac_diff_fk",
+                  "jln_debit": "$tsl_missed"
                 }
               },
               {
@@ -43315,6 +43461,42 @@
           }
         }
       ]
+    },
+    "leave_offline_documents": {
+      "Resource": "offline_sales",
+      "On": "leave_offline_sale",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$ofs_counted",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$today",
+              "jrn_name": "$ofs_shf_fk.shf_name",
+              "jrn_ofs_fk": "$ofs_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ofs_til_fk.til_lac_fk",
+                  "jln_debit": "$ofs_counted"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ofs_til_fk.til_lac_diff_fk",
+                  "jln_credit": "$ofs_counted"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -45842,6 +46024,18 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_cancel_asset_count"
+    },
+    "book_offline_sale": {
+      "question": "Book an offline sale",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_book_offline_sale"
+    },
+    "leave_offline_sale": {
+      "question": "Set an offline sale aside",
+      "role": "store_manager",
+      "expect": "available",
+      "tool": "act_leave_offline_sale"
     }
   },
   "Stewards": {
@@ -51515,6 +51709,28 @@
         "lost_asset",
         "recount_asset"
       ]
+    },
+    "offline_sales": {
+      "Title": "ofs_name",
+      "State": "ofs_status",
+      "Value": "ofs_amount",
+      "Views": [
+        "waiting",
+        "booked",
+        "aside"
+      ],
+      "List": [
+        "ofs_at",
+        "ofs_name",
+        "ofs_usr_fk",
+        "ofs_status",
+        "ofs_reason",
+        "ofs_amount"
+      ],
+      "Actions": [
+        "book_offline_sale",
+        "leave_offline_sale"
+      ]
     }
   },
   "Quality": {
@@ -54198,6 +54414,25 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "ofs_status": {
+      "Resource": "offline_sales",
+      "Allowed": {
+        "": [
+          "Waiting",
+          "Booked"
+        ],
+        "Waiting": [
+          "Booked",
+          "Set aside"
+        ]
+      },
+      "Via": {
+        "Booked": "book_offline_sale",
+        "Set aside": "leave_offline_sale"
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -55348,7 +55583,8 @@
         "tnd_name": "Cash",
         "tnd_drawer": true,
         "tnd_lac_fk": 1030,
-        "tnd_position": 1
+        "tnd_position": 1,
+        "tnd_offline": true
       },
       {
         "tnd_id": 2,
@@ -59740,6 +59976,13 @@
         "Resource": "shifts",
         "Scope": "open",
         "Sum": "shf_sold"
+      },
+      {
+        "Label": "Sales that wait",
+        "Resource": "offline_sales",
+        "Scope": "waiting",
+        "Sum": "ofs_amount",
+        "Alert": true
       },
       {
         "Label": "Parked sales",
@@ -65033,6 +65276,97 @@
       },
       "Causes": {
         "rin_raised": "Price rise"
+      }
+    }
+  },
+  "Offline": {
+    "till": {
+      "Resource": "sales",
+      "Page": "till",
+      "Key": "tsl_key",
+      "Action": "pay_sale",
+      "Session": {
+        "Link": "tsl_shf_fk",
+        "Open": "open",
+        "Owner": "shf_usr_fk",
+        "Gives": {
+          "tsl_til_fk": "shf_til_fk"
+        }
+      },
+      "Lines": {
+        "Resource": "sale_lines",
+        "Item": "tsn_prd_fk",
+        "Quantity": "tsn_quantity",
+        "Scope": "offline",
+        "Unit": "tsn_pun_fk",
+        "Size": "tsn_size",
+        "Asks": [
+          "tsn_percent"
+        ],
+        "Keeps": [
+          "tsn_price",
+          "tsn_name",
+          "tsn_unit",
+          "tsn_size",
+          "tsn_most",
+          "tsn_offer",
+          "tsn_txc_fk",
+          "tsn_rate"
+        ],
+        "Group": "prd_pgr_fk"
+      },
+      "Payments": {
+        "Resource": "sale_payments",
+        "Way": "tsp_tnd_fk",
+        "Amount": "tsp_amount",
+        "Scope": "offline",
+        "Keeps": [
+          "tsp_name",
+          "tsp_drawer"
+        ],
+        "Cash": "tsp_drawer"
+      },
+      "Asks": [
+        "tsl_percent"
+      ],
+      "Keeps": [
+        "tsl_most"
+      ],
+      "Total": "tsl_amount",
+      "Days": 3,
+      "Kept": {
+        "Resource": "offline_sales",
+        "Key": "ofs_key",
+        "Status": "ofs_status",
+        "At": "ofs_at",
+        "Reason": "ofs_reason",
+        "Note": "ofs_note",
+        "Data": "ofs_data",
+        "Amount": "ofs_amount",
+        "Cash": "ofs_cash",
+        "Session": "ofs_shf_fk",
+        "Person": "ofs_usr_fk",
+        "Record": "ofs_tsl_fk",
+        "Waiting": "Waiting",
+        "Booked": "Booked",
+        "Aside": "Set aside",
+        "Book": "book_offline_sale",
+        "Day": "ofs_date",
+        "Late": "tsl_late",
+        "After": "ofs_late",
+        "Allow": {
+          "tsn_most": 100
+        }
+      },
+      "Devices": {
+        "Resource": "till_devices",
+        "Key": "tdv_key",
+        "Name": "tdv_name",
+        "Session": "tdv_shf_fk",
+        "Person": "tdv_usr_fk",
+        "Heard": "tdv_heard",
+        "Waiting": "tdv_waiting",
+        "Amount": "tdv_amount"
       }
     }
   }

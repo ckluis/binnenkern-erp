@@ -20285,6 +20285,13 @@
         "optional": true
       },
       {
+        "name": "jrn_ofs_fk",
+        "label": "Offline sale",
+        "type": "integer",
+        "description": "Sale without a connection that was set aside.",
+        "optional": true
+      },
+      {
         "name": "jrn_trt_fk",
         "label": "Till return",
         "type": "integer",
@@ -38532,6 +38539,13 @@
         "default": false
       },
       {
+        "name": "tnd_offline",
+        "label": "Works without a connection",
+        "type": "boolean",
+        "description": "The till may take this while there is no connection. Turn it on for a card machine that has a line of its own.",
+        "default": false
+      },
+      {
         "name": "tnd_lac_fk",
         "label": "Ledger account",
         "type": "integer",
@@ -38865,9 +38879,27 @@
         "label": "Cash from sales",
         "type": "number",
         "description": "Cash received, less change.",
-        "formula": "sum(tsl_kept, paid)",
+        "formula": "sum(tsl_counted, paid)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "shf_waiting",
+        "label": "Cash of sales that wait",
+        "type": "number",
+        "description": "Cash of sales without a connection that are not booked yet. It is in the drawer.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(ofs_counted)"
+      },
+      {
+        "name": "shf_missed",
+        "label": "Cash of late sales",
+        "type": "number",
+        "description": "Cash of sales that arrived after the session was closed.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(tsl_missed, paid)"
       },
       {
         "name": "shf_other",
@@ -38910,7 +38942,7 @@
         "label": "Should be in the drawer",
         "type": "number",
         "description": "The start, plus cash from sales and additions, less everything that left.",
-        "formula": "shf_float + shf_cash - shf_cash_back + shf_added - shf_taken",
+        "formula": "shf_float + shf_cash + shf_waiting - shf_cash_back + shf_added - shf_taken",
         "refusal": "There is not that much cash in the drawer.",
         "unit": "USD",
         "minimum": 0
@@ -39142,6 +39174,15 @@
         "optional": true
       },
       {
+        "name": "tsl_key",
+        "label": "Key from the till",
+        "type": "string",
+        "description": "The till recognizes the sale by it when the connection breaks.",
+        "limit": 60,
+        "optional": true,
+        "unique": true
+      },
+      {
         "name": "tsl_til_fk",
         "label": "Till",
         "type": "integer",
@@ -39345,6 +39386,24 @@
         "minimum": 0
       },
       {
+        "name": "tsl_counted",
+        "label": "Cash in the drawer",
+        "type": "number",
+        "description": "Cash that belongs to the count of the session.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsl_kept * (1 - tsl_late)"
+      },
+      {
+        "name": "tsl_missed",
+        "label": "Cash nobody expected",
+        "type": "number",
+        "description": "Cash of a sale that arrived after its session was closed. The difference of that session had it already.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "tsl_kept * tsl_late"
+      },
+      {
         "name": "tsl_done",
         "label": "Counts",
         "type": "integer",
@@ -39352,6 +39411,14 @@
         "minimum": 0,
         "maximum": 1,
         "default": 0,
+        "derived": true
+      },
+      {
+        "name": "tsl_late",
+        "label": "Arrived after closing",
+        "type": "boolean",
+        "description": "Sold without a connection, and sent after the session was closed. Nobody knew of its cash while counting.",
+        "default": false,
         "derived": true
       },
       {
@@ -39370,6 +39437,259 @@
         "formula": "sum(trt_amount)",
         "unit": "USD",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "offline_sales",
+    "table": "till_offline_ofs",
+    "fields": [
+      {
+        "name": "ofs_id",
+        "label": "Offline sale ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ofs_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ofs_key",
+        "label": "Key",
+        "type": "string",
+        "description": "What the till calls it. A sale counts once, however often it is sent.",
+        "limit": 60,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_name",
+        "label": "Sold at the till",
+        "type": "string",
+        "description": "Name of the session.",
+        "limit": 60,
+        "default": "Unknown session",
+        "from": "ofs_shf_fk.shf_name",
+        "derived": true
+      },
+      {
+        "name": "ofs_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Waiting sales are not in the books yet.",
+        "enum": [
+          "Waiting",
+          "Booked",
+          "Set aside"
+        ],
+        "derived": true
+      },
+      {
+        "name": "ofs_shf_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Till session in which it was sold.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_state",
+        "label": "State of the session",
+        "type": "string",
+        "description": "Whether the drawer was counted before somebody set this aside.",
+        "enum": [
+          "Open",
+          "Closed"
+        ],
+        "follows": "ofs_shf_fk.shf_status",
+        "while": "waiting",
+        "optional": true,
+        "derived": true,
+        "keep": true
+      },
+      {
+        "name": "ofs_til_fk",
+        "label": "Till",
+        "type": "integer",
+        "description": "Where it was sold.",
+        "from": "ofs_shf_fk.shf_til_fk",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_usr_fk",
+        "label": "Cashier",
+        "type": "integer",
+        "description": "Who sold it.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_at",
+        "label": "Sold at",
+        "type": "string",
+        "description": "UTC time of the sale at the till.",
+        "derived": true
+      },
+      {
+        "name": "ofs_late",
+        "label": "Arrived after closing",
+        "type": "boolean",
+        "description": "It was sent after the session was closed.",
+        "default": false,
+        "derived": true
+      },
+      {
+        "name": "ofs_amount",
+        "label": "Total",
+        "type": "number",
+        "description": "What the till asked for, with tax.",
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "ofs_cash",
+        "label": "Cash",
+        "type": "number",
+        "description": "What stayed in the drawer, less the change.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "derived": true
+      },
+      {
+        "name": "ofs_counted",
+        "label": "In the count",
+        "type": "number",
+        "description": "Cash that the count of the session includes until this is booked.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ofs_cash * (1 - ofs_late) * (is(ofs_status, Waiting) + is(ofs_status, Set aside) * is(ofs_state, Closed))"
+      },
+      {
+        "name": "ofs_reason",
+        "label": "Why it waits",
+        "type": "string",
+        "description": "What kept it from being booked by itself.",
+        "limit": 400,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_note",
+        "label": "What is different",
+        "type": "string",
+        "description": "Prices that are not the same any more, or an amount that differs.",
+        "limit": 1000,
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_date",
+        "label": "Book it on",
+        "type": "date",
+        "description": "Another day for the books, when those of the day of the sale are closed.",
+        "optional": true
+      },
+      {
+        "name": "ofs_why",
+        "label": "Why it was set aside",
+        "type": "string",
+        "description": "For who looks at it later.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "ofs_tsl_fk",
+        "label": "Sale",
+        "type": "integer",
+        "description": "The sale it became.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ofs_data",
+        "label": "What the till sent",
+        "type": "string",
+        "description": "The sale as the till sent it.",
+        "derived": true
+      }
+    ]
+  },
+  {
+    "route": "till_devices",
+    "table": "till_device_tdv",
+    "fields": [
+      {
+        "name": "tdv_id",
+        "label": "Device ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "tdv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "tdv_key",
+        "label": "Key",
+        "type": "string",
+        "description": "What the browser calls itself in one session.",
+        "limit": 80,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "tdv_name",
+        "label": "Device",
+        "type": "string",
+        "description": "Browser and system.",
+        "limit": 120,
+        "derived": true
+      },
+      {
+        "name": "tdv_shf_fk",
+        "label": "Session",
+        "type": "integer",
+        "description": "Till session for which it has prices.",
+        "derived": true
+      },
+      {
+        "name": "tdv_usr_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Who worked on it.",
+        "derived": true
+      },
+      {
+        "name": "tdv_heard",
+        "label": "Last heard",
+        "type": "string",
+        "description": "UTC time at which it was last connected.",
+        "derived": true
+      },
+      {
+        "name": "tdv_waiting",
+        "label": "Sales waiting on it",
+        "type": "integer",
+        "description": "How many it still had to send then.",
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "tdv_amount",
+        "label": "For",
+        "type": "number",
+        "description": "What those come to.",
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true
       }
     ]
   },
