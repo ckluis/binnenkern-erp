@@ -12309,7 +12309,7 @@
         "type": "number",
         "description": "Units that have not been credited by the supplier.",
         "minimum": 0,
-        "formula": "sum(rcl_left)"
+        "formula": "sum(rcl_here)"
       },
       {
         "name": "rcp_goods",
@@ -12714,6 +12714,24 @@
         "description": "Units that can still be sent back from stock.",
         "minimum": 0,
         "formula": "rcl_left * rcl_stocked"
+      },
+      {
+        "name": "rcl_assets",
+        "label": "In the asset register",
+        "type": "number",
+        "description": "Assets that came with this line and are still here.",
+        "minimum": 0,
+        "formula": "sum(ast_here)",
+        "quiet": true
+      },
+      {
+        "name": "rcl_here",
+        "label": "Left to return here",
+        "type": "number",
+        "description": "Units to return from the receipt. Assets go back from the asset register.",
+        "minimum": 0,
+        "formula": "rcl_left * (1 - min(1, rcl_assets))",
+        "quiet": true
       },
       {
         "name": "rcl_freight",
@@ -13205,7 +13223,25 @@
         "label": "Receipt",
         "type": "integer",
         "description": "The receipt these goods arrived with.",
-        "key": "receipt"
+        "key": "receipt",
+        "optional": true
+      },
+      {
+        "name": "ret_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Asset that went back.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "ret_dsp_fk",
+        "label": "Left the books",
+        "type": "integer",
+        "description": "Record of the asset leaving the books.",
+        "optional": true,
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "ret_pur_fk",
@@ -13536,6 +13572,16 @@
         "unit": "USD",
         "minimum": 0,
         "formula": "max(ret_cost - ret_value, 0)"
+      },
+      {
+        "name": "ret_landed",
+        "label": "Cost that comes back",
+        "type": "number",
+        "description": "What the credit takes off our costs.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(rtl_landed)",
+        "quiet": true
       }
     ]
   },
@@ -13622,7 +13668,51 @@
         "description": "The receipt line this return takes from.",
         "agrees": {
           "rtl_currency": "rcl_currency"
-        }
+        },
+        "optional": true
+      },
+      {
+        "name": "rtl_bll_fk",
+        "label": "Bill line",
+        "type": "integer",
+        "description": "Line of the bill, for something that came without a receipt.",
+        "optional": true,
+        "agrees": {
+          "rtl_currency": "bll_currency"
+        },
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "rtl_ast_fk",
+        "label": "Asset",
+        "type": "integer",
+        "description": "Asset that went back.",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "rtl_assets",
+        "label": "In the asset register",
+        "type": "number",
+        "description": "Assets that came with the line.",
+        "minimum": 0,
+        "default": 0,
+        "from": "rtl_rcl_fk.rcl_assets",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "rtl_apart",
+        "label": "Belongs in the register",
+        "type": "number",
+        "description": "More than 0 when an asset has to go back by itself.",
+        "minimum": 0,
+        "maximum": 0,
+        "formula": "rtl_assets * (1 - given(rtl_ast_fk))",
+        "quiet": true,
+        "refusal": "This is an asset. Open it in the asset register and choose Return."
       },
       {
         "name": "rtl_ins_fk",
@@ -15638,7 +15728,7 @@
         "label": "Discount when paid early",
         "type": "number",
         "description": "The part of the discount that belongs to this line, before tax.",
-        "formula": "max(bll_amount + bll_more - bll_returned, 0) * bll_early_share / 100",
+        "formula": "max(bll_amount + bll_more - bll_returned - bll_credited_net, 0) * bll_early_share / 100",
         "minimum": 0,
         "currencyField": "bll_currency",
         "quiet": true
@@ -15682,6 +15772,135 @@
         "quiet": true,
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "bll_credited",
+        "label": "Quantity credited",
+        "type": "number",
+        "description": "Quantity that the supplier credited.",
+        "minimum": 0,
+        "formula": "sum(rtl_quantity, posted)",
+        "quiet": true
+      },
+      {
+        "name": "bll_credited_net",
+        "label": "Credited",
+        "type": "number",
+        "description": "Amount before tax that the supplier credited.",
+        "minimum": 0,
+        "formula": "sum(rtl_amount, posted)",
+        "quiet": true,
+        "currencyField": "bll_currency"
+      },
+      {
+        "name": "bll_credited_tax",
+        "label": "Tax credited",
+        "type": "number",
+        "description": "Tax that the supplier credited.",
+        "minimum": 0,
+        "formula": "sum(rtl_tax, posted)",
+        "quiet": true,
+        "currencyField": "bll_currency",
+        "home": "bll_credited_tax_home"
+      },
+      {
+        "name": "bll_credited_home",
+        "label": "Credited in our currency",
+        "type": "number",
+        "description": "The same in the books.",
+        "minimum": 0,
+        "formula": "sum(rtl_home, posted)",
+        "quiet": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bll_credited_tax_home",
+        "label": "Tax credited in our currency",
+        "type": "number",
+        "description": "The same in the books.",
+        "minimum": 0,
+        "formula": "sum(rtl_tax_home, posted)",
+        "quiet": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bll_credited_due",
+        "label": "Declared tax credited",
+        "type": "number",
+        "description": "Tax you declare yourself that came off again.",
+        "minimum": 0,
+        "formula": "sum(rtl_declared, posted)",
+        "quiet": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bll_left",
+        "label": "Not credited",
+        "type": "number",
+        "description": "Quantity that the supplier did not credit.",
+        "minimum": 0,
+        "formula": "bll_quantity - bll_credited",
+        "quiet": true
+      },
+      {
+        "name": "bll_cut",
+        "label": "Discount on returns",
+        "type": "number",
+        "description": "Discount for paying early that came off returns.",
+        "minimum": 0,
+        "formula": "sum(rtl_cut, posted)",
+        "quiet": true,
+        "currencyField": "bll_currency"
+      },
+      {
+        "name": "bll_off",
+        "label": "Discount taken",
+        "type": "number",
+        "description": "Discount for paying early that is left on the line.",
+        "minimum": 0,
+        "formula": "sum(dsl_amount, posted) - bll_cut",
+        "quiet": true,
+        "currencyField": "bll_currency"
+      },
+      {
+        "name": "bll_off_tax",
+        "label": "Tax on the discount",
+        "type": "number",
+        "description": "Tax that came off with the discount.",
+        "minimum": 0,
+        "formula": "sum(dsl_tax, posted)",
+        "quiet": true,
+        "currencyField": "bll_currency"
+      },
+      {
+        "name": "bll_off_home",
+        "label": "Discount in our currency",
+        "type": "number",
+        "description": "The same in the books.",
+        "minimum": 0,
+        "formula": "sum(dsl_home, posted)",
+        "quiet": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bll_off_tax_home",
+        "label": "Tax on the discount in our currency",
+        "type": "number",
+        "description": "The same in the books.",
+        "minimum": 0,
+        "formula": "sum(dsl_tax_home, posted)",
+        "quiet": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bll_off_due",
+        "label": "Declared tax on the discount",
+        "type": "number",
+        "description": "Tax you declare yourself that came off with it.",
+        "minimum": 0,
+        "formula": "sum(dsl_declared, posted)",
+        "quiet": true,
+        "unit": "USD"
       }
     ]
   },
@@ -28597,6 +28816,7 @@
           "In use",
           "Sold",
           "Scrapped",
+          "Returned",
           "Removed"
         ],
         "default": "Draft"
@@ -28701,6 +28921,53 @@
         "description": "Bill it was bought with.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "ast_rcl_fk",
+        "label": "Line of the goods receipt",
+        "type": "integer",
+        "description": "Line that it came in with.",
+        "optional": true,
+        "infer": {
+          "match": {
+            "rcl_rcp_fk": "ast_rcp_fk",
+            "rcl_prd_fk": "ast_prd_fk"
+          },
+          "look": true
+        },
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "ast_bll_fk",
+        "label": "Line of the bill",
+        "type": "integer",
+        "description": "Line of the bill that it was entered with.",
+        "optional": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "ast_size",
+        "label": "Units in a pack",
+        "type": "number",
+        "description": "Units that one of the purchase line holds.",
+        "minimum": 0,
+        "default": 1,
+        "from": "ast_rcl_fk.rcl_size",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "ast_company",
+        "label": "Own company",
+        "type": "string",
+        "description": "Set when one of your own companies supplied it.",
+        "limit": 40,
+        "optional": true,
+        "from": "ast_sup_fk.sup_company",
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "ast_ast_fk",
@@ -29035,6 +29302,15 @@
         "formula": "is(ast_status, In use)"
       },
       {
+        "name": "ast_drafted",
+        "label": "Waits",
+        "type": "number",
+        "description": "1 while it is a draft.",
+        "minimum": 0,
+        "formula": "is(ast_status, Draft)",
+        "quiet": true
+      },
+      {
         "name": "ast_waiting",
         "label": "Bought, not in use yet",
         "type": "number",
@@ -29042,6 +29318,33 @@
         "formula": "ast_price * ast_documented * is(ast_status, Draft)",
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "ast_packs",
+        "label": "Quantity on the purchase",
+        "type": "number",
+        "description": "Quantity as it was bought.",
+        "minimum": 0,
+        "formula": "ratio(ast_quantity, ast_size)",
+        "quiet": true
+      },
+      {
+        "name": "ast_here",
+        "label": "Still here",
+        "type": "number",
+        "description": "1 while it is in the register.",
+        "minimum": 0,
+        "formula": "1 - is(ast_status, Removed) - is(ast_status, Returned)",
+        "quiet": true
+      },
+      {
+        "name": "ast_sendable",
+        "label": "Can go back",
+        "type": "number",
+        "description": "1 when the purchase it came with is known.",
+        "minimum": 0,
+        "formula": "min(1, given(ast_rcl_fk) + given(ast_bll_fk) * (1 - given(ast_company)))",
+        "quiet": true
       },
       {
         "name": "ast_faults",
@@ -29130,7 +29433,8 @@
           "Value change",
           "Split",
           "Sold",
-          "Scrapped"
+          "Scrapped",
+          "Returned"
         ],
         "default": "Bought"
       },
@@ -29289,6 +29593,7 @@
           "In use",
           "Sold",
           "Scrapped",
+          "Returned",
           "Removed"
         ],
         "optional": true,
@@ -29516,7 +29821,8 @@
         "type": "string",
         "description": "It stays as it is.",
         "enum": [
-          "Posted"
+          "Posted",
+          "Taken back"
         ],
         "default": "Posted"
       },
@@ -29533,7 +29839,8 @@
         "description": "Sold or scrapped.",
         "enum": [
           "Sold",
-          "Scrapped"
+          "Scrapped",
+          "Returned"
         ],
         "default": "Sold"
       },
@@ -29576,6 +29883,46 @@
         "optional": true
       },
       {
+        "name": "dsp_ret_fk",
+        "label": "Return",
+        "type": "integer",
+        "description": "Return to the supplier.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "dsp_usr_from_fk",
+        "label": "Was with",
+        "type": "integer",
+        "description": "Who had it before.",
+        "optional": true,
+        "ref": "users",
+        "key": "usr_from_fk",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "dsp_drafted",
+        "label": "Not used yet",
+        "type": "number",
+        "description": "1 when it was not put in use.",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "dsp_waiting",
+        "label": "Cost not in the register",
+        "type": "number",
+        "description": "What it cost, when it was not put in use yet.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "quiet": true
+      },
+      {
         "name": "dsp_cost",
         "label": "Cost",
         "type": "number",
@@ -29598,7 +29945,7 @@
         "label": "Value in the books",
         "type": "number",
         "description": "Cost less depreciation.",
-        "formula": "dsp_cost - dsp_worn",
+        "formula": "dsp_cost + dsp_waiting - dsp_worn",
         "unit": "USD",
         "minimum": 0
       },
@@ -29610,6 +29957,55 @@
         "formula": "dsp_price - dsp_value",
         "unit": "USD",
         "signed": true
+      },
+      {
+        "name": "dsp_short",
+        "label": "Less than it cost",
+        "type": "number",
+        "description": "Part of the cost that the supplier does not credit.",
+        "formula": "max(dsp_cost + dsp_waiting - dsp_price, 0) * given(dsp_ret_fk)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_over",
+        "label": "More than it cost",
+        "type": "number",
+        "description": "What the supplier credits on top of the cost.",
+        "formula": "max(dsp_price - dsp_cost - dsp_waiting, 0) * given(dsp_ret_fk)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_gain",
+        "label": "Gain",
+        "type": "number",
+        "description": "Result above zero.",
+        "formula": "max(dsp_result, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_loss",
+        "label": "Loss",
+        "type": "number",
+        "description": "Result below zero.",
+        "formula": "max(0 - dsp_result, 0)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "dsp_used",
+        "label": "Was in use",
+        "type": "number",
+        "description": "1 when it was in use.",
+        "minimum": 0,
+        "formula": "1 - dsp_drafted",
+        "quiet": true
       }
     ]
   },
@@ -29723,6 +30119,7 @@
           "In use",
           "Sold",
           "Scrapped",
+          "Returned",
           "Removed"
         ],
         "optional": true,

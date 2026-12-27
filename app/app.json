@@ -7246,7 +7246,8 @@
           "Op": "eq",
           "Values": [
             "Sold",
-            "Scrapped"
+            "Scrapped",
+            "Returned"
           ]
         }
       ],
@@ -7361,6 +7362,23 @@
             "Draft"
           ]
         }
+      ],
+      "returnable": [
+        {
+          "Field": "ast_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "In use"
+          ]
+        },
+        {
+          "Field": "ast_sendable",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
       ]
     },
     "asset_entries": {
@@ -7398,7 +7416,8 @@
           "Op": "eq",
           "Values": [
             "Sold",
-            "Scrapped"
+            "Scrapped",
+            "Returned"
           ]
         }
       ],
@@ -21910,7 +21929,7 @@
               "rtl_rcl_fk": "$rcl_id",
               "rtl_prd_fk": "$rcl_prd_fk",
               "rtl_name": "$rcl_name",
-              "rtl_quantity": "$rcl_left",
+              "rtl_quantity": "$rcl_here",
               "rtl_returned": "$rcl_returnable",
               "rtl_price": "$rcl_price",
               "rtl_rate": "$rcl_rate",
@@ -25311,7 +25330,10 @@
           "ast_before_quantity": "$ast_quantity",
           "ast_before_cost": "$ast_cost",
           "ast_before_worn": "$ast_depreciated",
-          "ast_before_rest": "$ast_rest"
+          "ast_before_rest": "$ast_rest",
+          "ast_rcl_fk": "$ast_rcl_fk",
+          "ast_bll_fk": "$ast_bll_fk",
+          "ast_size": "$ast_size"
         }
       }
     },
@@ -25359,6 +25381,105 @@
         }
       },
       "Batch": true
+    },
+    "return_asset": {
+      "Label": "Return",
+      "Description": "Send it back to the supplier for the price you paid. The credit lowers the bill or becomes a refund to receive, and the asset leaves the books.",
+      "Resource": "assets",
+      "Scope": "returnable",
+      "Inputs": [
+        "ret_date",
+        "ret_reason"
+      ],
+      "Refusals": {
+        "ast_sendable": "The purchase of this asset is not known here, so there is no bill to lower. Sell it or scrap it instead."
+      },
+      "Creates": {
+        "Create": "returns",
+        "Values": {
+          "ret_name": "$ast_name",
+          "ret_status": "Posted",
+          "ret_rcp_fk": "$ast_rcp_fk",
+          "ret_bil_fk": "$ast_bil_fk",
+          "ret_ast_fk": "$ast_id",
+          "ret_sup_fk": "$ast_bil_fk.bil_sup_fk",
+          "ret_open": "$ast_bil_fk.bil_balance",
+          "ret_open_home": "$ast_bil_fk.bil_balance_home"
+        },
+        "Lines": [
+          {
+            "Into": "return_lines",
+            "Each": "receipt_lines",
+            "Match": {
+              "rcl_id": "$ast_rcl_fk"
+            },
+            "Nonzero": "rtl_quantity",
+            "Values": {
+              "rtl_rcl_fk": "$rcl_id",
+              "rtl_prd_fk": "$rcl_prd_fk",
+              "rtl_name": "$rcl_name",
+              "rtl_quantity": "$ast_packs",
+              "rtl_returned": 0,
+              "rtl_price": "$rcl_price",
+              "rtl_rate": "$rcl_rate",
+              "rtl_reclaim": "$rcl_reclaim",
+              "rtl_lac_buy_fk": "$rcl_pul_fk.pul_lac_fk",
+              "rtl_stocked": false,
+              "rtl_before": "$rcl_credited",
+              "rtl_net_before": "$rcl_credited_net",
+              "rtl_tax_before": "$rcl_credited_tax",
+              "rtl_txc_fk": "$rcl_txc_fk",
+              "rtl_home_before": "$rcl_credited_home",
+              "rtl_tax_home_before": "$rcl_credited_tax_home",
+              "rtl_discount": "$rcl_discount",
+              "rtl_due_before": "$rcl_credited_due",
+              "rtl_off": "$rcl_off",
+              "rtl_off_left": "$rcl_left",
+              "rtl_cut_before": "$rcl_cut",
+              "rtl_off_tax": "$rcl_off_tax",
+              "rtl_off_home": "$rcl_off_home",
+              "rtl_off_tax_home": "$rcl_off_tax_home",
+              "rtl_off_due": "$rcl_off_due",
+              "rtl_ast_fk": "$ast_id"
+            }
+          },
+          {
+            "Into": "return_lines",
+            "Each": "bill_lines",
+            "Match": {
+              "bll_id": "$ast_bll_fk"
+            },
+            "Nonzero": "rtl_quantity",
+            "Values": {
+              "rtl_bll_fk": "$bll_id",
+              "rtl_ast_fk": "$ast_id",
+              "rtl_name": "$bll_name",
+              "rtl_quantity": "$ast_quantity",
+              "rtl_returned": 0,
+              "rtl_price": "$bll_price",
+              "rtl_rate": "$bll_rate",
+              "rtl_reclaim": "$bll_reclaim",
+              "rtl_lac_buy_fk": "$bll_lac_fk",
+              "rtl_stocked": false,
+              "rtl_before": "$bll_credited",
+              "rtl_net_before": "$bll_credited_net",
+              "rtl_tax_before": "$bll_credited_tax",
+              "rtl_txc_fk": "$bll_txc_fk",
+              "rtl_home_before": "$bll_credited_home",
+              "rtl_tax_home_before": "$bll_credited_tax_home",
+              "rtl_discount": "$bll_discount",
+              "rtl_due_before": "$bll_credited_due",
+              "rtl_off": "$bll_off",
+              "rtl_off_left": "$bll_left",
+              "rtl_cut_before": "$bll_cut",
+              "rtl_off_tax": "$bll_off_tax",
+              "rtl_off_home": "$bll_off_home",
+              "rtl_off_tax_home": "$bll_off_tax_home",
+              "rtl_off_due": "$bll_off_due"
+            }
+          }
+        ]
+      }
     },
     "remove_asset": {
       "Label": "Remove draft",
@@ -29037,6 +29158,7 @@
         "count_stock",
         "return_receipt",
         "undo_return",
+        "return_asset",
         "reserve_order",
         "unreserve_order",
         "move_order",
@@ -29472,6 +29594,7 @@
         "leave_charge",
         "subscribe",
         "undo_return",
+        "return_asset",
         "give_discount",
         "take_discount",
         "undo_discount"
@@ -29760,6 +29883,7 @@
         "close_purchase",
         "return_receipt",
         "undo_return",
+        "return_asset",
         "order_stock",
         "set_reorder",
         "buy_warehouse",
@@ -32758,7 +32882,8 @@
               "ast_sup_fk": "$pur_sup_fk",
               "ast_prd_fk": "$rcl_prd_fk",
               "ast_rcp_fk": "$new.receipts",
-              "ast_bil_fk": "$new.bills"
+              "ast_bil_fk": "$new.bills",
+              "ast_rcl_fk": "$rcl_id"
             }
           }
         },
@@ -34374,7 +34499,8 @@
               "ast_start": "$bil_date",
               "ast_price": "$bll_landed",
               "ast_sup_fk": "$bil_sup_fk",
-              "ast_bil_fk": "$bil_id"
+              "ast_bil_fk": "$bil_id",
+              "ast_bll_fk": "$bll_id"
             }
           }
         }
@@ -39206,7 +39332,8 @@
               "ast_sup_fk": "$rcp_sup_fk",
               "ast_prd_fk": "$rcl_prd_fk",
               "ast_rcp_fk": "$rcp_id",
-              "ast_bil_fk": "$new.bills"
+              "ast_bil_fk": "$new.bills",
+              "ast_rcl_fk": "$rcl_id"
             }
           }
         },
@@ -40240,6 +40367,104 @@
           "Set": {
             "bil_status": "Open"
           }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$ret_dsp_fk.dsp_cost",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ret_ast_fk",
+              "ase_kind": "Returned",
+              "ase_date": "$latest(ret_date)",
+              "ase_cost": "$ret_dsp_fk.dsp_cost",
+              "ase_worn": "$ret_dsp_fk.dsp_worn"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$latest(ret_date)",
+              "jrn_name": "$ret_name",
+              "jrn_ast_fk": "$ret_ast_fk",
+              "jrn_ret_fk": "$ret_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ret_ast_fk.ast_lac_worn_fk",
+                  "jln_credit": "$ret_dsp_fk.dsp_worn"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4800,
+                  "jln_credit": "$ret_dsp_fk.dsp_loss"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4800,
+                  "jln_debit": "$ret_dsp_fk.dsp_gain"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ret_ast_fk.ast_lac_fk",
+                  "jln_debit": "$ret_dsp_fk.dsp_short"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ret_ast_fk.ast_lac_fk",
+                  "jln_credit": "$ret_dsp_fk.dsp_over"
+                }
+              }
+            ],
+            "Filled": true,
+            "If": "$ret_dsp_fk"
+          }
+        },
+        {
+          "Of": "$ret_ast_fk",
+          "If": "$ret_dsp_fk.dsp_drafted",
+          "Set": {
+            "ast_status": "Draft"
+          }
+        },
+        {
+          "Of": "$ret_ast_fk",
+          "If": "$ret_dsp_fk.dsp_used",
+          "Set": {
+            "ast_status": "In use"
+          }
+        },
+        {
+          "Of": "$ret_ast_fk",
+          "If": "$ret_dsp_fk",
+          "Set": {
+            "ast_usr_fk": "$ret_dsp_fk.dsp_usr_from_fk"
+          }
+        },
+        {
+          "Of": "$ret_dsp_fk",
+          "If": "$ret_dsp_fk",
+          "Set": {
+            "dsp_status": "Taken back"
+          }
         }
       ]
     },
@@ -40837,6 +41062,266 @@
             ],
             "Filled": true,
             "Nothing": "No paid payslip counts in this time."
+          }
+        }
+      ]
+    },
+    "return_asset_documents": {
+      "Resource": "assets",
+      "On": "return_asset",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "asset_parts",
+            "Through": "$new.returns.ret_date"
+          },
+          "When": "in_use"
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Depreciation",
+              "ase_date": "$new.returns.ret_date",
+              "ase_worn": "$new.asset_parts.asp_amount",
+              "ase_asp_fk": "$new.asset_parts"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.asset_parts.asp_amount",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.returns.ret_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_debit": "$new.asset_parts.asp_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_credit": "$new.asset_parts.asp_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "disposals",
+            "Values": {
+              "dsp_name": "$ast_name",
+              "dsp_status": "Posted",
+              "dsp_ast_fk": "$ast_id",
+              "dsp_kind": "Returned",
+              "dsp_date": "$new.returns.ret_date",
+              "dsp_price": "$new.returns.ret_landed",
+              "dsp_reason": "$new.returns.ret_reason",
+              "dsp_ret_fk": "$new.returns",
+              "dsp_usr_from_fk": "$ast_usr_fk",
+              "dsp_drafted": "$ast_drafted",
+              "dsp_waiting": "$ast_waiting"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "asset_entries",
+            "If": "$ast_cost",
+            "Values": {
+              "ase_status": "Posted",
+              "ase_ast_fk": "$ast_id",
+              "ase_kind": "Returned",
+              "ase_date": "$new.returns.ret_date",
+              "ase_cost": "-$ast_cost",
+              "ase_worn": "-$ast_depreciated",
+              "ase_dsp_fk": "$new.disposals"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.returns.ret_date",
+              "jrn_name": "$ast_name",
+              "jrn_pur_fk": "$ast_bil_fk.bil_pur_fk",
+              "jrn_bil_fk": "$ast_bil_fk",
+              "jrn_ret_fk": "$new.returns",
+              "jrn_ast_fk": "$ast_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2000,
+                  "jln_debit": "$new.returns.ret_owed_home",
+                  "jln_currency": "$new.returns.ret_currency",
+                  "jln_foreign": "$new.returns.ret_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$rtl_lac_buy_fk",
+                  "jln_credit": "$rtl_expense",
+                  "jln_dep_fk": "$ast_bil_fk.bil_dep_fk",
+                  "jln_prj_fk": "$ast_bil_fk.bil_prj_fk"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_net",
+                "Values": {
+                  "jln_lac_fk": 1300,
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "-$rtl_claimed",
+                  "jln_credit": "$rtl_reclaimed"
+                },
+                "Parts": {
+                  "Of": "jln_txc_fk",
+                  "Lines": "tax_parts",
+                  "As": "txp_txc_part_fk",
+                  "Share": "txp_rate",
+                  "Amounts": [
+                    "jln_debit",
+                    "jln_credit"
+                  ]
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Each": "return_lines",
+                "Merge": true,
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 2200,
+                  "jln_txc_fk": "$rtl_txc_fk",
+                  "jln_net": "-$rtl_home",
+                  "jln_debit": "$rtl_declared",
+                  "jln_declared": true
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.returns.ret_round_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.returns.ret_round_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.returns.ret_date",
+              "jrn_name": "$ast_name",
+              "jrn_ast_fk": "$ast_id",
+              "jrn_ret_fk": "$new.returns"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_worn_fk",
+                  "jln_debit": "$new.disposals.dsp_worn"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 4800,
+                  "jln_debit": "$new.disposals.dsp_loss"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 4800,
+                  "jln_credit": "$new.disposals.dsp_gain"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_fk",
+                  "jln_credit": "$new.disposals.dsp_short"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_fk",
+                  "jln_debit": "$new.disposals.dsp_over"
+                }
+              }
+            ],
+            "Filled": true
+          }
+        },
+        {
+          "Of": "$new.returns",
+          "Set": {
+            "ret_dsp_fk": "$new.disposals"
+          }
+        },
+        {
+          "Set": {
+            "ast_status": "Returned",
+            "ast_usr_fk": null
+          }
+        },
+        {
+          "Of": "$ast_bil_fk",
+          "When": "written_off",
+          "Set": {
+            "bil_status": "Credited"
+          }
+        },
+        {
+          "Of": "$ast_bil_fk",
+          "When": "settled",
+          "Set": {
+            "bil_status": "Paid"
           }
         }
       ]
@@ -43253,6 +43738,12 @@
       "role": "people",
       "expect": "available",
       "tool": "act_add_statement"
+    },
+    "return_asset": {
+      "question": "Send an asset back to its supplier",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_return_asset"
     }
   },
   "Stewards": {
@@ -45648,6 +46139,7 @@
         "split_asset",
         "sell_asset",
         "scrap_asset",
+        "return_asset",
         "remove_asset"
       ],
       "Inline": [
@@ -49009,9 +49501,13 @@
           "use_advance",
           "settle_line",
           "enter_bill",
-          "take_discount"
+          "take_discount",
+          "return_asset"
         ],
-        "Credited": "return_receipt",
+        "Credited": [
+          "return_receipt",
+          "return_asset"
+        ],
         "Open": [
           "post_bill",
           "undo_return",
@@ -50069,10 +50565,16 @@
       "Allowed": {
         "": [
           "Posted"
+        ],
+        "Posted": [
+          "Taken back"
         ]
       },
       "WorkflowOnly": true,
-      "ActionOnly": true
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_return"
+      }
     },
     "job_status": {
       "Resource": "asset_jobs",
@@ -50173,18 +50675,28 @@
         ],
         "Draft": [
           "In use",
-          "Removed"
+          "Removed",
+          "Returned"
         ],
         "In use": [
           "Sold",
-          "Scrapped"
+          "Scrapped",
+          "Returned"
+        ],
+        "Returned": [
+          "In use",
+          "Draft"
         ]
       },
       "Via": {
-        "In use": "start_asset",
+        "In use": [
+          "start_asset",
+          "undo_return"
+        ],
         "Removed": "remove_asset",
         "Sold": "sell_asset",
-        "Scrapped": "scrap_asset"
+        "Scrapped": "scrap_asset",
+        "Returned": "return_asset"
       },
       "ActionOnly": true,
       "Editable": [

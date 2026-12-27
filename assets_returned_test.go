@@ -1,0 +1,138 @@
+package erp_test
+
+import (
+	"fmt"
+	"testing"
+)
+
+// carries compares fields of a record.
+func (a *suite) carries(route, id string, want map[string]any) {
+	a.t.Helper()
+	x := a.entry(route, id)
+	for k, v := range want {
+		if n, ok := v.(int); ok {
+			v = float64(n)
+		}
+		if x[k] != v {
+			a.t.Fatalf("%s of %s %s is %v, wanted %v", k, route, id, x[k], v)
+		}
+	}
+}
+
+// An asset goes back to its supplier: the bill is lowered as with any return,
+// and the asset leaves the books. Taking it back undoes both.
+func TestAssetsReturned(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	x := a.entry("products", "2")
+	a.do("PATCH", "/api/products/2", fmt.Sprintf(`{"prd_version":%v,"prd_asc_fk":4,"prd_lac_buy_fk":1500}`, x["prd_version"]), 200)
+	buy := func() (receipt, asset string) {
+		a.token = "admin"
+		order := ownID(t, "pur", a.do("POST", "/api/purchases", `{"pur_name":"Laptops","pur_sup_fk":6,"purchase_lines":[{"pul_prd_fk":2,"pul_quantity":2,"pul_price":1500},{"pul_name":"Bags","pul_quantity":2,"pul_price":40}]}`, 200))
+		a.token = "buyer"
+		a.perform("approve_purchase", "purchases", order, "", 200)
+		a.token = "ops"
+		a.perform("receive_purchase", "purchases", order, `,"rcp_date":"2026-12-22"`, 200)
+		a.token = "admin"
+		return a.newest("receipts", "rcp_id"), a.newest("assets", "ast_id")
+	}
+	receipt, asset := buy()
+	bill := fmt.Sprint(a.entry("receipts", receipt)["rcp_bil_fk"])
+	if bill == "<nil>" {
+		bill = a.newest("bills", "bil_id")
+	}
+	before := a.entry("bills", bill)["bil_balance"].(float64)
+
+	// Not used yet, and broken on arrival. Nothing is lost on it.
+	a.token = "buyer"
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23"`, 422)
+	has(t, a.perform("return_asset/preview", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"Broken screens"`, 200), "$3,000.00")
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"Broken screens"`, 200)
+	a.token = "admin"
+	back := a.newest("returns", "ret_id")
+	a.carries("assets", asset, map[string]any{"ast_status": "Returned", "ast_cost": 0, "ast_waiting": 0, "ast_value": 0})
+	a.carries("returns", back, map[string]any{"ret_subtotal": 3000, "ret_ast_fk": num64(asset), "ret_status": "Posted"})
+	gone := a.newest("disposals", "dsp_id")
+	a.carries("disposals", gone, map[string]any{"dsp_kind": "Returned", "dsp_price": 3000, "dsp_value": 3000, "dsp_result": 0, "dsp_ret_fk": num64(back)})
+	if now := a.entry("bills", bill)["bil_balance"].(float64); cents(before-now) != cents(a.entry("returns", back)["ret_amount"].(float64)) {
+		t.Fatal(before, now)
+	}
+	a.assetsAgree()
+	a.do("PATCH", "/api/assets/"+asset, fmt.Sprintf(`{"ast_version":%v,"ast_status":"Draft"}`, a.entry("assets", asset)["ast_version"]), 422)
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"Again"`, 409)
+	// Taking it back puts it where it was.
+	a.perform("undo_return", "returns", back, "", 200)
+	a.carries("assets", asset, map[string]any{"ast_status": "Draft", "ast_waiting": 3000, "ast_price": 3000})
+	a.carries("disposals", gone, map[string]any{"dsp_status": "Taken back"})
+	a.carries("bills", bill, map[string]any{"bil_balance": before})
+	a.assetsAgree()
+
+	// In use for some days, with a person. The wear comes back as a gain.
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-12-01","asm_usr_fk":2`, 200)
+	a.assetsAgree()
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"Too slow"`, 200)
+	gone = a.newest("disposals", "dsp_id")
+	left := a.entry("disposals", gone)
+	if worn := left["dsp_worn"].(float64); worn <= 0 || left["dsp_result"] != worn || left["dsp_cost"] != 3000.0 {
+		t.Fatal(left)
+	}
+	a.carries("assets", asset, map[string]any{"ast_status": "Returned", "ast_usr_fk": nil, "ast_value": 0})
+	if n := len(a.planned("asset_parts", "asp_ast_fk", asset)); n != 0 {
+		t.Fatalf("%d parts are planned for an asset that left", n)
+	}
+	a.assetsAgree()
+	back = a.newest("returns", "ret_id")
+	a.perform("undo_return", "returns", back, "", 200)
+	a.carries("assets", asset, map[string]any{"ast_status": "In use", "ast_usr_fk": 2, "ast_cost": 3000, "ast_depreciated": left["dsp_worn"]})
+	if len(a.planned("asset_parts", "asp_ast_fk", asset)) == 0 {
+		t.Fatal("nothing is planned for an asset that came back")
+	}
+	a.assetsAgree()
+
+	// One of the two goes back after it was split off, the other one stays.
+	a.perform("split_asset", "assets", asset, `,"ast_quantity":1,"ast_name":"Second laptop"`, 200)
+	second := a.newest("assets", "ast_id")
+	if second == asset {
+		t.Fatal("nothing was split off")
+	}
+	a.assetsAgree()
+	a.perform("return_asset", "assets", second, `,"ret_date":"2026-12-23","ret_reason":"One too many"`, 200)
+	a.carries("returns", a.newest("returns", "ret_id"), map[string]any{"ret_subtotal": 1500})
+	a.assetsAgree()
+	// The receipt itself only takes back what is not in the register.
+	a.perform("return_receipt", "receipts", receipt, `,"ret_date":"2026-12-23","ret_reason":"Wrong bags"`, 200)
+	a.carries("returns", a.newest("returns", "ret_id"), map[string]any{"ret_subtotal": 80})
+	a.assetsAgree()
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"The other one too"`, 200)
+	a.carries("returns", a.newest("returns", "ret_id"), map[string]any{"ret_subtotal": 1500})
+	a.carries("bills", bill, map[string]any{"bil_balance": 0, "bil_status": "Credited"})
+	a.assetsAgree()
+
+	// Entered with a bill of its own, and paid before it goes back.
+	bill = ownID(t, "bil", a.do("POST", "/api/bills", `{"bil_name":"Forklift","bil_sup_fk":7,"bil_date":"2026-12-20","bill_lines":[{"bll_name":"Electric forklift","bll_asc_fk":1,"bll_quantity":1,"bll_price":24000},{"bll_name":"Delivery","bll_quantity":1,"bll_price":300}]}`, 200))
+	a.perform("post_bill", "bills", bill, "", 200)
+	asset = a.newest("assets", "ast_id")
+	a.perform("start_asset", "assets", asset, `,"asm_date":"2026-12-20"`, 200)
+	owes := a.entry("bills", bill)["bil_balance"].(float64)
+	a.perform("return_asset", "assets", asset, `,"ret_date":"2026-12-23","ret_reason":"Too heavy for the floor"`, 200)
+	back = a.newest("returns", "ret_id")
+	a.carries("returns", back, map[string]any{"ret_subtotal": 24000, "ret_rcp_fk": nil})
+	if now := a.entry("bills", bill)["bil_balance"].(float64); cents(owes-now) != cents(a.entry("returns", back)["ret_amount"].(float64)) {
+		t.Fatal(owes, now)
+	}
+	a.assetsAgree()
+	a.perform("undo_return", "returns", back, "", 200)
+	a.carries("bills", bill, map[string]any{"bil_balance": owes})
+	a.assetsAgree()
+
+	// The purchase of an older one is not known here.
+	refused := a.perform("return_asset", "assets", "1", `,"ret_date":"2026-12-23","ret_reason":"Old"`, 409)
+	has(t, refused, "The purchase of this asset is not known here")
+}
+
+func num64(id string) float64 {
+	var n float64
+	fmt.Sscan(id, &n)
+	return n
+}
