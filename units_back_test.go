@@ -163,7 +163,7 @@ func TestUnitsGoBackWithWhatCameWithThem(t *testing.T) {
 		return
 	}
 	a.do("POST", "/api/periods", `{"per_end":"2026-12-12","per_name":"Checked"}`, 200)
-	for _, units := range []string{`"out_good":0,"out_rejected":2`, `"out_good":0,"out_rejected":5`, `"out_good":0,"out_rejected":0`, `"out_good":1,"out_rejected":0`} {
+	for _, units := range []string{`"out_good":0,"out_rejected":2`, `"out_good":0,"out_rejected":5`, `"out_good":1,"out_rejected":0`} {
 		has(t, a.perform("finish_work", "works", bare, `,"out_date":"2026-12-10",`+units, 422), "closed through")
 	}
 	// What goes back later counts on that day, and the month keeps its figures.

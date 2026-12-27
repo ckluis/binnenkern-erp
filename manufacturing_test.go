@@ -190,6 +190,7 @@ func TestManufacturing(t *testing.T) {
 	a.do("POST", "/api/actions/stop_work", `{"id":`+clock+`,"version":1,"wtm_good":1,"wtm_rejected":0,"wtm_final":true}`, 404)
 	as("make")
 	has(t, a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":4,"out_rejected":0`, 422), "Log or stop the work on them first")
+	has(t, a.perform("finish_work", "works", "6", `,"out_date":"`+today+`","out_good":0,"out_rejected":0`, 422), "how many units are good or rejected")
 	as("shop")
 	a.perform("stop_work", "work_times", clock, `,"wtm_good":4,"wtm_rejected":0,"wtm_final":true,"wtm_hours":2`, 200)
 	is("works/6", "wor_hours", 2, "wor_work", 96, "wor_running", 0)
