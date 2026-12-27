@@ -80,25 +80,29 @@ const colleague=async()=>{const page=await(await browser.newContext({viewport:{w
 // WebKit reports a question that the page itself no longer needs as an error.
 const real=text=>!/due to access control checks/.test(text)
 
-// One page of a browser does one job after the other.
+// One browser window does one job after the other, each on its own page. A page
+// that stops answering costs a minute, and says which form it was.
 async function worker(jobs){
  const context=await browser.newContext({viewport:{width:1280,height:900},extraHTTPHeaders:headers,acceptDownloads:true})
  while(jobs.length){
-  const job=jobs.shift(),page=await context.newPage(),errors=[],began=Date.now()
-  page.setDefaultTimeout(10000)
-  page.on('pageerror',e=>real(e.message)&&errors.push(e.message));page.on('dialog',d=>d.accept())
-  let problem=''
-  try{await job.run(page)}catch(e){problem=e.message.split('\n').slice(0,4).join(' ')}
-  // Two people at the same record can get in each other's way, so what goes wrong
-  // gets a second chance by itself. An error in a script does not.
-  if(problem&&!errors.length&&!job.second){again.push({...job,second:true});problem='';console.log('AGAIN',job.name)}
-  if(errors.length)problem=`a script fails: ${[...new Set(errors)].join('; ')}. ${problem}`
-  if(problem){
-   failed.push(`${job.name}: ${problem}`)
-   if(process.env.SHOTS)await page.screenshot({path:join(process.env.SHOTS,job.name.replace(/\W+/g,'-')+'.png')}).catch(()=>{})
+  const chain=[jobs.shift()].flat()
+  for(const job of chain){
+   const page=await context.newPage(),errors=[],began=Date.now()
+   page.setDefaultTimeout(10000)
+   page.on('pageerror',e=>real(e.message)&&errors.push(e.message));page.on('dialog',d=>d.accept().catch(()=>{}))
+   let problem='',timer
+   const late=new Promise((_,no)=>timer=setTimeout(()=>no(new Error('it does not end within a minute')),60000))
+   try{const work=job.run(page);work.catch(()=>{});await Promise.race([work,late])}catch(e){problem=e.message.split('\n').slice(0,4).join(' ')}
+   clearTimeout(timer)
+   if(problem&&process.env.SHOTS)await page.screenshot({path:join(process.env.SHOTS,job.name.replace(/\W+/g,'-')+'.png')}).catch(()=>{})
+   // Two people at the same record can get in each other's way, so what goes
+   // wrong gets a second chance by itself. An error in a script does not.
+   if(errors.length)problem=`a script fails: ${[...new Set(errors)].join('; ')}. ${problem}`
+   else if(problem&&!job.second){again.push({...job,second:true});console.log('AGAIN',job.name,problem);problem=''}
+   if(problem)failed.push(`${job.name}: ${problem}`)
+   if(process.env.TELL||problem)console.log(problem?'FAIL':'ok',job.name,((Date.now()-began)/1000).toFixed(1)+'s',problem)
+   await Promise.race([page.close(),new Promise(r=>setTimeout(r,5000))])
   }
-  if(process.env.TELL||problem)console.log(problem?'FAIL':'ok',job.name,((Date.now()-began)/1000).toFixed(1)+'s',problem)
-  await page.close()
  }
  await context.close()
 }
@@ -117,44 +121,38 @@ const record=(route,path)=>({name:'record '+route,async run(page){
 const last=/\/(cancel|close|end|drop|remove|withdraw|retire|scrap|lose|decline|undo|complete|turn_down|skip|expire|reject|let_end|delete)/
 // These need something from outside, or end the work of the other forms.
 const never=/^\/api\/(assistant|attachments|layouts|language|companies)|^\/login|\/actions\/article_uses|^\/actions\/accounts edit-accounts$/
-const buttons=(path,list,second)=>({second,name:'buttons '+path,async run(page){
- for(const [kind,others] of list){
-  const action=kind.split(' ')[0],name=action.split('/').filter(x=>x!=='N'&&x!=='each').at(-1)
-  let form
-  for(const at of [path,...others]){
-   await page.goto(site+at)
-   const right=(await page.locator('form[method=post]').evaluateAll(l=>l.map(f=>['action','id','class'].map(x=>f.getAttribute(x))))).findIndex(([action,id,look])=>kindOf(x=>({action,id,class:look})[x])===kind)
-   if(right>=0){form=page.locator('form[method=post]').nth(right);break}
-  }
-  // An earlier step can have ended this one.
-  if(!form){gone.push(kind);continue}
-  try{
-   const each=await form.getAttribute('data-each')
-   if(each){
-    const rows=page.locator(`[data-pick][data-runs~="${each}"]:not(:disabled)`)
-    if(!await rows.count()){gone.push(kind+' (no row)');continue}
-    await rows.first().check()
-   }
-   if(!await open(page,form)){gone.push(kind+' (no way to it)');continue}
-   await fill(page,form,kind.startsWith('/api/actions/')&&values[name]?.()||{})
-   if(!await form.locator('button:not([type=button]):not([type=reset])').filter({visible:true}).count()&&!await touch(page,form)){gone.push(kind+' (no button)');continue}
-   const {status,said}=await send(page,form)
-   sent++
-   if(status>=500)throw new Error('the server fails: '+said)
-   // Another page changed the same record in between.
-   if(status===409&&!second){again.push(buttons(path,[[kind,others]],true));continue}
-   if(status>=300){if(!said)throw new Error('it was refused, and nobody can see why');refused.push(`${kind} ${page.url().slice(site.length)}: ${said}`)}
-  }catch(e){
-   if(!second){again.push(buttons(path,[[kind,others]],true));console.log('AGAIN',kind,e.message.split('\n')[0]);continue}
-   failed.push(`form ${kind} on ${page.url().slice(site.length)}: ${e.message.split('\n').slice(0,4).join(' ')}`);console.log('FAIL',failed.at(-1))
-  }
+// Another page changed the same record in between, which is no fault of a form.
+const changed='somebody else changed the record'
+const button=(kind,places)=>({name:'form '+kind,async run(page){
+ const action=kind.split(' ')[0],name=action.split('/').filter(x=>x!=='N'&&x!=='each').at(-1)
+ let form
+ for(const at of places){
+  await page.goto(site+at)
+  const right=(await page.locator('form[method=post]').evaluateAll(l=>l.map(f=>['action','id','class'].map(x=>f.getAttribute(x))))).findIndex(([action,id,look])=>kindOf(x=>({action,id,class:look})[x])===kind)
+  if(right>=0){form=page.locator('form[method=post]').nth(right);break}
  }
+ // An earlier step can have ended this one.
+ if(!form)return void gone.push(kind)
+ const each=await form.getAttribute('data-each')
+ if(each){
+  const rows=page.locator(`[data-pick][data-runs~="${each}"]:not(:disabled)`)
+  if(!await rows.count())return void gone.push(kind+' (no row)')
+  await rows.first().check()
+ }
+ if(!await open(page,form))return void gone.push(kind+' (no way to it)')
+ await fill(page,form,kind.startsWith('/api/actions/')&&values[name]?.()||{})
+ if(!await form.locator('button:not([type=button]):not([type=reset])').filter({visible:true}).count()&&!await touch(page,form))return void gone.push(kind+' (no button)')
+ const {status,said}=await send(page,form)
+ if(status>=500)throw new Error('the server fails: '+said)
+ if(status===409&&!this.second)throw new Error(changed)
+ sent++
+ if(status>=300){if(!said)throw new Error('it was refused, and nobody can see why');refused.push(`${kind} ${page.url().slice(site.length)}: ${said}`)}
 }})
 
 try{
  const began=Date.now(),after=()=>((Date.now()-began)/1000).toFixed(0)+'s'
  const all=async(jobs,n)=>Promise.all(Array.from({length:n},()=>worker(jobs)))
- const run=async jobs=>{await all(jobs.filter(x=>x.name.includes(only)),Number(process.env.PAGES)||4);await all(again.splice(0),1)}
+ const run=async jobs=>{await all(jobs.map(x=>[x].flat().filter(x=>x.name.includes(only))),Number(process.env.PAGES)||4);await all(again.splice(0),1)}
  // The steps come first, as long as the demo is as it was.
  const main=steps(site,headers,colleague);await run(main);console.log(`${main.length} steps after ${after()}`)
  if(process.env.PART!=='steps'){
@@ -167,9 +165,9 @@ try{
    if(never.test(kind))continue
    const [first,...others]=on
    if(!places.has(first))places.set(first,[])
-   places.get(first).push([kind,others])
+   places.get(first).push(button(kind,[first,...others]))
   }
-  if(process.env.PART!=='records')await run([...places].map(([path,list])=>buttons(path,list)))
+  if(process.env.PART!=='records')await run([...places.values()])
   console.log(`${sent} forms after ${after()}, of which ${refused.length} were refused with a reason and ${gone.length} had no turn`)
   if(process.env.TELL)console.log('REFUSED\n'+refused.join('\n')+'\nGONE\n'+gone.join('\n'))
   // When this finds little, it looks in the wrong place.

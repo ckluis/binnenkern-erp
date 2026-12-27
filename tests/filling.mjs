@@ -51,7 +51,7 @@ function watch(page){
 }
 async function settle(page,form){
  if(!await form.evaluate(f=>'calculate' in f.dataset||'preview' in f.dataset))return
- do await page.waitForTimeout(200);while(asking.get(page).size)
+ for(let n=0;n<25;n++){await page.waitForTimeout(200);if(!asking.get(page).size)return}
 }
 
 // Fill in what the form cannot do without, and what values names, from the top
