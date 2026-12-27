@@ -87,3 +87,66 @@ func changing(t *testing.T, a *suite, body string) (out struct {
 	}
 	return
 }
+
+// The lines of a document open below its row, and change there for whoever may
+// change the document.
+func TestLinesInAList(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, FixedPages: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), InitDatabase: os.Getenv("BK_COMMERCE_DB") != ""}
+	if o.InitDatabase {
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	o.Identities = []bk.Identity{
+		{Login: "seller", User: 1, Role: "sales", Purposes: []string{"sales"}, Secret: "sales"},
+		{Login: "books", User: 2, Role: "finance", Secret: "finance"},
+	}
+	a := open(t, o)
+	a.token = "sales"
+	list := a.get("/orders")
+	has(t, list, `data-folds="5"`, `aria-expanded="false"`, `href="/app/orders?lines=5"`)
+	without(t, list, "listlines", "data-add-row")
+	// Two are open: a draft that takes changes, and one that is booked.
+	list = a.get("/orders?lines=5,1")
+	has(t, list, `data-lines-of="order_lines/5"`, `data-lines-of="order_lines/1"`, `data-add-row="order_lines" data-link="sol_sor_fk" data-value="5"`, `href="/app/orders?lines=1"`)
+	without(t, list, `data-value="1"`)
+	line := regexp.MustCompile(`data-for="order_lines/(\d+)" data-edits="sol_name sol_quantity`).FindStringSubmatch(list)
+	if line == nil {
+		t.Fatal("no line of the draft can change")
+	}
+	var id int
+	fmt.Sscan(line[1], &id)
+	order := func() (total float64, lines int) {
+		var x struct {
+			Total float64           `json:"sor_amount"`
+			Lines []json.RawMessage `json:"order_lines"`
+		}
+		if e := json.Unmarshal([]byte(a.get("/api/orders/5")), &x); e != nil {
+			t.Fatal(e)
+		}
+		return x.Total, len(x.Lines)
+	}
+	total, lines := order()
+	at := fmt.Sprint("/api/order_lines/", id)
+	a.do("PATCH", at, `{"sol_version":1,"sol_quantity":60}`, 200)
+	a.do("PATCH", at, `{"sol_version":1,"sol_quantity":70}`, 409)
+	if now, _ := order(); now >= total {
+		t.Fatal("half the sensors cost as much as all:", now, total)
+	}
+	a.do("POST", "/api/order_lines", `{"sol_sor_fk":5,"sol_prd_fk":4,"sol_quantity":2}`, 200)
+	if _, n := order(); n != lines+1 {
+		t.Fatal("the line was not added")
+	}
+	a.do("POST", "/api/order_lines", `{"sol_sor_fk":1,"sol_prd_fk":4,"sol_quantity":2}`, 422)
+
+	// Bookkeeping reads the lines of an order and changes those of a bill.
+	a.token = "finance"
+	if list = a.get("/orders?lines=5"); strings.Contains(list, "data-add-row") || strings.Contains(list, "data-drop-row") {
+		t.Fatal("bookkeeping can change an order in the list")
+	}
+	a.do("PATCH", at, `{"sol_version":2,"sol_quantity":1}`, 403)
+}

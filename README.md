@@ -63,7 +63,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Reports by email:** send a report or a dashboard every day, every working day, every week or every month, to people or to everybody with a role. Each receiver gets the numbers that their own role shows, and can stop it. The numbers can come along as a CSV file.
 - **Dashboards:** put reports next to each other, drag them to their place and make them wider. Each role starts with a dashboard for its own work, and one period can apply to all reports on it.
 - **How long work takes:** see the usual and the longest time from request to finish and from start to finish, per week and per team.
-- **Editing in a list:** change a value in its cell and go from cell to cell with the arrow keys. When a colleague changed something else on the record, both changes stand. When they changed the same value, you see theirs and choose.
+- **Editing in a list:** change a value in its cell and go from cell to cell with the arrow keys. When a colleague changed something else on the record, both changes stand. When they changed the same value, you see theirs and choose. Open a row with the arrow beside its number, or with L, to see the lines of an order, invoice, purchase, bill or bill of materials, and change, add or remove them there.
 - **Short forms:** a new deal, lead, customer, contact, task, product, supplier or issue starts with the few fields that count. The rest is one click away.
 - **Light and dark:** every page follows the device, or the choice at the bottom of the menu.
 - **No dead ends:** a wrong address, a removed record or a page your role has not got says what happened and where to go on. A record without a page for your role shows what you may read of it.
@@ -226,7 +226,6 @@ The main gaps:
 - Sales on account, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bringing in gift cards or points from another system, giving gift cards away, and gift cards or points in the customer portal and on orders. A return without a receipt takes no points back. When a customer pays with points, tax stays on the full price; ask your accountant if that is right where you sell.
 - Bank feeds. You import a file from your bank.
-- Changing the lines of a document from a list. Open the document for that.
 - Texts in more languages than English and Dutch, and a Dutch text that a native speaker has checked. Claude wrote the Dutch. An administrator can add and correct both in the app, but nothing is translated by itself, an import cannot be undone in one step, and languages that run from right to left are left out. What people type, such as names of products and terms, stays as they typed it.
 - Books of the first company in a currency other than dollars, money that one of your companies lends to another, and exchange rates that arrive by themselves. You enter the rates.
 - Undoing freight and duty that is part of the value of goods, and departments on wages and depreciation.
