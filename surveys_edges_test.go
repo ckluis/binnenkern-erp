@@ -179,3 +179,24 @@ func TestSurveyLinkAfterMerge(t *testing.T) {
 	without(t, c.do("GET", strings.Replace(link[1], "survey/", "survey/", 1), 0), "Very satisfied")
 	c.do("GET", link[1][:len(link[1])-1]+"z", 404)
 }
+
+// A survey from while the two were one goes back with its issue. The customer
+// has the link in the mail.
+func TestSurveyLinkAfterUndo(t *testing.T) {
+	a, at := surveying(t)
+	issue := a.solvedFor("Of four", 4, "204")
+	a.joinTwo("accounts", "acc", 1, 4)
+	at("2027-02-03")
+	a.runsNow("ask_issues")
+	id := a.last("surveys", "svy")
+	if a.row("surveys", id)["svy_iss_fk"] != float64(issue) {
+		t.Fatal(a.whoWasAsked())
+	}
+	link := regexp.MustCompile(`https://erp\.example(/portal/answer/survey/[0-9]+-[0-9a-f]{40})`).FindStringSubmatch(a.get(fmt.Sprintf("/email?about=surveys/%d", id)))
+	c := &customer{t: t, h: a.h, cookies: map[string]string{}}
+	c.do("GET", link[1], 200)
+	a.partTwo("accounts", "acc", 1, 4, 200)
+	if page := c.do("GET", link[1], 0); !strings.Contains(page, "Very satisfied") {
+		t.Error("the link in the mail is dead after the undo")
+	}
+}

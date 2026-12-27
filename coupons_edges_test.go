@@ -213,3 +213,36 @@ func TestPortalCodesOfOthers(t *testing.T) {
 		t.Errorf("no code: %q, code of another customer: %q", none, theirs)
 	}
 }
+
+// Whatever is wrong with a code of somebody else, the answer is the same as for
+// one that does not exist.
+func TestPortalCodesThatEnded(t *testing.T) {
+	apart(t)
+	a := open(t, bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"),
+		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}})
+	a.token = "admin"
+	staff := &browser{t: t, h: a.h, cookies: map[string]string{}, bearer: "sales"}
+	contact := a.add("contacts", `{"con_name":"Ann Test","con_email":"ann@customer.example","con_acc_fk":1,"con_usr_owner_fk":2}`)
+	link := portalWays.FindStringSubmatch(staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite"))
+	c := &customer{t: t, h: a.h, cookies: map[string]string{}}
+	c.do("POST", "/portal/join", 200, "key", link[1], "password", "seven quiet harbour lamps")
+	c.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
+	deal := a.add("promotions", `{"prm_name":"W","prm_off":30,"prm_percent":0,"prm_coded":true,"prm_from":"2026-11-01"}`)
+	for code, more := range map[string]string{"THEIRS-ENDED": `,"cpn_from":"2026-11-01","cpn_until":"2026-12-01"`, "THEIRS-LATER": `,"cpn_from":"2027-03-01"`, "THEIRS-OFF": `,"cpn_active":false`} {
+		a.add("coupons", fmt.Sprintf(`{"cpn_code":%q,"cpn_prm_fk":%d,"cpn_acc_only_fk":2%s}`, code, deal, more))
+	}
+	form := []string{"do", "code"}
+	for _, m := range regexp.MustCompile(`<input type="hidden" name="([^"]+)" value="([^"]*)"`).FindAllStringSubmatch(c.do("GET", "/portal/orders/order?go=check&i6=2", 200), -1) {
+		form = append(form, m[1], m[2])
+	}
+	says := func(code string) string {
+		page := c.do("POST", "/portal/orders", 422, append(append([]string{}, form...), "code", code)...)
+		return regexp.MustCompile(`role="alert">([^<]*)`).FindStringSubmatch(page)[1]
+	}
+	none := says("NOTHING-HERE")
+	for _, code := range []string{"THEIRS-ENDED", "THEIRS-LATER", "THEIRS-OFF"} {
+		if got := says(code); got != none {
+			t.Errorf("no code: %q, %s: %q", none, code, got)
+		}
+	}
+}

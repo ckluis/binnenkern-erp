@@ -332,3 +332,63 @@ func (a *suite) tried(method, path, body string) string {
 	a.h.ServeHTTP(w, r)
 	return fmt.Sprint(w.Code, " ", w.Body.String())
 }
+
+// Hours for an issue of 4 were written before the merge, and billed after it.
+func TestHoursBilledAfter(t *testing.T) {
+	for _, when := range []string{"before", "after"} {
+		t.Run("hours "+when+" the merge", func(t *testing.T) {
+			a, as := trade(t)
+			as("admin")
+			i := a.add("issues", `{"iss_name":"I4","iss_acc_fk":4,"iss_source":"Email","iss_usr_fk":2,"iss_billable":true}`)
+			log := func() {
+				a.does("log_issue_time", "issues", i, `"tim_date":"2026-12-20","tim_hours":2,"tim_prd_fk":3`, 200)
+				a.approved("admin")
+				as("admin")
+			}
+			if when == "before" {
+				log()
+			}
+			a.joinTwo("accounts", "acc", 1, 4)
+			if when == "after" {
+				log()
+			}
+			a.does("solve_issue", "issues", i, `"iss_solution":"X"`, 200)
+			a.does("bill_issue", "issues", i, `"inv_until":"2026-12-23"`, 200)
+			h, inv := a.last("time", "tim"), a.last("invoices", "inv")
+			if a.row("time", h)["tim_inv_fk"] != float64(inv) {
+				t.Fatal(a.row("time", h))
+			}
+			out := a.apartNow(1, 4)
+			x, y := a.row("issues", i), a.row("invoices", inv)
+			if out[:3] == "200" && x["iss_acc_fk"] != y["inv_acc_fk"] {
+				t.Errorf("the hours are for an issue of %v, and their invoice of %v is for %v", x["iss_acc_fk"], y["inv_amount"], y["inv_acc_fk"])
+			}
+		})
+	}
+}
+
+// An older task, which names no customer, is tied to the other one as well.
+func TestOldTaskTied(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	p := a.add("projects", `{"prj_name":"P1","prj_acc_fk":1,"prj_usr_owner_fk":1,"prj_prd_fk":3}`)
+	d := a.add("opportunities", `{"opp_name":"D4","opp_acc_fk":4,"opp_amount":5,"opp_usr_owner_fk":1}`)
+	mk := func() int {
+		return a.add("tasks", fmt.Sprintf(`{"tsk_name":"T","tsk_opp_fk":%d,"tsk_usr_owner_fk":1}`, d))
+	}
+	tie := func(task int) {
+		a.do("PATCH", fmt.Sprintf("/api/tasks/%d", task), fmt.Sprintf(`{"tsk_version":%s,"tsk_prj_fk":%d}`, a.version("tasks", task, "tsk"), p), 200)
+	}
+	old := mk()
+	a.joinTwo("accounts", "acc", 1, 4)
+	tie(old)
+	if out := a.apartNow(1, 4); out[:3] == "200" {
+		t.Error("an older task is about a deal of 4 and a project of 1, and nothing was said")
+		a.joinTwo("accounts", "acc", 1, 4)
+	}
+	tie(mk())
+}
+
+func (a *suite) apartNow(keep, other int) string {
+	return a.tried("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":%d,"keep_version":%s}`, other, a.version("accounts", keep, "acc")))
+}
