@@ -166,7 +166,7 @@
 {{template "own-links" (menuLists "Assets")}}
 {{if or (menuLists "Finance") (may "open" "payments") (may "open" "postings") (may "open" "ledger") (may "open" "income") (may "open" "aging") (may "open" "budgets") (may "open" "approval_limits")}}<h5>Finance</h5>{{end}}
 {{if may "open" "payments"}}<a href="/payments">{{template "icon-check"}}Payments</a>{{end}}
-{{if and (may "open" "online_payments") (or paying (rows "online_payments"))}}<a href="/online_payments">{{template "icon-out"}}Online payments<b data-region="online-waiting" title="Not booked yet">{{with tally "online_moves" "waiting"}}{{.}}{{end}}</b></a>{{end}}
+{{if and (may "open" "online_payments") (or paying (rows "online_payments"))}}<a href="/online_payments">{{template "icon-out"}}Online payments</a>{{with tally "online_moves" "waiting"}}<a href="/online_moves?scope=waiting">{{template "icon-clock"}}Online money to book<b data-region="online-waiting" title="Not booked yet">{{.}}</b></a>{{end}}{{end}}
 {{if may "open" "banks"}}<a href="/banks">{{template "icon-bank"}}Bank<b data-region="bank" title="Bank lines to match">{{with tally "bank_lines" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "aging"}}<a href="/aging">{{template "icon-clock"}}Aging<b data-region="late" title="Overdue invoices">{{with tally "invoices" "overdue"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "reminders"}}<a href="/reminders">{{template "icon-note"}}Reminders<b data-region="letters" title="Not sent yet">{{with tally "reminders" "to_send"}}{{.}}{{end}}</b></a>{{end}}

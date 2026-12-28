@@ -31,7 +31,7 @@ func openDesk(t *testing.T) *desk {
 	server := httptest.NewServer(d.stripe)
 	t.Cleanup(server.Close)
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), PaymentAddresses: map[string]string{"stripe": server.URL},
-		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "finance", User: 3, Role: "finance", Secret: "finance"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}}
+		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "finance", User: 3, Role: "finance", Secret: "finance"}, {Login: "projects", User: 2, Role: "project_manager", Secret: "projects"}, {Login: "stock", User: 3, Role: "fulfillment", Secret: "stock"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
 		x, e := prepared(t, o)
@@ -98,6 +98,22 @@ func (d *desk) agrees() {
 	d.balancesAgree()
 	d.receivablesHold()
 	d.booksAgree()
+	for _, route := range []string{"online_payments", "online_moves", "payments", "credits", "invoices"} {
+		d.get("/" + route)
+		for _, x := range d.all(route) {
+			for k, v := range x {
+				if strings.HasSuffix(k, "_id") && len(k) == 6 {
+					d.get(fmt.Sprintf("/%s/%v", route, v))
+				}
+			}
+		}
+	}
+	for token, route := range map[string]string{"projects": "invoices", "stock": "credits"} {
+		d.token = token
+		d.get("/" + route + "/1")
+		d.do("GET", "/api/online_payments", "", 404)
+	}
+	d.token = "admin"
 }
 
 // An invoice is paid in two parts. The money, the fee and the invoice agree.
