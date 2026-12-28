@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"strings"
 	"testing"
 
 	bk "github.com/ckluis/binnenkern/framework"
@@ -104,6 +106,55 @@ func TestCreditForAnIssue(t *testing.T) {
 	a.perform("withdraw_credit", "issues", id, "", 200)
 	state(id, "<nil>")
 	lacks(t, a.get("/issues/"+id), "please look again")
+
+	// The same complaint came in twice. A question to finance is answered or
+	// taken back before one of the two goes away, or both would be credited.
+	twin := idIn(t, a.do("POST", "/api/issues", `{"iss_name":"The gateway lost its settings, again","iss_acc_fk":4,"iss_eqp_fk":2}`, 200))
+	a.perform("ask_credit", "issues", twin, `,"iss_credit_ask":"Money back"`, 200)
+	a.perform("merge_issue", "issues", twin, `,"iss_iss_duplicate_fk":`+id, 409)
+	a.perform("solve_issue", "issues", twin, `,"iss_solution":"Replaced"`, 409)
+	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Money back"`, 200)
+
+	// A credit that was given stands until it is taken back, and then the issue
+	// is open again, also when it was solved.
+	a.token = "finance"
+	credit(id, line, 200)
+	note = fmt.Sprint(a.last("credits", "crd"))
+	a.token = "support"
+	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Some more"`, 409)
+	a.perform("take_issue", "issues", id, "", 200)
+	a.perform("solve_issue", "issues", id, `,"iss_solution":"Money back"`, 200)
+	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Some more"`, 409)
+	a.token = "finance"
+	a.perform("undo_credit", "credits", note, "", 200)
+	state(id, "Asked")
+	if got := a.one("/api/issues/" + id)["iss_status"]; got != "Open" {
+		t.Fatal("the issue without its credit is", got)
+	}
+	a.perform("decline_credit", "issues", id, `,"iss_credit_answer":"Once is enough"`, 200)
+	a.token = "support"
+	if !a.inbox().has("credits_decided/" + id) {
+		t.Fatal("support does not hear what finance decided")
+	}
+	a.perform("solve_issue", "issues", id, `,"iss_solution":"Explained"`, 200)
+
+	// One unit was asked for. A product on two lines is still filled in once.
+	a.token = "finance"
+	bill := idIn(t, a.do("POST", "/api/invoices", `{"inv_name":"Two halls","inv_acc_fk":4,"inv_issued":"`+today+`","inv_due":"`+today+`","invoice_lines":[{"ivl_name":"Hall A","ivl_prd_fk":3,"ivl_quantity":5,"ivl_price":10},{"ivl_name":"Hall B","ivl_prd_fk":3,"ivl_quantity":5,"ivl_price":10}]}`, 200))
+	a.perform("post_invoice", "invoices", bill, "", 200)
+	a.token = "support"
+	halls := idIn(t, a.do("POST", "/api/issues", `{"iss_name":"`+strings.Repeat("Größe ", 40)+`","iss_acc_fk":4,"iss_prd_fk":3}`, 200))
+	a.perform("ask_credit", "issues", halls, `,"iss_credit_ask":"One unit"`, 200)
+	a.token = "finance"
+	_, page, _ = strings.Cut(a.get("/issues/"+halls), `id="credit_invoice-`+bill+`"`)
+	page, _, _ = strings.Cut(page, "</form>")
+	found := regexp.MustCompile(`crl_quantity\]"[^>]* value="([^"]*)"`).FindAllStringSubmatch(page, -1)
+	if len(found) != 2 || found[0][1] != "1" || found[1][1] != "0" {
+		t.Fatal("the form fills in", found)
+	}
+	if reason := regexp.MustCompile(`name="crd_reason"[^>]* value="([^"]*)"`).FindStringSubmatch(page); len(reason) != 2 || len([]rune(reason[1])) > 160 || !strings.HasPrefix(reason[1], "Größe") {
+		t.Fatal("the reason is", reason)
+	}
 
 	a.token = "sales"
 	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Money back"`, 403)

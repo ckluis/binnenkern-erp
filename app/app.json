@@ -5702,14 +5702,16 @@
           "Field": "iss_credit",
           "Op": "not",
           "Values": [
-            "Asked"
+            "Asked",
+            "Given"
           ]
         },
         {
           "Field": "iss_status",
-          "Op": "not",
+          "Op": "eq",
           "Values": [
-            "Closed"
+            "Open",
+            "Waiting"
           ]
         }
       ],
@@ -5746,6 +5748,23 @@
           "Op": "eq",
           "Values": [
             "Given"
+          ]
+        }
+      ],
+      "finishable": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_credit",
+          "Op": "not",
+          "Values": [
+            "Asked"
           ]
         }
       ],
@@ -25761,8 +25780,9 @@
     "solve_issue": {
       "Label": "Solve",
       "Description": "Write down what solved it. The issue closes after a week if the customer does not come back.",
+      "Refusal": "The issue is finished already, or finance still has to answer about a credit. Wait for the answer or withdraw the credit first.",
       "Resource": "issues",
-      "Scope": "active",
+      "Scope": "finishable",
       "Inputs": [
         "iss_solution"
       ],
@@ -25812,8 +25832,9 @@
     "merge_issue": {
       "Label": "Same as another",
       "Description": "Close this one because another issue covers it.",
+      "Refusal": "The issue is finished already, or finance still has to answer about a credit. Wait for the answer or withdraw the credit first.",
       "Resource": "issues",
-      "Scope": "active",
+      "Scope": "finishable",
       "Inputs": [
         "iss_iss_duplicate_fk"
       ],
@@ -30839,7 +30860,7 @@
     "ask_credit": {
       "Label": "Ask for a credit",
       "Description": "Ask finance to give this customer money back, with or without goods that return. They choose the invoice and make the credit note.",
-      "Refusal": "Finance already has this question, or the issue is closed or has no customer.",
+      "Refusal": "Finance already has this question, a credit was given, or the issue is finished or has no customer.",
       "Resource": "issues",
       "Scope": "credit_open",
       "Inputs": [
@@ -43157,7 +43178,11 @@
           "Of": "$crd_iss_fk",
           "When": "credit_given",
           "Set": {
-            "iss_credit": "Asked"
+            "iss_credit": "Asked",
+            "iss_status": "Open",
+            "iss_solved": null,
+            "iss_iss_duplicate_fk": null,
+            "iss_active": 1
           }
         }
       ]
@@ -54443,7 +54468,8 @@
       "Via": {
         "Open": [
           "reopen_issue",
-          "unanswer_issue"
+          "unanswer_issue",
+          "undo_credit"
         ],
         "Waiting": "answer_issue",
         "Solved": "solve_issue",
