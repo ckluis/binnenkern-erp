@@ -31,12 +31,14 @@ allow_order, orders Booked: offered to some
 allow_order, orders Delivered: refused
 allow_order, orders Draft: refused
 allow_order, orders Released: refused
+allow_surveys, surveys any: refused
 answer_issue, issues Closed: refused
 answer_issue, issues Open: offered
 answer_issue, issues Solved: refused
 answer_issue, issues Waiting: refused
 answer_request, supplier_quotes Answered: refused
 answer_request, supplier_quotes Asked: refused
+answer_survey, surveys any: offered
 apply_discount, opportunities any: offered to some
 approve_advance, advances Approved: refused
 approve_advance, advances Asked: offered
@@ -63,6 +65,11 @@ approve_signup, training_people Waiting: refused
 approve_swap, shift_swaps Asked: refused
 ask_again, supplier_quotes Answered: refused
 ask_again, supplier_quotes Asked: refused
+ask_delivery, deliveries Delivered: offered to some
+ask_issue, issues Closed: offered to some
+ask_issue, issues Open: refused
+ask_issue, issues Solved: offered to some
+ask_issue, issues Waiting: refused
 ask_supplier, quote_requests Draft: refused
 ask_supplier, quote_requests Sent: offered
 assign_issue, issues Closed: refused
@@ -309,6 +316,7 @@ finish_work, works Finished: refused
 finish_work, works In progress: offered
 finish_work, works Planned: refused
 finish_work, works Released: offered
+follow_up_survey, surveys any: offered to some
 forget_applicant, applicants Hired: offered
 forget_applicant, applicants Interview: refused
 forget_applicant, applicants New: refused
@@ -450,6 +458,10 @@ move_order, orders Released: offered
 move_purchase, purchases Approved: offered
 move_purchase, purchases Received: refused
 move_purchase, purchases Requested: refused
+move_quote, quotes Accepted: refused
+move_quote, quotes Declined: refused
+move_quote, quotes Draft: offered
+move_quote, quotes Sent: offered to some
 move_transfer, transfers Draft: offered
 move_transfer, transfers In transit: refused
 move_transfer, transfers Received: refused
@@ -770,6 +782,7 @@ solve_issue, issues Waiting: offered
 split_asset, assets Draft: refused
 split_asset, assets In use: offered to some
 split_asset, assets Scrapped: refused
+split_deal, opportunities any: offered to some
 split_order, orders Booked: refused
 split_order, orders Delivered: refused
 split_order, orders Draft: refused
@@ -806,6 +819,7 @@ start_work, works Finished: refused
 start_work, works In progress: offered
 start_work, works Planned: refused
 start_work, works Released: offered to some
+stop_surveys, surveys any: offered
 stop_work, work_times Done: refused
 stop_work, work_times Running: offered
 subscribe, plans any: offered
