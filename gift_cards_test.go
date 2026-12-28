@@ -2,14 +2,15 @@ package erp_test
 
 import (
 	"fmt"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
 func TestGiftCards(t *testing.T) {
 	apart(t)
-	months := 0
-	a := shop(t, func() time.Time { return clock().AddDate(0, months, 0) })
+	var months atomic.Int64
+	a := shop(t, func() time.Time { return clock().AddDate(0, int(months.Load()), 0) })
 	a.token = "maya"
 	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
 	sell := func(lines, payments string, want int) string {
@@ -127,7 +128,7 @@ func TestGiftCards(t *testing.T) {
 
 	// Two years later the sold card is past its date. The one that was given
 	// for a return has none.
-	months = 25
+	months.Store(25)
 	a.token = "sam"
 	has(t, other(card("GIFT0001", 10), 422), "past its date")
 	has(t, a.do("POST", "/api/sales", `{"tsl_til_fk":2,"sale_lines":[{"tsn_prd_fk":27,"tsn_quantity":1,"tsn_worth":10,"tsn_card":"GIFT0001"}]}`, 422), "past its date")

@@ -2,14 +2,15 @@ package erp_test
 
 import (
 	"fmt"
+	"sync/atomic"
 	"testing"
 	"time"
 )
 
 func TestLoyalty(t *testing.T) {
 	apart(t)
-	months := 0
-	a := shop(t, func() time.Time { return clock().AddDate(0, months, 0) })
+	var months atomic.Int64
+	a := shop(t, func() time.Time { return clock().AddDate(0, int(months.Load()), 0) })
 	a.token = "maya"
 	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":200}`, 200)
 	n := 0
@@ -113,7 +114,7 @@ func TestLoyalty(t *testing.T) {
 	if until != clock().AddDate(0, 24, 0).Format(time.DateOnly) {
 		t.Fatal(until)
 	}
-	months = 25
+	months.Store(25)
 	// They do not pay any more, also when that work has not run yet.
 	a.token = "maya"
 	has(t, sell("3", hour, points(1)+`,`+cash(199), 422), "fewer points")
