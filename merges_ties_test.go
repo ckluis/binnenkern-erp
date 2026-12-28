@@ -555,3 +555,51 @@ func TestTaxCopiedWhileMerged(t *testing.T) {
 	a.partTwo("accounts", "acc", E, F, 200)
 	a.holds("invoices", n, map[string]any{"inv_acc_fk": F, "inv_txc_fk": taxed})
 }
+
+// A price list that comes from the customer group is not in the history of the
+// customer. The group changes after an order copied it.
+func TestGroupChangedWhileMerged(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	list := func(name string, price float64) int {
+		l := a.add("price_lists", fmt.Sprintf(`{"prl_name":%q}`, name))
+		a.add("prices", fmt.Sprintf(`{"prc_prl_fk":%d,"prc_prd_fk":3,"prc_price":%v,"prc_from":"2026-01-01"}`, l, price))
+		return l
+	}
+	group := func(name string, l int) int {
+		return a.add("customer_groups", fmt.Sprintf(`{"cgr_name":%q,"cgr_prl_fk":%d}`, name, l))
+	}
+	cheap, dear := list("cheap", 100), list("dear", 800)
+	g1, g2 := group("one", cheap), group("two", dear)
+	A := a.add("accounts", fmt.Sprintf(`{"acc_name":"Alpha","acc_usr_owner_fk":1,"acc_cgr_fk":%d}`, g1))
+	B := a.add("accounts", fmt.Sprintf(`{"acc_name":"Beta","acc_usr_owner_fk":1,"acc_cgr_fk":%d}`, g2))
+	d := a.add("opportunities", fmt.Sprintf(`{"opp_name":"D","opp_acc_fk":%d,"opp_amount":5,"opp_usr_owner_fk":1}`, B))
+	a.joinTwo("accounts", "acc", A, B)
+	o := a.add("orders", fmt.Sprintf(`{"sor_name":"O","sor_acc_fk":%d,"sor_opp_fk":%d,"order_lines":[{"sol_prd_fk":3,"sol_quantity":1}]}`, A, d))
+	has(t, a.apartNow(A, B), "422", "another price list")
+	a.do("PATCH", fmt.Sprintf("/api/accounts/%d", A), fmt.Sprintf(`{"acc_version":%s,"acc_cgr_fk":%d}`, a.version("accounts", A, "acc"), g2), 200)
+	has(t, a.apartNow(A, B), "422", fmt.Sprintf("SOR-%d belongs to ACC-%d and has another price list", o, B))
+	a.do("PATCH", fmt.Sprintf("/api/orders/%d", o), fmt.Sprintf(`{"sor_version":%s,"sor_prl_fk":%d}`, a.version("orders", o, "sor"), dear), 200)
+	a.partTwo("accounts", "acc", A, B, 200)
+	a.holds("orders", o, map[string]any{"sor_acc_fk": B, "sor_prl_fk": dear})
+}
+
+// The tax code of the two was cleared, a draft copied nothing, and the other
+// one comes back with its code.
+func TestTaxClearedWhileMerged(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	taxed := 0
+	for _, x := range a.list("tax_codes") {
+		if v, _ := x["txc_rate"].(float64); v > 0 && taxed == 0 {
+			taxed = int(x["txc_id"].(float64))
+		}
+	}
+	A := a.add("accounts", `{"acc_name":"Alpha","acc_usr_owner_fk":1}`)
+	B := a.add("accounts", fmt.Sprintf(`{"acc_name":"Beta","acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, taxed))
+	p := a.add("projects", fmt.Sprintf(`{"prj_name":"P","prj_acc_fk":%d,"prj_usr_owner_fk":1,"prj_prd_fk":3}`, B))
+	a.joinTwo("accounts", "acc", A, B)
+	a.do("PATCH", fmt.Sprintf("/api/accounts/%d", A), fmt.Sprintf(`{"acc_version":%s,"acc_txc_own_fk":null}`, a.version("accounts", A, "acc")), 200)
+	n := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"inv_prj_fk":%d,"invoice_lines":[{"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, A, p))
+	has(t, a.apartNow(A, B), "422", fmt.Sprintf("INV-%d belongs to ACC-%d and has another tax", n, B))
+}
