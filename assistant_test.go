@@ -171,7 +171,7 @@ func TestAssistant(t *testing.T) {
 	}
 	made := orders()
 	got := fill("sales", 200, "resource", "orders", "text", "Customer: Northwind\n\n3 x Pallet racking bay\n1 x Something unknown")
-	has(t, got, `"name":"sor_acc_fk","ref":true,"text":"Northwind","value":"1"`, `"name":"sol_prd_fk","ref":true,"text":"Pallet racking bay"`, `"name":"sol_quantity","ref":false,"text":"3","value":"3"`, `"text":"Something unknown"`)
+	has(t, got, `"name":"sor_acc_fk","ref":true,"text":"Northwind","value":"1"`, `"name":"sol_prd_fk","ref":true,"text":"Pallet racking bay"`, `"name":"sol_quantity","ref":false,"text":"3","value":"3"`, `"left":[{"label":"Product","text":"Something unknown, Quantity: 1"}]`)
 	has(t, fill("sales", 200, "resource", "leads", "text", "From: Bo Boats <bo@boats.example>"), `"value":"bo@boats.example"`, `"value":"Bo Boats"`)
 	fill("team", 403, "resource", "orders", "text", "3 x Pallet racking bay")
 	if orders() != made {
