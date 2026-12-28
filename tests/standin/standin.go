@@ -245,6 +245,13 @@ func (s *Stripe) send(x Row) {
 	}
 }
 
+// Forget drops everything, as if the key were for another account.
+func (s *Stripe) Forget() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.sessions, s.intents, s.events = map[string]Row{}, map[string]Row{}, nil
+}
+
 func (s *Stripe) pay(session, how string) Row {
 	x := s.sessions[session]
 	intent := s.intent(x["amount_total"].(int64), x["currency"].(string), x["client_reference_id"].(string))

@@ -2143,6 +2143,7 @@ role finance runs end_cycle
 role finance runs end_cycle only as a member
 role finance runs end_deferral
 role finance runs end_invoices
+role finance runs end_online_payment
 role finance runs enter_bill
 role finance runs expire_points
 role finance runs fail_training
@@ -8750,6 +8751,8 @@ action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
 action end_invoices can go without rin_reason
 action end_invoices can go without rin_why
+action end_online_payment needs opy_status eq Starting Open Under way
+action end_online_payment needs opy_waits eq false
 action enter_bill needs bil_status eq Open
 action enter_bill needs bil_rcp_fk present
 action enter_bill needs bil_company missing

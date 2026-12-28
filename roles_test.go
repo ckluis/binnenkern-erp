@@ -99,7 +99,7 @@ func TestRoleScreens(t *testing.T) {
 		pages[token] += " surveys satisfaction"
 	}
 	pages["board"] += " recurring_invoices subscriptions plans recurring_steps"
-	pages["finance"] += " gift_cards loyalty_cards"
+	pages["finance"] += " gift_cards loyalty_cards online_moves online_payments"
 	pages["store"] += " gift_cards loyalty_cards loyalty_programs offline_sales"
 	pages["finance"] += " till_report sales sale_returns shifts cash_moves tills tenders product_groups expense_categories pay_runs person_rates"
 	for token := range pages {

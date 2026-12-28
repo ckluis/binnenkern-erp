@@ -14043,6 +14043,37 @@
             "true"
           ]
         }
+      ],
+      "unclear": [
+        {
+          "Field": "opy_status",
+          "Op": "eq",
+          "Values": [
+            "Starting",
+            "Open",
+            "Under way"
+          ]
+        },
+        {
+          "Field": "opy_waits",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "unkept": [
+        {
+          "Field": "opy_waits",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "opy_detail",
+          "Op": "present"
+        }
       ]
     },
     "online_moves": {
@@ -15039,6 +15070,22 @@
       "Fields": [
         "rin_sca_fk",
         "sca_status"
+      ]
+    },
+    {
+      "Title": "End an online payment without an end",
+      "Terms": [
+        "end an online payment",
+        "online payment without an end",
+        "online payment does not finish",
+        "invoice cannot be paid online"
+      ],
+      "Tool": "act_end_online_payment",
+      "Answer": "After a change to another account at the provider, the app cannot ask what became of a payment that was under way. Look there yourself. When no money arrived, end the payment, and the invoice can be paid online again.",
+      "Link": "/online_payments?scope=unclear",
+      "Fields": [
+        "opy_status",
+        "opy_detail"
       ]
     },
     {
@@ -31753,6 +31800,16 @@
       "Set": {
         "sca_status": "Being removed"
       }
+    },
+    "end_online_payment": {
+      "Label": "Nothing was paid",
+      "Description": "Look at the provider first. When no money arrived there, end this payment, so that the invoice can be paid online again. When money did arrive, book it on the invoice yourself before you end this.",
+      "Resource": "online_payments",
+      "Scope": "unclear",
+      "Refusal": "We can still ask the provider about this payment.",
+      "Set": {
+        "opy_status": "Not paid"
+      }
     }
   },
   "Policies": {
@@ -32631,7 +32688,8 @@
         "book_online_fee",
         "leave_online_move",
         "refund_online",
-        "stop_saved_card"
+        "stop_saved_card",
+        "end_online_payment"
       ],
       "Reports": [
         "working_capital",
@@ -48524,6 +48582,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_stop_saved_card"
+    },
+    "end_online_payment": {
+      "question": "End an online payment without an end",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_end_online_payment"
     }
   },
   "Stewards": {
@@ -61821,6 +61885,31 @@
         ]
       },
       {
+        "Name": "online_payments_unclear",
+        "Label": "Online payments without an end",
+        "Resource": "online_payments",
+        "Scope": "unclear",
+        "Actions": [
+          "end_online_payment"
+        ],
+        "Detail": "opy_acc_fk opy_detail",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
+        "Name": "online_payments_unkept",
+        "Label": "Online payments that need a look",
+        "Resource": "online_payments",
+        "Scope": "unkept",
+        "Detail": "opy_acc_fk opy_detail",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
         "Name": "returns_waiting",
         "Label": "Returns without a receipt to allow",
         "Resource": "sale_returns",
@@ -68565,7 +68654,8 @@
         "invoices": {
           "Link": "inv_rin_fk",
           "Card": "rin_sca_fk",
-          "Due": "inv_due"
+          "Due": "inv_due",
+          "Scope": "going"
         }
       }
     }

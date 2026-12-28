@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -23,13 +24,14 @@ type desk struct {
 	stripe *standin.Stripe
 	admin  *browser
 	ann    *customer
-	after  time.Duration
+	// after is how far the clock is ahead. The workspace reads it all the time.
+	after atomic.Int64
 }
 
 func openDesk(t *testing.T) *desk {
 	t.Helper()
 	d := &desk{stripe: standin.New()}
-	now := func() time.Time { return clock().Add(d.after) }
+	now := func() time.Time { return clock().Add(time.Duration(d.after.Load())) }
 	d.stripe.Now = now
 	server := httptest.NewServer(d.stripe)
 	t.Cleanup(server.Close)
@@ -309,23 +311,23 @@ func TestOnlineSavedCards(t *testing.T) {
 	if d.num("invoices/"+second, "inv_balance") == 0 {
 		t.Fatal("paid before it was due")
 	}
-	d.after = 70 * 24 * time.Hour
+	d.after.Add(int64(70 * 24 * time.Hour))
 	d.connect("do", "ask")
 	d.near("the second invoice", d.num("invoices/"+second, "inv_balance"), 0)
 	d.agrees()
 
 	third := bill()
-	d.after += 70 * 24 * time.Hour
+	d.after.Add(int64(70 * 24 * time.Hour))
 	d.stripe.Declines = "insufficient_funds"
 	d.connect("do", "ask")
 	inbox := d.get("/inbox")
 	if strings.Contains(inbox, "Saved cards that were refused") {
 		t.Error("finance hears of the first try already")
 	}
-	d.after += 49 * time.Hour
+	d.after.Add(int64(49 * time.Hour))
 	d.connect("do", "ask")
 	has(t, d.get("/inbox"), "Saved cards that were refused")
-	d.after += 49 * time.Hour
+	d.after.Add(int64(49 * time.Hour))
 	d.connect("do", "ask")
 	tried := 0
 	for _, x := range d.all("online_payments") {
@@ -342,7 +344,7 @@ func TestOnlineSavedCards(t *testing.T) {
 	d.token = "finance"
 	d.perform("stop_saved_card", "saved_cards", "1", "", 200)
 	d.token = "admin"
-	d.after += time.Hour
+	d.after.Add(int64(time.Hour))
 	d.connect("do", "ask")
 	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "Removed" {
 		t.Errorf("the card is %v", s)
@@ -350,6 +352,35 @@ func TestOnlineSavedCards(t *testing.T) {
 	if strings.Contains(d.get("/recurring_invoices/"+plan), "Pays each invoice on the day it is due") {
 		t.Error("the page still names the card")
 	}
+}
+
+// Nobody can ask about a payment any more. Finance hears of it, and ends it.
+func TestOnlinePaymentWithoutAnEnd(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	due := d.num("invoices/8", "inv_balance")
+	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", fmt.Sprintf("%.2f", due))
+	d.stripe.Pay(d.stripe.Last(), "slow")
+	d.connect("do", "ask")
+	d.token = "finance"
+	if x := d.row("online_payments", 1); x["opy_status"] != "Under way" {
+		t.Fatalf("the payment is %v", x["opy_status"])
+	}
+	d.does("end_online_payment", "online_payments", 1, "", 409)
+	d.stripe.Forget()
+	d.after.Add(int64(7 * time.Hour))
+	d.connect("do", "ask")
+	d.ann.do("POST", "/portal/invoices/8/pay", 422, "amount", "10")
+	if s := d.get("/inbox"); !strings.Contains(s, "Online payments without an end") {
+		t.Error("nobody hears of it")
+	}
+	if s := d.get("/online_payments/1"); !strings.Contains(s, "Nothing was paid") {
+		t.Error("the page has no way to end it")
+	}
+	d.does("end_online_payment", "online_payments", 1, "", 200)
+	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", "10")
+	d.near("due", d.num("invoices/8", "inv_balance"), due)
+	d.token = "admin"
 }
 
 type strippedApp struct{ http.Handler }
