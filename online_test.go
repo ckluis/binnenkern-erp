@@ -46,13 +46,20 @@ func openDesk(t *testing.T) *desk {
 	d.admin = &browser{t: t, h: d.h, cookies: map[string]string{}, bearer: "admin"}
 	d.connect("do", "key", "mode", "test", "key", standin.Key)
 	d.connect("do", "settings", "into", "1", "party", "1")
-	contact := d.add("contacts", `{"con_name":"Ann Test","con_email":"ann@customer.example","con_acc_fk":1,"con_usr_owner_fk":2}`)
-	staff := &browser{t: t, h: d.h, cookies: map[string]string{}, bearer: "sales"}
-	link := portalWays.FindStringSubmatch(staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite"))
-	d.ann = &customer{t: t, h: d.h, cookies: map[string]string{}}
-	d.ann.do("POST", "/portal/join", 200, "key", link[1], "password", "seven quiet harbour lamps")
-	d.ann.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
+	d.ann = d.invited(1, "ann@customer.example")
 	return d
+}
+
+// invited gives somebody of a customer a way in.
+func (d *desk) invited(account int, email string) *customer {
+	d.t.Helper()
+	contact := d.add("contacts", fmt.Sprintf(`{"con_name":"Ann Test","con_email":%q,"con_acc_fk":%d,"con_usr_owner_fk":2}`, email, account))
+	staff := &browser{t: d.t, h: d.h, cookies: map[string]string{}, bearer: "admin"}
+	link := portalWays.FindStringSubmatch(staff.do("POST", "/outsiders", 200, "person", fmt.Sprint(contact), "do", "invite"))
+	c := &customer{t: d.t, h: d.h, cookies: map[string]string{}}
+	c.do("POST", "/portal/join", 200, "key", link[1], "password", "seven quiet harbour lamps")
+	c.do("POST", "/portal/login", 303, "login", email, "password", "seven quiet harbour lamps")
+	return c
 }
 func (d *desk) connect(form ...string) {
 	d.t.Helper()
@@ -145,6 +152,106 @@ func TestOnlineMoneyBack(t *testing.T) {
 	d.connect("do", "ask")
 	d.near("due after winning", d.num("invoices/8", "inv_balance"), 0)
 	d.agrees()
+}
+
+// A credit note is paid out to the card it was paid with. Whoever sends money
+// back at Stripe itself also pays out the credit note first.
+func TestOnlineRefunds(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	line := 0
+	for _, x := range d.all("invoice_lines") {
+		if x["ivl_inv_fk"] == 8.0 {
+			line = int(x["ivl_id"].(float64))
+		}
+	}
+	due := d.num("invoices/8", "inv_balance")
+	pi := d.pays("8", fmt.Sprintf("%.2f", due))
+	d.does("credit_invoice", "invoices", 8, fmt.Sprintf(`"crd_date":"2026-12-23","crd_reason":"Less","credit_lines":[{"crl_ivl_fk":%d,"crl_quantity":1,"crl_returned":0}]`, line), 200)
+	credit := d.last("credits", "crd")
+	left := d.row("credits", credit)["crd_balance"].(float64)
+	d.agrees()
+	d.token = "finance"
+	d.does("refund_online", "credits", credit, fmt.Sprintf(`"orf_amount":%.2f,"orf_opy_fk":1`, left+1), 422)
+	d.does("refund_online", "credits", credit, `"orf_amount":10,"orf_opy_fk":1`, 200)
+	d.does("refund_online", "credits", credit, fmt.Sprintf(`"orf_amount":%.2f,"orf_opy_fk":1`, left), 422)
+	d.token = "admin"
+	d.connect("do", "ask")
+	d.connect("do", "ask")
+	if s := d.row("online_refunds", 1)["orf_status"]; s != "Done" {
+		t.Errorf("the refund is %v: %v", s, d.row("online_refunds", 1)["orf_detail"])
+	}
+	d.near("left on the credit note", d.row("credits", credit)["crd_balance"].(float64), left-10)
+	d.near("due on the invoice", d.num("invoices/8", "inv_balance"), 0)
+	d.agrees()
+	// The rest of the credit note, and 15 more that nobody credited.
+	d.stripe.Refund(pi, int64(math.Round((left+5)*100)))
+	d.connect("do", "ask")
+	d.near("left on the credit note", d.row("credits", credit)["crd_balance"].(float64), 0)
+	d.near("due on the invoice", d.num("invoices/8", "inv_balance"), 15)
+	d.agrees()
+}
+
+// Money for an invoice that somebody settled in the meantime is a deposit.
+func TestOnlineMoneyForNothing(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	due := d.num("invoices/8", "inv_balance")
+	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", fmt.Sprintf("%.2f", due))
+	pi := d.stripe.Pay(d.stripe.Last(), "card")
+	d.does("collect_invoice", "invoices", 8, fmt.Sprintf(`"pay_amount":%.2f,"pay_date":"2026-12-23","pay_reference":"WIRE-8"`, due-100), 200)
+	d.connect("do", "ask")
+	d.near("the deposit", d.row("payments", d.last("payments", "pay"))["pay_left"].(float64), due-100)
+	d.balancesAgree()
+	d.booksAgree()
+	pay := d.last("payments", "pay")
+	d.stripe.Refund(pi, int64(math.Round((due-40)*100)))
+	d.connect("do", "ask")
+	d.near("the deposit after the refund", d.row("payments", pay)["pay_left"].(float64), 0)
+	d.near("due again", d.num("invoices/8", "inv_balance"), 60)
+	d.agrees()
+}
+
+// A customer pays in francs, and the balance at Stripe is in dollars.
+func TestOnlineCurrencies(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	d.rate("CHF", "2026-01-01", 1.05)
+	d.rate("CHF", "2026-12-20", 1.2)
+	account := d.add("accounts", `{"acc_name":"Boulangerie Lune","acc_currency":"CHF","acc_usr_owner_fk":1}`)
+	inv := d.add("invoices", fmt.Sprintf(`{"inv_name":"Ovens","inv_acc_fk":%d,"inv_issued":"2026-12-02","invoice_lines":[{"ivl_name":"Oven","ivl_quantity":3,"ivl_price":333.33,"ivl_lac_fk":4000}]}`, account))
+	d.does("post_invoice", "invoices", inv, "", 200)
+	d.connect("do", "settings", "into", "1", "party", fmt.Sprint(account))
+	d.ann = d.invited(account, "lune@customer.example")
+	id := fmt.Sprint(inv)
+	pi := d.pays(id, "999.99")
+	pay := d.row("payments", d.last("payments", "pay"))
+	d.near("the value of the payment", pay["pay_home"].(float64), 1099.98)
+	if s := d.row("invoices", inv)["inv_status"]; s != "Paid" {
+		t.Errorf("the invoice is %v", s)
+	}
+	d.agrees()
+	d.currenciesAgree()
+	d.stripe.Refund(pi, 33333)
+	d.connect("do", "ask")
+	d.near("due again", d.num("invoices/"+id, "inv_balance"), 333.33)
+	d.near("due again in dollars", d.num("invoices/"+id, "inv_balance_home"), 350)
+	d.agrees()
+	d.currenciesAgree()
+
+	// An account in euros cannot hold a fee in dollars. The payment waits, and
+	// books itself once the account is right.
+	d.connect("do", "settings", "into", "3", "party", fmt.Sprint(account))
+	d.pays(id, "100")
+	last := d.row("online_moves", d.last("online_moves", "omv"))
+	if last["omv_status"] != "To book" || last["omv_reason"] == nil {
+		t.Errorf("booked on an account in euros: %v", last)
+	}
+	t.Log(last["omv_reason"])
+	d.token = "finance"
+	d.does("leave_online_move", "online_moves", d.last("online_moves", "omv"), `"omv_why":"Booked by hand"`, 200)
+	d.token = "admin"
+	d.currenciesAgree()
 }
 
 // strippedApp lets the browser of the tests call an address outside /app.

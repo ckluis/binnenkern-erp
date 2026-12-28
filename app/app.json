@@ -14905,6 +14905,80 @@
       ]
     },
     {
+      "Title": "Book an online payment",
+      "Terms": [
+        "book an online payment",
+        "online payment is not booked",
+        "customer paid online",
+        "stripe payment waits"
+      ],
+      "Tool": "act_book_online_receipt",
+      "Answer": "Payments from the portal are booked by themselves. One waits when something is in the way, such as a closed month, and the page says what. Choose another day or correct it, and book it. We also try again every hour.",
+      "Link": "/online_moves?scope=waiting",
+      "Fields": [
+        "omv_reason",
+        "omv_date"
+      ]
+    },
+    {
+      "Title": "Book a refund or dispute of an online payment",
+      "Terms": [
+        "book an online refund",
+        "customer disputes a payment",
+        "chargeback",
+        "payment was taken back"
+      ],
+      "Tool": "act_book_online_return",
+      "Answer": "Money that goes back is booked by itself, also when somebody sent it back at the provider. It pays out a credit note of that invoice first, then a deposit. The rest is due again on the invoice. When you win a dispute, the invoice is paid again.",
+      "Link": "/online_moves?scope=waiting",
+      "Fields": [
+        "omv_kind",
+        "omv_rest"
+      ]
+    },
+    {
+      "Title": "Book a fee for an online payment",
+      "Terms": [
+        "book the fee of the payment provider",
+        "stripe fee",
+        "fee for online payments"
+      ],
+      "Tool": "act_book_online_fee",
+      "Answer": "What the provider keeps is booked as a cost with the payment. When the provider tells it later, it follows by itself.",
+      "Link": "/online_moves?scope=waiting",
+      "Fields": [
+        "omv_fee"
+      ]
+    },
+    {
+      "Title": "Leave an online payment out of the books",
+      "Terms": [
+        "set an online payment aside",
+        "online payment is booked twice"
+      ],
+      "Tool": "act_leave_online_move",
+      "Answer": "Set it aside and say why, for example because you booked it by hand. The page keeps it.",
+      "Link": "/online_moves?scope=waiting",
+      "Fields": [
+        "omv_why"
+      ]
+    },
+    {
+      "Title": "Refund a customer online",
+      "Terms": [
+        "refund online",
+        "send money back to the card",
+        "refund to the card"
+      ],
+      "Tool": "act_refund_online",
+      "Answer": "Make a credit note first. Its page then sends the money back to the card or account the customer paid with. It is booked when the provider confirms it.",
+      "Link": "/credits?scope=to_refund",
+      "Fields": [
+        "orf_amount",
+        "crd_sendable"
+      ]
+    },
+    {
       "Title": "Refunds to send",
       "Terms": [
         "refunds to send",
@@ -32345,7 +32419,11 @@
         "loyalty_programs",
         "loyalty_cards",
         "loyalty_moves",
-        "sales_targets"
+        "sales_targets",
+        "online_payments",
+        "online_moves",
+        "payment_returns",
+        "online_refunds"
       ],
       "Actions": [
         "collect_invoice",
@@ -32473,7 +32551,12 @@
         "undo_discount",
         "decline_credit",
         "take_gift_card",
-        "expire_points"
+        "expire_points",
+        "book_online_receipt",
+        "book_online_return",
+        "book_online_fee",
+        "leave_online_move",
+        "refund_online"
       ],
       "Reports": [
         "working_capital",
@@ -32601,7 +32684,9 @@
         "recurring_charges",
         "recurring_steps",
         "subscriptions",
-        "sales_targets"
+        "sales_targets",
+        "online_payments",
+        "online_moves"
       ],
       "Create": [
         "postings",
@@ -48328,6 +48413,36 @@
       "role": "cashier",
       "expect": "available",
       "tool": "act_drop_return"
+    },
+    "book_online_receipt": {
+      "question": "Book an online payment",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_online_receipt"
+    },
+    "book_online_return": {
+      "question": "Book an online refund",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_online_return"
+    },
+    "book_online_fee": {
+      "question": "Book a fee for an online payment",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_book_online_fee"
+    },
+    "leave_online_move": {
+      "question": "Set an online payment aside",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_leave_online_move"
+    },
+    "refund_online": {
+      "question": "Send money back to the card",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_refund_online"
     }
   },
   "Stewards": {
@@ -49286,6 +49401,7 @@
       "Party": "crd_acc_fk",
       "Actions": [
         "refund_credit",
+        "refund_online",
         "use_credit",
         "undo_credit"
       ]
@@ -54288,6 +54404,68 @@
         "lym_lyc_fk",
         "lym_in",
         "lym_out"
+      ]
+    },
+    "online_payments": {
+      "Title": "opy_name",
+      "State": "opy_status",
+      "Value": "opy_amount",
+      "Views": [
+        "open",
+        "paid",
+        "unpaid",
+        "disputed"
+      ],
+      "List": [
+        "opy_at",
+        "opy_name",
+        "opy_acc_fk",
+        "opy_status",
+        "opy_method",
+        "opy_amount"
+      ],
+      "Party": "opy_acc_fk"
+    },
+    "online_moves": {
+      "Title": "omv_name",
+      "State": "omv_status",
+      "Value": "omv_amount",
+      "Views": [
+        "waiting",
+        "booked",
+        "aside"
+      ],
+      "List": [
+        "omv_at",
+        "omv_name",
+        "omv_acc_fk",
+        "omv_kind",
+        "omv_status",
+        "omv_amount"
+      ],
+      "Actions": [
+        "book_online_receipt",
+        "book_online_return",
+        "book_online_fee",
+        "leave_online_move"
+      ],
+      "Party": "omv_acc_fk"
+    },
+    "payment_returns": {
+      "Columns": [
+        "prt_crd_fk",
+        "prt_pay_fk",
+        "prt_amount"
+      ]
+    },
+    "online_refunds": {
+      "Title": "orf_name",
+      "State": "orf_status",
+      "Value": "orf_amount",
+      "Columns": [
+        "orf_opy_fk",
+        "orf_status",
+        "orf_amount"
       ]
     }
   },
@@ -61500,6 +61678,45 @@
         ]
       },
       {
+        "Name": "online_moves_waiting",
+        "Label": "Online payments that are not booked",
+        "Resource": "online_moves",
+        "Scope": "waiting",
+        "Actions": [
+          "book_online_receipt",
+          "book_online_return",
+          "book_online_fee",
+          "leave_online_move"
+        ],
+        "Detail": "omv_acc_fk omv_reason",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
+        "Name": "online_disputes",
+        "Label": "Payments a customer disputes",
+        "Resource": "online_payments",
+        "Scope": "disputed",
+        "Detail": "opy_acc_fk",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
+        "Name": "online_refunds_refused",
+        "Label": "Refunds that did not go through",
+        "Resource": "online_refunds",
+        "Scope": "refused",
+        "Detail": "orf_detail",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
         "Name": "returns_waiting",
         "Label": "Returns without a receipt to allow",
         "Resource": "sale_returns",
@@ -62297,6 +62514,12 @@
         "Resource": "bills",
         "Scope": "overdue",
         "Sum": "bil_balance_home",
+        "Alert": true
+      },
+      {
+        "Label": "Online payments to book",
+        "Resource": "online_moves",
+        "Scope": "waiting",
         "Alert": true
       },
       {
