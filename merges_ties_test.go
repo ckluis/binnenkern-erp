@@ -177,7 +177,7 @@ func TestMergeThenWork(t *testing.T) {
 	fresh := a.add("orders", `{"sor_name":"New","sor_acc_fk":1,"order_lines":[{"sol_name":"Clip","sol_quantity":4,"sol_price":25,"sol_lac_fk":4000}]}`)
 	a.does("book_order", "orders", fresh, "", 200)
 	has(t, a.partTwo("accounts", "acc", 1, 2, 422), fmt.Sprintf("SOR-%d was booked since the merge", fresh))
-	a.does("withdraw_order", "orders", fresh, "", 200)
+	a.does("cancel_order", "orders", fresh, "", 200)
 	a.partTwo("accounts", "acc", 1, 2, 200)
 	adds()
 	a.joinTwo("accounts", "acc", 1, 2)
