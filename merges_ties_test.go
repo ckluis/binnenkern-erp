@@ -442,7 +442,7 @@ func TestBookedSinceMerge(t *testing.T) {
 			if what == "subscription" {
 				rin := a.last("recurring_invoices", "rin")
 				a.does("end_invoices", "recurring_invoices", rin, "", 200)
-				a.partTwo("accounts", "acc", 1, 4, 200)
+				has(t, a.partTwo("accounts", "acc", 1, 4, 422), want+" was booked since the merge") // its last use can still be billed
 			}
 		})
 	}
@@ -525,7 +525,7 @@ func TestTaxCopiedWhileMerged(t *testing.T) {
 	a.joinTwo("accounts", "acc", A, B)
 	n := draft(A)
 	a.holds("invoices", n, map[string]any{"inv_txc_fk": taxed, "inv_address": "Beta street 2"})
-	has(t, a.partTwo("accounts", "acc", A, B, 422), fmt.Sprintf("INV-%d belongs to ACC-%d and has", n, A))
+	has(t, a.partTwo("accounts", "acc", A, B, 422), fmt.Sprintf("INV-%d belongs to ACC-%d and has another", n, A))
 	change(n, `"inv_txc_fk":null`)
 	a.partTwo("accounts", "acc", A, B, 200)
 	if x := a.row("invoices", n); x["inv_address"] != nil {
@@ -539,7 +539,19 @@ func TestTaxCopiedWhileMerged(t *testing.T) {
 	a.joinTwo("accounts", "acc", C, D)
 	change(n, `"inv_acc_fk":2`)
 	change(n, fmt.Sprintf(`"inv_acc_fk":%d`, C))
-	has(t, a.partTwo("accounts", "acc", C, D, 422), fmt.Sprintf("INV-%d belongs to ACC-%d and has", n, D))
+	has(t, a.partTwo("accounts", "acc", C, D, 422), fmt.Sprintf("INV-%d belongs to ACC-%d and has another", n, D))
 	a.does("post_invoice", "invoices", n, "", 200)
 	has(t, a.partTwo("accounts", "acc", C, D, 422), fmt.Sprintf("INV-%d was booked since the merge", n))
+
+	// The tax of the two together changed after a draft had copied it.
+	E := a.add("accounts", fmt.Sprintf(`{"acc_name":"Epsilon","acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, exempt))
+	F := a.add("accounts", fmt.Sprintf(`{"acc_name":"Zeta","acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, taxed))
+	project := a.add("projects", fmt.Sprintf(`{"prj_name":"For Zeta","prj_acc_fk":%d,"prj_usr_owner_fk":1,"prj_prd_fk":3}`, F))
+	a.joinTwo("accounts", "acc", E, F)
+	n = a.add("invoices", fmt.Sprintf(`{"inv_name":"Work","inv_acc_fk":%d,"inv_prj_fk":%d,"invoice_lines":[{"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, E, project))
+	a.do("PATCH", fmt.Sprintf("/api/accounts/%d", E), fmt.Sprintf(`{"acc_version":%s,"acc_txc_own_fk":%d}`, a.version("accounts", E, "acc"), taxed), 200)
+	has(t, a.partTwo("accounts", "acc", E, F, 422), fmt.Sprintf("INV-%d belongs to ACC-%d and has another", n, F))
+	change(n, fmt.Sprintf(`"inv_txc_fk":%d`, taxed))
+	a.partTwo("accounts", "acc", E, F, 200)
+	a.holds("invoices", n, map[string]any{"inv_acc_fk": F, "inv_txc_fk": taxed})
 }
