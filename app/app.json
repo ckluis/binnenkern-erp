@@ -2277,6 +2277,16 @@
           "Field": "inv_company",
           "Op": "missing"
         }
+      ],
+      "void": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Void",
+            "Cancelled"
+          ]
+        }
       ]
     },
     "purchases": {
@@ -57401,6 +57411,31 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "orf_status": {
+      "Resource": "online_refunds",
+      "Allowed": {
+        "": [
+          "To send"
+        ],
+        "To send": [
+          "Sent",
+          "Done",
+          "Refused"
+        ],
+        "Sent": [
+          "Done",
+          "Refused"
+        ],
+        "Refused": [
+          "Done"
+        ],
+        "Done": [
+          "Refused"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -68580,7 +68615,8 @@
       "Until": "opy_until",
       "Checked": "opy_checked",
       "Waits": "opy_waits",
-      "Next": "opy_next"
+      "Next": "opy_next",
+      "Account": "opy_account"
     },
     "Moves": {
       "Resource": "online_moves",
@@ -68634,6 +68670,7 @@
       "Party": "sca_acc_fk",
       "Person": "sca_con_fk",
       "Provider": "sca_provider",
+      "Account": "sca_account",
       "Test": "sca_test",
       "Label": "sca_name",
       "Status": "sca_status",
@@ -68655,7 +68692,8 @@
           "Link": "inv_rin_fk",
           "Card": "rin_sca_fk",
           "Due": "inv_due",
-          "Scope": "going"
+          "Scope": "going",
+          "Void": "void"
         }
       }
     }

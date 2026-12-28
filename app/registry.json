@@ -17905,6 +17905,16 @@
         "derived": true
       },
       {
+        "name": "opy_account",
+        "label": "Account at the provider",
+        "type": "string",
+        "description": "Which account at the provider this belongs to.",
+        "limit": 80,
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
         "name": "opy_key",
         "label": "Key",
         "type": "string",
@@ -18041,6 +18051,16 @@
         "description": "Who keeps the card.",
         "limit": 40,
         "derived": true
+      },
+      {
+        "name": "sca_account",
+        "label": "Account at the provider",
+        "type": "string",
+        "description": "Which account at the provider this belongs to.",
+        "limit": 80,
+        "derived": true,
+        "optional": true,
+        "quiet": true
       },
       {
         "name": "sca_customer",
@@ -18803,12 +18823,22 @@
         }
       },
       {
+        "name": "orf_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice of the credit note.",
+        "from": "orf_crd_fk.crd_inv_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "orf_opy_fk",
         "label": "Online payment",
         "type": "integer",
         "description": "Payment that goes back, in full or in part.",
         "agrees": {
-          "orf_currency": "opy_currency"
+          "orf_currency": "opy_currency",
+          "orf_inv_fk": "opy_inv_fk"
         }
       },
       {

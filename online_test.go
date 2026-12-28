@@ -383,6 +383,72 @@ func TestOnlinePaymentWithoutAnEnd(t *testing.T) {
 	d.token = "admin"
 }
 
+// A card pays the early price, and goes when its subscription ended and what is
+// left of it is void.
+func TestOnlineSavedCardAtTheEnd(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	terms := d.add("terms", `{"ter_name":"2% in 10","ter_early":2,"ter_early_days":10,"term_lines":[{"tel_share":100,"tel_days":10}]}`)
+	plan := fmt.Sprint(int(d.add("recurring_invoices", fmt.Sprintf(`{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_ter_fk":%d,"rin_next":"%s","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`, terms, clock().Format(time.DateOnly)))))
+	bill := func() string {
+		d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+		list := d.all("invoices")
+		return fmt.Sprint(list[len(list)-1]["inv_id"])
+	}
+	first := bill()
+	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", "98", "save", "yes")
+	d.stripe.Pay(d.stripe.Last(), "card")
+	d.connect("do", "ask")
+	d.after.Add(int64(24 * time.Hour))
+	second := bill()
+	due, _ := time.Parse(time.DateOnly, d.record("/api/invoices/" + second)["inv_due"].(string))
+	d.after.Store(int64(due.Add(12 * time.Hour).Sub(clock())))
+	d.connect("do", "ask")
+	list := d.all("online_payments")
+	d.near("taken from the card", list[len(list)-1]["opy_amount"].(float64), 98)
+	if s := d.record("/api/invoices/" + second)["inv_status"]; s != "Paid" {
+		t.Errorf("the invoice is %v", s)
+	}
+	third := bill()
+	d.perform("end_invoices", "recurring_invoices", plan, "", 200)
+	d.connect("do", "ask")
+	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "In use" {
+		t.Errorf("the card is %v before the last invoice", s)
+	}
+	d.perform("void_invoice", "invoices", third, "", 200)
+	d.connect("do", "ask")
+	d.connect("do", "ask")
+	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "Removed" {
+		t.Errorf("the card is %v", s)
+	}
+	d.agrees()
+}
+
+// Nobody gets around the button to send money back, not even an administrator.
+func TestOnlineRefundsOnlyByTheButton(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	d.pays("4", "100")
+	other := d.add("accounts", `{"acc_name":"Other","acc_usr_owner_fk":1}`)
+	inv := d.add("invoices", fmt.Sprintf(`{"inv_name":"Trays","inv_acc_fk":%d,"inv_issued":"2026-12-20","invoice_lines":[{"ivl_name":"Tray","ivl_quantity":2,"ivl_price":50}]}`, other))
+	d.does("post_invoice", "invoices", inv, "", 200)
+	d.does("collect_invoice", "invoices", inv, `"pay_amount":100,"pay_date":"2026-12-22","pay_reference":"W-1"`, 200)
+	d.does("credit_invoice", "invoices", inv, `"crd_date":"2026-12-23","crd_reason":"All"`, 200)
+	d.do("POST", "/api/online_refunds", fmt.Sprintf(`{"orf_crd_fk":%d,"orf_opy_fk":1,"orf_amount":60}`, d.last("credits", "crd")), 422)
+	d.does("credit_invoice", "invoices", 4, `"crd_date":"2026-12-23","crd_reason":"All"`, 200)
+	credit := d.last("credits", "crd")
+	d.do("POST", "/api/online_refunds", fmt.Sprintf(`{"orf_crd_fk":%d,"orf_opy_fk":1,"orf_amount":5}`, credit), 422)
+	d.does("refund_online", "credits", credit, `"orf_amount":5,"orf_opy_fk":1`, 200)
+	x := d.row("online_refunds", 1)
+	d.do("PATCH", "/api/online_refunds/1", fmt.Sprintf(`{"orf_version":%v,"orf_amount":77}`, x["orf_version"]), 422)
+	d.connect("do", "ask")
+	d.connect("do", "ask")
+	if x := d.row("online_refunds", 1); x["orf_status"] != "Done" || x["orf_amount"] != 5.0 {
+		t.Errorf("the refund is %v of %v", x["orf_status"], x["orf_amount"])
+	}
+	d.agrees()
+}
+
 type strippedApp struct{ http.Handler }
 
 func (s strippedApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
