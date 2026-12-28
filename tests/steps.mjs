@@ -69,6 +69,43 @@ export const steps=(site,headers,colleague)=>{
    saved(await send(page,form,'[data-finish]'))
    await page.waitForURL(/sale=\d+/)
    await says('/app/sales/'+new URL(page.url()).searchParams.get('sale'),{tsl_status:'Paid',tsl_units:2})
+   // A gift card, that pays for the next sale.
+   const cart=async(page,title,worth)=>{
+    await page.goto(site+'/app/till')
+    const form=page.locator('#tillform')
+    await form.locator(`[data-take][data-title="${title}"]`).click()
+    if(worth){await form.locator('[name$="[tsn_worth]"]').filter({visible:true}).fill(worth);await form.locator('[data-pay]').filter({hasText:worth}).waitFor()}
+    await form.locator('[data-pay]').click()
+    return form
+   }
+   let sale=await cart(page,'Gift card','50')
+   await sale.locator('[data-tender][data-first]').click();saved(await send(page,sale,'[data-finish]'))
+   await page.waitForURL(/sale=\d+/)
+   const number=await page.locator('.newcards strong').first().textContent(),bought=page.url()
+   sale=await cart(page,one)
+   await sale.locator('[data-tender]').filter({hasText:'Gift card'}).click();await sale.locator('[data-code]').filter({visible:true}).fill(number)
+   await sale.locator('[data-finish]:not(:disabled)').waitFor();saved(await send(page,sale,'[data-finish]'))
+   await page.waitForURL(url=>/sale=\d+/.test(url.href)&&url.href!==bought)
+   await says('/app/sales/'+new URL(page.url()).searchParams.get('sale'),{tsl_status:'Paid',tsl_given:7.04,tsl_cash:0})
+   const card=(await read('/app/gift_cards')).find(x=>x.gfc_name===number)
+   await press(page,'/app/gift_cards/'+card.gfc_id,'cash_gift_card');await says('/app/gift_cards/'+card.gfc_id,{gfc_balance:0})
+   // Without a connection the sale waits, and is booked once it is back.
+   const away=await page.context().browser().newContext({viewport:{width:1280,height:900},extraHTTPHeaders:headers})
+   try{
+    const till=await away.newPage(),form=till.locator('#tillform'),bar=till.locator('[data-offline-bar]')
+    till.setDefaultTimeout(15000)
+    await till.goto(site+'/app/till');await form.waitFor();await till.waitForLoadState('networkidle')
+    await away.setOffline(true)
+    await form.locator(`[data-take][data-title="${one}"]`).click();await bar.filter({visible:true}).waitFor()
+    await form.locator('[data-pay]').click();await form.locator('[data-tender][data-first]').click()
+    await form.locator('[data-finish]').click();await till.locator('[data-offline-done]').filter({visible:true}).waitFor()
+    if((await read('/app/offline_sales')).length)throw new Error('a sale came in without a connection')
+    await away.setOffline(false)
+    let came=[]
+    for(let i=0;i<60&&!came.length;i++){await new Promise(r=>setTimeout(r,250));came=await read('/app/offline_sales')}
+    if(!came.length)throw new Error('the sale did not come in after all')
+    await says('/app/offline_sales/'+came[0].ofs_id,{ofs_status:'Booked',ofs_amount:7.04})
+   }finally{await away.close()}
   },
   async 'quote and win'(page){
    const quote=await make(page,'quotes',{quo_acc_fk:customer,'quote_lines[0][qul_prd_fk]':one})
