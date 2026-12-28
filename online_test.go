@@ -175,6 +175,20 @@ func TestOnlineMoneyBack(t *testing.T) {
 	d.agrees()
 }
 
+// A payment and a refund that are new in the same look are both booked, so that
+// nobody is asked for the money again.
+func TestOnlinePaymentAndRefundAtOnce(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	due := d.num("invoices/8", "inv_balance")
+	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", fmt.Sprintf("%.2f", due))
+	d.stripe.Refund(d.stripe.Pay(d.stripe.Last(), "card"), 2000)
+	d.connect("do", "ask")
+	d.near("due after both", d.num("invoices/8", "inv_balance"), 20)
+	d.agrees()
+	d.ann.do("POST", "/portal/invoices/8/pay", 422, "amount", fmt.Sprintf("%.2f", due))
+}
+
 // A credit note is paid out to the card it was paid with. Whoever sends money
 // back at Stripe itself also pays out the credit note first.
 func TestOnlineRefunds(t *testing.T) {
