@@ -205,6 +205,27 @@ export const steps=(site,headers,colleague)=>{
    const text=page.locator('main [contenteditable=true]').last();await text.click();const said='Written '+word();await page.keyboard.type(said);await page.waitForTimeout(1500)
    await page.reload();await page.locator('main').getByText(said).first().waitFor()
   },
+  async 'sell with a coupon'(page){
+   const offer=await make(page,'promotions',{prm_percent:10,prm_coded:true}),code=word()
+   const {prm_name}=await read(offer),coupon=await make(page,'coupons',{cpn_code:code,cpn_prm_fk:prm_name})
+   await says(coupon,{cpn_code:code.toUpperCase()})
+   const order=await make(page,'orders',{sor_acc_fk:customer,'order_lines[0][sol_prd_fk]':one,'order_lines[0][sol_quantity]':10,sor_cpn_fk:code.toUpperCase()})
+   const usual=await make(page,'orders',{sor_acc_fk:customer,'order_lines[0][sol_prd_fk]':one,'order_lines[0][sol_quantity]':10})
+   const less=(await read(order)).sor_subtotal,all=(await read(usual)).sor_subtotal
+   if(!(less<all))throw new Error(`the coupon takes nothing off: ${less} and ${all}`)
+  },
+  async 'split a deal'(page){
+   const deal=await make(page,'opportunities',{opp_acc_fk:customer,opp_amount:1000})
+   await press(page,deal,'split_deal',{opp_name:'Later part',opp_amount:400});await says(deal,{opp_amount:600})
+  },
+  async 'make one customer of two, and two again'(page){
+   const keep=await make(page,'accounts',{}),other=await make(page,'accounts',{}),id=x=>x.split('/').at(-1),{acc_name}=await read(other)
+   await page.goto(`${site}/app/merge?resource=accounts&keep=${id(keep)}&other=${id(other)}`)
+   const form=page.locator('form.mergeform').first(),is=url=>path=>path.pathname===url
+   saved(await send(page,form,'button.primary'));await page.waitForURL(is(keep))
+   await page.goto(`${site}/app/merge?resource=accounts&undo=${id(other)}`)
+   saved(await send(page,form,'button.primary'));await page.waitForURL(is(other));await says(other,{acc_name})
+  },
   // Somebody else saves something while a new document is being filled in.
   async 'keep what is typed when a colleague saves'(page){
    await page.goto(site+'/app/create?resource=orders')
