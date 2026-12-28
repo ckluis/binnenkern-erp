@@ -610,7 +610,7 @@ func TestOnlineNoVoidWhileSomebodyPays(t *testing.T) {
 	apart(t)
 	d := openDesk(t)
 	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/8", "inv_balance")))
-	has(t, d.perform("void_invoice", "invoices", "8", "", 409), "paying this invoice online")
+	has(t, d.perform("void_invoice", "invoices", "8", "", 409), "An online payment of this invoice is not over")
 	d.stripe.Pay(d.stripe.Last(), "slow")
 	d.connect("do", "ask")
 	d.perform("void_invoice", "invoices", "8", "", 409)
@@ -621,5 +621,15 @@ func TestOnlineNoVoidWhileSomebodyPays(t *testing.T) {
 	d.after.Add(int64(2 * time.Hour))
 	d.connect("do", "ask")
 	d.connect("do", "ask")
+	d.near("payments of it", d.num("invoices/4", "inv_online"), 0)
+
+	// Money that came in and cannot be booked yet counts too.
+	d.connect("do", "settings", "into", "3", "party", "1")
+	d.pays("4", "10")
+	if s := d.record(fmt.Sprintf("/api/online_moves/%d", d.last("online_moves", "omv")))["omv_status"]; s != "To book" {
+		t.Fatalf("the money is %v", s)
+	}
+	d.perform("void_invoice", "invoices", "4", "", 409)
+	d.perform("leave_online_move", "online_moves", fmt.Sprint(d.last("online_moves", "omv")), `,"omv_why":"Sent back by hand"`, 200)
 	d.perform("void_invoice", "invoices", "4", "", 200)
 }

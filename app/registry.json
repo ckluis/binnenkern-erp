@@ -6681,7 +6681,7 @@
         "name": "inv_online",
         "label": "Being paid online",
         "type": "integer",
-        "description": "How many online payments of this invoice are not over yet.",
+        "description": "How many online payments of this invoice are not over, or not in the books yet.",
         "formula": "sum(opy_live)"
       },
       {
@@ -17822,8 +17822,8 @@
         "name": "opy_live",
         "label": "Not over yet",
         "type": "integer",
-        "description": "1 while the customer is paying or the money is on its way.",
-        "formula": "is(opy_status, Starting) + is(opy_status, Open) + is(opy_status, Under way)"
+        "description": "1 while the customer is paying, the money is on its way or it is not in the books yet.",
+        "formula": "is(opy_status, Starting) + is(opy_status, Open) + is(opy_status, Under way) + ratio(opy_waiting, opy_waiting)"
       },
       {
         "name": "opy_words",
