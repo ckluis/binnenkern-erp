@@ -226,3 +226,50 @@ func TestChosenTaxAfterMerge(t *testing.T) {
 	a.holds("accounts", D, map[string]any{"acc_txc_own_fk": 2})
 	again("copied before the merge changed the tax", own, 24.75)
 }
+
+// Only what the customer had when the document got its customer or its tax is a
+// copy, whatever happened to the customer or the document since.
+func TestTaxOfThatMoment(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	add := func(name string, code int) int {
+		return a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, name, code))
+	}
+	change := func(route, prefix string, id int, field string, v int) {
+		a.do("PATCH", fmt.Sprintf("/api/%s/%d", route, id), fmt.Sprintf(`{"%s_version":%s,%q:%d}`, prefix, a.version(route, id, prefix), field, v), 200)
+	}
+	draft := func(c int, more string) int {
+		return a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d%s,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, c, more))
+	}
+	again := func(what string, inv int, tax float64) {
+		t.Helper()
+		a.does("post_invoice", "invoices", inv, "", 200)
+		a.does("repeat_invoice", "invoices", inv, "", 200)
+		if got := a.row("invoices", a.last("invoices", "inv"))["inv_tax"]; got != tax {
+			t.Error(what, "repeated with tax", got, "and not", tax)
+		}
+	}
+	A := add("Alpha", 3)
+	chosen, copied := draft(A, `,"inv_txc_fk":2`), draft(A, "")
+	change("accounts", "acc", A, "acc_txc_own_fk", 2)
+	between := draft(A, "")
+	change("accounts", "acc", A, "acc_txc_own_fk", 3)
+	again("chosen, and the customer had it for a while later", chosen, 24.75)
+	again("copied before", copied, 0)
+	again("copied in between", between, 0)
+
+	B, C, D := add("Beta", 3), add("Gamma", 2), add("Delta", 2)
+	back := draft(C, "")
+	a.joinTwo("accounts", "acc", B, C)
+	change("invoices", "inv", back, "inv_acc_fk", D)
+	change("invoices", "inv", back, "inv_acc_fk", B)
+	change("accounts", "acc", B, "acc_txc_own_fk", 2)
+	again("given to another customer and back after a merge", back, 24.75)
+
+	E, F, G := add("Epsilon", 2), add("Zeta", 2), add("Eta", 3)
+	moved := draft(F, "")
+	a.joinTwo("accounts", "acc", E, F)
+	change("invoices", "inv", moved, "inv_acc_fk", G)
+	a.joinTwo("accounts", "acc", E, G)
+	again("given to a customer that was merged as well", moved, 24.75)
+}
