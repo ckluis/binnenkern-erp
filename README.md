@@ -99,6 +99,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Forms for your website:** link to a page where a visitor asks for a call, which becomes a lead, or for help, which becomes an issue. No sign-in. A flood of messages is slowed down, and the form stays open for everybody else.
 - **Service levels:** promise a first answer and a solution by priority. The clocks count your opening hours, skip your closed days and stand still while you wait for the customer. An issue that runs late is escalated by itself. *Response times* shows how often you keep the promise, by priority, kind, colleague, customer and product. An answer that you take back, or that never goes out, starts the clock again.
 - **Equipment:** keep what each customer has, with its serial number, warranty and service agreement. Delivering a product with a warranty adds it to the list. Planned maintenance opens an issue on its day.
+- **Credit for an issue:** support asks for a credit on the issue and says why. Finance finds it in the inbox, sees which invoices have the product, and makes the credit note there or says why not. The issue shows the outcome.
 - **Support hours:** log time on an issue or in the timesheet. Bill it, or leave it free of charge.
 - **Tasks on any record:** add a task to an issue, an order, a customer or a product. It shows on the record and in the inbox of whoever does it.
 - **Bank:** import a statement as CSV and match it with the books. Each line shows what it probably is and why. Accept the sure matches together, record a missing payment or book a fee or a transfer from the line itself. When one payment arrives in two amounts, each line is a part of it, and the entry shows what is left. Every bank account shows how the books and the bank agree, and prints that per month.
@@ -219,7 +220,6 @@ The main gaps:
 - Undoing a payment.
 - A discount for paying early on each instalment. It is for the whole invoice or bill.
 - Coupons at the till, and many different codes for one promotion.
-- A return or credit note straight from a warranty issue.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
 - Official forms for the tax office, such as a yearly statement in the form your country asks for.
 - Without a connection the till sells for cash, or with a card machine that has a line of its own. Gift cards, points, returns, promotions, prices of one customer, parked sales, products with a serial number, and opening and closing wait until it is back. The site needs HTTPS to open the till again without a connection. A card terminal and a cash drawer are not connected: you type what the terminal took.

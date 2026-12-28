@@ -5688,6 +5688,62 @@
           ]
         }
       ],
+      "credit_open": [
+        {
+          "Field": "iss_acc_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "iss_credit",
+          "Op": "not",
+          "Values": [
+            "Asked"
+          ]
+        },
+        {
+          "Field": "iss_status",
+          "Op": "not",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "credit_asked": [
+        {
+          "Field": "iss_credit",
+          "Op": "eq",
+          "Values": [
+            "Asked"
+          ]
+        }
+      ],
+      "credit_decided": [
+        {
+          "Field": "iss_credit",
+          "Op": "eq",
+          "Values": [
+            "Given",
+            "Declined"
+          ]
+        },
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        }
+      ],
+      "credit_given": [
+        {
+          "Field": "iss_credit",
+          "Op": "eq",
+          "Values": [
+            "Given"
+          ]
+        }
+      ],
       "to_survey": [
         {
           "Field": "iss_status",
@@ -17726,6 +17782,47 @@
       ]
     },
     {
+      "Title": "Ask for a credit for an issue",
+      "Terms": [
+        "ask_credit",
+        "ask for a credit",
+        "give the customer money back",
+        "warranty credit"
+      ],
+      "Tool": "act_ask_credit",
+      "Answer": "Choose Ask for a credit under More on the issue and say what to give back. Finance finds it in the inbox and makes the credit note from the issue.",
+      "Link": "/issues?scope=open",
+      "Fields": [
+        "iss_credit_ask"
+      ]
+    },
+    {
+      "Title": "Withdraw a credit you asked for",
+      "Terms": [
+        "withdraw_credit",
+        "withdraw the credit",
+        "no credit needed after all"
+      ],
+      "Tool": "act_withdraw_credit",
+      "Answer": "Choose Withdraw the credit under More on the issue. Finance no longer sees the question.",
+      "Link": "/issues?scope=credit_asked",
+      "Fields": []
+    },
+    {
+      "Title": "Decline a credit",
+      "Terms": [
+        "decline_credit",
+        "decline the credit",
+        "refuse a credit"
+      ],
+      "Tool": "act_decline_credit",
+      "Answer": "Choose Decline the credit on the issue and say why. Support sees your answer.",
+      "Link": "/issues?scope=credit_asked",
+      "Fields": [
+        "iss_credit_answer"
+      ]
+    },
+    {
       "Title": "Check goods before they leave",
       "Terms": [
         "inspect_order",
@@ -23486,7 +23583,8 @@
       "Scope": "creditable",
       "Inputs": [
         "crd_date",
-        "crd_reason"
+        "crd_reason",
+        "crd_iss_fk"
       ],
       "Creates": {
         "Create": "credits",
@@ -23536,6 +23634,17 @@
             }
           }
         ]
+      },
+      "Optional": [
+        "crd_iss_fk"
+      ],
+      "Choices": {
+        "crd_iss_fk": {
+          "Scope": "credit_asked",
+          "Match": {
+            "iss_acc_fk": "$inv_acc_fk"
+          }
+        }
       }
     },
     "undo_credit": {
@@ -30722,6 +30831,42 @@
       },
       "Batch": true
     },
+    "ask_credit": {
+      "Label": "Ask for a credit",
+      "Description": "Ask finance to give this customer money back, with or without goods that return. They choose the invoice and make the credit note.",
+      "Refusal": "Finance already has this question, or the issue is closed or has no customer.",
+      "Resource": "issues",
+      "Scope": "credit_open",
+      "Inputs": [
+        "iss_credit_ask"
+      ],
+      "Set": {
+        "iss_credit": "Asked",
+        "iss_credit_answer": null
+      }
+    },
+    "withdraw_credit": {
+      "Label": "Withdraw the credit",
+      "Description": "The customer does not need money back after all. Finance no longer sees the question.",
+      "Resource": "issues",
+      "Scope": "credit_asked",
+      "Set": {
+        "iss_credit": null,
+        "iss_credit_ask": null
+      }
+    },
+    "decline_credit": {
+      "Label": "Decline the credit",
+      "Description": "Do not give money back for this issue. Support sees why, and can ask again.",
+      "Resource": "issues",
+      "Scope": "credit_asked",
+      "Inputs": [
+        "iss_credit_answer"
+      ],
+      "Set": {
+        "iss_credit": "Declined"
+      }
+    },
     "ask_delivery": {
       "Label": "Ask how it went",
       "Description": "Send the customer an email with a short question about this delivery.",
@@ -31922,6 +32067,7 @@
         "give_discount",
         "take_discount",
         "undo_discount",
+        "decline_credit",
         "take_gift_card",
         "expire_points"
       ],
@@ -33156,6 +33302,8 @@
         "mark_notice_sent",
         "cancel_task",
         "reopen_task",
+        "ask_credit",
+        "withdraw_credit",
         "follow_up_survey",
         "stop_surveys",
         "allow_surveys"
@@ -35846,6 +35994,13 @@
           "When": "settled",
           "Set": {
             "inv_status": "Paid"
+          }
+        },
+        {
+          "Of": "$new.credits.crd_iss_fk",
+          "When": "credit_asked",
+          "Set": {
+            "iss_credit": "Given"
           }
         }
       ]
@@ -42992,6 +43147,13 @@
           "Set": {
             "inv_status": "Open"
           }
+        },
+        {
+          "Of": "$crd_iss_fk",
+          "When": "credit_given",
+          "Set": {
+            "iss_credit": "Asked"
+          }
         }
       ]
     },
@@ -47331,6 +47493,24 @@
       "expect": "available",
       "tool": "act_cancel_asset_count"
     },
+    "ask_credit": {
+      "question": "Ask for a credit for an issue",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_ask_credit"
+    },
+    "withdraw_credit": {
+      "question": "Withdraw a credit you asked for",
+      "role": "support",
+      "expect": "available",
+      "tool": "act_withdraw_credit"
+    },
+    "decline_credit": {
+      "question": "Decline a credit",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_decline_credit"
+    },
     "book_offline_sale": {
       "question": "Book an offline sale",
       "role": "store_manager",
@@ -49282,7 +49462,8 @@
         "escalated",
         "waiting",
         "solved",
-        "to_invoice"
+        "to_invoice",
+        "credit_asked"
       ],
       "List": [
         "iss_name",
@@ -49303,6 +49484,9 @@
         "log_issue_time",
         "report_problem",
         "bill_issue",
+        "ask_credit",
+        "withdraw_credit",
+        "decline_credit",
         "merge_issue",
         "unanswer_issue",
         "reopen_issue",
@@ -59723,6 +59907,32 @@
         ],
         "Due": "iss_answer_due",
         "Detail": "iss_acc_fk iss_priority"
+      },
+      {
+        "Name": "credits_asked",
+        "Label": "Credits asked for an issue",
+        "Resource": "issues",
+        "Scope": "credit_asked",
+        "Actions": [
+          "decline_credit"
+        ],
+        "Roles": [
+          "finance",
+          "admin"
+        ],
+        "Detail": "iss_acc_fk iss_credit_ask",
+        "Open": "Choose the invoice"
+      },
+      {
+        "Name": "credits_decided",
+        "Label": "Issues with an answer about a credit",
+        "Resource": "issues",
+        "Scope": "credit_decided",
+        "Actions": [
+          "solve_issue"
+        ],
+        "Owner": "iss_usr_fk",
+        "Detail": "iss_acc_fk iss_credit"
       },
       {
         "Name": "surveys_unhappy",

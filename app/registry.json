@@ -9277,6 +9277,14 @@
         "limit": 160
       },
       {
+        "name": "crd_iss_fk",
+        "label": "For issue",
+        "type": "integer",
+        "optional": true,
+        "derived": true,
+        "description": "The support issue this credit note settles."
+      },
+      {
         "name": "crd_subtotal",
         "label": "Subtotal",
         "type": "number",
@@ -23925,6 +23933,37 @@
         "description": "Day it was solved.",
         "optional": true,
         "derived": true
+      },
+      {
+        "name": "iss_credit",
+        "label": "Credit",
+        "type": "string",
+        "enum": [
+          "Asked",
+          "Given",
+          "Declined"
+        ],
+        "optional": true,
+        "derived": true,
+        "description": "Whether this customer should get money back, and what finance decided."
+      },
+      {
+        "name": "iss_credit_ask",
+        "label": "What to give back",
+        "type": "string",
+        "limit": 500,
+        "optional": true,
+        "derived": true,
+        "description": "What support asks finance to credit, and why."
+      },
+      {
+        "name": "iss_credit_answer",
+        "label": "Why not",
+        "type": "string",
+        "limit": 500,
+        "optional": true,
+        "derived": true,
+        "description": "Why finance does not credit it."
       },
       {
         "name": "iss_iss_duplicate_fk",
