@@ -14018,6 +14018,31 @@
             "0"
           ]
         }
+      ],
+      "card_refused": [
+        {
+          "Field": "opy_stopped",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "opy_due",
+          "Op": "gt",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "by_itself": [
+        {
+          "Field": "opy_auto",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
       ]
     },
     "online_moves": {
@@ -14150,6 +14175,27 @@
           "Op": "eq",
           "Values": [
             "Done"
+          ]
+        }
+      ]
+    },
+    "saved_cards": {
+      "in_use": [
+        {
+          "Field": "sca_status",
+          "Op": "eq",
+          "Values": [
+            "In use"
+          ]
+        }
+      ],
+      "removed": [
+        {
+          "Field": "sca_status",
+          "Op": "eq",
+          "Values": [
+            "Being removed",
+            "Removed"
           ]
         }
       ]
@@ -14976,6 +15022,23 @@
       "Fields": [
         "orf_amount",
         "crd_sendable"
+      ]
+    },
+    {
+      "Title": "Stop a saved card",
+      "Terms": [
+        "stop a saved card",
+        "saved card",
+        "pay a subscription by card",
+        "collect a subscription automatically",
+        "remove the card of a customer"
+      ],
+      "Tool": "act_stop_saved_card",
+      "Answer": "A customer saves a card in the portal while paying an invoice of a subscription. It then pays the next invoices on the day they are due. The page of the subscription shows the card, and there you can stop it. When a card is refused, the app tries again as often as the Payments page says, and then tells you.",
+      "Link": "/recurring_invoices",
+      "Fields": [
+        "rin_sca_fk",
+        "sca_status"
       ]
     },
     {
@@ -31680,6 +31743,16 @@
           "orf_crd_fk": "$crd_id"
         }
       }
+    },
+    "stop_saved_card": {
+      "Label": "Stop, and remove the card",
+      "Description": "The invoices of this subscription are no longer paid by themselves. The card is removed at the provider too, and only the customer can save one again.",
+      "Resource": "saved_cards",
+      "Scope": "in_use",
+      "Refusal": "This card is not used any more.",
+      "Set": {
+        "sca_status": "Being removed"
+      }
     }
   },
   "Policies": {
@@ -32423,7 +32496,8 @@
         "online_payments",
         "online_moves",
         "payment_returns",
-        "online_refunds"
+        "online_refunds",
+        "saved_cards"
       ],
       "Actions": [
         "collect_invoice",
@@ -32556,7 +32630,8 @@
         "book_online_return",
         "book_online_fee",
         "leave_online_move",
-        "refund_online"
+        "refund_online",
+        "stop_saved_card"
       ],
       "Reports": [
         "working_capital",
@@ -48443,6 +48518,12 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_refund_online"
+    },
+    "stop_saved_card": {
+      "question": "Stop a saved card",
+      "role": "finance",
+      "expect": "available",
+      "tool": "act_stop_saved_card"
     }
   },
   "Stewards": {
@@ -54414,7 +54495,8 @@
         "open",
         "paid",
         "unpaid",
-        "disputed"
+        "disputed",
+        "by_itself"
       ],
       "List": [
         "opy_at",
@@ -54466,6 +54548,17 @@
         "orf_opy_fk",
         "orf_status",
         "orf_amount"
+      ]
+    },
+    "saved_cards": {
+      "Title": "sca_name",
+      "State": "sca_status",
+      "Party": "sca_acc_fk",
+      "Columns": [
+        "sca_name",
+        "sca_acc_fk",
+        "sca_status",
+        "sca_at"
       ]
     }
   },
@@ -61717,6 +61810,17 @@
         ]
       },
       {
+        "Name": "saved_cards_refused",
+        "Label": "Saved cards that were refused",
+        "Resource": "online_payments",
+        "Scope": "card_refused",
+        "Detail": "opy_acc_fk opy_detail",
+        "Roles": [
+          "finance",
+          "admin"
+        ]
+      },
+      {
         "Name": "returns_waiting",
         "Label": "Returns without a receipt to allow",
         "Resource": "sale_returns",
@@ -68435,6 +68539,35 @@
       "Sent": "Sent",
       "Done": "Done",
       "Refused": "Refused"
+    },
+    "Saved": {
+      "Resource": "saved_cards",
+      "Party": "sca_acc_fk",
+      "Person": "sca_con_fk",
+      "Provider": "sca_provider",
+      "Test": "sca_test",
+      "Label": "sca_name",
+      "Status": "sca_status",
+      "At": "sca_at",
+      "Customer": "sca_customer",
+      "Method": "sca_method",
+      "Words": "sca_words",
+      "Payment": "sca_opy_from_fk",
+      "Detail": "sca_detail",
+      "Ready": "In use",
+      "Leaving": "Being removed",
+      "Gone": "Removed",
+      "Auto": "opy_auto",
+      "Save": "opy_save",
+      "With": "opy_sca_fk",
+      "Stopped": "opy_stopped",
+      "Agreements": {
+        "invoices": {
+          "Link": "inv_rin_fk",
+          "Card": "rin_sca_fk",
+          "Due": "inv_due"
+        }
+      }
     }
   }
 }

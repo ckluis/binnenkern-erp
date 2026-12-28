@@ -8028,6 +8028,14 @@
         "from": "rin_pln_fk.pln_auto"
       },
       {
+        "name": "rin_sca_fk",
+        "label": "Saved card",
+        "type": "integer",
+        "description": "Card that pays the invoices by itself. Only the customer can add one, in the portal.",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "rin_day",
         "label": "Day of the month",
         "type": "integer",
@@ -17788,6 +17796,46 @@
         "optional": true
       },
       {
+        "name": "opy_auto",
+        "label": "By itself",
+        "type": "boolean",
+        "description": "The app took it from a saved card on the day the invoice was due.",
+        "derived": true
+      },
+      {
+        "name": "opy_save",
+        "label": "Saves the card",
+        "type": "boolean",
+        "description": "The customer agreed that the card pays the next invoices.",
+        "derived": true
+      },
+      {
+        "name": "opy_sca_fk",
+        "label": "Saved card",
+        "type": "integer",
+        "description": "Card that paid by itself.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_stopped",
+        "label": "Not tried again",
+        "type": "boolean",
+        "description": "The card was refused, and nobody tries it again for this invoice.",
+        "derived": true
+      },
+      {
+        "name": "opy_due",
+        "label": "Still to pay",
+        "type": "number",
+        "description": "What is left to pay on the invoice.",
+        "currencyField": "opy_currency",
+        "follows": "opy_inv_fk.inv_balance",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
         "name": "opy_at",
         "label": "Started",
         "type": "string",
@@ -17890,6 +17938,123 @@
         "limit": 4000,
         "derived": true,
         "optional": true,
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "saved_cards",
+    "table": "saved_card_sca",
+    "fields": [
+      {
+        "name": "sca_id",
+        "label": "Saved card ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "sca_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "sca_name",
+        "label": "Card",
+        "type": "string",
+        "description": "Kind of card and its last digits.",
+        "limit": 60,
+        "derived": true
+      },
+      {
+        "name": "sca_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether invoices are paid with it.",
+        "enum": [
+          "In use",
+          "Being removed",
+          "Removed"
+        ],
+        "derived": true
+      },
+      {
+        "name": "sca_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Whose invoices it pays.",
+        "derived": true
+      },
+      {
+        "name": "sca_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "Person who saved it.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sca_opy_from_fk",
+        "label": "Saved with",
+        "type": "integer",
+        "description": "Payment with which it was saved.",
+        "derived": true
+      },
+      {
+        "name": "sca_words",
+        "label": "Agreed to",
+        "type": "string",
+        "description": "What the customer agreed to, in these words.",
+        "limit": 400,
+        "derived": true
+      },
+      {
+        "name": "sca_at",
+        "label": "Saved",
+        "type": "string",
+        "description": "UTC time when it was saved.",
+        "derived": true
+      },
+      {
+        "name": "sca_test",
+        "label": "Test",
+        "type": "boolean",
+        "description": "A card for tests. No real money moves.",
+        "derived": true
+      },
+      {
+        "name": "sca_detail",
+        "label": "Remark",
+        "type": "string",
+        "description": "What went wrong, when something did.",
+        "limit": 400,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "sca_provider",
+        "label": "Provider",
+        "type": "string",
+        "description": "Who keeps the card.",
+        "limit": 40,
+        "derived": true
+      },
+      {
+        "name": "sca_customer",
+        "label": "Customer at the provider",
+        "type": "string",
+        "description": "Name of the customer at the provider.",
+        "limit": 255,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "sca_method",
+        "label": "Card at the provider",
+        "type": "string",
+        "description": "Name of the card at the provider.",
+        "limit": 255,
+        "derived": true,
         "quiet": true
       }
     ]

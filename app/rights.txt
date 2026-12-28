@@ -1601,6 +1601,8 @@ role finance opens mailboxes
 role finance opens me
 role finance opens meetings
 role finance opens movements
+role finance opens online_moves
+role finance opens online_payments
 role finance opens openings
 role finance opens options
 role finance opens orders
@@ -1785,6 +1787,11 @@ role finance emails about reminders
 role finance reads reminder_lines with reminders
 role finance reads payments
 role finance reads payment_lines with payments
+role finance reads online_payments
+role finance reads saved_cards
+role finance reads online_moves
+role finance reads payment_returns
+role finance reads online_refunds
 role finance reads deposit_uses
 role finance reads counts
 role finance reads movements
@@ -2078,6 +2085,9 @@ role finance runs book_claim
 role finance runs book_deferral
 role finance runs book_depreciation
 role finance runs book_line
+role finance runs book_online_fee
+role finance runs book_online_receipt
+role finance runs book_online_return
 role finance runs book_tax_depreciation
 role finance runs cancel_appraisal
 role finance runs cancel_appraisal only as its apr_usr_fk
@@ -2165,6 +2175,7 @@ role finance runs keep_on
 role finance runs later_work
 role finance runs later_work only as a member
 role finance runs leave_charge
+role finance runs leave_online_move
 role finance runs let_end
 role finance runs lost_asset
 role finance runs make_bill
@@ -2202,6 +2213,7 @@ role finance runs redo_result only as its tpe_usr_lead_fk
 role finance runs refund_advance
 role finance runs refund_credit
 role finance runs refund_deposit
+role finance runs refund_online
 role finance runs refund_return
 role finance runs refuse_swap
 role finance runs refuse_swap only as its sws_usr_lead_fk
@@ -2255,6 +2267,7 @@ role finance runs start_asset
 role finance runs start_asset_count
 role finance runs start_budget
 role finance runs start_order_project
+role finance runs stop_saved_card
 role finance runs subscribe
 role finance runs take_dealing
 role finance runs take_discount
@@ -8569,6 +8582,14 @@ action book_depreciation needs asp_state eq In use
 action book_line needs bkl_status to be "Open"
 action book_offline_sale needs ofs_status eq Waiting
 action book_offline_sale can go without ofs_date
+action book_online_fee needs omv_status eq To book
+action book_online_fee needs omv_kind eq Fee
+action book_online_fee can go without omv_date
+action book_online_receipt needs omv_status eq To book
+action book_online_receipt needs omv_kind eq Payment Returned
+action book_online_return needs omv_status eq To book
+action book_online_return needs omv_kind eq Refund Dispute Failed
+action book_online_return can go without omv_date
 action book_order needs sor_status to be "Draft"
 action book_tax_depreciation needs atx_first eq true
 action book_tax_depreciation needs atx_state eq In use
@@ -8837,6 +8858,7 @@ action leave_charge needs rch_left eq false
 action leave_charge needs rch_state not Draft Open Paid Credited
 action leave_charge needs rch_share gt 0
 action leave_offline_sale needs ofs_status eq Waiting
+action leave_online_move needs omv_status eq To book
 action let_end needs rin_status eq Active Paused
 action let_end needs rin_until missing
 action let_end can go without rin_reason
@@ -9026,6 +9048,8 @@ action refund_deposit needs pay_direction eq Received
 action refund_deposit can go without pay_bnk_fk
 action refund_deposit can go without pay_got
 action refund_deposit chooses pay_bnk_fk from {"First":true}
+action refund_online needs crd_sendable not 0
+action refund_online chooses orf_opy_fk from {"Scope":"refundable","Match":{"opy_inv_fk":"$crd_inv_fk"},"First":true}
 action refund_return needs ret_balance not 0
 action refund_return can go without pay_bnk_fk
 action refund_return can go without pay_got
@@ -9262,6 +9286,7 @@ action start_pick needs pck_status to be "To pick"
 action start_work needs wor_status eq Released In progress
 action start_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk":"$wor_id"}}
 action stop_loyalty needs lyc_status eq In use
+action stop_saved_card needs sca_status eq In use
 action stop_surveys needs svy_never eq false
 action stop_work needs wtm_status eq Running
 action stop_work can go without wtm_hours
@@ -9771,8 +9796,8 @@ state inv_status freezes inv_until
 state inv_status freezes inv_prl_fk
 state inv_status reaches Cancelled through "cancel_invoice"
 state inv_status reaches Credited through "credit_invoice"
-state inv_status reaches Open through ["post_invoice","undo_credit","undo_credit_use","undo_discount"]
-state inv_status reaches Paid through ["collect_invoice","credit_invoice","use_credit","collect_account","use_deposit","receive_line","give_discount"]
+state inv_status reaches Open through ["post_invoice","undo_credit","undo_credit_use","undo_discount","book_online_return"]
+state inv_status reaches Paid through ["collect_invoice","credit_invoice","use_credit","collect_account","use_deposit","receive_line","give_discount","book_online_receipt"]
 state inv_status reaches Void through "void_invoice"
 state inv_status changes only through actions
 state iss_status goes from  to Open
@@ -10007,6 +10032,13 @@ state ofs_status reaches Booked through "book_offline_sale"
 state ofs_status reaches Set aside through "leave_offline_sale"
 state ofs_status changes only through actions
 state ofs_status starts only through a workflow
+state omv_status goes from  to To book
+state omv_status goes from To book to Booked
+state omv_status goes from To book to Set aside
+state omv_status reaches Booked through ["book_online_receipt","book_online_return","book_online_fee"]
+state omv_status reaches Set aside through "leave_online_move"
+state omv_status changes only through actions
+state omv_status starts only through a workflow
 state out_status goes from  to Posted
 state out_status goes from Posted to Taken back
 state out_status reaches Taken back through "undo_output"

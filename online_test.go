@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 
@@ -22,15 +23,17 @@ type desk struct {
 	stripe *standin.Stripe
 	admin  *browser
 	ann    *customer
+	after  time.Duration
 }
 
 func openDesk(t *testing.T) *desk {
 	t.Helper()
 	d := &desk{stripe: standin.New()}
-	d.stripe.Now = clock
+	now := func() time.Time { return clock().Add(d.after) }
+	d.stripe.Now = now
 	server := httptest.NewServer(d.stripe)
 	t.Cleanup(server.Close)
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), PaymentAddresses: map[string]string{"stripe": server.URL},
+	o := bk.Options{Now: now, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), DatabaseURL: os.Getenv("BK_COMMERCE_DB"), PaymentAddresses: map[string]string{"stripe": server.URL},
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}, {Login: "finance", User: 3, Role: "finance", Secret: "finance"}, {Login: "projects", User: 2, Role: "project_manager", Secret: "projects"}, {Login: "stock", User: 3, Role: "fulfillment", Secret: "stock"}, {Login: "sales", User: 2, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}}
 	if o.DatabaseURL != "" {
 		o.File, o.InitDatabase = "", true
@@ -271,6 +274,84 @@ func TestOnlineCurrencies(t *testing.T) {
 }
 
 // strippedApp lets the browser of the tests call an address outside /app.
+// A customer saves a card while paying the first invoice of a subscription. It
+// pays the next ones on the day they are due. When it is refused, finance hears
+// of it after the last try.
+func TestOnlineSavedCards(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	d.connect("do", "settings", "into", "1", "party", "1", "tries", "2", "days", "2")
+	plan := fmt.Sprint(int(d.add("recurring_invoices", `{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_next":"`+clock().Format(time.DateOnly)+`","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`)))
+	bill := func() string {
+		d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+		list := d.all("invoices")
+		x := list[len(list)-1]
+		if x["inv_status"] != "Open" {
+			t.Fatalf("the invoice is %v", x["inv_status"])
+		}
+		return fmt.Sprint(x["inv_id"])
+	}
+	first := bill()
+	page := d.ann.do("GET", "/portal/invoices/"+first, 200)
+	has(t, page, "Save this card")
+	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/"+first, "inv_balance")), "save", "yes")
+	d.stripe.Pay(d.stripe.Last(), "card")
+	d.connect("do", "ask")
+	d.near("the first invoice", d.num("invoices/"+first, "inv_balance"), 0)
+	if x := d.record("/api/saved_cards/1"); x["sca_status"] != "In use" || x["sca_name"] != "Visa ···· 4242" {
+		t.Fatalf("the card is %v", x)
+	}
+	has(t, d.ann.do("GET", "/portal/recurring_invoices/"+plan, 200), "Visa ···· 4242 pays the invoices")
+	has(t, d.get("/recurring_invoices/"+plan), "Pays each invoice on the day it is due")
+
+	second := bill()
+	d.connect("do", "ask")
+	if d.num("invoices/"+second, "inv_balance") == 0 {
+		t.Fatal("paid before it was due")
+	}
+	d.after = 70 * 24 * time.Hour
+	d.connect("do", "ask")
+	d.near("the second invoice", d.num("invoices/"+second, "inv_balance"), 0)
+	d.agrees()
+
+	third := bill()
+	d.after += 70 * 24 * time.Hour
+	d.stripe.Declines = "insufficient_funds"
+	d.connect("do", "ask")
+	inbox := d.get("/inbox")
+	if strings.Contains(inbox, "Saved cards that were refused") {
+		t.Error("finance hears of the first try already")
+	}
+	d.after += 49 * time.Hour
+	d.connect("do", "ask")
+	has(t, d.get("/inbox"), "Saved cards that were refused")
+	d.after += 49 * time.Hour
+	d.connect("do", "ask")
+	tried := 0
+	for _, x := range d.all("online_payments") {
+		if x["opy_status"] == "Refused" {
+			tried++
+		}
+	}
+	if tried != 2 || d.num("invoices/"+third, "inv_balance") == 0 {
+		t.Errorf("tried %d times", tried)
+	}
+	d.agrees()
+
+	// Finance stops the card, and it goes at the provider too.
+	d.token = "finance"
+	d.perform("stop_saved_card", "saved_cards", "1", "", 200)
+	d.token = "admin"
+	d.after += time.Hour
+	d.connect("do", "ask")
+	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "Removed" {
+		t.Errorf("the card is %v", s)
+	}
+	if strings.Contains(d.get("/recurring_invoices/"+plan), "Pays each invoice on the day it is due") {
+		t.Error("the page still names the card")
+	}
+}
+
 type strippedApp struct{ http.Handler }
 
 func (s strippedApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {

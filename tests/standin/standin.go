@@ -36,6 +36,8 @@ type Stripe struct {
 	// currency is worth in it.
 	Settles string
 	Rate    float64
+	// Declines is why the bank refuses a saved card, or nothing.
+	Declines string
 
 	mu       sync.Mutex
 	n        int
@@ -46,10 +48,11 @@ type Stripe struct {
 	disputes []Row
 	events   []Row
 	known    map[string][]byte
+	gone     map[string]bool
 }
 
 func New() *Stripe {
-	return &Stripe{Now: time.Now, Settles: "usd", Rate: 1.1, sessions: map[string]Row{}, intents: map[string]Row{}, known: map[string][]byte{}}
+	return &Stripe{Now: time.Now, Settles: "usd", Rate: 1.1, sessions: map[string]Row{}, intents: map[string]Row{}, known: map[string][]byte{}, gone: map[string]bool{}}
 }
 
 func (s *Stripe) id(kind string) string {
@@ -137,7 +140,7 @@ func (s *Stripe) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		id := s.id("cs")
 		s.sessions[id] = Row{"id": id, "object": "checkout.session", "status": "open", "payment_status": "unpaid", "amount_total": amount, "currency": form.Get("line_items[0][price_data][currency]"), "client_reference_id": form.Get("client_reference_id"),
-			"livemode": false, "url": s.home + "/pay/" + id, "payment_intent": nil, "success_url": form.Get("success_url"), "cancel_url": form.Get("cancel_url"), "title": form.Get("line_items[0][price_data][product_data][name]")}
+			"livemode": false, "url": s.home + "/pay/" + id, "payment_intent": nil, "success_url": form.Get("success_url"), "cancel_url": form.Get("cancel_url"), "title": form.Get("line_items[0][price_data][product_data][name]"), "keeps": form.Get("payment_intent_data[setup_future_usage]")}
 		answer(s.sessions[id])
 	case strings.HasPrefix(path, "checkout/sessions/"):
 		x := s.sessions[parts[3]]
@@ -182,6 +185,33 @@ func (s *Stripe) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 		list(out)
+	case path == "payment_intents" && r.Method == "POST":
+		if s.gone[form.Get("payment_method")] {
+			fail(w, 400, "invalid_request_error", "resource_missing")
+			return
+		}
+		amount, _ := strconv.ParseInt(form.Get("amount"), 10, 64)
+		x := s.intent(amount, form.Get("currency"), form.Get("metadata[binnenkern]"))
+		x["customer"], x["payment_method"] = form.Get("customer"), form.Get("payment_method")
+		if s.Declines != "" {
+			x["status"] = "requires_payment_method"
+			x["latest_charge"].(Row)["status"], x["latest_charge"].(Row)["balance_transaction"] = "failed", nil
+			w.WriteHeader(402)
+			json.NewEncoder(w).Encode(Row{"error": Row{"type": "card_error", "code": "card_declined", "decline_code": s.Declines, "payment_intent": x}})
+			return
+		}
+		answer(x)
+	case path == "payment_intents" && q.Get("customer") != "":
+		var out []Row
+		for _, x := range s.intents {
+			if x["customer"] == q.Get("customer") {
+				out = append(out, x)
+			}
+		}
+		list(out)
+	case parts[1] == "payment_methods" && len(parts) == 4 && parts[3] == "detach":
+		s.gone[parts[2]] = true
+		answer(Row{"id": parts[2], "customer": nil})
 	case parts[1] == "payment_intents" && len(parts) == 3 && s.intents[parts[2]] != nil:
 		answer(s.intents[parts[2]])
 	case parts[1] == "payment_intents" || path == "checkout/sessions":
@@ -217,16 +247,23 @@ func (s *Stripe) send(x Row) {
 
 func (s *Stripe) pay(session, how string) Row {
 	x := s.sessions[session]
-	pi, amount, code := s.id("pi"), x["amount_total"].(int64), x["currency"].(string)
-	charge := Row{"id": s.id("ch"), "object": "charge", "amount": amount, "amount_captured": amount, "currency": code, "created": s.Now().Unix(), "status": "succeeded", "payment_method_details": Row{"type": "card", "card": Row{"brand": "visa", "last4": "4242"}}, "balance_transaction": s.balance(amount, amount*15/1000+25, code)}
-	intent := Row{"id": pi, "object": "payment_intent", "status": "succeeded", "amount": amount, "currency": code, "livemode": false, "metadata": Row{"binnenkern": x["client_reference_id"]}, "latest_charge": charge}
+	intent := s.intent(x["amount_total"].(int64), x["currency"].(string), x["client_reference_id"].(string))
+	pi, charge := intent["id"], intent["latest_charge"].(Row)
+	if x["keeps"] == "off_session" {
+		intent["customer"], intent["payment_method"], intent["setup_future_usage"] = s.id("cus"), s.id("pm"), "off_session"
+	}
 	x["status"], x["payment_status"], x["payment_intent"], x["url"] = "complete", "paid", pi, nil
 	if how == "slow" {
 		x["payment_status"], intent["status"], charge["status"], charge["balance_transaction"] = "unpaid", "processing", "pending", nil
 		charge["payment_method_details"] = Row{"type": "sepa_debit"}
 	}
-	s.intents[pi] = intent
 	return s.event("checkout.session.completed", x)
+}
+func (s *Stripe) intent(amount int64, code, key string) Row {
+	charge := Row{"id": s.id("ch"), "object": "charge", "amount": amount, "amount_captured": amount, "currency": code, "created": s.Now().Unix(), "status": "succeeded", "payment_method_details": Row{"type": "card", "card": Row{"brand": "visa", "last4": "4242"}}, "balance_transaction": s.balance(amount, amount*15/1000+25, code)}
+	x := Row{"id": s.id("pi"), "object": "payment_intent", "status": "succeeded", "amount": amount, "currency": code, "livemode": false, "metadata": Row{"binnenkern": key}, "latest_charge": charge}
+	s.intents[x["id"].(string)] = x
+	return x
 }
 func (s *Stripe) refund(pi string, amount int64, asked string) Row {
 	x := s.intents[pi]
