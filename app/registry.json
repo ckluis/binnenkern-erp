@@ -6678,6 +6678,13 @@
         "minimum": 0
       },
       {
+        "name": "inv_online",
+        "label": "Being paid online",
+        "type": "integer",
+        "description": "How many online payments of this invoice are not over yet.",
+        "formula": "sum(opy_live)"
+      },
+      {
         "name": "inv_used",
         "label": "Paid with credit",
         "type": "number",
@@ -17810,6 +17817,13 @@
         "description": "The customer agreed that the card pays the next invoices.",
         "derived": true,
         "default": false
+      },
+      {
+        "name": "opy_live",
+        "label": "Not over yet",
+        "type": "integer",
+        "description": "1 while the customer is paying or the money is on its way.",
+        "formula": "is(opy_status, Starting) + is(opy_status, Open) + is(opy_status, Under way)"
       },
       {
         "name": "opy_words",

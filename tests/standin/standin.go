@@ -139,14 +139,18 @@ func (s *Stripe) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		id := s.id("cs")
+		until, _ := strconv.ParseInt(form.Get("expires_at"), 10, 64)
 		s.sessions[id] = Row{"id": id, "object": "checkout.session", "status": "open", "payment_status": "unpaid", "amount_total": amount, "currency": form.Get("line_items[0][price_data][currency]"), "client_reference_id": form.Get("client_reference_id"),
-			"livemode": false, "url": s.home + "/pay/" + id, "payment_intent": nil, "success_url": form.Get("success_url"), "cancel_url": form.Get("cancel_url"), "title": form.Get("line_items[0][price_data][product_data][name]"), "keeps": form.Get("payment_intent_data[setup_future_usage]")}
+			"livemode": false, "url": s.home + "/pay/" + id, "payment_intent": nil, "success_url": form.Get("success_url"), "cancel_url": form.Get("cancel_url"), "title": form.Get("line_items[0][price_data][product_data][name]"), "keeps": form.Get("payment_intent_data[setup_future_usage]"), "expires_at": until}
 		answer(s.sessions[id])
 	case strings.HasPrefix(path, "checkout/sessions/"):
 		x := s.sessions[parts[3]]
 		if x == nil {
 			fail(w, 404, "invalid_request_error", "resource_missing")
 			return
+		}
+		if x["status"] == "open" && s.Now().Unix() >= x["expires_at"].(int64) {
+			x["status"], x["url"] = "expired", nil
 		}
 		if len(parts) == 5 {
 			if x["status"] != "open" {

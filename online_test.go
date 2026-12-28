@@ -528,62 +528,98 @@ func TestOnlineCardOfAnotherCustomer(t *testing.T) {
 	d.agrees()
 }
 
-// What a customer took back at the bank is not taken again when finance voids
-// the invoice and the next one has the same days.
-func TestOnlineCardAfterAVoidInvoice(t *testing.T) {
-	apart(t)
-	d := openDesk(t)
-	plan := fmt.Sprint(int(d.add("recurring_invoices", `{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_next":"`+clock().Format(time.DateOnly)+`","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`)))
-	bill := func() string {
-		d.perform("make_invoice", "recurring_invoices", plan, "", 200)
-		return fmt.Sprint(d.last("invoices", "inv"))
-	}
-	first := bill()
-	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/"+first, "inv_balance")), "save", "yes")
-	d.stripe.Pay(d.stripe.Last(), "card")
-	d.connect("do", "ask")
-	second := bill()
-	d.after.Add(int64(70 * 24 * time.Hour))
-	d.connect("do", "ask")
-	d.near("the second invoice", d.num("invoices/"+second, "inv_balance"), 0)
-	d.stripe.Dispute(d.record("/api/online_payments/2")["opy_intent"].(string))
-	d.connect("do", "ask")
-	d.perform("void_invoice", "invoices", second, "", 200)
-	third := bill()
-	due := d.num("invoices/"+third, "inv_balance")
-	d.near("the third invoice has both months", due, 200)
-	d.after.Add(int64(70 * 24 * time.Hour))
-	d.connect("do", "ask")
-	d.connect("do", "ask")
-	d.near("left on the third invoice", d.num("invoices/"+third, "inv_balance"), due)
-	if card := d.record("/api/saved_cards/1"); card["sca_status"] != "Removed" || len(d.all("online_payments")) != 2 {
-		t.Errorf("the card is %v after %d payments", card["sca_status"], len(d.all("online_payments")))
-	}
-	// The customer can say yes again, in their own language, and the card has these words.
-	d.ann.cookies = map[string]string{}
-	d.ann.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
-	form := url.Values{"amount": {fmt.Sprintf("%.2f", due)}, "save": {"yes"}}
-	r := httptest.NewRequest("POST", "http://localhost/portal/invoices/"+third+"/pay", strings.NewReader(form.Encode()))
+// asks sends the form of a customer who reads in another language.
+func (d *desk) asks(c *customer, language, path string, form url.Values) {
+	d.t.Helper()
+	r := httptest.NewRequest("POST", "http://localhost"+path, strings.NewReader(form.Encode()))
 	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
-	r.Header.Set("Accept-Language", "nl-NL")
-	for k, s := range d.ann.cookies {
+	r.Header.Set("Accept-Language", language)
+	for k, s := range c.cookies {
 		r.AddCookie(&http.Cookie{Name: k, Value: s})
 	}
 	w := httptest.NewRecorder()
 	d.h.ServeHTTP(w, r)
 	if w.Code != 303 {
-		t.Fatal(w.Code, w.Body.String())
+		d.t.Fatal(path, w.Code, w.Body.String())
 	}
-	d.stripe.Pay(d.stripe.Last(), "card")
+}
+
+// What a customer took back at the bank is not taken again when finance voids
+// the invoice and the next one has the same days, not even with a card that the
+// customer saved in between.
+func TestOnlineCardAfterAVoidInvoice(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	again := func() {
+		d.ann.cookies = map[string]string{}
+		d.ann.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
+	}
+	for _, between := range []bool{false, true} {
+		plan := fmt.Sprint(int(d.add("recurring_invoices", `{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_next":"`+clock().Add(time.Duration(d.after.Load())).Format(time.DateOnly)+`","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`)))
+		bill := func() string {
+			d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+			return fmt.Sprint(d.last("invoices", "inv"))
+		}
+		pays := func(id string) {
+			again()
+			d.asks(d.ann, "nl-NL", "/portal/invoices/"+id+"/pay", url.Values{"amount": {fmt.Sprintf("%.2f", d.num("invoices/"+id, "inv_balance"))}, "save": {"yes"}})
+			d.stripe.Pay(d.stripe.Last(), "card")
+			d.connect("do", "ask")
+			d.near("invoice "+id, d.num("invoices/"+id, "inv_balance"), 0)
+		}
+		pays(bill())
+		has(t, fmt.Sprint(d.record(fmt.Sprintf("/api/saved_cards/%d", d.last("saved_cards", "sca")))["sca_words"]), "Bewaar deze kaart")
+		second := bill()
+		d.after.Add(int64(70 * 24 * time.Hour))
+		d.connect("do", "ask")
+		d.near("the second invoice", d.num("invoices/"+second, "inv_balance"), 0)
+		d.stripe.Dispute(d.record(fmt.Sprintf("/api/online_payments/%d", d.last("online_payments", "opy")))["opy_intent"].(string))
+		d.connect("do", "ask")
+		if between {
+			d.after.Add(int64(time.Hour))
+			pays(bill())
+		}
+		d.perform("void_invoice", "invoices", second, "", 200)
+		third := bill()
+		due, before := d.num("invoices/"+third, "inv_balance"), len(d.all("online_payments"))
+		d.near("the next invoice has the disputed month too", due, 200)
+		d.after.Add(int64(100 * 24 * time.Hour))
+		d.connect("do", "ask")
+		d.connect("do", "ask")
+		d.near("left on it", d.num("invoices/"+third, "inv_balance"), due)
+		if s := d.record(fmt.Sprintf("/api/saved_cards/%d", d.last("saved_cards", "sca")))["sca_status"]; s != "Removed" || len(d.all("online_payments")) != before {
+			t.Errorf("the card is %v after %d payments", s, len(d.all("online_payments"))-before)
+		}
+		has(t, d.get("/recurring_invoices/"+plan), "no card pays this agreement")
+		// The customer can pay it, and is not asked for a card.
+		again()
+		if s := d.ann.do("GET", "/portal/invoices/"+third, 200); strings.Contains(s, "Save this card") || !strings.Contains(s, "Go on to pay") {
+			t.Error("the page asks for a card, or takes no payment")
+		}
+		cards := d.last("saved_cards", "sca")
+		pays(third)
+		if d.last("saved_cards", "sca") != cards {
+			t.Error("a card was saved all the same")
+		}
+		d.agrees()
+	}
+}
+
+// Nobody makes an invoice void while the customer is paying it.
+func TestOnlineNoVoidWhileSomebodyPays(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	d.ann.do("POST", "/portal/invoices/8/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/8", "inv_balance")))
+	has(t, d.perform("void_invoice", "invoices", "8", "", 409), "paying this invoice online")
+	d.stripe.Pay(d.stripe.Last(), "slow")
 	d.connect("do", "ask")
-	card := d.record("/api/saved_cards/2")
-	has(t, fmt.Sprint(card["sca_words"]), "Bewaar deze kaart")
-	// The new card pays what is due from now on.
-	bill()
-	bill()
-	fourth := bill()
-	d.after.Add(int64(100 * 24 * time.Hour))
+	d.perform("void_invoice", "invoices", "8", "", 409)
+
+	// A page that nobody uses closes, and then it can be void.
+	d.ann.do("POST", "/portal/invoices/4/pay", 303, "amount", "10")
+	d.perform("void_invoice", "invoices", "4", "", 409)
+	d.after.Add(int64(2 * time.Hour))
 	d.connect("do", "ask")
-	d.near("the fourth invoice", d.num("invoices/"+fourth, "inv_balance"), 0)
-	d.agrees()
+	d.connect("do", "ask")
+	d.perform("void_invoice", "invoices", "4", "", 200)
 }
