@@ -960,25 +960,37 @@ role cashier never sees til_lac_spend_fk
 role cashier reads shifts near by shf_usr_fk to self
 role cashier reads cash_moves near by csh_usr_fk to self
 role cashier never sees csh_lac_fk
+role cashier never sees csh_lac_cash_fk
 role cashier reads sales
 role cashier never sees tsl_cost
 role cashier creates sales
 role cashier changes sales
 role cashier emails about sales
+role cashier reads offline_sales near by ofs_usr_fk to self
+role cashier never sees ofs_data
+role cashier reads till_devices near by tdv_usr_fk to self
 role cashier reads sale_lines with sales
+role cashier never sees tsn_card
 role cashier never sees tsn_lac_fk
 role cashier never sees tsn_average
 role cashier never sees tsn_cost
 role cashier reads sale_payments with sales
+role cashier never sees tsp_card
 role cashier never sees tsp_lac_fk
 role cashier reads sale_returns
 role cashier never sees trt_lac_cash_fk
+role cashier never sees trt_card
 role cashier never sees trt_lac_fk
 role cashier never sees trt_cost
+role cashier creates sale_returns
 role cashier reads sale_return_lines with sale_returns
 role cashier never sees trl_lac_fk
 role cashier never sees trl_average
 role cashier never sees trl_cost
+role cashier reads loyalty_programs
+role cashier reads loyalty_cards
+role cashier reads gift_cards near by gfc_usr_fk to self, in just_made [{"Field":"gfc_shift","Op":"eq","Values":["Open"]}]
+role cashier reads gift_moves near by gft_usr_fk to self
 role cashier reads channels not in private groups of others
 role cashier creates channels
 role cashier changes channels
@@ -1075,6 +1087,7 @@ role cashier runs decline_work
 role cashier runs decline_work only as a member
 role cashier runs drop_cash
 role cashier runs drop_goal
+role cashier runs drop_return
 role cashier runs drop_sale
 role cashier runs end_cycle
 role cashier runs end_cycle only as a member
@@ -1096,6 +1109,7 @@ role cashier runs invite_again only as its tpe_usr_lead_fk
 role cashier runs invite_to_session
 role cashier runs invite_to_session only as its tse_usr_fk
 role cashier runs invite_training
+role cashier runs join_loyalty
 role cashier runs later_work
 role cashier runs later_work only as a member
 role cashier runs miss_training
@@ -1108,6 +1122,7 @@ role cashier runs pass_training only as its tpe_usr_lead_fk
 role cashier runs pay_out
 role cashier runs pay_sale
 role cashier runs plan_interview
+role cashier runs post_return
 role cashier runs publish_shift
 role cashier runs publish_shift only as its wsh_usr_lead_fk
 role cashier runs reach_goal
@@ -1565,6 +1580,7 @@ role finance opens employees
 role finance opens expense_categories
 role finance opens expense_claims
 role finance opens families
+role finance opens gift_cards
 role finance opens goals
 role finance opens home
 role finance opens import
@@ -1580,6 +1596,7 @@ role finance opens leave
 role finance opens ledger
 role finance opens locations
 role finance opens lots
+role finance opens loyalty_cards
 role finance opens mailboxes
 role finance opens me
 role finance opens meetings
@@ -1979,6 +1996,11 @@ role finance reads sale_lines with sales
 role finance reads sale_payments with sales
 role finance reads sale_returns
 role finance reads sale_return_lines with sale_returns
+role finance reads loyalty_programs
+role finance reads loyalty_cards
+role finance reads loyalty_moves
+role finance reads gift_cards
+role finance reads gift_moves
 role finance reads dealings
 role finance never sees dea_lines
 role finance never sees dea_content
@@ -2111,6 +2133,7 @@ role finance runs end_cycle only as a member
 role finance runs end_deferral
 role finance runs end_invoices
 role finance runs enter_bill
+role finance runs expire_points
 role finance runs fail_training
 role finance runs fail_training only as its tpe_usr_lead_fk
 role finance runs file_return
@@ -2235,6 +2258,7 @@ role finance runs subscribe
 role finance runs take_dealing
 role finance runs take_discount
 role finance runs take_from_pay
+role finance runs take_gift_card
 role finance runs take_job
 role finance runs take_shift
 role finance runs take_shift only as a member
@@ -6534,6 +6558,9 @@ role sales changes coupons
 role sales reads price_lists
 role sales reads prices
 role sales reads customer_groups
+role sales reads loyalty_programs
+role sales reads loyalty_cards
+role sales reads loyalty_moves
 role sales reads dealings
 role sales never sees dea_lines
 role sales never sees dea_content
@@ -6679,6 +6706,7 @@ role sales runs invite_lead
 role sales runs invite_to_session
 role sales runs invite_to_session only as its tse_usr_fk
 role sales runs invite_training
+role sales runs join_loyalty
 role sales runs judge_deal
 role sales runs later_work
 role sales runs later_work only as a member
@@ -6790,6 +6818,7 @@ role store_manager opens employee_tasks
 role store_manager opens employees
 role store_manager opens expense_claims
 role store_manager opens families
+role store_manager opens gift_cards
 role store_manager opens goals
 role store_manager opens home
 role store_manager opens import
@@ -6798,10 +6827,13 @@ role store_manager opens interviews
 role store_manager opens leave
 role store_manager opens levels
 role store_manager opens lots
+role store_manager opens loyalty_cards
+role store_manager opens loyalty_programs
 role store_manager opens mailboxes
 role store_manager opens me
 role store_manager opens meetings
 role store_manager opens movements
+role store_manager opens offline_sales
 role store_manager opens openings
 role store_manager opens options
 role store_manager opens packings
@@ -7018,14 +7050,25 @@ role store_manager changes tills
 role store_manager reads shifts
 role store_manager reads cash_moves
 role store_manager never sees csh_lac_fk
+role store_manager never sees csh_lac_cash_fk
 role store_manager reads sales
 role store_manager creates sales
 role store_manager changes sales
 role store_manager emails about sales
+role store_manager reads offline_sales
+role store_manager reads till_devices
 role store_manager reads sale_lines with sales
 role store_manager reads sale_payments with sales
 role store_manager reads sale_returns
+role store_manager creates sale_returns
 role store_manager reads sale_return_lines with sale_returns
+role store_manager reads loyalty_programs
+role store_manager creates loyalty_programs
+role store_manager changes loyalty_programs
+role store_manager reads loyalty_cards
+role store_manager reads loyalty_moves
+role store_manager reads gift_cards
+role store_manager reads gift_moves
 role store_manager reads channels not in private groups of others
 role store_manager creates channels
 role store_manager changes channels
@@ -7083,6 +7126,7 @@ role store_manager runs accept_work
 role store_manager runs accept_work only as a member
 role store_manager runs add_cash
 role store_manager runs add_clocking
+role store_manager runs allow_return
 role store_manager runs approve_advance
 role store_manager runs approve_claim
 role store_manager runs approve_hours
@@ -7090,6 +7134,8 @@ role store_manager runs approve_leave
 role store_manager runs approve_signup
 role store_manager runs approve_swap
 role store_manager runs approve_swap only as its sws_usr_lead_fk
+role store_manager runs block_gift_card
+role store_manager runs book_offline_sale
 role store_manager runs cancel_appraisal
 role store_manager runs cancel_appraisal only as its apr_usr_fk
 role store_manager runs cancel_claim
@@ -7101,6 +7147,7 @@ role store_manager runs cancel_shift
 role store_manager runs cancel_shift only as its wsh_usr_lead_fk
 role store_manager runs cancel_task
 role store_manager runs cancel_transfer
+role store_manager runs cash_gift_card
 role store_manager runs clock_in
 role store_manager runs clock_in only as its emp_usr_fk
 role store_manager runs clock_out
@@ -7124,6 +7171,7 @@ role store_manager runs decline_work
 role store_manager runs decline_work only as a member
 role store_manager runs drop_cash
 role store_manager runs drop_goal
+role store_manager runs drop_return
 role store_manager runs drop_sale
 role store_manager runs end_cycle
 role store_manager runs end_cycle only as a member
@@ -7139,6 +7187,7 @@ role store_manager runs finish_talk only as its apr_usr_fk
 role store_manager runs finish_task
 role store_manager runs finish_view
 role store_manager runs finish_view only as its avw_usr_fk
+role store_manager runs give_points
 role store_manager runs hand_in_claim
 role store_manager runs hand_in_hours
 role store_manager runs invite_again
@@ -7146,8 +7195,10 @@ role store_manager runs invite_again only as its tpe_usr_lead_fk
 role store_manager runs invite_to_session
 role store_manager runs invite_to_session only as its tse_usr_fk
 role store_manager runs invite_training
+role store_manager runs join_loyalty
 role store_manager runs later_work
 role store_manager runs later_work only as a member
+role store_manager runs leave_offline_sale
 role store_manager runs miss_training
 role store_manager runs miss_training only as its tpe_usr_lead_fk
 role store_manager runs offer_shift
@@ -7158,6 +7209,7 @@ role store_manager runs pass_training only as its tpe_usr_lead_fk
 role store_manager runs pay_out
 role store_manager runs pay_sale
 role store_manager runs plan_interview
+role store_manager runs post_return
 role store_manager runs publish_shift
 role store_manager runs publish_shift only as its wsh_usr_lead_fk
 role store_manager runs reach_goal
@@ -7170,6 +7222,8 @@ role store_manager runs rejoin_training
 role store_manager runs rejoin_training only as its tpe_usr_fk
 role store_manager runs remind_hours
 role store_manager runs remove_clocking
+role store_manager runs renumber_gift_card
+role store_manager runs renumber_loyalty_card
 role store_manager runs reopen_goal
 role store_manager runs reopen_talk
 role store_manager runs reopen_talk only as its apr_usr_fk
@@ -7186,10 +7240,13 @@ role store_manager runs shortlist_applicant
 role store_manager runs sign_up
 role store_manager runs skip_task
 role store_manager runs start_appraisal
+role store_manager runs start_loyalty
+role store_manager runs stop_loyalty
 role store_manager runs take_shift
 role store_manager runs take_shift only as a member
 role store_manager runs take_swap
 role store_manager runs take_swap only as a member
+role store_manager runs unblock_gift_card
 role store_manager runs update_goal
 role store_manager runs update_personal
 role store_manager runs withdraw_leave
@@ -8447,6 +8504,8 @@ action add_statement needs pye_count not 0
 action add_statement chooses pst_emp_fk from {"Scope":"had_pay"}
 action allow_order needs sor_status eq Booked
 action allow_order needs sor_held eq 1
+action allow_return needs trt_status eq Waiting
+action allow_return needs trt_ask not 0
 action allow_surveys needs svy_never eq true
 action answer_issue needs iss_status eq Open
 action answer_request needs sqo_status eq Asked
@@ -8493,12 +8552,17 @@ action bill_left needs rin_open gt 0
 action bill_project needs prj_status not Cancelled
 action bill_project needs prj_acc_fk present
 action bill_project needs prj_ready not 0
+action block_gift_card needs gfc_status eq In use
+action block_gift_card needs gfc_balance not 0
+action block_gift_card can go without gfc_note
 action block_lot needs lot_status eq Available
 action book_claim needs exc_status eq Approved
 action book_deferral needs dfp_first eq true
 action book_depreciation needs asp_first eq true
 action book_depreciation needs asp_state eq In use
 action book_line needs bkl_status to be "Open"
+action book_offline_sale needs ofs_status eq Waiting
+action book_offline_sale can go without ofs_date
 action book_order needs sor_status to be "Draft"
 action book_tax_depreciation needs atx_first eq true
 action book_tax_depreciation needs atx_state eq In use
@@ -8534,6 +8598,9 @@ action cancel_work needs wor_status eq Planned Released
 action cancel_work needs wor_issued eq 0
 action cancel_work needs wor_hours eq 0
 action cancel_work needs wor_running eq 0
+action cash_gift_card needs gfc_status eq In use
+action cash_gift_card needs gfc_balance not 0
+action cash_gift_card chooses csh_shf_fk from {"Scope":"open","First":true}
 action change_quantity needs rin_status eq Active Paused
 action change_quantity chooses rch_rnl_fk from {"Scope":"counted","Match":{"rnl_rin_fk":"$rin_id"},"First":true}
 action check_product needs prd_stocked eq true
@@ -8642,6 +8709,7 @@ action drop_cash needs shf_status eq Open
 action drop_goal needs gol_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
 action drop_lead can go without led_remark
+action drop_return needs trt_status eq Waiting Allowed
 action drop_sale needs tsl_status to be "Parked"
 action end_agreement needs eqp_status eq In use
 action end_agreement needs eqp_svl_fk present
@@ -8661,6 +8729,7 @@ action expire_lot needs lot_status eq Available
 action expire_lot needs lot_onhand not 0
 action expire_lot needs lot_expiry present
 action expire_lot needs lot_expiry lt today
+action expire_points needs lyc_points not 0
 action extend_request needs rfq_status to be "Sent"
 action fail_training needs tpe_status eq Invited Accepted
 action fail_training needs tpe_stage not Cancelled
@@ -8718,6 +8787,7 @@ action give_discount needs inv_status eq Open
 action give_discount needs inv_early_left not 0
 action give_notice needs emp_status eq Active
 action give_notice can go without emp_reason
+action give_points needs lyc_status eq In use
 action grant_leave needs emp_here not 0
 action hand_in_claim needs exc_status eq Draft
 action hand_in_hours needs tms_status eq Open
@@ -8737,6 +8807,8 @@ action invite_to_session needs tse_status eq Planned
 action invite_training needs emp_here not 0
 action invite_training needs the manager {"Person":"emp_usr_fk","Also":["people"]}
 action issue_materials needs wor_status eq Released In progress
+action join_loyalty can go without lyc_name
+action join_loyalty chooses lyc_lyp_fk from {"Scope":"active","First":true}
 action judge_deal needs opp_stage not closedWon closedLost
 action judge_deal can go without opp_forecast
 action keep_applicant needs cnd_closed present
@@ -8755,6 +8827,7 @@ action later_work needs tsk_stage eq Triage
 action leave_charge needs rch_left eq false
 action leave_charge needs rch_state not Draft Open Paid Credited
 action leave_charge needs rch_share gt 0
+action leave_offline_sale needs ofs_status eq Waiting
 action let_end needs rin_status eq Active Paused
 action let_end needs rin_until missing
 action let_end can go without rin_reason
@@ -8888,6 +8961,9 @@ action post_invoice needs inv_amount not 0
 action post_landed needs lco_status eq Draft
 action post_landed needs lco_rest eq 0
 action post_landed needs lco_shared not 0
+action post_return needs trt_units not 0
+action post_return needs trt_ready eq 1
+action post_return chooses trt_shf_fk from {"Scope":"open","First":true}
 action prepare_run needs pyr_status eq Draft
 action prepare_run needs pyr_slips eq 0
 action prepare_run needs pyr_kind eq Month
@@ -8980,6 +9056,8 @@ action renew_term needs rin_until missing
 action renew_term needs rin_term present
 action renew_term needs rin_renews present
 action renew_term needs rin_renews lte in60days
+action renumber_gift_card needs gfc_balance not 0
+action renumber_loyalty_card needs lyc_status eq In use
 action reopen_applicant needs cnd_status eq Turned down Withdrew
 action reopen_applicant needs cnd_forgotten eq false
 action reopen_asset needs ast_status eq In use
@@ -9046,6 +9124,7 @@ action return_materials needs wor_issued not 0
 action return_receipt needs rcp_left not 0
 action return_sale needs tsl_status eq Paid
 action return_sale needs tsl_left not 0
+action return_sale can go without trt_card
 action return_sale chooses trt_shf_fk from {"Scope":"open","First":true}
 action return_sale chooses trt_tnd_fk from {"Scope":"active","First":true}
 action return_transfer needs trf_status to be "In transit"
@@ -9164,12 +9243,14 @@ action start_checklist needs emp_here not 0
 action start_checklist chooses clr_chl_fk from {"Scope":"active"}
 action start_deal_project needs opp_stage eq closedWon
 action start_employee needs emp_status eq Joining
+action start_loyalty needs lyc_status eq Stopped
 action start_order_project needs sor_status eq Draft Booked Released
 action start_order_project needs sor_prj_fk missing
 action start_order_project needs sor_delivered eq 0
 action start_pick needs pck_status to be "To pick"
 action start_work needs wor_status eq Released In progress
 action start_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk":"$wor_id"}}
+action stop_loyalty needs lyc_status eq In use
 action stop_surveys needs svy_never eq false
 action stop_work needs wtm_status eq Running
 action stop_work can go without wtm_hours
@@ -9189,6 +9270,8 @@ action take_from_pay needs adv_status eq Paid
 action take_from_pay needs adv_from_pay eq false
 action take_from_pay needs adv_left not 0
 action take_from_pay can go without adv_monthly
+action take_gift_card needs gfc_balance not 0
+action take_gift_card needs gfc_until lt today
 action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
@@ -9214,6 +9297,7 @@ action turn_down_applicant needs cnd_status eq New Shortlisted Interview Offer
 action turn_down_applicant needs cnd_offers eq 0
 action turn_down_applicant can go without cnd_remark
 action unanswer_issue needs iss_status eq Waiting
+action unblock_gift_card needs gfc_status eq Blocked
 action undo_credit needs crd_status eq Posted
 action undo_credit needs crd_refunded eq 0
 action undo_credit needs crd_used eq 0
@@ -9611,6 +9695,12 @@ state exc_status reaches Draft through "return_claim"
 state exc_status reaches Handed in through "hand_in_claim"
 state exc_status reaches Paid through ["pay_claim","cover_claim"]
 state exc_status changes only through actions
+state gfc_status goes from  to In use
+state gfc_status goes from Blocked to In use
+state gfc_status goes from In use to Blocked
+state gfc_status goes from In use to In use
+state gfc_status changes only through actions
+state gfc_status starts only through a workflow
 state gol_status goes from  to Open
 state gol_status goes from Dropped to Open
 state gol_status goes from Open to Reached
@@ -9883,6 +9973,11 @@ state lot_status reaches In inspection through ["receive_purchase","receive_sent
 state lot_status reaches Recalled through "recall_lot"
 state lot_status reaches Rejected through "reject_inspection"
 state lot_status changes only through actions
+state lyc_status goes from  to In use
+state lyc_status goes from In use to Stopped
+state lyc_status goes from Stopped to In use
+state lyc_status changes only through actions
+state lyc_status starts only through a workflow
 state mis_status goes from  to Posted
 state mis_status changes only through actions
 state mis_status starts only through a workflow
@@ -9892,6 +9987,14 @@ state mov_status starts only through a workflow
 state obk_status goes from  to Posted
 state obk_status changes only through actions
 state obk_status starts only through a workflow
+state ofs_status goes from  to Waiting
+state ofs_status goes from  to Booked
+state ofs_status goes from Waiting to Booked
+state ofs_status goes from Waiting to Set aside
+state ofs_status reaches Booked through "book_offline_sale"
+state ofs_status reaches Set aside through "leave_offline_sale"
+state ofs_status changes only through actions
+state ofs_status starts only through a workflow
 state out_status goes from  to Posted
 state out_status goes from Posted to Taken back
 state out_status reaches Taken back through "undo_output"
@@ -10304,9 +10407,18 @@ state trf_status reaches Cancelled through ["cancel_transfer","return_transfer",
 state trf_status reaches In transit through "send_transfer"
 state trf_status reaches Received through ["receive_transfer","move_transfer","return_transfer","lose_transfer"]
 state trf_status changes only through actions
+state trt_status goes from  to Waiting
 state trt_status goes from  to Posted
+state trt_status goes from Allowed to Posted
+state trt_status goes from Allowed to Dropped
+state trt_status goes from Waiting to Allowed
+state trt_status goes from Waiting to Posted
+state trt_status goes from Waiting to Dropped
+state trt_status can be edited in Waiting
+state trt_status reaches Allowed through "allow_return"
+state trt_status reaches Dropped through "drop_return"
+state trt_status reaches Posted through "post_return"
 state trt_status changes only through actions
-state trt_status starts only through a workflow
 state tse_status goes from  to Planned
 state tse_status goes from Planned to Finished
 state tse_status goes from Planned to Cancelled
@@ -10391,6 +10503,8 @@ lock books closes adu_date through per_end of periods closed
 lock books closes tsl_date through per_end of periods closed
 lock books closes trt_date through per_end of periods closed
 lock books closes csh_date through per_end of periods closed
+lock books closes gft_date through per_end of periods closed
+lock books closes lym_date through per_end of periods closed
 lock books lets out_status change later
 lock books lets out_undone change later
 portal lets sales invite people

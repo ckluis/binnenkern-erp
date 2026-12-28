@@ -167,12 +167,15 @@ func TestLoyaltyOfOneCustomerTwice(t *testing.T) {
 	a.run("stop_loyalty", "loyalty_cards", 1, "", 200)
 	has(t, merge(422), "status differs")
 	a.run("start_loyalty", "loyalty_cards", 1, "", 200)
-	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=%d&other=%d", one, two)), "loyalty card")
+	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&keep=%d&other=%d", one, two)), "loyalty card", "You cannot take this back")
 	merge(200)
 	a.amounts("/api/loyalty_cards/1", map[string]float64{"lyc_points": 200, "lyc_acc_fk": float64(one)})
 	a.do("GET", "/api/loyalty_cards/2", "", 302)
 	if owed != -3 || a.balance(2360) != -2 {
 		t.Fatal(owed, a.balance(2360))
 	}
+	has(t, a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":%d,"keep_version":%s}`, two, a.version("accounts", one, "acc")), 422), "their loyalty cards became one as well")
+	a.do("PATCH", "/api/users/1", fmt.Sprintf(`{"usr_version":%s,"usr_language":"nl-NL"}`, a.version("users", 1, "usr")), 200)
+	has(t, a.get(fmt.Sprintf("/merge?resource=accounts&undo=%d", two)), "Hun klantenkaarten zijn ook één geworden")
 	a.statementsAgree()
 }
