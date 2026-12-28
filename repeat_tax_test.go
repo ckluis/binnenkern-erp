@@ -122,3 +122,39 @@ func TestTaxMovedAlongWhileMerged(t *testing.T) {
 	a.partTwo("accounts", "acc", A, B, 200)
 	a.holds("recurring_invoices", rin, map[string]any{"rin_acc_fk": B, "rin_txc_fk": 3})
 }
+
+// A tax that somebody chose on a document stays when it is repeated, and the
+// history says that it is not the usual one.
+func TestChosenTaxStays(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	const taxed, exempt = 2, 3
+	for _, one := range []struct {
+		what, customer, head, line string
+		tax                        float64
+	}{
+		{"exempt line, taxed customer", fmt.Sprintf(`,"acc_txc_own_fk":%d`, taxed), "", fmt.Sprintf(`,"ivl_txc_fk":%d`, exempt), 0},
+		{"taxed line, customer without a code", "", "", fmt.Sprintf(`,"ivl_txc_fk":%d`, taxed), 24.75},
+		{"exempt head, taxed customer", fmt.Sprintf(`,"acc_txc_own_fk":%d`, taxed), fmt.Sprintf(`,"inv_txc_fk":%d`, exempt), "", 0},
+	} {
+		c := a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1%s}`, one.what, one.customer))
+		inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d%s,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300%s}]}`, c, one.head, one.line))
+		a.does("post_invoice", "invoices", inv, "", 200)
+		a.does("repeat_invoice", "invoices", inv, "", 200)
+		n := a.last("invoices", "inv")
+		if got := a.row("invoices", n)["inv_tax"]; got != one.tax {
+			t.Error(one.what, "repeated with tax", got)
+		}
+		has(t, a.get(fmt.Sprintf("/activity?resource=invoices&id=%d", n)), `"label":"Tax"`)
+		a.does("recur_invoice", "invoices", inv, `"rin_every":"Month","rin_next":"2026-12-21","rin_auto":true`, 200)
+		a.does("make_invoice", "recurring_invoices", a.last("recurring_invoices", "rin"), "", 200)
+		if got := a.row("invoices", a.last("invoices", "inv"))["inv_tax"]; got != one.tax {
+			t.Error(one.what, "in a subscription has tax", got)
+		}
+	}
+	s := a.add("suppliers", fmt.Sprintf(`{"sup_name":"Sigma","sup_category":"Services","sup_txc_own_fk":%d}`, taxed))
+	b := a.add("bills", fmt.Sprintf(`{"bil_name":"W","bil_sup_fk":%d,"bil_reference":"S-1","bill_lines":[{"bll_name":"W","bll_quantity":1,"bll_price":300,"bll_lac_fk":6000,"bll_txc_fk":%d}]}`, s, exempt))
+	a.does("post_bill", "bills", b, "", 200)
+	a.does("repeat_bill", "bills", b, "", 200)
+	a.holds("bills", a.last("bills", "bil"), map[string]any{"bil_tax": 0})
+}
