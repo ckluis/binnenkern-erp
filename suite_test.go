@@ -55,7 +55,12 @@ func open(t *testing.T, o bk.Options) *suite {
 		t.Fatal(e)
 	}
 	t.Cleanup(func() {
-		defer a.Close()
+		defer func() {
+			a.Close()
+			// The testing package keeps this function until all tests are over,
+			// and with it the whole workspace.
+			a = nil
+		}()
 		if o.DatabaseURL != "" && !o.CheckOnly {
 			// Whatever a test did, the stored totals have to match the records.
 			if _, wrong, e := a.CheckTotals(context.Background(), false); e == nil && len(wrong) > 0 {
