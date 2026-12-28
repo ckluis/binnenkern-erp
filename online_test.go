@@ -310,6 +310,17 @@ func TestOnlineSavedCards(t *testing.T) {
 	first := bill()
 	page := d.ann.do("GET", "/portal/invoices/"+first, 200)
 	has(t, page, "Save this card")
+	for language, words := range map[string]string{"nl-NL": "Bewaar deze kaart", "ar-AE": "احفظ هذه البطاقة"} {
+		// Customers agree to words in their own language.
+		r := httptest.NewRequest("GET", "http://localhost/portal/invoices/"+first, nil)
+		r.Header.Set("Accept-Language", language)
+		for k, s := range d.ann.cookies {
+			r.AddCookie(&http.Cookie{Name: k, Value: s})
+		}
+		w := httptest.NewRecorder()
+		d.h.ServeHTTP(w, r)
+		has(t, w.Body.String(), words)
+	}
 	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/"+first, "inv_balance")), "save", "yes")
 	d.stripe.Pay(d.stripe.Last(), "card")
 	d.connect("do", "ask")
