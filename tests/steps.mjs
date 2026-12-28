@@ -289,6 +289,34 @@ export const steps=(site,headers,colleague)=>{
    await page.waitForTimeout(3000)
    if(chosen===usual||await terms.inputValue()!==chosen)throw new Error('the terms went back to the usual ones')
   },
+  async 'let a customer pay online and save the card'(page){
+   const ask=async(form,name,values)=>{await fill(page,form,values);await form.locator(`button[value=${name}]`).click();await page.waitForLoadState('networkidle')}
+   const connection=name=>page.locator('form[action="/api/payments/connection"]').filter({has:page.locator(`button[value=${name}]`)}).first()
+   await page.goto(site+'/app/online');await ask(connection('key'),'key',{key:'sk_test_standinstandin1234'})
+   await connection('settings').waitFor();await ask(connection('settings'),'settings',{opy_bnk_fk:undefined,opy_acc_fk:customer,tries:3,days:2})
+   await page.getByText('can pay open invoices in the portal').waitFor()
+   const mail=word()+'@customer.example',secret='seven quiet harbour lamps'
+   const contact=await make(page,'contacts',{con_name:'Ann '+word(),con_email:mail,con_acc_fk:customer})
+   const invited=await page.request.post(site+'/app/outsiders',{form:{person:contact.split('/').at(-1),do:'invite'},headers:{Accept:'text/html','Sec-Fetch-Site':'same-origin'}})
+   const key=/\/portal\/join\?key=([^"]+)"/.exec(await invited.text())[1]
+   const plan=await make(page,'recurring_invoices',{rin_acc_fk:customer,rin_auto:true,rin_next:day(3),'recurring_invoice_lines[0][rnl_name]':'Care','recurring_invoice_lines[0][rnl_price]':80})
+   await press(page,plan,'make_invoice');const invoice=await next(page,plan,'invoices')
+   const out=await page.context().browser().newContext({viewport:{width:390,height:844}}),phone=await out.newPage();phone.setDefaultTimeout(10000)
+   try{
+    await phone.goto(site+'/portal/join?key='+key)
+    for(const x of await phone.locator('input[type=password]').all())await x.fill(secret)
+    await phone.keyboard.press('Enter');await phone.locator('[name=login]').fill(mail);await phone.fill('input[type=password]',secret)
+    await phone.keyboard.press('Enter');await phone.waitForURL(url=>!/join|login/.test(url.pathname))
+    await phone.goto(site+invoice.replace('/app/','/portal/'));await phone.getByLabel('Save this card').check()
+    await phone.locator('form[action$="/pay"] button').click();await phone.locator('button[value=card]').click()
+    await phone.waitForURL(url=>url.pathname.startsWith('/portal/'));await says(invoice,{inv_status:'Paid',inv_balance:0})
+    await phone.goto(site+plan.replace('/app/','/portal/'));await phone.getByText('pays each invoice on the day it is due').waitFor()
+   }finally{await out.close()}
+   const {rin_sca_fk:card}=await read(plan);await press(page,plan,'stop_saved_card')
+   // A minute later it is gone at the provider as well.
+   const {sca_status}=await read('/app/saved_cards/'+card)
+   if(!['Being removed','Removed'].includes(sca_status))throw new Error('the card is '+sca_status)
+  },
  }
  const rows=async path=>{const list=await read(path+'?limit=500');return Array.isArray(list)?list:Object.values(list)[0]}
  const hours=async()=>({sum:(await rows('/app/time')).reduce((n,x)=>n+x.tim_hours,0)})

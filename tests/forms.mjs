@@ -18,7 +18,7 @@
 // CHROME names another browser than the installed Chrome, WEBKIT tests with a
 // WebKit instead, PAGES how many pages work beside each other, and SHOTS a
 // directory for a picture of each failure.
-import {spawn} from 'node:child_process'
+import {execFileSync,spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
 import {cp,mkdtemp,rm,writeFile} from 'node:fs/promises'
@@ -35,7 +35,11 @@ const work=await mkdtemp(join(tmpdir(),'forms-'))
 await cp('app',join(work,'app'),{recursive:true,filter:x=>!x.endsWith('.data')})
 const headers={Authorization:'Bearer '+secret},other=randomUUID()
 await writeFile(join(work,'people.json'),JSON.stringify([{Login:'admin',User:1,Role:'admin',secret},{Login:'buyer',User:3,Role:'buyer',secret:other}]),{mode:0o600})
-const server=spawn(binary,['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_IDENTITIES:join(work,'people.json')},stdio:['ignore','ignore','inherit']})
+// A stand-in for Stripe, so that customers can pay.
+const till=port-1;execFileSync('go',['build','-o',join(work,'standin'),'./tests/standin/serve'])
+await writeFile(join(work,'pay.json'),JSON.stringify({stripe:`http://127.0.0.1:${till}`}))
+const standin=spawn(join(work,'standin'),[String(till)],{stdio:'ignore'})
+const server=spawn(binary,['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_IDENTITIES:join(work,'people.json'),BINNENKERN_PAYMENT_ADDRESSES:join(work,'pay.json')},stdio:['ignore','ignore','inherit']})
 for(let i=0;;i++){
  try{await fetch(site+'/app/home');break}catch{if(i>150)throw new Error('the server does not start');await new Promise(r=>setTimeout(r,200))}
 }
@@ -175,7 +179,7 @@ try{
  }
 }finally{
  await browser.close()
- const end=once(server,'exit');server.kill();await end
+ const end=once(server,'exit');server.kill();standin.kill();await end
  await rm(work,{recursive:true,force:true})
 }
 if(failed.length){console.log(`\n${failed.length} failed:\n${failed.join('\n')}`);process.exit(1)}
