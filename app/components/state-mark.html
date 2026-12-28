@@ -4,4 +4,4 @@
 {{define "task-labels"}}{{with .}}{{range chosen "tasks" "tsk_labels" .}}<span class="chip"><i data-color="{{.row.lbl_color}}" aria-hidden="true"></i>{{.name}}</span>{{end}}{{end}}{{end}}
 {{define "task-due"}}{{with .tsk_dueDate}}<span {{if and (not $.onHold) (not $.tsk_done) (lt . (today 0))}}class="doclate"{{end}}>{{date .}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}
 {{define "face"}}{{if .}}{{$name := recordTitle "users" .}}<i class="avatar a{{.}}" title="{{$name}}">{{initials $name}}</i>{{else}}<i class="avatar nobody" title="Nobody yet"></i>{{end}}{{end}}
-{{define "health"}}{{with .}}<span class="docstate health" data-state="{{.}}">{{.}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}
+{{define "health"}}{{with .}}<span class="docstate health" data-state="{{.}}">{{label .}}</span>{{else}}<span class="nil">–</span>{{end}}{{end}}

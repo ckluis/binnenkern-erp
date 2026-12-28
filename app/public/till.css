@@ -4,7 +4,7 @@
 .tillbar{display:flex;align-items:center;gap:8px;padding:8px 14px;background:var(--page);border-bottom:1px solid var(--rule);flex:none;min-height:54px}
 .tillbar .outline,.donedo a{display:inline-flex;align-items:center;gap:7px;padding:7px 12px;border-radius:7px}
 .tillname{display:flex;flex-direction:column;min-width:0;line-height:1.3}.tillname strong{font-size:14px}.tillname span{font-size:12px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tillmenu{position:fixed;inset:58px 14px auto auto;width:320px;max-width:calc(100vw - 24px);max-height:70dvh;overflow:auto;padding:6px;border:1px solid var(--rule);border-radius:12px;box-shadow:0 16px 60px #1d214433}
+.tillmenu{position:fixed;inset-block:58px auto;inset-inline:auto 14px;width:320px;max-width:calc(100vw - 24px);max-height:70dvh;overflow:auto;padding:6px;border:1px solid var(--rule);border-radius:12px;box-shadow:0 16px 60px #1d214433}
 .tillmenu a{display:flex;flex-direction:column;padding:10px 12px;border-radius:8px}.tillmenu a:hover{background:var(--soft)}.tillmenu span{font-size:12px;color:var(--dim)}
 .big{font-size:15px!important;min-height:50px;padding:10px 18px!important;border-radius:9px!important}
 .primary.big,a.primary{background:linear-gradient(var(--go),var(--go));color:white}
@@ -19,42 +19,42 @@
 .groups{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none;flex:none}
 .groups a{padding:8px 14px;border:1px solid var(--rule);border-radius:20px;background:var(--page);white-space:nowrap;font-weight:500}.groups a[data-active=true]{background:#2b2d3a;border-color:#2b2d3a;color:white}
 .tiles{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));grid-auto-rows:minmax(96px,max-content);gap:9px;align-content:start;padding-bottom:6px}
-.tile{display:grid;grid-template:1fr auto/1fr auto;gap:4px 8px;text-align:left;align-items:end;white-space:normal;background:var(--page);border:1px solid var(--rule);border-radius:11px;padding:11px 12px;justify-content:stretch}
+.tile{display:grid;grid-template:1fr auto/1fr auto;gap:4px 8px;text-align:var(--start,left);align-items:end;white-space:normal;background:var(--page);border:1px solid var(--rule);border-radius:11px;padding:11px 12px;justify-content:stretch}
 .tile:hover{background:var(--page);border-color:var(--lines)}.tile:active{background:var(--tint)}
 .tile strong{grid-column:1/-1;align-self:start;font-weight:560;line-height:1.32;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}.tile span{font-weight:560}.tile small{font-size:11px}
 .tile[data-out] small{color:var(--bad)}
 .tiles .docempty{grid-column:1/-1}
-.tillkeys{font-size:11px;flex:none}.tillkeys kbd:not(:first-child){margin-left:9px}.tillkeys kbd+kbd{margin-left:2px!important}
+.tillkeys{font-size:11px;flex:none}.tillkeys kbd:not(:first-child){margin-inline-start:9px}.tillkeys kbd+kbd{margin-inline-start:2px!important}
 @media(pointer:coarse){.tillkeys{display:none}}
 
-.ticket{display:flex;flex-direction:column;min-height:0;background:var(--page);border-left:1px solid var(--rule)}
+.ticket{display:flex;flex-direction:column;min-height:0;background:var(--page);border-inline-start:1px solid var(--rule)}
 .tickethead{padding:10px 14px;border-bottom:1px solid var(--rule)}
 .customer{display:flex;align-items:center;gap:10px;color:var(--dim)}.customer>:last-child{flex:1;min-width:0}.customer select,.customer input{width:100%;height:36px}
 .ticketlines{flex:1;min-height:0;overflow-y:auto}
 .ticketlines table{display:block;width:100%}.ticketlines tbody{display:block}
-.ticketlines tr{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:5px 10px;padding:10px 6px 10px 14px;border-bottom:1px solid var(--rule);align-items:center;cursor:default}
+.ticketlines tr{display:grid;grid-template-columns:minmax(0,1fr) auto 34px;gap:5px 10px;padding-block:10px;padding-inline:14px 6px;border-bottom:1px solid var(--rule);align-items:center;cursor:default}
 .ticketlines tr[data-latest]{background:var(--haze);box-shadow:inset 3px 0 var(--brand)}
 .ticketlines td{display:block;padding:0!important;border:0!important;width:auto!important;max-width:none;overflow:visible}
-.ticketlines .what{grid-area:1/1}.ticketlines .sum{grid-area:1/2;text-align:right;align-self:start}.ticketlines .drop{grid-area:1/3;align-self:start}
-.ticketlines .many{grid-area:2/1;display:flex;gap:5px}.ticketlines .off{grid-area:2/2/3/4;justify-self:end;padding-right:9px!important}
+.ticketlines .what{grid-area:1/1}.ticketlines .sum{grid-area:1/2;text-align:var(--end,right);align-self:start}.ticketlines .drop{grid-area:1/3;align-self:start}
+.ticketlines .many{grid-area:2/1;display:flex;gap:5px}.ticketlines .off{grid-area:2/2/3/4;justify-self:end;padding-inline-end:9px!important}
 .ticketlines .nums{grid-area:3/1/4/4;display:none}.ticketlines tr:is([data-mark=Serial],[data-mark=Batch]) .nums{display:block}.nums input{width:calc(100% - 9px);border:1px solid var(--frame);border-radius:7px;height:32px;padding:4px 9px;font-size:12px}
 .what strong{display:block;white-space:normal;line-height:1.3}.what small{font-size:12px}.sum strong{font-size:14px}
 .many button{width:38px;height:36px;font-size:18px;padding:0}.many input{width:58px;height:36px;text-align:center;border:1px solid var(--frame);border-radius:7px;font-weight:560}
-.ticketlines .off label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}.ticketlines .off input{width:52px;height:32px;padding:4px 6px;text-align:right}
+.ticketlines .off label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:12px}.ticketlines .off input{width:52px;height:32px;padding:4px 6px;text-align:var(--end,right)}
 #till input[type=number]{appearance:textfield;-moz-appearance:textfield}#till input[type=number]::-webkit-inner-spin-button{display:none}
-.ticketlines .gift{grid-area:2/1/3/4;display:none;grid-template-columns:96px minmax(0,1fr);gap:8px;padding-right:9px!important}.ticketlines tr[data-kind="0"] .gift{display:grid}.ticketlines tr[data-kind="0"] :is(.many,.off,.unitpick),.ticketlines tr[data-kind="0"] .what>small{display:none}
-.gift label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.gift input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px}.gift input[data-lead]{text-align:right}
+.ticketlines .gift{grid-area:2/1/3/4;display:none;grid-template-columns:96px minmax(0,1fr);gap:8px;padding-inline-end:9px!important}.ticketlines tr[data-kind="0"] .gift{display:grid}.ticketlines tr[data-kind="0"] :is(.many,.off,.unitpick),.ticketlines tr[data-kind="0"] .what>small{display:none}
+.gift label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.gift input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px}.gift input[data-lead]{text-align:var(--end,right)}
 .giftsum:has(dd:empty),.ticket:not(:has(tr[data-kind="0"])) .giftsum{display:none!important}
-.cardcode{display:none!important}tr[data-asks] .cardcode{display:grid!important;gap:3px;margin-top:4px}.paybox td .cardcode input{text-align:left;height:46px;font-size:15px;font-weight:500}.paybox tr[data-asks]{align-items:end}.paybox tr:not([data-card]) .cardcode small{display:none}.paybox td .cardcode small{font:12px/1.4 inherit;font-family:inherit;color:var(--dim)}.cardcode small:has(span:empty){display:none}
+.cardcode{display:none!important}tr[data-asks] .cardcode{display:grid!important;gap:3px;margin-top:4px}.paybox td .cardcode input{text-align:var(--start,left);height:46px;font-size:15px;font-weight:500}.paybox tr[data-asks]{align-items:end}.paybox tr:not([data-card]) .cardcode small{display:none}.paybox td .cardcode small{font:12px/1.4 inherit;font-family:inherit;color:var(--dim)}.cardcode small:has(span:empty){display:none}
 .backhead{display:grid;gap:3px;margin:0}.backhead span{font-size:12.5px;color:var(--dim)}
-.ticketlines .shelf{grid-area:4/1/5/4;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-right:9px!important}.shelf label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.shelf input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px;text-align:right}
+.ticketlines .shelf{grid-area:4/1/5/4;display:grid;grid-template-columns:1fr 1fr;gap:8px;padding-inline-end:9px!important}.shelf label{display:grid;gap:3px;font-size:12px;color:var(--dim)}.shelf input{width:100%;height:34px;padding:4px 8px;border:1px solid var(--frame);border-radius:7px;font-size:13px;text-align:var(--end,right)}
 #backbox:not(:has([data-show=trt_gift][data-value="1"],[data-show=trt_gift][data-value="true"])) .backcard,#backbox:has([data-show=trt_ask][data-value="1"]) .backgive,#backbox:not(:has([data-show=trt_ask][data-value="1"])) :is(.backask,.backwait),#backbox:not(:has([data-show=trt_ask][data-value="1"])) .backwait,.back #backbox .backask:empty{display:none}
 .member{display:none;justify-content:space-between;gap:10px;margin:6px 0 0;font-size:12.5px;color:var(--dim)}.member b{color:var(--ink);font-weight:600}.member:has([data-show=tsl_member][data-value="1"]){display:flex}.sell:is(:not(:has([data-show=tsl_member][data-value="1"])),:has([data-show=tsl_had_worth][data-value="0"])) [data-points]{display:none}
 .newcards{display:grid;gap:4px;justify-items:center}.newcards strong{letter-spacing:.06em}
 .nothing{padding:60px 30px;text-align:center}.sell:is([data-state=open],[data-state=covered]) .nothing,.ticketlines:has(tbody [data-line]) .nothing{display:none}
 .ticketfoot{padding:11px 14px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--rule);flex:none}
 .ticketfoot dl div{display:flex;justify-content:space-between;align-items:center;min-height:27px}.ticketfoot dt{color:var(--dim)}
-.ticketfoot .off dd{display:flex;align-items:center;gap:10px;color:var(--dim)}.ticketfoot .off input{width:62px;height:30px;text-align:right;padding:4px 7px;border:1px solid var(--frame);border-radius:7px;color:var(--ink)}
+.ticketfoot .off dd{display:flex;align-items:center;gap:10px;color:var(--dim)}.ticketfoot .off input{width:62px;height:30px;text-align:var(--end,right);padding:4px 7px;border:1px solid var(--frame);border-radius:7px;color:var(--ink)}
 .ticketdo{display:flex;gap:8px;margin-top:9px}.ticketdo .outline{padding:0 14px;border-radius:9px}
 .pay{flex:1;min-height:58px;justify-content:space-between!important;padding:0 18px!important;font-size:16px;border-radius:10px!important}.pay strong{font-size:22px;letter-spacing:-.03em;font-weight:650}
 .refusal{color:var(--bad);margin-bottom:7px}
@@ -67,14 +67,14 @@
 .paybox label{display:grid;gap:5px}.paybox label :is(input,select){height:44px;padding:8px 11px;font-size:16px}
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:8px}.ways button{min-height:48px;font-size:15px;font-weight:550}
 .paybox table,.paybox tbody{display:block;width:100%}.paybox tr{display:grid;grid-template-columns:1fr 150px 36px;align-items:center;gap:8px;padding:5px 0}.paybox td{display:block;padding:0!important;border:0!important;width:auto!important;overflow:visible}
-.paybox td input{width:100%;height:46px;text-align:right;font-size:19px;font-weight:600;padding:6px 11px;border:1px solid var(--frame);border-radius:9px}.paybox td strong{font-size:15px}
+.paybox td input{width:100%;height:46px;text-align:var(--end,right);font-size:19px;font-weight:600;padding:6px 11px;border:1px solid var(--frame);border-radius:9px}.paybox td strong{font-size:15px}
 .notes{display:flex;flex-wrap:wrap;gap:7px}.notes button{border:1px solid var(--frame);border-radius:9px;min-height:42px;padding:0 15px;background:var(--soft);font-weight:550}
 .paysums div{display:flex;justify-content:space-between;align-items:baseline;min-height:26px}.paysums dt{color:var(--dim)}.paysums .change dd{font-size:24px;font-weight:660;letter-spacing:-.03em}
 .sell[data-state=covered] .paysums .left,.sell:not([data-state=covered]) .paysums .change{display:none}.paysums .left dd{font-size:18px;font-weight:620;color:var(--warn)}
 
 .tillstart,.tilldone{flex:1;overflow:auto;padding:clamp(24px,7vh,80px) 18px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
 .tillcards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin-top:20px;width:100%}
-.tillcard{width:min(350px,100%);text-align:left;background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:13px;align-content:start}.tillcard h2{font-size:18px}.tillcard h2+p{margin-top:-10px}.tillcard>label{display:grid;gap:5px}.tillcard>label input{height:48px;font-size:20px;font-weight:600;padding:6px 12px}.tillcard[data-busy]{opacity:.7}
+.tillcard{width:min(350px,100%);text-align:var(--start,left);background:var(--page);border:1px solid var(--rule);border-radius:14px;padding:20px;display:grid;gap:13px;align-content:start}.tillcard h2{font-size:18px}.tillcard h2+p{margin-top:-10px}.tillcard>label{display:grid;gap:5px}.tillcard>label input{height:48px;font-size:20px;font-weight:600;padding:6px 12px}.tillcard[data-busy]{opacity:.7}
 .tilldone small{font-size:16px}.tilldone .change{font-size:clamp(58px,13vw,104px);letter-spacing:-.055em;line-height:1;font-weight:680}.tilldone p{font-size:14px;margin:6px 0 24px}
 .donedo{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:end}.donedo form{display:grid;gap:8px;justify-items:center}.donedo kbd{background:#ffffff26;border-color:#ffffff40;color:white}
 
@@ -84,7 +84,7 @@
  .tillswitch:checked~.wares{display:none}.tillswitch:checked~.ticket{display:flex}
  .tillphone{display:block;flex:none;background:var(--page);border-top:1px solid var(--rule);padding:8px 10px max(8px,env(safe-area-inset-bottom))}
  .tillphone label{display:flex;align-items:center;min-height:50px;gap:12px;padding:0 16px;border-radius:10px;cursor:pointer}
- .toticket{background:linear-gradient(var(--go),var(--go));color:white}.toticket b{background:#ffffff2e;color:white;font-size:13px}.toticket strong{margin-left:auto;font-size:18px;font-weight:650}.toticket .go{opacity:.85}
+ .toticket{background:linear-gradient(var(--go),var(--go));color:white}.toticket b{background:#ffffff2e;color:white;font-size:13px}.toticket strong{margin-inline-start:auto;font-size:18px;font-weight:650}.toticket .go{opacity:.85}
  .tillphone .toproducts,.tillswitch:checked~.tillphone .toticket{display:none}.tillswitch:checked~.tillphone .toproducts{display:flex;border:1px solid var(--rule);justify-content:center}
  .tiles{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}.tillkeys{display:none}
  .ticketfoot{padding-bottom:10px}
@@ -93,7 +93,7 @@
 }
 @media(min-width:720px) and (max-width:1080px){.sell{grid-template-columns:minmax(0,1fr) 340px}}
 till-screen{display:contents}
-#till dl{display:block;margin:0}#till dd{margin:0;text-align:right;color:inherit}.groups a:not([data-active=true]){color:inherit}
+#till dl{display:block;margin:0}#till dd{margin:0;text-align:var(--end,right);color:inherit}.groups a:not([data-active=true]){color:inherit}
 .what small,.what small span{font-family:inherit;color:var(--dim)}
 .paybox{position:fixed;inset:0;margin:auto!important;height:max-content!important}
 .paybox .primary.big,.tillcard .primary.big{width:100%}.ways button,.notes button{height:48px}
@@ -106,3 +106,4 @@ till-screen{display:contents}
 .tilloffline[data-away]{background:var(--ink);color:var(--page)}
 .sell[data-away] :is([data-show-dialog=parkbox],.customer){opacity:.45;pointer-events:none}
 .ways button[data-off]{opacity:.45;text-decoration:line-through}
+[dir=rtl] .ticketlines tr[data-latest]{box-shadow:inset -3px 0 var(--brand)}
