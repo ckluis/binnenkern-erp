@@ -5,6 +5,7 @@ import (
 	"math"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -440,7 +441,19 @@ func TestOnlineSavedCardAtTheEnd(t *testing.T) {
 	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "In use" {
 		t.Errorf("the card is %v before the last invoice", s)
 	}
+	// What was on a void invoice can still be billed, and the card pays that too.
 	d.perform("void_invoice", "invoices", third, "", 200)
+	d.connect("do", "ask")
+	d.connect("do", "ask")
+	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "In use" {
+		t.Errorf("the card is %v with something left to bill", s)
+	}
+	d.perform("bill_left", "recurring_invoices", plan, "", 200)
+	d.after.Add(int64(100 * 24 * time.Hour))
+	d.connect("do", "ask")
+	if s := d.record("/api/invoices/" + fmt.Sprint(d.last("invoices", "inv")))["inv_status"]; s != "Paid" {
+		t.Errorf("what was left is %v", s)
+	}
 	d.connect("do", "ask")
 	d.connect("do", "ask")
 	if s := d.record("/api/saved_cards/1")["sca_status"]; s != "Removed" {
@@ -512,5 +525,65 @@ func TestOnlineCardOfAnotherCustomer(t *testing.T) {
 		t.Errorf("the card paid for somebody else: %v", d.all("online_payments"))
 	}
 	d.near("its own invoice", d.num("invoices/"+third, "inv_balance"), 0)
+	d.agrees()
+}
+
+// What a customer took back at the bank is not taken again when finance voids
+// the invoice and the next one has the same days.
+func TestOnlineCardAfterAVoidInvoice(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	plan := fmt.Sprint(int(d.add("recurring_invoices", `{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_next":"`+clock().Format(time.DateOnly)+`","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`)))
+	bill := func() string {
+		d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+		return fmt.Sprint(d.last("invoices", "inv"))
+	}
+	first := bill()
+	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/"+first, "inv_balance")), "save", "yes")
+	d.stripe.Pay(d.stripe.Last(), "card")
+	d.connect("do", "ask")
+	second := bill()
+	d.after.Add(int64(70 * 24 * time.Hour))
+	d.connect("do", "ask")
+	d.near("the second invoice", d.num("invoices/"+second, "inv_balance"), 0)
+	d.stripe.Dispute(d.record("/api/online_payments/2")["opy_intent"].(string))
+	d.connect("do", "ask")
+	d.perform("void_invoice", "invoices", second, "", 200)
+	third := bill()
+	due := d.num("invoices/"+third, "inv_balance")
+	d.near("the third invoice has both months", due, 200)
+	d.after.Add(int64(70 * 24 * time.Hour))
+	d.connect("do", "ask")
+	d.connect("do", "ask")
+	d.near("left on the third invoice", d.num("invoices/"+third, "inv_balance"), due)
+	if card := d.record("/api/saved_cards/1"); card["sca_status"] != "Removed" || len(d.all("online_payments")) != 2 {
+		t.Errorf("the card is %v after %d payments", card["sca_status"], len(d.all("online_payments")))
+	}
+	// The customer can say yes again, in their own language, and the card has these words.
+	d.ann.cookies = map[string]string{}
+	d.ann.do("POST", "/portal/login", 303, "login", "ann@customer.example", "password", "seven quiet harbour lamps")
+	form := url.Values{"amount": {fmt.Sprintf("%.2f", due)}, "save": {"yes"}}
+	r := httptest.NewRequest("POST", "http://localhost/portal/invoices/"+third+"/pay", strings.NewReader(form.Encode()))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.Header.Set("Accept-Language", "nl-NL")
+	for k, s := range d.ann.cookies {
+		r.AddCookie(&http.Cookie{Name: k, Value: s})
+	}
+	w := httptest.NewRecorder()
+	d.h.ServeHTTP(w, r)
+	if w.Code != 303 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	d.stripe.Pay(d.stripe.Last(), "card")
+	d.connect("do", "ask")
+	card := d.record("/api/saved_cards/2")
+	has(t, fmt.Sprint(card["sca_words"]), "Bewaar deze kaart")
+	// The new card pays what is due from now on.
+	bill()
+	bill()
+	fourth := bill()
+	d.after.Add(int64(100 * 24 * time.Hour))
+	d.connect("do", "ask")
+	d.near("the fourth invoice", d.num("invoices/"+fourth, "inv_balance"), 0)
 	d.agrees()
 }
