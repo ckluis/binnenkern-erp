@@ -1,0 +1,124 @@
+package erp_test
+
+import (
+	"fmt"
+	"testing"
+)
+
+// The tax of a customer or supplier changes. What is billed from then on has the
+// new one, also when it is repeated or comes from a subscription, and a tax that
+// somebody chose for a subscription stays.
+func TestTaxChangedSince(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	const taxed, exempt = 2, 3
+	patch := func(route string, id int, prefix, what string) {
+		t.Helper()
+		a.do("PATCH", fmt.Sprintf("/api/%s/%d", route, id), fmt.Sprintf(`{"%s_version":%s,%s}`, prefix, a.version(route, id, prefix), what), 200)
+	}
+	line := func(route, prefix, lines, field string) any {
+		return a.row(route, a.last(route, prefix))[lines].([]any)[0].(map[string]any)[field]
+	}
+	wants := func(what string, got any, want int) {
+		t.Helper()
+		if got != float64(want) {
+			t.Errorf("%s has tax code %v, not %d", what, got, want)
+		}
+	}
+
+	c := a.add("accounts", fmt.Sprintf(`{"acc_name":"Alpha","acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, exempt))
+	inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, c))
+	a.does("post_invoice", "invoices", inv, "", 200)
+	start := func() int {
+		a.does("recur_invoice", "invoices", inv, `"rin_every":"Month","rin_next":"2026-12-23","rin_auto":false`, 200)
+		return a.last("recurring_invoices", "rin")
+	}
+	running, ended, chosen := start(), start(), start()
+	a.does("end_invoices", "recurring_invoices", ended, "", 200)
+	patch("recurring_invoices", chosen, "rin", `"rin_txc_fk":1`)
+	wants("a subscription with a tax of its own", line("recurring_invoices", "rin", "recurring_invoice_lines", "rnl_txc_fk"), 1)
+	patch("accounts", c, "acc", fmt.Sprintf(`"acc_txc_own_fk":%d`, taxed))
+
+	a.holds("recurring_invoices", running, map[string]any{"rin_txc_fk": taxed})
+	a.holds("recurring_invoices", ended, map[string]any{"rin_txc_fk": exempt})
+	a.holds("recurring_invoices", chosen, map[string]any{"rin_txc_fk": 1})
+	a.does("make_invoice", "recurring_invoices", running, "", 200)
+	wants("the invoice of a running subscription", line("invoices", "inv", "invoice_lines", "ivl_txc_fk"), taxed)
+	a.does("make_invoice", "recurring_invoices", chosen, "", 200)
+	wants("the invoice of a subscription with its own tax", line("invoices", "inv", "invoice_lines", "ivl_txc_fk"), 1)
+	a.does("repeat_invoice", "invoices", inv, "", 200)
+	wants("the repeated invoice", line("invoices", "inv", "invoice_lines", "ivl_txc_fk"), taxed)
+	has(t, a.get(fmt.Sprintf("/activity?resource=invoices&id=%d", a.last("invoices", "inv"))), `"label":"Tax"`, "Exempt", "8.25% sales tax")
+	start()
+	wants("a subscription from an old invoice", line("recurring_invoices", "rin", "recurring_invoice_lines", "rnl_txc_fk"), taxed)
+	a.holds("invoices", inv, map[string]any{"inv_txc_fk": exempt, "inv_tax": 0})
+
+	// Nothing says what the tax of a line without a product is, for a customer
+	// without one. What somebody entered stays.
+	d := a.add("accounts", `{"acc_name":"Beta","acc_usr_owner_fk":1}`)
+	own := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"invoice_lines":[{"ivl_name":"W","ivl_quantity":1,"ivl_price":300,"ivl_txc_fk":%d}]}`, d, taxed))
+	a.does("post_invoice", "invoices", own, "", 200)
+	a.does("repeat_invoice", "invoices", own, "", 200)
+	wants("a line with only its own tax", line("invoices", "inv", "invoice_lines", "ivl_txc_fk"), taxed)
+
+	s := a.add("suppliers", fmt.Sprintf(`{"sup_name":"Sigma","sup_category":"Services","sup_txc_own_fk":%d}`, exempt))
+	b := a.add("bills", fmt.Sprintf(`{"bil_name":"W","bil_sup_fk":%d,"bil_reference":"S-1","bill_lines":[{"bll_name":"W","bll_quantity":1,"bll_price":300,"bll_lac_fk":6000}]}`, s))
+	a.does("post_bill", "bills", b, "", 200)
+	a.does("recur_bill", "bills", b, `"rbl_every":"Month","rbl_next":"2026-12-23","rbl_auto":false`, 200)
+	bills := a.last("recurring_bills", "rbl")
+	patch("suppliers", s, "sup", fmt.Sprintf(`"sup_txc_own_fk":%d`, taxed))
+	a.does("repeat_bill", "bills", b, "", 200)
+	wants("the repeated bill", line("bills", "bil", "bill_lines", "bll_txc_fk"), taxed)
+	a.does("make_bill", "recurring_bills", bills, "", 200)
+	wants("the bill of a running agreement", line("bills", "bil", "bill_lines", "bll_txc_fk"), taxed)
+}
+
+// The tax of a product changes as well.
+func TestProductTaxChangedSince(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	c := a.add("accounts", `{"acc_name":"Alpha","acc_usr_owner_fk":1}`)
+	inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, c))
+	a.does("post_invoice", "invoices", inv, "", 200)
+	a.does("recur_invoice", "invoices", inv, `"rin_every":"Month","rin_next":"2026-12-23","rin_auto":false`, 200)
+	rin := a.last("recurring_invoices", "rin")
+	was := a.row("products", 3)["prd_txc_sell_fk"]
+	next := 3.0
+	if was == next {
+		next = 2
+	}
+	a.do("PATCH", "/api/products/3", fmt.Sprintf(`{"prd_version":%s,"prd_txc_sell_fk":%v}`, a.version("products", 3, "prd"), next), 200)
+	for _, act := range []func(){
+		func() { a.does("make_invoice", "recurring_invoices", rin, "", 200) },
+		func() { a.does("repeat_invoice", "invoices", inv, "", 200) },
+	} {
+		act()
+		if x := a.row("invoices", a.last("invoices", "inv"))["invoice_lines"].([]any)[0].(map[string]any); x["ivl_txc_fk"] != next {
+			t.Error("was", was, "got", x["ivl_txc_fk"], "wanted", next)
+		}
+	}
+}
+
+// The tax changes while two customers are one, and a subscription moves along.
+// Taken back, it may not keep the tax of the two together.
+func TestTaxMovedAlongWhileMerged(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	add := func(name string) int {
+		return a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1,"acc_txc_own_fk":3}`, name))
+	}
+	A, B := add("Alpha"), add("Beta")
+	inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, B))
+	a.does("post_invoice", "invoices", inv, "", 200)
+	a.does("recur_invoice", "invoices", inv, `"rin_every":"Month","rin_next":"2026-12-23","rin_auto":false`, 200)
+	rin := a.last("recurring_invoices", "rin")
+	a.joinTwo("accounts", "acc", A, B)
+	a.partTwo("accounts", "acc", A, B, 200)
+	a.joinTwo("accounts", "acc", A, B)
+	a.do("PATCH", fmt.Sprintf("/api/accounts/%d", A), fmt.Sprintf(`{"acc_version":%s,"acc_txc_own_fk":2}`, a.version("accounts", A, "acc")), 200)
+	a.holds("recurring_invoices", rin, map[string]any{"rin_txc_fk": 2})
+	has(t, a.partTwo("accounts", "acc", A, B, 422), fmt.Sprintf("RIN-%d belongs to ACC-%d and has another", rin, B))
+	a.do("PATCH", fmt.Sprintf("/api/recurring_invoices/%d", rin), fmt.Sprintf(`{"rin_version":%s,"rin_txc_fk":3}`, a.version("recurring_invoices", rin, "rin")), 200)
+	a.partTwo("accounts", "acc", A, B, 200)
+	a.holds("recurring_invoices", rin, map[string]any{"rin_acc_fk": B, "rin_txc_fk": 3})
+}
