@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -101,8 +102,11 @@ func TestSignUp(t *testing.T) {
 		t.Fatal("no email came")
 	}
 	send("POST", "/start", 303, url.Values{"key": {key}, "company": {"Harbor Tools Inc."}, "person": {"Ann Lee"}, "word": {"harbor"}})
+	// A machine with other tests next to this one can take minutes. One that
+	// takes too long says what it was at, twice, so that slow and stuck differ.
 	var w bk.Workspace
-	for range 1200 {
+	began := time.Now()
+	for time.Since(began) < 10*time.Minute {
 		var ok bool
 		if w, ok = h.Find(t.Context(), "harbor.localhost"); ok {
 			break
@@ -110,8 +114,12 @@ func TestSignUp(t *testing.T) {
 		time.Sleep(100 * time.Millisecond)
 	}
 	if w.Status != "ready" {
-		t.Fatal("the workspace did not become ready: ", h.List(t.Context()))
+		t.Log(making(at, h.List(t.Context())))
+		time.Sleep(10 * time.Second)
+		t.Log(making(at, h.List(t.Context())))
+		t.Fatalf("the workspace was not ready after %v", time.Since(began).Round(time.Second))
 	}
+	t.Logf("the workspace was ready after %v", time.Since(began).Round(time.Second))
 	to := send("POST", "/start", 303, url.Values{"key": {key}}).Header().Get("Location")
 	join, ok := strings.CutPrefix(to, "http://harbor.localhost:8200/app/join?key=")
 	if !ok {
@@ -175,4 +183,39 @@ func TestSignUp(t *testing.T) {
 	a.does("collect_invoice", "invoices", inv, fmt.Sprintf(`"pay_amount":400,"pay_date":"2026-12-04","pay_reference":"Q-1","pay_bnk_fk":%d`, bank), 200)
 	a.holds("invoices", inv, map[string]any{"inv_status": "Paid"})
 	a.holds("products", product, map[string]any{"prd_onhand": 6})
+}
+
+// making tells what the makers of workspaces are doing: here, and in PostgreSQL.
+func making(at string, list map[string]bk.Workspace) string {
+	var out strings.Builder
+	fmt.Fprintln(&out, time.Now().Format(time.TimeOnly), list)
+	stacks := make([]byte, 8<<20)
+	for _, one := range strings.Split(string(stacks[:runtime.Stack(stacks, true)]), "\n\n") {
+		if strings.Contains(one, "(*Hall).make") {
+			fmt.Fprintln(&out, one)
+		}
+	}
+	db, e := sql.Open("pgx", at)
+	if e != nil {
+		return out.String() + e.Error()
+	}
+	defer db.Close()
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	rows, e := db.QueryContext(ctx, `SELECT concat_ws(' | ',datname,state,wait_event_type,wait_event,now()-query_start,'held by '||nullif(pg_blocking_pids(pid)::text,'{}'),left(query,200)) FROM pg_stat_activity WHERE datname IS NOT NULL AND pid<>pg_backend_pid() ORDER BY 1`)
+	if e != nil {
+		return out.String() + e.Error()
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var line string
+		if e := rows.Scan(&line); e != nil {
+			return out.String() + e.Error()
+		}
+		fmt.Fprintln(&out, line)
+	}
+	if e := rows.Err(); e != nil {
+		fmt.Fprintln(&out, e)
+	}
+	return out.String()
 }
