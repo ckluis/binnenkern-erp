@@ -2257,6 +2257,26 @@
             "0"
           ]
         }
+      ],
+      "payable_online": [
+        {
+          "Field": "inv_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "inv_balance",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "inv_company",
+          "Op": "missing"
+        }
       ]
     },
     "purchases": {
@@ -3263,6 +3283,26 @@
             "Received"
           ]
         }
+      ],
+      "online_received": [
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "pay_opy_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "pay_returnable",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
       ]
     },
     "products": {
@@ -3517,6 +3557,15 @@
         {
           "Field": "crd_company",
           "Op": "present"
+        }
+      ],
+      "sendable": [
+        {
+          "Field": "crd_sendable",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -13917,6 +13966,190 @@
           "Op": "eq",
           "Values": [
             "Posted"
+          ]
+        }
+      ]
+    },
+    "online_payments": {
+      "open": [
+        {
+          "Field": "opy_status",
+          "Op": "eq",
+          "Values": [
+            "Starting",
+            "Open",
+            "Under way"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "opy_status",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "unpaid": [
+        {
+          "Field": "opy_status",
+          "Op": "eq",
+          "Values": [
+            "Refused",
+            "Not paid"
+          ]
+        }
+      ],
+      "disputed": [
+        {
+          "Field": "opy_disputed",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "refundable": [
+        {
+          "Field": "opy_left",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "online_moves": {
+      "waiting": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "To book"
+          ]
+        }
+      ],
+      "booked": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "aside": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "Set aside"
+          ]
+        }
+      ],
+      "to_receive": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "To book"
+          ]
+        },
+        {
+          "Field": "omv_kind",
+          "Op": "eq",
+          "Values": [
+            "Payment",
+            "Returned"
+          ]
+        }
+      ],
+      "to_return": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "To book"
+          ]
+        },
+        {
+          "Field": "omv_kind",
+          "Op": "eq",
+          "Values": [
+            "Refund",
+            "Dispute",
+            "Failed"
+          ]
+        }
+      ],
+      "to_charge": [
+        {
+          "Field": "omv_status",
+          "Op": "eq",
+          "Values": [
+            "To book"
+          ]
+        },
+        {
+          "Field": "omv_kind",
+          "Op": "eq",
+          "Values": [
+            "Fee"
+          ]
+        }
+      ],
+      "from_credit": [
+        {
+          "Field": "omv_kind",
+          "Op": "eq",
+          "Values": [
+            "Refund"
+          ]
+        }
+      ],
+      "asked": [
+        {
+          "Field": "omv_orf_fk",
+          "Op": "present"
+        }
+      ],
+      "found": [
+        {
+          "Field": "omv_rest",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "online_refunds": {
+      "under_way": [
+        {
+          "Field": "orf_status",
+          "Op": "eq",
+          "Values": [
+            "To send",
+            "Sent"
+          ]
+        }
+      ],
+      "refused": [
+        {
+          "Field": "orf_status",
+          "Op": "eq",
+          "Values": [
+            "Refused"
+          ]
+        }
+      ],
+      "done": [
+        {
+          "Field": "orf_status",
+          "Op": "eq",
+          "Values": [
+            "Done"
           ]
         }
       ]
@@ -31246,6 +31479,133 @@
       "Set": {
         "trt_status": "Dropped"
       }
+    },
+    "book_online_receipt": {
+      "Label": "Book it",
+      "Description": "Book money that a customer paid online. It settles the invoice, and what the invoice does not take stays as a deposit. The fee of the provider is a cost.",
+      "Resource": "online_moves",
+      "Scope": "to_receive",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "pay_date"
+      ],
+      "Set": {
+        "omv_status": "Booked",
+        "omv_reason": null
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_direction": "Received",
+          "pay_status": "Posted",
+          "pay_reference": "$omv_key",
+          "pay_bnk_fk": "$omv_bnk_fk",
+          "pay_acc_fk": "$omv_acc_fk",
+          "pay_amount": "$omv_amount",
+          "pay_got": "$omv_got",
+          "pay_omv_by_fk": "$omv_id"
+        },
+        "Lines": [
+          {
+            "Into": "payment_lines",
+            "Each": "invoices",
+            "Match": {
+              "inv_id": "$omv_inv_fk"
+            },
+            "Scope": "open",
+            "Spread": "pay_amount",
+            "Rest": "pay_advance",
+            "Nonzero": "pml_amount",
+            "Values": {
+              "pml_inv_paid_fk": "$inv_id",
+              "pml_open": "$inv_balance",
+              "pml_amount": "$inv_balance",
+              "pml_open_home": "$inv_balance_home"
+            },
+            "Inputs": [
+              "pml_amount"
+            ]
+          }
+        ]
+      },
+      "Suggest": {
+        "pay_date": "$omv_date"
+      }
+    },
+    "book_online_return": {
+      "Label": "Book it",
+      "Description": "Book money that went back to the customer. A credit note is paid out first, then a deposit. The rest is due again on the invoice. The fee of the provider is a cost.",
+      "Resource": "online_moves",
+      "Scope": "to_return",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "omv_date"
+      ],
+      "Optional": [
+        "omv_date"
+      ],
+      "Set": {
+        "omv_status": "Booked",
+        "omv_reason": null
+      }
+    },
+    "book_online_fee": {
+      "Label": "Book it",
+      "Description": "Book a fee that the provider told later.",
+      "Resource": "online_moves",
+      "Scope": "to_charge",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "omv_date"
+      ],
+      "Optional": [
+        "omv_date"
+      ],
+      "Set": {
+        "omv_status": "Booked",
+        "omv_reason": null
+      }
+    },
+    "leave_online_move": {
+      "Label": "Set aside",
+      "Description": "Leave it out of the books, for example because it is in there in another way. It stays in this list.",
+      "Resource": "online_moves",
+      "Scope": "waiting",
+      "Refusal": "This is booked or set aside already.",
+      "Inputs": [
+        "omv_why"
+      ],
+      "Set": {
+        "omv_status": "Set aside"
+      }
+    },
+    "refund_online": {
+      "Label": "Refund online",
+      "Description": "Send the money back through the provider, to the card or account the customer paid with. It is booked when the provider confirms it.",
+      "Resource": "credits",
+      "Scope": "sendable",
+      "Inputs": [
+        "orf_amount",
+        "orf_opy_fk"
+      ],
+      "Suggest": {
+        "orf_amount": "$crd_sendable"
+      },
+      "Choices": {
+        "orf_opy_fk": {
+          "Scope": "refundable",
+          "Match": {
+            "opy_inv_fk": "$crd_inv_fk"
+          },
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "online_refunds",
+        "Values": {
+          "orf_crd_fk": "$crd_id"
+        }
+      }
     }
   },
   "Policies": {
@@ -45022,6 +45382,311 @@
           }
         }
       ]
+    },
+    "book_online_receipt_documents": {
+      "Resource": "online_moves",
+      "On": "book_online_receipt",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$omv_name",
+              "jrn_omv_fk": "$omv_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_lac_fk": "$omv_bnk_fk.bnk_lac_fk",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_lac_fk": 1100,
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "If": "$omv_inv_fk",
+          "Of": "$omv_inv_fk",
+          "When": "earned",
+          "Do": "give_discount",
+          "With": {
+            "dsc_date": "$new.payments.pay_date"
+          }
+        },
+        {
+          "If": "$omv_inv_fk",
+          "Of": "$omv_inv_fk",
+          "When": "settled",
+          "Set": {
+            "inv_status": "Paid"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$omv_fee",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$omv_name",
+              "jrn_omv_fk": "$omv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 6400,
+                  "jln_debit": "$omv_fee_up",
+                  "jln_credit": "$omv_fee_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$omv_bnk_fk.bnk_lac_fk",
+                  "jln_debit": "$omv_fee_down",
+                  "jln_credit": "$omv_fee_up",
+                  "jln_currency": "$omv_held",
+                  "jln_foreign": "-$omv_fee"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "book_online_return_documents": {
+      "Resource": "online_moves",
+      "On": "book_online_return",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "payment_returns",
+            "If": "$omv_chosen",
+            "Values": {
+              "prt_omv_fk": "$omv_id",
+              "prt_crd_fk": "$omv_crd_fk"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "payment_returns",
+            "If": "$omv_unasked",
+            "Each": "credits",
+            "Match": {
+              "crd_inv_fk": "$omv_inv_fk"
+            },
+            "Scope": "to_refund",
+            "Values": {
+              "prt_omv_fk": "$omv_id",
+              "prt_crd_fk": "$crd_id"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "payment_returns",
+            "If": "$omv_rest",
+            "Each": "payments",
+            "Match": {
+              "pay_opy_fk": "$omv_opy_fk"
+            },
+            "Scope": "online_received",
+            "Values": {
+              "prt_omv_fk": "$omv_id",
+              "prt_pay_fk": "$pay_id"
+            }
+          }
+        },
+        {
+          "Set": {
+            "omv_missing": "$omv_rest"
+          }
+        },
+        {
+          "Create": {
+            "Create": "payments",
+            "Values": {
+              "pay_direction": "Sent",
+              "pay_status": "Posted",
+              "pay_date": "$omv_date",
+              "pay_reference": "$omv_key",
+              "pay_bnk_fk": "$omv_bnk_fk",
+              "pay_acc_fk": "$omv_acc_fk",
+              "pay_amount": "$omv_out",
+              "pay_got": "$omv_got",
+              "pay_omv_by_fk": "$omv_id",
+              "pay_due": "$omv_out",
+              "pay_due_home": "$omv_back_home"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$omv_date",
+              "jrn_name": "$omv_name",
+              "jrn_omv_fk": "$omv_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 1100,
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$omv_bnk_fk.bnk_lac_fk",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "If": "$omv_inv_fk",
+          "Of": "$omv_inv_fk",
+          "When": "reopened",
+          "Set": {
+            "inv_status": "Open"
+          }
+        },
+        {
+          "If": "$omv_orf_fk",
+          "Of": "$omv_orf_fk",
+          "Set": {
+            "orf_status": "Done"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$omv_fee",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$omv_date",
+              "jrn_name": "$omv_name",
+              "jrn_omv_fk": "$omv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 6400,
+                  "jln_debit": "$omv_fee_up",
+                  "jln_credit": "$omv_fee_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$omv_bnk_fk.bnk_lac_fk",
+                  "jln_debit": "$omv_fee_down",
+                  "jln_credit": "$omv_fee_up",
+                  "jln_currency": "$omv_held",
+                  "jln_foreign": "-$omv_fee"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "book_online_fee_documents": {
+      "Resource": "online_moves",
+      "On": "book_online_fee",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$omv_fee",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$omv_date",
+              "jrn_name": "$omv_name",
+              "jrn_omv_fk": "$omv_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": 6400,
+                  "jln_debit": "$omv_fee_up",
+                  "jln_credit": "$omv_fee_down"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Values": {
+                  "jln_lac_fk": "$omv_bnk_fk.bnk_lac_fk",
+                  "jln_debit": "$omv_fee_down",
+                  "jln_credit": "$omv_fee_up",
+                  "jln_currency": "$omv_held",
+                  "jln_foreign": "-$omv_fee"
+                }
+              }
+            ]
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -53782,7 +54447,8 @@
           "collect_account",
           "use_deposit",
           "receive_line",
-          "give_discount"
+          "give_discount",
+          "book_online_receipt"
         ],
         "Void": "void_invoice",
         "Credited": "credit_invoice",
@@ -53790,7 +54456,8 @@
           "post_invoice",
           "undo_credit",
           "undo_credit_use",
-          "undo_discount"
+          "undo_discount",
+          "book_online_return"
         ],
         "Cancelled": "cancel_invoice"
       },
@@ -56374,6 +57041,28 @@
         "Stopped": [
           "In use"
         ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true
+    },
+    "omv_status": {
+      "Resource": "online_moves",
+      "Allowed": {
+        "": [
+          "To book"
+        ],
+        "To book": [
+          "Booked",
+          "Set aside"
+        ]
+      },
+      "Via": {
+        "Booked": [
+          "book_online_receipt",
+          "book_online_return",
+          "book_online_fee"
+        ],
+        "Set aside": "leave_online_move"
       },
       "WorkflowOnly": true,
       "ActionOnly": true
@@ -67449,6 +68138,80 @@
         "Waiting": "tdv_waiting",
         "Amount": "tdv_amount"
       }
+    }
+  },
+  "Paying": {
+    "Page": "/online",
+    "Into": "banks",
+    "Payments": {
+      "Resource": "online_payments",
+      "Key": "opy_key",
+      "Provider": "opy_provider",
+      "Reference": "opy_reference",
+      "Intent": "opy_intent",
+      "Address": "opy_address",
+      "Status": "opy_status",
+      "Test": "opy_test",
+      "Method": "opy_method",
+      "Detail": "opy_detail",
+      "Disputed": "opy_disputed",
+      "Amount": "opy_amount",
+      "Currency": "opy_currency",
+      "Party": "opy_acc_fk",
+      "Person": "opy_con_fk",
+      "Into": "opy_bnk_fk",
+      "At": "opy_at",
+      "Until": "opy_until",
+      "Checked": "opy_checked",
+      "Waits": "opy_waits",
+      "Next": "opy_next"
+    },
+    "Moves": {
+      "Resource": "online_moves",
+      "Payment": "omv_opy_fk",
+      "Key": "omv_key",
+      "Kind": "omv_kind",
+      "Status": "omv_status",
+      "At": "omv_at",
+      "Date": "omv_date",
+      "Amount": "omv_amount",
+      "Currency": "omv_currency",
+      "Reason": "omv_reason",
+      "Got": "omv_got",
+      "Fee": "omv_fee",
+      "FeeIn": "omv_fee_in",
+      "Refund": "omv_orf_fk",
+      "Waiting": "To book",
+      "Booked": "Booked",
+      "Book": {
+        "Payment": "book_online_receipt",
+        "Returned": "book_online_receipt",
+        "Refund": "book_online_return",
+        "Dispute": "book_online_return",
+        "Failed": "book_online_return",
+        "Fee": "book_online_fee"
+      }
+    },
+    "Documents": {
+      "invoices": {
+        "Link": "opy_inv_fk",
+        "Scope": "payable_online",
+        "Open": "inv_balance",
+        "Action": "collect_invoice",
+        "Amount": "pay_amount"
+      }
+    },
+    "Refunds": {
+      "Resource": "online_refunds",
+      "Payment": "orf_opy_fk",
+      "Amount": "orf_amount",
+      "Status": "orf_status",
+      "Detail": "orf_detail",
+      "At": "orf_at",
+      "Waiting": "To send",
+      "Sent": "Sent",
+      "Done": "Done",
+      "Refused": "Refused"
     }
   }
 }

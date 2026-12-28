@@ -6656,7 +6656,7 @@
         "type": "number",
         "description": "Sum of recorded payments.",
         "minimum": 0,
-        "formula": "sum(pay_amount) + sum(pml_amount) + sum(dpu_amount)",
+        "formula": "sum(pay_amount) + sum(pml_kept) + sum(dpu_amount)",
         "currencyField": "inv_currency"
       },
       {
@@ -6711,7 +6711,7 @@
         "type": "number",
         "description": "Part of the value in the books that payments and credits took away.",
         "unit": "USD",
-        "formula": "sum(pay_direct_home) + sum(pml_home) + sum(dpu_home) + sum(crd_applied_home, posted) + sum(cru_home, posted) + sum(dsc_owed_home, posted)",
+        "formula": "sum(pay_direct_home) + sum(pml_kept_home) + sum(dpu_home) + sum(crd_applied_home, posted) + sum(cru_home, posted) + sum(dsc_owed_home, posted)",
         "minimum": 0,
         "quiet": true
       },
@@ -9399,7 +9399,7 @@
         "type": "number",
         "description": "Sum of the refunds sent to the customer.",
         "minimum": 0,
-        "formula": "sum(pay_amount)",
+        "formula": "sum(pay_amount) + sum(prt_credit)",
         "currencyField": "crd_currency"
       },
       {
@@ -9484,8 +9484,28 @@
         "type": "number",
         "description": "What is left in the currency of the books.",
         "unit": "USD",
-        "formula": "(crd_rest_home - sum(pay_direct_home) - sum(cru_used_home, posted)) * is(crd_status, Posted)",
+        "formula": "(crd_rest_home - sum(pay_direct_home) - sum(prt_credit_home) - sum(cru_used_home, posted)) * is(crd_status, Posted)",
         "minimum": 0
+      },
+      {
+        "name": "crd_sending",
+        "label": "Refund under way",
+        "type": "number",
+        "description": "What goes back online and is not booked yet.",
+        "currencyField": "crd_currency",
+        "minimum": 0,
+        "formula": "sum(orf_pending)",
+        "quiet": true
+      },
+      {
+        "name": "crd_sendable",
+        "label": "Can go back",
+        "type": "number",
+        "description": "What is left to refund and not under way.",
+        "currencyField": "crd_currency",
+        "minimum": 0,
+        "formula": "max(crd_balance - crd_sending, 0)",
+        "quiet": true
       },
       {
         "name": "crd_cost",
@@ -16982,7 +17002,7 @@
         "label": "Deposit left",
         "type": "number",
         "description": "Deposit that is still there to use or to pay back.",
-        "formula": "pay_advance - sum(dpu_amount)",
+        "formula": "pay_advance - sum(dpu_amount) - sum(prt_deposit)",
         "minimum": 0,
         "currencyField": "pay_currency",
         "home": "pay_left_home"
@@ -17261,6 +17281,29 @@
         "optional": true
       },
       {
+        "name": "pay_omv_by_fk",
+        "label": "Online movement",
+        "type": "integer",
+        "description": "Movement at the payment provider behind this payment.",
+        "optional": true,
+        "agrees": {
+          "pay_currency": "omv_currency"
+        }
+      },
+      {
+        "name": "pay_opy_fk",
+        "label": "Online payment",
+        "type": "integer",
+        "description": "Online payment behind this payment.",
+        "from": "pay_omv_by_fk.omv_opy_fk",
+        "derived": true,
+        "optional": true,
+        "agrees": {
+          "pay_currency": "opy_currency"
+        },
+        "quiet": true
+      },
+      {
         "name": "pay_due",
         "label": "Open before",
         "type": "number",
@@ -17319,8 +17362,18 @@
         "type": "number",
         "description": "What is left of the deposit in the currency of the books.",
         "unit": "USD",
-        "formula": "pay_advance_home - sum(dpu_used_home)",
+        "formula": "pay_advance_home - sum(dpu_used_home) - sum(prt_deposit_home)",
         "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "pay_returnable",
+        "label": "Can go back",
+        "type": "number",
+        "description": "Deposit left, and what the payment still settles.",
+        "currencyField": "pay_currency",
+        "minimum": 0,
+        "formula": "pay_left + sum(pml_kept)",
         "quiet": true
       },
       {
@@ -17541,6 +17594,1204 @@
         "unit": "USD",
         "formula": "ratio(pml_open_home * pml_amount, pml_open)",
         "minimum": 0
+      },
+      {
+        "name": "pml_kept",
+        "label": "Still settled",
+        "type": "number",
+        "description": "Amount less what went back to the customer.",
+        "currencyField": "pml_currency",
+        "minimum": 0,
+        "formula": "pml_amount - sum(prt_open)",
+        "home": "pml_kept_home",
+        "quiet": true
+      },
+      {
+        "name": "pml_kept_home",
+        "label": "Still settled, in the books",
+        "type": "number",
+        "description": "Value in the books less what went back.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pml_home - sum(prt_open_home)",
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "online_payments",
+    "table": "online_payment_opy",
+    "fields": [
+      {
+        "name": "opy_id",
+        "label": "Online payment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "opy_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "opy_name",
+        "label": "Pays",
+        "type": "string",
+        "description": "What the customer pays, by its name.",
+        "limit": 250,
+        "default": "Online payment",
+        "from": "opy_inv_fk.inv_name",
+        "derived": true
+      },
+      {
+        "name": "opy_status",
+        "label": "Status",
+        "type": "string",
+        "description": "How the payment stands at the provider.",
+        "enum": [
+          "Starting",
+          "Open",
+          "Under way",
+          "Paid",
+          "Refused",
+          "Not paid"
+        ],
+        "derived": true
+      },
+      {
+        "name": "opy_test",
+        "label": "Test",
+        "type": "boolean",
+        "description": "Paid with a card for tests. No real money moved.",
+        "derived": true
+      },
+      {
+        "name": "opy_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that the customer pays.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who pays.",
+        "derived": true
+      },
+      {
+        "name": "opy_con_fk",
+        "label": "Contact",
+        "type": "integer",
+        "description": "Person who went to pay.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the invoice.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "derived": true
+      },
+      {
+        "name": "opy_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What the customer chose to pay.",
+        "currencyField": "opy_currency",
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "opy_in",
+        "label": "Received",
+        "type": "number",
+        "description": "What arrived and is booked, before anything went back.",
+        "currencyField": "opy_currency",
+        "minimum": 0,
+        "formula": "sum(omv_in)"
+      },
+      {
+        "name": "opy_out",
+        "label": "Went back",
+        "type": "number",
+        "description": "Refunds, disputes and payments that failed afterwards, as far as they are booked.",
+        "currencyField": "opy_currency",
+        "minimum": 0,
+        "formula": "sum(omv_out)"
+      },
+      {
+        "name": "opy_left",
+        "label": "Can go back",
+        "type": "number",
+        "description": "Received less what went back or is on its way back.",
+        "currencyField": "opy_currency",
+        "minimum": 0,
+        "formula": "max(opy_in - opy_out - sum(orf_pending), 0)",
+        "quiet": true
+      },
+      {
+        "name": "opy_waiting",
+        "label": "Not booked yet",
+        "type": "number",
+        "description": "Money that moved at the provider and is not in the books.",
+        "currencyField": "opy_currency",
+        "minimum": 0,
+        "formula": "sum(omv_waiting)"
+      },
+      {
+        "name": "opy_bnk_fk",
+        "label": "Booked on",
+        "type": "integer",
+        "description": "Bank account that stands for the balance at the provider.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_method",
+        "label": "Paid with",
+        "type": "string",
+        "description": "Kind of payment, such as a card and its last digits.",
+        "limit": 60,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_at",
+        "label": "Started",
+        "type": "string",
+        "description": "UTC time when the customer went to pay.",
+        "derived": true
+      },
+      {
+        "name": "opy_until",
+        "label": "Page closes",
+        "type": "string",
+        "description": "UTC time when the page of the provider closes.",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_checked",
+        "label": "Asked the provider",
+        "type": "string",
+        "description": "UTC time when the provider was asked last.",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_next",
+        "label": "Asks again",
+        "type": "string",
+        "description": "UTC time when the provider is asked again.",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_waits",
+        "label": "Asks again later",
+        "type": "boolean",
+        "description": "The provider has more to tell.",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_disputed",
+        "label": "Disputed",
+        "type": "boolean",
+        "description": "The customer asked their bank for the money back, and the bank has not decided yet.",
+        "derived": true
+      },
+      {
+        "name": "opy_detail",
+        "label": "Remark",
+        "type": "string",
+        "description": "What went wrong, when something did.",
+        "limit": 400,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_provider",
+        "label": "Provider",
+        "type": "string",
+        "description": "Who took the payment.",
+        "limit": 40,
+        "derived": true
+      },
+      {
+        "name": "opy_key",
+        "label": "Key",
+        "type": "string",
+        "description": "Name that this payment has here and at the provider.",
+        "limit": 60,
+        "unique": true,
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_reference",
+        "label": "Page at the provider",
+        "type": "string",
+        "description": "Name of the page at the provider.",
+        "limit": 255,
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "opy_intent",
+        "label": "Number at the provider",
+        "type": "string",
+        "description": "Search for this at the provider to see the payment there.",
+        "limit": 255,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "opy_address",
+        "label": "Address of the page",
+        "type": "string",
+        "description": "Where the customer pays while the page is open.",
+        "limit": 4000,
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "online_moves",
+    "table": "online_move_omv",
+    "fields": [
+      {
+        "name": "omv_id",
+        "label": "Online movement ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "omv_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "omv_opy_fk",
+        "label": "Online payment",
+        "type": "integer",
+        "description": "Payment that this belongs to.",
+        "derived": true,
+        "agrees": {
+          "omv_currency": "opy_currency"
+        }
+      },
+      {
+        "name": "omv_name",
+        "label": "Belongs to",
+        "type": "string",
+        "description": "What the customer paid.",
+        "limit": 250,
+        "default": "Online payment",
+        "from": "omv_opy_fk.opy_name",
+        "derived": true
+      },
+      {
+        "name": "omv_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What happened to the money.",
+        "enum": [
+          "Payment",
+          "Returned",
+          "Refund",
+          "Dispute",
+          "Failed",
+          "Fee"
+        ],
+        "derived": true
+      },
+      {
+        "name": "omv_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether it is in the books.",
+        "enum": [
+          "To book",
+          "Booked",
+          "Set aside"
+        ],
+        "derived": true
+      },
+      {
+        "name": "omv_at",
+        "label": "Moved at",
+        "type": "string",
+        "description": "UTC time at the provider.",
+        "derived": true
+      },
+      {
+        "name": "omv_date",
+        "label": "Date in the books",
+        "type": "date",
+        "description": "Day in your time zone. Choose another one when that day is closed.",
+        "default": "$today"
+      },
+      {
+        "name": "omv_inv_fk",
+        "label": "Invoice",
+        "type": "integer",
+        "description": "Invoice that the customer paid.",
+        "from": "omv_opy_fk.opy_inv_fk",
+        "derived": true,
+        "optional": true,
+        "agrees": {
+          "omv_currency": "inv_currency"
+        }
+      },
+      {
+        "name": "omv_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who paid.",
+        "from": "omv_opy_fk.opy_acc_fk",
+        "derived": true,
+        "optional": true,
+        "agrees": {
+          "omv_currency": "acc_currency"
+        }
+      },
+      {
+        "name": "omv_bnk_fk",
+        "label": "Booked on",
+        "type": "integer",
+        "description": "Bank account that stands for the balance at the provider.",
+        "from": "omv_opy_fk.opy_bnk_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency in which the customer paid.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "derived": true
+      },
+      {
+        "name": "omv_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What moved, before the fee.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "derived": true
+      },
+      {
+        "name": "omv_got",
+        "label": "Amount in the books",
+        "type": "number",
+        "description": "What the provider turned it into, when the customer paid in another currency.",
+        "unit": "USD",
+        "minimum": 0,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_fee_in",
+        "label": "Currency of the fee",
+        "type": "string",
+        "description": "Currency of the balance at the provider.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "omv_fee",
+        "label": "Fee",
+        "type": "number",
+        "description": "What the provider kept. Below zero when a fee came back.",
+        "currencyField": "omv_fee_in",
+        "signed": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_rte_fk",
+        "label": "Rate for the fee",
+        "type": "integer",
+        "description": "Exchange rate for the fee.",
+        "infer": {
+          "match": {
+            "rte_currency": "omv_fee_in"
+          },
+          "latest": {
+            "rte_from": "omv_date"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "omv_worth",
+        "label": "Exchange rate for the fee",
+        "type": "number",
+        "description": "Rate of the day.",
+        "rate": "omv_fee_in",
+        "from": "omv_rte_fk.rte_worth",
+        "refusal": "There is no exchange rate for {currency} on that day. Add one under Exchange rates.",
+        "quiet": true
+      },
+      {
+        "name": "omv_held",
+        "label": "Currency of the account",
+        "type": "string",
+        "description": "Currency of the bank account.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "omv_bnk_fk.bnk_currency",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "omv_orf_fk",
+        "label": "Asked for by",
+        "type": "integer",
+        "description": "Refund that somebody here asked for.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note that this refund pays out.",
+        "from": "omv_orf_fk.orf_crd_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_chosen",
+        "label": "Pays out a credit note",
+        "type": "number",
+        "description": "1 when somebody here asked for this refund.",
+        "formula": "given(omv_crd_fk)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "omv_unasked",
+        "label": "Refund from elsewhere",
+        "type": "number",
+        "description": "1 when somebody sent the money back at the provider.",
+        "formula": "is(omv_kind, Refund) * (1 - given(omv_crd_fk))",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "omv_missing",
+        "label": "Without a payment",
+        "type": "number",
+        "description": "Part of the money that went back without a payment here.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "default": 0,
+        "derived": true,
+        "maximum": 0,
+        "refusal": "The payment that this belongs to is not booked, or less of it is left. Book or look at that one first.",
+        "quiet": true
+      },
+      {
+        "name": "omv_in",
+        "label": "Came in",
+        "type": "number",
+        "description": "Booked and received.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "formula": "omv_amount * is(omv_status, Booked) * (is(omv_kind, Payment) + is(omv_kind, Returned))",
+        "quiet": true
+      },
+      {
+        "name": "omv_out",
+        "label": "Went back",
+        "type": "number",
+        "description": "Booked and paid back.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "formula": "omv_amount * is(omv_status, Booked) * (is(omv_kind, Refund) + is(omv_kind, Dispute) + is(omv_kind, Failed))",
+        "quiet": true
+      },
+      {
+        "name": "omv_waiting",
+        "label": "Waits",
+        "type": "number",
+        "description": "Not in the books yet.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "formula": "omv_amount * is(omv_status, To book)",
+        "quiet": true
+      },
+      {
+        "name": "omv_rest",
+        "label": "Not found yet",
+        "type": "number",
+        "description": "Part of the money that went back without a payment here.",
+        "currencyField": "omv_currency",
+        "minimum": 0,
+        "formula": "omv_amount * (is(omv_kind, Refund) + is(omv_kind, Dispute) + is(omv_kind, Failed)) - sum(prt_amount)",
+        "quiet": true
+      },
+      {
+        "name": "omv_back_home",
+        "label": "Went back, in the books",
+        "type": "number",
+        "description": "Value in the books of what was paid with this.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(prt_home)",
+        "quiet": true
+      },
+      {
+        "name": "omv_reason",
+        "label": "Why it waits",
+        "type": "string",
+        "description": "What kept it from being booked by itself.",
+        "limit": 400,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "omv_why",
+        "label": "Why it was set aside",
+        "type": "string",
+        "description": "For who looks at it later.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "omv_key",
+        "label": "Number at the provider",
+        "type": "string",
+        "description": "A movement counts once, however often the provider tells about it.",
+        "limit": 64,
+        "unique": true,
+        "derived": true
+      },
+      {
+        "name": "omv_fee_home",
+        "label": "Fee in the books",
+        "type": "number",
+        "description": "Fee at the rate of the day.",
+        "unit": "USD",
+        "signed": true,
+        "formula": "omv_fee * omv_worth"
+      },
+      {
+        "name": "omv_fee_up",
+        "label": "Fee kept",
+        "type": "number",
+        "description": "Part that is a cost.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(omv_fee_home, 0)",
+        "quiet": true
+      },
+      {
+        "name": "omv_fee_down",
+        "label": "Fee returned",
+        "type": "number",
+        "description": "Part that came back.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "max(0 - omv_fee_home, 0)",
+        "quiet": true
+      },
+      {
+        "name": "omv_fee_fits",
+        "label": "Account fits the fee",
+        "type": "number",
+        "description": "1 when the account has the currency of the fee.",
+        "formula": "same(omv_held, omv_fee_in) * is(omv_status, Booked) + (1 - is(omv_status, Booked)) + (1 - given(omv_fee))",
+        "minimum": 1,
+        "refusal": "The fee is in another currency than the bank account. Choose an account in the currency of your balance at the provider.",
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "payment_returns",
+    "table": "payment_return_prt",
+    "fields": [
+      {
+        "name": "prt_id",
+        "label": "Returned part ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "prt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "prt_omv_fk",
+        "label": "Online movement",
+        "type": "integer",
+        "description": "Refund or dispute that took the money back.",
+        "agrees": {
+          "prt_currency": "omv_currency"
+        }
+      },
+      {
+        "name": "prt_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the payment.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "prt_omv_fk.omv_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "prt_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note that was paid out.",
+        "optional": true,
+        "agrees": {
+          "prt_currency": "crd_currency"
+        }
+      },
+      {
+        "name": "prt_pay_fk",
+        "label": "Payment",
+        "type": "integer",
+        "description": "Payment that went back.",
+        "optional": true,
+        "agrees": {
+          "prt_currency": "pay_currency"
+        }
+      },
+      {
+        "name": "prt_pml_fk",
+        "label": "Part of the payment",
+        "type": "integer",
+        "description": "What this payment had settled.",
+        "infer": {
+          "match": {
+            "pml_pay_fk": "prt_pay_fk"
+          },
+          "always": true,
+          "look": true
+        },
+        "derived": true,
+        "optional": true,
+        "quiet": true,
+        "agrees": {
+          "prt_currency": "pml_currency"
+        }
+      },
+      {
+        "name": "prt_asked",
+        "label": "Still to take back",
+        "type": "number",
+        "description": "What was left of the refund before this.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "default": 0,
+        "from": "prt_omv_fk.omv_rest",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_owed",
+        "label": "Open on the credit note",
+        "type": "number",
+        "description": "What the credit note still had to pay out.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "default": 0,
+        "home": "prt_owed_home",
+        "from": "prt_crd_fk.crd_balance",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_owed_home",
+        "label": "Open on the credit note, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "prt_owed",
+        "from": "prt_crd_fk.crd_balance_home",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_left",
+        "label": "Deposit left",
+        "type": "number",
+        "description": "What no invoice had used of the payment.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "default": 0,
+        "home": "prt_left_home",
+        "from": "prt_pay_fk.pay_left",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_left_home",
+        "label": "Deposit left, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "prt_left",
+        "from": "prt_pay_fk.pay_left_home",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_kept",
+        "label": "Settled until now",
+        "type": "number",
+        "description": "What the payment still settles on its invoice.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "default": 0,
+        "home": "prt_kept_home",
+        "from": "prt_pml_fk.pml_kept",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_kept_home",
+        "label": "Settled until now, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "default": 0,
+        "was": "prt_kept",
+        "from": "prt_pml_fk.pml_kept_home",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "prt_credit",
+        "label": "From the credit note",
+        "type": "number",
+        "description": "Part that pays out the credit note.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "formula": "min(prt_asked, prt_owed)",
+        "home": "prt_credit_home"
+      },
+      {
+        "name": "prt_credit_home",
+        "label": "From the credit note, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ratio(prt_owed_home * prt_credit, prt_owed)",
+        "quiet": true
+      },
+      {
+        "name": "prt_deposit",
+        "label": "From the deposit",
+        "type": "number",
+        "description": "Part that comes from a deposit.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "formula": "min(prt_asked, prt_left)",
+        "home": "prt_deposit_home"
+      },
+      {
+        "name": "prt_deposit_home",
+        "label": "From the deposit, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ratio(prt_left_home * prt_deposit, prt_left)",
+        "quiet": true
+      },
+      {
+        "name": "prt_open",
+        "label": "Due again",
+        "type": "number",
+        "description": "Part that is due again on the invoice.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "formula": "min(prt_asked - prt_deposit, prt_kept)",
+        "home": "prt_open_home"
+      },
+      {
+        "name": "prt_open_home",
+        "label": "Due again, in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "ratio(prt_kept_home * prt_open, prt_kept)",
+        "quiet": true
+      },
+      {
+        "name": "prt_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "Part of the refund that this explains.",
+        "currencyField": "prt_currency",
+        "minimum": 0,
+        "formula": "prt_credit + prt_deposit + prt_open",
+        "home": "prt_home"
+      },
+      {
+        "name": "prt_home",
+        "label": "Amount in the books",
+        "type": "number",
+        "description": "Value in the books.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "prt_credit_home + prt_deposit_home + prt_open_home"
+      }
+    ]
+  },
+  {
+    "route": "online_refunds",
+    "table": "online_refund_orf",
+    "fields": [
+      {
+        "name": "orf_id",
+        "label": "Online refund ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "orf_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "orf_crd_fk",
+        "label": "Credit note",
+        "type": "integer",
+        "description": "Credit note that is paid out.",
+        "agrees": {
+          "orf_currency": "crd_currency"
+        }
+      },
+      {
+        "name": "orf_opy_fk",
+        "label": "Online payment",
+        "type": "integer",
+        "description": "Payment that goes back, in full or in part.",
+        "agrees": {
+          "orf_currency": "opy_currency"
+        }
+      },
+      {
+        "name": "orf_name",
+        "label": "Customer",
+        "type": "string",
+        "description": "Who gets the money.",
+        "limit": 250,
+        "default": "Refund",
+        "from": "orf_crd_fk.crd_name",
+        "derived": true
+      },
+      {
+        "name": "orf_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the credit note.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "follows": "orf_crd_fk.crd_currency",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "orf_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What goes back to the customer.",
+        "currencyField": "orf_currency",
+        "minimum": 0
+      },
+      {
+        "name": "orf_due",
+        "label": "Left to refund",
+        "type": "number",
+        "description": "What the credit note still had to pay out.",
+        "currencyField": "orf_currency",
+        "minimum": 0,
+        "default": 0,
+        "from": "orf_crd_fk.crd_sendable",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "orf_paid",
+        "label": "Left of the payment",
+        "type": "number",
+        "description": "What was left of the payment.",
+        "currencyField": "orf_currency",
+        "minimum": 0,
+        "default": 0,
+        "from": "orf_opy_fk.opy_left",
+        "derived": true,
+        "quiet": true
+      },
+      {
+        "name": "orf_fits",
+        "label": "Within the credit note",
+        "type": "number",
+        "description": "What stays on the credit note.",
+        "currencyField": "orf_currency",
+        "minimum": 0,
+        "formula": "orf_due - orf_amount",
+        "refusal": "That is more than what is left to refund.",
+        "quiet": true
+      },
+      {
+        "name": "orf_covers",
+        "label": "Within the payment",
+        "type": "number",
+        "description": "What stays of the payment.",
+        "currencyField": "orf_currency",
+        "minimum": 0,
+        "formula": "orf_paid - orf_amount",
+        "refusal": "That is more than what is left of this online payment.",
+        "quiet": true
+      },
+      {
+        "name": "orf_status",
+        "label": "Status",
+        "type": "string",
+        "description": "How far the refund is.",
+        "enum": [
+          "To send",
+          "Sent",
+          "Done",
+          "Refused"
+        ],
+        "default": "To send",
+        "derived": true
+      },
+      {
+        "name": "orf_at",
+        "label": "Sent at",
+        "type": "string",
+        "description": "UTC time when the provider took it, or when we try again.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "orf_detail",
+        "label": "Remark",
+        "type": "string",
+        "description": "What the provider said, when something went wrong.",
+        "limit": 400,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "orf_usr_fk",
+        "label": "Asked for by",
+        "type": "integer",
+        "description": "Who sent the money back.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "orf_pending",
+        "label": "Under way",
+        "type": "number",
+        "description": "Not booked yet.",
+        "currencyField": "orf_currency",
+        "minimum": 0,
+        "formula": "orf_amount * (is(orf_status, To send) + is(orf_status, Sent))",
+        "quiet": true
       }
     ]
   },
@@ -20225,6 +21476,13 @@
         "type": "integer",
         "description": "Payment that caused the entry.",
         "key": "payment",
+        "optional": true
+      },
+      {
+        "name": "jrn_omv_fk",
+        "label": "Online movement",
+        "type": "integer",
+        "description": "Movement at the payment provider behind this entry.",
         "optional": true
       },
       {
