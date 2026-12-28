@@ -301,7 +301,7 @@ func TestOnlineSavedCards(t *testing.T) {
 	if x := d.record("/api/saved_cards/1"); x["sca_status"] != "In use" || x["sca_name"] != "Visa ···· 4242" {
 		t.Fatalf("the card is %v", x)
 	}
-	has(t, d.ann.do("GET", "/portal/recurring_invoices/"+plan, 200), "Visa ···· 4242 pays the invoices")
+	has(t, d.ann.do("GET", "/portal/recurring_invoices/"+plan, 200), "Visa ···· 4242 pays each invoice")
 	has(t, d.get("/recurring_invoices/"+plan), "Pays each invoice on the day it is due")
 
 	second := bill()
