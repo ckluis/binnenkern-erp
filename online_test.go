@@ -472,3 +472,34 @@ func (s strippedApp) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	r.Header.Set("Sec-Fetch-Site", "same-origin")
 	s.Handler.ServeHTTP(w, r)
 }
+
+// A draft of a subscription that somebody gives to another customer is not paid
+// with the card of the first one.
+func TestOnlineCardOfAnotherCustomer(t *testing.T) {
+	apart(t)
+	d := openDesk(t)
+	plan := fmt.Sprint(int(d.add("recurring_invoices", `{"rin_name":"Care","rin_acc_fk":1,"rin_every":"Month","rin_auto":true,"rin_next":"`+clock().Format(time.DateOnly)+`","recurring_invoice_lines":[{"rnl_name":"Care","rnl_price":100}]}`)))
+	d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+	first := fmt.Sprint(d.last("invoices", "inv"))
+	d.ann.do("POST", "/portal/invoices/"+first+"/pay", 303, "amount", fmt.Sprintf("%.2f", d.num("invoices/"+first, "inv_balance")), "save", "yes")
+	d.stripe.Pay(d.stripe.Last(), "card")
+	d.connect("do", "ask")
+	x := d.record("/api/recurring_invoices/" + plan)
+	d.do("PATCH", "/api/recurring_invoices/"+plan, fmt.Sprintf(`{"rin_version":%v,"rin_auto":false}`, x["rin_version"]), 200)
+	d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+	second := fmt.Sprint(d.last("invoices", "inv"))
+	other := d.add("accounts", `{"acc_name":"Other","acc_usr_owner_fk":1}`)
+	y := d.record("/api/invoices/" + second)
+	d.do("PATCH", "/api/invoices/"+second, fmt.Sprintf(`{"inv_version":%v,"inv_acc_fk":%d}`, y["inv_version"], other), 200)
+	d.perform("post_invoice", "invoices", second, "", 200)
+	d.perform("make_invoice", "recurring_invoices", plan, "", 200)
+	third := fmt.Sprint(d.last("invoices", "inv"))
+	d.perform("post_invoice", "invoices", third, "", 200)
+	d.after.Add(int64(100 * 24 * time.Hour))
+	d.connect("do", "ask")
+	if d.num("invoices/"+second, "inv_balance") == 0 || len(d.all("online_payments")) != 2 {
+		t.Errorf("the card paid for somebody else: %v", d.all("online_payments"))
+	}
+	d.near("its own invoice", d.num("invoices/"+third, "inv_balance"), 0)
+	d.agrees()
+}
