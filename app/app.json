@@ -5768,6 +5768,24 @@
           ]
         }
       ],
+      "mergeable": [
+        {
+          "Field": "iss_status",
+          "Op": "eq",
+          "Values": [
+            "Open",
+            "Waiting"
+          ]
+        },
+        {
+          "Field": "iss_credit",
+          "Op": "not",
+          "Values": [
+            "Asked",
+            "Given"
+          ]
+        }
+      ],
       "to_survey": [
         {
           "Field": "iss_status",
@@ -25832,9 +25850,9 @@
     "merge_issue": {
       "Label": "Same as another",
       "Description": "Close this one because another issue covers it.",
-      "Refusal": "The issue is finished already, or finance still has to answer about a credit. Wait for the answer or withdraw the credit first.",
+      "Refusal": "The issue is finished already, or it has a credit or a question about one. Merge the other issue into this one, or withdraw the question first.",
       "Resource": "issues",
-      "Scope": "finishable",
+      "Scope": "mergeable",
       "Inputs": [
         "iss_iss_duplicate_fk"
       ],
@@ -43183,6 +43201,15 @@
             "iss_solved": null,
             "iss_iss_duplicate_fk": null,
             "iss_active": 1
+          }
+        },
+        {
+          "Of": "$crd_iss_fk",
+          "When": "credit_asked",
+          "If": "$crd_moved",
+          "Set": {
+            "iss_credit": null,
+            "iss_credit_ask": null
           }
         }
       ]

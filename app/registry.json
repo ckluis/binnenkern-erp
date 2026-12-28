@@ -9289,6 +9289,24 @@
         "description": "The support issue this credit note settles."
       },
       {
+        "name": "crd_acc_issue_fk",
+        "label": "Customer of the issue",
+        "type": "integer",
+        "description": "Who the issue belongs to now.",
+        "key": "issue_account",
+        "follows": "crd_iss_fk.iss_acc_fk",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "crd_moved",
+        "label": "Issue changed customer",
+        "type": "number",
+        "description": "1 when the issue now belongs to another customer than this credit note.",
+        "formula": "1 - same(crd_acc_issue_fk, crd_acc_fk)"
+      },
+      {
         "name": "crd_subtotal",
         "label": "Subtotal",
         "type": "number",

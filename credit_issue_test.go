@@ -123,6 +123,11 @@ func TestCreditForAnIssue(t *testing.T) {
 	a.token = "support"
 	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Some more"`, 409)
 	a.perform("take_issue", "issues", id, "", 200)
+	// The credited issue cannot go into the other one, which could then be
+	// credited too. The other way round is fine.
+	a.perform("withdraw_credit", "issues", twin, "", 200)
+	a.perform("merge_issue", "issues", id, `,"iss_iss_duplicate_fk":`+twin, 409)
+	a.perform("merge_issue", "issues", twin, `,"iss_iss_duplicate_fk":`+id, 200)
 	a.perform("solve_issue", "issues", id, `,"iss_solution":"Money back"`, 200)
 	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Some more"`, 409)
 	a.token = "finance"
@@ -155,6 +160,16 @@ func TestCreditForAnIssue(t *testing.T) {
 	if reason := regexp.MustCompile(`name="crd_reason"[^>]* value="([^"]*)"`).FindStringSubmatch(page); len(reason) != 2 || len([]rune(reason[1])) > 160 || !strings.HasPrefix(reason[1], "Größe") {
 		t.Fatal("the reason is", reason)
 	}
+
+	// The issue turns out to be of somebody else. Taking the credit back does
+	// not ask for the money of that customer.
+	a.perform("credit_invoice", "invoices", bill, `,"crd_date":"`+today+`","crd_reason":"Hall","crd_iss_fk":`+halls+`,"credit_lines":[{"crl_ivl_fk":`+fmt.Sprint(a.last("invoice_lines", "ivl"))+`,"crl_quantity":1,"crl_returned":0}]`, 200)
+	note = fmt.Sprint(a.last("credits", "crd"))
+	a.token = "support"
+	a.do("PATCH", "/api/issues/"+halls, fmt.Sprintf(`{"iss_version":%v,"iss_acc_fk":5}`, a.one("/api/issues/" + halls)["iss_version"]), 200)
+	a.token = "finance"
+	a.perform("undo_credit", "credits", note, "", 200)
+	state(halls, "<nil>")
 
 	a.token = "sales"
 	a.perform("ask_credit", "issues", id, `,"iss_credit_ask":"Money back"`, 403)
