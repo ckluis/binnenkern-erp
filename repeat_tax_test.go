@@ -189,3 +189,40 @@ func TestChosenFormerTaxStays(t *testing.T) {
 	a.does("repeat_invoice", "invoices", inv, "", 200)
 	a.holds("invoices", a.last("invoices", "inv"), map[string]any{"inv_tax": 0})
 }
+
+// A tax chosen on an invoice of the customer that stayed is no copy because the
+// one that went away had it. What the customer that stayed had itself until the
+// merge is one.
+func TestChosenTaxAfterMerge(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	add := func(name, more string) int {
+		return a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1%s}`, name, more))
+	}
+	bill := func(c int, more string) int {
+		inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d%s,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, c, more))
+		a.does("post_invoice", "invoices", inv, "", 200)
+		return inv
+	}
+	again := func(what string, inv int, tax float64) {
+		t.Helper()
+		a.does("repeat_invoice", "invoices", inv, "", 200)
+		if got := a.row("invoices", a.last("invoices", "inv"))["inv_tax"]; got != tax {
+			t.Error(what, "repeated with tax", got, "and not", tax)
+		}
+	}
+	A, B, C := add("Alpha", `,"acc_txc_own_fk":2`), add("Beta", `,"acc_txc_own_fk":2`), add("Gamma", `,"acc_txc_own_fk":3`)
+	before, copied := bill(A, `,"inv_txc_fk":3`), bill(C, "")
+	a.joinTwo("accounts", "acc", B, C)
+	a.joinTwo("accounts", "acc", A, B)
+	again("chosen before the merge", before, 0)
+	again("chosen after the merge", bill(A, `,"inv_txc_fk":3`), 0)
+	again("copied from the first of a chain", copied, 24.75)
+
+	// The merge itself gives the one that stays the tax of the other.
+	D, E := add("Delta", `,"acc_txc_own_fk":3`), add("Epsilon", `,"acc_txc_own_fk":2`)
+	own := bill(D, "")
+	a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"keep":%d,"other":%d,"keep_version":%s,"other_version":%s,"take":["acc_txc_own_fk"]}`, D, E, a.version("accounts", D, "acc"), a.version("accounts", E, "acc")), 200)
+	a.holds("accounts", D, map[string]any{"acc_txc_own_fk": 2})
+	again("copied before the merge changed the tax", own, 24.75)
+}
