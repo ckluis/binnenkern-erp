@@ -158,3 +158,34 @@ func TestChosenTaxStays(t *testing.T) {
 	a.does("repeat_bill", "bills", b, "", 200)
 	a.holds("bills", a.last("bills", "bil"), map[string]any{"bil_tax": 0})
 }
+
+// A customer became part of another one with another tax. Its old invoice is
+// repeated with the tax of the two together.
+func TestTaxOfMergedCustomer(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	add := func(name string, code int) int {
+		return a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_usr_owner_fk":1,"acc_txc_own_fk":%d}`, name, code))
+	}
+	A, B := add("Alpha", 2), add("Beta", 3)
+	inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, B))
+	a.does("post_invoice", "invoices", inv, "", 200)
+	a.joinTwo("accounts", "acc", A, B)
+	a.does("repeat_invoice", "invoices", inv, "", 200)
+	a.holds("invoices", a.last("invoices", "inv"), map[string]any{"inv_tax": 24.75})
+	a.does("recur_invoice", "invoices", inv, `"rin_every":"Month","rin_next":"2026-12-21","rin_auto":true`, 200)
+	a.does("make_invoice", "recurring_invoices", a.last("recurring_invoices", "rin"), "", 200)
+	a.holds("invoices", a.last("invoices", "inv"), map[string]any{"inv_tax": 24.75})
+}
+
+// Somebody chooses a tax for one invoice that the customer had long before.
+func TestChosenFormerTaxStays(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	c := a.add("accounts", `{"acc_name":"Alpha","acc_usr_owner_fk":1,"acc_txc_own_fk":3}`)
+	a.do("PATCH", fmt.Sprintf("/api/accounts/%d", c), fmt.Sprintf(`{"acc_version":%s,"acc_txc_own_fk":2}`, a.version("accounts", c, "acc")), 200)
+	inv := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"inv_txc_fk":3,"invoice_lines":[{"ivl_prd_fk":3,"ivl_name":"W","ivl_quantity":1,"ivl_price":300}]}`, c))
+	a.does("post_invoice", "invoices", inv, "", 200)
+	a.does("repeat_invoice", "invoices", inv, "", 200)
+	a.holds("invoices", a.last("invoices", "inv"), map[string]any{"inv_tax": 0})
+}
