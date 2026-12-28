@@ -251,6 +251,21 @@ export const steps=(site,headers,colleague)=>{
    const less=(await read(order)).sor_subtotal,all=(await read(usual)).sor_subtotal
    if(!(less<all))throw new Error(`the coupon takes nothing off: ${less} and ${all}`)
   },
+  async 'give a quote and an invoice to another customer'(page){
+   // What the first customer brought goes, and the total follows.
+   const first=word()+' Exempt',second=word()+' Taxed'
+   await make(page,'accounts',{acc_name:first,acc_txc_own_fk:'Exempt',acc_ter_usual_fk:'30'});await make(page,'accounts',{acc_name:second})
+   for(const [route,p,line] of [['quotes','quo','quote_lines[0][qul_prd_fk]'],['invoices','inv','invoice_lines[0][ivl_prd_fk]']]){
+    const at=await make(page,route,{[p+'_acc_fk']:first,[line]:'Installation'})
+    if(!(await read(at))[p+'_txc_fk'])throw new Error('it did not take the tax of the customer')
+    await page.goto(site+at)
+    const form=page.locator(`form[data-calculate=${route}]`).first(),link=field(form,p+'_acc_fk')
+    await open(page,link);await put(page,link,second)
+    // The page asks the server what the second one brings.
+    for(let i=0;i<30&&await field(form,p+'_ter_fk').inputValue()!=='1';i++)await page.waitForTimeout(200)
+    saved(await send(page,form));await says(at,{[p+'_txc_fk']:null,[p+'_ter_fk']:1})
+   }
+  },
   async 'split a deal'(page){
    const deal=await make(page,'opportunities',{opp_acc_fk:customer,opp_amount:1000})
    await press(page,deal,'split_deal',{opp_name:'Later part',opp_amount:400});await says(deal,{opp_amount:600})
