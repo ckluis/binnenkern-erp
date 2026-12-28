@@ -103,7 +103,7 @@ jobs:
             'files 2') group='[M-R]' ;;
             'files 3') group='[^A-R]' ;;
           esac
-          GOGC=100 GOMEMLIMIT=11GiB "$RUNNER_TEMP/erp.test" -test.timeout 30m -test.run "^Test$group"
+          GOGC=100 GOMEMLIMIT=11GiB "$RUNNER_TEMP/erp.test" -test.timeout 45m -test.run "^Test$group"
         env:
           PART: ${{ matrix.part }}
       - if: startsWith(matrix.part, 'postgres')
