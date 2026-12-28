@@ -150,6 +150,10 @@ func TestUndoneMergeOfCustomers(t *testing.T) {
 	for _, x := range made {
 		id = max(id, int(x["sor_id"].(float64)))
 	}
+	// It took the price list of the one that stayed, which is not that of the
+	// one that returns.
+	has(t, back(422), fmt.Sprintf("SOR-%d has price list from ACC-1", id))
+	a.do("PATCH", fmt.Sprintf("/api/orders/%d", id), fmt.Sprintf(`{"sor_version":%s,"sor_prl_fk":null}`, a.version("orders", id, "sor")), 200)
 	page = a.get("/merge?resource=accounts&undo=2")
 	has(t, page, "New since the merge", fmt.Sprintf("SOR-%d", id), "Goes back with")
 	back(200)

@@ -127,58 +127,61 @@ func prefixOf(x map[string]any) string {
 	return ""
 }
 
-// After a merge, all sorts of documents follow from what both had. Taken back,
-// no document names a document of the other customer, and what each owes adds up.
+// After a merge, all sorts of documents follow from an order. When it is of the
+// one that stayed, the merge can be taken back, and what each owes adds up. When
+// it is of the other one, or new, what was booked keeps the two together.
 func TestMergeThenWork(t *testing.T) {
-	a, as := trade(t)
-	as("admin")
-	before := a.crossedLinks()
-	mk := func(acc int) int {
-		return a.add("orders", fmt.Sprintf(`{"sor_name":"Mine","sor_acc_fk":%d,"order_lines":[{"sol_name":"Clip","sol_quantity":4,"sol_price":25,"sol_lac_fk":4000}]}`, acc))
-	}
-	ship := func(o, n int) int {
-		line := a.row("orders", o)["order_lines"].([]any)[0].(map[string]any)["sol_id"]
-		a.does("deliver_order", "orders", o, fmt.Sprintf(`"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":%v,"dll_quantity":%d}]`, line, n), 200)
-		return a.last("invoices", "inv")
-	}
-	o1, o2 := mk(1), mk(2)
-	for _, o := range []int{o1, o2} {
-		a.does("book_order", "orders", o, "", 200)
-		a.does("release_order", "orders", o, "", 200)
-	}
-	i1, i2 := ship(o1, 1), ship(o2, 1)
-	a.joinTwo("accounts", "acc", 1, 2)
-	fresh := mk(1)
-	a.does("book_order", "orders", fresh, "", 200)
-	a.does("release_order", "orders", fresh, "", 200)
-	for _, o := range []int{o1, o2, fresh} {
-		inv := ship(o, 2)
-		a.does("collect_invoice", "invoices", inv, fmt.Sprintf(`"pay_amount":10,"pay_date":"2026-12-22","pay_reference":"TEN-%d"`, inv), 200)
-		line := a.row("invoices", inv)["invoice_lines"].([]any)[0].(map[string]any)["ivl_id"]
-		a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-22","crd_reason":"R","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, line), 200)
-	}
-	for _, i := range []int{i1, i2} {
-		a.does("collect_invoice", "invoices", i, fmt.Sprintf(`"pay_amount":5,"pay_date":"2026-12-22","pay_reference":"FIVE-%d"`, i), 200)
-	}
-	t.Log(a.get("/api/merges/accounts?undo=2"))
-	a.partTwo("accounts", "acc", 1, 2, 200)
-	for k := range a.crossedLinks() {
-		if !before[k] {
-			t.Error(k)
-		}
-	}
-	for _, id := range []int{1, 2} {
-		owed := 0.0
-		for _, x := range a.list("invoices") {
-			if x["inv_acc_fk"] == float64(id) && x["inv_status"] == "Open" {
-				owed += x["inv_balance"].(float64)
+	for _, whose := range []string{"stays", "returns", "new"} {
+		t.Run(whose, func(t *testing.T) {
+			a, as := trade(t)
+			as("admin")
+			before := a.crossedLinks()
+			mk := func(acc int) int {
+				o := a.add("orders", fmt.Sprintf(`{"sor_name":"Mine","sor_acc_fk":%d,"order_lines":[{"sol_name":"Clip","sol_quantity":4,"sol_price":25,"sol_lac_fk":4000}]}`, acc))
+				a.does("book_order", "orders", o, "", 200)
+				a.does("release_order", "orders", o, "", 200)
+				return o
 			}
-		}
-		if x := a.row("accounts", id); !near(x["acc_owed"].(float64), owed) {
-			t.Error(id, "owes", x["acc_owed"], "and its invoices", owed)
-		}
+			ship := func(o, n int) int {
+				line := a.row("orders", o)["order_lines"].([]any)[0].(map[string]any)["sol_id"]
+				a.does("deliver_order", "orders", o, fmt.Sprintf(`"dlv_date":"2026-12-21","delivery_lines":[{"dll_sol_fk":%v,"dll_quantity":%d}]`, line, n), 200)
+				return a.last("invoices", "inv")
+			}
+			order := map[string]int{"stays": mk(1), "returns": mk(2)}
+			ship(order["stays"], 1)
+			ship(order["returns"], 1)
+			a.joinTwo("accounts", "acc", 1, 2)
+			if whose == "new" {
+				order["new"] = mk(1)
+			}
+			inv := ship(order[whose], 2)
+			a.does("collect_invoice", "invoices", inv, fmt.Sprintf(`"pay_amount":10,"pay_date":"2026-12-22","pay_reference":"TEN-%d"`, inv), 200)
+			line := a.row("invoices", inv)["invoice_lines"].([]any)[0].(map[string]any)["ivl_id"]
+			a.does("credit_invoice", "invoices", inv, fmt.Sprintf(`"crd_date":"2026-12-22","crd_reason":"R","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, line), 200)
+			if whose != "stays" {
+				has(t, a.partTwo("accounts", "acc", 1, 2, 422), fmt.Sprintf("INV-%d was booked since the merge", inv))
+				return
+			}
+			a.partTwo("accounts", "acc", 1, 2, 200)
+			for k := range a.crossedLinks() {
+				if !before[k] {
+					t.Error(k)
+				}
+			}
+			for _, id := range []int{1, 2} {
+				owed := 0.0
+				for _, x := range a.list("invoices") {
+					if x["inv_acc_fk"] == float64(id) && x["inv_status"] == "Open" {
+						owed += x["inv_balance"].(float64)
+					}
+				}
+				if x := a.row("accounts", id); !near(x["acc_owed"].(float64), owed) {
+					t.Error(id, "owes", x["acc_owed"], "and its invoices", owed)
+				}
+			}
+			a.receivablesHold()
+		})
 	}
-	a.receivablesHold()
 }
 
 // The credit of one customer pays an invoice of the other while they are one.
@@ -391,4 +394,104 @@ func TestOldTaskTied(t *testing.T) {
 
 func (a *suite) apartNow(keep, other int) string {
 	return a.tried("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":%d,"keep_version":%s}`, other, a.version("accounts", keep, "acc")))
+}
+
+// Whatever was booked for no older record of the one that stayed keeps two
+// customers together: a copy of an invoice, money paid ahead, or a bill for
+// hours on an issue that got its customer in between.
+func TestBookedSinceMerge(t *testing.T) {
+	for _, what := range []string{"copy", "subscription", "paid ahead", "issue"} {
+		t.Run(what, func(t *testing.T) {
+			a, as := trade(t)
+			as("admin")
+			src := a.add("invoices", `{"inv_name":"Service for four","inv_acc_fk":4,"invoice_lines":[{"ivl_name":"Workshop","ivl_quantity":1,"ivl_price":300}]}`)
+			a.does("post_invoice", "invoices", src, "", 200)
+			issue := a.add("issues", `{"iss_name":"From an email","iss_source":"Email","iss_usr_fk":2,"iss_billable":true}`)
+			a.joinTwo("accounts", "acc", 1, 4)
+			want := ""
+			switch what {
+			case "copy":
+				a.does("repeat_invoice", "invoices", src, "", 200)
+				made := a.last("invoices", "inv")
+				has(t, a.get("/api/merges/accounts?undo=4"), `"problem":""`) // a draft is no booking
+				a.does("post_invoice", "invoices", made, "", 200)
+				want = fmt.Sprintf("INV-%d", made)
+			case "subscription":
+				a.does("recur_invoice", "invoices", src, `"rin_every":"Month","rin_next":"2026-12-23","rin_auto":true`, 200)
+				want = fmt.Sprintf("RIN-%d", a.last("recurring_invoices", "rin"))
+			case "paid ahead":
+				a.does("collect_account", "accounts", 1, `"pay_amount":500,"pay_date":"2026-12-21","pay_reference":"FOUR","payment_lines":[]`, 200)
+				want = fmt.Sprintf("PAY-%d", a.last("payments", "pay"))
+			case "issue":
+				a.do("PATCH", fmt.Sprintf("/api/issues/%d", issue), fmt.Sprintf(`{"iss_version":%s,"iss_acc_fk":1}`, a.version("issues", issue, "iss")), 200)
+				has(t, a.get("/api/merges/accounts?undo=4"), fmt.Sprintf(`"key":"issues/%d"`, issue)) // it can be chosen
+				a.does("log_issue_time", "issues", issue, `"tim_date":"2026-12-20","tim_hours":2,"tim_prd_fk":3`, 200)
+				a.approved("admin")
+				as("admin")
+				a.does("solve_issue", "issues", issue, `"iss_solution":"X"`, 200)
+				a.does("bill_issue", "issues", issue, `"inv_until":"2026-12-23"`, 200)
+				made := a.last("invoices", "inv")
+				if a.row("invoices", made)["inv_status"] == "Draft" {
+					a.does("post_invoice", "invoices", made, "", 200)
+				}
+				want = fmt.Sprintf("INV-%d", made)
+			}
+			has(t, a.partTwo("accounts", "acc", 1, 4, 422), want+" was booked since the merge")
+			if what == "subscription" {
+				rin := a.last("recurring_invoices", "rin")
+				a.does("end_invoices", "recurring_invoices", rin, "", 200)
+				a.partTwo("accounts", "acc", 1, 4, 200)
+			}
+		})
+	}
+}
+
+// An issue that got its customer since the merge goes to the one it is for.
+func TestOlderIssueGoesAlong(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	issue := a.add("issues", `{"iss_name":"From an email","iss_source":"Email","iss_usr_fk":2}`)
+	a.joinTwo("accounts", "acc", 1, 4)
+	a.do("PATCH", fmt.Sprintf("/api/issues/%d", issue), fmt.Sprintf(`{"iss_version":%s,"iss_acc_fk":1}`, a.version("issues", issue, "iss")), 200)
+	a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"undo":4,"keep_version":%s,"along":["issues/%d"]}`, a.version("accounts", 1, "acc"), issue), 200)
+	a.holds("issues", issue, map[string]any{"iss_acc_fk": 4})
+}
+
+// A use of a credit across, at another exchange rate, taken back.
+func TestCreditUseTakenBackCurrency(t *testing.T) {
+	a, as := trade(t)
+	as("admin")
+	a.rate("CHF", "2026-01-01", 1.1)
+	a.rate("CHF", "2026-12-05", 1.2)
+	acc := func(n string) int {
+		return a.add("accounts", fmt.Sprintf(`{"acc_name":%q,"acc_currency":"CHF","acc_usr_owner_fk":1}`, n))
+	}
+	A, B := acc("Alpha"), acc("Beta")
+	bill := func(c int, day string) int {
+		i := a.add("invoices", fmt.Sprintf(`{"inv_name":"W","inv_acc_fk":%d,"inv_issued":%q,"invoice_lines":[{"ivl_name":"W","ivl_quantity":1,"ivl_price":100,"ivl_lac_fk":4000}]}`, c, day))
+		a.does("post_invoice", "invoices", i, "", 200)
+		return i
+	}
+	i1, i2 := bill(A, "2026-12-02"), bill(B, "2026-12-10")
+	due := a.row("invoices", i1)["inv_balance"].(float64)
+	a.does("collect_invoice", "invoices", i1, fmt.Sprintf(`"pay_amount":%.2f,"pay_date":"2026-12-11","pay_reference":"ACH-77"`, due), 200)
+	var line any
+	for _, x := range a.list("invoice_lines") {
+		if x["ivl_inv_fk"] == float64(i1) {
+			line = x["ivl_id"]
+		}
+	}
+	if line == nil {
+		line = a.row("invoices", i1)["invoice_lines"].([]any)[0].(map[string]any)["ivl_id"]
+	}
+	a.does("credit_invoice", "invoices", i1, fmt.Sprintf(`"crd_date":"2026-12-12","crd_reason":"R","credit_lines":[{"crl_ivl_fk":%v,"crl_quantity":1,"crl_returned":0}]`, line), 200)
+	c := a.last("credits", "crd")
+	a.joinTwo("accounts", "acc", A, B)
+	a.does("use_credit", "credits", c, fmt.Sprintf(`"cru_inv_paid_fk":%d,"cru_date":"2026-12-21"`, i2), 200)
+	a.does("undo_credit_use", "credit_uses", a.last("credit_uses", "cru"), "", 200)
+	out := a.apartNow(A, B)
+	if out[:3] != "200" {
+		t.Error("the use was taken back, and the undo is still refused")
+	}
+	a.receivablesHold()
 }
