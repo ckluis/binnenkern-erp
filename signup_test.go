@@ -15,6 +15,7 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -40,8 +41,8 @@ func TestSignUp(t *testing.T) {
 	}
 	letters, kept := t.TempDir(), t.TempDir()
 	os.Chmod(kept, 0700)
-	shift := time.Duration(0)
-	now := func() time.Time { return clock().Add(shift) }
+	var shift atomic.Int64
+	now := func() time.Time { return clock().Add(time.Duration(shift.Load())) }
 	h, e := bk.OpenHall(bk.HallOptions{
 		Workspace:   bk.Options{Dir: "app", MaxResidentRows: 100000, HoldSchedules: true, Mailer: &bk.Mailer{Folder: letters, From: "hello@example.com"}},
 		DatabaseURL: at, Prefix: prefix[1:], Directory: kept, Address: "http://start.localhost:8200", Domain: "localhost", Most: 5, Daily: 5, Each: 2, Now: now})
@@ -78,7 +79,7 @@ func TestSignUp(t *testing.T) {
 	page := send("GET", "/", 200, nil).Body.String()
 	has(t, page, "Run your company from one place", "/static/signin.css")
 	stamp := regexp.MustCompile(`name="form" value="([^"]+)"`).FindStringSubmatch(page)[1]
-	shift = 5 * time.Second
+	shift.Store(int64(5 * time.Second))
 	send("POST", "/", 303, url.Values{"form": {stamp}, "email": {"ann@harbor.example"}})
 	key := ""
 	for range 100 {

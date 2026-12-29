@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -114,8 +115,9 @@ func TestWorkPutRight(t *testing.T) {
 // A clock that ran through the night does not become a day of work by itself.
 func TestForgottenClock(t *testing.T) {
 	apart(t)
-	later := time.Duration(0)
-	a := easy(t, func() time.Time { return clock().Add(later) })
+	// The app reads the clock in the background too.
+	var later atomic.Int64
+	a := easy(t, func() time.Time { return clock().Add(time.Duration(later.Load())) })
 	clock := ""
 	for _, x := range a.rows("work_operations") {
 		if x["wop_wor_fk"] == 3.0 {
@@ -129,7 +131,7 @@ func TestForgottenClock(t *testing.T) {
 			clock = fmt.Sprint(x["wtm_id"])
 		}
 	}
-	later = 11 * time.Hour
+	later.Store(int64(11 * time.Hour))
 	has(t, a.perform("stop_work", "work_times", clock, `,"wtm_good":0,"wtm_rejected":0,"wtm_final":false`, 422), "hours")
 	a.says("work_times/"+clock, "wtm_status", "Running")
 	a.perform("stop_work", "work_times", clock, `,"wtm_good":0,"wtm_rejected":0,"wtm_final":false,"wtm_hours":3`, 200)
