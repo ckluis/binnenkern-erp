@@ -7274,6 +7274,16 @@
             "0"
           ]
         }
+      ],
+      "undecided": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "In inspection",
+            "Rejected"
+          ]
+        }
       ]
     },
     "lot_places": {
@@ -24154,7 +24164,8 @@
               "$sol_reserved",
               "$sol_bin_fk.bin_free"
             ],
-            "Per": "$sol_size"
+            "Per": "$sol_size",
+            "Within": "$sol_bin_fk.bin_usable"
           }
         ]
       },
@@ -44135,7 +44146,7 @@
             "Each": "warehouses",
             "Scope": "own_places",
             "Filled": true,
-            "Nothing": "Nothing of this order is in stock where it leaves from.",
+            "Nothing": "Nothing of this order is in stock and free to use where it leaves from.",
             "Values": {
               "pck_status": "To pick",
               "pck_sor_fk": "$sor_id",
@@ -44163,7 +44174,8 @@
                 "Match": {
                   "sol_whs_fk": "$pck_whs_fk"
                 },
-                "Marks": "sol_pck_fk"
+                "Marks": "sol_pck_fk",
+                "Within": "$sol_bin_fk.bin_usable"
               }
             ]
           }
@@ -67035,6 +67047,12 @@
         "mov_ret_back_fk",
         "mov_cgd_back_fk"
       ],
+      "Stay": {
+        "View": "undecided",
+        "Links": [
+          "mov_trf_fk"
+        ]
+      },
       "Through": [
         "mov_wor_fk",
         "mov_tka_fk"

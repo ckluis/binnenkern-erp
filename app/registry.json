@@ -4804,6 +4804,15 @@
         "formula": "bin_blocked + bin_checking + bin_rest"
       },
       {
+        "name": "bin_usable",
+        "label": "Usable",
+        "type": "number",
+        "description": "What is here and not on hold, reserved or not.",
+        "formula": "max(bin_onhand - bin_held, 0)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
         "name": "bin_spare",
         "label": "Not promised",
         "type": "number",

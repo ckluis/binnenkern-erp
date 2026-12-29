@@ -94,3 +94,79 @@ func TestHeldAllBackBeforeInspection(t *testing.T) {
 		t.Errorf("%v free, was %v; the batch is %v", f, free, a.lot("TS-2609")["lot_status"])
 	}
 }
+
+// A batch that is being inspected or was rejected stays in its warehouse. What
+// was on its way already still arrives.
+func TestHeldStaysInItsWarehouse(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	a.takes(6, 8, 5, "OT-1 x 8")
+	transfer := func(units int, numbers string) string {
+		t.Helper()
+		if numbers != "" {
+			numbers = fmt.Sprintf(`,"tfl_numbers":%q`, numbers)
+		}
+		return ownID(t, "trf", a.do("POST", "/api/transfers", fmt.Sprintf(`{"trf_name":"M","trf_whs_from_fk":1,"trf_whs_to_fk":3,"trf_date":"2026-12-23","transfer_lines":[{"tfl_prd_fk":6,"tfl_quantity":%d%s}]}`, units, numbers), 200))
+	}
+	sent := transfer(4, "TS-2609 x 4")
+	a.perform("send_transfer", "transfers", sent, `,"trf_date":"2026-12-23"`, 200)
+	back := transfer(3, "TS-2609 x 3")
+	a.perform("send_transfer", "transfers", back, `,"trf_date":"2026-12-23"`, 200)
+	a.perform("inspect_stock", "products", "6", `,"ins_whs_fk":1,"ins_quantity":5,"ins_numbers":"TS-2609 x 5"`, 200)
+	id := a.newest("inspections", "ins_id")
+	named, other := transfer(2, "TS-2609 x 2"), transfer(8, "")
+	has(t, a.perform("move_transfer", "transfers", named, `,"trf_date":"2026-12-23"`, 422), "stays here until somebody decides")
+	has(t, a.perform("send_transfer", "transfers", named, `,"trf_date":"2026-12-23"`, 422), "stays here until somebody decides")
+	has(t, a.perform("send_transfer", "transfers", transfer(9, ""), `,"trf_date":"2026-12-23"`, 422), "only 8 of")
+	a.perform("move_transfer", "transfers", other, `,"trf_date":"2026-12-23"`, 200)
+	a.perform("receive_transfer", "transfers", sent, `,"arv_date":"2026-12-23"`, 200)
+	a.perform("return_transfer", "transfers", back, `,"arv_date":"2026-12-23"`, 200)
+	a.numbersAgree()
+	a.perform("reject_inspection", "inspections", id, `,"prb_quantity":5,"prb_severity":"Major","prb_name":"x"`, 200)
+	has(t, a.perform("move_transfer", "transfers", named, `,"trf_date":"2026-12-23"`, 422), "stays here until somebody decides")
+	a.perform("scrap_rejected", "inspections", id, `,"ind_scrapped":5,"ind_reason":"r"`, 200)
+	a.perform("move_transfer", "transfers", named, `,"trf_date":"2026-12-23"`, 200)
+	a.numbersAgree()
+}
+
+// Goods were reserved, and then their batch was put on hold. The pick list and
+// the delivery ask for what can be used.
+func TestHeldIsNotPicked(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	a.takes(6, 8, 5, "OT-1 x 8")
+	order := func(units int) string {
+		t.Helper()
+		o := ownID(t, "sor", a.do("POST", "/api/orders", fmt.Sprintf(`{"sor_name":"s","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":6,"sol_quantity":%d,"sol_price":90},{"sol_prd_fk":6,"sol_quantity":5,"sol_price":90}]}`, units), 200))
+		a.perform("book_order", "orders", o, "", 200)
+		a.perform("release_order", "orders", o, "", 200)
+		return o
+	}
+	o := order(20)
+	a.perform("reserve_order", "orders", o, "", 200)
+	a.perform("inspect_stock", "products", "6", `,"ins_whs_fk":1,"ins_quantity":5,"ins_numbers":"TS-2609 x 5"`, 200)
+	id, usable := a.newest("inspections", "ins_id"), 0.0
+	for _, b := range a.rows("bins") {
+		if b["bin_prd_fk"] == 6.0 && b["bin_whs_fk"] == 1.0 {
+			usable = b["bin_usable"].(float64)
+		}
+	}
+	if usable != 8 {
+		t.Fatal("usable", usable)
+	}
+	a.perform("pick_order", "orders", o, "", 200)
+	pick := a.newest("picks", "pck_id")
+	x := a.one("/api/picks/" + pick)
+	if x["pck_asked"] != usable || len(x["pick_lines"].([]any)) != 1 {
+		t.Fatal("the list asks for", x["pck_asked"], x["pick_lines"])
+	}
+	a.perform("cancel_pick", "picks", pick, "", 200)
+	a.perform("deliver_order", "orders", o, `,"dlv_date":"2026-12-23","dlv_carrier":"UPS","dlv_tracking":"1"`, 200)
+	a.numbersAgree()
+	has(t, a.perform("pick_order", "orders", o, "", 422), "free to use where it leaves from")
+	a.perform("accept_inspection", "inspections", id, "", 200)
+	a.perform("pick_order", "orders", o, "", 200)
+	if n := a.one("/api/picks/" + a.newest("picks", "pck_id"))["pck_asked"]; n != 17.0 {
+		t.Fatal("after the inspection the list asks for", n)
+	}
+}
