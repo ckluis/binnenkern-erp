@@ -77,6 +77,8 @@ try{
  const ask=async text=>{const box=panel.locator('textarea[name=text]');await box.fill(text);await box.press('Enter')}
  const {tsk_id:id,tsk_version}=(await api('/api/tasks')).find(x=>!x.tsk_done)
 
+ // The first question is asked before the scripts of the panel are there.
+ const late=/\/live\.js/;await page.route(late,async r=>{if(r.request().frame()!==page.mainFrame())await new Promise(d=>setTimeout(d,2000));await r.continue()})
  step='open';await page.goto(site+'/app/orders');await page.keyboard.press(keys+'+j')
  await panel.locator('textarea[name=text]').waitFor();await shot('open')
 
@@ -89,6 +91,7 @@ try{
  step='another page';await page.getByRole('link',{name:'Documents',exact:true}).click();await page.waitForURL(/\/documents/)
  await panel.locator('.asked').filter({hasText:'Which orders are waiting?'}).waitFor();more.go()
  await panel.locator('.answered:not([data-answering])').filter({hasText:'Four orders are waiting.'}).waitFor()
+ await page.unroute(late)
 
  step='change';await page.goto(site+'/app/tasks/'+id)
  model.play=[[{name:'change',in:{name:'update_tasks',in:{tsk_id:id,tsk_version,tsk_name:'Call the harbor'}}}],['It is done.']]
