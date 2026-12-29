@@ -355,7 +355,153 @@ func TestTransferLeavesRecalledGoods(t *testing.T) {
 		a.does("move_transfer", "transfers", a.last("transfers", "trf"), `"trf_date":"2026-12-21"`, 200)
 		return fmt.Sprint(a.row("movements", a.last("movements", "mov"))["mov_numbers"])
 	}
+	bin := 0.0
+	for _, x := range a.rows("bins") {
+		if x["bin_prd_fk"] == float64(part) && x["bin_whs_fk"] == float64(from) {
+			bin = x["bin_id"].(float64)
+		}
+	}
+	a.is("offered", a.one(fmt.Sprintf("/api/numbers/numbers?item=%d&place=%v&quantity=3&with=mov_trf_fk:%d", part, bin, 1))["suggestion"], "V-2 x 3")
 	a.is("moved", move(3), "V-2 x 3")
 	a.is("the batch on hold", a.state("V-1"), "Recalled")
 	a.numbersAgree()
+}
+
+// atTheTill opens the till and lets it sell and take back a product.
+func (a *suite) atTheTill(product int) func(more, head string, status int) string {
+	a.t.Helper()
+	a.do("PATCH", fmt.Sprintf("/api/products/%d", product), fmt.Sprintf(`{"prd_version":%v,"prd_counter":true,"prd_price":10}`, a.row("products", product)["prd_version"]), 200)
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":900}`, 200)
+	return func(more, head string, status int) string {
+		a.t.Helper()
+		return a.do("POST", "/api/sale_returns?then=post_return", fmt.Sprintf(`{"trt_name":"Back","trt_shf_fk":1,"trt_tnd_fk":101%s,"sale_return_lines":[{"trl_prd_fk":%d,%s}]}`, head, product, more), status)
+	}
+}
+func (a *suite) recallsAll(number string) map[float64]float64 {
+	a.t.Helper()
+	a.does("recall_lot", "lots", int(a.lot(number)["lot_id"].(float64)), badGoods, 200)
+	return a.lettersOf(a.last("recalls", "rca"))
+}
+
+// Goods that come back without a receipt come from somebody who had them.
+func TestRecallAfterReturnWithoutReceipt(t *testing.T) {
+	for _, named := range []bool{true, false} {
+		t.Run(fmt.Sprint("named ", named), func(t *testing.T) {
+			a := openQuality(t)
+			a.token = "admin"
+			part := a.thing("Valve", "Serial")
+			a.takes(part, 2, 5, "S-1, S-2")
+			north, south := a.client("North"), a.client("South")
+			back, head := a.atTheTill(part), ""
+			if named {
+				head = fmt.Sprintf(`,"trt_acc_fk":%d`, south)
+			}
+			a.sells(north, part, 1, "S-1")
+			back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"S-1"`, head, 200)
+			back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"S-1"`, head, 422)
+			a.sells(south, part, 1, "S-1")
+			if letters := a.recallsAll("S-1"); len(letters) != 1 || letters[float64(south)] != 1 {
+				t.Fatal(letters)
+			}
+			a.numbersAgree()
+		})
+	}
+	// Units of a batch cannot come back twice. When two customers can have
+	// brought them, both get a letter.
+	a := openQuality(t)
+	a.token = "admin"
+	part := a.thing("Valve", "Batch")
+	a.takes(part, 9, 5, "V-9")
+	north, south := a.client("North"), a.client("South")
+	back := a.atTheTill(part)
+	a.sells(north, part, 2, "V-9 x 2")
+	back(`"trl_quantity":2,"trl_shelf":2,"trl_numbers":"V-9"`, "", 200)
+	back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"V-9"`, "", 422)
+	a.is("in stock", a.lot("V-9")["lot_onhand"], 9.0)
+	a.sells(north, part, 1, "V-9 x 1")
+	a.sells(south, part, 1, "V-9 x 1")
+	back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"V-9"`, "", 200)
+	if letters := a.recallsAll("V-9"); len(letters) != 2 {
+		t.Fatal(letters)
+	}
+	// A number that nobody knows is no way around the hold.
+	for _, number := range []string{"V-7", "Not numbered"} {
+		has(t, back(fmt.Sprintf(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":%q`, number), "", 422), "say which number of Valve")
+	}
+	a.numbersAgree()
+}
+
+// Units without a number have nothing in common, so no trail leads through them.
+func TestRecallStopsAtStockWithoutNumbers(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, whole := a.thing("Valve", "Batch"), a.thing("Pump", "None")
+	a.takes(part, 20, 5, "V-1")
+	work := a.making(whole, part, 5)
+	a.finishes(work, 2, "")
+	a.does("track_product", "products", whole, `"prd_track":"Batch"`, 200)
+	east := a.client("East")
+	a.sells(east, whole, 1, "")
+	// What was taken back does not keep the order from giving new numbers.
+	a.does("undo_output", "outputs", a.last("outputs", "out"), `"obk_good":1,"obk_numbers":"B x 1"`, 200)
+	a.finishes(work, 4, "N x 4")
+	a.numbersAgree()
+	if letters := a.recallsAll("V-1"); len(letters) != 0 {
+		t.Fatal(letters)
+	}
+	a.is("the new pumps", a.state("N"), "Recalled")
+	has(t, a.get(fmt.Sprintf("/recalls/%d", a.last("recalls", "rca"))), "nobody can follow those any further: 1 × Pump")
+}
+
+// A delivery can bring goods without a number too. The recall says so.
+func TestRecallNamesGoodsWithoutNumbers(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, gasket := a.thing("Valve", "Batch"), a.thing("Gasket", "None")
+	sup := a.add("suppliers", `{"sup_name":"Maker","sup_category":"Goods"}`)
+	pur := a.add("purchases", fmt.Sprintf(`{"pur_name":"Things","pur_sup_fk":%d,"purchase_lines":[{"pul_prd_fk":%d,"pul_quantity":5,"pul_price":5},{"pul_prd_fk":%d,"pul_quantity":3,"pul_price":5}]}`, sup, part, gasket))
+	a.token = "finance"
+	a.does("approve_purchase", "purchases", pur, "", 200)
+	a.token = "admin"
+	line := a.last("purchase_lines", "pul")
+	a.does("receive_purchase", "purchases", pur, fmt.Sprintf(`"rcp_date":"2026-12-10","receipt_lines":[{"rcl_pul_fk":%d,"rcl_quantity":5,"rcl_numbers":"V-1"},{"rcl_pul_fk":%d,"rcl_quantity":3}]`, line-1, line), 200)
+	receipt := a.last("receipts", "rcp")
+	const why = "nobody can follow those: 3 × Gasket"
+	has(t, a.get(fmt.Sprintf("/trace?receipt=%d", receipt)), why)
+	has(t, a.get(fmt.Sprintf("/receipts/%d", receipt)), why)
+	a.does("recall_receipt", "receipts", receipt, badGoods, 200)
+	has(t, a.get(fmt.Sprintf("/recalls/%d", a.last("recalls", "rca"))), why)
+}
+
+// A supplier already used the material when it was called back. What they made
+// comes in, and stays on hold.
+func TestRecallWhileASupplierWorks(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	today := clock().UTC().Format("2006-01-02")
+	sheet, coated := a.thing("Sheet", "Batch"), a.thing("Coated", "Batch")
+	a.takes(sheet, 20, 5, "V-1")
+	a.do("PATCH", fmt.Sprintf("/api/products/%d", coated), fmt.Sprintf(`{"prd_version":%v,"prd_sup_work_fk":6,"prd_fee":10}`, a.row("products", coated)["prd_version"]), 200)
+	bom := a.add("boms", fmt.Sprintf(`{"bom_prd_made_fk":%d,"bom_lines":[{"bml_prd_fk":%d,"bml_quantity":2}]}`, coated, sheet))
+	a.does("activate_bom", "boms", bom, "", 200)
+	a.add("warehouses", `{"whs_name":"With the painter","whs_sup_fk":6}`)
+	a.does("make_product", "products", coated, fmt.Sprintf(`"wor_quantity":6,"wor_start":"%s","wor_due":"2027-02-01"`, today), 200)
+	work := a.last("works", "wor")
+	a.does("release_work", "works", work, "", 200)
+	a.does("send_materials", "works", work, fmt.Sprintf(`"trf_date":"%s"`, today), 200)
+	receive := func(numbers string) {
+		t.Helper()
+		a.does("receive_work", "works", work, fmt.Sprintf(`"mis_date":"%s","mis_good":2,"mis_rejected":0,"mis_numbers":%q`, today, numbers), 200)
+	}
+	receive("C-1")
+	a.recallsAll("V-1")
+	a.is("made before", a.state("C-1"), "Recalled")
+	receive("C-2")
+	a.is("made after", a.state("C-2"), "Blocked")
+	a.is("still at the painter", a.lot("V-1")["lot_onhand"], 12.0)
+	a.numbersAgree()
+	a.stockAgrees()
 }
