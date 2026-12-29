@@ -1,6 +1,8 @@
 package erp_test
 
 import (
+	"database/sql"
+	"encoding/json"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -16,16 +18,7 @@ import (
 // whoever can open them, wherever somebody looks.
 func TestDocuments(t *testing.T) {
 	apart(t)
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
-	if o.DatabaseURL != "" {
-		o.InitDatabase = true
-		x, e := prepared(t, o)
-		if e != nil {
-			t.Fatal(e)
-		}
-		x.Close()
-		o.InitDatabase = false
-	}
+	o := documentsOn(t, "app")
 	for role, user := range map[string]int{"admin": 1, "project_manager": 2, "fulfillment": 3, "team": 4, "buyer": 5} {
 		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
 	}
@@ -128,7 +121,7 @@ func TestDocumentsLeave(t *testing.T) {
 // a template gives away nothing that its reader may not see.
 func TestDocumentsStayPrivate(t *testing.T) {
 	apart(t)
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", KeepRows: -1}
+	o := documentsOn(t, "app")
 	for role, user := range map[string]int{"admin": 1, "team": 4, "buyer": 5, "fulfillment": 3} {
 		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
 	}
@@ -201,7 +194,7 @@ func TestDocumentsStayPrivate(t *testing.T) {
 // the app, and names no people in what is kept.
 func TestTemplateTellsNoSecrets(t *testing.T) {
 	apart(t)
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", KeepRows: -1}
+	o := documentsOn(t, "app")
 	for role, user := range map[string]int{"admin": 1, "buyer": 5, "sales": 2} {
 		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
 	}
@@ -237,6 +230,27 @@ func TestTemplateTellsNoSecrets(t *testing.T) {
 // also not in a history of before the quote was left out of it.
 func TestSuggestionsLeaveWithPerson(t *testing.T) {
 	apart(t)
+	quotesLeave(t, func(a *suite) { a.perform("forget_applicant", "applicants", "1", "", 200) })
+}
+
+// The privacy page of an administrator does the same, although an administrator
+// does not see what people write to each other in the lists.
+func TestSuggestionsLeaveByThePrivacyPage(t *testing.T) {
+	apart(t)
+	quotesLeave(t, func(a *suite) {
+		a.token = "admin"
+		in := `"operation":"forget","resource":"applicants","id":1`
+		var plan map[string]any
+		if e := json.Unmarshal([]byte(a.do("POST", "/api/privacy/cleanup", "{"+in+"}", 200)), &plan); e != nil {
+			t.Fatal(e)
+		}
+		a.do("POST", "/api/privacy/cleanup", fmt.Sprintf(`{%s,"revision":%v,"confirm":%q}`, in, plan["revision"], plan["confirmation"]), 200)
+		a.token = "people"
+	})
+}
+
+func quotesLeave(t *testing.T, forget func(*suite)) {
+	t.Helper()
 	old, file := t.TempDir(), filepath.Join(t.TempDir(), "state.json")
 	if e := os.CopyFS(old, os.DirFS("app")); e != nil {
 		t.Fatal(e)
@@ -249,7 +263,22 @@ func TestSuggestionsLeaveWithPerson(t *testing.T) {
 	if e = os.WriteFile(filepath.Join(old, "registry.json"), plain, 0o600); e != nil || len(plain) == len(model) {
 		t.Fatal("the quote has no privacy class", e)
 	}
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: old, File: file, FileDirectory: t.TempDir(), Identities: []bk.Identity{{Login: "priya", User: 5, Role: "people", Secret: "people"}}}
+	o := documentsOn(t, old)
+	o.FileDirectory, o.Identities = t.TempDir(), []bk.Identity{{Login: "priya", User: 5, Role: "people", Secret: "people"}, {Login: "admin", User: 1, Role: "admin", Secret: "admin"}}
+	if o.DatabaseURL == "" {
+		o.File = file
+	}
+	kept := func() string {
+		t.Helper()
+		if o.DatabaseURL != "" {
+			return everythingIn(t, o.DatabaseURL)
+		}
+		raw, e := os.ReadFile(file)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return string(raw)
+	}
 	begin := func() (*suite, *bk.Engine) {
 		t.Helper()
 		b, e := bk.Open(o)
@@ -263,17 +292,69 @@ func TestSuggestionsLeaveWithPerson(t *testing.T) {
 	a.do("POST", "/api/texts", fmt.Sprintf(`{"about":%q,"steps":[{"key":"aaaaaa","text":"Likes zebras"}]}`, about), 200)
 	a.talk(200, "about", about, "passage", "aaaaaa", "was", "Likes zebras", "proposal", "Likes giraffes", "text", "Says the ostrich", "quote", "zebras")
 	b.Close()
-	if raw, _ := os.ReadFile(file); !strings.Contains(string(raw), `"msg_quote","from":null,"to":"zebras"`) || !strings.Contains(string(raw), "giraffes") {
+	if all := kept(); !regexp.MustCompile(`"to": ?"zebras"`).MatchString(all) || !strings.Contains(all, "giraffes") {
 		t.Fatal("the suggestion is not saved")
 	}
-	o.Dir = "app"
+	if o.DatabaseURL == "" {
+		// A database needs its new definitions approved first.
+		o.Dir = "app"
+	}
 	a, b = begin()
 	defer b.Close()
 	a.perform("turn_down_applicant", "applicants", "1", `,"cnd_reason":"Pay does not fit"`, 200)
-	a.perform("forget_applicant", "applicants", "1", "", 200)
-	raw, e := os.ReadFile(file)
+	forget(a)
+	without(t, kept(), "zebras", "giraffes", "ostrich")
+}
+
+// documentsOn gives the options for a test of documents, on files or on the
+// database that BK_COMMERCE_DB names, which gets the example records first.
+func documentsOn(t *testing.T, dir string) bk.Options {
+	t.Helper()
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: dir, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	return o
+}
+
+// everythingIn is all that a database keeps, as text.
+func everythingIn(t *testing.T, address string) string {
+	t.Helper()
+	db, e := sql.Open("pgx", address)
 	if e != nil {
 		t.Fatal(e)
 	}
-	without(t, string(raw), "zebras", "giraffes", "ostrich")
+	defer db.Close()
+	names, e := db.Query(`SELECT quote_ident(schemaname)||'.'||quote_ident(tablename) FROM pg_tables WHERE schemaname NOT IN ('pg_catalog','information_schema')`)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer names.Close()
+	list := []string{}
+	for names.Next() {
+		var name string
+		if e = names.Scan(&name); e != nil {
+			t.Fatal(e)
+		}
+		list = append(list, name)
+	}
+	if e = names.Err(); e != nil {
+		t.Fatal(e)
+	}
+	var all strings.Builder
+	for _, name := range list {
+		var text sql.NullString
+		if e = db.QueryRow("SELECT string_agg(x::text, E'\\n') FROM " + name + " x").Scan(&text); e != nil {
+			t.Fatal(name, e)
+		}
+		// A row as text doubles its quotes.
+		all.WriteString(strings.ReplaceAll(text.String, `""`, `"`) + "\n")
+	}
+	return all.String()
 }
