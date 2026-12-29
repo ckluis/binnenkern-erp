@@ -25,7 +25,7 @@ await mkdir(join(work,'mail'));await writeFile(join(work,'mail.json'),JSON.strin
 execFileSync('openssl',['req','-x509','-newkey','rsa:2048','-nodes','-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost','-keyout',join(work,'key.pem'),'-out',join(work,'cert.pem')],{stdio:'ignore'})
 let server
 async function start(){
- server=spawn(process.argv[2],['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_CALLS:'8392',BINNENKERN_CALLS_RELAY:'localhost:8393',BINNENKERN_CALLS_RELAY_CERTIFICATE:join(work,'cert.pem'),BINNENKERN_CALLS_RELAY_KEY:join(work,'key.pem'),BINNENKERN_ADDRESS:`http://localhost:${port}`,BINNENKERN_MAIL:join(work,'mail.json'),BINNENKERN_IDENTITIES:join(work,'people.json')},stdio:['ignore','inherit','inherit']})
+ server=spawn(process.argv[2],['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_RATES_ADDRESS:'http://127.0.0.1:1/',BINNENKERN_CALLS:'8392',BINNENKERN_CALLS_RELAY:'localhost:8393',BINNENKERN_CALLS_RELAY_CERTIFICATE:join(work,'cert.pem'),BINNENKERN_CALLS_RELAY_KEY:join(work,'key.pem'),BINNENKERN_ADDRESS:`http://localhost:${port}`,BINNENKERN_MAIL:join(work,'mail.json'),BINNENKERN_IDENTITIES:join(work,'people.json')},stdio:['ignore','inherit','inherit']})
  for(let i=0;i<100;i++){
   try{await fetch(site+'/home');return}catch{await new Promise(r=>setTimeout(r,200))}
  }

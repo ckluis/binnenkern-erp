@@ -1,4 +1,5 @@
-// Command serve runs the stand-in for Stripe on a port of this computer:
+// Command serve runs the stand-in for Stripe on a port of this computer, and at
+// /bank/ the one for the exchange rates of the European Central Bank:
 //
 //	go run ./tests/standin/serve 8482 http://127.0.0.1:8481/api/payments/stripe
 package main
@@ -22,5 +23,8 @@ func main() {
 	}
 	fmt.Println("Key for the Payments page:", standin.Key)
 	fmt.Println("Secret for messages:      ", standin.Secret)
-	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Args[1], s))
+	mux := http.NewServeMux()
+	mux.Handle("/", s)
+	mux.HandleFunc("/bank/", standin.Rates)
+	log.Fatal(http.ListenAndServe("127.0.0.1:"+os.Args[1], mux))
 }

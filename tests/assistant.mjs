@@ -51,7 +51,7 @@ const hold=()=>{let go;const wait=new Promise(r=>go=r);return Object.assign(()=>
 await cp('app',join(work,'app'),{recursive:true,filter:x=>!x.endsWith('.data')})
 await writeFile(join(work,'people.json'),JSON.stringify([{Login:'admin',User:1,Role:'admin',secret}]),{mode:0o600})
 await writeFile(join(work,'models.json'),JSON.stringify({openrouter:`http://127.0.0.1:${provider.address().port}`}),{mode:0o600})
-const server=spawn(process.argv[2],['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_IDENTITIES:join(work,'people.json'),BINNENKERN_MODEL_ADDRESSES:join(work,'models.json')},stdio:['ignore','ignore','inherit']})
+const server=spawn(process.argv[2],['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_RATES_ADDRESS:'http://127.0.0.1:1/',BINNENKERN_IDENTITIES:join(work,'people.json'),BINNENKERN_MODEL_ADDRESSES:join(work,'models.json')},stdio:['ignore','ignore','inherit']})
 for(let i=0;;i++){
  try{await fetch(site+'/app/home');break}catch{if(i>150)throw new Error('the server does not start');await new Promise(r=>setTimeout(r,200))}
 }

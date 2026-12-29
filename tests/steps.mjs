@@ -358,6 +358,15 @@ export const steps=(site,headers,colleague)=>{
     await phone.waitForURL(url=>url.href.includes('products/'+id))
    }finally{await out.close()}
   },
+  async 'let the exchange rates arrive'(page){
+   const box=page.locator('#rates-box'),turn=async name=>{await page.locator('[popovertarget=rates-box]').click();await box.getByRole('button',{name}).click()}
+   await page.goto(site+'/app/rates');await page.locator('[popovertarget=rates-box]').click()
+   if(await box.locator('[value=AED]').isEnabled())throw new Error('a currency that is not published can be chosen')
+   while(await box.locator('input:checked').count())await box.locator('input:checked').first().uncheck()
+   await box.locator('[value=SEK]').check();await box.getByRole('button',{name:'Turn on'}).click()
+   await page.getByText('ECB: 1 EUR = 1.1 USD = 11.5 SEK').waitFor();await page.getByText('SEK. The last ones are of').waitFor()
+   await turn('Turn off');await page.locator('.ratesfeed .docstate').filter({hasText:'Off'}).waitFor()
+  },
   async 'let a customer pay online and save the card'(page){
    const ask=async(form,name,values)=>{await fill(page,form,values);await form.locator(`button[value=${name}]`).click();await page.waitForLoadState('networkidle')}
    const connection=name=>page.locator('form[action="/api/payments/connection"]').filter({has:page.locator(`button[value=${name}]`)}).first()
