@@ -3,6 +3,8 @@ package erp_test
 import (
 	"fmt"
 	"os"
+	"regexp"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -119,4 +121,77 @@ func TestDocumentsLeave(t *testing.T) {
 	has(t, a.get("/print/articles/1"), "bk-block")
 	a.do("POST", "/api/texts", `{"about":"documents/1","steps":[{"key":"budget01","kind":"table","text":"| Item | Cost |\\n|---|---:|\\n| Stand | 3000 |"}]}`, 200)
 	has(t, a.get("/app/search?q=stand"), "Winter release")
+}
+
+// Older versions and suggestions stay with those who may read the document, and
+// a template gives away nothing that its reader may not see.
+func TestDocumentsStayPrivate(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", KeepRows: -1}
+	for role, user := range map[string]int{"admin": 1, "team": 4, "buyer": 5, "fulfillment": 3} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
+	}
+	a := open(t, o)
+	tell := func(name, in string) string {
+		return a.do("POST", "/mcp", fmt.Sprintf(`{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":%q,"arguments":%s}}`, name, in), 200)
+	}
+	a.token = "team"
+	write := func(about, steps string) {
+		t.Helper()
+		a.do("POST", "/api/texts", `{"about":"`+about+`","steps":[`+steps+`]}`, 200)
+	}
+	write("documents/6", `{"key":"secret01","kind":"text","text":"The budget is zebra"}`)
+	a.do("POST", "/api/texts", `{"about":"documents/6","do":"keep","name":"Before the giraffe"}`, 200)
+	found := regexp.MustCompile(`/documents/6\?edition=(\d+)`).FindStringSubmatch(a.get("/app/documents/6"))
+	if found == nil {
+		t.Fatal("the page does not list the version")
+	}
+	edition, _ := strconv.Atoi(found[1])
+	write("documents/6", `{"key":"secret01","was":"The budget is zebra","text":"The budget is open"}`)
+	a.talk(200, "about", "documents/6", "passage", "secret01", "was", "The budget is open", "proposal", "The budget is ostrich", "text", "Better a flamingo")
+	found = regexp.MustCompile(`name="id" value="(\d+)"><button class="outline" name="do" value="take"`).FindStringSubmatch(a.get("/app/documents/6"))
+	if found == nil {
+		t.Fatal("the page does not offer to take the words over")
+	}
+	message, _ := strconv.Atoi(found[1])
+	old := fmt.Sprintf("/app/documents/6?edition=%d", edition)
+	has(t, a.get(old), "zebra", "Before the giraffe", "Bring back")
+	has(t, a.get("/app/documents/6"), "ostrich", "flamingo", "Take over")
+	has(t, tell("read_text", `{"about":"documents/6"}`), "The budget is open")
+	for _, role := range []string{"buyer", "fulfillment"} {
+		a.token = role
+		a.do("GET", old, "", 404)
+		a.do("GET", fmt.Sprintf("/api/editions/%d", edition), "", 404)
+		a.do("GET", fmt.Sprintf("/api/messages/%d", message), "", 404)
+		a.do("POST", "/api/texts", fmt.Sprintf(`{"about":"documents/6","do":"back","id":%d,"key":"secret01"}`, edition), 404)
+		a.talk(404, "do", "take", "id", fmt.Sprint(message))
+		// Not by way of a document of their own either.
+		a.do("POST", "/api/documents", `{"doc_name":"Copy","doc_doc_from_fk":6}`, 422)
+		mine := a.add("documents", `{"doc_name":"Mine"}`)
+		without(t, a.get(fmt.Sprintf("/app/documents/%d?edition=%d", mine, edition)), "zebra", "giraffe")
+		a.do("POST", "/api/texts", fmt.Sprintf(`{"about":"documents/%d","do":"back","id":%d}`, mine, edition), 404)
+		all := tell("read_text", `{"about":"documents/6"}`) + tell("search_texts", `{"words":"budget is"}`)
+		for _, word := range []string{"zebra", "giraffe", "ostrich", "flamingo", "budget"} {
+			all += a.get("/app/search?q="+word) + a.get("/api/commands?q="+word) + a.get("/app/documents?q="+word) + tell("search_texts", `{"words":"`+word+`"}`)
+		}
+		without(t, all, "Plan for 2027", "The budget is", "Before the giraffe", "Better a")
+	}
+
+	// A suggestion becomes the text when somebody takes it over.
+	a.token = "team"
+	a.talk(200, "do", "take", "id", fmt.Sprint(message))
+	has(t, a.get("/app/documents/6"), "The budget is ostrich", "Taken over")
+
+	// A template knows the customer of what the document is about.
+	a.token = "admin"
+	plan := func(about string) string {
+		t.Helper()
+		return a.get(fmt.Sprintf("/app/documents/%d", a.add("documents", `{"doc_name":"Plan for {customer}","doc_doc_from_fk":4`+about+`}`)))
+	}
+	order := a.rows("orders")[0]
+	name := fmt.Sprint(a.row("accounts", int(order["sor_acc_fk"].(float64)))["acc_name"])
+	has(t, plan(`,"doc_about":"accounts/2"`), "Plan for Harbor Foods", "Who decides at Harbor Foods, when")
+	has(t, plan(fmt.Sprintf(`,"doc_about":"orders/%v"`, order["sor_id"])), "Plan for "+name, "Who decides at "+name)
+	has(t, plan(""), "Who decides at {customer}")
+	has(t, a.get("/app/documents/4"), "{customer}", "fills in what stands between braces")
 }
