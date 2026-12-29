@@ -19928,7 +19928,7 @@
         "description": "Who got the goods, or sent them back.",
         "optional": true,
         "derived": true,
-        "from": "mov_dlv_fk.dlv_acc_fk, mov_crd_fk.crd_acc_fk, mov_tsl_fk.tsl_acc_fk, mov_trt_fk.trt_acc_fk"
+        "from": "mov_dlv_fk.dlv_acc_fk, mov_crd_fk.crd_acc_fk, mov_crd_back_fk.crd_acc_fk, mov_tsl_fk.tsl_acc_fk, mov_trt_fk.trt_acc_fk"
       },
       {
         "name": "mov_ind_fk",
@@ -29891,9 +29891,9 @@
       },
       {
         "name": "rca_name",
-        "label": "Name",
+        "label": "What is recalled",
         "type": "string",
-        "description": "Product and number.",
+        "description": "What customers read, such as the product.",
         "limit": 250
       },
       {
@@ -29911,13 +29911,31 @@
         "name": "rca_lot_fk",
         "label": "Number",
         "type": "integer",
-        "description": "Batch or serial number that is recalled."
+        "description": "Batch or serial number that the recall started from.",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "rca_prd_fk",
         "label": "Product",
         "type": "integer",
-        "description": "Copied from the number."
+        "description": "Product of that number.",
+        "optional": true,
+        "loose": true
+      },
+      {
+        "name": "rca_rcp_fk",
+        "label": "Delivery",
+        "type": "integer",
+        "description": "Receipt of a supplier that the recall started from.",
+        "optional": true
+      },
+      {
+        "name": "rca_through",
+        "label": "Also what was made from it",
+        "type": "boolean",
+        "description": "Recall the goods that it went into as well, however many steps.",
+        "default": true
       },
       {
         "name": "rca_date",
@@ -29957,6 +29975,14 @@
         "formula": "sum(rci_quantity)"
       },
       {
+        "name": "rca_stopped",
+        "label": "Held in stock",
+        "type": "number",
+        "description": "Units that were in stock when the recall started.",
+        "minimum": 0,
+        "formula": "sum(rlt_quantity)"
+      },
+      {
         "name": "rca_letters",
         "label": "Letters",
         "type": "number",
@@ -29979,6 +30005,111 @@
         "description": "Customers who did not confirm or return the goods.",
         "minimum": 0,
         "formula": "sum(rcn_waiting)"
+      }
+    ]
+  },
+  {
+    "route": "recall_lots",
+    "table": "stock_recall_lot_rlt",
+    "fields": [
+      {
+        "name": "rlt_id",
+        "label": "Recalled number ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rlt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rlt_rca_fk",
+        "label": "Recall",
+        "type": "integer",
+        "description": "Recall this belongs to."
+      },
+      {
+        "name": "rlt_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "rlt_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number that is recalled."
+      },
+      {
+        "name": "rlt_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "Copied from the number."
+      },
+      {
+        "name": "rlt_quantity",
+        "label": "In stock",
+        "type": "number",
+        "description": "Units that were in stock when the recall started.",
+        "minimum": 0,
+        "default": 0
+      }
+    ]
+  },
+  {
+    "route": "recall_goods",
+    "table": "stock_recall_goods_rcg",
+    "fields": [
+      {
+        "name": "rcg_id",
+        "label": "Goods of a customer in a recall ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rcg_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rcg_rca_fk",
+        "label": "Recall",
+        "type": "integer",
+        "description": "Recall this belongs to."
+      },
+      {
+        "name": "rcg_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the lines."
+      },
+      {
+        "name": "rcg_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Who has the goods."
+      },
+      {
+        "name": "rcg_lot_fk",
+        "label": "Number",
+        "type": "integer",
+        "description": "Batch or serial number."
+      },
+      {
+        "name": "rcg_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What to look for."
+      },
+      {
+        "name": "rcg_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units delivered and not returned.",
+        "default": 0
       }
     ]
   },
@@ -30075,13 +30206,15 @@
         "name": "rcn_lot_fk",
         "label": "Number",
         "type": "integer",
-        "description": "Batch or serial number."
+        "description": "Batch or serial number, on letters about one number. Others list them all.",
+        "optional": true
       },
       {
         "name": "rcn_prd_fk",
         "label": "Product",
         "type": "integer",
-        "description": "What to look for."
+        "description": "What to look for.",
+        "optional": true
       },
       {
         "name": "rcn_quantity",

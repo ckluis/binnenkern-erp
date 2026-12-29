@@ -7234,6 +7234,15 @@
             "0"
           ]
         }
+      ],
+      "recalled": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Recalled"
+          ]
+        }
       ]
     },
     "lot_places": {
@@ -18293,11 +18302,28 @@
         "callback campaign"
       ],
       "Tool": "act_recall_lot",
-      "Answer": "Open the number and choose Recall. It is blocked everywhere, and each customer who still has units of it gets a letter that you can email or print.",
-      "Link": "/lots",
+      "Answer": "Trace the number first to see what it reaches. Then choose Recall on it. The number and all that was made from it are blocked, and each customer who still has units gets one letter that you can email or print. What comes out of work that already used it is blocked too.",
+      "Link": "/trace",
       "Fields": [
         "rca_reason",
         "rca_text",
+        "rca_quantity"
+      ]
+    },
+    {
+      "Title": "Call back a whole delivery of a supplier",
+      "Terms": [
+        "recall_receipt",
+        "recall a delivery",
+        "recall goods of a supplier",
+        "bad delivery of a supplier"
+      ],
+      "Tool": "act_recall_receipt",
+      "Answer": "Open the receipt and choose Recall this delivery. It covers every batch and serial number that came with it, and all that was made from them.",
+      "Link": "/receipts",
+      "Fields": [
+        "rca_rcp_fk",
+        "rca_stopped",
         "rca_quantity"
       ]
     },
@@ -18650,10 +18676,14 @@
         "trace a serial number",
         "trace a batch",
         "where used",
-        "history of a serial number"
+        "history of a serial number",
+        "traceability",
+        "which customers got this batch",
+        "trace a delivery",
+        "genealogy of a batch"
       ],
-      "Answer": "Open the number, or scan it. You see every movement from the supplier to the customer and back, what it was made from, and what it went into.",
-      "Link": "/lots",
+      "Answer": "Open Trace and type or scan a batch, a serial number or a receipt such as RCP-12. You see where the goods came from, what was made from them, what is still in stock and which customers have them.",
+      "Link": "/trace",
       "Fields": [
         "trc_in",
         "trc_out"
@@ -27525,15 +27555,19 @@
     },
     "recall_lot": {
       "Label": "Recall",
-      "Description": "Block this number everywhere and write a letter to every customer who still has units of it.",
+      "Description": "Block this number and what was made from it, and write one letter to every customer who still has units.",
       "Resource": "lots",
       "Scope": "recallable",
       "Inputs": [
+        "rca_name",
         "rca_reason",
-        "rca_text"
+        "rca_text",
+        "rca_through"
       ],
       "Suggest": {
-        "rca_reason": "$lot_note"
+        "rca_name": "$lot_prd_fk.prd_name",
+        "rca_reason": "$lot_note",
+        "rca_through": true
       },
       "Set": {
         "lot_status": "Recalled"
@@ -27541,15 +27575,32 @@
       "Creates": {
         "Create": "recalls",
         "Values": {
-          "rca_name": "$lot_prd_fk.prd_name",
           "rca_status": "Open",
           "rca_lot_fk": "$lot_id",
           "rca_prd_fk": "$lot_prd_fk"
         },
         "Lines": [
           {
+            "Into": "recall_lots",
+            "Each": "lots",
+            "Trail": {
+              "Of": "numbers",
+              "Deep": "rca_through"
+            },
+            "Link": "lot_id",
+            "Values": {
+              "rlt_lot_fk": "$lot_id",
+              "rlt_prd_fk": "$lot_prd_fk",
+              "rlt_quantity": "$lot_onhand"
+            }
+          },
+          {
             "Into": "recall_lines",
             "Each": "traces",
+            "Trail": {
+              "Of": "numbers",
+              "Deep": "rca_through"
+            },
             "Link": "trc_lot_fk",
             "Scope": "customers",
             "Merge": true,
@@ -27560,6 +27611,114 @@
             "Values": {
               "rci_acc_fk": "$trc_acc_fk",
               "rci_quantity": "$trc_net"
+            }
+          },
+          {
+            "Into": "recall_goods",
+            "Each": "traces",
+            "Trail": {
+              "Of": "numbers",
+              "Deep": "rca_through"
+            },
+            "Link": "trc_lot_fk",
+            "Scope": "customers",
+            "Merge": true,
+            "Adds": [
+              "rcg_quantity"
+            ],
+            "Nonzero": "rcg_quantity",
+            "Values": {
+              "rcg_acc_fk": "$trc_acc_fk",
+              "rcg_lot_fk": "$trc_lot_fk",
+              "rcg_prd_fk": "$trc_lot_fk.lot_prd_fk",
+              "rcg_quantity": "$trc_net"
+            }
+          }
+        ]
+      },
+      "Optional": [
+        "rca_through"
+      ]
+    },
+    "recall_receipt": {
+      "Label": "Recall this delivery",
+      "Description": "Block every batch and serial number that came with it and what was made from them, and write one letter to every customer who still has units.",
+      "Resource": "receipts",
+      "Scope": "landable",
+      "Inputs": [
+        "rca_name",
+        "rca_reason",
+        "rca_text",
+        "rca_through"
+      ],
+      "Optional": [
+        "rca_through"
+      ],
+      "Suggest": {
+        "rca_through": true
+      },
+      "Creates": {
+        "Create": "recalls",
+        "Values": {
+          "rca_status": "Open",
+          "rca_rcp_fk": "$rcp_id"
+        },
+        "Lines": [
+          {
+            "Into": "recall_lots",
+            "Each": "lots",
+            "Trail": {
+              "Of": "numbers",
+              "By": "mov_rcp_fk",
+              "Deep": "rca_through"
+            },
+            "Link": "lot_id",
+            "Values": {
+              "rlt_lot_fk": "$lot_id",
+              "rlt_prd_fk": "$lot_prd_fk",
+              "rlt_quantity": "$lot_onhand"
+            }
+          },
+          {
+            "Into": "recall_lines",
+            "Each": "traces",
+            "Trail": {
+              "Of": "numbers",
+              "By": "mov_rcp_fk",
+              "Deep": "rca_through"
+            },
+            "Link": "trc_lot_fk",
+            "Scope": "customers",
+            "Merge": true,
+            "Adds": [
+              "rci_quantity"
+            ],
+            "Nonzero": "rci_quantity",
+            "Values": {
+              "rci_acc_fk": "$trc_acc_fk",
+              "rci_quantity": "$trc_net"
+            }
+          },
+          {
+            "Into": "recall_goods",
+            "Each": "traces",
+            "Trail": {
+              "Of": "numbers",
+              "By": "mov_rcp_fk",
+              "Deep": "rca_through"
+            },
+            "Link": "trc_lot_fk",
+            "Scope": "customers",
+            "Merge": true,
+            "Adds": [
+              "rcg_quantity"
+            ],
+            "Nonzero": "rcg_quantity",
+            "Values": {
+              "rcg_acc_fk": "$trc_acc_fk",
+              "rcg_lot_fk": "$trc_lot_fk",
+              "rcg_prd_fk": "$trc_lot_fk.lot_prd_fk",
+              "rcg_quantity": "$trc_net"
             }
           }
         ]
@@ -32843,6 +33002,7 @@
         "equipment",
         "works",
         "lots",
+        "trace",
         "inspections",
         "recalls",
         "scan",
@@ -33365,6 +33525,7 @@
         "production",
         "workstations",
         "lots",
+        "trace",
         "inspections",
         "quality",
         "recalls",
@@ -33655,6 +33816,7 @@
         "email_templates",
         "planning",
         "lots",
+        "trace",
         "inspections",
         "problems",
         "quality",
@@ -33872,6 +34034,7 @@
         "satisfaction",
         "equipment",
         "lots",
+        "trace",
         "recalls",
         "recall_notices",
         "scan",
@@ -34561,6 +34724,7 @@
         "import",
         "schedules",
         "lots",
+        "trace",
         "problems",
         "recalls",
         "recall_notices",
@@ -34916,6 +35080,7 @@
         "create",
         "schedules",
         "lots",
+        "trace",
         "inspections",
         "check_plans",
         "problems",
@@ -35243,6 +35408,7 @@
         "works",
         "search",
         "lots",
+        "trace",
         "inspections",
         "scan",
         "assets",
@@ -35519,7 +35685,8 @@
         "close_recall",
         "check_product",
         "track_product",
-        "inspect_order"
+        "inspect_order",
+        "recall_receipt"
       ],
       "Pages": [
         "home",
@@ -35529,6 +35696,7 @@
         "problems",
         "quality",
         "lots",
+        "trace",
         "recalls",
         "recall_notices",
         "scan",
@@ -36302,6 +36470,7 @@
         "warehouses",
         "levels",
         "lots",
+        "trace",
         "search",
         "inbox",
         "scan",
@@ -40062,16 +40231,50 @@
       "On": "recall_lot",
       "Steps": [
         {
+          "Of": "$rlt_lot_fk",
+          "Each": "recall_lots",
+          "When": "recallable",
+          "Set": {
+            "lot_status": "Recalled"
+          }
+        },
+        {
           "Create": {
             "Create": "recall_notices",
             "Each": "recall_lines",
             "Values": {
-              "rcn_name": "$lot_prd_fk.prd_name",
+              "rcn_name": "$new.recalls.rca_name",
               "rcn_status": "Open",
               "rcn_rca_fk": "$new.recalls",
               "rcn_acc_fk": "$rci_acc_fk",
-              "rcn_lot_fk": "$lot_id",
-              "rcn_prd_fk": "$lot_prd_fk",
+              "rcn_quantity": "$rci_quantity",
+              "rcn_text": "$new.recalls.rca_text"
+            }
+          }
+        }
+      ]
+    },
+    "recall_receipt_letters": {
+      "Resource": "receipts",
+      "On": "recall_receipt",
+      "Steps": [
+        {
+          "Of": "$rlt_lot_fk",
+          "Each": "recall_lots",
+          "When": "recallable",
+          "Set": {
+            "lot_status": "Recalled"
+          }
+        },
+        {
+          "Create": {
+            "Create": "recall_notices",
+            "Each": "recall_lines",
+            "Values": {
+              "rcn_name": "$new.recalls.rca_name",
+              "rcn_status": "Open",
+              "rcn_rca_fk": "$new.recalls",
+              "rcn_acc_fk": "$rci_acc_fk",
               "rcn_quantity": "$rci_quantity",
               "rcn_text": "$new.recalls.rca_text"
             }
@@ -47724,6 +47927,12 @@
       "expect": "available",
       "tool": "act_recall_lot"
     },
+    "recall_receipt": {
+      "question": "Recall a delivery of a supplier",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_recall_receipt"
+    },
     "mark_notice_sent": {
       "question": "Mark a recall letter as sent",
       "role": "quality",
@@ -51791,7 +52000,9 @@
         "rca_date",
         "rca_name",
         "rca_lot_fk",
+        "rca_rcp_fk",
         "rca_status",
+        "rca_stopped",
         "rca_quantity",
         "rca_letters",
         "rca_waiting",
@@ -51810,7 +52021,7 @@
         "rcn_date",
         "rcn_acc_fk",
         "rcn_name",
-        "rcn_lot_fk",
+        "rcn_rca_fk",
         "rcn_quantity",
         "rcn_status",
         "rcn_sent"
@@ -56664,7 +56875,10 @@
       },
       "Via": {
         "Blocked": "block_lot",
-        "Recalled": "recall_lot",
+        "Recalled": [
+          "recall_lot",
+          "recall_receipt"
+        ],
         "Expired": "expire_lot",
         "Available": [
           "release_lot",
@@ -58797,6 +59011,16 @@
       "Link": "cgl_cgd_fk",
       "Position": "cgl_position",
       "Minimum": 1
+    },
+    "recall_lots": {
+      "Parent": "recalls",
+      "Link": "rlt_rca_fk",
+      "Position": "rlt_position"
+    },
+    "recall_goods": {
+      "Parent": "recalls",
+      "Link": "rcg_rca_fk",
+      "Position": "rcg_position"
     }
   },
   "Records": {
@@ -62431,7 +62655,7 @@
           "quality",
           "admin"
         ],
-        "Detail": "rca_lot_fk rca_letters"
+        "Detail": "rca_date rca_letters"
       },
       {
         "Name": "notices_to_send",
@@ -62445,7 +62669,7 @@
           "quality",
           "admin"
         ],
-        "Detail": "rcn_acc_fk rcn_lot_fk"
+        "Detail": "rcn_acc_fk rcn_name"
       },
       {
         "Name": "rejected_goods",
@@ -64505,7 +64729,7 @@
           "number of the goods": "rcn_lot_fk"
         },
         "Subject": "Important: please check {title}",
-        "Body": "Hello {first name},\n\nWe are recalling {product} with the number {number of the goods}. Our records show that you have received it.\n\nPlease stop using it and read the attached letter. It says what to do next. Tell us when you have done it.\n\nWe are sorry for the trouble.\n\n{me}\n{company}",
+        "Body": "Hello {first name},\n\nWe are recalling goods that you received from us. The attached letter names them, with their batch or serial numbers.\n\nPlease stop using them and read what to do next. Tell us when you have done it.\n\nWe are sorry for the trouble.\n\n{me}\n{company}",
         "Then": "mark_notice_sent"
       },
       "works": {
@@ -66586,6 +66810,22 @@
             "Path": "mov_cgd_back_fk",
             "Link": "mov_cgd_fk"
           }
+        ]
+      },
+      "Passes": {
+        "From": "recalled",
+        "Set": {
+          "lot_status": "Blocked"
+        }
+      },
+      "Parties": {
+        "Field": "trc_acc_fk",
+        "Links": [
+          "mov_dlv_fk",
+          "mov_crd_fk",
+          "mov_crd_back_fk",
+          "mov_tsl_fk",
+          "mov_trt_fk"
         ]
       }
     }

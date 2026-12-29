@@ -71,7 +71,7 @@ func openQuality(t *testing.T) *suite {
 		{Login: "check", User: 4, Role: "quality", Secret: "check"},
 		{Login: "sales", User: 1, Role: "sales", Secret: "sales"},
 		{Login: "support", User: 3, Role: "support", Secret: "support"},
-		{Login: "finance", User: 1, Role: "finance", Secret: "finance"},
+		{Login: "finance", User: 3, Role: "finance", Secret: "finance"},
 	}
 	return open(t, o)
 }
@@ -212,8 +212,8 @@ func TestNumbers(t *testing.T) {
 	// A recall blocks the batch and writes to everybody who has units of it.
 	a.do("POST", "/api/actions/recall_lot", `{"id":`+lot+`,"version":1}`, 403)
 	as("check")
-	a.perform("recall_lot", "lots", lot, `,"rca_reason":"The seal can leak","rca_text":"Send it back."`, 200)
-	a.perform("recall_lot", "lots", lot, `,"rca_reason":"The seal can leak","rca_text":"Send it back."`, 409)
+	a.perform("recall_lot", "lots", lot, `,"rca_name":"Temperature sensor","rca_reason":"The seal can leak","rca_text":"Send it back."`, 200)
+	a.perform("recall_lot", "lots", lot, `,"rca_name":"Temperature sensor","rca_reason":"The seal can leak","rca_text":"Send it back."`, 409)
 	recall := a.newest("recalls", "rca_id")
 	as("admin")
 	letters := 0
@@ -236,7 +236,8 @@ func TestNumbers(t *testing.T) {
 	}
 	a.perform("close_recall", "recalls", recall, "", 409)
 	// Emailing a letter marks it as sent.
-	has(t, a.get("/email?about=recall_notices/1"), "TS-2609")
+	has(t, a.get("/email?about=recall_notices/1"), "Temperature sensor", "The attached letter names them")
+	has(t, a.get("/print/recall_notices/1"), "TS-2609")
 	a.email(200, "about", "recall_notices/1", "to", "accounts@harborfoods.example", "subject", "Recall", "body", "Please send them back.", "document", "yes", "then", "mark_notice_sent")
 	if a.one("/api/recall_notices/1")["rcn_sent"] == nil {
 		t.Fatal("the letter is still waiting")

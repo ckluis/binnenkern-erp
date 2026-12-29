@@ -129,9 +129,10 @@
 {{if may "open" "workstations"}}<a href="/workstations">{{template "icon-home"}}Workstations</a>{{end}}
 {{if may "open" "production"}}<a href="/production">{{template "icon-reports"}}Production figures</a>{{end}}
 {{template "own-links" (menuLists "Production")}}
-{{if or (menuLists "Quality") (may "open" "inspections") (may "open" "problems") (may "open" "recalls") (may "open" "quality")}}<h5>Quality</h5>{{end}}
+{{if or (menuLists "Quality") (may "open" "inspections") (may "open" "problems") (may "open" "recalls") (may "open" "quality") (may "open" "trace")}}<h5>Quality</h5>{{end}}
 {{if may "open" "inspections"}}<a href="/inspections?scope=open">{{template "icon-check"}}Inspections<b data-region="to-inspect" title="To inspect">{{with tally "inspections" "open"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "problems"}}<a href="/problems">{{template "icon-support"}}Problems<b data-region="problems-new" title="Nobody has taken">{{with tally "problems" "new"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "trace"}}<a href="/trace">{{template "icon-merge"}}Trace</a>{{end}}
 {{if may "open" "recalls"}}<a href="/recalls">{{template "icon-back"}}Recalls</a>{{end}}
 {{if may "open" "recall_notices"}}<a href="/recall_notices">{{template "icon-mail"}}Recall letters<b data-region="notices" title="To send">{{with tally "recall_notices" "to_send"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "check_plans"}}<a href="/check_plans">{{template "icon-list"}}Checklists</a>{{end}}
