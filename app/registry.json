@@ -494,6 +494,33 @@
         "description": "1 when the customer is above the credit limit.",
         "formula": "ratio(acc_excess, acc_excess)",
         "minimum": 0
+      },
+      {
+        "name": "acc_brings",
+        "label": "Supplies materials",
+        "type": "number",
+        "description": "Products that this customer supplies.",
+        "formula": "sum(prd_supplies)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "acc_kept",
+        "label": "Goods we keep",
+        "type": "number",
+        "description": "Units in stock that this customer owns.",
+        "formula": "sum(prd_kept)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "acc_ask",
+        "label": "Materials to ask for",
+        "type": "number",
+        "description": "Units that this customer still has to bring.",
+        "formula": "sum(prd_ask)",
+        "minimum": 0,
+        "quiet": true
       }
     ]
   },
@@ -3017,6 +3044,74 @@
         "once": true
       },
       {
+        "name": "prd_acc_fk",
+        "label": "Only for",
+        "type": "integer",
+        "description": "Customer this product is made for, or who owns it. Nobody else can order it.",
+        "optional": true,
+        "loose": true,
+        "rests": "prd_onhand"
+      },
+      {
+        "name": "prd_theirs",
+        "label": "Customer supplies it",
+        "type": "boolean",
+        "description": "The customer brings this material and keeps owning it. It is counted here and never has a value in our books.",
+        "default": false,
+        "rests": "prd_onhand"
+      },
+      {
+        "name": "prd_only_stock",
+        "label": "Kept in stock",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - given(prd_acc_fk) * (1 - prd_stocked)",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "Only a product that is kept in stock can be for one customer."
+      },
+      {
+        "name": "prd_theirs_whose",
+        "label": "Has an owner",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "given(prd_acc_fk) - prd_theirs",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "Say which customer supplies this product."
+      },
+      {
+        "name": "prd_theirs_made",
+        "label": "Not made here",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - prd_theirs * prd_made",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "This product has a bill of materials, so the customer does not supply it."
+      },
+      {
+        "name": "prd_only_sale",
+        "label": "Not for everybody",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - given(prd_acc_fk) * max(prd_counter, prd_outside)",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "A product for one customer is not sold at the till or in the portal."
+      },
+      {
+        "name": "prd_theirs_value",
+        "label": "Without a value",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - prd_worth * prd_theirs",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "What a customer owns has no value in our books. Leave the cost at zero.",
+        "finally": true
+      },
+      {
         "name": "prd_made",
         "label": "Made here",
         "type": "boolean",
@@ -3193,6 +3288,73 @@
         "minimum": 0
       },
       {
+        "name": "prd_asked",
+        "label": "Needed for work",
+        "type": "number",
+        "description": "Materials that open work orders still need and did not reserve.",
+        "formula": "sum(wom_unreserved, open)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "prd_ask",
+        "label": "To ask for",
+        "type": "number",
+        "description": "What the customer still has to bring for the work that is planned.",
+        "formula": "max(prd_asked - prd_free - prd_away, 0) * prd_theirs",
+        "minimum": 0
+      },
+      {
+        "name": "prd_brought",
+        "label": "Received from the customer",
+        "type": "number",
+        "description": "Units that the customer brought.",
+        "formula": "sum(cgl_in, posted)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_given_back",
+        "label": "Returned to the customer",
+        "type": "number",
+        "description": "Units that went back to the customer.",
+        "formula": "sum(cgl_out, posted)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_used",
+        "label": "Used in work",
+        "type": "number",
+        "description": "Units that went into work orders.",
+        "formula": "sum(mil_quantity) - sum(mil_returned)",
+        "minimum": 0
+      },
+      {
+        "name": "prd_supplies",
+        "label": "Supplied by a customer",
+        "type": "number",
+        "description": "One when the customer supplies it.",
+        "formula": "prd_theirs * 1",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "prd_kept",
+        "label": "Goods of a customer",
+        "type": "number",
+        "description": "Units in stock that a customer owns.",
+        "formula": "prd_onhand * prd_theirs",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "prd_other",
+        "label": "Other changes",
+        "type": "number",
+        "description": "Counts, scrap and leftovers.",
+        "formula": "(prd_onhand - prd_brought + prd_given_back + prd_used) * prd_theirs",
+        "quiet": true
+      },
+      {
         "name": "prd_needed",
         "label": "Needed for orders",
         "type": "number",
@@ -3253,7 +3415,7 @@
         "type": "number",
         "description": "Units missing to reach the reorder level, after open orders and purchases.",
         "minimum": 0,
-        "formula": "max(prd_reorder + (prd_least - prd_reorder) * prd_made - prd_projected - prd_filling, 0) * prd_stocked"
+        "formula": "max(prd_reorder + (prd_least - prd_reorder) * prd_made - prd_projected - prd_filling, 0) * prd_stocked * (1 - prd_theirs)"
       },
       {
         "name": "prd_low",
@@ -3284,7 +3446,7 @@
         "label": "Expected price",
         "type": "number",
         "description": "Purchase price of one unit, or the average cost without one.",
-        "formula": "prd_cost + prd_average * (1 - ratio(prd_cost, prd_cost))",
+        "formula": "(prd_cost + prd_average * (1 - ratio(prd_cost, prd_cost))) * (1 - prd_theirs)",
         "unit": "USD",
         "minimum": 0
       },
@@ -3508,7 +3670,8 @@
         "name": "spr_prd_fk",
         "label": "Product",
         "type": "integer",
-        "description": "What the price is for."
+        "description": "What the price is for.",
+        "fits": "ours"
       },
       {
         "name": "spr_pun_fk",
@@ -4048,6 +4211,16 @@
         "description": "The quotation this line belongs to."
       },
       {
+        "name": "qul_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer of the quote.",
+        "follows": "qul_quo_fk.quo_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "qul_position",
         "label": "Position",
         "type": "integer",
@@ -4106,7 +4279,12 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for a one-off line.",
-        "optional": true
+        "optional": true,
+        "fits": "ours",
+        "agrees": {
+          "qul_acc_fk": "prd_acc_fk"
+        },
+        "common": true
       },
       {
         "name": "qul_prl_fk",
@@ -4596,7 +4774,7 @@
         "label": "Product",
         "type": "integer",
         "description": "Product this level is for.",
-        "fits": "stocked"
+        "fits": "own_stock"
       },
       {
         "name": "lvl_whs_fk",
@@ -5249,6 +5427,16 @@
         "description": "The sales order this line belongs to."
       },
       {
+        "name": "sol_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer of the order.",
+        "follows": "sol_sor_fk.sor_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "sol_position",
         "label": "Position",
         "type": "integer",
@@ -5307,7 +5495,12 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for a one-off line.",
-        "optional": true
+        "optional": true,
+        "fits": "ours",
+        "agrees": {
+          "sol_acc_fk": "prd_acc_fk"
+        },
+        "common": true
       },
       {
         "name": "sol_prl_fk",
@@ -11239,7 +11432,8 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for anything else you buy.",
-        "optional": true
+        "optional": true,
+        "fits": "ours"
       },
       {
         "name": "pul_sup_fk",
@@ -11759,7 +11953,8 @@
         "label": "Product",
         "type": "integer",
         "description": "Catalog product. Leave it empty for something else.",
-        "optional": true
+        "optional": true,
+        "fits": "ours"
       },
       {
         "name": "rql_name",
@@ -19793,6 +19988,22 @@
         "type": "integer",
         "description": "Return the goods came back with.",
         "optional": true
+      },
+      {
+        "name": "mov_cgd_fk",
+        "label": "Goods of a customer",
+        "type": "integer",
+        "description": "Goods that a customer brought or took back.",
+        "ref": "customer_goods",
+        "optional": true
+      },
+      {
+        "name": "mov_cgd_back_fk",
+        "label": "Goods of a customer corrected",
+        "type": "integer",
+        "description": "Receipt or return of customer goods that was a mistake.",
+        "ref": "customer_goods",
+        "optional": true
       }
     ]
   },
@@ -25823,7 +26034,16 @@
         "label": "Makes",
         "type": "integer",
         "description": "Product that comes out.",
-        "fits": "stocked"
+        "fits": "own_stock"
+      },
+      {
+        "name": "bom_acc_fk",
+        "label": "Only for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "bom_prd_made_fk.prd_acc_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "bom_quantity",
@@ -25918,6 +26138,16 @@
         "description": "Bill of materials this component belongs to."
       },
       {
+        "name": "bml_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "bml_bom_fk.bom_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "bml_position",
         "label": "Position",
         "type": "integer",
@@ -25928,7 +26158,11 @@
         "label": "Component",
         "type": "integer",
         "description": "Product that goes in. It can have a bill of materials of its own.",
-        "fits": "stocked"
+        "fits": "stocked",
+        "agrees": {
+          "bml_acc_fk": "prd_acc_fk"
+        },
+        "common": true
       },
       {
         "name": "bml_name",
@@ -26128,6 +26362,16 @@
         "description": "Bill of materials this leftover belongs to."
       },
       {
+        "name": "bmb_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "bmb_bom_fk.bom_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "bmb_position",
         "label": "Position",
         "type": "integer",
@@ -26138,7 +26382,11 @@
         "label": "Leftover",
         "type": "integer",
         "description": "Product that comes out as well, such as offcuts you can sell.",
-        "fits": "stocked"
+        "fits": "stocked",
+        "agrees": {
+          "bmb_acc_fk": "prd_acc_fk"
+        },
+        "common": true
       },
       {
         "name": "bmb_name",
@@ -26164,6 +26412,26 @@
         "default": 0,
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "bmb_theirs",
+        "label": "Customer owns it",
+        "type": "boolean",
+        "description": "The customer owns this leftover.",
+        "follows": "bmb_prd_fk.prd_theirs",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bmb_theirs_value",
+        "label": "Without a value",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - bmb_price * bmb_theirs",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "This leftover belongs to a customer, so it is worth nothing in our books. Set the worth to zero."
       },
       {
         "name": "bmb_batch",
@@ -26229,6 +26497,15 @@
         "type": "integer",
         "description": "What is made.",
         "fits": "makeable"
+      },
+      {
+        "name": "wor_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "wor_prd_made_fk.prd_acc_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "wor_bom_fk",
@@ -26725,6 +27002,16 @@
         "description": "Work order that needs it."
       },
       {
+        "name": "wom_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "wom_wor_fk.wor_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "wom_position",
         "label": "Position",
         "type": "integer",
@@ -26780,7 +27067,20 @@
         "label": "Material",
         "type": "integer",
         "description": "Product that goes in.",
-        "fits": "stocked"
+        "fits": "stocked",
+        "agrees": {
+          "wom_acc_fk": "prd_acc_fk"
+        },
+        "common": true
+      },
+      {
+        "name": "wom_theirs",
+        "label": "Customer supplies it",
+        "type": "boolean",
+        "description": "The customer owns this material.",
+        "follows": "wom_prd_fk.prd_theirs",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "wom_bin_fk",
@@ -27176,6 +27476,16 @@
         "description": "Work order it comes from."
       },
       {
+        "name": "wol_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "wol_wor_fk.wor_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "wol_position",
         "label": "Position",
         "type": "integer",
@@ -27196,7 +27506,11 @@
         "label": "Leftover",
         "type": "integer",
         "description": "Product that comes out as well.",
-        "fits": "stocked"
+        "fits": "stocked",
+        "agrees": {
+          "wol_acc_fk": "prd_acc_fk"
+        },
+        "common": true
       },
       {
         "name": "wol_name",
@@ -27222,6 +27536,26 @@
         "default": 0,
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "wol_theirs",
+        "label": "Customer owns it",
+        "type": "boolean",
+        "description": "The customer owns this leftover.",
+        "follows": "wol_prd_fk.prd_theirs",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "wol_theirs_value",
+        "label": "Without a value",
+        "type": "number",
+        "description": "Has to stay at zero or more.",
+        "formula": "0 - wol_price * wol_theirs",
+        "minimum": 0,
+        "quiet": true,
+        "refusal": "This leftover belongs to a customer, so it is worth nothing in our books. Set the worth to zero."
       },
       {
         "name": "wol_expected",
@@ -33668,7 +34002,7 @@
         "label": "Product",
         "type": "integer",
         "description": "What was taken from stock.",
-        "fits": "stocked"
+        "fits": "own_stock"
       },
       {
         "name": "jpa_name",
@@ -40148,7 +40482,8 @@
         "label": "Product",
         "type": "integer",
         "description": "The product. Leave it empty for a whole group or everything.",
-        "optional": true
+        "optional": true,
+        "fits": "ours"
       },
       {
         "name": "prc_pun_fk",
@@ -48798,6 +49133,219 @@
         "description": "What people read in its place. Empty brings back the translation that came with the app.",
         "limit": 4000,
         "optional": true
+      }
+    ]
+  },
+  {
+    "route": "customer_goods",
+    "table": "customer_goods_cgd",
+    "fields": [
+      {
+        "name": "cgd_id",
+        "label": "Goods of a customer ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cgd_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cgd_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Whose goods these are.",
+        "limit": 160
+      },
+      {
+        "name": "cgd_status",
+        "label": "Status",
+        "type": "string",
+        "description": "What happened with this.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted"
+      },
+      {
+        "name": "cgd_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Goods came in, or went back.",
+        "enum": [
+          "Received",
+          "Returned"
+        ],
+        "default": "Received"
+      },
+      {
+        "name": "cgd_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who owns the goods."
+      },
+      {
+        "name": "cgd_whs_fk",
+        "label": "Warehouse",
+        "type": "integer",
+        "description": "Where the goods are kept.",
+        "default": 1,
+        "fits": "places"
+      },
+      {
+        "name": "cgd_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day the goods came in or left.",
+        "default": "$today"
+      },
+      {
+        "name": "cgd_reference",
+        "label": "Their reference",
+        "type": "string",
+        "description": "Number on the papers that came with the goods.",
+        "limit": 160,
+        "optional": true
+      },
+      {
+        "name": "cgd_units",
+        "label": "Units",
+        "type": "number",
+        "description": "All units together.",
+        "formula": "sum(cgl_quantity)",
+        "minimum": 0
+      },
+      {
+        "name": "cgd_undone",
+        "label": "Taken back on",
+        "type": "date",
+        "description": "Day this was taken back.",
+        "derived": true,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "customer_goods_lines",
+    "table": "customer_goods_line_cgl",
+    "fields": [
+      {
+        "name": "cgl_id",
+        "label": "Goods line ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cgl_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cgl_cgd_fk",
+        "label": "Goods of a customer",
+        "type": "integer",
+        "description": "Document this line belongs to.",
+        "ref": "customer_goods"
+      },
+      {
+        "name": "cgl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Place in the list."
+      },
+      {
+        "name": "cgl_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Status of the document.",
+        "enum": [
+          "Posted",
+          "Taken back"
+        ],
+        "default": "Posted",
+        "derived": true,
+        "quiet": true,
+        "from": "cgl_cgd_fk.cgd_status"
+      },
+      {
+        "name": "cgl_kind",
+        "label": "What happened",
+        "type": "string",
+        "description": "Goods came in, or went back.",
+        "enum": [
+          "Received",
+          "Returned"
+        ],
+        "default": "Received",
+        "derived": true,
+        "quiet": true,
+        "from": "cgl_cgd_fk.cgd_kind"
+      },
+      {
+        "name": "cgl_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who owns the goods.",
+        "follows": "cgl_cgd_fk.cgd_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "cgl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "What the customer supplies.",
+        "fits": "theirs",
+        "agrees": {
+          "cgl_acc_fk": "prd_acc_fk"
+        }
+      },
+      {
+        "name": "cgl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Name of the product.",
+        "limit": 160,
+        "from": "cgl_prd_fk.prd_name"
+      },
+      {
+        "name": "cgl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "Units that came in or went back.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "cgl_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "cgl_in",
+        "label": "In",
+        "type": "number",
+        "description": "Units that came in.",
+        "formula": "cgl_quantity * is(cgl_kind, Received)",
+        "minimum": 0,
+        "quiet": true
+      },
+      {
+        "name": "cgl_out",
+        "label": "Out",
+        "type": "number",
+        "description": "Units that went back.",
+        "formula": "cgl_quantity * is(cgl_kind, Returned)",
+        "minimum": 0,
+        "quiet": true
       }
     ]
   }

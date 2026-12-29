@@ -109,3 +109,96 @@ func TestSupplierKeepsOurMaterials(t *testing.T) {
 	}
 	a.says("works/"+work, "wor_to_send", 0)
 }
+
+// A customer brings material and keeps owning it. We count it, make something of
+// it for that customer only, and send back the rest. It never has a value here.
+func TestCustomerSuppliesMaterials(t *testing.T) {
+	apart(t)
+	a := easy(t)
+	today := clock().UTC().Format(time.DateOnly)
+	agrees := func() {
+		t.Helper()
+		a.stockAgrees()
+		a.workAgrees()
+		a.numbersAgree()
+		for _, x := range a.rows("products") {
+			if x["prd_theirs"] == true && x["prd_worth"] != 0.0 {
+				t.Fatalf("%v has a value of %v", x["prd_name"], x["prd_worth"])
+			}
+		}
+	}
+	bad := func(route, body, word string) {
+		t.Helper()
+		has(t, a.do("POST", "/api/"+route, body, 422), word)
+	}
+	bad("products", `{"prd_name":"Whose","prd_code":"CUS-0","prd_price":1,"prd_stocked":true,"prd_theirs":true}`, "Say which customer supplies this product")
+	bad("products", `{"prd_name":"Whose","prd_code":"CUS-0","prd_price":1,"prd_acc_fk":1}`, "kept in stock")
+	bad("products", `{"prd_name":"Whose","prd_code":"CUS-0","prd_price":1,"prd_stocked":true,"prd_acc_fk":1,"prd_counter":true}`, "not sold at the till")
+	cloth := a.added("products", `{"prd_name":"Their cloth","prd_code":"CUS-1","prd_price":0,"prd_stocked":true,"prd_acc_fk":1,"prd_theirs":true}`, "prd_id")
+	dye := a.added("products", `{"prd_name":"Their dye","prd_code":"CUS-2","prd_price":0,"prd_stocked":true,"prd_acc_fk":1,"prd_theirs":true,"prd_track":"Batch"}`, "prd_id")
+	shirt := a.added("products", `{"prd_name":"Shirt for one","prd_code":"CUS-3","prd_price":40,"prd_stocked":true,"prd_acc_fk":1}`, "prd_id")
+	common := a.added("products", `{"prd_name":"Shirt for all","prd_code":"CUS-4","prd_price":40,"prd_stocked":true}`, "prd_id")
+
+	// It is only a part of what is made for that customer, and nobody buys or sells it.
+	part := func(product int) string {
+		return fmt.Sprintf(`{"bom_prd_made_fk":%d,"bom_lines":[{"bml_prd_fk":%d,"bml_quantity":2},{"bml_prd_fk":%d,"bml_quantity":1},{"bml_prd_fk":6,"bml_quantity":1}]}`, product, cloth, dye)
+	}
+	bad("boms", part(common), "Their cloth is only for")
+	bad("boms", part(cloth), "")
+	bom := a.added("boms", part(shirt), "bom_id")
+	a.perform("activate_bom", "boms", fmt.Sprint(bom), "", 200)
+	order := func(customer, product int) string {
+		return fmt.Sprintf(`{"sor_name":"Shirts","sor_acc_fk":%d,"order_lines":[{"sol_prd_fk":%d,"sol_quantity":5}]}`, customer, product)
+	}
+	bad("orders", order(1, cloth), "")
+	bad("orders", order(2, shirt), "Shirt for one is only for")
+	sale := fmt.Sprint(a.added("orders", order(1, shirt), "sor_id"))
+	a.do("PATCH", "/api/orders/"+sale, fmt.Sprintf(`{"sor_version":%v,"sor_acc_fk":2}`, a.one("/api/orders/" + sale)["sor_version"]), 422)
+	bad("purchases", fmt.Sprintf(`{"pur_name":"Cloth","pur_sup_fk":1,"purchase_lines":[{"pul_prd_fk":%d,"pul_quantity":5,"pul_price":1}]}`, cloth), "")
+
+	a.perform("count_stock", "products", "6", `,"cnt_whs_fk":1,"cnt_quantity":50,"cnt_price":7,"cnt_date":"`+today+`","cnt_reason":"Count"`, 200)
+	a.perform("make_product", "products", fmt.Sprint(shirt), `,"wor_quantity":5,"wor_start":"`+today+`","wor_due":"2027-02-01"`, 200)
+	work := a.newest("works", "wor_id")
+	a.perform("release_work", "works", work, "", 200)
+	a.says(fmt.Sprint("products/", cloth), "prd_ask", 10, "prd_worth", 0)
+	has(t, a.get("/api/supply/materials"), `"ask"`)
+
+	// They bring more than is needed.
+	worth := a.stockAgrees()
+	a.perform("receive_goods", "accounts", "2", `,"cgd_date":"`+today+`"`, 409)
+	a.perform("receive_goods", "accounts", "1", fmt.Sprintf(`,"cgd_date":"%s","cgd_reference":"DN-7","customer_goods_lines":[{"cgl_prd_fk":%d,"cgl_quantity":15},{"cgl_prd_fk":%d,"cgl_quantity":6,"cgl_numbers":"DYE-1"}]`, today, cloth, dye), 200)
+	agrees()
+	came := a.newest("customer_goods", "cgd_id")
+	a.says("customer_goods/"+came, "cgd_kind", "Received", "cgd_units", 21, "cgd_status", "Posted")
+	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 15, "prd_ask", 0, "prd_worth", 0, "prd_brought", 15)
+	if a.stockAgrees() != worth {
+		t.Fatal("their goods changed the value of our stock")
+	}
+	// Their goods stay theirs while they are here.
+	x := a.one(fmt.Sprint("/api/products/", cloth))
+	has(t, a.do("PATCH", fmt.Sprint("/api/products/", cloth), fmt.Sprintf(`{"prd_version":%v,"prd_theirs":false}`, x["prd_version"]), 422), "can change once this is zero")
+	has(t, a.perform("count_stock", "products", fmt.Sprint(cloth), `,"cnt_whs_fk":1,"cnt_quantity":16,"cnt_price":7,"cnt_date":"`+today+`","cnt_reason":"Count"`, 422), "no value in our books")
+
+	// Only our own material and work are in the cost of what is made.
+	own := a.one("/api/products/6")["prd_average"].(float64)
+	a.perform("issue_materials", "works", work, fmt.Sprintf(`,"mis_date":"%s"`, today), 200)
+	agrees()
+	a.perform("finish_work", "works", work, `,"out_date":"`+today+`","out_good":5,"out_rejected":0`, 200)
+	agrees()
+	if got := a.one(fmt.Sprint("/api/products/", shirt))["prd_worth"].(float64); !near(got, 5*own) {
+		t.Fatal(got, 5*own)
+	}
+	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 5, "prd_used", 10, "prd_other", 0)
+
+	// The rest goes back.
+	a.perform("return_goods", "accounts", "1", `,"cgd_date":"`+today+`"`, 200)
+	agrees()
+	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 0, "prd_given_back", 5, "prd_other", 0)
+	back := a.newest("customer_goods", "cgd_id")
+	a.perform("undo_goods", "customer_goods", back, "", 200)
+	agrees()
+	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 5, "prd_given_back", 0, "prd_other", 0)
+	// What was used already cannot be taken back.
+	a.perform("undo_goods", "customer_goods", came, "", 422)
+	agrees()
+}

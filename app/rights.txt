@@ -1566,6 +1566,7 @@ role finance opens coupons
 role finance opens courses
 role finance opens create
 role finance opens credits
+role finance opens customer_goods
 role finance opens customer_groups
 role finance opens cycles
 role finance opens dashboards
@@ -2062,6 +2063,8 @@ role finance reads courses
 role finance reads training_sessions
 role finance reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role finance reads certificates near by crt_emp_fk to team
+role finance reads customer_goods
+role finance reads customer_goods_lines with customer_goods
 role finance runs accept_swap
 role finance runs accept_swap only as a member
 role finance runs accept_training
@@ -2345,6 +2348,7 @@ role fulfillment opens conversations
 role fulfillment opens courses
 role fulfillment opens create
 role fulfillment opens credits
+role fulfillment opens customer_goods
 role fulfillment opens cycles
 role fulfillment opens dashboards
 role fulfillment opens dealings
@@ -2729,6 +2733,8 @@ role fulfillment reads courses
 role fulfillment reads training_sessions
 role fulfillment reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role fulfillment reads certificates near by crt_emp_fk to team
+role fulfillment reads customer_goods
+role fulfillment reads customer_goods_lines with customer_goods
 role fulfillment runs accept_swap
 role fulfillment runs accept_swap only as a member
 role fulfillment runs accept_training
@@ -2833,6 +2839,7 @@ role fulfillment runs plan_interview
 role fulfillment runs publish_shift
 role fulfillment runs publish_shift only as its wsh_usr_lead_fk
 role fulfillment runs reach_goal
+role fulfillment runs receive_goods
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
 role fulfillment runs receive_transfer
@@ -2857,6 +2864,7 @@ role fulfillment runs report_job
 role fulfillment runs reserve_order
 role fulfillment runs return_asset
 role fulfillment runs return_claim
+role fulfillment runs return_goods
 role fulfillment runs return_hours
 role fulfillment runs return_receipt
 role fulfillment runs return_transfer
@@ -2879,6 +2887,7 @@ role fulfillment runs take_swap
 role fulfillment runs take_swap only as a member
 role fulfillment runs track_package
 role fulfillment runs track_product
+role fulfillment runs undo_goods
 role fulfillment runs undo_return
 role fulfillment runs unpack_package
 role fulfillment runs unreserve_order
@@ -4292,6 +4301,7 @@ role production opens clockings
 role production opens conversations
 role production opens courses
 role production opens create
+role production opens customer_goods
 role production opens cycles
 role production opens dashboards
 role production opens documents
@@ -4696,6 +4706,8 @@ role production reads courses
 role production reads training_sessions
 role production reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role production reads certificates near by crt_emp_fk to team
+role production reads customer_goods
+role production reads customer_goods_lines with customer_goods
 role production runs accept_inspection
 role production runs accept_swap
 role production runs accept_swap only as a member
@@ -4798,6 +4810,7 @@ role production runs plan_interview
 role production runs publish_shift
 role production runs publish_shift only as its wsh_usr_lead_fk
 role production runs reach_goal
+role production runs receive_goods
 role production runs receive_work
 role production runs recount_asset
 role production runs redo_result
@@ -4821,6 +4834,7 @@ role production runs report_job
 role production runs reserve_work
 role production runs retire_bom
 role production runs return_claim
+role production runs return_goods
 role production runs return_hours
 role production runs return_materials
 role production runs revise_bom
@@ -4844,6 +4858,7 @@ role production runs take_shift only as a member
 role production runs take_swap
 role production runs take_swap only as a member
 role production runs track_product
+role production runs undo_goods
 role production runs undo_output
 role production runs undo_scrap
 role production runs unrelease_work
@@ -5314,6 +5329,7 @@ role quality opens clockings
 role quality opens conversations
 role quality opens courses
 role quality opens create
+role quality opens customer_goods
 role quality opens cycles
 role quality opens dashboards
 role quality opens documents
@@ -5753,6 +5769,8 @@ role quality reads courses
 role quality reads training_sessions
 role quality reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role quality reads certificates near by crt_emp_fk to team
+role quality reads customer_goods
+role quality reads customer_goods_lines with customer_goods
 role quality runs accept_inspection
 role quality runs accept_swap
 role quality runs accept_swap only as a member
@@ -6259,6 +6277,7 @@ role sales opens conversations
 role sales opens coupons
 role sales opens courses
 role sales opens create
+role sales opens customer_goods
 role sales opens customer_groups
 role sales opens cycles
 role sales opens dashboards
@@ -6646,6 +6665,8 @@ role sales reads courses
 role sales reads training_sessions
 role sales reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role sales reads certificates near by crt_emp_fk to team
+role sales reads customer_goods
+role sales reads customer_goods_lines with customer_goods
 role sales runs accept_quote
 role sales runs accept_swap
 role sales runs accept_swap only as a member
@@ -6829,6 +6850,7 @@ role store_manager opens conversations
 role store_manager opens coupons
 role store_manager opens courses
 role store_manager opens create
+role store_manager opens customer_goods
 role store_manager opens cycles
 role store_manager opens dashboards
 role store_manager opens documents
@@ -7138,6 +7160,8 @@ role store_manager reads courses
 role store_manager reads training_sessions
 role store_manager reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role store_manager reads certificates near by crt_emp_fk to team
+role store_manager reads customer_goods
+role store_manager reads customer_goods_lines with customer_goods
 role store_manager runs accept_swap
 role store_manager runs accept_swap only as a member
 role store_manager runs accept_training
@@ -7942,6 +7966,8 @@ role support reads courses
 role support reads training_sessions
 role support reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk to team
 role support reads certificates near by crt_emp_fk to team
+role support reads customer_goods
+role support reads customer_goods_lines with customer_goods
 role support runs accept_swap
 role support runs accept_swap only as a member
 role support runs accept_training
@@ -9021,6 +9047,10 @@ action reach_goal needs gol_status eq Open
 action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
 action recall_lot needs lot_open eq false
+action receive_goods needs acc_brings not 0
+action receive_goods can go without cgd_whs_fk
+action receive_goods can go without cgd_reference
+action receive_goods chooses cgd_whs_fk from {"Scope":"places","First":true}
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0
 action receive_purchase needs pur_status eq Approved
@@ -9161,6 +9191,10 @@ action return_asset needs ast_sendable eq 1
 action return_asset needs ast_bill not Void
 action return_claim needs exc_status eq Handed in Approved
 action return_claim needs the manager {"Person":"exc_emp_fk","Also":["people","finance"]}
+action return_goods needs acc_kept not 0
+action return_goods can go without cgd_whs_fk
+action return_goods can go without cgd_reference
+action return_goods chooses cgd_whs_fk from {"Scope":"places","First":true}
 action return_hours needs tms_status eq Handed in Approved
 action return_hours needs tms_invoiced eq 0
 action return_hours needs tms_slips eq 0
@@ -9356,6 +9390,7 @@ action undo_credit_use needs cru_status eq Posted
 action undo_credit_use needs cru_given eq 0
 action undo_discount needs dsc_status eq Posted
 action undo_discount needs dsc_cut eq 0
+action undo_goods needs cgd_status eq Posted
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
 action undo_output needs out_billed eq 0
@@ -9611,6 +9646,11 @@ state bom_status freezes bom_bom_before_fk
 state bom_status reaches Active through "activate_bom"
 state bom_status reaches Retired through ["retire_bom","activate_bom"]
 state bom_status changes only through actions
+state cgd_status goes from  to Posted
+state cgd_status goes from Posted to Taken back
+state cgd_status reaches Taken back through "undo_goods"
+state cgd_status changes only through actions
+state cgd_status starts only through a workflow
 state clk_status goes from  to Running
 state clk_status goes from  to Done
 state clk_status goes from Done to Removed

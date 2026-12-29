@@ -887,6 +887,12 @@
     },
     "asset_count_items": {
       "": "aci_name"
+    },
+    "customer_goods": {
+      "": "-cgd_date,-cgd_id",
+      "received": "-cgd_date,-cgd_id",
+      "returned": "-cgd_date,-cgd_id",
+      "posted": "-cgd_date,-cgd_id"
     }
   },
   "FeedbackWorkflows": {
@@ -1373,6 +1379,33 @@
         {
           "Field": "acc_tty_fk",
           "Op": "missing"
+        }
+      ],
+      "brings": [
+        {
+          "Field": "acc_brings",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "keeps": [
+        {
+          "Field": "acc_kept",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_ask": [
+        {
+          "Field": "acc_ask",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -3511,6 +3544,49 @@
           "Op": "eq",
           "Values": [
             "true"
+          ]
+        }
+      ],
+      "ours": [
+        {
+          "Field": "prd_theirs",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "own_stock": [
+        {
+          "Field": "prd_stocked",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "prd_theirs",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
+      ],
+      "theirs": [
+        {
+          "Field": "prd_theirs",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "to_ask": [
+        {
+          "Field": "prd_ask",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -14352,6 +14428,60 @@
         {
           "Field": "mis_out_fk",
           "Op": "missing"
+        }
+      ]
+    },
+    "customer_goods": {
+      "received": [
+        {
+          "Field": "cgd_kind",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "cgd_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "returned": [
+        {
+          "Field": "cgd_kind",
+          "Op": "eq",
+          "Values": [
+            "Returned"
+          ]
+        },
+        {
+          "Field": "cgd_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ],
+      "posted": [
+        {
+          "Field": "cgd_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
+        }
+      ]
+    },
+    "customer_goods_lines": {
+      "posted": [
+        {
+          "Field": "cgl_status",
+          "Op": "eq",
+          "Values": [
+            "Posted"
+          ]
         }
       ]
     }
@@ -32053,6 +32183,136 @@
           }
         ]
       }
+    },
+    "receive_goods": {
+      "Label": "Receive their materials",
+      "Description": "Take in materials that this customer supplies. They stay the property of the customer and get no value in our books.",
+      "Scope": "brings",
+      "Resource": "accounts",
+      "Inputs": [
+        "cgd_date",
+        "cgd_whs_fk",
+        "cgd_reference"
+      ],
+      "Optional": [
+        "cgd_whs_fk",
+        "cgd_reference"
+      ],
+      "Suggest": {
+        "cgd_date": "$today"
+      },
+      "Choices": {
+        "cgd_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "customer_goods",
+        "Filled": true,
+        "Nothing": "Enter how much came in.",
+        "Values": {
+          "cgd_name": "$acc_name",
+          "cgd_status": "Posted",
+          "cgd_kind": "Received",
+          "cgd_acc_fk": "$acc_id"
+        },
+        "Lines": [
+          {
+            "Into": "customer_goods_lines",
+            "Each": "products",
+            "Link": "prd_acc_fk",
+            "Scope": "theirs",
+            "Sort": "prd_name",
+            "Inputs": [
+              "cgl_quantity",
+              "cgl_numbers"
+            ],
+            "Nonzero": "cgl_quantity",
+            "Values": {
+              "cgl_prd_fk": "$prd_id",
+              "cgl_name": "$prd_name",
+              "cgl_numbers": null,
+              "cgl_quantity": "$prd_ask"
+            }
+          }
+        ]
+      }
+    },
+    "return_goods": {
+      "Label": "Return their materials",
+      "Description": "Send materials back to the customer who owns them.",
+      "Scope": "keeps",
+      "Resource": "accounts",
+      "Inputs": [
+        "cgd_date",
+        "cgd_whs_fk",
+        "cgd_reference"
+      ],
+      "Optional": [
+        "cgd_whs_fk",
+        "cgd_reference"
+      ],
+      "Suggest": {
+        "cgd_date": "$today"
+      },
+      "Choices": {
+        "cgd_whs_fk": {
+          "Scope": "places",
+          "First": true
+        }
+      },
+      "Creates": {
+        "Create": "customer_goods",
+        "Filled": true,
+        "Nothing": "Enter how much goes back.",
+        "Values": {
+          "cgd_name": "$acc_name",
+          "cgd_status": "Posted",
+          "cgd_kind": "Returned",
+          "cgd_acc_fk": "$acc_id"
+        },
+        "Lines": [
+          {
+            "Into": "customer_goods_lines",
+            "Each": "products",
+            "Link": "prd_acc_fk",
+            "Scope": "theirs",
+            "Sort": "prd_name",
+            "Inputs": [
+              "cgl_quantity",
+              "cgl_numbers"
+            ],
+            "Nonzero": "cgl_quantity",
+            "Values": {
+              "cgl_prd_fk": "$prd_id",
+              "cgl_name": "$prd_name",
+              "cgl_numbers": null,
+              "cgl_quantity": "$bin_free"
+            },
+            "Upto": [
+              "$bin_free"
+            ],
+            "Beside": {
+              "bins": {
+                "bin_prd_fk": "$prd_id",
+                "bin_whs_fk": "$cgd_whs_fk"
+              }
+            }
+          }
+        ]
+      }
+    },
+    "undo_goods": {
+      "Label": "Take back",
+      "Description": "This was a mistake. The stock changes back today, and the document stays with its number.",
+      "Refusal": "This was taken back already.",
+      "Resource": "customer_goods",
+      "Scope": "posted",
+      "Set": {
+        "cgd_status": "Taken back",
+        "cgd_undone": "$latest(cgd_date)"
+      }
     }
   },
   "Policies": {
@@ -32399,7 +32659,8 @@
         "asset_plans",
         "asset_jobs",
         "asset_job_parts",
-        "dealings"
+        "dealings",
+        "customer_goods"
       ],
       "Actions": [
         "book_order",
@@ -32454,7 +32715,10 @@
         "receive_sent",
         "take_dealing",
         "decline_dealing",
-        "send_materials"
+        "send_materials",
+        "receive_goods",
+        "return_goods",
+        "undo_goods"
       ],
       "Reports": [
         "stock",
@@ -32503,7 +32767,8 @@
         "dealings",
         "accounts",
         "reports",
-        "dashboards"
+        "dashboards",
+        "customer_goods"
       ],
       "Create": [
         "orders",
@@ -32798,7 +33063,8 @@
         "online_moves",
         "payment_returns",
         "online_refunds",
-        "saved_cards"
+        "saved_cards",
+        "customer_goods"
       ],
       "Actions": [
         "collect_invoice",
@@ -33063,7 +33329,8 @@
         "subscriptions",
         "sales_targets",
         "online_payments",
-        "online_moves"
+        "online_moves",
+        "customer_goods"
       ],
       "Create": [
         "postings",
@@ -33424,7 +33691,8 @@
         "plans",
         "loyalty_programs",
         "loyalty_cards",
-        "loyalty_moves"
+        "loyalty_moves",
+        "customer_goods"
       ],
       "Actions": [
         "send_quote",
@@ -33534,7 +33802,8 @@
         "subscription_usage",
         "recurring_charges",
         "recurring_steps",
-        "subscriptions"
+        "subscriptions",
+        "customer_goods"
       ],
       "Create": [
         "quotes",
@@ -34029,7 +34298,8 @@
         "milestones",
         "articles",
         "article_votes",
-        "article_uses"
+        "article_uses",
+        "customer_goods"
       ],
       "Owner": {
         "tasks": "tsk_usr_owner_fk"
@@ -34307,7 +34577,8 @@
         "asset_count_items",
         "asset_plans",
         "asset_jobs",
-        "asset_job_parts"
+        "asset_job_parts",
+        "customer_goods"
       ],
       "Hidden": {
         "products": [
@@ -34525,7 +34796,10 @@
         "cancel_job",
         "use_part",
         "open_plan_job",
-        "send_materials"
+        "send_materials",
+        "receive_goods",
+        "return_goods",
+        "undo_goods"
       ],
       "Pages": [
         "home",
@@ -34564,7 +34838,8 @@
         "email",
         "accounts",
         "reports",
-        "dashboards"
+        "dashboards",
+        "customer_goods"
       ],
       "Reports": [
         "stock",
@@ -34923,7 +35198,8 @@
         "calendars",
         "articles",
         "article_votes",
-        "article_uses"
+        "article_uses",
+        "customer_goods"
       ],
       "Hidden": {
         "products": [
@@ -35178,7 +35454,8 @@
         "schedules",
         "accounts",
         "reports",
-        "dashboards"
+        "dashboards",
+        "customer_goods"
       ],
       "Create": [
         "check_plans",
@@ -35834,7 +36111,8 @@
         "gift_moves",
         "loyalty_programs",
         "loyalty_cards",
-        "loyalty_moves"
+        "loyalty_moves",
+        "customer_goods"
       ],
       "Hidden": {
         "products": [
@@ -35943,7 +36221,8 @@
         "prices",
         "import",
         "reports",
-        "dashboards"
+        "dashboards",
+        "customer_goods"
       ],
       "Create": [
         "sales",
@@ -46262,6 +46541,92 @@
           }
         }
       ]
+    },
+    "receive_goods_documents": {
+      "Resource": "accounts",
+      "On": "receive_goods",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "customer_goods_lines",
+            "If": "$cgl_in",
+            "Values": {
+              "mov_name": "$acc_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$cgl_prd_fk",
+              "mov_date": "$new.customer_goods.cgd_date",
+              "mov_in": "$cgl_quantity",
+              "mov_cgd_fk": "$new.customer_goods",
+              "mov_whs_fk": "$new.customer_goods.cgd_whs_fk",
+              "mov_numbers": "$cgl_numbers"
+            }
+          }
+        }
+      ]
+    },
+    "return_goods_documents": {
+      "Resource": "accounts",
+      "On": "return_goods",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "customer_goods_lines",
+            "If": "$cgl_out",
+            "Values": {
+              "mov_name": "$acc_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$cgl_prd_fk",
+              "mov_date": "$new.customer_goods.cgd_date",
+              "mov_out": "$cgl_quantity",
+              "mov_cgd_fk": "$new.customer_goods",
+              "mov_whs_fk": "$new.customer_goods.cgd_whs_fk",
+              "mov_numbers": "$cgl_numbers"
+            }
+          }
+        }
+      ]
+    },
+    "undo_goods_documents": {
+      "Resource": "customer_goods",
+      "On": "undo_goods",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "customer_goods_lines",
+            "If": "$cgl_in",
+            "Values": {
+              "mov_name": "$cgd_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$cgl_prd_fk",
+              "mov_date": "$latest(cgd_date)",
+              "mov_out": "$cgl_quantity",
+              "mov_cgd_back_fk": "$cgd_id",
+              "mov_whs_fk": "$cgd_whs_fk",
+              "mov_numbers": "$cgl_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "customer_goods_lines",
+            "If": "$cgl_out",
+            "Values": {
+              "mov_name": "$cgd_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$cgl_prd_fk",
+              "mov_date": "$latest(cgd_date)",
+              "mov_in": "$cgl_quantity",
+              "mov_cgd_back_fk": "$cgd_id",
+              "mov_whs_fk": "$cgd_whs_fk",
+              "mov_numbers": "$cgl_numbers"
+            }
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -49293,7 +49658,9 @@
         "skip_reminder",
         "set_limit",
         "place_account",
-        "join_loyalty"
+        "join_loyalty",
+        "receive_goods",
+        "return_goods"
       ],
       "Quick": [
         "acc_name",
@@ -49609,7 +49976,8 @@
         "low",
         "tracked",
         "held",
-        "orderable"
+        "orderable",
+        "theirs"
       ],
       "List": [
         "prd_name",
@@ -49678,7 +50046,9 @@
         "prd_cpl_delivery_fk",
         "prd_sup_work_fk",
         "prd_fee",
-        "prd_bom_usual_fk"
+        "prd_bom_usual_fk",
+        "prd_acc_fk",
+        "prd_theirs"
       ],
       "Later": [
         "prd_asc_fk"
@@ -55023,6 +55393,34 @@
         "sca_status",
         "sca_at"
       ]
+    },
+    "customer_goods": {
+      "Title": "cgd_name",
+      "State": "cgd_status",
+      "Views": [
+        "received",
+        "returned"
+      ],
+      "Columns": [
+        "cgd_name",
+        "cgd_acc_fk",
+        "cgd_kind",
+        "cgd_date",
+        "cgd_whs_fk",
+        "cgd_reference"
+      ],
+      "List": [
+        "cgd_date",
+        "cgd_acc_fk",
+        "cgd_kind",
+        "cgd_whs_fk",
+        "cgd_units",
+        "cgd_reference"
+      ],
+      "Party": "cgd_acc_fk",
+      "Actions": [
+        "undo_goods"
+      ]
     }
   },
   "Quality": {
@@ -57825,6 +58223,22 @@
       },
       "WorkflowOnly": true,
       "ActionOnly": true
+    },
+    "cgd_status": {
+      "Resource": "customer_goods",
+      "Allowed": {
+        "": [
+          "Posted"
+        ],
+        "Posted": [
+          "Taken back"
+        ]
+      },
+      "WorkflowOnly": true,
+      "ActionOnly": true,
+      "Via": {
+        "Taken back": "undo_goods"
+      }
     }
   },
   "Lines": {
@@ -58248,6 +58662,12 @@
       "Link": "psy_pst_fk",
       "Position": "psy_position",
       "Maximum": 200
+    },
+    "customer_goods_lines": {
+      "Parent": "customer_goods",
+      "Link": "cgl_cgd_fk",
+      "Position": "cgl_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -65838,7 +66258,8 @@
           "Quantity": "wor_remaining",
           "Date": "wor_due"
         }
-      ]
+      ],
+      "Given": "prd_theirs"
     }
   },
   "Capacity": {
@@ -65928,7 +66349,8 @@
         "mov_rcp_fk",
         "mov_wor_fk",
         "mov_cnt_fk",
-        "mov_tka_fk"
+        "mov_tka_fk",
+        "mov_cgd_fk"
       ],
       "Counts": [
         "mov_cnt_fk"
@@ -65941,7 +66363,8 @@
         "mov_out_fk",
         "mov_ind_back_fk",
         "mov_crd_back_fk",
-        "mov_ret_back_fk"
+        "mov_ret_back_fk",
+        "mov_cgd_back_fk"
       ],
       "Through": [
         "mov_wor_fk",
@@ -66017,6 +66440,12 @@
           {
             "Path": "mov_out_fk.out_wor_fk",
             "Link": "mov_wor_fk"
+          }
+        ],
+        "mov_cgd_back_fk": [
+          {
+            "Path": "mov_cgd_back_fk",
+            "Link": "mov_cgd_fk"
           }
         ]
       }
