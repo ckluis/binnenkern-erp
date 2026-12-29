@@ -278,6 +278,15 @@ export const steps=(site,headers,colleague)=>{
    const text=page.locator('main [contenteditable=true]').last();await text.click();const said='Written '+word();await page.keyboard.type(said);await page.waitForTimeout(1500)
    await page.reload();await page.locator('main').getByText(said).first().waitFor()
   },
+  async 'suggest other words in a document'(page){
+   await page.goto(site+'/app/documents');const form=page.locator('form[action="/actions/documents"]').first();await open(page,form)
+   saved(await send(page,form));await page.waitForURL(/documents\/\d+/)
+   const text=page.locator('main [contenteditable=true]').last(),said='Written '+word(),better='Better '+word();await text.click();await page.keyboard.type(said);await page.waitForTimeout(1500)
+   await page.locator('.bk-block .bk-body').first().dblclick({position:{x:12,y:10}});await page.locator('.bk-text-bar button').last().click()
+   await page.locator('.bk-remark .bk-other').click();await page.locator('.bk-remark [name=proposal]').fill(better);await page.locator('.bk-remark footer button').last().click()
+   await page.locator('.suggestion button[value=take]').click();await text.getByText(better).waitFor()
+   await page.reload();await page.locator('main [contenteditable=true]').getByText(better).waitFor()
+  },
   async 'sell with a coupon'(page){
    const offer=await make(page,'promotions',{prm_percent:10,prm_coded:true}),code=word()
    const {prm_name}=await read(offer),coupon=await make(page,'coupons',{cpn_code:code,cpn_prm_fk:prm_name})
