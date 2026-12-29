@@ -4,7 +4,7 @@ import {field,fill,open,put,send} from './filling.mjs'
 import {day,monday,word} from './values.mjs'
 
 export const steps=(site,headers,colleague)=>{
- const one='Mounting bracket',customer='Northwind'
+ const one='Mounting bracket',customer='Northwind',code=()=>word().toUpperCase()
  const read=async path=>(await fetch(site+path.replace('/app/','/api/'),{headers:{...headers,Accept:'application/json'}})).json()
  // What a record says in the end. The answer of the server can still be on its way.
  async function says(path,want){
@@ -126,6 +126,29 @@ export const steps=(site,headers,colleague)=>{
    const parts=await page.locator('form[action$="/api/actions/log_work"] [name=wtm_wop_fk] option:not([value=""])').allTextContents()
    for(const part of parts)await press(page,work,'log_work',{wtm_wop_fk:part,wtm_hours:1,wtm_good:1})
    await press(page,work,'finish_work',{out_good:1});await says(work,{wor_status:'Finished'})
+  },
+  async 'let a supplier work with our material'(page){
+   const sheet='Sheet '+word(),coated='Coated '+word(),who='Coater '+word()
+   const supplier=await make(page,'suppliers',{sup_name:who})
+   await make(page,'warehouses',{whs_name:'At '+who,whs_sup_fk:who})
+   const product=await make(page,'products',{prd_name:sheet,prd_code:code(),prd_stocked:true})
+   await press(page,product,'count_stock',{cnt_quantity:10,cnt_price:4})
+   const made=await make(page,'products',{prd_name:coated,prd_code:code(),prd_stocked:true})
+   const bom=await make(page,'boms',{bom_prd_made_fk:coated,'bom_lines[0][bml_prd_fk]':sheet,'bom_lines[0][bml_quantity]':1,'bom_operations[0][bmo_wks_fk]':'Packing'})
+   await press(page,bom,'activate_bom')
+   await press(page,made,'outsource_product',{prd_sup_work_fk:who,prd_fee:3})
+   await press(page,made,'make_product',{wor_quantity:4});const work=await next(page,made,'works')
+   if((await read(work)).wor_status==='Planned')await press(page,work,'release_work')
+   await press(page,work,'send_materials');await says(work,{wor_to_send:0});await says(product,{prd_onhand:10,prd_free:6})
+   await press(page,work,'receive_work',{mis_good:3});await says(work,{wor_finished:3,wor_wip:0});await says(product,{prd_onhand:7})
+   await says(supplier,{sup_name:who})
+  },
+  async 'use the material of a customer'(page){
+   const who='Owner '+word(),customer=await make(page,'accounts',{acc_name:who})
+   const theirs=await make(page,'products',{prd_name:'Theirs '+word(),prd_code:code(),prd_stocked:true,prd_acc_fk:who,prd_theirs:true,prd_cost:0})
+   await press(page,customer,'receive_supplied',{'customer_goods_lines[0][cgl_quantity]':5});await says(theirs,{prd_onhand:5,prd_brought:5,prd_worth:0})
+   await press(page,customer,'return_supplied',{'customer_goods_lines[0][cgl_quantity]':2});await says(theirs,{prd_onhand:3,prd_given_back:2,prd_worth:0})
+   await page.goto(site+'/app/subcontracting');await page.getByText(who).first().waitFor()
   },
   async 'move stock'(page){
    const move=await make(page,'transfers',{trf_whs_from_fk:'Main warehouse',trf_whs_to_fk:'Reno depot','transfer_lines[0][tfl_prd_fk]':one,'transfer_lines[0][tfl_quantity]':1})
@@ -298,7 +321,7 @@ export const steps=(site,headers,colleague)=>{
      const wide=await phone.evaluate(()=>[document.documentElement,...document.querySelectorAll('.scroll,.sheet')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.className||'page'))
      if(wide.length)throw new Error(`${path} scrolls sideways: ${wide}`)
     }
-    const made=(await make(page,'products',{prd_name:'Card '+word(),prd_code:word().toUpperCase(),prd_price:12})),id=made.split('/').at(-1),{prd_name}=await read(made)
+    const made=(await make(page,'products',{prd_name:'Card '+word(),prd_code:code().toUpperCase(),prd_price:12})),id=made.split('/').at(-1),{prd_name}=await read(made)
     await phone.goto(site+'/app/products?q='+encodeURIComponent(prd_name))
     const card=phone.locator(`tr[data-key="${id}"]`),price=card.locator('td').filter({hasText:'12.00'})
     await card.locator('[data-card-edit]').tap();await price.locator('[data-edit-field]').tap()
