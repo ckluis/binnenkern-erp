@@ -293,8 +293,8 @@ export const steps=(site,headers,colleague)=>{
    const out=await page.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true,extraHTTPHeaders:headers}),phone=await out.newPage();phone.setDefaultTimeout(10000)
    try{
     // No list is wider than the screen, and the value that counts stands in sight.
-    for(const path of ['orders','invoices','contacts','products','stock','tasks','bills','purchases','accounts','opportunities','ledger','asset_register','service','outcomes']){
-     await phone.goto(site+'/app/'+path);await phone.locator('main table').first().waitFor()
+    for(const path of ['orders','invoices','contacts','products','stock','tasks','bills','purchases','accounts','opportunities','ledger','asset_register','service','outcomes','aging','away','sales_figures','dashboards','balance','cash_flow']){
+     await phone.goto(site+'/app/'+path);await phone.locator('main h1').first().waitFor()
      const wide=await phone.evaluate(()=>[document.documentElement,...document.querySelectorAll('.scroll,.sheet')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.className||'page'))
      if(wide.length)throw new Error(`${path} scrolls sideways: ${wide}`)
     }
