@@ -165,8 +165,8 @@ func TestCustomerSuppliesMaterials(t *testing.T) {
 
 	// They bring more than is needed.
 	worth := a.stockAgrees()
-	a.perform("receive_goods", "accounts", "2", `,"cgd_date":"`+today+`"`, 409)
-	a.perform("receive_goods", "accounts", "1", fmt.Sprintf(`,"cgd_date":"%s","cgd_reference":"DN-7","customer_goods_lines":[{"cgl_prd_fk":%d,"cgl_quantity":15},{"cgl_prd_fk":%d,"cgl_quantity":6,"cgl_numbers":"DYE-1"}]`, today, cloth, dye), 200)
+	a.perform("receive_supplied", "accounts", "2", `,"cgd_date":"`+today+`"`, 409)
+	a.perform("receive_supplied", "accounts", "1", fmt.Sprintf(`,"cgd_date":"%s","cgd_reference":"DN-7","customer_goods_lines":[{"cgl_prd_fk":%d,"cgl_quantity":15},{"cgl_prd_fk":%d,"cgl_quantity":6,"cgl_numbers":"DYE-1"}]`, today, cloth, dye), 200)
 	agrees()
 	came := a.newest("customer_goods", "cgd_id")
 	a.says("customer_goods/"+came, "cgd_kind", "Received", "cgd_units", 21, "cgd_status", "Posted")
@@ -191,14 +191,14 @@ func TestCustomerSuppliesMaterials(t *testing.T) {
 	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 5, "prd_used", 10, "prd_other", 0)
 
 	// The rest goes back.
-	a.perform("return_goods", "accounts", "1", `,"cgd_date":"`+today+`"`, 200)
+	a.perform("return_supplied", "accounts", "1", `,"cgd_date":"`+today+`"`, 200)
 	agrees()
 	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 0, "prd_given_back", 5, "prd_other", 0)
 	back := a.newest("customer_goods", "cgd_id")
-	a.perform("undo_goods", "customer_goods", back, "", 200)
+	a.perform("undo_supplied", "customer_goods", back, "", 200)
 	agrees()
 	a.says(fmt.Sprint("products/", cloth), "prd_onhand", 5, "prd_given_back", 0, "prd_other", 0)
 	// What was used already cannot be taken back.
-	a.perform("undo_goods", "customer_goods", came, "", 422)
+	a.perform("undo_supplied", "customer_goods", came, "", 422)
 	agrees()
 }

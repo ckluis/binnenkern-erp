@@ -123,6 +123,7 @@
 {{if may "open" "works"}}<a href="/works">{{template "icon-tasks"}}Work orders<b data-region="works-late" title="Late">{{with tally "works" "late"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "shop"}}<a href="/shop">{{template "icon-clock"}}Shop floor</a>{{end}}
 {{if may "open" "planning"}}<a href="/planning">{{template "icon-calendar"}}Planning</a>{{end}}
+{{if may "open" "subcontracting"}}<a href="/subcontracting">{{template "icon-out"}}Subcontracting{{if resource "works"}}<b data-region="to-send" title="Materials to send">{{with tally "works" "to_send"}}{{.}}{{end}}</b>{{end}}</a>{{end}}
 {{if may "open" "capacity"}}<a href="/capacity">{{template "icon-board"}}Capacity</a>{{end}}
 {{if may "open" "boms"}}<a href="/boms">{{template "icon-list"}}Bills of materials</a>{{end}}
 {{if may "open" "workstations"}}<a href="/workstations">{{template "icon-home"}}Workstations</a>{{end}}
@@ -146,6 +147,7 @@
 {{if may "open" "picks"}}<a href="/picks?scope=busy">{{template "icon-check"}}Picking<b data-region="picks" title="To pick">{{with tally "picks" "busy"}}{{.}}{{end}}</b></a>{{end}}
 {{if may "open" "reservations"}}<a href="/reservations">{{template "icon-star"}}Reservations</a>{{end}}
 {{if may "open" "transfers"}}<a href="/transfers">{{template "icon-right"}}Transfers<b data-region="transit" title="In transit">{{with tally "transfers" "in_transit"}}{{.}}{{end}}</b></a>{{end}}
+{{if may "open" "customer_goods"}}<a href="/customer_goods">{{template "icon-accounts"}}Customer goods</a>{{end}}
 {{if may "open" "movements"}}<a href="/movements">{{template "icon-list"}}Movements</a>{{end}}
 {{if may "open" "deliveries"}}<a href="/deliveries">{{template "icon-out"}}Deliveries</a>{{end}}
 {{if may "open" "receipts"}}<a href="/receipts">{{template "icon-in"}}Receipts</a>{{end}}

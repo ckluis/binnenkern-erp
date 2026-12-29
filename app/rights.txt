@@ -342,6 +342,7 @@ role buyer opens search
 role buyer opens shift_swaps
 role buyer opens spending
 role buyer opens stock
+role buyer opens subcontracting
 role buyer opens supplier_prices
 role buyer opens supplier_quotes
 role buyer opens suppliers
@@ -1657,6 +1658,7 @@ role finance opens shift_swaps
 role finance opens shifts
 role finance opens spending
 role finance opens stock
+role finance opens subcontracting
 role finance opens subscription_usage
 role finance opens subscriptions
 role finance opens supplier_quotes
@@ -2396,6 +2398,7 @@ role fulfillment opens scan
 role fulfillment opens search
 role fulfillment opens shift_swaps
 role fulfillment opens stock
+role fulfillment opens subcontracting
 role fulfillment opens suppliers
 role fulfillment opens tasks
 role fulfillment opens teams
@@ -2839,9 +2842,9 @@ role fulfillment runs plan_interview
 role fulfillment runs publish_shift
 role fulfillment runs publish_shift only as its wsh_usr_lead_fk
 role fulfillment runs reach_goal
-role fulfillment runs receive_goods
 role fulfillment runs receive_purchase
 role fulfillment runs receive_sent
+role fulfillment runs receive_supplied
 role fulfillment runs receive_transfer
 role fulfillment runs recount_asset
 role fulfillment runs redo_result
@@ -2864,9 +2867,9 @@ role fulfillment runs report_job
 role fulfillment runs reserve_order
 role fulfillment runs return_asset
 role fulfillment runs return_claim
-role fulfillment runs return_goods
 role fulfillment runs return_hours
 role fulfillment runs return_receipt
+role fulfillment runs return_supplied
 role fulfillment runs return_transfer
 role fulfillment runs seen_signup
 role fulfillment runs seen_signup only as its tpe_usr_fk
@@ -2887,8 +2890,8 @@ role fulfillment runs take_swap
 role fulfillment runs take_swap only as a member
 role fulfillment runs track_package
 role fulfillment runs track_product
-role fulfillment runs undo_goods
 role fulfillment runs undo_return
+role fulfillment runs undo_supplied
 role fulfillment runs unpack_package
 role fulfillment runs unreserve_order
 role fulfillment runs update_goal
@@ -4342,6 +4345,7 @@ role production opens search
 role production opens shift_swaps
 role production opens shop
 role production opens stock
+role production opens subcontracting
 role production opens tasks
 role production opens teams
 role production opens timesheets
@@ -4810,7 +4814,7 @@ role production runs plan_interview
 role production runs publish_shift
 role production runs publish_shift only as its wsh_usr_lead_fk
 role production runs reach_goal
-role production runs receive_goods
+role production runs receive_supplied
 role production runs receive_work
 role production runs recount_asset
 role production runs redo_result
@@ -4834,9 +4838,9 @@ role production runs report_job
 role production runs reserve_work
 role production runs retire_bom
 role production runs return_claim
-role production runs return_goods
 role production runs return_hours
 role production runs return_materials
+role production runs return_supplied
 role production runs revise_bom
 role production runs scrap_rejected
 role production runs seen_signup
@@ -4858,9 +4862,9 @@ role production runs take_shift only as a member
 role production runs take_swap
 role production runs take_swap only as a member
 role production runs track_product
-role production runs undo_goods
 role production runs undo_output
 role production runs undo_scrap
+role production runs undo_supplied
 role production runs unrelease_work
 role production runs unreserve_work
 role production runs update_goal
@@ -9047,16 +9051,16 @@ action reach_goal needs gol_status eq Open
 action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
 action recall_lot needs lot_open eq false
-action receive_goods needs acc_brings not 0
-action receive_goods can go without cgd_whs_fk
-action receive_goods can go without cgd_reference
-action receive_goods chooses cgd_whs_fk from {"Scope":"places","First":true}
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0
 action receive_purchase needs pur_status eq Approved
 action receive_purchase needs pur_company missing
 action receive_purchase can go without rcp_reference
 action receive_sent needs rcp_status eq On the way
+action receive_supplied needs acc_brings not 0
+action receive_supplied can go without cgd_whs_fk
+action receive_supplied can go without cgd_reference
+action receive_supplied chooses cgd_whs_fk from {"Scope":"places","First":true}
 action receive_transfer needs trf_status to be "In transit"
 action receive_transfer can go without arv_note
 action receive_work needs wor_sup_fk present
@@ -9191,10 +9195,6 @@ action return_asset needs ast_sendable eq 1
 action return_asset needs ast_bill not Void
 action return_claim needs exc_status eq Handed in Approved
 action return_claim needs the manager {"Person":"exc_emp_fk","Also":["people","finance"]}
-action return_goods needs acc_kept not 0
-action return_goods can go without cgd_whs_fk
-action return_goods can go without cgd_reference
-action return_goods chooses cgd_whs_fk from {"Scope":"places","First":true}
 action return_hours needs tms_status eq Handed in Approved
 action return_hours needs tms_invoiced eq 0
 action return_hours needs tms_slips eq 0
@@ -9207,6 +9207,10 @@ action return_sale needs tsl_left not 0
 action return_sale can go without trt_card
 action return_sale chooses trt_shf_fk from {"Scope":"open","First":true}
 action return_sale chooses trt_tnd_fk from {"Scope":"active","First":true}
+action return_supplied needs acc_kept not 0
+action return_supplied can go without cgd_whs_fk
+action return_supplied can go without cgd_reference
+action return_supplied chooses cgd_whs_fk from {"Scope":"places","First":true}
 action return_transfer needs trf_status to be "In transit"
 action return_transfer can go without arv_note
 action revalue_asset needs ast_status eq In use
@@ -9390,7 +9394,6 @@ action undo_credit_use needs cru_status eq Posted
 action undo_credit_use needs cru_given eq 0
 action undo_discount needs dsc_status eq Posted
 action undo_discount needs dsc_cut eq 0
-action undo_goods needs cgd_status eq Posted
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
 action undo_output needs out_billed eq 0
@@ -9406,6 +9409,7 @@ action undo_return_use needs rtu_status eq Posted
 action undo_return_use needs rtu_given eq 0
 action undo_scrap needs ind_status eq Posted
 action undo_scrap needs ind_scrapped not 0
+action undo_supplied needs cgd_status eq Posted
 action unmatch_line needs bkl_status eq Matched
 action unmatch_line needs bkl_lac_booked_fk missing
 action unpack_package needs pkg_status eq Packed
@@ -9648,7 +9652,7 @@ state bom_status reaches Retired through ["retire_bom","activate_bom"]
 state bom_status changes only through actions
 state cgd_status goes from  to Posted
 state cgd_status goes from Posted to Taken back
-state cgd_status reaches Taken back through "undo_goods"
+state cgd_status reaches Taken back through "undo_supplied"
 state cgd_status changes only through actions
 state cgd_status starts only through a workflow
 state clk_status goes from  to Running

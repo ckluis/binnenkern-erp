@@ -18560,12 +18560,88 @@
         "contract manufacturing"
       ],
       "Tool": "act_outsource_product",
-      "Answer": "Choose Worked on by a supplier on the product. New work orders then go to that supplier. Send the materials with Issue materials, and take the result in with Finish units. Its cost is the materials plus the work, and a bill waits as a draft.",
-      "Link": "/works?scope=outside",
+      "Answer": "Choose Worked on by a supplier on the product. New work orders then go to that supplier. Give the supplier a place in your stock, send the materials there, and choose Receive units when the work comes back. Its cost is the materials plus the work, and a bill waits as a draft.",
+      "Link": "/subcontracting",
       "Fields": [
         "prd_sup_work_fk",
         "prd_fee",
         "wor_sup_fk"
+      ]
+    },
+    {
+      "Title": "Send materials to a supplier",
+      "Terms": [
+        "send_materials",
+        "send materials",
+        "materials at a supplier",
+        "stock at a subcontractor"
+      ],
+      "Tool": "act_send_materials",
+      "Answer": "Add a warehouse and choose the supplier under At supplier. Then choose Send materials on the work order. The materials move there and stay in your stock, but nobody can sell them. What the supplier has already is not sent again.",
+      "Link": "/subcontracting",
+      "Fields": [
+        "whs_sup_fk",
+        "wor_to_send"
+      ]
+    },
+    {
+      "Title": "Receive what a supplier made",
+      "Terms": [
+        "receive_work",
+        "receive units",
+        "receive from a subcontractor"
+      ],
+      "Tool": "act_receive_work",
+      "Answer": "Choose Receive units on the work order and enter how many are good or rejected. The materials that belong to them are filled in, and you can change them when more was used. The units go into stock and a bill for the work waits as a draft.",
+      "Link": "/subcontracting",
+      "Fields": [
+        "mis_good",
+        "mis_rejected"
+      ]
+    },
+    {
+      "Title": "Material that a customer supplies",
+      "Terms": [
+        "receive_supplied",
+        "receive their materials",
+        "customer provided",
+        "customer supplied material",
+        "consigned material"
+      ],
+      "Tool": "act_receive_supplied",
+      "Answer": "Choose the customer under Only for on the product and tick Customer supplies it. Then choose Receive their materials on the customer. The goods are counted and used in work for that customer, and they never have a value in your books.",
+      "Link": "/subcontracting",
+      "Fields": [
+        "prd_acc_fk",
+        "prd_theirs"
+      ]
+    },
+    {
+      "Title": "Return material to its owner",
+      "Terms": [
+        "return_supplied",
+        "return their materials",
+        "send back customer material"
+      ],
+      "Tool": "act_return_supplied",
+      "Answer": "Choose Return their materials on the customer and check how much goes back. What was used in work stays off the list.",
+      "Link": "/subcontracting",
+      "Fields": [
+        "prd_given_back"
+      ]
+    },
+    {
+      "Title": "Correct a receipt or return of customer goods",
+      "Terms": [
+        "undo_supplied",
+        "wrong customer goods",
+        "take back a receipt of customer goods"
+      ],
+      "Tool": "act_undo_supplied",
+      "Answer": "Open the document under Customer goods and choose Take back. The stock changes back today. Goods that were used already stay used, so take the work back first.",
+      "Link": "/customer_goods",
+      "Fields": [
+        "cgd_undone"
       ]
     },
     {
@@ -32184,7 +32260,7 @@
         ]
       }
     },
-    "receive_goods": {
+    "receive_supplied": {
       "Label": "Receive their materials",
       "Description": "Take in materials that this customer supplies. They stay the property of the customer and get no value in our books.",
       "Scope": "brings",
@@ -32234,12 +32310,13 @@
               "cgl_name": "$prd_name",
               "cgl_numbers": null,
               "cgl_quantity": "$prd_ask"
-            }
+            },
+            "Most": "$prd_bring"
           }
         ]
       }
     },
-    "return_goods": {
+    "return_supplied": {
       "Label": "Return their materials",
       "Description": "Send materials back to the customer who owns them.",
       "Scope": "keeps",
@@ -32303,7 +32380,7 @@
         ]
       }
     },
-    "undo_goods": {
+    "undo_supplied": {
       "Label": "Take back",
       "Description": "This was a mistake. The stock changes back today, and the document stays with its number.",
       "Refusal": "This was taken back already.",
@@ -32716,9 +32793,9 @@
         "take_dealing",
         "decline_dealing",
         "send_materials",
-        "receive_goods",
-        "return_goods",
-        "undo_goods"
+        "receive_supplied",
+        "return_supplied",
+        "undo_supplied"
       ],
       "Reports": [
         "stock",
@@ -32768,6 +32845,7 @@
         "accounts",
         "reports",
         "dashboards",
+        "subcontracting",
         "customer_goods"
       ],
       "Create": [
@@ -33330,6 +33408,7 @@
         "sales_targets",
         "online_payments",
         "online_moves",
+        "subcontracting",
         "customer_goods"
       ],
       "Create": [
@@ -33579,7 +33658,8 @@
         "spending",
         "dealings",
         "reports",
-        "dashboards"
+        "dashboards",
+        "subcontracting"
       ],
       "Create": [
         "purchases",
@@ -34797,9 +34877,9 @@
         "use_part",
         "open_plan_job",
         "send_materials",
-        "receive_goods",
-        "return_goods",
-        "undo_goods"
+        "receive_supplied",
+        "return_supplied",
+        "undo_supplied"
       ],
       "Pages": [
         "home",
@@ -34839,6 +34919,7 @@
         "accounts",
         "reports",
         "dashboards",
+        "subcontracting",
         "customer_goods"
       ],
       "Reports": [
@@ -46542,9 +46623,9 @@
         }
       ]
     },
-    "receive_goods_documents": {
+    "receive_supplied_documents": {
       "Resource": "accounts",
-      "On": "receive_goods",
+      "On": "receive_supplied",
       "Steps": [
         {
           "Create": {
@@ -46565,9 +46646,9 @@
         }
       ]
     },
-    "return_goods_documents": {
+    "return_supplied_documents": {
       "Resource": "accounts",
-      "On": "return_goods",
+      "On": "return_supplied",
       "Steps": [
         {
           "Create": {
@@ -46588,9 +46669,9 @@
         }
       ]
     },
-    "undo_goods_documents": {
+    "undo_supplied_documents": {
       "Resource": "customer_goods",
-      "On": "undo_goods",
+      "On": "undo_supplied",
       "Steps": [
         {
           "Create": {
@@ -49310,6 +49391,36 @@
       "role": "finance",
       "expect": "available",
       "tool": "act_end_online_payment"
+    },
+    "send_materials": {
+      "question": "Send materials to a supplier for a work order",
+      "role": "production",
+      "expect": "available",
+      "tool": "act_send_materials"
+    },
+    "receive_work": {
+      "question": "Receive units that a supplier made",
+      "role": "buyer",
+      "expect": "available",
+      "tool": "act_receive_work"
+    },
+    "receive_supplied": {
+      "question": "Receive customer supplied material",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_receive_supplied"
+    },
+    "return_supplied": {
+      "question": "Return their materials to the customer",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_return_supplied"
+    },
+    "undo_supplied": {
+      "question": "Take back a receipt of customer goods",
+      "role": "fulfillment",
+      "expect": "available",
+      "tool": "act_undo_supplied"
     }
   },
   "Stewards": {
@@ -49659,8 +49770,8 @@
         "set_limit",
         "place_account",
         "join_loyalty",
-        "receive_goods",
-        "return_goods"
+        "receive_supplied",
+        "return_supplied"
       ],
       "Quick": [
         "acc_name",
@@ -55419,7 +55530,15 @@
       ],
       "Party": "cgd_acc_fk",
       "Actions": [
-        "undo_goods"
+        "undo_supplied"
+      ]
+    },
+    "customer_goods_lines": {
+      "Title": "cgl_name",
+      "Columns": [
+        "cgl_prd_fk",
+        "cgl_quantity",
+        "cgl_numbers"
       ]
     }
   },
@@ -58237,7 +58356,7 @@
       "WorkflowOnly": true,
       "ActionOnly": true,
       "Via": {
-        "Taken back": "undo_goods"
+        "Taken back": "undo_supplied"
       }
     }
   },
