@@ -74,6 +74,9 @@ func TestRoleScreens(t *testing.T) {
 	for _, token := range []string{"store", "ops", "sales", "finance", "make", "check"} {
 		pages[token] += " customer_goods"
 	}
+	for _, token := range []string{"store", "ops", "buyer", "sales", "finance", "support", "make", "check", "shop"} {
+		pages[token] += " trace"
+	}
 	for _, token := range []string{"ops", "buyer", "finance", "make"} {
 		pages[token] += " subcontracting"
 	}
@@ -136,6 +139,9 @@ func TestRoleScreens(t *testing.T) {
 		closed[token] += " " + list
 	}
 
+	for _, token := range []string{"till", "people", "plan", "team"} {
+		closed[token] += " trace"
+	}
 	for _, token := range []string{"till", "store", "people", "sales", "plan", "team", "support", "check", "shop"} {
 		closed[token] += " subcontracting"
 	}

@@ -231,6 +231,19 @@ export const steps=(site,headers,colleague)=>{
    await press(page,year,'prepare_year');if(!(await read(year)).pye_count)throw new Error('nobody has a statement')
    await press(page,year,'publish_year');await says(year,{pye_status:'Published'})
   },
+  async 'recall a delivery of a supplier'(page){
+   const name='Valve '+word(),number='V-'+word();const product=await make(page,'products',{prd_name:name,prd_code:name.replace(' ','-').toUpperCase(),prd_stocked:true})
+   await press(page,product,'track_product',{prd_track:'Batch'})
+   const purchase=await make(page,'purchases',{'purchase_lines[0][pul_prd_fk]':name,'purchase_lines[0][pul_quantity]':6,'purchase_lines[0][pul_price]':5})
+   const buyer=await colleague();await press(buyer,purchase,'approve_purchase');await buyer.context().close()
+   await press(page,purchase,'receive_purchase',{'receipt_lines[0][rcl_numbers]':number})
+   const receipt=await next(page,purchase,'receipts')
+   await page.goto(site+'/app/trace');await page.fill('[name=code]',number);await page.press('[name=code]','Enter');await page.waitForURL(/code=/)
+   if(!(await page.locator('main').innerText()).includes(name))throw new Error('the trace does not find the batch')
+   await press(page,receipt,'recall_receipt',{rca_reason:'It leaks',rca_text:'Stop using it.'})
+   const lot=(await rows('/app/lots')).find(x=>x.lot_name===number);if(lot?.lot_status!=='Recalled')throw new Error('the batch is '+lot?.lot_status)
+   await says(product,{prd_onhand:6,prd_free:0})
+  },
   async 'report and close a problem'(page){
    const problem=await make(page,'problems',{})
    await press(page,problem,'take_problem');await press(page,problem,'close_problem');await says(problem,{prb_status:'Closed'})

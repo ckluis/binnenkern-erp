@@ -349,6 +349,7 @@ role buyer opens suppliers
 role buyer opens tasks
 role buyer opens teams
 role buyer opens timesheets
+role buyer opens trace
 role buyer opens training_people
 role buyer opens training_sessions
 role buyer opens transfers
@@ -1673,6 +1674,7 @@ role finance opens till_report
 role finance opens tills
 role finance opens time
 role finance opens timesheets
+role finance opens trace
 role finance opens training_people
 role finance opens training_sessions
 role finance opens transfers
@@ -1865,6 +1867,8 @@ role finance reads disassemblies
 role finance reads disassembly_lines with disassemblies
 role finance reads lots
 role finance reads recalls
+role finance reads recall_lots with recalls
+role finance reads recall_goods with recalls
 role finance reads recall_lines with recalls
 role finance reads recall_notices
 role finance reads check_plans
@@ -2403,6 +2407,7 @@ role fulfillment opens suppliers
 role fulfillment opens tasks
 role fulfillment opens teams
 role fulfillment opens timesheets
+role fulfillment opens trace
 role fulfillment opens training_people
 role fulfillment opens training_sessions
 role fulfillment opens transfers
@@ -2539,6 +2544,8 @@ role fulfillment never sees wol_price
 role fulfillment reads lots
 role fulfillment changes lots
 role fulfillment reads recalls
+role fulfillment reads recall_lots with recalls
+role fulfillment reads recall_goods with recalls
 role fulfillment reads recall_lines with recalls
 role fulfillment reads recall_notices
 role fulfillment reads check_plans
@@ -3315,6 +3322,7 @@ role operator opens shop
 role operator opens tasks
 role operator opens teams
 role operator opens timesheets
+role operator opens trace
 role operator opens training_people
 role operator opens training_sessions
 role operator opens work_shifts
@@ -4349,6 +4357,7 @@ role production opens subcontracting
 role production opens tasks
 role production opens teams
 role production opens timesheets
+role production opens trace
 role production opens training_people
 role production opens training_sessions
 role production opens warehouses
@@ -4513,6 +4522,8 @@ role production reads disassembly_lines with disassemblies
 role production reads lots
 role production changes lots
 role production reads recalls
+role production reads recall_lots with recalls
+role production reads recall_goods with recalls
 role production reads recall_lines with recalls
 role production reads check_plans
 role production creates check_plans
@@ -5376,6 +5387,7 @@ role quality opens suppliers
 role quality opens tasks
 role quality opens teams
 role quality opens timesheets
+role quality opens trace
 role quality opens training_people
 role quality opens training_sessions
 role quality opens work_shifts
@@ -5610,6 +5622,8 @@ role quality never sees wol_price
 role quality reads lots
 role quality changes lots
 role quality reads recalls
+role quality reads recall_lots with recalls
+role quality reads recall_goods with recalls
 role quality reads recall_lines with recalls
 role quality reads recall_notices
 role quality emails about recall_notices
@@ -5860,6 +5874,7 @@ role quality runs publish_shift
 role quality runs publish_shift only as its wsh_usr_lead_fk
 role quality runs reach_goal
 role quality runs recall_lot
+role quality runs recall_receipt
 role quality runs redo_result
 role quality runs redo_result only as its tpe_usr_lead_fk
 role quality runs refuse_swap
@@ -6348,6 +6363,7 @@ role sales opens tasks
 role sales opens teams
 role sales opens territories
 role sales opens timesheets
+role sales opens trace
 role sales opens training_people
 role sales opens training_sessions
 role sales opens work_shifts
@@ -6495,6 +6511,8 @@ role sales reads work_leftovers with works
 role sales never sees wol_price
 role sales reads lots
 role sales reads recalls
+role sales reads recall_lots with recalls
+role sales reads recall_goods with recalls
 role sales reads recall_lines with recalls
 role sales reads recall_notices
 role sales reads check_plans
@@ -6907,6 +6925,7 @@ role store_manager opens till
 role store_manager opens till_report
 role store_manager opens tills
 role store_manager opens timesheets
+role store_manager opens trace
 role store_manager opens training_people
 role store_manager opens training_sessions
 role store_manager opens transfers
@@ -7658,6 +7677,7 @@ role support opens teams
 role support opens time
 role support opens timesheet
 role support opens timesheets
+role support opens trace
 role support opens training_people
 role support opens training_sessions
 role support opens work_shifts
@@ -7815,6 +7835,8 @@ role support reads work_operations with works
 role support reads work_leftovers with works
 role support reads lots
 role support reads recalls
+role support reads recall_lots with recalls
+role support reads recall_goods with recalls
 role support reads recall_lines with recalls
 role support reads recall_notices
 role support emails about recall_notices
@@ -9051,6 +9073,9 @@ action reach_goal needs gol_status eq Open
 action reach_milestone needs mls_reached eq false
 action recall_lot needs lot_status eq Available Blocked Rejected Expired In inspection
 action recall_lot needs lot_open eq false
+action recall_lot can go without rca_through
+action recall_receipt needs rcp_goods not 0
+action recall_receipt can go without rca_through
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0
 action receive_purchase needs pur_status eq Approved
@@ -10067,7 +10092,7 @@ state lot_status reaches Available through ["release_lot","accept_inspection","r
 state lot_status reaches Blocked through "block_lot"
 state lot_status reaches Expired through "expire_lot"
 state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work"]
-state lot_status reaches Recalled through "recall_lot"
+state lot_status reaches Recalled through ["recall_lot","recall_receipt"]
 state lot_status reaches Rejected through "reject_inspection"
 state lot_status changes only through actions
 state lyc_status goes from  to In use

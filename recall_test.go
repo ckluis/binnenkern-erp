@@ -155,7 +155,7 @@ func TestRecallOfOneBatch(t *testing.T) {
 	a := openQuality(t)
 	a.token = "admin"
 	part, whole := a.thing("Valve", "Batch"), a.thing("Pump", "Serial")
-	a.takes(part, 20, 5, "V-1")
+	first := a.takes(part, 20, 5, "V-1")
 	a.finishes(a.making(whole, part, 2), 2, "P-1, P-2")
 	north := a.client("North")
 	a.sells(north, whole, 1, "P-1")
@@ -171,6 +171,15 @@ func TestRecallOfOneBatch(t *testing.T) {
 	}
 	has(t, a.get(fmt.Sprintf("/recalls/%d", id)), "No customer has units of it.", "It also went into other goods", "P-1")
 	a.does("close_recall", "recalls", id, "", 200)
+	// The whole delivery can follow, also with a number that is held already.
+	a.does("block_lot", "lots", int(a.lot("P-2")["lot_id"].(float64)), `"lot_note":"Scratched"`, 200)
+	a.does("recall_receipt", "receipts", first, `"rca_name":"All","rca_reason":"Bad","rca_text":"Stop.","rca_through":true`, 200)
+	a.is("the blocked pump", a.state("P-2"), "Recalled")
+	a.is("the batch", a.state("V-1"), "Recalled")
+	if letters := a.lettersOf(a.last("recalls", "rca")); len(letters) != 1 || letters[float64(north)] != 1 {
+		t.Fatal(letters)
+	}
+	a.does("release_lot", "lots", int(a.lot("P-2")["lot_id"].(float64)), "", 200)
 
 	// Goods are with the customer again after a credit note was a mistake.
 	invoice := a.sells(north, whole, 1, "P-2")
