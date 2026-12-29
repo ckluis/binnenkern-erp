@@ -233,19 +233,42 @@ func TestTemplateTellsNoSecrets(t *testing.T) {
 	}
 }
 
-// When a person is erased, nothing of what was suggested about them stays.
+// When a person is erased, nothing of what was suggested about them stays,
+// also not in a history of before the quote was left out of it.
 func TestSuggestionsLeaveWithPerson(t *testing.T) {
 	apart(t)
-	file := filepath.Join(t.TempDir(), "state.json")
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file, FileDirectory: t.TempDir(), Identities: []bk.Identity{{Login: "priya", User: 5, Role: "people", Secret: "people"}}}
-	a := open(t, o)
-	a.token = "people"
+	old, file := t.TempDir(), filepath.Join(t.TempDir(), "state.json")
+	if e := os.CopyFS(old, os.DirFS("app")); e != nil {
+		t.Fatal(e)
+	}
+	model, e := os.ReadFile("app/registry.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	plain := regexp.MustCompile(`(?s)("name": "msg_quote".*?)"privacy": \{.*?\},`).ReplaceAll(model, []byte("$1"))
+	if e = os.WriteFile(filepath.Join(old, "registry.json"), plain, 0o600); e != nil || len(plain) == len(model) {
+		t.Fatal("the quote has no privacy class", e)
+	}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: old, File: file, FileDirectory: t.TempDir(), Identities: []bk.Identity{{Login: "priya", User: 5, Role: "people", Secret: "people"}}}
+	begin := func() (*suite, *bk.Engine) {
+		t.Helper()
+		b, e := bk.Open(o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		return &suite{t: t, h: b.Handler(), token: "people"}, b
+	}
+	a, b := begin()
 	about := fmt.Sprintf("documents/%d", a.add("documents", `{"doc_name":"Talk","doc_about":"applicants/1"}`))
 	a.do("POST", "/api/texts", fmt.Sprintf(`{"about":%q,"steps":[{"key":"aaaaaa","text":"Likes zebras"}]}`, about), 200)
 	a.talk(200, "about", about, "passage", "aaaaaa", "was", "Likes zebras", "proposal", "Likes giraffes", "text", "Says the ostrich", "quote", "zebras")
-	if raw, _ := os.ReadFile(file); !strings.Contains(string(raw), "giraffes") {
+	b.Close()
+	if raw, _ := os.ReadFile(file); !strings.Contains(string(raw), `"msg_quote","from":null,"to":"zebras"`) || !strings.Contains(string(raw), "giraffes") {
 		t.Fatal("the suggestion is not saved")
 	}
+	o.Dir = "app"
+	a, b = begin()
+	defer b.Close()
 	a.perform("turn_down_applicant", "applicants", "1", `,"cnd_reason":"Pay does not fit"`, 200)
 	a.perform("forget_applicant", "applicants", "1", "", 200)
 	raw, e := os.ReadFile(file)
