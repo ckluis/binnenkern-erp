@@ -4808,7 +4808,7 @@
         "label": "Usable",
         "type": "number",
         "description": "What is here and not on hold, reserved or not.",
-        "formula": "max(bin_onhand - bin_held, 0)",
+        "formula": "max(bin_onhand - max(sum(lpl_onhand, kept) + sum(lpl_onhand, stopped), bin_checking + sum(ins_undecided)), 0)",
         "minimum": 0,
         "quiet": true
       },

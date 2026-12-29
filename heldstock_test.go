@@ -129,8 +129,8 @@ func TestHeldStaysInItsWarehouse(t *testing.T) {
 	a.numbersAgree()
 }
 
-// Goods were reserved, and then their batch was put on hold. The pick list and
-// the delivery ask for what can be used.
+// Goods were reserved, and then their batch was put on hold. The pick list asks
+// for what can be used, and a delivery of everything is refused.
 func TestHeldIsNotPicked(t *testing.T) {
 	a := openQuality(t)
 	a.token = "admin"
@@ -161,7 +161,10 @@ func TestHeldIsNotPicked(t *testing.T) {
 		t.Fatal("the list asks for", x["pck_asked"], x["pick_lines"])
 	}
 	a.perform("cancel_pick", "picks", pick, "", 200)
-	a.perform("deliver_order", "orders", o, `,"dlv_date":"2026-12-23","dlv_carrier":"UPS","dlv_tracking":"1"`, 200)
+	line := a.one("/api/orders/" + o)["order_lines"].([]any)[0].(map[string]any)["sol_id"]
+	const how = `,"dlv_date":"2026-12-23","dlv_carrier":"UPS","dlv_tracking":"1"`
+	has(t, a.perform("deliver_order", "orders", o, how, 422), "are on hold or expired")
+	a.perform("deliver_order", "orders", o, how+fmt.Sprintf(`,"delivery_lines":[{"dll_sol_fk":%v,"dll_quantity":8}]`, line), 200)
 	a.numbersAgree()
 	has(t, a.perform("pick_order", "orders", o, "", 422), "free to use where it leaves from")
 	a.perform("accept_inspection", "inspections", id, "", 200)
@@ -169,4 +172,56 @@ func TestHeldIsNotPicked(t *testing.T) {
 	if n := a.one("/api/picks/" + a.newest("picks", "pck_id"))["pck_asked"]; n != 17.0 {
 		t.Fatal("after the inspection the list asks for", n)
 	}
+}
+
+// pickedInReno orders sensors from Reno, picks them all and finishes the list.
+func (a *suite) pickedInReno(units int, numbers string) (order, pick string) {
+	a.t.Helper()
+	order = ownID(a.t, "sor", a.do("POST", "/api/orders", fmt.Sprintf(`{"sor_name":"s","sor_acc_fk":1,"sor_whs_fk":3,"order_lines":[{"sol_prd_fk":6,"sol_quantity":%d,"sol_price":90}]}`, units), 200))
+	for _, x := range []string{"book_order", "release_order", "pick_order"} {
+		a.perform(x, "orders", order, "", 200)
+	}
+	pick = a.newest("picks", "pck_id")
+	p := a.one("/api/picks/" + pick)
+	if numbers != "" {
+		numbers = fmt.Sprintf(`,"pkl_numbers":%q`, numbers)
+	}
+	a.do("PATCH", "/api/picks/"+pick, fmt.Sprintf(`{"pck_version":%v,"pick_lines":[{"pkl_id":%v,"pkl_picked":%d%s}]}`, p["pck_version"], p["pick_lines"].([]any)[0].(map[string]any)["pkl_id"], units, numbers), 200)
+	a.perform("finish_pick", "picks", pick, "", 200)
+	return order, pick
+}
+func (a *suite) inspectInReno() {
+	a.t.Helper()
+	a.perform("inspect_stock", "products", "6", `,"ins_whs_fk":3,"ins_quantity":5,"ins_numbers":"TS-2609 x 5"`, 200)
+}
+
+const handOver = `,"dlv_date":"2026-12-23","dlv_carrier":"UPS","dlv_tracking":"1"`
+
+// 120 are in the box. Then 40 of them are put on hold. The delivery may not
+// say that 100 left and close the pick list.
+func TestHeldPickedAndThenHeld(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	order, pick := a.pickedInReno(120, "")
+	a.inspectInReno()
+	a.perform("deliver_order", "orders", order, handOver, 422)
+	if x := a.one("/api/picks/" + pick)["pck_status"]; x != "Picked" {
+		t.Error("the pick list is", x)
+	}
+}
+
+// Only the good batch was picked. The other one is recalled while it is
+// being inspected, which counts 5 units twice.
+func TestHeldGoodPickCanLeave(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	order, _ := a.pickedInReno(100, "TS-2601 x 100")
+	a.inspectInReno()
+	a.perform("recall_lot", "lots", fmt.Sprint(a.lot("TS-2609")["lot_id"]), `,"rca_name":"n","rca_reason":"r","rca_text":"t","rca_through":false`, 200)
+	for _, b := range a.rows("bins") {
+		if b["bin_prd_fk"] == 6.0 && b["bin_whs_fk"] == 3.0 && b["bin_usable"] != 100.0 {
+			t.Error("100 good units are there, and usable says", b["bin_usable"])
+		}
+	}
+	a.perform("deliver_order", "orders", order, handOver, 200)
 }
