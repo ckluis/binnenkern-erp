@@ -3369,7 +3369,7 @@
         "label": "Free stock",
         "type": "number",
         "description": "Neither reserved nor on hold.",
-        "formula": "max(prd_onhand - prd_reserved - prd_held - prd_away, 0)",
+        "formula": "max(sum(bin_free) - prd_away, 0)",
         "minimum": 0
       },
       {
@@ -30929,6 +30929,24 @@
         "description": "Nothing is left to decide.",
         "minimum": 0,
         "formula": "is(ins_status, Rejected) * (1 - ratio(ins_undecided, ins_undecided))"
+      },
+      {
+        "name": "ins_again",
+        "label": "All waiting again",
+        "type": "number",
+        "description": "Units to decide on when everything was rejected.",
+        "minimum": 0,
+        "formula": "ins_refused * ins_undecided",
+        "quiet": true
+      },
+      {
+        "name": "ins_over",
+        "label": "Nothing left",
+        "type": "number",
+        "description": "One when no unit of an open or rejected inspection waits any more.",
+        "minimum": 0,
+        "formula": "(is(ins_status, Open) + is(ins_status, Rejected)) * (1 - ratio(ins_waiting + ins_undecided, ins_waiting + ins_undecided))",
+        "quiet": true
       },
       {
         "name": "ins_count",

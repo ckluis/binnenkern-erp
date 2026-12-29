@@ -7189,6 +7189,13 @@
       ],
       "rejected_here": [
         {
+          "Field": "lot_kind",
+          "Op": "eq",
+          "Values": [
+            "Batch"
+          ]
+        },
+        {
           "Field": "lot_status",
           "Op": "eq",
           "Values": [
@@ -7241,6 +7248,30 @@
           "Op": "eq",
           "Values": [
             "Recalled"
+          ]
+        }
+      ],
+      "held_here": [
+        {
+          "Field": "lot_kind",
+          "Op": "eq",
+          "Values": [
+            "Batch"
+          ]
+        },
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Rejected",
+            "In inspection"
+          ]
+        },
+        {
+          "Field": "lot_onhand",
+          "Op": "not",
+          "Values": [
+            "0"
           ]
         }
       ]
@@ -37750,7 +37781,7 @@
         {
           "Of": "lots",
           "Each": "return_lines",
-          "If": "$rtl_ins_fk.ins_cleared",
+          "If": "$rtl_ins_fk.ins_over",
           "Split": {
             "Trace": "numbers",
             "Item": "$rtl_prd_fk",
@@ -37759,7 +37790,7 @@
               "lot_id": "$number.id"
             }
           },
-          "When": "rejected_here",
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           }
@@ -40674,7 +40705,8 @@
           "When": "available",
           "Set": {
             "lot_status": "Rejected"
-          }
+          },
+          "If": "$ind_ins_fk.ins_again"
         }
       ]
     },
@@ -45134,7 +45166,7 @@
         {
           "Of": "lots",
           "Each": "return_lines",
-          "If": "$rtl_ins_fk.ins_undecided",
+          "If": "$rtl_ins_fk.ins_again",
           "Split": {
             "Trace": "numbers",
             "Item": "$rtl_prd_fk",
