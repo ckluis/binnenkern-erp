@@ -358,6 +358,34 @@ export const steps=(site,headers,colleague)=>{
     await phone.waitForURL(url=>url.href.includes('products/'+id))
    }finally{await out.close()}
   },
+  async 'inspect stock and accept it'(page){
+   const name='Lamp '+word(),plan='Incoming tablets'
+   const product=await make(page,'products',{prd_name:name,prd_code:code(),prd_stocked:true})
+   await press(page,product,'count_stock',{cnt_quantity:30,cnt_price:4})
+   await press(page,product,'inspect_stock',{ins_quantity:30,ins_cpl_fk:plan})
+   const id=(await (await fetch(site+'/api/inspections',{headers:{...headers,Accept:'application/json'}})).json()).find(x=>x.ins_name===name).ins_id,path='/app/inspections/'+id
+   await page.goto(site+path);await page.getByText('Look at 3 of the 30 units').waitFor()
+   const sheet=page.locator('form.checksheet')
+   await sheet.locator('.passfail [value=Fail]').first().check();await sheet.locator('[data-answers]').click()
+   if(await sheet.locator('input[value=Fail]:checked').count()!==1||await sheet.locator('input[value=Pass]:checked').count()!==1)throw new Error('an answer was changed, or one is still open')
+   await sheet.locator('.verdict[data-value=Fail]').waitFor()
+   await sheet.locator('.passfail [value=Pass]').first().check();await sheet.locator('.measure input').fill('80');await sheet.locator('.verdict[data-value=Pass]').nth(2).waitFor()
+   saved(await send(page,sheet));await press(page,path,'accept_inspection');await says(path,{ins_status:'Accepted',ins_accepted:30})
+  },
+  async 'move a problem over the board'(page){
+   const name='Dent '+word(),problem=await make(page,'problems',{prb_name:name,prb_severity:'Minor'}),id=problem.split('/').at(-1)
+   const card=page.locator(`.card[data-key="${id}"]`),lane=x=>page.locator(`[data-lane="${x}"]`)
+   const drop=async(to,action,values)=>{
+    await page.goto(site+'/app/problems?mode=board');await card.dragTo(lane(to))
+    const form=page.locator(`#${action}-${id}`);await form.waitFor();await fill(page,form,values);saved(await send(page,form))
+   }
+   await drop('In progress','take_problem',{});await says(problem,{prb_status:'In progress'})
+   // The cause is written down while somebody works on it.
+   await page.goto(site+problem);const why=page.locator('[data-name=prb_why]');await why.locator('[data-edit-field]').click({force:true})
+   await why.locator('textarea').fill('The box was too thin');await page.locator('h1').first().click();await says(problem,{prb_why:'The box was too thin'})
+   await drop('Closed','close_problem',{prb_cause:'Material',prb_action:'A thicker box'});await says(problem,{prb_status:'Closed',prb_why:'The box was too thin'})
+   await drop('In progress','reopen_problem',{});await says(problem,{prb_status:'In progress'})
+  },
   async 'let the exchange rates arrive'(page){
    const box=page.locator('#rates-box'),turn=async name=>{await page.locator('[popovertarget=rates-box]').click();await box.getByRole('button',{name}).click()}
    await page.goto(site+'/app/rates');await page.locator('[popovertarget=rates-box]').click()

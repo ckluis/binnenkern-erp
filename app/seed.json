@@ -12625,28 +12625,33 @@
       "version": 1,
       "name": "Incoming electronics",
       "active": true,
-      "note": "Take five units from different boxes."
+      "note": "Take them from different boxes.",
+      "least": 5
     },
     {
       "id": 2,
       "version": 1,
       "name": "Control box, final test",
       "active": true,
-      "note": "Test every unit."
+      "note": "Test every unit.",
+      "share": 100
     },
     {
       "id": 3,
       "version": 1,
       "name": "Before dispatch",
       "active": true,
-      "note": "Look into every parcel."
+      "note": "Look into every parcel.",
+      "share": 100
     },
     {
       "id": 4,
       "version": 1,
       "name": "Incoming tablets",
       "active": true,
-      "note": "Open every tenth box, and all boxes with dents."
+      "note": "Also open all boxes with dents.",
+      "share": 10,
+      "least": 3
     }
   ],
   "check_plan_lines": [
@@ -12801,7 +12806,10 @@
       "done": "2026-12-03",
       "usr_fk": 4,
       "out_fk": 1,
-      "wor_fk": 1
+      "wor_fk": 1,
+      "month": "2026-12-01",
+      "part": 100,
+      "sample": 19
     },
     {
       "id": 2,
@@ -12820,7 +12828,11 @@
       "rcl_fk": 7,
       "rcp_fk": 4,
       "sup_fk": 6,
-      "note": "One box was dented on the corner."
+      "note": "One box was dented on the corner.",
+      "month": "2026-12-01",
+      "part": 10,
+      "least": 3,
+      "sample": 3
     }
   ],
   "inspection_lines": [
@@ -12837,7 +12849,8 @@
       "value": 48,
       "result": "Pass",
       "failed": 0,
-      "open": 0
+      "open": 0,
+      "date": "2026-12-03"
     },
     {
       "id": 2,
@@ -12849,7 +12862,8 @@
       "answer": "Pass",
       "result": "Pass",
       "failed": 0,
-      "open": 0
+      "open": 0,
+      "date": "2026-12-03"
     },
     {
       "id": 3,
@@ -12866,7 +12880,8 @@
       "result": "Fail",
       "failed": 1,
       "open": 0,
-      "note": "One lid is bent."
+      "note": "One lid is bent.",
+      "date": "2026-12-03"
     },
     {
       "id": 4,
@@ -12878,7 +12893,8 @@
       "answer": "Pass",
       "result": "Pass",
       "failed": 0,
-      "open": 0
+      "open": 0,
+      "date": "2026-12-03"
     },
     {
       "id": 5,
@@ -12891,7 +12907,8 @@
       "result": "Fail",
       "failed": 1,
       "open": 0,
-      "note": "Two units have a hairline crack."
+      "note": "Two units have a hairline crack.",
+      "date": "2026-12-14"
     },
     {
       "id": 6,
@@ -12903,7 +12920,8 @@
       "answer": "Pass",
       "result": "Pass",
       "failed": 0,
-      "open": 0
+      "open": 0,
+      "date": "2026-12-14"
     },
     {
       "id": 7,
@@ -12918,7 +12936,8 @@
       "value": 62,
       "result": "Pass",
       "failed": 0,
-      "open": 0
+      "open": 0,
+      "date": "2026-12-14"
     }
   ],
   "inspection_decisions": [
@@ -12951,7 +12970,8 @@
       "usr_fk": 4,
       "due": "2027-01-05",
       "quantity": 2,
-      "text": "Two of fifteen tablets have a hairline crack in the lower left corner. The box was dented there."
+      "text": "Two of fifteen tablets have a hairline crack in the lower left corner. The box was dented there.",
+      "first": "The two tablets are on hold, and every dented box is opened at the dock."
     },
     {
       "id": 2,

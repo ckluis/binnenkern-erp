@@ -4799,6 +4799,7 @@ role production runs found_asset
 role production runs found_elsewhere
 role production runs hand_in_claim
 role production runs hand_in_hours
+role production runs inspect_stock
 role production runs invite_again
 role production runs invite_again only as its tpe_usr_lead_fk
 role production runs invite_to_session
@@ -5855,6 +5856,7 @@ role quality runs finish_view only as its avw_usr_fk
 role quality runs hand_in_claim
 role quality runs hand_in_hours
 role quality runs inspect_order
+role quality runs inspect_stock
 role quality runs invite_again
 role quality runs invite_again only as its tpe_usr_lead_fk
 role quality runs invite_to_session
@@ -8889,6 +8891,12 @@ action hold_opening needs jop_status eq Open
 action hold_project needs prj_status eq Active
 action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
+action inspect_stock needs prd_stocked eq true
+action inspect_stock can go without ins_whs_fk
+action inspect_stock can go without ins_cpl_fk
+action inspect_stock can go without ins_note
+action inspect_stock chooses ins_cpl_fk from {"Scope":"active"}
+action inspect_stock chooses ins_whs_fk from {"Scope":"places","First":true}
 action invite_again needs tpe_status eq Not coming Declined
 action invite_again needs tpe_stage eq Planned
 action invite_contact chooses cpm_cpg_fk from {"Scope":"open"}

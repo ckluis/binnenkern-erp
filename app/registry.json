@@ -30452,6 +30452,23 @@
         "default": true
       },
       {
+        "name": "cpl_share",
+        "label": "Look at, %",
+        "type": "number",
+        "description": "Share of the units to look at, such as 10. Empty means that the note says it.",
+        "minimum": 0,
+        "maximum": 100,
+        "optional": true
+      },
+      {
+        "name": "cpl_least",
+        "label": "At least, units",
+        "type": "integer",
+        "description": "Fewest units to look at, also in a small delivery.",
+        "minimum": 0,
+        "optional": true
+      },
+      {
         "name": "cpl_note",
         "label": "How to take a sample",
         "type": "string",
@@ -30584,7 +30601,8 @@
         "enum": [
           "Receipt",
           "Production",
-          "Delivery"
+          "Delivery",
+          "Stock"
         ],
         "default": "Receipt"
       },
@@ -30606,8 +30624,37 @@
         "label": "Quantity",
         "type": "number",
         "description": "Units this inspection stands for.",
+        "minimum": 0.001,
+        "default": 1
+      },
+      {
+        "name": "ins_part",
+        "label": "Look at, %",
+        "type": "number",
+        "description": "Share of the units to look at, from the checklist.",
         "minimum": 0,
-        "default": 0
+        "maximum": 100,
+        "optional": true,
+        "from": "ins_cpl_fk.cpl_share",
+        "derived": true
+      },
+      {
+        "name": "ins_least",
+        "label": "At least, units",
+        "type": "integer",
+        "description": "Fewest units to look at, from the checklist.",
+        "minimum": 0,
+        "optional": true,
+        "from": "ins_cpl_fk.cpl_least",
+        "derived": true
+      },
+      {
+        "name": "ins_sample",
+        "label": "Units to look at",
+        "type": "number",
+        "description": "Follows from the checklist and the quantity.",
+        "minimum": 0,
+        "formula": "min(up(ins_quantity), max(ins_least, up(ins_quantity * ins_part / 100)))"
       },
       {
         "name": "ins_whs_fk",
@@ -30645,6 +30692,18 @@
         "type": "date",
         "description": "Day the goods arrived or were finished.",
         "default": "$today"
+      },
+      {
+        "name": "ins_month",
+        "label": "Month",
+        "type": "date",
+        "description": "First day of the month it is in.",
+        "starts": {
+          "of": "ins_date",
+          "every": "month"
+        },
+        "optional": true,
+        "derived": true
       },
       {
         "name": "ins_done",
@@ -30886,6 +30945,15 @@
         "label": "Position",
         "type": "integer",
         "description": "Order of the checks."
+      },
+      {
+        "name": "inl_date",
+        "label": "Date",
+        "type": "date",
+        "description": "Day of the inspection.",
+        "from": "inl_ins_fk.ins_date",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "inl_name",
@@ -31277,6 +31345,14 @@
         "description": "What you saw, and where.",
         "limit": 4000,
         "optional": true
+      },
+      {
+        "name": "prb_first",
+        "label": "Done right away",
+        "type": "string",
+        "description": "What keeps others safe until the cause is gone, such as a stop on deliveries.",
+        "optional": true,
+        "limit": 2000
       },
       {
         "name": "prb_cause",

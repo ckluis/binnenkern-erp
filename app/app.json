@@ -14493,6 +14493,56 @@
           ]
         }
       ]
+    },
+    "inspection_lines": {
+      "recent": [
+        {
+          "Field": "inl_result",
+          "Op": "eq",
+          "Values": [
+            "Fail"
+          ]
+        },
+        {
+          "Field": "inl_date",
+          "Op": "gte",
+          "Values": [
+            "last30days"
+          ]
+        }
+      ],
+      "quarter": [
+        {
+          "Field": "inl_result",
+          "Op": "eq",
+          "Values": [
+            "Fail"
+          ]
+        },
+        {
+          "Field": "inl_date",
+          "Op": "gte",
+          "Values": [
+            "last90days"
+          ]
+        }
+      ],
+      "year": [
+        {
+          "Field": "inl_result",
+          "Op": "eq",
+          "Values": [
+            "Fail"
+          ]
+        },
+        {
+          "Field": "inl_date",
+          "Op": "gte",
+          "Values": [
+            "last365days"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -18384,6 +18434,22 @@
         "prd_cpl_receipt_fk",
         "prd_cpl_work_fk",
         "prd_cpl_delivery_fk"
+      ]
+    },
+    {
+      "Title": "Inspect goods that are already in stock",
+      "Terms": [
+        "inspect_stock",
+        "inspect stock",
+        "check stock again",
+        "put stock on hold"
+      ],
+      "Tool": "act_inspect_stock",
+      "Answer": "Open the product, choose Set up and then Inspect stock. Say how many units and pick a checklist. They stay on hold until somebody accepts them.",
+      "Link": "/products?scope=stocked",
+      "Fields": [
+        "ins_quantity",
+        "ins_cpl_fk"
       ]
     },
     {
@@ -27788,6 +27854,43 @@
         }
       }
     },
+    "inspect_stock": {
+      "Label": "Inspect stock",
+      "Description": "Check units that are already in the warehouse, such as after a complaint. They stay on hold until somebody accepts them.",
+      "Resource": "products",
+      "Scope": "stocked",
+      "Inputs": [
+        "ins_whs_fk",
+        "ins_quantity",
+        "ins_cpl_fk",
+        "ins_note"
+      ],
+      "Optional": [
+        "ins_whs_fk",
+        "ins_cpl_fk",
+        "ins_note"
+      ],
+      "Choices": {
+        "ins_whs_fk": {
+          "Scope": "places",
+          "First": true
+        },
+        "ins_cpl_fk": {
+          "Scope": "active"
+        }
+      },
+      "Suggest": {
+        "ins_cpl_fk": "$prd_cpl_receipt_fk"
+      },
+      "Creates": {
+        "Create": "inspections",
+        "Values": {
+          "ins_status": "Open",
+          "ins_moment": "Stock",
+          "ins_prd_fk": "$prd_id"
+        }
+      }
+    },
     "accept_inspection": {
       "Label": "Accept",
       "Description": "Everything passed. The goods can be used and delivered.",
@@ -35029,6 +35132,7 @@
         "release_lot",
         "expire_lot",
         "check_product",
+        "inspect_stock",
         "accept_inspection",
         "reject_inspection",
         "use_rejected",
@@ -35684,6 +35788,7 @@
         "settle_notice",
         "close_recall",
         "check_product",
+        "inspect_stock",
         "track_product",
         "inspect_order",
         "recall_receipt"
@@ -49642,6 +49747,12 @@
       "role": "fulfillment",
       "expect": "available",
       "tool": "act_undo_supplied"
+    },
+    "inspect_stock": {
+      "question": "Put stock on hold to inspect it",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_inspect_stock"
     }
   },
   "Stewards": {
@@ -50336,6 +50447,7 @@
         "outsource_product",
         "count_stock",
         "check_product",
+        "inspect_stock",
         "set_reorder",
         "set_cost",
         "track_product",
@@ -52040,6 +52152,8 @@
       "Columns": [
         "cpl_name",
         "cpl_active",
+        "cpl_share",
+        "cpl_least",
         "cpl_note"
       ]
     },
@@ -52140,7 +52254,8 @@
         "prb_acc_fk",
         "prb_iss_fk",
         "prb_usr_fk",
-        "prb_text"
+        "prb_text",
+        "prb_first"
       ],
       "Actions": [
         "take_problem",
@@ -52152,7 +52267,14 @@
         "prb_severity",
         "prb_usr_fk",
         "prb_due",
-        "prb_sup_fk"
+        "prb_prd_fk",
+        "prb_sup_fk",
+        "prb_quantity",
+        "prb_text",
+        "prb_first",
+        "prb_cause",
+        "prb_why",
+        "prb_action"
       ]
     },
     "assets": {
