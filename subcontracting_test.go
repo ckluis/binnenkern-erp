@@ -177,7 +177,7 @@ func TestCustomerSuppliesMaterials(t *testing.T) {
 	// Their goods stay theirs while they are here.
 	x := a.one(fmt.Sprint("/api/products/", cloth))
 	has(t, a.do("PATCH", fmt.Sprint("/api/products/", cloth), fmt.Sprintf(`{"prd_version":%v,"prd_theirs":false}`, x["prd_version"]), 422), "can change once this is zero")
-	has(t, a.perform("count_stock", "products", fmt.Sprint(cloth), `,"cnt_whs_fk":1,"cnt_quantity":16,"cnt_price":7,"cnt_date":"`+today+`","cnt_reason":"Count"`, 422), "no value in our books")
+	has(t, a.perform("count_stock", "products", fmt.Sprint(cloth), `,"cnt_whs_fk":1,"cnt_quantity":16,"cnt_price":7,"cnt_date":"`+today+`","cnt_reason":"Count"`, 422), "worth nothing in our books")
 
 	// Only our own material and work are in the cost of what is made.
 	own := a.one("/api/products/6")["prd_average"].(float64)

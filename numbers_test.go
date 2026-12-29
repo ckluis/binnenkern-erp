@@ -413,7 +413,11 @@ func TestSupplierWork(t *testing.T) {
 	if !a.inbox().has("materials_to_send/5") {
 		t.Fatal("the materials are not waiting")
 	}
-	has(t, a.get("/works/5"), "Cedar Engineering", "At the supplier")
+	has(t, a.get("/works/5"), "Cedar Engineering", "does the work", "Materials from", "At Cedar Engineering", "Send materials")
+	a.perform("send_materials", "works", "5", `,"trf_date":"`+today+`"`, 200)
+	if a.inbox().has("materials_to_send/5") {
+		t.Fatal("the materials still wait after they were sent")
+	}
 	a.perform("issue_materials", "works", "5", `,"mis_date":"`+today+`"`, 200)
 	a.passed("5", 8)
 	a.perform("finish_work", "works", "5", `,"out_date":"`+today+`","out_good":5,"out_rejected":0`, 200)

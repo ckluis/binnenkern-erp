@@ -71,6 +71,12 @@ func TestRoleScreens(t *testing.T) {
 		"people":  "home inbox search import departments checklists leave_types leave_rights time person_rates expense_categories pay_runs pay_years salaries pay_components calendars schedules email email_templates",
 		"shop":    "shop inbox works search lots inspections scan assets asset_jobs",
 	}
+	for _, token := range []string{"store", "ops", "sales", "finance", "make", "check"} {
+		pages[token] += " customer_goods"
+	}
+	for _, token := range []string{"ops", "buyer", "finance", "make"} {
+		pages[token] += " subcontracting"
+	}
 	pages["rep"] = "home inbox leads opportunities accounts contacts tasks forecast territories campaigns search"
 	pages["leads"] = pages["rep"] + " outcomes"
 	pages["board"] = "home inbox leads opportunities accounts forecast outcomes territories campaigns search"
@@ -130,6 +136,12 @@ func TestRoleScreens(t *testing.T) {
 		closed[token] += " " + list
 	}
 
+	for _, token := range []string{"till", "store", "people", "sales", "plan", "team", "support", "check", "shop"} {
+		closed[token] += " subcontracting"
+	}
+	for _, token := range []string{"till", "people", "buyer", "plan", "team", "support", "shop"} {
+		closed[token] += " customer_goods"
+	}
 	for _, token := range []string{"rep", "leads", "board"} {
 		closed[token] = "invoices bills orders purchases suppliers payments postings ledger income balance company stock till merge sales_figures"
 	}

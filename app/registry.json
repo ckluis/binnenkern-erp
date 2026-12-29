@@ -3108,7 +3108,7 @@
         "formula": "0 - prd_worth * prd_theirs",
         "minimum": 0,
         "quiet": true,
-        "refusal": "What a customer owns has no value in our books. Leave the cost at zero.",
+        "refusal": "What a customer owns is worth nothing in our books. Leave the cost at zero.",
         "finally": true
       },
       {
@@ -4220,16 +4220,6 @@
         "description": "The quotation this line belongs to."
       },
       {
-        "name": "qul_acc_fk",
-        "label": "Customer",
-        "type": "integer",
-        "description": "Customer of the quote.",
-        "follows": "qul_quo_fk.quo_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "qul_position",
         "label": "Position",
         "type": "integer",
@@ -4294,6 +4284,16 @@
           "qul_acc_fk": "prd_acc_fk"
         },
         "common": true
+      },
+      {
+        "name": "qul_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer of the quote.",
+        "follows": "qul_quo_fk.quo_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "qul_prl_fk",
@@ -5436,16 +5436,6 @@
         "description": "The sales order this line belongs to."
       },
       {
-        "name": "sol_acc_fk",
-        "label": "Customer",
-        "type": "integer",
-        "description": "Customer of the order.",
-        "follows": "sol_sor_fk.sor_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "sol_position",
         "label": "Position",
         "type": "integer",
@@ -5510,6 +5500,16 @@
           "sol_acc_fk": "prd_acc_fk"
         },
         "common": true
+      },
+      {
+        "name": "sol_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer of the order.",
+        "follows": "sol_sor_fk.sor_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "sol_prl_fk",
@@ -26147,16 +26147,6 @@
         "description": "Bill of materials this component belongs to."
       },
       {
-        "name": "bml_acc_fk",
-        "label": "Made for",
-        "type": "integer",
-        "description": "Customer the product is made for.",
-        "follows": "bml_bom_fk.bom_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "bml_position",
         "label": "Position",
         "type": "integer",
@@ -26172,6 +26162,16 @@
           "bml_acc_fk": "prd_acc_fk"
         },
         "common": true
+      },
+      {
+        "name": "bml_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "bml_bom_fk.bom_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "bml_name",
@@ -26371,16 +26371,6 @@
         "description": "Bill of materials this leftover belongs to."
       },
       {
-        "name": "bmb_acc_fk",
-        "label": "Made for",
-        "type": "integer",
-        "description": "Customer the product is made for.",
-        "follows": "bmb_bom_fk.bom_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "bmb_position",
         "label": "Position",
         "type": "integer",
@@ -26396,6 +26386,16 @@
           "bmb_acc_fk": "prd_acc_fk"
         },
         "common": true
+      },
+      {
+        "name": "bmb_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "bmb_bom_fk.bom_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "bmb_name",
@@ -27011,16 +27011,6 @@
         "description": "Work order that needs it."
       },
       {
-        "name": "wom_acc_fk",
-        "label": "Made for",
-        "type": "integer",
-        "description": "Customer the product is made for.",
-        "follows": "wom_wor_fk.wor_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "wom_position",
         "label": "Position",
         "type": "integer",
@@ -27088,6 +27078,16 @@
         "type": "boolean",
         "description": "The customer owns this material.",
         "follows": "wom_prd_fk.prd_theirs",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "wom_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "wom_wor_fk.wor_acc_fk",
+        "quiet": true,
         "derived": true,
         "optional": true
       },
@@ -27485,16 +27485,6 @@
         "description": "Work order it comes from."
       },
       {
-        "name": "wol_acc_fk",
-        "label": "Made for",
-        "type": "integer",
-        "description": "Customer the product is made for.",
-        "follows": "wol_wor_fk.wor_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "wol_position",
         "label": "Position",
         "type": "integer",
@@ -27520,6 +27510,16 @@
           "wol_acc_fk": "prd_acc_fk"
         },
         "common": true
+      },
+      {
+        "name": "wol_acc_fk",
+        "label": "Made for",
+        "type": "integer",
+        "description": "Customer the product is made for.",
+        "follows": "wol_wor_fk.wor_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "wol_name",
@@ -49295,16 +49295,6 @@
         "from": "cgl_cgd_fk.cgd_kind"
       },
       {
-        "name": "cgl_acc_fk",
-        "label": "Customer",
-        "type": "integer",
-        "description": "Customer who owns the goods.",
-        "follows": "cgl_cgd_fk.cgd_acc_fk",
-        "quiet": true,
-        "derived": true,
-        "optional": true
-      },
-      {
         "name": "cgl_prd_fk",
         "label": "Product",
         "type": "integer",
@@ -49313,6 +49303,16 @@
         "agrees": {
           "cgl_acc_fk": "prd_acc_fk"
         }
+      },
+      {
+        "name": "cgl_acc_fk",
+        "label": "Customer",
+        "type": "integer",
+        "description": "Customer who owns the goods.",
+        "follows": "cgl_cgd_fk.cgd_acc_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "cgl_name",

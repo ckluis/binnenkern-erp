@@ -70,7 +70,9 @@ func TestUndoneDocuments(t *testing.T) {
 	}
 	for i, action := range []string{"unrelease_work", "cancel_work"} {
 		id := fmt.Sprint(first("works", map[string]any{"wor_status": "Released", "wor_issued": 0, "wor_hours": 0, "wor_running": 0})["wor_id"])
-		if held(id) == 0 {
+		if held(id) == 0 && a.one("/api/works/"+id)["wor_whs_sup_fk"] != nil {
+			a.perform("send_materials", "works", id, `,"trf_date":"`+clock().UTC().Format(time.DateOnly)+`"`, 200)
+		} else if held(id) == 0 {
 			a.perform("reserve_work", "works", id, "", 200)
 		}
 		if held(id) == 0 {
@@ -206,6 +208,7 @@ func TestFinishedUnitsGoBack(t *testing.T) {
 	// A supplier coats enclosures. Their bill goes with the units while it is
 	// a draft, and has to be void once it is booked.
 	work = "5"
+	a.perform("send_materials", "works", work, `,"trf_date":"`+today+`"`, 200)
 	a.perform("issue_materials", "works", work, `,"mis_date":"`+today+`"`, 200)
 	before = books()
 	deliver := func() (string, string) {
