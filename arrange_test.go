@@ -129,11 +129,12 @@ func TestEveryPageArranges(t *testing.T) {
 				path := fmt.Sprintf("/%s/%d", route, id)
 				w := a.as(role, path)
 				usual := w.Body.String()
-				if w.Code != 200 || !strings.Contains(usual, " data-parts") {
+				has, link := strings.Contains(usual, " data-parts") && strings.Contains(usual, " data-part="), strings.Contains(usual, `aria-label="Arrange this page"`)
+				if w.Code != 200 || !has && !link {
 					continue
 				}
-				if seen++; !strings.Contains(usual, `aria-label="Arrange this page"`) {
-					t.Errorf("%s: %s has no way to arrange it", role, path)
+				if seen++; has != link {
+					t.Errorf("%s: %s has parts %v and a way to arrange them %v", role, path, has, link)
 				}
 				page := a.get(path + "?arrange=yes")
 				if !strings.Contains(page, `class="arrbar"`) {
@@ -231,5 +232,48 @@ func TestPagesOfARole(t *testing.T) {
 		}
 		form.Set("role", role)
 		a.placed("/own-pages", form, 403)
+	}
+}
+
+// Deleting what is known of an applicant takes them off cards and dashboards.
+func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o.Identities = []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	a.token = "admin"
+	var who map[string]any
+	for _, x := range records(t, a, "applicants") {
+		if x["cnd_name"] == "Omar Haddad" {
+			who = x
+			break
+		}
+	}
+	name := fmt.Sprint(who["cnd_name"])
+	card, _ := json.Marshal(map[string]string{"kind": "text", "name": "About " + name, "text": "Ring " + name + " today"})
+	list, _ := json.Marshal(map[string]string{"kind": "list", "on": "contacts", "query": url.Values{"q": {name}}.Encode()})
+	a.placed("/own-pages", url.Values{"page": {"/home"}, "version": {"0"}, "placed": {arrangedText(map[string][]placedPart{"side": {{Part: "card:a", Card: card}, {Part: "card:b", Card: list}}})}}, 200)
+	a.placed("/own-boards", url.Values{"name": {"For " + name}}, 200)
+	a.placed("/own-boards/1", url.Values{"text": {"yes"}, "said": {"Ask " + name}}, 200)
+	if page := a.get("/home") + a.get("/dashboards?board=1"); strings.Count(page, name) < 4 {
+		t.Fatal("the cards are not there")
+	}
+	id := fmt.Sprint(int(who["cnd_id"].(float64)))
+	a.perform("turn_down_applicant", "applicants", id, `,"cnd_reason":"Pay does not fit"`, 200)
+	a.perform("forget_applicant", "applicants", id, "", 200)
+	for _, path := range []string{"/home", "/dashboards?board=1", "/api/page_layouts", "/api/dashboards"} {
+		page := a.as("admin", path).Body.String()
+		if strings.Contains(page, "Haddad") {
+			t.Errorf("%s still has %s", path, name)
+		}
 	}
 }
