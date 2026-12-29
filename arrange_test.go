@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"html"
@@ -239,6 +240,7 @@ func TestPagesOfARole(t *testing.T) {
 func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 	apart(t)
 	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	o.File = filepath.Join(t.TempDir(), "state.json")
 	o.Identities = []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}
 	if o.DatabaseURL != "" {
 		o.InitDatabase = true
@@ -267,6 +269,15 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 	if page := a.get("/home") + a.get("/dashboards?board=1"); strings.Count(page, name) < 4 {
 		t.Fatal("the cards are not there")
 	}
+	// What was there before counts too: a card that went away, an old name, and a
+	// name inside the address of a list.
+	where, _ := json.Marshal(map[string]string{"kind": "list", "on": "contacts", "query": url.Values{"where": {"con_name:has:" + name}}.Encode()})
+	a.placed("/own-boards", url.Values{"name": {"Only a list"}}, 200)
+	a.placed("/own-boards/2", url.Values{"card": {string(where)}}, 200)
+	key := regexp.MustCompile(`name="tile" value="0"><input type="hidden" name="report" value="([^"]+)"`).FindStringSubmatch(a.get("/dashboards?board=1&edit=yes"))[1]
+	a.placed("/own-boards/1", url.Values{"tile": {"0"}, "report": {key}, "drop": {"yes"}}, 200)
+	a.placed("/own-boards", url.Values{"name": {"Later " + name}}, 200)
+	a.placed("/own-boards/3", url.Values{"name": {"Hiring"}}, 200)
 	id := fmt.Sprint(int(who["cnd_id"].(float64)))
 	a.perform("turn_down_applicant", "applicants", id, `,"cnd_reason":"Pay does not fit"`, 200)
 	a.perform("forget_applicant", "applicants", id, "", 200)
@@ -274,6 +285,27 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 		page := a.as("admin", path).Body.String()
 		if strings.Contains(page, "Haddad") {
 			t.Errorf("%s still has %s", path, name)
+		}
+	}
+	if o.DatabaseURL == "" {
+		if text, e := os.ReadFile(o.File); e != nil || strings.Contains(string(text), "Haddad") {
+			t.Error("the file still has the name", e)
+		}
+		return
+	}
+	db, e := sql.Open("pgx", o.DatabaseURL)
+	if e != nil {
+		t.Fatal(e)
+	}
+	defer db.Close()
+	for _, table := range []string{"record_changes", "history", "commits"} {
+		var at string
+		if e := db.QueryRow("SELECT quote_ident(schemaname)||'.'||quote_ident(tablename) FROM pg_tables WHERE tablename=$1", table).Scan(&at); e != nil {
+			t.Fatal(table, e)
+		}
+		var n int
+		if e := db.QueryRow("SELECT count(*) FROM " + at + " AS x WHERE x::text ILIKE '%haddad%'").Scan(&n); e != nil || n > 0 {
+			t.Errorf("%s still has the name %d times: %v", table, n, e)
 		}
 	}
 }
