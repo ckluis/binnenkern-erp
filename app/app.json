@@ -27909,7 +27909,8 @@
       "Scope": "ready",
       "Set": {
         "ins_status": "Accepted",
-        "ins_done": "$today"
+        "ins_done": "$today",
+        "ins_early": "$ins_back"
       },
       "Batch": true
     },
@@ -27930,13 +27931,14 @@
         "prb_text"
       ],
       "Suggest": {
-        "prb_quantity": "$ins_quantity",
+        "prb_quantity": "= ins_quantity - ins_back",
         "prb_numbers": "$ins_numbers",
         "prb_name": "$ins_name"
       },
       "Set": {
         "ins_status": "Rejected",
-        "ins_done": "$today"
+        "ins_done": "$today",
+        "ins_early": "$ins_back"
       },
       "Creates": {
         "Create": "problems",
@@ -40563,6 +40565,22 @@
               }
             ]
           }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "rejected_here",
+          "Set": {
+            "lot_status": "Available"
+          },
+          "If": "$ins_cleared"
         }
       ]
     },
@@ -40614,6 +40632,21 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ind_prd_fk",
+            "Numbers": "$ind_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "Rejected"
           }
         }
       ]
@@ -57044,7 +57077,8 @@
           "accept_inspection",
           "reject_inspection",
           "use_rejected",
-          "undo_output"
+          "undo_output",
+          "scrap_rejected"
         ],
         "In inspection": [
           "receive_purchase",
@@ -57053,7 +57087,10 @@
           "close_work",
           "inspect_stock"
         ],
-        "Rejected": "reject_inspection"
+        "Rejected": [
+          "reject_inspection",
+          "undo_scrap"
+        ]
       },
       "ActionOnly": true,
       "Editable": [

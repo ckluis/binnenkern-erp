@@ -30829,7 +30829,7 @@
         "type": "number",
         "description": "Units that passed.",
         "minimum": 0,
-        "formula": "(ins_quantity - ins_rejected) * (is(ins_status, Accepted) + is(ins_status, Rejected))",
+        "formula": "(ins_quantity - ins_early - ins_rejected) * (is(ins_status, Accepted) + is(ins_status, Rejected))",
         "refusal": "That is more than this inspection stands for."
       },
       {
@@ -30857,6 +30857,15 @@
         "formula": "sum(rtl_taken, posted)"
       },
       {
+        "name": "ins_early",
+        "label": "Sent back before the decision",
+        "type": "number",
+        "description": "Units that went back to the supplier while the inspection was open.",
+        "default": 0,
+        "minimum": 0,
+        "derived": true
+      },
+      {
         "name": "ins_left",
         "label": "Rejected and not decided",
         "type": "number",
@@ -30871,7 +30880,7 @@
         "type": "number",
         "description": "Rejected units on hold.",
         "minimum": 0,
-        "formula": "max(ins_left - ins_back, 0) * (1 - is(ins_moment, Delivery)) * (1 - is(ins_status, Cancelled))"
+        "formula": "max(ins_left - max(ins_back - ins_early, 0), 0) * (1 - is(ins_moment, Delivery)) * (1 - is(ins_status, Cancelled))"
       },
       {
         "name": "ins_waiting",

@@ -51,7 +51,7 @@ func TestInspectNumbers(t *testing.T) {
 	reject(id, 5, "", 200)
 	lot("TS-2609", "Rejected", second)
 	a.perform("scrap_rejected", "inspections", id, `,"ind_scrapped":5,"ind_reason":"Cracked"`, 200)
-	lot("TS-2609", "Rejected", second-5)
+	lot("TS-2609", "Available", second-5)
 	lot("TS-2601", "Available", first)
 	agree()
 	a.perform("undo_scrap", "inspection_decisions", a.newest("inspection_decisions", "ind_id"), ``, 200)
@@ -96,4 +96,52 @@ func TestInspectNumbers(t *testing.T) {
 	problem := "/api/problems/" + a.newest("problems", "prb_id")
 	a.do("PATCH", problem, fmt.Sprintf(`{"prb_version":%v,"prb_quantity":0}`, a.one(problem)["prb_version"]), 422)
 	a.do("PATCH", problem, fmt.Sprintf(`{"prb_version":%v,"prb_why":"The box was too thin"}`, a.one(problem)["prb_version"]), 200)
+}
+
+// Two of five serial numbers went back to the supplier before the inspection was
+// decided. The three that are left all fail, and are named.
+func TestInspectAfterPartReturned(t *testing.T) {
+	a := openQuality(t)
+	a.token = "check"
+	a.perform("check_product", "products", "7", `,"prd_cpl_receipt_fk":1,"prd_cpl_work_fk":null,"prd_cpl_delivery_fk":null`, 200)
+	a.token = "admin"
+	p := ownID(t, "pur", a.do("POST", "/api/purchases", `{"pur_name":"G","pur_sup_fk":6,"purchase_lines":[{"pul_prd_fk":7,"pul_quantity":5,"pul_price":41}]}`, 200))
+	a.token = "buyer"
+	a.perform("approve_purchase", "purchases", p, "", 200)
+	a.token = "admin"
+	line := a.one("/api/purchases/" + p)["purchase_lines"].([]any)[0].(map[string]any)["pul_id"]
+	a.perform("receive_purchase", "purchases", p, fmt.Sprintf(`,"rcp_date":"2026-12-23","receipt_lines":[{"rcl_pul_fk":%v,"rcl_quantity":5,"rcl_numbers":"S1, S2, S3, S4, S5"}]`, line), 200)
+	id := a.newest("inspections", "ins_id")
+	r := fmt.Sprint(a.one("/api/inspections/" + id)["ins_rcp_fk"])
+	line = a.one("/api/receipts/" + r)["receipt_lines"].([]any)[0].(map[string]any)["rcl_id"]
+	a.perform("return_receipt", "receipts", r, fmt.Sprintf(`,"ret_date":"2026-12-23","ret_reason":"x","return_lines":[{"rtl_rcl_fk":%v,"rtl_quantity":2,"rtl_returned":2,"rtl_numbers":"S1, S2"}]`, line), 200)
+	a.perform("reject_inspection", "inspections", id, `,"prb_quantity":3,"prb_numbers":"S3, S4, S5","prb_severity":"Major","prb_name":"x"`, 200)
+	if n := a.one("/api/inspections/" + id)["ins_undecided"]; n != 3.0 {
+		t.Fatalf("three were rejected, and %v wait for a decision", n)
+	}
+	// One goes back as well, which is a decision too, and the others are scrapped.
+	a.perform("return_receipt", "receipts", r, fmt.Sprintf(`,"ret_date":"2026-12-23","ret_reason":"x","return_lines":[{"rtl_rcl_fk":%v,"rtl_quantity":1,"rtl_returned":1,"rtl_numbers":"S3"}]`, line), 200)
+	if n := a.one("/api/inspections/" + id)["ins_undecided"]; n != 2.0 {
+		t.Fatalf("one of three went back, and %v wait for a decision", n)
+	}
+	a.perform("scrap_rejected", "inspections", id, `,"ind_scrapped":2,"ind_numbers":"S4, S5","ind_reason":"r"`, 200)
+	if x := a.one("/api/inspections/" + id); x["ins_undecided"] != 0.0 || x["ins_accepted"] != 0.0 {
+		t.Fatal(x["ins_undecided"], x["ins_accepted"])
+	}
+	a.numbersAgree()
+}
+
+// Five of 250 are inspected, rejected and scrapped. The others can be used
+// again as soon as nothing is left to decide.
+func TestInspectRestOfTheBatch(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	a.perform("inspect_stock", "products", "6", `,"ins_whs_fk":3,"ins_quantity":5,"ins_numbers":"TS-2609 x 5"`, 200)
+	id := a.newest("inspections", "ins_id")
+	a.perform("reject_inspection", "inspections", id, `,"prb_quantity":5,"prb_severity":"Major","prb_name":"x"`, 200)
+	a.perform("scrap_rejected", "inspections", id, `,"ind_scrapped":5,"ind_reason":"r"`, 200)
+	o := ownID(t, "sor", a.do("POST", "/api/orders", `{"sor_name":"s","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":6,"sol_quantity":10,"sol_price":90}]}`, 200))
+	a.perform("book_order", "orders", o, "", 200)
+	a.perform("release_order", "orders", o, "", 200)
+	a.perform("deliver_order", "orders", o, `,"dlv_date":"2026-12-23","dlv_carrier":"UPS","dlv_tracking":"1"`, 200)
 }
