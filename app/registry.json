@@ -2664,12 +2664,90 @@
         "optional": true
       },
       {
+        "name": "rte_given",
+        "label": "Published on",
+        "type": "date",
+        "description": "Day on which the European Central Bank published this rate. Empty for a rate that a person entered or changed.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "rte_first",
         "label": "Rate of the first company",
         "type": "integer",
         "description": "The rate of the first company from which this one was worked out. A rate you enter for the same day counts instead.",
         "optional": true,
         "derived": true
+      }
+    ]
+  },
+  {
+    "route": "rate_feeds",
+    "table": "rate_feed_rtf",
+    "fields": [
+      {
+        "name": "rtf_id",
+        "label": "Daily rates ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "rtf_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "rtf_on",
+        "label": "On",
+        "type": "boolean",
+        "description": "Whether exchange rates arrive by themselves.",
+        "default": false
+      },
+      {
+        "name": "rtf_currencies",
+        "label": "Currencies",
+        "type": "string",
+        "description": "Currencies that get a rate, such as EUR,GBP.",
+        "optional": true,
+        "limit": 400
+      },
+      {
+        "name": "rtf_new",
+        "label": "New currencies",
+        "type": "string",
+        "description": "Currencies that still wait for their first rate.",
+        "optional": true,
+        "limit": 400
+      },
+      {
+        "name": "rtf_day",
+        "label": "Last published",
+        "type": "date",
+        "description": "Day of the last list that was read.",
+        "optional": true
+      },
+      {
+        "name": "rtf_checked",
+        "label": "Last asked",
+        "type": "string",
+        "description": "Moment at which the bank was last asked.",
+        "optional": true
+      },
+      {
+        "name": "rtf_problem",
+        "label": "Problem",
+        "type": "string",
+        "description": "What a person has to look at.",
+        "optional": true,
+        "limit": 400
+      },
+      {
+        "name": "rtf_usr_fk",
+        "label": "Turned on by",
+        "type": "integer",
+        "description": "Person who chose the currencies.",
+        "optional": true
       }
     ]
   },
