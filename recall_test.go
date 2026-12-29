@@ -400,9 +400,11 @@ func TestRecallAfterReturnWithoutReceipt(t *testing.T) {
 			back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"S-1"`, head, 200)
 			back(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":"S-1"`, head, 422)
 			a.sells(south, part, 1, "S-1")
-			if letters := a.recallsAll("S-1"); len(letters) != 1 || letters[float64(south)] != 1 {
+			// Nobody is left out. North gets a letter too, and the page says why.
+			if letters := a.recallsAll("S-1"); len(letters) != 2 || letters[float64(south)] != 1 {
 				t.Fatal(letters)
 			}
+			has(t, a.get(fmt.Sprintf("/recalls/%d", a.last("recalls", "rca"))), "came back without a word on who had them")
 			a.numbersAgree()
 		})
 	}
@@ -497,6 +499,10 @@ func TestRecallWhileASupplierWorks(t *testing.T) {
 		a.does("receive_work", "works", work, fmt.Sprintf(`"mis_date":"%s","mis_good":2,"mis_rejected":0,"mis_numbers":%q`, today, numbers), 200)
 	}
 	receive("C-1")
+	// Only what was called back hands on its hold. Other held goods stay refused.
+	lot := int(a.lot("V-1")["lot_id"].(float64))
+	a.does("block_lot", "lots", lot, `"lot_note":"Look at it"`, 200)
+	a.does("receive_work", "works", work, fmt.Sprintf(`"mis_date":"%s","mis_good":2,"mis_rejected":0,"mis_numbers":"C-2"`, today), 422)
 	a.recallsAll("V-1")
 	a.is("made before", a.state("C-1"), "Recalled")
 	receive("C-2")
@@ -504,4 +510,59 @@ func TestRecallWhileASupplierWorks(t *testing.T) {
 	a.is("still at the painter", a.lot("V-1")["lot_onhand"], 12.0)
 	a.numbersAgree()
 	a.stockAgrees()
+}
+
+// The same return can be booked twice, and a return can bring a number that
+// nobody knew. Neither hides a later customer, or keeps them from returning it.
+func TestReturnsBookedTwice(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part := a.thing("Valve", "None")
+	a.takes(part, 9, 5, "")
+	a.does("track_product", "products", part, `"prd_track":"Batch"`, 200)
+	north, south := a.client("North"), a.client("South")
+	back := a.atTheTill(part)
+	one := func(number string) string {
+		return fmt.Sprintf(`"trl_quantity":1,"trl_shelf":1,"trl_numbers":%q`, number)
+	}
+	a.takes(part, 5, 5, "V-9")
+	invoice := a.sells(north, part, 1, "V-9 x 1")
+	back(one("V-9"), "", 200)
+	a.sells(south, part, 1, "V-9 x 1")
+	credit := a.credits(invoice)
+	who := func() (out []any) {
+		for _, x := range a.reached("V-9")["parties"].([]any) {
+			out = append(out, x.(map[string]any)["id"])
+		}
+		return
+	}
+	if got := who(); len(got) != 1 || got[0] != float64(south) {
+		t.Fatal(got)
+	}
+	a.does("undo_credit", "credits", credit, "", 200)
+	if got := who(); len(got) != 2 {
+		t.Fatal(got)
+	}
+	// Nothing was called back, so old stock comes in under a new number.
+	back(one("OLD-1"), "", 200)
+	a.sells(south, part, 1, "OLD-1 x 1")
+	back(one("OLD-1"), "", 200)
+	back(one("OLD-1"), "", 422)
+	a.numbersAgree()
+}
+
+// Recalled goods are not taken apart either, wherever they are.
+func TestRecalledGoodsStayWhole(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, whole := a.thing("Valve", "Batch"), a.thing("Pump", "Serial")
+	a.takes(part, 9, 5, "V-1")
+	a.finishes(a.making(whole, part, 1), 1, "P-1")
+	place := a.add("warehouses", `{"whs_name":"With the painter","whs_sup_fk":6}`)
+	a.recallsAll("P-1")
+	a.do("POST", "/api/transfers", fmt.Sprintf(`{"trf_name":"Move","trf_whs_from_fk":1,"trf_whs_to_fk":%d,"trf_date":"2026-12-21","transfer_lines":[{"tfl_prd_fk":%d,"tfl_quantity":1,"tfl_numbers":"P-1"}]}`, place, whole), 200)
+	a.does("move_transfer", "transfers", a.last("transfers", "trf"), `"trf_date":"2026-12-21"`, 200)
+	has(t, a.does("take_apart", "products", whole, fmt.Sprintf(`"tka_whs_fk":%d,"tka_quantity":1,"tka_date":"2026-12-22","tka_numbers":"P-1"`, place), 422), "on hold")
 }
