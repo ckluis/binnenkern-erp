@@ -3,6 +3,7 @@ package erp_test
 import (
 	"fmt"
 	"os"
+	"path/filepath"
 	"regexp"
 	"strconv"
 	"strings"
@@ -194,4 +195,62 @@ func TestDocumentsStayPrivate(t *testing.T) {
 	has(t, plan(fmt.Sprintf(`,"doc_about":"orders/%v"`, order["sor_id"])), "Plan for "+name, "Who decides at "+name)
 	has(t, plan(""), "Who decides at {customer}")
 	has(t, a.get("/app/documents/4"), "{customer}", "fills in what stands between braces")
+}
+
+// A template fills in only what its new writer may read, in every language of
+// the app, and names no people in what is kept.
+func TestTemplateTellsNoSecrets(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", KeepRows: -1}
+	for role, user := range map[string]int{"admin": 1, "buyer": 5, "sales": 2} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: user, Role: role, Secret: role})
+	}
+	a := open(t, o)
+	a.token = "admin"
+	x := a.rows("problems")[0]
+	about := fmt.Sprintf("problems/%v", x["prb_id"])
+	a.do("PATCH", "/api/"+about, fmt.Sprintf(`{"prb_version":%v,"prb_acc_fk":2}`, x["prb_version"]), 200)
+	person := a.rows("contacts")[0]
+	from := a.add("documents", `{"doc_name":"T {record} for {customer}","doc_template":true}`)
+	a.do("POST", "/api/texts", fmt.Sprintf(`{"about":"documents/%d","steps":[{"key":"aaaaaa","text":"{record}, {customer}, {klant}, {datum}"}]}`, from), 200)
+	start := func(role, about string) string {
+		t.Helper()
+		a.token = role
+		id := a.add("documents", fmt.Sprintf(`{"doc_name":"T {record} for {customer}","doc_doc_from_fk":%d,"doc_about":%q}`, from, about))
+		return fmt.Sprint(a.row("documents", id)["doc_name"], a.get(fmt.Sprintf("/api/texts?about=documents/%d&as=markdown", id)))
+	}
+	a.token = "buyer"
+	a.do("GET", "/api/accounts/2", "", 404)
+	got := start("buyer", about)
+	has(t, got, "{customer}", "{klant}")
+	without(t, got, "Harbor", "{datum}")
+	got = start("admin", about)
+	has(t, got, "for Harbor Foods", "Harbor Foods, Harbor Foods")
+	got = start("sales", "accounts/2")
+	has(t, got, "for Harbor Foods", "Harbor Foods, Harbor Foods, Harbor Foods")
+	for _, role := range []string{"admin", "sales"} {
+		without(t, start(role, fmt.Sprintf("contacts/%v", person["con_id"])), fmt.Sprint(person["con_name"]), "[masked]", "[redacted]")
+	}
+}
+
+// When a person is erased, nothing of what was suggested about them stays.
+func TestSuggestionsLeaveWithPerson(t *testing.T) {
+	apart(t)
+	file := filepath.Join(t.TempDir(), "state.json")
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", File: file, FileDirectory: t.TempDir(), Identities: []bk.Identity{{Login: "priya", User: 5, Role: "people", Secret: "people"}}}
+	a := open(t, o)
+	a.token = "people"
+	about := fmt.Sprintf("documents/%d", a.add("documents", `{"doc_name":"Talk","doc_about":"applicants/1"}`))
+	a.do("POST", "/api/texts", fmt.Sprintf(`{"about":%q,"steps":[{"key":"aaaaaa","text":"Likes zebras"}]}`, about), 200)
+	a.talk(200, "about", about, "passage", "aaaaaa", "was", "Likes zebras", "proposal", "Likes giraffes", "text", "Says the ostrich", "quote", "zebras")
+	if raw, _ := os.ReadFile(file); !strings.Contains(string(raw), "giraffes") {
+		t.Fatal("the suggestion is not saved")
+	}
+	a.perform("turn_down_applicant", "applicants", "1", `,"cnd_reason":"Pay does not fit"`, 200)
+	a.perform("forget_applicant", "applicants", "1", "", 200)
+	raw, e := os.ReadFile(file)
+	if e != nil {
+		t.Fatal(e)
+	}
+	without(t, string(raw), "zebras", "giraffes", "ostrich")
 }
