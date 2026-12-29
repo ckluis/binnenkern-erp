@@ -8893,6 +8893,7 @@ action inspect_order needs sor_status eq Released
 action inspect_order needs sor_to_check not 0
 action inspect_stock needs prd_stocked eq true
 action inspect_stock can go without ins_whs_fk
+action inspect_stock can go without ins_numbers
 action inspect_stock can go without ins_cpl_fk
 action inspect_stock can go without ins_note
 action inspect_stock chooses ins_cpl_fk from {"Scope":"active"}
@@ -10099,7 +10100,7 @@ state lot_status freezes lot_since
 state lot_status reaches Available through ["release_lot","accept_inspection","reject_inspection","use_rejected","undo_output"]
 state lot_status reaches Blocked through "block_lot"
 state lot_status reaches Expired through "expire_lot"
-state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work"]
+state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work","inspect_stock"]
 state lot_status reaches Recalled through ["recall_lot","recall_receipt"]
 state lot_status reaches Rejected through "reject_inspection"
 state lot_status changes only through actions

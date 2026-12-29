@@ -7518,6 +7518,15 @@
             "Cancelled"
           ]
         }
+      ],
+      "by_hand": [
+        {
+          "Field": "ins_moment",
+          "Op": "eq",
+          "Values": [
+            "Stock"
+          ]
+        }
       ]
     },
     "problems": {
@@ -27856,17 +27865,19 @@
     },
     "inspect_stock": {
       "Label": "Inspect stock",
-      "Description": "Check units that are already in the warehouse, such as after a complaint. They stay on hold until somebody accepts them.",
+      "Description": "Check units that are already in the warehouse, such as after a complaint. They stay on hold until somebody accepts them, and so does the whole batch they are from.",
       "Resource": "products",
       "Scope": "stocked",
       "Inputs": [
         "ins_whs_fk",
         "ins_quantity",
+        "ins_numbers",
         "ins_cpl_fk",
         "ins_note"
       ],
       "Optional": [
         "ins_whs_fk",
+        "ins_numbers",
         "ins_cpl_fk",
         "ins_note"
       ],
@@ -40458,6 +40469,11 @@
             "lot_status": "Rejected"
           },
           "If": "$new.problems.prb_serial"
+        },
+        {
+          "Set": {
+            "ins_faulty": "$new.problems.prb_numbers"
+          }
         }
       ]
     },
@@ -47028,6 +47044,27 @@
           }
         }
       ]
+    },
+    "inspect_stock_numbers": {
+      "Resource": "products",
+      "On": "inspect_stock",
+      "Steps": [
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$prd_id",
+            "Numbers": "$new.inspections.ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -52269,7 +52306,6 @@
         "prb_due",
         "prb_prd_fk",
         "prb_sup_fk",
-        "prb_quantity",
         "prb_text",
         "prb_first",
         "prb_cause",
@@ -57014,7 +57050,8 @@
           "receive_purchase",
           "receive_sent",
           "finish_work",
-          "close_work"
+          "close_work",
+          "inspect_stock"
         ],
         "Rejected": "reject_inspection"
       },
@@ -66892,7 +66929,10 @@
         "mov_out_fk": "mov_out_fk.out_wor_fk"
       },
       "Among": {
-        "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers"
+        "mov_ind_fk": [
+          "mov_ind_fk.ind_ins_fk.ins_faulty",
+          "mov_ind_fk.ind_ins_fk.ins_numbers"
+        ]
       },
       "Back": {
         "mov_crd_fk": [
@@ -66985,7 +67025,36 @@
           "mov_tsl_fk",
           "mov_trt_fk"
         ]
-      }
+      },
+      "Names": [
+        {
+          "Resource": "inspections",
+          "Item": "ins_prd_fk",
+          "Quantity": "ins_quantity",
+          "Numbers": "ins_numbers",
+          "Place": "ins_bin_fk",
+          "Scope": "by_hand"
+        },
+        {
+          "Resource": "problems",
+          "Item": "prb_prd_fk",
+          "Quantity": "prb_refused",
+          "Numbers": "prb_numbers",
+          "Among": [
+            "prb_ins_fk.ins_numbers"
+          ]
+        },
+        {
+          "Resource": "inspection_decisions",
+          "Item": "ind_prd_fk",
+          "Quantity": "ind_units",
+          "Numbers": "ind_numbers",
+          "Among": [
+            "ind_ins_fk.ins_faulty",
+            "ind_ins_fk.ins_numbers"
+          ]
+        }
+      ]
     }
   },
   "Codes": [

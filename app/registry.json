@@ -30604,13 +30604,15 @@
           "Delivery",
           "Stock"
         ],
-        "default": "Receipt"
+        "default": "Receipt",
+        "fixed": "ins_prd_fk"
       },
       {
         "name": "ins_prd_fk",
         "label": "Product",
         "type": "integer",
-        "description": "What is checked."
+        "description": "What is checked.",
+        "fixed": "ins_prd_fk"
       },
       {
         "name": "ins_cpl_fk",
@@ -30625,7 +30627,8 @@
         "type": "number",
         "description": "Units this inspection stands for.",
         "minimum": 0.001,
-        "default": 1
+        "default": 1,
+        "fixed": "ins_prd_fk"
       },
       {
         "name": "ins_part",
@@ -30661,7 +30664,8 @@
         "label": "Warehouse",
         "type": "integer",
         "description": "Where the goods are.",
-        "default": 1
+        "default": 1,
+        "fixed": "ins_prd_fk"
       },
       {
         "name": "ins_bin_fk",
@@ -30682,6 +30686,15 @@
         "label": "Numbers",
         "type": "string",
         "description": "Batches or serial numbers it stands for.",
+        "limit": 8000,
+        "optional": true,
+        "fixed": "ins_prd_fk"
+      },
+      {
+        "name": "ins_faulty",
+        "label": "Rejected numbers",
+        "type": "string",
+        "description": "Batches or serial numbers that were rejected.",
         "limit": 8000,
         "optional": true,
         "derived": true
@@ -30951,9 +30964,9 @@
         "label": "Date",
         "type": "date",
         "description": "Day of the inspection.",
-        "from": "inl_ins_fk.ins_date",
         "optional": true,
-        "derived": true
+        "derived": true,
+        "follows": "inl_ins_fk.ins_date"
       },
       {
         "name": "inl_name",
@@ -31159,6 +31172,14 @@
         "default": 0
       },
       {
+        "name": "ind_units",
+        "label": "Units",
+        "type": "number",
+        "description": "Units this decision is about.",
+        "minimum": 0,
+        "formula": "ind_used + ind_scrapped"
+      },
+      {
         "name": "ind_numbers",
         "label": "Numbers",
         "type": "string",
@@ -31253,7 +31274,8 @@
         "label": "Product",
         "type": "integer",
         "description": "What is wrong.",
-        "optional": true
+        "optional": true,
+        "fixed": "prb_ins_fk"
       },
       {
         "name": "prb_lot_fk",
@@ -31328,7 +31350,8 @@
         "type": "number",
         "description": "How many are affected.",
         "minimum": 0,
-        "default": 0
+        "default": 0,
+        "fixed": "prb_ins_fk"
       },
       {
         "name": "prb_numbers",
@@ -31336,7 +31359,8 @@
         "type": "string",
         "description": "Batches or serial numbers that are affected.",
         "limit": 8000,
-        "optional": true
+        "optional": true,
+        "fixed": "prb_ins_fk"
       },
       {
         "name": "prb_text",
