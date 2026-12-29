@@ -34,7 +34,7 @@
 {{$seen = true}}<section class="block">{{with .links.opp_acc_fk}}<a data-open href="/accounts/{{acc_id}}">{{acc_name}}</a>{{end}}<handoff-view></handoff-view></section>
 {{end}}{{if not $seen}}<p>No handoffs for this owner.</p>{{end}}
 {{else}}
-<div class="scroll"><table><thead><tr><th>Account</th><th>Health</th><th>Renewal</th><th>ARR</th><th>Success owner</th><th>Reviewed</th><th>Evidence</th></tr></thead><tbody>
+<div class="scroll"><table data-cards="success"><thead><tr><th>Account</th><th>Health</th><th>Renewal</th><th>ARR</th><th>Success owner</th><th>Reviewed</th><th>Evidence</th></tr></thead><tbody>
 {{$result:=window (orderBy $all "acc_renewalDate")}}{{range $result.items}}<tr data-key="{{acc_id}}"><td><a class="rowtitle" data-open href="/accounts/{{acc_id}}">{{acc_name}}</a></td>
 <td><span class="health {{.acc_health}}">{{if .acc_health}}{{label .acc_health}}{{else}}Unknown{{end}}</span></td>
 <td>{{or .acc_renewalDate "Unknown"}}</td><td>{{if ne .acc_arr nil}}{{show "acc_arr" .acc_arr}}{{else}}Unknown{{end}}</td>

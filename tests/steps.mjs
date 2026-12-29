@@ -289,6 +289,30 @@ export const steps=(site,headers,colleague)=>{
    await page.waitForTimeout(3000)
    if(chosen===usual||await terms.inputValue()!==chosen)throw new Error('the terms went back to the usual ones')
   },
+  async 'work through a list on a phone'(page){
+   const out=await page.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true,extraHTTPHeaders:headers}),phone=await out.newPage();phone.setDefaultTimeout(10000)
+   try{
+    // No list is wider than the screen, and the value that counts stands in sight.
+    for(const path of ['orders','invoices','contacts','products','stock','tasks','bills','purchases','accounts','opportunities','ledger','asset_register','service','outcomes']){
+     await phone.goto(site+'/app/'+path);await phone.locator('main table').first().waitFor()
+     const wide=await phone.evaluate(()=>[document.documentElement,...document.querySelectorAll('.scroll,.sheet')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>x.className||'page'))
+     if(wide.length)throw new Error(`${path} scrolls sideways: ${wide}`)
+    }
+    const made=(await make(page,'products',{prd_name:'Card '+word(),prd_code:word().toUpperCase(),prd_price:12})),id=made.split('/').at(-1),{prd_name}=await read(made)
+    await phone.goto(site+'/app/products?q='+encodeURIComponent(prd_name))
+    const card=phone.locator(`tr[data-key="${id}"]`),price=card.locator('td').filter({hasText:'12.00'})
+    await card.locator('[data-card-edit]').tap();await price.locator('[data-edit-field]').tap()
+    const input=card.locator('.bk-inline input:not([type=hidden])');await input.fill('15');await input.press('Enter')
+    await card.getByText('15.00').waitFor();await says(made,{prd_price:15})
+    // The card is still open for the next value, and one tap closes it.
+    await card.locator('[data-card-edit][aria-expanded=true]').tap()
+    if(await card.locator('[data-edit-field]').count())throw new Error('the card stays open')
+    await card.locator('[data-pick]').tap()
+    if(await phone.locator('[data-selected]').textContent()!=='1')throw new Error('the card is not selected')
+    await phone.locator('[data-unpick]').tap();await card.locator('.rowtitle').tap()
+    await phone.waitForURL(url=>url.href.includes('products/'+id))
+   }finally{await out.close()}
+  },
   async 'let a customer pay online and save the card'(page){
    const ask=async(form,name,values)=>{await fill(page,form,values);await form.locator(`button[value=${name}]`).click();await page.waitForLoadState('networkidle')}
    const connection=name=>page.locator('form[action="/api/payments/connection"]').filter({has:page.locator(`button[value=${name}]`)}).first()

@@ -63,6 +63,7 @@ Open [the home page](http://127.0.0.1:8183/app/home). The local demo gives every
 - **Reports by email:** send a report or a dashboard every day, every working day, every week or every month, to people or to everybody with a role. Each receiver gets the numbers that their own role shows, and can stop it. The numbers can come along as a CSV file.
 - **Dashboards:** put reports next to each other, drag them to their place and make them wider. Each role starts with a dashboard for its own work, and one period can apply to all reports on it.
 - **How long work takes:** see the usual and the longest time from request to finish and from start to finish, per week and per team.
+- **Lists on a phone:** each record is a card, with its name, status and amount first and nothing to scroll sideways. Search, filter, sort, tick several and open a record as on a large screen, and touch the pencil to change a value on the card.
 - **Editing in a list:** change a value in its cell and go from cell to cell with the arrow keys. When a colleague changed something else on the record, both changes stand. When they changed the same value, you see theirs and choose. Open a row with the arrow beside its number, or with L, to see the lines of an order, invoice, purchase, bill or bill of materials, and change, add or remove them there.
 - **Short forms:** a new deal, lead, customer, contact, task, product, supplier or issue starts with the few fields that count. The rest is one click away.
 - **Light and dark:** every page follows the device, or the choice at the bottom of the menu.
