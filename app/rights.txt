@@ -688,6 +688,7 @@ role buyer runs plan_interview
 role buyer runs publish_shift
 role buyer runs publish_shift only as its wsh_usr_lead_fk
 role buyer runs reach_goal
+role buyer runs receive_work
 role buyer runs redo_result
 role buyer runs redo_result only as its tpe_usr_lead_fk
 role buyer runs refuse_swap
@@ -711,6 +712,7 @@ role buyer runs return_materials
 role buyer runs return_receipt
 role buyer runs seen_signup
 role buyer runs seen_signup only as its tpe_usr_fk
+role buyer runs send_materials
 role buyer runs send_request
 role buyer runs set_reorder
 role buyer runs shortlist_applicant
@@ -2860,6 +2862,7 @@ role fulfillment runs return_receipt
 role fulfillment runs return_transfer
 role fulfillment runs seen_signup
 role fulfillment runs seen_signup only as its tpe_usr_fk
+role fulfillment runs send_materials
 role fulfillment runs send_transfer
 role fulfillment runs set_place
 role fulfillment runs shortlist_applicant
@@ -4795,6 +4798,7 @@ role production runs plan_interview
 role production runs publish_shift
 role production runs publish_shift only as its wsh_usr_lead_fk
 role production runs reach_goal
+role production runs receive_work
 role production runs recount_asset
 role production runs redo_result
 role production runs redo_result only as its tpe_usr_lead_fk
@@ -4823,6 +4827,7 @@ role production runs revise_bom
 role production runs scrap_rejected
 role production runs seen_signup
 role production runs seen_signup only as its tpe_usr_fk
+role production runs send_materials
 role production runs set_cost
 role production runs shortlist_applicant
 role production runs sign_up
@@ -8912,7 +8917,7 @@ action move_asset chooses asm_loc_fk from {"Scope":"active"}
 action move_deal needs opp_stage not closedWon closedLost
 action move_order needs sor_status eq Booked Released
 action move_order needs sor_picks eq 0
-action move_order chooses sor_whs_fk from {"Scope":"places","First":true}
+action move_order chooses sor_whs_fk from {"Scope":"own_places","First":true}
 action move_purchase needs pur_status to be "Approved"
 action move_purchase chooses pur_whs_fk from {"Scope":"places","First":true}
 action move_quote needs quo_status eq Draft Sent
@@ -9024,6 +9029,10 @@ action receive_purchase can go without rcp_reference
 action receive_sent needs rcp_status eq On the way
 action receive_transfer needs trf_status to be "In transit"
 action receive_transfer can go without arv_note
+action receive_work needs wor_sup_fk present
+action receive_work needs wor_status eq Released In progress
+action receive_work needs wor_remaining not 0
+action receive_work can go without mis_numbers
 action recount_asset needs aci_state eq Counting
 action recount_asset needs aci_status not Not counted
 action recur_bill needs bil_pur_fk missing
@@ -9212,6 +9221,9 @@ action sell_asset needs ast_bill not Void
 action sell_asset can go without dsp_reason
 action send_job_offer needs jof_status eq Draft
 action send_job_offer needs jof_paid not 0
+action send_materials needs wor_whs_sup_fk present
+action send_materials needs wor_status eq Released In progress
+action send_materials needs wor_to_send not 0
 action send_quote needs quo_status eq Draft
 action send_quote needs quo_until gte today
 action send_request needs rfq_status to be "Draft"
@@ -9257,7 +9269,7 @@ action split_order needs sor_status eq Booked Released
 action split_order needs sor_picks eq 0
 action split_order needs sor_company missing
 action split_order needs sor_movable not 0
-action split_order chooses spl_whs_fk from {"Scope":"places","First":true}
+action split_order chooses spl_whs_fk from {"Scope":"own_places","First":true}
 action spread_bill needs bil_status eq Open Paid
 action spread_bill needs bil_unspread not 0
 action spread_bill chooses dfr_lac_fk from {"Scope":"costs"}

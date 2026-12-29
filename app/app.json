@@ -4208,6 +4208,25 @@
             "0"
           ]
         }
+      ],
+      "at_suppliers": [
+        {
+          "Field": "whs_sup_fk",
+          "Op": "present"
+        }
+      ],
+      "own_places": [
+        {
+          "Field": "whs_transit",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "whs_sup_fk",
+          "Op": "missing"
+        }
       ]
     },
     "bins": {
@@ -4223,6 +4242,19 @@
       "held": [
         {
           "Field": "bin_held",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "at_suppliers": [
+        {
+          "Field": "bin_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "bin_onhand",
           "Op": "not",
           "Values": [
             "0"
@@ -6470,11 +6502,12 @@
           "Field": "wor_status",
           "Op": "eq",
           "Values": [
-            "Released"
+            "Released",
+            "In progress"
           ]
         },
         {
-          "Field": "wor_missing",
+          "Field": "wor_to_send",
           "Op": "not",
           "Values": [
             "0"
@@ -6490,7 +6523,15 @@
           "Field": "wor_status",
           "Op": "eq",
           "Values": [
+            "Released",
             "In progress"
+          ]
+        },
+        {
+          "Field": "wor_to_send",
+          "Op": "eq",
+          "Values": [
+            "0"
           ]
         }
       ],
@@ -6535,6 +6576,48 @@
         },
         {
           "Field": "wor_wip",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "sendable": [
+        {
+          "Field": "wor_whs_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_to_send",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "to_receive": [
+        {
+          "Field": "wor_sup_fk",
+          "Op": "present"
+        },
+        {
+          "Field": "wor_status",
+          "Op": "eq",
+          "Values": [
+            "Released",
+            "In progress"
+          ]
+        },
+        {
+          "Field": "wor_remaining",
           "Op": "not",
           "Values": [
             "0"
@@ -14245,6 +14328,30 @@
             "Being removed",
             "Removed"
           ]
+        }
+      ]
+    },
+    "material_issues": {
+      "unfresh": [
+        {
+          "Field": "mis_out_gone",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "fresh": [
+        {
+          "Field": "mis_units",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        },
+        {
+          "Field": "mis_out_fk",
+          "Op": "missing"
         }
       ]
     }
@@ -25104,7 +25211,7 @@
       ],
       "Choices": {
         "sor_whs_fk": {
-          "Scope": "places",
+          "Scope": "own_places",
           "First": true
         }
       },
@@ -25129,7 +25236,7 @@
       ],
       "Choices": {
         "spl_whs_fk": {
-          "Scope": "places",
+          "Scope": "own_places",
           "First": true
         }
       },
@@ -26742,7 +26849,7 @@
           "mis_name": "$wor_name",
           "mis_status": "Posted",
           "mis_wor_fk": "$wor_id",
-          "mis_whs_fk": "$wor_whs_fk"
+          "mis_whs_fk": "$wor_whs_from_fk"
         },
         "Lines": [
           {
@@ -26764,7 +26871,9 @@
               "mil_numbers": null
             }
           }
-        ]
+        ],
+        "Filled": true,
+        "Nothing": "Nothing is left to issue."
       },
       "Batch": true
     },
@@ -26782,7 +26891,7 @@
           "mis_name": "$wor_name",
           "mis_status": "Posted",
           "mis_wor_fk": "$wor_id",
-          "mis_whs_fk": "$wor_whs_fk"
+          "mis_whs_fk": "$wor_whs_from_fk"
         },
         "Lines": [
           {
@@ -26802,7 +26911,9 @@
               "mil_numbers": null
             }
           }
-        ]
+        ],
+        "Filled": true,
+        "Nothing": "Nothing can go back."
       }
     },
     "start_work": {
@@ -26961,7 +27072,8 @@
           "out_fee": "$wor_fee",
           "out_sup_fk": "$wor_sup_fk",
           "out_ready": "$wor_ready",
-          "out_overhead_unit": "$wor_overhead_unit"
+          "out_overhead_unit": "$wor_overhead_unit",
+          "out_fresh": "$wor_fresh"
         },
         "Lines": [
           {
@@ -31828,6 +31940,119 @@
       "Set": {
         "opy_status": "Not paid"
       }
+    },
+    "send_materials": {
+      "Label": "Send materials",
+      "Description": "Move materials to the place at the supplier and keep them for this order. They stay in our stock until they are used.",
+      "Resource": "works",
+      "Scope": "sendable",
+      "Inputs": [
+        "trf_date"
+      ],
+      "Suggest": {
+        "trf_date": "$today"
+      },
+      "Creates": {
+        "Create": "transfers",
+        "Filled": true,
+        "Nothing": "Nothing of this is free in our own warehouse. Reserve what the supplier has already.",
+        "Values": {
+          "trf_name": "$wor_name",
+          "trf_status": "Draft",
+          "trf_whs_from_fk": "$wor_whs_fk",
+          "trf_whs_to_fk": "$wor_whs_from_fk",
+          "trf_wor_fk": "$wor_id"
+        },
+        "Lines": [
+          {
+            "Into": "transfer_lines",
+            "Each": "work_materials",
+            "Inputs": [
+              "tfl_quantity",
+              "tfl_numbers"
+            ],
+            "Nonzero": "tfl_quantity",
+            "Beside": {
+              "bins": {
+                "bin_prd_fk": "$wom_prd_fk",
+                "bin_whs_fk": "$trf_whs_from_fk"
+              }
+            },
+            "Less": [
+              "$wom_bin_fk.bin_free"
+            ],
+            "Upto": [
+              "$bin_free"
+            ],
+            "Values": {
+              "tfl_wom_fk": "$wom_id",
+              "tfl_prd_fk": "$wom_prd_fk",
+              "tfl_name": "$wom_name",
+              "tfl_quantity": "$wom_unreserved",
+              "tfl_numbers": null
+            }
+          }
+        ]
+      }
+    },
+    "receive_work": {
+      "Label": "Receive units",
+      "Description": "Take in what the supplier made and write down the materials that went into it. A bill for the work waits as a draft.",
+      "Resource": "works",
+      "Scope": "to_receive",
+      "Inputs": [
+        "mis_date",
+        "mis_good",
+        "mis_rejected",
+        "mis_numbers"
+      ],
+      "Optional": [
+        "mis_numbers"
+      ],
+      "Amount": {
+        "Of": [
+          "mis_good",
+          "mis_rejected"
+        ],
+        "While": "wor_remaining",
+        "Refusal": "Enter how many units are good or rejected."
+      },
+      "Suggest": {
+        "mis_date": "$today",
+        "mis_good": "$wor_left",
+        "mis_rejected": "$wor_lost"
+      },
+      "Creates": {
+        "Create": "material_issues",
+        "Values": {
+          "mis_name": "$wor_name",
+          "mis_status": "Posted",
+          "mis_wor_fk": "$wor_id",
+          "mis_whs_fk": "$wor_whs_from_fk"
+        },
+        "Lines": [
+          {
+            "Into": "material_issue_lines",
+            "Each": "work_materials",
+            "Inputs": [
+              "mil_quantity",
+              "mil_numbers"
+            ],
+            "Nonzero": "mil_quantity",
+            "Follows": [
+              "mis_good",
+              "mis_rejected"
+            ],
+            "Most": "$wom_needed",
+            "Values": {
+              "mil_wom_fk": "$wom_id",
+              "mil_prd_fk": "$wom_prd_fk",
+              "mil_numbers": null,
+              "mil_quantity": "= max((up(wom_per * (wor_finished + wor_rejected + mis_good + mis_rejected) - 0.0001) * wom_whole + wom_per * (wor_finished + wor_rejected + mis_good + mis_rejected) * (1 - wom_whole)) * (1 - wom_brought) - wom_issued, 0)"
+            }
+          }
+        ]
+      }
     }
   },
   "Policies": {
@@ -32228,7 +32453,8 @@
         "report_job",
         "receive_sent",
         "take_dealing",
-        "decline_dealing"
+        "decline_dealing",
+        "send_materials"
       ],
       "Reports": [
         "stock",
@@ -33022,6 +33248,7 @@
         "issue_materials",
         "return_materials",
         "finish_work",
+        "receive_work",
         "close_work",
         "close_problem",
         "take_problem",
@@ -33039,7 +33266,8 @@
         "add_freight",
         "cancel_landed",
         "take_dealing",
-        "decline_dealing"
+        "decline_dealing",
+        "send_materials"
       ],
       "Reports": [
         "stock",
@@ -34264,6 +34492,7 @@
         "correct_work",
         "log_work",
         "finish_work",
+        "receive_work",
         "undo_output",
         "close_work",
         "take_apart",
@@ -34295,7 +34524,8 @@
         "finish_job",
         "cancel_job",
         "use_part",
-        "open_plan_job"
+        "open_plan_job",
+        "send_materials"
       ],
       "Pages": [
         "home",
@@ -39224,6 +39454,17 @@
             "wor_status": "Finished",
             "wor_ended": "$new.outputs.out_date"
           }
+        },
+        {
+          "Each": "material_issues",
+          "Match": {
+            "mis_wor_fk": "$wor_id"
+          },
+          "Of": "material_issues",
+          "When": "fresh",
+          "Set": {
+            "mis_out_fk": "$new.outputs"
+          }
         }
       ]
     },
@@ -42459,6 +42700,17 @@
             "wor_status": "In progress",
             "wor_ended": null
           }
+        },
+        {
+          "Each": "material_issues",
+          "Match": {
+            "mis_out_fk": "$out_id"
+          },
+          "Of": "material_issues",
+          "When": "unfresh",
+          "Set": {
+            "mis_out_fk": null
+          }
         }
       ]
     },
@@ -43093,7 +43345,7 @@
           "Create": {
             "Create": "picks",
             "Each": "warehouses",
-            "Scope": "places",
+            "Scope": "own_places",
             "Filled": true,
             "Nothing": "Nothing of this order is in stock where it leaves from.",
             "Values": {
@@ -45920,6 +46172,93 @@
                 }
               }
             ]
+          }
+        }
+      ]
+    },
+    "send_materials_documents": {
+      "Resource": "works",
+      "On": "send_materials",
+      "Steps": [
+        {
+          "Of": "$new.transfers",
+          "Do": "move_transfer",
+          "With": {
+            "trf_date": "$new.transfers.trf_date"
+          }
+        },
+        {
+          "Do": "reserve_work"
+        }
+      ]
+    },
+    "receive_work_documents": {
+      "Resource": "works",
+      "On": "receive_work",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "movements",
+            "Each": "material_issue_lines",
+            "If": "$mil_quantity",
+            "Values": {
+              "mov_name": "$wor_name",
+              "mov_status": "Posted",
+              "mov_prd_fk": "$mil_prd_fk",
+              "mov_date": "$new.material_issues.mis_date",
+              "mov_out": "$mil_quantity",
+              "mov_used": "$mil_cost",
+              "mov_wor_fk": "$wor_id",
+              "mov_whs_fk": "$new.material_issues.mis_whs_fk",
+              "mov_numbers": "$mil_numbers"
+            }
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "If": "$new.material_issues.mis_full",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.material_issues.mis_date",
+              "jrn_name": "$wor_name",
+              "jrn_wor_fk": "$wor_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 1250,
+                  "jln_debit": "$new.material_issues.mis_full"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 1200,
+                  "jln_credit": "$new.material_issues.mis_cost"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 5250,
+                  "jln_credit": "$new.material_issues.mis_overhead"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Do": "finish_work",
+          "With": {
+            "out_date": "$new.material_issues.mis_date",
+            "out_good": "$new.material_issues.mis_good",
+            "out_rejected": "$new.material_issues.mis_rejected",
+            "out_numbers": "$new.material_issues.mis_numbers"
           }
         }
       ]
@@ -57665,7 +58004,8 @@
         "Values": {
           "wom_prd_fk": "$bml_prd_fk",
           "wom_per": "$bml_per",
-          "wom_whole": "$bml_whole"
+          "wom_whole": "$bml_whole",
+          "wom_brought": "$bml_brought"
         }
       }
     },
@@ -57703,8 +58043,7 @@
     "material_issue_lines": {
       "Parent": "material_issues",
       "Link": "mil_mis_fk",
-      "Position": "mil_position",
-      "Minimum": 1
+      "Position": "mil_position"
     },
     "output_lines": {
       "Parent": "outputs",

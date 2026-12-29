@@ -3169,6 +3169,14 @@
         "formula": "sum(bin_held)"
       },
       {
+        "name": "prd_away",
+        "label": "At suppliers",
+        "type": "number",
+        "description": "Free stock that suppliers keep for work they do. It is ours, but it cannot be sold from there.",
+        "formula": "sum(bin_away)",
+        "minimum": 0
+      },
+      {
         "name": "prd_usable",
         "label": "Usable",
         "type": "number",
@@ -3181,7 +3189,7 @@
         "label": "Free stock",
         "type": "number",
         "description": "Neither reserved nor on hold.",
-        "formula": "max(prd_onhand - prd_reserved - prd_held, 0)",
+        "formula": "max(prd_onhand - prd_reserved - prd_held - prd_away, 0)",
         "minimum": 0
       },
       {
@@ -4393,6 +4401,15 @@
         "optional": true
       },
       {
+        "name": "whs_sup_fk",
+        "label": "At supplier",
+        "type": "integer",
+        "description": "Supplier who keeps our materials here. They stay ours and count in our stock.",
+        "optional": true,
+        "unique": true,
+        "loose": true
+      },
+      {
         "name": "whs_transit",
         "label": "On the way",
         "type": "boolean",
@@ -4448,6 +4465,15 @@
         "within": [
           "bin_prd_fk"
         ]
+      },
+      {
+        "name": "bin_sup_fk",
+        "label": "At supplier",
+        "type": "integer",
+        "description": "Supplier who keeps this stock for us.",
+        "follows": "bin_whs_fk.whs_sup_fk",
+        "derived": true,
+        "optional": true
       },
       {
         "name": "bin_place",
@@ -4514,6 +4540,15 @@
         "description": "Neither reserved nor on hold.",
         "formula": "max(bin_onhand - bin_reserved - bin_held, 0)",
         "minimum": 0
+      },
+      {
+        "name": "bin_away",
+        "label": "Free at a supplier",
+        "type": "number",
+        "description": "Free stock that a supplier keeps, so nobody can deliver it from here.",
+        "formula": "bin_free * given(bin_sup_fk)",
+        "minimum": 0,
+        "quiet": true
       },
       {
         "name": "bin_needed",
@@ -4880,7 +4915,7 @@
         "type": "integer",
         "description": "Where the goods of this order leave from.",
         "default": 1,
-        "fits": "places",
+        "fits": "own_places",
         "loose": true
       },
       {
@@ -5332,7 +5367,7 @@
         "label": "Leaves from",
         "type": "integer",
         "description": "Warehouse this line leaves from. Leave it empty to use the warehouse of the order.",
-        "fits": "places",
+        "fits": "own_places",
         "optional": true
       },
       {
@@ -5864,7 +5899,7 @@
         "label": "Leaves from",
         "type": "integer",
         "description": "Warehouse that delivers this part.",
-        "fits": "places"
+        "fits": "own_places"
       },
       {
         "name": "spl_date",
@@ -19829,6 +19864,14 @@
         "optional": true
       },
       {
+        "name": "trf_wor_fk",
+        "label": "Work order",
+        "type": "integer",
+        "description": "Order these materials were sent for.",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "trf_quantity",
         "label": "Units",
         "type": "number",
@@ -19888,6 +19931,15 @@
         "type": "integer",
         "description": "What moves. It has to be a product that is kept in stock.",
         "fits": "stocked"
+      },
+      {
+        "name": "tfl_wom_fk",
+        "label": "Material",
+        "type": "integer",
+        "description": "Material of the work order.",
+        "cleared": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "tfl_name",
@@ -25951,6 +26003,13 @@
         "default": true
       },
       {
+        "name": "bml_brought",
+        "label": "Supplier brings it",
+        "type": "boolean",
+        "description": "A supplier who does the work adds this material. We send none and it is part of the price.",
+        "default": false
+      },
+      {
         "name": "bml_batch",
         "label": "Comes out",
         "type": "number",
@@ -26197,7 +26256,33 @@
         "description": "Materials come from here and finished goods go here.",
         "default": 1,
         "fits": "places",
-        "from": "wor_sor_fk.sor_whs_fk"
+        "from": "wor_sor_fk.sor_whs_fk",
+        "loose": true
+      },
+      {
+        "name": "wor_whs_sup_fk",
+        "label": "Place at the supplier",
+        "type": "integer",
+        "description": "Where the supplier keeps our materials.",
+        "infer": {
+          "match": {
+            "whs_sup_fk": "wor_sup_fk"
+          },
+          "always": true,
+          "look": true
+        },
+        "ref": "warehouses",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "wor_whs_from_fk",
+        "label": "Materials from",
+        "type": "integer",
+        "description": "Where materials are taken from. That is the place at the supplier who does the work, or the warehouse of the order.",
+        "derived": true,
+        "default": 1,
+        "from": "wor_whs_sup_fk.whs_id, wor_whs_fk.whs_id"
       },
       {
         "name": "wor_bin_fk",
@@ -26409,6 +26494,14 @@
         "formula": "sum(wom_unreserved)"
       },
       {
+        "name": "wor_to_send",
+        "label": "To send",
+        "type": "number",
+        "description": "Materials that the supplier still needs from us for this order.",
+        "minimum": 0,
+        "formula": "(wor_unreserved * given(wor_whs_sup_fk) + wor_missing * (1 - given(wor_whs_sup_fk))) * given(wor_sup_fk)"
+      },
+      {
         "name": "wor_steps",
         "label": "Open operations",
         "type": "number",
@@ -26570,6 +26663,16 @@
         "finally": true
       },
       {
+        "name": "wor_fresh",
+        "label": "Used on arrival",
+        "type": "number",
+        "description": "Cost of materials that went into units that arrive now.",
+        "formula": "sum(mis_full, fresh)",
+        "minimum": 0,
+        "unit": "USD",
+        "quiet": true
+      },
+      {
         "name": "wor_scrap",
         "label": "Scrap",
         "type": "number",
@@ -26660,7 +26763,7 @@
         "description": "Copied from the work order.",
         "default": 1,
         "derived": true,
-        "from": "wom_wor_fk.wor_whs_fk"
+        "from": "wom_wor_fk.wor_whs_from_fk"
       },
       {
         "name": "wom_share",
@@ -26717,12 +26820,29 @@
         "default": true
       },
       {
+        "name": "wom_brought",
+        "label": "Supplier brings it",
+        "type": "boolean",
+        "description": "The supplier adds this material, so we send none.",
+        "default": false
+      },
+      {
+        "name": "wom_sup_fk",
+        "label": "Work of",
+        "type": "integer",
+        "description": "Supplier who does the work.",
+        "follows": "wom_wor_fk.wor_sup_fk",
+        "quiet": true,
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "wom_needed",
         "label": "Needed",
         "type": "number",
         "description": "For the whole order.",
         "minimum": 0,
-        "formula": "up(wom_per * wom_units - 0.0001) * wom_whole + wom_per * wom_units * (1 - wom_whole)"
+        "formula": "(up(wom_per * wom_units - 0.0001) * wom_whole + wom_per * wom_units * (1 - wom_whole)) * (1 - wom_brought * given(wom_sup_fk))"
       },
       {
         "name": "wom_issued",
@@ -27181,6 +27301,57 @@
         "type": "date",
         "description": "Day the materials moved.",
         "default": "$today"
+      },
+      {
+        "name": "mis_good",
+        "label": "Good units",
+        "type": "number",
+        "description": "Units that arrived and are good.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mis_rejected",
+        "label": "Rejected units",
+        "type": "number",
+        "description": "Units that arrived and are not good.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "mis_units",
+        "label": "Units that arrived",
+        "type": "number",
+        "description": "Good and rejected units together.",
+        "minimum": 0,
+        "formula": "mis_good + mis_rejected"
+      },
+      {
+        "name": "mis_numbers",
+        "label": "Numbers",
+        "type": "string",
+        "description": "Batches or serial numbers of the good units.",
+        "limit": 8000,
+        "optional": true
+      },
+      {
+        "name": "mis_out_fk",
+        "label": "Used for",
+        "type": "integer",
+        "description": "Units that these materials went into.",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "mis_out_gone",
+        "label": "Units taken back",
+        "type": "number",
+        "description": "The units that these materials went into were all taken back.",
+        "follows": "mis_out_fk.out_gone",
+        "minimum": 0,
+        "quiet": true,
+        "derived": true,
+        "optional": true
       },
       {
         "name": "mis_cost",
@@ -27957,6 +28128,15 @@
         "minimum": 0
       },
       {
+        "name": "out_fresh",
+        "label": "Used on arrival",
+        "type": "number",
+        "description": "Cost of materials that went into these units only.",
+        "minimum": 0,
+        "unit": "USD",
+        "default": 0
+      },
+      {
         "name": "out_fee",
         "label": "Price per unit",
         "type": "number",
@@ -28014,7 +28194,7 @@
         "label": "Taken out",
         "type": "number",
         "description": "Share of the cost in progress for these units. The last unit takes the rest.",
-        "formula": "out_wip * (1 - ratio(max(out_open - out_good - out_rejected - out_dropped, 0), out_open))",
+        "formula": "min(out_fresh, out_wip) + max(out_wip - out_fresh, 0) * (1 - ratio(max(out_open - out_good - out_rejected - out_dropped, 0), out_open))",
         "unit": "USD",
         "minimum": 0
       },
