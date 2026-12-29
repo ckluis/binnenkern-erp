@@ -27610,7 +27610,7 @@
             "Nonzero": "rci_quantity",
             "Values": {
               "rci_acc_fk": "$trc_acc_fk",
-              "rci_quantity": "$trc_net"
+              "rci_quantity": "$trc_out"
             }
           },
           {
@@ -27631,7 +27631,7 @@
               "rcg_acc_fk": "$trc_acc_fk",
               "rcg_lot_fk": "$trc_lot_fk",
               "rcg_prd_fk": "$trc_lot_fk.lot_prd_fk",
-              "rcg_quantity": "$trc_net"
+              "rcg_quantity": "$trc_out"
             }
           }
         ]
@@ -27696,7 +27696,7 @@
             "Nonzero": "rci_quantity",
             "Values": {
               "rci_acc_fk": "$trc_acc_fk",
-              "rci_quantity": "$trc_net"
+              "rci_quantity": "$trc_out"
             }
           },
           {
@@ -27718,7 +27718,7 @@
               "rcg_acc_fk": "$trc_acc_fk",
               "rcg_lot_fk": "$trc_lot_fk",
               "rcg_prd_fk": "$trc_lot_fk.lot_prd_fk",
-              "rcg_quantity": "$trc_net"
+              "rcg_quantity": "$trc_out"
             }
           }
         ]
@@ -58816,7 +58816,8 @@
     "recall_lines": {
       "Parent": "recalls",
       "Link": "rci_rca_fk",
-      "Position": "rci_position"
+      "Position": "rci_position",
+      "Maximum": 5000
     },
     "check_plan_lines": {
       "Parent": "check_plans",
@@ -59015,12 +59016,14 @@
     "recall_lots": {
       "Parent": "recalls",
       "Link": "rlt_rca_fk",
-      "Position": "rlt_position"
+      "Position": "rlt_position",
+      "Maximum": 5000
     },
     "recall_goods": {
       "Parent": "recalls",
       "Link": "rcg_rca_fk",
-      "Position": "rcg_position"
+      "Position": "rcg_position",
+      "Maximum": 5000
     }
   },
   "Records": {
@@ -66733,6 +66736,9 @@
         "mov_wor_fk",
         "mov_tka_fk"
       ],
+      "Undone": {
+        "mov_out_fk": "mov_out_fk.out_wor_fk"
+      },
       "Among": {
         "mov_ind_fk": "mov_ind_fk.ind_ins_fk.ins_numbers"
       },

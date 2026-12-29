@@ -197,3 +197,165 @@ func TestRecallOfOneBatch(t *testing.T) {
 	has(t, a.get(fmt.Sprintf("/trace?receipt=%d", loose)), "2 units went to customers whose name nobody wrote down")
 	a.numbersAgree()
 }
+
+func (a *suite) reached(number string) map[string]any {
+	a.t.Helper()
+	return a.one(fmt.Sprintf("/api/numbers/numbers?reach=%v", a.lot(number)["lot_id"]))
+}
+
+func serials(prefix string, n int) string {
+	var out []string
+	for i := range n {
+		out = append(out, fmt.Sprintf("%s-%d", prefix, 1001+i))
+	}
+	return strings.Join(out, ", ")
+}
+
+const badGoods = `"rca_name":"All","rca_reason":"Bad","rca_text":"Stop.","rca_through":true`
+
+// A recall of a large delivery starts too, and its pages open.
+func TestLargeRecall(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part := a.thing("Valve", "Serial")
+	receipt := a.takes(part, 420, 5, serials("S", 420))
+	north := a.client("North")
+	a.sells(north, part, 215, serials("S", 215))
+	a.does("recall_receipt", "receipts", receipt, badGoods, 200)
+	recall := a.last("recalls", "rca")
+	if letters := a.lettersOf(recall); letters[float64(north)] != 215 {
+		t.Fatal(letters)
+	}
+	a.is("the last one", a.state("S-1420"), "Recalled")
+	has(t, a.get(fmt.Sprintf("/trace?receipt=%d", receipt)), "and 203 more")
+	has(t, a.get(fmt.Sprintf("/recalls/%d", recall)), "and 203 more", "North")
+	has(t, a.get(fmt.Sprintf("/print/recall_notices/%d", a.last("recall_notices", "rcn"))), "S-1215")
+}
+
+// Stock from before a product had numbers gets one as it leaves. It went out,
+// and did not come in then.
+func TestRecallOfOldStock(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, whole := a.thing("Valve", "None"), a.thing("Pump", "Serial")
+	a.takes(part, 40, 5, "")
+	a.does("track_product", "products", part, `"prd_track":"Batch"`, 200)
+	north, south := a.client("North"), a.client("South")
+	a.sells(north, part, 5, "OLD-1 x 5")
+	page := a.get(fmt.Sprintf("/trace?lot=%v", a.lot("OLD-1")["lot_id"]))
+	has(t, page, "North", "Stock from before its numbers")
+	a.does("recall_lot", "lots", int(a.lot("OLD-1")["lot_id"].(float64)), badGoods, 200)
+	if letters := a.lettersOf(a.last("recalls", "rca")); letters[float64(north)] != 5 {
+		t.Fatal(letters)
+	}
+	// The same, on its way into work.
+	today := clock().UTC().Format("2006-01-02")
+	bom := a.add("boms", fmt.Sprintf(`{"bom_name":"Pump","bom_prd_made_fk":%d,"bom_lines":[{"bml_prd_fk":%d,"bml_quantity":2}]}`, whole, part))
+	a.does("activate_bom", "boms", bom, "", 200)
+	work := a.add("works", fmt.Sprintf(`{"wor_name":"Make it","wor_prd_made_fk":%d,"wor_bom_fk":%d,"wor_quantity":2,"wor_start":"%s","wor_due":"2027-01-20"}`, whole, bom, today))
+	a.does("release_work", "works", work, "", 200)
+	a.does("issue_materials", "works", work, fmt.Sprintf(`"mis_date":"%s","material_issue_lines":[{"mil_wom_fk":%d,"mil_quantity":4,"mil_numbers":"OLD-2 x 4"}]`, today, a.last("work_materials", "wom")), 200)
+	a.finishes(fmt.Sprint(work), 1, "P-1")
+	a.sells(south, whole, 1, "P-1")
+	a.does("recall_lot", "lots", int(a.lot("OLD-2")["lot_id"].(float64)), badGoods, 200)
+	if letters := a.lettersOf(a.last("recalls", "rca")); len(letters) != 1 || letters[float64(south)] != 1 {
+		t.Fatal(letters)
+	}
+	a.finishes(fmt.Sprint(work), 1, "P-2")
+	a.is("the pump made later", a.state("P-2"), "Blocked")
+	a.numbersAgree()
+	a.stockAgrees()
+}
+
+// What was taken back from a work order was not made there after all.
+func TestRecallAfterWorkTakenBack(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, whole := a.thing("Valve", "Batch"), a.thing("Pump", "Batch")
+	a.takes(part, 4, 5, "V-1")
+	a.finishes(a.making(whole, part, 2), 2, "B-1")
+	a.does("undo_output", "outputs", a.last("outputs", "out"), "", 200)
+	if n := len(a.reached("V-1")["into"].([]any)); n != 0 {
+		t.Fatal(n, "numbers were made from it")
+	}
+	a.takes(part, 4, 5, "V-2")
+	a.finishes(a.making(whole, part, 2), 2, "B-1")
+	a.sells(a.client("North"), whole, 2, "B-1 x 2")
+	a.does("recall_lot", "lots", int(a.lot("V-1")["lot_id"].(float64)), badGoods, 200)
+	a.is("the pumps", a.state("B-1"), "Available")
+	if letters := a.lettersOf(a.last("recalls", "rca")); len(letters) != 0 {
+		t.Fatal(letters)
+	}
+	a.does("recall_lot", "lots", int(a.lot("V-2")["lot_id"].(float64)), badGoods, 200)
+	a.is("the pumps", a.state("B-1"), "Recalled")
+}
+
+// A recall says where it cannot follow the goods, and which customers it did
+// not write to.
+func TestRecallTellsWhatItMisses(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part, casting := a.thing("Valve", "Batch"), a.thing("Casting", "None")
+	a.takes(part, 20, 5, "V-1")
+	a.finishes(a.making(casting, part, 2), 2, "")
+	north, south := a.client("North"), a.client("South")
+	a.sells(north, part, 2, "V-1 x 2")
+	credit := a.credits(a.sells(south, part, 4, "V-1 x 4"))
+	lot := int(a.lot("V-1")["lot_id"].(float64))
+	const why = "nobody can follow those any further: 2 × Casting"
+	has(t, a.get(fmt.Sprintf("/lots/%d", lot)), why)
+	a.does("recall_lot", "lots", lot, badGoods, 200)
+	path := fmt.Sprintf("/recalls/%d", a.last("recalls", "rca"))
+	page := a.get(path)
+	has(t, page, why)
+	lacks(t, page, "no letter was written", "South")
+	a.does("undo_credit", "credits", credit, "", 200)
+	has(t, a.get(path), "no letter was written", "South")
+}
+
+// What was called back does not become free stock at the till.
+func TestRecalledGoodsAtTheTill(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part := a.thing("Valve", "Batch")
+	a.do("PATCH", fmt.Sprintf("/api/products/%d", part), fmt.Sprintf(`{"prd_version":%v,"prd_counter":true,"prd_price":10}`, a.row("products", part)["prd_version"]), 200)
+	a.takes(part, 5, 5, "V-9")
+	a.do("POST", "/api/actions/open_till", `{"id":1,"version":1,"shf_float":900}`, 200)
+	a.do("POST", "/api/sales?then=pay_sale", fmt.Sprintf(`{"tsl_til_fk":1,"sale_lines":[{"tsn_prd_fk":%d,"tsn_quantity":2,"tsn_numbers":"V-9 x 2"}],"sale_payments":[{"tsp_tnd_fk":1,"tsp_amount":300}]}`, part), 200)
+	a.does("recall_lot", "lots", int(a.lot("V-9")["lot_id"].(float64)), badGoods, 200)
+	back := func(more string, status int) string {
+		t.Helper()
+		return a.do("POST", "/api/sale_returns?then=post_return", fmt.Sprintf(`{"trt_name":"Recalled","trt_shf_fk":1,"trt_tnd_fk":101,"sale_return_lines":[{"trl_prd_fk":%d,"trl_quantity":1,"trl_shelf":1%s}]}`, part, more), status)
+	}
+	has(t, back("", 422), "say which number of Valve")
+	back(`,"trl_numbers":"V-9"`, 200)
+	a.is("in stock", a.lot("V-9")["lot_onhand"], 4.0)
+	a.is("with customers", a.reached("V-9")["unknown"], 1.0)
+	a.numbersAgree()
+}
+
+// A transfer that names no numbers leaves recalled goods for last.
+func TestTransferLeavesRecalledGoods(t *testing.T) {
+	apart(t)
+	a := openQuality(t)
+	a.token = "admin"
+	part := a.thing("Valve", "Batch")
+	a.takes(part, 5, 5, "V-1")
+	a.takes(part, 5, 5, "V-2")
+	a.does("recall_lot", "lots", int(a.lot("V-1")["lot_id"].(float64)), badGoods, 200)
+	const from, to = 1, 3
+	move := func(n int) string {
+		t.Helper()
+		a.do("POST", "/api/transfers", fmt.Sprintf(`{"trf_name":"Move","trf_whs_from_fk":%d,"trf_whs_to_fk":%d,"trf_date":"2026-12-21","transfer_lines":[{"tfl_prd_fk":%d,"tfl_quantity":%d}]}`, from, to, part, n), 200)
+		a.does("move_transfer", "transfers", a.last("transfers", "trf"), `"trf_date":"2026-12-21"`, 200)
+		return fmt.Sprint(a.row("movements", a.last("movements", "mov"))["mov_numbers"])
+	}
+	a.is("moved", move(3), "V-2 x 3")
+	a.is("the batch on hold", a.state("V-1"), "Recalled")
+	a.numbersAgree()
+}
