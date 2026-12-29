@@ -285,7 +285,7 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 	a.placed("/own-boards/4", url.Values{"text": {"yes"}, "said": {long}}, 200)
 	key = regexp.MustCompile(`name="tile" value="0"><input type="hidden" name="report" value="([^"]+)"`).FindStringSubmatch(a.get("/dashboards?board=4&edit=yes"))[1]
 	a.placed("/own-boards/4", url.Values{"tile": {"0"}, "report": {key}, "drop": {"yes"}}, 200)
-	a.placed("/own-boards/4", url.Values{"text": {"yes"}, "said": {"See [them](/contacts?q=Omar+Haddad) or /contacts?q=Omar%20Haddad today"}}, 200)
+	a.placed("/own-boards/4", url.Values{"text": {"yes"}, "said": {"See [them](/contacts?q=Omar+Haddad) or /contacts?q=Omar%20Haddad&where=con_name%3Ahas%3Aa%26b today"}}, 200)
 	a.placed("/own-boards", url.Values{"name": {strings.Repeat("a", 65) + " " + name}}, 200)
 	a.placed("/own-boards/5", url.Values{"name": {"Short"}}, 200)
 	id := fmt.Sprint(int(who["cnd_id"].(float64)))
@@ -296,6 +296,9 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 		if strings.Contains(page, "Haddad") {
 			t.Errorf("%s still has %s", path, name)
 		}
+	}
+	if page := html.UnescapeString(a.get("/dashboards?board=4")); !strings.Contains(page, "&where=con_name%3Ahas%3Aa%26b") {
+		t.Error("the rest of the address changed")
 	}
 	if o.DatabaseURL == "" {
 		if text, e := os.ReadFile(o.File); e != nil || strings.Contains(string(text), "Haddad") {
