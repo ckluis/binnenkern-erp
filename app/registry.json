@@ -22979,7 +22979,7 @@
         "label": "Reports on it",
         "type": "string",
         "description": "The reports in their order, each with its width.",
-        "limit": 4000
+        "limit": 20000
       },
       {
         "name": "dsh_usr_fk",
@@ -23001,6 +23001,54 @@
         "type": "boolean",
         "description": "A removed one is hidden from everybody.",
         "default": false
+      }
+    ]
+  },
+  {
+    "route": "page_layouts",
+    "table": "page_layout_plo",
+    "fields": [
+      {
+        "name": "plo_id",
+        "label": "Page layout ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "plo_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "plo_page",
+        "label": "Page",
+        "type": "string",
+        "description": "The page that is arranged. All records of a list share one.",
+        "limit": 80
+      },
+      {
+        "name": "plo_usr_fk",
+        "label": "Arranged by",
+        "type": "integer",
+        "description": "Employee whose own page this is.",
+        "optional": true
+      },
+      {
+        "name": "plo_role",
+        "label": "Role",
+        "type": "string",
+        "description": "The role that gets this page, or * for everybody.",
+        "limit": 60,
+        "optional": true
+      },
+      {
+        "name": "plo_body",
+        "label": "Order of the parts",
+        "type": "string",
+        "description": "The parts of every column in their order, with the cards that were added.",
+        "limit": 60000,
+        "optional": true
       }
     ]
   },

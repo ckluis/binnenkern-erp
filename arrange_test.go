@@ -1,0 +1,235 @@
+package erp_test
+
+import (
+	"encoding/json"
+	"fmt"
+	"html"
+	"net/http/httptest"
+	"net/url"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	bk "github.com/ckluis/binnenkern/framework"
+)
+
+var (
+	arrangePart  = regexp.MustCompile(`<div class="arrpart" data-arrange-part="([^"]*)"`)
+	arrangeSpots = regexp.MustCompile(`data-column="([a-z]+)"|<div class="arrpart" data-arrange-part="([^"]*)"|(<section class="arrbar")`)
+	pageTags     = regexp.MustCompile(`(?s)<script.*?</script>|<template.*?</template>|<[^>]*>`)
+)
+
+// as opens a page for a role, whatever comes of it.
+func (a *suite) as(role, path string) *httptest.ResponseRecorder {
+	a.t.Helper()
+	r := httptest.NewRequest("GET", "http://localhost"+path, nil)
+	r.Header.Set("Authorization", "Bearer "+role)
+	w := httptest.NewRecorder()
+	a.h.ServeHTTP(w, r)
+	return w
+}
+
+// placed sends an arrangement or a part of it.
+func (a *suite) placed(path string, form url.Values, want int) string {
+	a.t.Helper()
+	r := httptest.NewRequest("POST", "http://localhost"+path, strings.NewReader(form.Encode()))
+	r.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	r.Header.Set("Accept", "application/json")
+	r.Header.Set("Authorization", "Bearer "+a.token)
+	w := httptest.NewRecorder()
+	a.h.ServeHTTP(w, r)
+	if w.Code != want {
+		a.t.Fatalf("%s %v returned %d: %s", path, form, w.Code, w.Body.String())
+	}
+	return w.Body.String()
+}
+
+// wordsOf are the words of a page in alphabetical order, so that two pages with
+// the same parts in another order are the same.
+func wordsOf(page string) string {
+	list := strings.Fields(html.UnescapeString(pageTags.ReplaceAllString(page, " ")))
+	slices.Sort(list)
+	return strings.Join(list, " ")
+}
+
+type placedPart struct {
+	Part string          `json:"part"`
+	Off  bool            `json:"off,omitempty"`
+	Card json.RawMessage `json:"card,omitempty"`
+}
+
+// spots reads the columns with their parts from a page in arranging mode.
+func spots(page string) map[string][]placedPart {
+	out, column := map[string][]placedPart{}, ""
+	for _, m := range arrangeSpots.FindAllStringSubmatch(page, -1) {
+		switch {
+		case m[1] != "":
+			column = m[1]
+			out[column] = []placedPart{}
+		case m[2] != "" && column != "":
+			out[column] = append(out[column], placedPart{Part: html.UnescapeString(m[2])})
+		}
+	}
+	return out
+}
+func versionOf(page string) string {
+	return regexp.MustCompile(`(?s)data-arrange-save.*?name="version" value="(\d+)"`).FindStringSubmatch(page)[1]
+}
+
+// arrangedText is an arrangement as the page sends it.
+func arrangedText(columns map[string][]placedPart) string {
+	b, _ := json.Marshal(map[string]any{"columns": columns})
+	return string(b)
+}
+
+// Every page of a record can be arranged. The parts in another order hold every
+// word that they had before, for each role.
+func TestEveryPageArranges(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	roles := []string{"admin", "sales", "finance", "support", "people"}
+	for i, role := range roles {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: i%5 + 1, Role: role, Secret: role})
+	}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+		roles = roles[:2]
+	}
+	a := open(t, o)
+	pages, _ := filepath.Glob("app/pages/*/[[]id].html")
+	seen, moved := 0, 0
+	for _, role := range roles {
+		a.token = role
+		for _, file := range pages {
+			route := filepath.Base(filepath.Dir(file))
+			if strings.HasPrefix(route, "_") {
+				continue
+			}
+			w := a.as(role, "/api/"+route)
+			if w.Code != 200 {
+				continue
+			}
+			list := records(t, a, route)
+			for _, x := range list[:min(len(list), 1)] {
+				id := 0
+				for k, v := range x {
+					if len(k) == 6 && strings.HasSuffix(k, "_id") {
+						id = int(v.(float64))
+					}
+				}
+				path := fmt.Sprintf("/%s/%d", route, id)
+				w := a.as(role, path)
+				usual := w.Body.String()
+				if w.Code != 200 || !strings.Contains(usual, " data-parts") {
+					continue
+				}
+				if seen++; !strings.Contains(usual, `aria-label="Arrange this page"`) {
+					t.Errorf("%s: %s has no way to arrange it", role, path)
+				}
+				page := a.get(path + "?arrange=yes")
+				if !strings.Contains(page, `class="arrbar"`) {
+					t.Errorf("%s: %s has parts and cannot be arranged", role, path)
+					continue
+				}
+				columns := spots(page)
+				all := 0
+				for name := range columns {
+					all += len(columns[name])
+					slices.Reverse(columns[name])
+				}
+				if all == 0 {
+					t.Errorf("%s: %s has no parts", role, path)
+					continue
+				}
+				form := url.Values{"page": {path}, "version": {versionOf(page)}, "placed": {arrangedText(columns)}}
+				a.placed("/own-pages", form, 200)
+				next := a.get(path)
+				if wordsOf(next) != wordsOf(usual) {
+					t.Errorf("%s: %s lost or gained words:\n%s\n%s", role, path, wordsOf(usual), wordsOf(next))
+				}
+				if all > 2 && next == usual {
+					t.Errorf("%s: %s did not change", role, path)
+				}
+				moved++
+				form = url.Values{"page": {path}, "version": {versionOf(a.get(path + "?arrange=yes"))}, "reset": {"yes"}}
+				a.placed("/own-pages", form, 200)
+				if got := a.get(path); wordsOf(got) != wordsOf(usual) || strings.Contains(got, "data-arranged") {
+					t.Errorf("%s: %s did not come back", role, path)
+				}
+			}
+		}
+	}
+	t.Log(seen, "pages,", moved, "arranged")
+	if moved < 40 {
+		t.Error("too few pages with parts:", moved)
+	}
+}
+
+// An administrator arranges the page of an account for the sales team. Whoever
+// has a role that does not see what is on a card gets no trace of it.
+func TestPagesOfARole(t *testing.T) {
+	apart(t)
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
+	for i, role := range []string{"admin", "sales", "support", "finance"} {
+		o.Identities = append(o.Identities, bk.Identity{Login: role, User: i + 1, Role: role, Secret: role})
+	}
+	if o.DatabaseURL != "" {
+		o.InitDatabase = true
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	const path = "/accounts/1"
+	order := func(page string, want ...string) {
+		t.Helper()
+		at := 0
+		for _, x := range want {
+			i := strings.Index(page[at:], `data-part="`+x+`"`)
+			if i < 0 {
+				t.Fatalf("%s: %q is not in its place", a.token, x)
+			}
+			at += i + 1
+		}
+	}
+	a.token = "admin"
+	card := func(text string) json.RawMessage { return json.RawMessage(text) }
+	form := url.Values{"page": {path}, "role": {"*"}, "version": {"0"}, "placed": {arrangedText(map[string][]placedPart{
+		"main": {{Part: "card:unpaid", Card: card(`{"kind":"list","on":"invoices","link":"inv_acc_fk"}`)}, {Part: "opportunities"}, {Part: "details"}, {Part: "contacts", Off: true}},
+		"side": {{Part: "card:margin", Card: card(`{"kind":"report","report":"margin_products","name":"Quiet margin"}`)}, {Part: "card:note", Card: card(`{"kind":"text","name":"Before you call","text":"Ask for the *depot*."}`)}, {Part: "discussion"}, {Part: "files"}},
+	})}}
+	a.placed("/own-pages", form, 200)
+	page := a.get(path)
+	order(page, "opportunities", "details", "discussion", "files")
+	if strings.Contains(page, `data-part="contacts"`) || !strings.Contains(page, "Before you call") {
+		t.Error("the page of everybody has the wrong parts")
+	}
+	for _, role := range []string{"sales", "support", "finance"} {
+		a.token = role
+		page, usual := a.get(path), a.as(role, path+"?arrange=yes").Body.String()
+		if !strings.Contains(page, "Before you call") || !strings.Contains(page, " data-arranged") {
+			t.Errorf("%s does not get the page", role)
+		}
+		sees := a.as(role, "/api/own-reports?report=margin_products").Code == 200
+		if got := strings.Contains(page, "report=margin_products"); got != sees {
+			t.Errorf("%s: the report is on the page %v, and they see it %v", role, got, sees)
+		}
+		if !sees && (strings.Contains(usual, "margin_products") || strings.Contains(usual, "Quiet margin")) {
+			t.Errorf("%s reads about a report they do not see", role)
+		}
+		form.Set("role", role)
+		a.placed("/own-pages", form, 403)
+	}
+}
