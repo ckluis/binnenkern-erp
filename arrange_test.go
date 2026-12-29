@@ -12,6 +12,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -111,72 +112,82 @@ func TestEveryPageArranges(t *testing.T) {
 	}
 	a := open(t, o)
 	pages, _ := filepath.Glob("app/pages/*/[[]id].html")
-	seen, moved := 0, 0
-	for _, role := range roles {
-		a.token = role
-		for i, file := range pages {
-			route := filepath.Base(filepath.Dir(file))
-			if strings.HasPrefix(route, "_") || o.DatabaseURL != "" && i%6 != 0 {
-				continue
-			}
-			w := a.as(role, "/api/"+route)
-			if w.Code != 200 {
-				continue
-			}
-			list := records(t, a, route)
-			for _, x := range list[:min(len(list), 1)] {
-				id := 0
-				for k, v := range x {
-					if len(k) == 6 && strings.HasSuffix(k, "_id") {
-						id = int(v.(float64))
+	var seen, moved atomic.Int64
+	handler := a.h
+	// Each role is another person with pages of their own, and each page is kept
+	// by itself, so they go side by side. One after another took 20 minutes.
+	t.Run("roles", func(t *testing.T) {
+		for _, role := range roles {
+			for part := range 3 {
+				t.Run(fmt.Sprint(role, " ", part+1), func(t *testing.T) {
+					t.Parallel()
+					a := &suite{t, handler, role}
+					for i, file := range pages {
+						route := filepath.Base(filepath.Dir(file))
+						if i%3 != part || strings.HasPrefix(route, "_") || o.DatabaseURL != "" && i%6 != 0 {
+							continue
+						}
+						w := a.as(role, "/api/"+route)
+						if w.Code != 200 {
+							continue
+						}
+						list := records(t, a, route)
+						for _, x := range list[:min(len(list), 1)] {
+							id := 0
+							for k, v := range x {
+								if len(k) == 6 && strings.HasSuffix(k, "_id") {
+									id = int(v.(float64))
+								}
+							}
+							path := fmt.Sprintf("/%s/%d", route, id)
+							w := a.as(role, path)
+							usual := w.Body.String()
+							has, link := strings.Contains(usual, " data-parts") && strings.Contains(usual, " data-part="), strings.Contains(usual, `aria-label="Arrange this page"`)
+							if w.Code != 200 || !has && !link {
+								continue
+							}
+							if seen.Add(1); has != link {
+								t.Errorf("%s: %s has parts %v and a way to arrange them %v", role, path, has, link)
+							}
+							page := a.get(path + "?arrange=yes")
+							if !strings.Contains(page, `class="arrbar"`) {
+								t.Errorf("%s: %s has parts and cannot be arranged", role, path)
+								continue
+							}
+							columns := spots(page)
+							all := 0
+							for name := range columns {
+								all += len(columns[name])
+								slices.Reverse(columns[name])
+							}
+							if all == 0 {
+								t.Errorf("%s: %s has no parts", role, path)
+								continue
+							}
+							form := url.Values{"page": {path}, "version": {versionOf(page)}, "placed": {arrangedText(columns)}}
+							a.placed("/own-pages", form, 200)
+							next := a.get(path)
+							if wordsOf(next) != wordsOf(usual) {
+								t.Errorf("%s: %s lost or gained words:\n%s\n%s", role, path, wordsOf(usual), wordsOf(next))
+							}
+							if all > 2 && next == usual {
+								t.Errorf("%s: %s did not change", role, path)
+							}
+							moved.Add(1)
+							form = url.Values{"page": {path}, "version": {versionOf(a.get(path + "?arrange=yes"))}, "reset": {"yes"}}
+							a.placed("/own-pages", form, 200)
+							if got := a.get(path); wordsOf(got) != wordsOf(usual) || strings.Contains(got, "data-arranged") {
+								t.Errorf("%s: %s did not come back", role, path)
+							}
+						}
 					}
-				}
-				path := fmt.Sprintf("/%s/%d", route, id)
-				w := a.as(role, path)
-				usual := w.Body.String()
-				has, link := strings.Contains(usual, " data-parts") && strings.Contains(usual, " data-part="), strings.Contains(usual, `aria-label="Arrange this page"`)
-				if w.Code != 200 || !has && !link {
-					continue
-				}
-				if seen++; has != link {
-					t.Errorf("%s: %s has parts %v and a way to arrange them %v", role, path, has, link)
-				}
-				page := a.get(path + "?arrange=yes")
-				if !strings.Contains(page, `class="arrbar"`) {
-					t.Errorf("%s: %s has parts and cannot be arranged", role, path)
-					continue
-				}
-				columns := spots(page)
-				all := 0
-				for name := range columns {
-					all += len(columns[name])
-					slices.Reverse(columns[name])
-				}
-				if all == 0 {
-					t.Errorf("%s: %s has no parts", role, path)
-					continue
-				}
-				form := url.Values{"page": {path}, "version": {versionOf(page)}, "placed": {arrangedText(columns)}}
-				a.placed("/own-pages", form, 200)
-				next := a.get(path)
-				if wordsOf(next) != wordsOf(usual) {
-					t.Errorf("%s: %s lost or gained words:\n%s\n%s", role, path, wordsOf(usual), wordsOf(next))
-				}
-				if all > 2 && next == usual {
-					t.Errorf("%s: %s did not change", role, path)
-				}
-				moved++
-				form = url.Values{"page": {path}, "version": {versionOf(a.get(path + "?arrange=yes"))}, "reset": {"yes"}}
-				a.placed("/own-pages", form, 200)
-				if got := a.get(path); wordsOf(got) != wordsOf(usual) || strings.Contains(got, "data-arranged") {
-					t.Errorf("%s: %s did not come back", role, path)
-				}
+				})
 			}
 		}
-	}
-	t.Log(seen, "pages,", moved, "arranged")
-	if moved < 40 && (o.DatabaseURL == "" || moved < 8) {
-		t.Error("too few pages with parts:", moved)
+	})
+	t.Log(seen.Load(), "pages,", moved.Load(), "arranged")
+	if n := moved.Load(); n < 40 && (o.DatabaseURL == "" || n < 8) {
+		t.Error("too few pages with parts:", n)
 	}
 }
 
