@@ -7265,6 +7265,16 @@
             "0"
           ]
         }
+      ],
+      "stopped": [
+        {
+          "Field": "lpl_state",
+          "Op": "eq",
+          "Values": [
+            "In inspection",
+            "Rejected"
+          ]
+        }
       ]
     },
     "traces": {
@@ -37736,6 +37746,23 @@
           "Set": {
             "bil_status": "Paid"
           }
+        },
+        {
+          "Of": "lots",
+          "Each": "return_lines",
+          "If": "$rtl_ins_fk.ins_cleared",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$rtl_prd_fk",
+            "Numbers": "$rtl_ins_fk.ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "rejected_here",
+          "Set": {
+            "lot_status": "Available"
+          }
         }
       ]
     },
@@ -45102,6 +45129,23 @@
           "If": "$ret_dsp_fk",
           "Set": {
             "dsp_status": "Taken back"
+          }
+        },
+        {
+          "Of": "lots",
+          "Each": "return_lines",
+          "If": "$rtl_ins_fk.ins_undecided",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$rtl_prd_fk",
+            "Numbers": "$rtl_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "Rejected"
           }
         }
       ]
@@ -57078,7 +57122,8 @@
           "reject_inspection",
           "use_rejected",
           "undo_output",
-          "scrap_rejected"
+          "scrap_rejected",
+          "return_receipt"
         ],
         "In inspection": [
           "receive_purchase",
@@ -57089,7 +57134,8 @@
         ],
         "Rejected": [
           "reject_inspection",
-          "undo_scrap"
+          "undo_scrap",
+          "undo_return"
         ]
       },
       "ActionOnly": true,

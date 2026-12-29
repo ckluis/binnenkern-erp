@@ -4788,12 +4788,20 @@
         "formula": "sum(ins_waiting)"
       },
       {
+        "name": "bin_rest",
+        "label": "Rest of held batches",
+        "type": "number",
+        "description": "The other units of a batch that is being inspected or was rejected.",
+        "minimum": 0,
+        "formula": "max(sum(lpl_onhand, stopped) - bin_checking - sum(ins_undecided), 0)"
+      },
+      {
         "name": "bin_held",
         "label": "On hold",
         "type": "number",
         "description": "In the warehouse, but nobody may use it.",
         "minimum": 0,
-        "formula": "bin_blocked + bin_checking"
+        "formula": "bin_blocked + bin_checking + bin_rest"
       },
       {
         "name": "bin_spare",
