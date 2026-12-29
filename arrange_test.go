@@ -278,10 +278,20 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 	a.placed("/own-boards/1", url.Values{"tile": {"0"}, "report": {key}, "drop": {"yes"}}, 200)
 	a.placed("/own-boards", url.Values{"name": {"Later " + name}}, 200)
 	a.placed("/own-boards/3", url.Values{"name": {"Hiring"}}, 200)
+	// The history keeps only the start of a long text, and a text can have an
+	// address in it.
+	long := strings.Repeat("Look at the list before you call. ", 20) + "Then ring " + name
+	a.placed("/own-boards", url.Values{"name": {"Long texts"}}, 200)
+	a.placed("/own-boards/4", url.Values{"text": {"yes"}, "said": {long}}, 200)
+	key = regexp.MustCompile(`name="tile" value="0"><input type="hidden" name="report" value="([^"]+)"`).FindStringSubmatch(a.get("/dashboards?board=4&edit=yes"))[1]
+	a.placed("/own-boards/4", url.Values{"tile": {"0"}, "report": {key}, "drop": {"yes"}}, 200)
+	a.placed("/own-boards/4", url.Values{"text": {"yes"}, "said": {"See [them](/contacts?q=Omar+Haddad) or /contacts?q=Omar%20Haddad today"}}, 200)
+	a.placed("/own-boards", url.Values{"name": {strings.Repeat("a", 65) + " " + name}}, 200)
+	a.placed("/own-boards/5", url.Values{"name": {"Short"}}, 200)
 	id := fmt.Sprint(int(who["cnd_id"].(float64)))
 	a.perform("turn_down_applicant", "applicants", id, `,"cnd_reason":"Pay does not fit"`, 200)
 	a.perform("forget_applicant", "applicants", id, "", 200)
-	for _, path := range []string{"/home", "/dashboards?board=1", "/api/page_layouts", "/api/dashboards"} {
+	for _, path := range []string{"/home", "/dashboards?board=1", "/dashboards?board=4", "/api/page_layouts", "/api/dashboards"} {
 		page := a.as("admin", path).Body.String()
 		if strings.Contains(page, "Haddad") {
 			t.Errorf("%s still has %s", path, name)
