@@ -70,7 +70,7 @@ func TestUndoneDocuments(t *testing.T) {
 	}
 	for i, action := range []string{"unrelease_work", "cancel_work"} {
 		id := fmt.Sprint(first("works", map[string]any{"wor_status": "Released", "wor_issued": 0, "wor_hours": 0, "wor_running": 0})["wor_id"])
-		if held(id) == 0 && a.one("/api/works/"+id)["wor_whs_sup_fk"] != nil {
+		if held(id) == 0 && a.one("/api/works/" + id)["wor_whs_sup_fk"] != nil {
 			a.perform("send_materials", "works", id, `,"trf_date":"`+clock().UTC().Format(time.DateOnly)+`"`, 200)
 		} else if held(id) == 0 {
 			a.perform("reserve_work", "works", id, "", 200)

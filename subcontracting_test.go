@@ -202,3 +202,23 @@ func TestCustomerSuppliesMaterials(t *testing.T) {
 	a.perform("undo_supplied", "customer_goods", came, "", 422)
 	agrees()
 }
+
+// Companies share their products. What a customer supplies to one company can be
+// bought by the other, with a value of its own.
+func TestEachCompanyKnowsWhoseMaterialItIs(t *testing.T) {
+	apart(t)
+	a := easy(t)
+	today := clock().UTC().Format(time.DateOnly)
+	a.do("POST", "/api/companies", `{"name":"Harbor Tools Inc.","word":"harbor"}`, 200)
+	b := a.within("harbor")
+	id := a.added("products", `{"prd_name":"Cloth","prd_code":"CUS-9","prd_price":1,"prd_stocked":true}`, "prd_id")
+	cloth := fmt.Sprint(id)
+	b.perform("count_stock", "products", cloth, `,"cnt_whs_fk":1,"cnt_quantity":5,"cnt_price":7,"cnt_date":"`+today+`","cnt_reason":"Count"`, 200)
+	a.do("PATCH", "/api/products/"+cloth, `{"prd_version":`+a.version("products", id, "prd")+`,"prd_acc_fk":1,"prd_theirs":true}`, 200)
+	a.perform("receive_supplied", "accounts", "1", `,"cgd_date":"`+today+`","customer_goods_lines":[{"cgl_prd_fk":`+cloth+`,"cgl_quantity":4}]`, 200)
+	a.says("products/"+cloth, "prd_theirs", true, "prd_onhand", 4, "prd_worth", 0)
+	b = a.within("harbor")
+	b.says("products/"+cloth, "prd_theirs", false, "prd_acc_fk", nil, "prd_onhand", 5, "prd_worth", 35)
+	a.stockAgrees()
+	b.stockAgrees()
+}
