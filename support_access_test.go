@@ -5,10 +5,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"html"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
 	"os"
+	"os/exec"
 	"regexp"
 	"slices"
 	"strings"
@@ -27,8 +29,11 @@ type supportHouse struct {
 	cookie string
 }
 
-func openSupport(t *testing.T, change func(*bk.Options)) *supportHouse {
+func openSupport(t *testing.T, change func(*bk.Options), hosts ...string) *supportHouse {
 	t.Helper()
+	if len(hosts) == 0 {
+		hosts = []string{"desk.test", "north.test"}
+	}
 	at := os.Getenv("BK_COMMERCE_DB")
 	if at == "" {
 		t.Skip("set BK_COMMERCE_DB")
@@ -53,11 +58,11 @@ func openSupport(t *testing.T, change func(*bk.Options)) *supportHouse {
 		t.Fatal(e)
 	}
 	t.Cleanup(a.Close)
-	fleet, e := bk.Fleet(map[string]*bk.Engine{"north.test": a})
+	fleet, e := bk.Fleet(map[string]*bk.Engine{hosts[1]: a})
 	if e != nil {
 		t.Fatal(e)
 	}
-	desk, e := bk.OperatorFleet(fleet, map[string]string{"north.test": "north"}, bk.OperatorDirectory{Host: "desk.test", Users: []bk.Operator{
+	desk, e := bk.OperatorFleet(fleet, map[string]string{hosts[1]: "north"}, bk.OperatorDirectory{Host: hosts[0], Users: []bk.Operator{
 		{Login: "helen", Role: "support", Secret: strings.Repeat("helen", 5), Tenants: []string{"north"}},
 		{Login: "hugo", Role: "support", Secret: strings.Repeat("hugoo", 5), Tenants: []string{"north"}},
 		{Login: "olga", Role: "operations", Secret: strings.Repeat("olga", 6), Tenants: []string{"north"}},
@@ -208,11 +213,17 @@ func TestSupportAsks(t *testing.T) {
 	s.decide("alex", 422, map[string]any{"id": 2, "op": "approve", "role": "sales", "minutes": 60})
 	has(t, s.desk("helen", 200, "do", "open", "visit", "2"), "not open any more")
 	// Stopping ends it at once, for a page that is open as well.
-	r := httptest.NewRequest("GET", "http://north.test/app/support/still", nil)
-	r.Header.Set("Cookie", s.cookie)
-	s.ask(r, 204)
+	still := func(visit string, cookie string) *http.Request {
+		r := httptest.NewRequest("GET", "http://north.test/app/support/still?visit="+visit, nil)
+		r.Header.Set("Cookie", cookie)
+		return r
+	}
+	s.ask(still("1", s.cookie), 204)
+	// Not a page of another visit, and not one whose key another page took away.
+	s.ask(still("7", s.cookie), 403)
+	s.ask(still("1", ""), 403)
 	s.decide("alex", 200, map[string]any{"id": 1, "op": "stop"})
-	s.ask(r, 403)
+	s.ask(still("1", s.cookie), 403)
 	s.see("/orders", 403)
 	has(t, s.desk("helen", 200, "do", "open", "visit", "1"), "not open any more")
 	has(t, s.admin("/app/support_access"), "Ended", "Refused")
@@ -459,4 +470,22 @@ func (s *supportHouse) secrets() (out []string) {
 		}
 	}
 	return out
+}
+
+// In a real browser, because only there an open page can go away by itself.
+// BK_SUPPORT_BROWSER=1 with a database runs it.
+func TestSupportInBrowser(t *testing.T) {
+	if os.Getenv("BK_SUPPORT_BROWSER") == "" {
+		t.Skip("set BK_SUPPORT_BROWSER")
+	}
+	s := openSupport(t, nil, "localhost", "127.0.0.1")
+	server := httptest.NewServer(s.h)
+	defer server.Close()
+	_, port, _ := net.SplitHostPort(server.Listener.Addr().String())
+	run := exec.Command("node", "tests/support.mjs", port)
+	out, e := run.CombinedOutput()
+	if e != nil {
+		t.Fatalf("%v: %s", e, out)
+	}
+	t.Logf("%s", out)
 }

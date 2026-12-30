@@ -140,3 +140,13 @@ jobs:
         if: ${{ !cancelled() }}
       - run: node tests/assistant.mjs "$RUNNER_TEMP/binnenkern"
         if: ${{ !cancelled() }}
+      # Support looks into a workspace, and its open pages go away.
+      - run: |
+          bash ../binnenkern/tests/runner.sh
+          createdb -h 127.0.0.1 support
+          go test -count=1 -v -run '^TestSupportInBrowser$' . | tee support.txt
+          grep -q '^--- PASS' support.txt
+        if: ${{ !cancelled() }}
+        env:
+          BK_SUPPORT_BROWSER: "1"
+          BK_COMMERCE_DB: postgres://127.0.0.1/support?sslmode=disable
