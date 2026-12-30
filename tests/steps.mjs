@@ -528,6 +528,21 @@ export const steps=(site,headers,colleague)=>{
    // And a lost connection is tried again.
    let lost=0;await page.route(/_rule=/,r=>lost++?r.continue():r.abort())
    await page.locator('#rule-when [data-rule-part=kind]').selectOption('button');await page.locator('#rule-when [data-rule-part=label]').waitFor()
+   // What somebody types while a drawing is under way does not hold it back.
+   await page.getByRole('button',{name:'Add step'}).click();await page.locator('#rule-step-1').waitFor()
+   for(const n of [0,1])await page.locator('#rule-step-'+n+' [data-rule-part=do]').selectOption('write'),await page.locator('#rule-step-'+n+' [data-rule-part=text]').waitFor()
+   lost=0;await page.locator('#rule-step-0 [data-rule-part=do]').selectOption('wait');await page.locator('#rule-step-1 [data-rule-part=text]').fill('Typed since')
+   await page.locator('#rule-step-0 [data-rule-part=days]').waitFor();if(await page.locator('#rule-step-1 [data-rule-part=text]').inputValue()!=='Typed since')throw new Error('what was typed is gone')
+   // A new order keeps what was typed early, and has the terms of its customer.
+   const slow=async early=>{
+    await page.goto(site+'/app/create?resource=orders&sor_acc_fk=4',{waitUntil:'commit'});await early()
+    await page.waitForFunction(()=>globalThis.hydrateLines&&document.readyState==='complete');await page.waitForTimeout(700)
+    return page.locator('[name=sor_ter_fk]').inputValue()
+   }
+   const usual=await slow(async()=>{}),amount=page.locator('[data-line] [name$="[sol_quantity]"]')
+   const terms=await slow(async()=>{await page.locator('[name=sor_name]').fill('Typed early');await amount.nth(1).fill('7')})
+   if(terms!==usual)throw new Error('the terms are not those of the customer')
+   if(await page.locator('[name=sor_name]').inputValue()!=='Typed early'||await amount.first().inputValue()!=='7'||await amount.count()!==1)throw new Error('what was typed early is gone')
    await page.unrouteAll({behavior:'ignoreErrors'})
   },
   async 'make a button that waits before it goes on'(page){

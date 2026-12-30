@@ -1,7 +1,7 @@
 {{if not .}}<p class="nil">Only an administrator changes these.</p>{{else}}{{$o := .}}{{$w := .when}}{{$of := .of}}
 <form class="ruleform" method="post" action="/api/automations" data-rule data-create="no" data-next="/automations"><input type="hidden" name="op" value="save"><input type="hidden" name="id" value="{{.id}}"><input type="hidden" name="rule" value="{{.raw}}">
 <header class="dochead"><div class="doctitle"><div><a class="quiet" href="/automations">Automations</a><h1>{{if .id}}{{.name}}{{else}}New automation{{end}}</h1></div></div></header>
-<label class="rulelabel">Name <input name="name" value="{{or .name (query "name")}}" maxlength="80" required autocomplete="off" placeholder="e.g. Urgent work goes to support"></label>
+<label class="rulelabel">Name <input name="name" value="{{or .name (query "name")}}" maxlength="80" required autocomplete="off" placeholder="e.g. Urgent work goes to support"><small class="quiet">Colleagues see this name on a record that it waits for.</small></label>
 {{if not (or .id (query "_rule"))}}{{template "automation-examples"}}{{end}}<div data-rule-body>
 <fieldset class="rulecard" id="rule-when" data-rule-when><legend>When</legend><div class="rulerule">
 <label>Records <select data-rule-part="of"><option value="">{{if eq $w.kind "every"}}None, only add something{{else}}Choose…{{end}}</option>{{range .lists}}<option value="{{.route}}" {{if eq .route $of}}selected{{end}}>{{.label}}</option>{{end}}</select></label>
