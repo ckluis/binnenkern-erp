@@ -478,6 +478,32 @@ export const steps=(site,headers,colleague)=>{
    const {sca_status}=await read('/app/saved_cards/'+card)
    if(!['Being removed','Removed'].includes(sca_status))throw new Error('the card is '+sca_status)
   },
+  async 'make a web form and let a visitor fill it in'(page){
+   const campaign=await make(page,'campaigns',{cpg_name:word()}),name=word()
+   const form=await make(page,'web_forms',{wfm_name:name,wfm_cpg_fk:Number(campaign.split('/').at(-1)),'form_questions[0][wfq_label]':'Your email','form_questions[0][wfq_kind]':'Email','form_questions[0][wfq_into]':'Email'})
+   await press(page,form,'open_web_form')
+   const address=await page.locator('.formlink a').getAttribute('href')
+   const out=await page.context().browser().newContext({viewport:{width:390,height:844}}),phone=await out.newPage();phone.setDefaultTimeout(15000)
+   const mail=word()+'@visitor.example'
+   try{
+    await phone.goto(new URL(new URL(address,site).pathname,site).href);await phone.getByRole('heading',{name}).waitFor()
+    await phone.getByLabel('Your email').fill(mail);await phone.waitForTimeout(3500)
+    await phone.getByRole('button',{name:'Send'}).click();await phone.waitForURL(url=>url.pathname.endsWith('/thanks'))
+   }finally{await out.close()}
+   const lead=(await rows('/app/leads')).find(x=>x.led_email===mail)
+   if(!lead||lead.led_cpg_from_fk!==Number(campaign.split('/').at(-1)))throw new Error('the lead is '+JSON.stringify(lead))
+  },
+  async 'tell another system about an order'(page){
+   const service=word();await page.goto(site+'/app/automations?tab=services')
+   const saved=await page.request.post(site+'/app/api/automations'.replace('/app',''),{data:{op:'service-save',name:service,address:'https://shop.example.com/hook'},headers:{...headers,'Content-Type':'application/json'}})
+   if(!saved.ok())throw new Error(await saved.text())
+   await page.goto(site+'/app/automations?tab=events');await page.getByRole('link',{name:'New event'}).click()
+   await page.locator('[data-rule-part=of]').selectOption('orders');await page.locator('[data-rule-event=orders]').waitFor()
+   const name=word();await page.locator('[name=name]').fill(name);await page.locator('[data-rule-part=service]').selectOption({label:service})
+   await page.locator('[data-rule-event=orders] input[value=sor_status]').check()
+   await page.getByRole('button',{name:'Save and switch on'}).click();await page.waitForURL(url=>/id=[1-9]/.test(url.search)||!/id=/.test(url.search))
+   await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
+  },
  }
  const rows=async path=>{const list=await read(path+'?limit=500');return Array.isArray(list)?list:Object.values(list)[0]}
  const hours=async()=>({sum:(await rows('/app/time')).reduce((n,x)=>n+x.tim_hours,0)})

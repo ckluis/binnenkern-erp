@@ -1,4 +1,4 @@
-{{$x := .}}{{$id := .wfm_id}}{{$rows := orderBy (lines "form_questions" $id) "wfq_position"}}{{$path := form_path (printf "own-%v" $id)}}
+{{$x := .}}{{$id := .wfm_id}}{{$rows := orderBy (lines "form_questions" $id) "wfq_position"}}{{$path := form_link (printf "own-%v" $id)}}
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">{{code "web_forms"}}-{{$id}}</span>{{template "document-state" (dict "route" "web_forms" "row" .)}}</div>
 <div class="doctitle"><div><h1>{{.wfm_name}}</h1><p>{{with .wfm_cpg_fk}}<a {{if may "open" "campaigns"}}data-open href="/campaigns/{{.}}"{{end}}>{{recordTitle "campaigns" .}}</a> · {{end}}{{recordTitle "users" .wfm_usr_owner_fk}}</p></div>
 <div class="docactions" data-keep="2"><document-actions></document-actions></div></div></header>
