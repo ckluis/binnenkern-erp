@@ -540,7 +540,10 @@ export const steps=(site,headers,colleague)=>{
    await page.getByRole('button',{name:'Save and switch on'}).click();if(!(await answer).ok())throw new Error(await (await answer).text())
    await page.waitForURL(to=>to.href!==form,{waitUntil:'load'})
    const order=(await rows('/app/orders'))[0].sor_id
-   await page.goto(site+'/app/orders/'+order);await page.getByRole('button',{name:label}).click()
+   await page.goto(site+'/app/orders/'+order)
+   // Leaving the page before the answer would drop the request.
+   const pressed=page.waitForResponse(r=>r.url().endsWith('/api/automations/press'));await page.getByRole('button',{name:label}).click()
+   if(!(await pressed).ok())throw new Error(await (await pressed).text())
    await page.goto(site+'/app/automations');await page.getByRole('link',{name}).click()
    for(let n=0;n<20&&!await page.getByRole('button',{name:'Go on now'}).count();n++){await page.waitForTimeout(500);await page.reload()}
    await page.getByRole('button',{name:'Go on now'}).click();await page.locator('.runlist').getByText('Done').waitFor()
