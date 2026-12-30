@@ -190,7 +190,12 @@ func TestNestedInitiatives(t *testing.T) {
 	// The page counts like the progress does, and leaves out what is below too.
 	without(t, a.get("/app/initiatives/1?tab=plan"), "First room: Dec 28")
 	has(t, a.get("/app/initiatives/1?tab=plan"), "Cold room monitoring: ")
-	has(t, a.get("/app/roadmap"), fmt.Sprintf(`data-key="%d" data-deep="3"`, small), `data-key="5" data-deep="2"`)
+	// Nor does the timeline of the roadmap.
+	road := a.get("/app/roadmap")
+	if i := strings.Index(road, "Warehouses that run themselves: "); i < 0 || strings.Contains(road[i:i+90], "2027-04") || strings.Contains(road[i:i+90], "Apr") {
+		t.Fatal(road[max(0, i):][:200])
+	}
+	has(t, road, fmt.Sprintf(`data-key="%d" data-deep="3"`, small), `data-key="5" data-deep="2"`)
 	a.change("initiatives", 5, "ini", `"ini_status":"Active"`, 200)
 
 	page := a.get("/app/roadmap")
