@@ -40,7 +40,7 @@ func TestCampaignEmailsToMany(t *testing.T) {
 			x.Close()
 		}
 	}()
-	const many = 27
+	const list, many = 27, 28
 	campaign := func(name string) int {
 		id := a.added("campaigns", fmt.Sprintf(`{"cpg_name":%q}`, name), "cpg_id")
 		a.does("start_campaign", "campaigns", id, "", 200)
@@ -53,8 +53,14 @@ func TestCampaignEmailsToMany(t *testing.T) {
 		a.does("invite_lead", "leads", id, fmt.Sprintf(`"cpm_cpg_fk":%d`, to), 200)
 	}
 	invite(bad, "first", "")
+	// Nobody on this list has a name, so it stops by itself.
+	unnamed := campaign("Unnamed")
+	for i := range 6 {
+		invite(unnamed, "u"+string(rune('a'+i)), "")
+	}
 	invite(good, "nameless", "")
-	for i := range many {
+	invite(good, "NAMELESS", `,"led_person":"Same address"`)
+	for i := range list {
 		invite(good, "p"+string(rune('a'+i/10))+string(rune('a'+i%10)), fmt.Sprintf(`,"led_person":"Person %d"`, i))
 	}
 	write := func(to int, subject string) int {
@@ -62,7 +68,7 @@ func TestCampaignEmailsToMany(t *testing.T) {
 		a.does("start_campaign_email", "campaign_emails", id, "", 200)
 		return id
 	}
-	wrong, right := write(bad, "Hi {{led_nothing}}"), write(good, "{first name}")
+	wrong, empty, right := write(bad, "Hi {{led_nothing}}"), write(unnamed, "{first name}"), write(good, "{first name}")
 	letters := func() int { files, _ := os.ReadDir(out); return len(files) }
 	until := time.Now().Add(2 * time.Minute)
 	wait := func(n int) {
@@ -94,6 +100,7 @@ func TestCampaignEmailsToMany(t *testing.T) {
 		t.Fatalf("%d people are noted as reached, wanted %d", reached, many)
 	}
 	page := a.get(fmt.Sprintf("/campaign_emails/%d", right))
+	has(t, page, "The subject is empty for this person.")
 	has(t, page, fmt.Sprintf("<dt>Sent</dt><dd>%d", many), "<dt>Not sent</dt><dd>1<", "Some people did not get it.", "nameless Ltd")
 	if strings.Contains(page, "This cannot go out yet") || strings.Contains(page, "It stopped") {
 		t.Fatal("the page tells about a fault that is not there")
@@ -102,8 +109,17 @@ func TestCampaignEmailsToMany(t *testing.T) {
 		t.Fatal(x)
 	}
 	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", wrong)), "It stopped.")
+	// After a repair it starts again, and those who were skipped get it.
+	if x := a.row("campaign_emails", empty); x["cem_status"] != "Stopped" || x["cem_problem"] != "The subject is empty for this person." {
+		t.Fatal(x)
+	}
+	a.do("PATCH", fmt.Sprintf("/api/campaign_emails/%d", empty), fmt.Sprintf(`{"cem_version":%s,"cem_subject":"Better"}`, a.version("campaign_emails", empty, "cem")), 200)
+	a.does("start_campaign_email", "campaign_emails", empty, "", 200)
+	wait(many + 6)
+	page = a.get(fmt.Sprintf("/campaign_emails/%d", empty))
+	has(t, page, "<dt>Sent</dt><dd>6", "<dt>Not sent</dt><dd>0<")
 	a.token = "boss"
 	a.do("PATCH", "/api/users/1", `{"usr_version":`+a.version("users", 1, "usr")+`,"usr_language":"nl-NL"}`, 200)
 	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", wrong)), "Het versturen is gestopt.", "De e-mail noemt")
-	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", right)), "Sommige mensen hebben hem niet gekregen.")
+	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", right)), "Sommige mensen hebben hem niet gekregen.", "Het onderwerp is leeg voor deze persoon.")
 }
