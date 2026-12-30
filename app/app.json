@@ -11143,6 +11143,16 @@
             "To contact"
           ]
         }
+      ],
+      "writable": [
+        {
+          "Field": "cpm_status",
+          "Op": "eq",
+          "Values": [
+            "To contact",
+            "Contacted"
+          ]
+        }
       ]
     },
     "documents": {
@@ -14609,6 +14619,84 @@
           "Op": "gte",
           "Values": [
             "last365days"
+          ]
+        }
+      ]
+    },
+    "web_forms": {
+      "open": [
+        {
+          "Field": "wfm_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "wfm_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "closed": [
+        {
+          "Field": "wfm_status",
+          "Op": "eq",
+          "Values": [
+            "Closed"
+          ]
+        }
+      ],
+      "openable": [
+        {
+          "Field": "wfm_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Closed"
+          ]
+        }
+      ]
+    },
+    "campaign_emails": {
+      "draft": [
+        {
+          "Field": "cem_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "sending": [
+        {
+          "Field": "cem_status",
+          "Op": "eq",
+          "Values": [
+            "Sending"
+          ]
+        }
+      ],
+      "startable": [
+        {
+          "Field": "cem_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Stopped"
+          ]
+        }
+      ],
+      "stopped": [
+        {
+          "Field": "cem_status",
+          "Op": "eq",
+          "Values": [
+            "Stopped"
           ]
         }
       ]
@@ -21651,6 +21739,94 @@
       "Fields": [
         "cpg_name",
         "led_cpg_from_fk"
+      ]
+    },
+    {
+      "Title": "Make a web form",
+      "Terms": [
+        "web form",
+        "landing page",
+        "form for a campaign",
+        "form on our website",
+        "sign up form",
+        "lead form"
+      ],
+      "Answer": "Add a web form, write the questions and say which field of the lead each answer goes to. Choose a campaign if the leads count for one. Choose Open, then put the address on your website or in an email. Each form that somebody sends becomes a lead of the owner.",
+      "Link": "/web_forms",
+      "Fields": [
+        "wfm_name",
+        "wfm_cpg_fk",
+        "wfq_label",
+        "wfq_into"
+      ]
+    },
+    {
+      "Title": "Open a web form for visitors",
+      "Terms": [
+        "open_web_form",
+        "publish a web form"
+      ],
+      "Tool": "act_open_web_form",
+      "Answer": "Choose Open on the web form. Its address then works for everybody.",
+      "Link": "/web_forms",
+      "Fields": [
+        "wfm_status"
+      ]
+    },
+    {
+      "Title": "Close a web form",
+      "Terms": [
+        "close_web_form",
+        "take a web form offline"
+      ],
+      "Tool": "act_close_web_form",
+      "Answer": "Choose Close on the web form. Leads that came in stay.",
+      "Link": "/web_forms",
+      "Fields": [
+        "wfm_status"
+      ]
+    },
+    {
+      "Title": "Send emails to the people of a campaign",
+      "Terms": [
+        "campaign email",
+        "newsletter",
+        "mass email",
+        "email to a mailing list",
+        "drip campaign",
+        "follow up email of a campaign"
+      ],
+      "Answer": "Open the campaign and add an email. Choose Start sending. While the campaign runs, everybody on the list gets it, and whoever answers gets no more. Add another email that goes some days later. Each email has a link to stop, and whoever uses it gets none any more.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cem_subject",
+        "cem_body",
+        "cem_days"
+      ]
+    },
+    {
+      "Title": "Start sending a campaign email",
+      "Terms": [
+        "start_campaign_email"
+      ],
+      "Tool": "act_start_campaign_email",
+      "Answer": "Choose Start sending on the email. It goes out while the campaign runs.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cem_status"
+      ]
+    },
+    {
+      "Title": "Stop sending a campaign email",
+      "Terms": [
+        "stop_campaign_email",
+        "pause a campaign email"
+      ],
+      "Tool": "act_stop_campaign_email",
+      "Answer": "Choose Stop sending on the email. Nobody else gets it.",
+      "Link": "/campaigns",
+      "Fields": [
+        "cem_status"
       ]
     },
     {
@@ -32751,6 +32927,44 @@
         "cgd_status": "Taken back",
         "cgd_undone": "$latest(cgd_date)"
       }
+    },
+    "open_web_form": {
+      "Label": "Open",
+      "Description": "Everybody with the address can fill it in from now on.",
+      "Resource": "web_forms",
+      "Scope": "openable",
+      "Set": {
+        "wfm_status": "Open"
+      }
+    },
+    "close_web_form": {
+      "Label": "Close",
+      "Description": "Nobody can fill it in any more. Leads that came in stay.",
+      "Resource": "web_forms",
+      "Scope": "open",
+      "Set": {
+        "wfm_status": "Closed"
+      }
+    },
+    "start_campaign_email": {
+      "Label": "Start sending",
+      "Description": "Everybody on the list who did not answer yet gets it, once the campaign runs. Who joins the list later gets it too.",
+      "Resource": "campaign_emails",
+      "Scope": "startable",
+      "Set": {
+        "cem_status": "Sending",
+        "cem_usr_fk": "$me",
+        "cem_problem": null
+      }
+    },
+    "stop_campaign_email": {
+      "Label": "Stop sending",
+      "Description": "Nobody else gets it. What waits to go out still goes.",
+      "Resource": "campaign_emails",
+      "Scope": "sending",
+      "Set": {
+        "cem_status": "Stopped"
+      }
     }
   },
   "Policies": {
@@ -34128,6 +34342,8 @@
         "territories",
         "campaigns",
         "campaign_members",
+        "web_forms",
+        "campaign_emails",
         "recurring_invoices",
         "recurring_charges",
         "subscription_usage",
@@ -34177,6 +34393,10 @@
         "place_lead",
         "start_campaign",
         "finish_campaign",
+        "open_web_form",
+        "close_web_form",
+        "start_campaign_email",
+        "stop_campaign_email",
         "reach_member",
         "hear_member",
         "meet_member",
@@ -34242,6 +34462,8 @@
         "forecast",
         "territories",
         "campaigns",
+        "web_forms",
+        "campaign_emails",
         "recurring_invoices",
         "plans",
         "subscription_usage",
@@ -34264,6 +34486,8 @@
         "article_topics",
         "campaigns",
         "campaign_members",
+        "web_forms",
+        "campaign_emails",
         "coupons"
       ],
       "Edit": [
@@ -34279,6 +34503,8 @@
         "article_topics",
         "campaigns",
         "campaign_members",
+        "web_forms",
+        "campaign_emails",
         "coupons"
       ],
       "Email": [
@@ -49933,6 +50159,30 @@
       "role": "quality",
       "expect": "available",
       "tool": "act_inspect_stock"
+    },
+    "open_web_form": {
+      "question": "Open a web form for visitors",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_open_web_form"
+    },
+    "close_web_form": {
+      "question": "Close a web form",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_close_web_form"
+    },
+    "start_campaign_email": {
+      "question": "Start sending a campaign email",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_start_campaign_email"
+    },
+    "stop_campaign_email": {
+      "question": "Stop sending a campaign email",
+      "role": "sales",
+      "expect": "available",
+      "tool": "act_stop_campaign_email"
     }
   },
   "Stewards": {
@@ -51060,6 +51310,7 @@
         "con_role",
         "con_email",
         "con_phone",
+        "con_no_mail",
         "con_usr_owner_fk"
       ],
       "Short": [
@@ -51538,6 +51789,7 @@
         "led_amount",
         "led_email",
         "led_phone",
+        "led_no_mail",
         "led_industry",
         "led_city",
         "led_region",
@@ -56066,6 +56318,66 @@
         "cgl_quantity",
         "cgl_numbers"
       ]
+    },
+    "web_forms": {
+      "Title": "wfm_name",
+      "State": "wfm_status",
+      "Views": [
+        "open",
+        "draft",
+        "closed"
+      ],
+      "List": [
+        "wfm_name",
+        "wfm_cpg_fk",
+        "wfm_source",
+        "wfm_usr_owner_fk",
+        "wfm_status"
+      ],
+      "Actions": [
+        "open_web_form",
+        "close_web_form"
+      ]
+    },
+    "form_questions": {
+      "Columns": [
+        "wfq_label",
+        "wfq_kind",
+        "wfq_into",
+        "wfq_choices",
+        "wfq_optional"
+      ]
+    },
+    "campaign_emails": {
+      "Title": "cem_subject",
+      "State": "cem_status",
+      "Views": [
+        "draft",
+        "sending",
+        "stopped"
+      ],
+      "List": [
+        "cem_subject",
+        "cem_cpg_fk",
+        "cem_days",
+        "cem_usr_fk",
+        "cem_status"
+      ],
+      "Inline": [
+        "cem_subject",
+        "cem_days"
+      ],
+      "Actions": [
+        "start_campaign_email",
+        "stop_campaign_email"
+      ]
+    },
+    "campaign_sends": {
+      "List": [
+        "ces_cem_fk",
+        "ces_cpm_fk",
+        "ces_day"
+      ]
     }
   },
   "Quality": {
@@ -58894,6 +59206,59 @@
       "Via": {
         "Taken back": "undo_supplied"
       }
+    },
+    "cem_status": {
+      "Resource": "campaign_emails",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Sending"
+        ],
+        "Sending": [
+          "Stopped"
+        ],
+        "Stopped": [
+          "Sending"
+        ]
+      },
+      "Via": {
+        "Sending": "start_campaign_email",
+        "Stopped": "stop_campaign_email"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft",
+        "Stopped"
+      ]
+    },
+    "wfm_status": {
+      "Resource": "web_forms",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Open"
+        ],
+        "Open": [
+          "Closed"
+        ],
+        "Closed": [
+          "Open"
+        ]
+      },
+      "Via": {
+        "Open": "open_web_form",
+        "Closed": "close_web_form"
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft",
+        "Open",
+        "Closed"
+      ]
     }
   },
   "Lines": {
@@ -59336,6 +59701,13 @@
       "Link": "rcg_rca_fk",
       "Position": "rcg_position",
       "Maximum": 5000
+    },
+    "form_questions": {
+      "Parent": "web_forms",
+      "Link": "wfq_wfm_fk",
+      "Position": "wfq_position",
+      "Minimum": 1,
+      "Maximum": 40
     }
   },
   "Records": {
@@ -65227,6 +65599,43 @@
         "Read": "ecp_read",
         "Want": "ecp_want"
       }
+    },
+    "Mailings": {
+      "Resource": "campaign_emails",
+      "Of": "cem_cpg_fk",
+      "Subject": "cem_subject",
+      "Body": "cem_body",
+      "Status": "cem_status",
+      "Live": "Sending",
+      "Halted": "Stopped",
+      "Author": "cem_usr_fk",
+      "Days": "cem_days",
+      "Problem": "cem_problem",
+      "Going": "running",
+      "Daily": 1000,
+      "Members": {
+        "Resource": "campaign_members",
+        "Of": "cpm_cpg_fk",
+        "Scope": "writable",
+        "People": [
+          "cpm_led_fk",
+          "cpm_con_fk"
+        ],
+        "Reach": "reach_member",
+        "Hear": "hear_member",
+        "Answered": "answered"
+      },
+      "Sent": {
+        "Resource": "campaign_sends",
+        "Mailing": "ces_cem_fk",
+        "Member": "ces_cpm_fk",
+        "Email": "ces_eml_fk",
+        "Day": "ces_day"
+      },
+      "Stops": {
+        "leads": "led_no_mail",
+        "contacts": "con_no_mail"
+      }
     }
   },
   "Accounts": {
@@ -66317,6 +66726,57 @@
           "Text": "Then we do not send you these questions again.",
           "Done": "We do not send you these questions again."
         }
+      }
+    },
+    "Own": {
+      "Resource": "web_forms",
+      "Title": "wfm_name",
+      "Button": "wfm_button",
+      "Status": "wfm_status",
+      "Open": "Open",
+      "Text": "wfm_text",
+      "Done": "wfm_done",
+      "Opens": "leads",
+      "Copy": {
+        "led_cpg_from_fk": "wfm_cpg_fk",
+        "led_source": "wfm_source",
+        "led_usr_owner_fk": "wfm_usr_owner_fk"
+      },
+      "Link": "led_wfm_fk",
+      "Rest": "led_need",
+      "Instead": {
+        "led_company": [
+          "led_person",
+          "led_email"
+        ]
+      },
+      "Questions": {
+        "Resource": "form_questions",
+        "Label": "wfq_label",
+        "Kind": "wfq_kind",
+        "Into": "wfq_into",
+        "Choices": "wfq_choices",
+        "Optional": "wfq_optional",
+        "Kinds": {
+          "Short text": "text",
+          "Long text": "long",
+          "Email": "email",
+          "Phone": "phone",
+          "Date": "date",
+          "Choice": "choice"
+        },
+        "Fields": {
+          "Contact person": "led_person",
+          "Company": "led_company",
+          "Email": "led_email",
+          "Phone": "led_phone",
+          "Job title": "led_title",
+          "City": "led_city",
+          "Country": "led_country"
+        },
+        "Emails": [
+          "Email"
+        ]
       }
     }
   },

@@ -6287,6 +6287,7 @@ role sales opens away
 role sales opens booking_pages
 role sales opens calendar
 role sales opens call
+role sales opens campaign_emails
 role sales opens campaigns
 role sales opens canvases
 role sales opens certificates
@@ -6368,6 +6369,7 @@ role sales opens timesheets
 role sales opens trace
 role sales opens training_people
 role sales opens training_sessions
+role sales opens web_forms
 role sales opens work_shifts
 role sales reads users
 role sales reads accounts
@@ -6661,6 +6663,13 @@ role sales changes campaigns
 role sales reads campaign_members
 role sales creates campaign_members
 role sales changes campaign_members
+role sales reads web_forms
+role sales creates web_forms
+role sales changes web_forms
+role sales reads form_questions with web_forms
+role sales reads campaign_emails
+role sales creates campaign_emails
+role sales changes campaign_emails
 role sales reads meetings owned by mee_usr_fk, or in it through meeting_people, or with the record in mee_about unless mee_private
 role sales creates meetings
 role sales changes meetings
@@ -6724,6 +6733,7 @@ role sales runs clock_in
 role sales runs clock_in only as its emp_usr_fk
 role sales runs clock_out
 role sales runs clock_out only as its clk_usr_fk
+role sales runs close_web_form
 role sales runs complete_task
 role sales runs confirm_appraisal
 role sales runs confirm_appraisal only as its apr_usr_emp_fk
@@ -6786,6 +6796,7 @@ role sales runs move_order
 role sales runs move_quote
 role sales runs offer_shift
 role sales runs offer_shift only as its wsh_usr_fk
+role sales runs open_web_form
 role sales runs pass_training
 role sales runs pass_training only as its tpe_usr_lead_fk
 role sales runs place_account
@@ -6827,8 +6838,10 @@ role sales runs split_deal
 role sales runs split_order
 role sales runs start_appraisal
 role sales runs start_campaign
+role sales runs start_campaign_email
 role sales runs start_deal_project
 role sales runs start_order_project
+role sales runs stop_campaign_email
 role sales runs stop_surveys
 role sales runs take_dealing
 role sales runs take_shift
@@ -8721,6 +8734,7 @@ action close_shift can go without shf_note
 action close_subscription needs rin_status eq Active Paused
 action close_subscription needs rin_until lt today
 action close_subscription needs rin_open eq 0
+action close_web_form needs wfm_status eq Open
 action close_work needs wor_status eq In progress
 action collect_account can go without pay_bnk_fk
 action collect_account can go without pay_got
@@ -9007,6 +9021,7 @@ action open_plan_job needs apl_active eq true
 action open_plan_job needs apl_state eq In use
 action open_till needs til_active eq true
 action open_till needs til_live eq 0
+action open_web_form needs wfm_status eq Draft Closed
 action open_week needs emp_writes eq true
 action open_week needs emp_status eq Active Leaving
 action open_week needs emp_usr_fk present
@@ -9361,6 +9376,7 @@ action start_asset chooses asm_loc_fk from {"Scope":"active"}
 action start_asset_count needs aco_status eq Draft
 action start_budget needs bdg_status to be "Draft"
 action start_campaign needs cpg_status eq Planned
+action start_campaign_email needs cem_status eq Draft Stopped
 action start_checklist needs emp_here not 0
 action start_checklist chooses clr_chl_fk from {"Scope":"active"}
 action start_deal_project needs opp_stage eq closedWon
@@ -9372,6 +9388,7 @@ action start_order_project needs sor_delivered eq 0
 action start_pick needs pck_status to be "To pick"
 action start_work needs wor_status eq Released In progress
 action start_work chooses wtm_wop_fk from {"Scope":"doable","Match":{"wop_wor_fk":"$wor_id"}}
+action stop_campaign_email needs cem_status eq Sending
 action stop_loyalty needs lyc_status eq In use
 action stop_saved_card needs sca_status eq In use
 action stop_surveys needs svy_never eq false
@@ -9684,6 +9701,15 @@ state bom_status freezes bom_bom_before_fk
 state bom_status reaches Active through "activate_bom"
 state bom_status reaches Retired through ["retire_bom","activate_bom"]
 state bom_status changes only through actions
+state cem_status goes from  to Draft
+state cem_status goes from Draft to Sending
+state cem_status goes from Sending to Stopped
+state cem_status goes from Stopped to Sending
+state cem_status can be edited in Draft
+state cem_status can be edited in Stopped
+state cem_status reaches Sending through "start_campaign_email"
+state cem_status reaches Stopped through "stop_campaign_email"
+state cem_status changes only through actions
 state cgd_status goes from  to Posted
 state cgd_status goes from Posted to Taken back
 state cgd_status reaches Taken back through "undo_supplied"
@@ -10598,6 +10624,16 @@ state txr_status reaches Draft through "reopen_return"
 state txr_status reaches Filed through "file_return"
 state txr_status reaches Settled through ["file_return","remit_return","collect_return"]
 state txr_status changes only through actions
+state wfm_status goes from  to Draft
+state wfm_status goes from Closed to Open
+state wfm_status goes from Draft to Open
+state wfm_status goes from Open to Closed
+state wfm_status can be edited in Draft
+state wfm_status can be edited in Open
+state wfm_status can be edited in Closed
+state wfm_status reaches Closed through "close_web_form"
+state wfm_status reaches Open through "open_web_form"
+state wfm_status changes only through actions
 state wmv_status goes from  to Posted
 state wmv_status changes only through actions
 state wmv_status starts only through a workflow
@@ -10793,6 +10829,7 @@ everybody makes leads with the form contact and {"led_company":"{company}","led_
 everybody makes applicants with the form jobs and {"cnd_email":"{address}","cnd_link":"{link}","cnd_name":"{name}","cnd_phone":"{phone}","cnd_source":"Website","cnd_text":"{text}"}
 everybody sees openings in published [{"Field":"jop_status","Op":"eq","Values":["Open"]},{"Field":"jop_public","Op":"eq","Values":["true"]},{"Field":"jop_private","Op":"eq","Values":["false"]},{"Field":"jop_until","Op":"gte","Values":["today"]}] with ["jop_place","jop_contract","jop_hours","jop_pay","jop_from","jop_until","jop_text"]
 everybody makes issues with the form support and {"iss_address":"{address}","iss_name":"{subject}","iss_source":"Website","iss_text":"{text}","iss_type":"{kind}"}
+everybody makes leads with the forms in web_forms that are switched on, with the answers in led_need, {"City":"led_city","Company":"led_company","Contact person":"led_person","Country":"led_country","Email":"led_email","Job title":"led_title","Phone":"led_phone"} and {"led_cpg_from_fk":"wfm_cpg_fk","led_source":"wfm_source","led_usr_owner_fk":"wfm_usr_owner_fk"}
 whoever has the address answers supplier_quotes in answerable [{"Field":"sqo_status","Op":"eq","Values":["Asked","Answered"]},{"Field":"sqo_request","Op":"eq","Values":["Sent"]}], sees ["sqo_rfq_fk.rfq_until","sqo_rfq_fk.rfq_due","sqo_rfq_fk.rfq_whs_fk","sqo_ter_fk","sqo_rfq_fk.rfq_notes","sqo_goods","sqo_extra","sqo_amount"] and fills in ["sqo_delivery","sqo_valid","sqo_extra","sqo_reference","sqo_notes"]
 whoever has the address of supplier_quotes sees supplier_quote_lines with ["sql_name","sql_quantity","sql_unit"] and fills in ["sql_price"]
 whoever has the address of supplier_quotes runs answer_request

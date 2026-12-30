@@ -613,6 +613,13 @@
         }
       },
       {
+        "name": "con_no_mail",
+        "label": "No campaign emails",
+        "type": "boolean",
+        "description": "This person wants no emails of campaigns.",
+        "default": false
+      },
+      {
         "key": "owner",
         "name": "con_usr_owner_fk",
         "type": "integer",
@@ -23349,6 +23356,13 @@
         }
       },
       {
+        "name": "led_no_mail",
+        "label": "No campaign emails",
+        "type": "boolean",
+        "description": "This person wants no emails of campaigns.",
+        "default": false
+      },
+      {
         "name": "led_source",
         "label": "Source",
         "type": "string",
@@ -23486,6 +23500,14 @@
         "description": "Campaign that brought this lead in.",
         "fits": "usable",
         "optional": true
+      },
+      {
+        "name": "led_wfm_fk",
+        "label": "Web form",
+        "type": "integer",
+        "description": "Form this lead came in with.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "led_campaign",
@@ -46868,6 +46890,305 @@
         "description": "1 for each person on the list.",
         "minimum": 0,
         "formula": "given(cpm_cpg_fk)"
+      }
+    ]
+  },
+  {
+    "route": "web_forms",
+    "table": "web_form_wfm",
+    "fields": [
+      {
+        "name": "wfm_id",
+        "label": "Web form ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wfm_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wfm_name",
+        "label": "Title",
+        "type": "string",
+        "description": "Heading of the page that visitors see.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "wfm_text",
+        "label": "Text at the top",
+        "type": "string",
+        "description": "What visitors read before the questions.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "wfm_button",
+        "label": "Button",
+        "type": "string",
+        "description": "Words on the button.",
+        "limit": 40,
+        "default": "Send"
+      },
+      {
+        "name": "wfm_done",
+        "label": "Text after sending",
+        "type": "string",
+        "description": "What visitors read once they have sent it.",
+        "limit": 500,
+        "default": "Thank you. We have your message and get back to you soon."
+      },
+      {
+        "name": "wfm_cpg_fk",
+        "label": "Campaign",
+        "type": "integer",
+        "description": "Leads from this form count for this campaign.",
+        "fits": "usable",
+        "optional": true
+      },
+      {
+        "name": "wfm_source",
+        "label": "Source of the leads",
+        "type": "string",
+        "description": "Every lead from this form gets this source.",
+        "enum": [
+          "Website",
+          "Referral",
+          "Event",
+          "Outreach",
+          "Partner",
+          "Advertising",
+          "Other"
+        ],
+        "default": "Website"
+      },
+      {
+        "name": "wfm_usr_owner_fk",
+        "label": "Owner",
+        "type": "integer",
+        "description": "Person who follows up what comes in.",
+        "default": "$me"
+      },
+      {
+        "name": "wfm_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether visitors can fill it in.",
+        "enum": [
+          "Draft",
+          "Open",
+          "Closed"
+        ],
+        "default": "Draft"
+      }
+    ]
+  },
+  {
+    "route": "form_questions",
+    "table": "form_question_wfq",
+    "fields": [
+      {
+        "name": "wfq_id",
+        "label": "Question ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "wfq_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "wfq_wfm_fk",
+        "label": "Web form",
+        "type": "integer",
+        "description": "Form this question belongs to."
+      },
+      {
+        "name": "wfq_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the questions."
+      },
+      {
+        "name": "wfq_label",
+        "label": "Question",
+        "type": "string",
+        "description": "What visitors read, such as Your name.",
+        "limit": 160
+      },
+      {
+        "name": "wfq_kind",
+        "label": "Kind of answer",
+        "type": "string",
+        "description": "How visitors answer.",
+        "enum": [
+          "Short text",
+          "Long text",
+          "Email",
+          "Phone",
+          "Date",
+          "Choice"
+        ],
+        "default": "Short text"
+      },
+      {
+        "name": "wfq_into",
+        "label": "Goes to",
+        "type": "string",
+        "description": "Field of the lead that gets the answer. What they need keeps the question with it.",
+        "enum": [
+          "Contact person",
+          "Company",
+          "Email",
+          "Phone",
+          "Job title",
+          "City",
+          "Country",
+          "What they need"
+        ],
+        "default": "What they need"
+      },
+      {
+        "name": "wfq_choices",
+        "label": "Answers to choose from",
+        "type": "string",
+        "description": "Only for a choice. Put a comma between them.",
+        "limit": 1000,
+        "optional": true
+      },
+      {
+        "name": "wfq_optional",
+        "label": "May stay empty",
+        "type": "boolean",
+        "description": "Visitors can send the form without an answer.",
+        "default": false
+      }
+    ]
+  },
+  {
+    "route": "campaign_emails",
+    "table": "campaign_email_cem",
+    "fields": [
+      {
+        "name": "cem_id",
+        "label": "Campaign email ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cem_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cem_cpg_fk",
+        "label": "Campaign",
+        "type": "integer",
+        "description": "The people on the list of this campaign get it.",
+        "fits": "usable"
+      },
+      {
+        "name": "cem_subject",
+        "label": "Subject",
+        "type": "string",
+        "description": "Subject of the email.",
+        "limit": 200
+      },
+      {
+        "name": "cem_body",
+        "label": "Text",
+        "type": "string",
+        "description": "Write {first name}, {me} or {company} where they belong. A link to stop these emails comes below it.",
+        "limit": 8000
+      },
+      {
+        "name": "cem_days",
+        "label": "Days after the email before it",
+        "type": "integer",
+        "description": "How long to wait after the email before this one. Whoever answered gets no more. It does not count for the first email.",
+        "minimum": 0,
+        "maximum": 365,
+        "default": 3
+      },
+      {
+        "name": "cem_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Whether it goes out.",
+        "enum": [
+          "Draft",
+          "Sending",
+          "Stopped"
+        ],
+        "default": "Draft"
+      },
+      {
+        "name": "cem_usr_fk",
+        "label": "From",
+        "type": "integer",
+        "description": "Whose name is on it. That is who started it.",
+        "default": "$me",
+        "derived": true
+      },
+      {
+        "name": "cem_problem",
+        "label": "Why it stopped",
+        "type": "string",
+        "description": "What to repair before you start it again.",
+        "limit": 300,
+        "derived": true,
+        "optional": true
+      }
+    ]
+  },
+  {
+    "route": "campaign_sends",
+    "table": "campaign_send_ces",
+    "fields": [
+      {
+        "name": "ces_id",
+        "label": "Sent campaign email ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "ces_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "ces_cem_fk",
+        "label": "Campaign email",
+        "type": "integer",
+        "description": "Email that went out."
+      },
+      {
+        "name": "ces_cpm_fk",
+        "label": "Person",
+        "type": "integer",
+        "description": "Person on the list of the campaign.",
+        "within": [
+          "ces_cem_fk"
+        ]
+      },
+      {
+        "name": "ces_eml_fk",
+        "label": "Email",
+        "type": "integer",
+        "description": "The email itself."
+      },
+      {
+        "name": "ces_day",
+        "label": "Day",
+        "type": "date",
+        "description": "Day it was written."
       }
     ]
   },
