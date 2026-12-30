@@ -150,3 +150,12 @@ jobs:
         env:
           BK_SUPPORT_BROWSER: "1"
           BK_COMMERCE_DB: postgres://127.0.0.1/support?sslmode=disable
+      # Every form on the desk of whoever runs the service.
+      - run: |
+          createdb -h 127.0.0.1 desk
+          go test -count=1 -v -run '^TestDeskInBrowser$' . | tee desk.txt
+          grep -q '^--- PASS' desk.txt
+        if: ${{ !cancelled() }}
+        env:
+          BK_SUPPORT_BROWSER: "1"
+          BK_COMMERCE_DB: postgres://127.0.0.1/desk?sslmode=disable

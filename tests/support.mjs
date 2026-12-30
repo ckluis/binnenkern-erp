@@ -33,14 +33,14 @@ try{
  await helen.goto(north+'/orders');await shot(helen,'5-orders')
  await helen.locator('main a[href*="orders/"],main a[href*="selected=orders"]').first().click();await helen.waitForLoadState();await shot(helen,'6-order')
  const second=await helen.context().newPage();await second.goto(north+'/contacts');await shot(second,'7-contacts')
- check((await second.content()).includes('[masked]')||(await second.content()).includes('Contact #'),'the contacts are not masked')
+ check((await second.content()).includes('[masked]')||(await second.content()).includes('CON-'),'the contacts are not masked')
 
  // Both pages stay open while the administrator looks what they viewed, and stops it.
  await alex.goto(north+'/support_access?visit=1');await alex.locator('table.register').waitFor();await shot(alex,'8-seen')
  await alex.goto(north+'/support_access');await alex.locator('[value=stop]').click()
  for(const page of[helen,second]){
   await page.waitForURL(/\/support\/ended/,{timeout:9000})
-  check(!(await page.content()).includes('Contact #'),'an ended page still shows something')
+  check(!(await page.content()).includes('CON-'),'an ended page still shows something')
  }
  await shot(helen,'9-ended')
  await helen.goBack().catch(()=>{});await helen.waitForTimeout(500)
