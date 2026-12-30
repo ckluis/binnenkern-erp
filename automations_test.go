@@ -243,7 +243,7 @@ func TestAutomationsOutside(t *testing.T) {
 
 	// Every example on the page is ready to use.
 	examples := regexp.MustCompile(`href="(/app/automations\?new=1&[^"]*_rule=[^"]*)"`).FindAllStringSubmatch(a.get("/app/automations?new=1"), -1)
-	if len(examples) != 11 {
+	if len(examples) != 12 {
 		t.Fatalf("%d examples", len(examples))
 	}
 	for _, x := range examples {
