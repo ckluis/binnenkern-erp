@@ -528,11 +528,14 @@ export const steps=(site,headers,colleague)=>{
    // And a lost connection is tried again.
    let lost=0;await page.route(/_rule=/,r=>lost++?r.continue():r.abort())
    await page.locator('#rule-when [data-rule-part=kind]').selectOption('button');await page.locator('#rule-when [data-rule-part=label]').waitFor()
-   // What somebody types while a drawing is under way does not hold it back.
+   // While the server draws the choices again they wait, so nothing that
+   // somebody types gets lost.
    await page.getByRole('button',{name:'Add step'}).click();await page.locator('#rule-step-1').waitFor()
    for(const n of [0,1])await page.locator('#rule-step-'+n+' [data-rule-part=do]').selectOption('write'),await page.locator('#rule-step-'+n+' [data-rule-part=text]').waitFor()
-   lost=0;await page.locator('#rule-step-0 [data-rule-part=do]').selectOption('wait');await page.locator('#rule-step-1 [data-rule-part=text]').fill('Typed since')
-   await page.locator('#rule-step-0 [data-rule-part=days]').waitFor();if(await page.locator('#rule-step-1 [data-rule-part=text]').inputValue()!=='Typed since')throw new Error('what was typed is gone')
+   await page.route(/_rule=/,async r=>{await new Promise(done=>setTimeout(done,500));await r.continue()})
+   await page.locator('#rule-step-0 [data-rule-part=do]').selectOption('wait')
+   await page.locator('#rule-step-1 [data-rule-part=text]').click();await page.keyboard.type('call him',{delay:200});await page.waitForTimeout(1200)
+   if(!await page.locator('#rule-step-0 [data-rule-part=days]').count()||await page.locator('#rule-step-1 [data-rule-part=text]').inputValue()!=='call him')throw new Error('a step or what was typed is gone')
    // A new order keeps what was typed early, and has the terms of its customer.
    const slow=async early=>{
     await page.goto(site+'/app/create?resource=orders&sor_acc_fk=4',{waitUntil:'commit'});await early()
