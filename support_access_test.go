@@ -234,6 +234,50 @@ func TestSupportAsks(t *testing.T) {
 	has(t, s.desk("helen", 200, "do", "ask", "ticket", "case-9", "reason", "Another order", "minutes", "60"), "often enough")
 }
 
+// A button that starts an automation is for the people of the company. Support
+// looks at the pages of a role that has it, and cannot see or press it.
+func TestSupportPressesNothing(t *testing.T) {
+	s := openSupport(t, nil)
+	send := func(login, path, body string) *httptest.ResponseRecorder {
+		r := httptest.NewRequest("POST", "http://north.test"+path, strings.NewReader(body))
+		r.Header.Set("Content-Type", "application/json")
+		r.Header.Set("Origin", "http://north.test")
+		if r.Header.Set("Cookie", s.cookie); login != "" {
+			r.Header.Del("Cookie")
+			r.SetBasicAuth(login, login)
+		}
+		return s.ask(r, 0)
+	}
+	if w := send("alex", "/api/automations", `{"op":"save","name":"Look again","rule":{"of":"orders","when":{"kind":"button","label":"Ask the warehouse","roles":["finance"]},"then":[{"do":"write","text":"Please look"},{"do":"wait","days":2},{"do":"write","text":"And again"}]}}`); w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
+	}
+	r := httptest.NewRequest("GET", "http://north.test/app/orders/1", nil)
+	r.Header.Set("Accept", "text/html")
+	r.SetBasicAuth("noah", "noah")
+	has(t, s.ask(r, 200).Body.String(), "Ask the warehouse", "/api/automations/press")
+	for visit, personal := range []bool{false, true} {
+		s.visit(visit+1, "finance", personal)
+		if page := s.see("/orders/1", 200); strings.Contains(page, "Ask the warehouse") || strings.Contains(page, "/api/automations/press") {
+			t.Error("support sees the button")
+		}
+		for _, path := range []string{"/api/automations/press", "/app/api/automations/press", "/api/automations"} {
+			if w := send("", path, `{"op":"now","id":1,"record":"orders/1"}`); w.Code < 400 || w.Body.Len() > 200 {
+				t.Errorf("%s: %d %.200s", path, w.Code, w.Body)
+			}
+		}
+	}
+	if n := s.count("SELECT count(*) FROM automation_run_aur"); n != 0 {
+		t.Fatal("support started", n)
+	}
+	// The person with that role still can.
+	if w := send("noah", "/api/automations/press", `{"id":1,"record":"orders/1"}`); w.Code != 200 {
+		t.Fatal(w.Code, w.Body)
+	}
+	if n := s.count("SELECT count(*) FROM automation_run_aur"); n != 1 {
+		t.Fatal("the role started", n)
+	}
+}
+
 // Whatever support asks for and however, it only gets pages.
 func TestSupportOnlyLooks(t *testing.T) {
 	s := openSupport(t, nil)
