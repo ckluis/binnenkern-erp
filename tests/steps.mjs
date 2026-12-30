@@ -278,6 +278,17 @@ export const steps=(site,headers,colleague)=>{
    const text=page.locator('main [contenteditable=true]').last();await text.click();const said='Written '+word();await page.keyboard.type(said);await page.waitForTimeout(1500)
    await page.reload();await page.locator('main').getByText(said).first().waitFor()
   },
+  async 'split an initiative and fold the roadmap'(page){
+   const large=code(),small=code()
+   const top=await make(page,'initiatives',{ini_name:large}),id=top.split('/').pop()
+   await page.goto(site+top);await page.locator(`a[href$="ini_ini_above_fk=${id}"]`).click()
+   const form=page.locator('form[data-create=yes][action$="/actions/initiatives"]').first();await form.waitFor()
+   await fill(page,form,{ini_name:small});saved(await send(page,form))
+   await page.goto(site+'/app/roadmap')
+   const below=page.locator('.goaltree a',{hasText:small}),fold=page.locator(`.goaltree [data-folds="${id}"]`)
+   await below.waitFor();await fold.click();await below.waitFor({state:'detached'})
+   await fold.click();await below.waitFor()
+  },
   async 'suggest other words in a document'(page){
    await page.goto(site+'/app/documents');const form=page.locator('form[action="/actions/documents"]').first();await open(page,form)
    saved(await send(page,form));await page.waitForURL(/documents\/\d+/)

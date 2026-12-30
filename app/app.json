@@ -10766,6 +10766,15 @@
           ]
         }
       ],
+      "counted": [
+        {
+          "Field": "ini_status",
+          "Op": "not",
+          "Values": [
+            "Cancelled"
+          ]
+        }
+      ],
       "closed": [
         {
           "Field": "ini_status",
@@ -21131,7 +21140,7 @@
         "initiatives"
       ],
       "Resource": "projects",
-      "Answer": "Milestones are days on the timeline of a project. An initiative brings several projects together. The roadmap shows both.",
+      "Answer": "Milestones are days on the timeline of a project. An initiative brings several projects together, and can be part of a larger initiative. Its progress counts everything below it. The roadmap shows all of it.",
       "ResultFields": [
         "prj_name",
         "prj_end"
@@ -54080,6 +54089,7 @@
         "ini_health",
         "ini_usr_owner_fk",
         "ini_date",
+        "ini_ini_above_fk",
         "ini_progress"
       ],
       "Views": [
@@ -54092,10 +54102,12 @@
         "ini_status",
         "ini_usr_owner_fk",
         "ini_date",
+        "ini_ini_above_fk",
         "ini_note"
       ],
       "Short": [
         "ini_name",
+        "ini_ini_above_fk",
         "ini_note",
         "ini_usr_owner_fk",
         "ini_date"
@@ -66803,7 +66815,8 @@
         "Date": "mls_date",
         "Done": "reached"
       },
-      "Group": "prj_ini_fk"
+      "Group": "prj_ini_fk",
+      "Due": "ini_date"
     },
     "works": {
       "Start": "wor_start",
@@ -68683,6 +68696,9 @@
     }
   },
   "Trees": {
+    "initiatives": {
+      "Parent": "ini_ini_above_fk"
+    },
     "tasks": {
       "Parent": "tsk_tsk_above_fk",
       "Upward": "tem_up",

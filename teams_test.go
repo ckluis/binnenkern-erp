@@ -160,6 +160,59 @@ func TestTeamTasks(t *testing.T) {
 	has(t, a.get("/app/roadmap"), "Warehouses that run themselves", "Cold room monitoring", "Without initiative")
 }
 
+// An initiative can be part of a larger one. Progress counts everything below,
+// also when a part moves, and the roadmap shows all of it.
+func TestNestedInitiatives(t *testing.T) {
+	apart(t)
+	a, _ := teamwork(t)
+	a.token = "project_manager"
+	left := func(id int) float64 { return a.one(fmt.Sprintf("/api/initiatives/%d", id))["ini_left"].(float64) }
+	top, bays, rooms := left(1), left(3), left(4)
+	if bays == 0 || rooms == 0 || top != bays+rooms {
+		t.Fatal(top, bays, rooms)
+	}
+	small := a.add("initiatives", `{"ini_name":"One room first","ini_ini_above_fk":5}`)
+	project := a.add("projects", `{"prj_name":"First room","prj_prd_fk":3,"prj_start":"2026-12-28","prj_end":"2027-04-30"}`)
+	a.change("projects", project, "prj", fmt.Sprintf(`"prj_ini_fk":%d`, small), 200)
+	task := a.add("tasks", fmt.Sprintf(`{"tsk_name":"Hang the sensor","tsk_prj_fk":%d}`, project))
+	a.holds("initiatives", 1, map[string]any{"ini_left": top + 1})
+	a.holds("initiatives", 5, map[string]any{"ini_left": 1})
+	done := a.one("/api/initiatives/1")["ini_finished"].(float64)
+	a.does("complete_task", "tasks", task, "", 200)
+	a.holds("initiatives", 1, map[string]any{"ini_left": top, "ini_finished": done + 1})
+	a.holds("initiatives", small, map[string]any{"ini_progress": 100})
+
+	// Nothing is part of itself, and a cancelled part no longer counts.
+	a.change("initiatives", 1, "ini", fmt.Sprintf(`"ini_ini_above_fk":%d`, small), 422)
+	a.change("initiatives", 1, "ini", `"ini_ini_above_fk":1`, 422)
+	a.change("initiatives", 5, "ini", `"ini_status":"Cancelled"`, 200)
+	a.holds("initiatives", 1, map[string]any{"ini_finished": done})
+	a.change("initiatives", 5, "ini", `"ini_status":"Active"`, 200)
+
+	page := a.get("/app/roadmap")
+	has(t, page, "One room first", "First room", "2 below need attention", "After Cold rooms without rounds", "First room: Dec 28 to Apr 30", `class="planspan over"`, `data-key="5" data-deep="2"`)
+	page = a.get("/app/roadmap?shut=4")
+	without(t, page, "One room first", "First room: Dec 28")
+	has(t, page, "Cold rooms without rounds", "Bays that report themselves", "Warehouse expansion: ")
+	page = a.get(fmt.Sprintf("/app/initiatives/%d", small))
+	has(t, page, "Warehouses that run themselves", "Cold rooms without rounds", "Alarms that reach the right person", "First room")
+	page = a.get("/app/initiatives/4?tab=plan")
+	has(t, page, "First room: Dec 28", "Cold room monitoring: ")
+	without(t, page, "Warehouse expansion: ", "Projects of Warehouses")
+	has(t, a.get(fmt.Sprintf("/app/projects/%d", project)), "Alarms that reach the right person", "One room first")
+
+	// A part that is still open stays on the roadmap when what it is part of is
+	// finished.
+	a.change("initiatives", 1, "ini", `"ini_status":"Completed"`, 200)
+	has(t, a.get("/app/initiatives/1"), "4 sub-initiatives are still open")
+	has(t, a.get("/app/roadmap"), `data-key="4" data-deep="0"`, `data-key="3" data-deep="0"`)
+	a.change("initiatives", 4, "ini", `"ini_ini_above_fk":null`, 200)
+	a.holds("initiatives", 1, map[string]any{"ini_left": bays})
+	a.token = "team"
+	has(t, a.get("/app/roadmap"), "One room first")
+	a.change("initiatives", small, "ini", `"ini_ini_above_fk":null`, 403)
+}
+
 // A private team stays with its members, for every role but the administrator.
 func TestPrivateTeam(t *testing.T) {
 	apart(t)
@@ -241,7 +294,7 @@ func TestProjectNews(t *testing.T) {
 	has(t, a.get("/app/projects/2"), "The gateway is late.", "Off track")
 	has(t, a.get("/app/roadmap"), "Off track")
 	a.does("report_initiative", "initiatives", 1, `"pup_health":"At risk","pup_text":"One project is late."`, 200)
-	has(t, a.get("/app/initiatives/1"), "One project is late.", "At risk", "Cold room monitoring")
+	has(t, a.get("/app/initiatives/1"), "One project is late.", "At risk", "Cold rooms without rounds")
 	a.token = "support"
 	a.does("report_project", "projects", 2, `"pup_health":"On track","pup_text":"Fine."`, 403)
 }

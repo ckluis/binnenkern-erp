@@ -1891,6 +1891,14 @@
         "optional": true
       },
       {
+        "name": "ini_ini_above_fk",
+        "label": "Part of",
+        "type": "integer",
+        "description": "Larger initiative this one belongs to.",
+        "optional": true,
+        "key": "above"
+      },
+      {
         "name": "ini_note",
         "label": "Why and what",
         "type": "string",
@@ -1923,17 +1931,17 @@
         "name": "ini_finished",
         "label": "Tasks done",
         "type": "number",
-        "description": "Finished tasks in all its projects.",
+        "description": "Finished tasks in all its projects and in those of its sub-initiatives. Cancelled ones do not count.",
         "minimum": 0,
-        "formula": "sum(prj_finished)"
+        "formula": "sum(prj_finished) + sum(ini_finished, counted)"
       },
       {
         "name": "ini_left",
         "label": "Tasks left",
         "type": "number",
-        "description": "Open tasks in all its projects.",
+        "description": "Open tasks in all its projects and in those of its sub-initiatives. Cancelled ones do not count.",
         "minimum": 0,
-        "formula": "sum(prj_left)"
+        "formula": "sum(prj_left) + sum(ini_left, counted)"
       },
       {
         "name": "ini_progress",
