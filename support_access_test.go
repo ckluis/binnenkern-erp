@@ -441,7 +441,7 @@ func supportCannotGuess(t *testing.T, keep int) {
 	compared := 0
 	for _, x := range []struct{ list, field, table string }{
 		{"contacts", "con_name", "contact_con"}, {"contacts", "con_email", "contact_con"}, {"contacts", "con_phone", "contact_con"},
-		{"leads", "led_person", "lead_led"}, {"leads", "led_email", "lead_led"}, {"accounts", "acc_address", "account_acc"}, {"accounts", "acc_taxid", "account_acc"}, {"tasks", "tsk_name", "task_tsk"},
+		{"leads", "led_person", "lead_led"}, {"leads", "led_email", "lead_led"}, {"accounts", "acc_name", "account_acc"}, {"suppliers", "sup_name", "supplier_sup"}, {"accounts", "acc_address", "account_acc"}, {"accounts", "acc_taxid", "account_acc"}, {"tasks", "tsk_name", "task_tsk"},
 	} {
 		secret := one("SELECT " + x.field + " FROM " + x.table + " WHERE length(" + x.field + ")>5 ORDER BY 1 LIMIT 1")
 		wrong := other(secret)
@@ -470,6 +470,14 @@ func supportCannotGuess(t *testing.T, keep int) {
 		}
 		up, down := order(x.field), order("-"+x.field)
 		// Whether there is a value at all shows on the page as well.
+		// A title is the number of the record, and those have an order of their own.
+		byNumber := func(list string) bool {
+			n := strings.Fields(list)
+			return slices.IsSorted(n) || slices.IsSortedFunc(n, func(x, y string) int { return strings.Compare(y, x) })
+		}
+		if up != down && byNumber(up) && byNumber(down) {
+			continue
+		}
 		if empty := one("SELECT count(*) FROM " + x.table + " WHERE coalesce(" + x.field + ",'')=''"); up != down && empty == "0" {
 			t.Errorf("sorting by %s gives %s and %s", x.field, up, down)
 		}
@@ -494,7 +502,7 @@ func (s *supportHouse) secrets() (out []string) {
 	}
 	defer db.Close()
 	rows, e := db.Query(`SELECT v FROM (SELECT usr_name v FROM user_usr UNION SELECT con_name FROM contact_con UNION SELECT con_email FROM contact_con UNION SELECT con_phone FROM contact_con
- UNION SELECT led_person FROM lead_led UNION SELECT led_email FROM lead_led UNION SELECT led_need FROM lead_led UNION SELECT acc_address FROM account_acc UNION SELECT acc_email FROM account_acc UNION SELECT acc_taxid FROM account_acc
+ UNION SELECT led_person FROM lead_led UNION SELECT led_email FROM lead_led UNION SELECT led_need FROM lead_led UNION SELECT acc_name FROM account_acc UNION SELECT sup_name FROM supplier_sup UNION SELECT acc_address FROM account_acc UNION SELECT acc_email FROM account_acc UNION SELECT acc_taxid FROM account_acc
  UNION SELECT iss_name FROM issue_iss UNION SELECT iss_text FROM issue_iss UNION SELECT tsk_name FROM task_tsk UNION SELECT tsk_note FROM task_tsk UNION SELECT emp_name FROM employee_emp UNION SELECT emp_email FROM employee_emp
  UNION SELECT bnk_number FROM bank_account_bnk UNION SELECT bkl_text FROM bank_line_bkl UNION SELECT eml_body FROM email_eml UNION SELECT msg_text FROM message_msg) x WHERE length(v)>5`)
 	if e != nil {
@@ -552,8 +560,7 @@ func TestSupportNamesAreNoCopies(t *testing.T) {
 		text, _ := json.Marshal(from)
 		fills++
 		for _, other := range word.FindAllString(string(text), -1) {
-			// The name of a customer is readable, also when it was a lead before.
-			if hidden[other] && !(key == "acc_name" && other == "led_company") {
+			if hidden[other] {
 				t.Errorf("%s is filled from %s, which support does not read", key, other)
 			}
 		}
@@ -589,6 +596,38 @@ func TestSupportNamesAreNoCopies(t *testing.T) {
 	if fills < 100 {
 		t.Fatal("looked at only", fills)
 	}
+}
+
+// A customer can be a person. Support reads the number of the record instead of
+// the name: in lists, on the page itself, behind links, in search and as title.
+func TestSupportReadsNumbersOfCustomers(t *testing.T) {
+	s := openSupport(t, func(o *bk.Options) {
+		db, e := sql.Open("pgx", o.DatabaseURL+"&search_path=bk_fieldwork")
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer db.Close()
+		if _, e = db.Exec("UPDATE account_acc SET acc_name='Jane Private' WHERE acc_id=1"); e != nil {
+			t.Fatal(e)
+		}
+	})
+	s.visit(1, "sales", false)
+	pages := []string{"/accounts", "/accounts/1", "/orders", "/orders?selected=accounts/1", "/orders?group=sor_acc_fk", "/orders?sort=sor_acc_fk", "/contacts", "/opportunities", "/quotes", "/home", "/search?q=Jane", "/search?q=ACC-1", "/accounts?q=Jane", "/orders?q=Jane"}
+	for _, path := range pages {
+		if body := s.see(path, 200); strings.Contains(strings.ReplaceAll(body, "q=Jane", ""), "Jane Private") {
+			t.Errorf("%s says the name of a customer", path)
+		}
+	}
+	for _, path := range []string{"/accounts", "/accounts/1", "/orders"} {
+		has(t, s.see(path, 200), "ACC-1")
+	}
+	if title := regexp.MustCompile(`<title>[^<]*</title>`).FindString(s.see("/accounts/1", 200)); strings.Contains(title, "Jane") {
+		t.Error(title)
+	}
+	s.decide("alex", 200, map[string]any{"id": 1, "op": "stop"})
+	s.visit(2, "sales", true)
+	has(t, s.see("/accounts/1", 200), "Jane Private")
+	has(t, s.see("/orders", 200), "Jane Private")
 }
 
 // Everything that an address asked for is on the list of the company, however
