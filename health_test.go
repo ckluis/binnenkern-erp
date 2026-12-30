@@ -56,6 +56,9 @@ func deskOf(t *testing.T, north, south, desk string) *deskHouse {
 	run("INSERT INTO bk_fieldwork.schedule_log_scl(scl_id,scl_version,scl_schedule,scl_status,scl_day,scl_at,scl_done,scl_failed,scl_detail) VALUES(9001,1,'recurring_bills','Ran','2026-12-21','2026-12-21T01:00:00Z',1,2,'Jane Private'),(9002,1,'due_reminders','Ran','2026-12-21','2026-12-21T01:00:00Z',1,2,'Jane Private'),(9003,1,'due_reminders','Ran','2026-12-22','2026-12-22T01:00:00Z',1,0,'')")
 	run("INSERT INTO bk_fieldwork.automation_aut(aut_id,aut_version,aut_name,aut_on,aut_rule) VALUES(1,1,'Tell Jane Private',false,$1)", `{"of":"leads","when":{"do":"added"},"then":[{"do":"tell","text":"Hello"}]}`)
 	run("INSERT INTO bk_fieldwork.automation_run_aur(aur_id,aur_version,aur_aut_fk,aur_status,aur_at,aur_detail) VALUES(1,1,1,'Failed','2026-12-22T01:00:00Z','Jane Private'),(2,1,1,'Failed','2026-11-22T01:00:00Z',''),(3,1,1,'Done','2026-12-22T01:00:00Z','')")
+	// One waits for tomorrow, one should have gone on this morning, and one was
+	// never looked at.
+	run("INSERT INTO bk_fieldwork.automation_run_aur(aur_id,aur_version,aur_aut_fk,aur_status,aur_at,aur_until,aur_left) VALUES(4,1,1,'Paused','2026-12-22T01:00:00Z','2026-12-24T01:00:00Z','{}'),(5,1,1,'Paused','2026-12-22T01:00:00Z','2026-12-23T08:00:00Z','{}'),(6,1,1,'Waiting','2026-12-23T09:00:00Z',NULL,NULL)")
 	erp, e := bk.Open(o)
 	if e != nil {
 		t.Fatal(e)
@@ -149,14 +152,14 @@ func TestHealthOfWorkspaces(t *testing.T) {
 		t.Fatal(e, raw)
 	}
 	n := v.Reports[0]
-	if h := n.Health; h == nil || h.EmailsFailed != 2 || h.SchedulesFailed != 1 || h.RunsFailed != 1 || h.Bytes < 1<<20 || n.Faults != 6 || n.Refused != 0 || h.LastUse != "" || h.Room < 1 || h.Room > 90 {
+	if h := n.Health; h == nil || h.EmailsFailed != 2 || h.SchedulesFailed != 1 || h.RunsFailed != 1 || h.RunsWaiting != 2 || h.RunsLate != 2 || h.Bytes < 1<<20 || n.Faults != 6 || n.Refused != 0 || h.LastUse != "" || h.Room < 1 || h.Room > 90 {
 		t.Fatalf("%+v %+v", n, n.Health)
 	}
 	if h := v.Reports[1].Health; h == nil || h.EmailsFailed+h.SchedulesFailed != 0 || v.Reports[1].Faults != 0 {
 		t.Fatalf("%+v", v.Reports[1])
 	}
 	page := d.ask("olga", olga, "/", nil, 200)
-	has(t, page, "2 emails could not be sent in the last week", "1 automation failed in the last week", "The last run of 1 schedule left something undone", "6 answers with a server error", "could not be made", "still waiting", "Stop this workspace", "Start this workspace", "Make it again")
+	has(t, page, "2 emails could not be sent in the last week", "1 automation failed in the last week", "2 automations should have gone on more than an hour ago", "waiting: 2", "The last run of 1 schedule left something undone", "6 answers with a server error", "could not be made", "still waiting", "Stop this workspace", "Start this workspace", "Make it again")
 	look := d.ask("helen", helen, "/", nil, 200)
 	has(t, look, "/visits?tenant=signup_harbor", "harbor")
 	for _, text := range []string{raw, page, look} {
