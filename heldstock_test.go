@@ -2,6 +2,7 @@ package erp_test
 
 import (
 	"fmt"
+	"html"
 	"os"
 	"regexp"
 	"strings"
@@ -249,5 +250,37 @@ func TestOneRuleForQuietButtons(t *testing.T) {
 	}
 	if n := strings.Count(string(text), "$quiet := or"); n != 1 {
 		t.Errorf("there are %d rules for quiet buttons", n)
+	}
+}
+
+// What a supplier used counts as it is, also when it was called back since.
+// The form asks for it that way, so it does not warn about the true batch.
+func TestSupplierUsedACalledBackBatch(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	today := clock().UTC().Format("2006-01-02")
+	sheet, coated := a.thing("Sheet", "Batch"), a.thing("Coated", "Batch")
+	a.takes(sheet, 20, 5, "V-1")
+	a.do("PATCH", fmt.Sprintf("/api/products/%d", coated), fmt.Sprintf(`{"prd_version":%v,"prd_sup_work_fk":6,"prd_fee":10}`, a.row("products", coated)["prd_version"]), 200)
+	bom := a.add("boms", fmt.Sprintf(`{"bom_prd_made_fk":%d,"bom_lines":[{"bml_prd_fk":%d,"bml_quantity":2}]}`, coated, sheet))
+	a.does("activate_bom", "boms", bom, "", 200)
+	a.add("warehouses", `{"whs_name":"With the painter","whs_sup_fk":6}`)
+	a.does("make_product", "products", coated, fmt.Sprintf(`"wor_quantity":6,"wor_start":"%s","wor_due":"2027-02-01"`, today), 200)
+	work := a.last("works", "wor")
+	a.does("release_work", "works", work, "", 200)
+	a.does("send_materials", "works", work, fmt.Sprintf(`"trf_date":"%s"`, today), 200)
+	a.recallsAll("V-1")
+	page := html.UnescapeString(a.get(fmt.Sprintf("/works/%d", work)))
+	box := regexp.MustCompile(`<[^>]*data-with="mov_wor_fk:` + fmt.Sprint(work) + `"[^>]*>`).FindString(page)
+	place := regexp.MustCompile(`data-place="(\d+)"`).FindStringSubmatch(box)
+	if place == nil {
+		t.Fatalf("the form does not say which work order used it: %q", box)
+	}
+	ask := fmt.Sprintf("/api/numbers/numbers?item=%d&place=%s&quantity=4&way=out", sheet, place[1])
+	if said := fmt.Sprint(a.do("GET", ask, "", 200)); !strings.Contains(said, "on hold") {
+		t.Error("the batch is not on hold for others:", said)
+	}
+	if said := fmt.Sprint(a.do("GET", ask+fmt.Sprintf("&with=mov_wor_fk:%d", work), "", 200)); strings.Contains(said, "on hold") || !strings.Contains(said, "V-1 x 4") {
+		t.Error("the form warns about what the supplier used:", said)
 	}
 }
