@@ -501,7 +501,8 @@ export const steps=(site,headers,colleague)=>{
    await page.locator('[data-rule-part=of]').selectOption('orders');await page.locator('[data-rule-event=orders]').waitFor()
    const name=word();await page.locator('[name=name]').fill(name);await page.locator('[data-rule-part=service]').selectOption({label:service})
    await page.locator('[data-rule-event=orders] input[value=sor_status]').check()
-   await page.getByRole('button',{name:'Save and switch on'}).click();await page.waitForURL(url=>/id=[1-9]/.test(url.search)||!/id=/.test(url.search))
+   const answer=page.waitForResponse(r=>r.url().endsWith('/api/automations')&&r.request().method()==='POST')
+   await page.getByRole('button',{name:'Save and switch on'}).click();if(!(await answer).ok())throw new Error(await (await answer).text())
    await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
   },
  }
