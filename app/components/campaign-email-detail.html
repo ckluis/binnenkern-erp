@@ -4,6 +4,7 @@
 <div class="docactions" data-keep="2"><document-actions></document-actions></div></div>
 {{with $m}}<dl class="figures"><div><dt>Sent</dt><dd>{{.sent}}{{if .waiting}}<small>{{.waiting}} on their way</small>{{end}}</dd></div><div><dt>Answered</dt><dd>{{.answered}}</dd></div><div><dt>Not sent</dt><dd>{{.failed}}</dd></div><div><dt>Still to get it</dt><dd>{{.next}}<small>{{if .without}}{{.without}} without a working address{{else}}as of today{{end}}</small></dd></div></dl>{{end}}</header>
 <div class="docgrid" data-parts><section class="docmain" data-column="main">
-{{with .cem_problem}}<p class="notice" role="status"><strong>It stopped.</strong> {{tr .}}</p>{{else}}{{with $m}}{{with .fault}}<p class="notice" role="status"><strong>This cannot go out yet.</strong> {{.}}</p>{{end}}{{end}}{{end}}
+{{with $m}}{{if .problem}}<p class="notice" role="status"><strong>It stopped.</strong> {{.problem}}</p>{{else if .fault}}<p class="notice" role="status"><strong>This cannot go out yet.</strong> {{.fault}}</p>{{end}}{{end}}
+{{with $m}}{{with .skipped}}<p class="notice" role="status"><strong>Some people did not get it.</strong> {{range $i, $x := .}}{{if $i}}<br>{{end}}<a data-open href="{{.href}}">{{.title}}</a>: {{.why}}{{end}}</p>{{end}}{{end}}
 {{if $free}}<record-form></record-form>{{else}}<p class="notes">{{.cem_body}}</p>{{if eq .cem_status "Sending"}}<p class="quiet">Choose Stop sending before you change the text.</p>{{end}}{{end}}</section>
 <aside class="docside" data-column="side"><record-side></record-side></aside></div></div>
