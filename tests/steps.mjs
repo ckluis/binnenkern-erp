@@ -389,7 +389,8 @@ export const steps=(site,headers,colleague)=>{
    await page.getByRole('link',{name:'Keep leads within reach'}).click()
    const say='Reach '+word();await page.getByLabel('What people read').fill(say)
    await page.getByRole('button',{name:'Show which records'}).click();await page.getByText('Records that break this rule now:').waitFor()
-   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/save-rules')&&r.request().method()==='POST'),page.getByRole('button',{name:'Save and switch on'}).click()]);await page.getByText('Email is empty and Phone is empty').waitFor()
+   const form=page.url()
+   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/save-rules')&&r.request().method()==='POST'),page.getByRole('button',{name:'Save and switch on'}).click()]);await page.waitForURL(to=>to.href!==form,{waitUntil:'load'});await page.getByText('Email is empty and Phone is empty').waitFor()
    try{
     await page.goto(site+'/app/create?resource=leads')
     await page.getByLabel('Company',{exact:true}).fill('Nobody '+word());await page.getByRole('button',{name:'Create lead'}).click()
@@ -514,9 +515,10 @@ export const steps=(site,headers,colleague)=>{
    await page.locator('[data-rule-part=of]').selectOption('orders');await page.locator('[data-rule-event=orders]').waitFor()
    const name=word();await page.locator('[name=name]').fill(name);await page.locator('[data-rule-part=service]').selectOption({label:service})
    await page.locator('[data-rule-event=orders] input[value=sor_status]').check()
-   const answer=page.waitForResponse(r=>r.url().endsWith('/api/automations')&&r.request().method()==='POST')
+   const form=page.url(),answer=page.waitForResponse(r=>r.url().endsWith('/api/automations')&&r.request().method()==='POST')
    await page.getByRole('button',{name:'Save and switch on'}).click();if(!(await answer).ok())throw new Error(await (await answer).text())
-   await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
+   // The page goes on by itself. Another address before that breaks one of them off.
+   await page.waitForURL(to=>to.href!==form,{waitUntil:'load'});await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
   },
  }
  const rows=async path=>{const list=await read(path+'?limit=500');return Array.isArray(list)?list:Object.values(list)[0]}
