@@ -389,7 +389,7 @@ export const steps=(site,headers,colleague)=>{
    await page.getByRole('link',{name:'Keep leads within reach'}).click()
    const say='Reach '+word();await page.getByLabel('What people read').fill(say)
    await page.getByRole('button',{name:'Show which records'}).click();await page.getByText('Records that break this rule now:').waitFor()
-   await page.getByRole('button',{name:'Save and switch on'}).click();await page.getByText('Email is empty and Phone is empty').waitFor()
+   await Promise.all([page.waitForResponse(r=>r.url().endsWith('/api/save-rules')&&r.request().method()==='POST'),page.getByRole('button',{name:'Save and switch on'}).click()]);await page.getByText('Email is empty and Phone is empty').waitFor()
    try{
     await page.goto(site+'/app/create?resource=leads')
     await page.getByLabel('Company',{exact:true}).fill('Nobody '+word());await page.getByRole('button',{name:'Create lead'}).click()
