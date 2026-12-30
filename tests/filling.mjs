@@ -11,7 +11,13 @@ async function pick(page,input,text){
  await input.click()
  const list=page.locator('#'+await input.getAttribute('aria-controls'))
  const options=list.locator('[role=option]:not([data-add]):not([data-quiet])')
- if(text){await input.pressSequentially(text);await options.filter({hasText:text}).first().click()}
+ // While it searches, what is on the list is about to change its place.
+ const found=()=>list.and(page.locator(':not([aria-busy])')).waitFor()
+ if(text){
+  // Safari can put the cursor back in the text just after the click.
+  await found();await input.press('ControlOrMeta+a');await input.pressSequentially(text)
+  await found();await options.filter({hasText:text}).first().click()
+ }
  else{
   await list.locator('[role=option],[role=status]').first().waitFor()
   if(!await options.count()){await input.press('Escape');return false}

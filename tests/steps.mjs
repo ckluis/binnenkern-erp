@@ -316,8 +316,8 @@ export const steps=(site,headers,colleague)=>{
   },
   async 'give a quote and an invoice to another customer'(page){
    // What the first customer brought goes, and the total follows.
-   const first=word()+' Exempt',second=word()+' Taxed'
-   await make(page,'accounts',{acc_name:first,acc_txc_own_fk:'Exempt',acc_ter_usual_fk:'30'});await make(page,'accounts',{acc_name:second})
+   const first=word()+' Exempt',second=word()+' Taxed',other=(await rows('/app/terms')).find(x=>x.ter_id!==1).ter_name
+   await make(page,'accounts',{acc_name:first,acc_txc_own_fk:'Exempt',acc_ter_usual_fk:other});await make(page,'accounts',{acc_name:second})
    for(const [route,p,line] of [['quotes','quo','quote_lines[0][qul_prd_fk]'],['invoices','inv','invoice_lines[0][ivl_prd_fk]']]){
     const at=await make(page,route,{[p+'_acc_fk']:first,[line]:'Installation'})
     if(!(await read(at))[p+'_txc_fk'])throw new Error('it did not take the tax of the customer')
@@ -328,6 +328,19 @@ export const steps=(site,headers,colleague)=>{
     for(let i=0;i<30&&await field(form,p+'_ter_fk').inputValue()!=='1';i++)await page.waitForTimeout(200)
     saved(await send(page,form));await says(at,{[p+'_txc_fk']:null,[p+'_ter_fk']:1})
    }
+  },
+  async 'choose another customer while the page still works out the first'(page){
+   const first=word()+' Exempt',second=word()+' Taxed'
+   const other=(await rows('/app/terms')).find(x=>x.ter_id!==1).ter_name
+   await make(page,'accounts',{acc_name:first,acc_txc_own_fk:'Exempt',acc_ter_usual_fk:other});await make(page,'accounts',{acc_name:second})
+   const at=await make(page,'quotes',{quo_acc_fk:first,'quote_lines[0][qul_prd_fk]':'Installation'});await page.goto(site+at)
+   const form=page.locator('form[data-calculate=quotes]').first();await page.waitForTimeout(500)
+   // The answer about the first customer comes just after the second is chosen.
+   let go,asked;const held=new Promise(done=>go=done),started=new Promise(done=>asked=done)
+   await page.route('**/query/calculate',async route=>{asked();await held;await route.continue().catch(()=>{})})
+   await put(page,field(form,'quo_name'),'Another name');await started
+   await put(page,field(form,'quo_acc_fk'),second);go()
+   await page.waitForTimeout(600);saved(await send(page,form));await says(at,{quo_txc_fk:null,quo_ter_fk:1})
   },
   async 'split a deal'(page){
    const deal=await make(page,'opportunities',{opp_acc_fk:customer,opp_amount:1000})

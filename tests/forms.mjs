@@ -17,7 +17,7 @@
 //
 // CHROME names another browser than the installed Chrome, WEBKIT tests with a
 // WebKit instead, PAGES how many pages work beside each other, and SHOTS a
-// directory for a picture of each failure.
+// directory for a picture of each failure. PORT names another port than 8394.
 import {execFileSync,spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
@@ -30,7 +30,7 @@ import {steps} from './steps.mjs'
 import {values} from './values.mjs'
 
 const {chromium,webkit}=createRequire(process.env.PLAYWRIGHT||import.meta.url)('playwright-core')
-const [binary,only='']=process.argv.slice(2),port=8394,site=`http://localhost:${port}`,secret=randomUUID()
+const [binary,only='']=process.argv.slice(2),port=Number(process.env.PORT)||8394,site=`http://localhost:${port}`,secret=randomUUID()
 const work=await mkdtemp(join(tmpdir(),'forms-'))
 await cp('app',join(work,'app'),{recursive:true,filter:x=>!x.endsWith('.data')})
 const headers={Authorization:'Bearer '+secret},other=randomUUID()
