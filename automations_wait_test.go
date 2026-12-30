@@ -1,6 +1,7 @@
 package erp_test
 
 import (
+	"database/sql"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -107,4 +108,66 @@ func TestAutomationsWaitAndButtons(t *testing.T) {
 		t.Fatal(before, n)
 	}
 	without(t, a.get(fmt.Sprintf("/app/automations?id=%d", wait)), "Go on now", "Runs that wait now")
+}
+
+// Erasing what is private about a person ends what waits for them, and takes
+// the name out of what the runs say. Two accounts that become one get one task.
+func TestAutomationsWaitForgetsAndMerges(t *testing.T) {
+	apart(t)
+	o := bk.Options{Dir: "app", DatabaseURL: os.Getenv("BK_COMMERCE_DB"), Now: clock, Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, Identities: []bk.Identity{{Login: "alex", User: 1, Role: "admin", Secret: "admin"}}}
+	if o.InitDatabase = o.DatabaseURL != ""; o.InitDatabase {
+		x, e := prepared(t, o)
+		if e != nil {
+			t.Fatal(e)
+		}
+		x.Close()
+		o.InitDatabase = false
+	}
+	a := open(t, o)
+	a.token = "admin"
+	a.automate("Stay in touch", `{"of":"contacts","when":{"kind":"button","label":"Stay in touch","roles":["admin"]},"then":[{"do":"email","subject":"Hello","text":"Hello {first name}"},{"do":"wait","days":3},{"do":"create","create":"tasks","values":{"tsk_name":"Call them again"}},{"do":"email","subject":"Again","text":"Hello {first name}"}]}`, 200)
+	who := a.add("contacts", `{"con_name":"Quirina Zandstra","con_email":"quirina@example.com","con_acc_fk":2}`)
+	a.do("POST", "/api/automations/press", fmt.Sprintf(`{"id":1,"record":"contacts/%d"}`, who), 200)
+	if runs := fmt.Sprint(a.ran()); !strings.Contains(runs, "Quirina Zandstra") || !strings.Contains(runs, "Paused") {
+		t.Fatal(runs)
+	}
+	in, plan := fmt.Sprintf(`{"operation":"pseudonymize","resource":"contacts","id":%d`, who), map[string]any{}
+	json.Unmarshal([]byte(a.do("POST", "/api/privacy/cleanup", in+"}", 200)), &plan)
+	a.do("POST", "/api/privacy/cleanup", in+fmt.Sprintf(`,"revision":%v,"confirm":%q}`, plan["revision"], plan["confirmation"]), 200)
+	runs := a.ran()
+	if len(runs) != 1 || runs[0]["aur_status"] != "Skipped" || runs[0]["aur_left"] != nil || runs[0]["aur_until"] != nil || strings.Contains(fmt.Sprint(runs), "Quirina") {
+		t.Fatal(runs)
+	}
+	without(t, a.get("/app/automations?id=1"), "Quirina")
+	if o.DatabaseURL != "" {
+		db, e := sql.Open("pgx", o.DatabaseURL)
+		if e != nil {
+			t.Fatal(e)
+		}
+		defer db.Close()
+		n := 0
+		if e = db.QueryRow("SELECT count(*) FROM bk_fieldwork.record_changes WHERE body::text ILIKE '%quirina%'").Scan(&n); e != nil || n > 0 {
+			t.Fatal(n, "changes still name the person", e)
+		}
+	}
+
+	a.automate("Look again", `{"of":"accounts","when":{"kind":"button","label":"Look again","roles":["admin"]},"then":[{"do":"wait","hours":1},{"do":"create","create":"tasks","values":{"tsk_name":"Look at this account"}}]}`, 200)
+	keep, other := a.add("accounts", `{"acc_name":"Vale and sons"}`), a.add("accounts", `{"acc_name":"Vale & sons"}`)
+	for _, id := range []int{keep, other} {
+		a.do("POST", "/api/automations/press", fmt.Sprintf(`{"id":2,"record":"accounts/%d"}`, id), 200)
+	}
+	a.ran()
+	a.do("POST", "/api/merges/accounts", fmt.Sprintf(`{"keep":%d,"other":%d,"keep_version":%s,"other_version":%s}`, keep, other, a.version("accounts", keep, "acc"), a.version("accounts", other, "acc")), 200)
+	for _, run := range a.ran() {
+		if run["aur_status"] == "Paused" {
+			a.do("POST", "/api/automations", fmt.Sprintf(`{"op":"now","id":%v}`, run["aur_id"]), 200)
+			break
+		}
+	}
+	if all := fmt.Sprint(a.ran()); strings.Contains(all, "Paused") || strings.Count(all, "took its place") != 1 {
+		t.Fatal(all)
+	}
+	if n := strings.Count(a.get("/api/tasks"), "Look at this account"); n != 1 {
+		t.Fatal(n, "tasks")
+	}
 }
