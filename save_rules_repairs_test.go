@@ -157,3 +157,25 @@ func TestSaveRulesAndDealings(t *testing.T) {
 	b.holds("purchases", b.last("purchases", "pur"), map[string]any{"pur_status": "Requested", "pur_company": "first", "pur_due": nil})
 	has(t, b.get("/app/save_rules"), "1 record breaks it")
 }
+
+// A number that somebody fills in with an action is theirs, although nobody
+// writes it directly. What the application says about another record is not.
+func TestSaveRulesKnowWhoFilledItIn(t *testing.T) {
+	a, rule := refusing(t)
+	const limit = "Ask the board for a limit like that"
+	rule(limit, `{"of":"accounts","if":[{"field":"acc_limit","op":"gt","values":["100000"]}]}`, 200)
+	one := a.add("accounts", `{"acc_name":"Zeta One"}`)
+	a.does("set_limit", "accounts", one, `"acc_limit":50`, 200)
+	has(t, a.does("set_limit", "accounts", one, `"acc_limit":5000000`, 422), limit)
+	a.holds("accounts", one, map[string]any{"acc_limit": 50})
+
+	// Finishing a task makes another one free to start, and that one lacks an
+	// estimate. Whoever finished the first cannot help that.
+	first := a.add("tasks", `{"tsk_name":"First","tsk_estimate":1}`)
+	second := a.add("tasks", `{"tsk_name":"Second"}`)
+	a.do("POST", "/api/relations/tasks", fmt.Sprintf(`{"id":%d,"other":"%d","kind":"Blocked by"}`, second, first), 200)
+	a.holds("tasks", second, map[string]any{"tsk_blocked": true})
+	rule("Estimate it first", `{"of":"tasks","if":[{"field":"tsk_blocked","op":"not","values":["true"]},{"field":"tsk_estimate","op":"missing"}]}`, 200)
+	a.does("complete_task", "tasks", first, "", 200)
+	a.holds("tasks", second, map[string]any{"tsk_blocked": false})
+}
