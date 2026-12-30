@@ -125,17 +125,19 @@ func TestAutomationsWaitForgetsAndMerges(t *testing.T) {
 	}
 	a := open(t, o)
 	a.token = "admin"
-	a.automate("Stay in touch", `{"of":"contacts","when":{"kind":"button","label":"Stay in touch","roles":["admin"]},"then":[{"do":"email","subject":"Hello","text":"Hello {first name}"},{"do":"wait","days":3},{"do":"create","create":"tasks","values":{"tsk_name":"Call them again"}},{"do":"email","subject":"Again","text":"Hello {first name}"}]}`, 200)
+	a.automate("Stay in touch", `{"of":"contacts","when":{"kind":"button","label":"Stay in touch","roles":["admin"]},"then":[{"do":"email","subject":"Hello {first name}, about {number}","text":"Hello {first name}"},{"do":"wait","days":3},{"do":"create","create":"tasks","values":{"tsk_name":"Call them again"}},{"do":"email","subject":"Again","text":"Hello {first name}"}]}`, 200)
 	who := a.add("contacts", `{"con_name":"Quirina Zandstra","con_email":"quirina@example.com","con_acc_fk":2}`)
 	a.do("POST", "/api/automations/press", fmt.Sprintf(`{"id":1,"record":"contacts/%d"}`, who), 200)
-	if runs := fmt.Sprint(a.ran()); !strings.Contains(runs, "Quirina Zandstra") || !strings.Contains(runs, "Paused") {
+	// A run never says who got an email, because the run can be about something
+	// else than that person, such as an issue.
+	if runs := fmt.Sprint(a.ran()); !strings.Contains(runs, "Wrote an email: Hello …, about CON-") || strings.Contains(runs, "Quirina") || !strings.Contains(runs, "Paused") {
 		t.Fatal(runs)
 	}
 	in, plan := fmt.Sprintf(`{"operation":"pseudonymize","resource":"contacts","id":%d`, who), map[string]any{}
 	json.Unmarshal([]byte(a.do("POST", "/api/privacy/cleanup", in+"}", 200)), &plan)
 	a.do("POST", "/api/privacy/cleanup", in+fmt.Sprintf(`,"revision":%v,"confirm":%q}`, plan["revision"], plan["confirmation"]), 200)
 	runs := a.ran()
-	if len(runs) != 1 || runs[0]["aur_status"] != "Skipped" || runs[0]["aur_left"] != nil || runs[0]["aur_until"] != nil || strings.Contains(fmt.Sprint(runs), "Quirina") {
+	if len(runs) != 1 || runs[0]["aur_status"] != "Skipped" || runs[0]["aur_detail"] != "[removed]" || runs[0]["aur_left"] != nil || runs[0]["aur_until"] != nil || strings.Contains(fmt.Sprint(runs), "Quirina") {
 		t.Fatal(runs)
 	}
 	without(t, a.get("/app/automations?id=1"), "Quirina")
@@ -161,7 +163,7 @@ func TestAutomationsWaitForgetsAndMerges(t *testing.T) {
 	for _, run := range a.ran() {
 		if run["aur_status"] == "Paused" {
 			a.do("POST", "/api/automations", fmt.Sprintf(`{"op":"now","id":%v}`, run["aur_id"]), 200)
-			break
+			a.ran()
 		}
 	}
 	if all := fmt.Sprint(a.ran()); strings.Contains(all, "Paused") || strings.Count(all, "took its place") != 1 {
