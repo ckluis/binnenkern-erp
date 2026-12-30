@@ -534,6 +534,7 @@ export const steps=(site,headers,colleague)=>{
    for(const n of [0,1])await page.locator('#rule-step-'+n+' [data-rule-part=do]').selectOption('write'),await page.locator('#rule-step-'+n+' [data-rule-part=text]').waitFor()
    await page.route(/_rule=/,async r=>{await new Promise(done=>setTimeout(done,500));await r.continue()})
    await page.locator('#rule-step-0 [data-rule-part=do]').selectOption('wait')
+   await page.getByRole('button',{name:'Try it out'}).click();await page.getByText('the next choices are on their way').waitFor()
    await page.locator('#rule-step-1 [data-rule-part=text]').click();await page.keyboard.type('call him',{delay:200});await page.waitForTimeout(1200)
    if(!await page.locator('#rule-step-0 [data-rule-part=days]').count()||await page.locator('#rule-step-1 [data-rule-part=text]').inputValue()!=='call him')throw new Error('a step or what was typed is gone')
    // A new order keeps what was typed early, and has the terms of its customer.
