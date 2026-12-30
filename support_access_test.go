@@ -508,7 +508,8 @@ func TestSupportNamesAreNoCopies(t *testing.T) {
 		text, _ := json.Marshal(from)
 		fills++
 		for _, other := range word.FindAllString(string(text), -1) {
-			if hidden[other] {
+			// The name of a customer is readable, also when it was a lead before.
+			if hidden[other] && !(key == "acc_name" && other == "led_company") {
 				t.Errorf("%s is filled from %s, which support does not read", key, other)
 			}
 		}
@@ -564,6 +565,10 @@ func TestSupportSeenIsWhole(t *testing.T) {
 		t.Fatal("the test needs more pages")
 	}
 	has(t, s.admin("/app"+strings.ReplaceAll(older, "&amp;", "&")), "/app/accounts/2", "Looking for Jane")
+	s.admin("/app/support_access?visit=1&before=99999999999")
+	s.admin("/app/support_access?before=99999999999")
+	s.count("WITH x AS (INSERT INTO support_visit(operator_name,ticket,reason,minutes,over) SELECT 'helen','case','Before',15,clock_timestamp() FROM generate_series(1,130) RETURNING 1) SELECT count(*) FROM x")
+	has(t, s.admin("/app/support_access"), "Looking now", "Older")
 	s.see("/accounts?q="+strings.Repeat("x", 5000), 0)
 	if n := s.count("SELECT count(*) FROM support_seen WHERE length(beside)>4000"); n != 0 {
 		t.Fatal(n)
