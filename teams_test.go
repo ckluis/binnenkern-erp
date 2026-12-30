@@ -187,6 +187,10 @@ func TestNestedInitiatives(t *testing.T) {
 	a.change("initiatives", 1, "ini", `"ini_ini_above_fk":1`, 422)
 	a.change("initiatives", 5, "ini", `"ini_status":"Cancelled"`, 200)
 	a.holds("initiatives", 1, map[string]any{"ini_finished": done})
+	// The page counts like the progress does, and leaves out what is below too.
+	without(t, a.get("/app/initiatives/1?tab=plan"), "First room: Dec 28")
+	has(t, a.get("/app/initiatives/1?tab=plan"), "Cold room monitoring: ")
+	has(t, a.get("/app/roadmap"), fmt.Sprintf(`data-key="%d" data-deep="3"`, small), `data-key="5" data-deep="2"`)
 	a.change("initiatives", 5, "ini", `"ini_status":"Active"`, 200)
 
 	page := a.get("/app/roadmap")
@@ -205,7 +209,7 @@ func TestNestedInitiatives(t *testing.T) {
 	// finished.
 	a.change("initiatives", 1, "ini", `"ini_status":"Completed"`, 200)
 	has(t, a.get("/app/initiatives/1"), "4 sub-initiatives are still open")
-	has(t, a.get("/app/roadmap"), `data-key="4" data-deep="0"`, `data-key="3" data-deep="0"`)
+	has(t, a.get("/app/roadmap"), `data-key="1" data-deep="0"`, `data-key="4" data-deep="1"`, `data-key="3" data-deep="1"`)
 	a.change("initiatives", 4, "ini", `"ini_ini_above_fk":null`, 200)
 	a.holds("initiatives", 1, map[string]any{"ini_left": bays})
 	a.token = "team"

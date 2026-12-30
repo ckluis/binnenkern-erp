@@ -288,6 +288,13 @@ export const steps=(site,headers,colleague)=>{
    const below=page.locator('.goaltree a',{hasText:small}),fold=page.locator(`.goaltree [data-folds="${id}"]`)
    await below.waitFor();await fold.click();await below.waitFor({state:'detached'})
    await fold.click();await below.waitFor()
+   // In the panel beside the page only the panel folds.
+   const least=code();await make(page,'initiatives',{ini_name:least,ini_ini_above_fk:small})
+   await page.goto(site+'/app/roadmap');await page.locator('.goaltree a',{hasText:large}).click()
+   const inside=page.locator('dialog .goaltree a',{hasText:least}),shut=page.locator('dialog .goaltree [data-folds]').first()
+   await inside.waitFor();await shut.click();await inside.waitFor({state:'detached'})
+   if(!page.url().includes('/app/roadmap'))throw new Error('the page behind the panel changed to '+page.url())
+   await shut.click();await inside.waitFor()
   },
   async 'suggest other words in a document'(page){
    await page.goto(site+'/app/documents');const form=page.locator('form[action="/actions/documents"]').first();await open(page,form)
