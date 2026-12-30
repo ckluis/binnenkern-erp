@@ -1,7 +1,7 @@
 {{$rows := .rows}}<div class="board" data-scroll>
 {{range $i, $lane := list "Open" "In progress" "Closed"}}{{$list := where $rows "prb_status" "eq" $lane}}{{if eq $lane "Closed"}}{{$list = orderBy $list "-prb_closed"}}{{else}}{{$list = orderBy $list "prb_due"}}{{end}}
 <section aria-label="{{if eq $lane "Open"}}Nobody has taken{{else}}{{label $lane}}{{end}}" data-lane="{{$lane}}" {{if ne $lane "Open"}}data-field="prb_status" data-ask="{{if eq $lane "Closed"}}close_problem{{else}}take_problem reopen_problem{{end}}"{{end}}>
-<header><span class="stage"><i class="s{{$i}}"></i>{{if eq $lane "Open"}}Nobody has taken{{else}}{{label $lane}}{{end}}</span><b>{{len $list}}</b></header>
+<header><span class="stage"><i class="s{{if eq $lane "Closed"}}4{{else}}{{$i}}{{end}}"></i>{{if eq $lane "Open"}}Nobody has taken{{else}}{{label $lane}}{{end}}</span><b>{{len $list}}</b></header>
 {{range $n, $x := $list}}{{if lt $n 60}}<div class="card taskcard" draggable="true" data-key="{{prb_id}}" data-action="/actions/problems/{{prb_id}}" data-version="prb_version" data-revision="{{prb_version}}">
 <small>{{if .prb_prd_fk}}{{recordTitle "products" .prb_prd_fk}}{{else}}PRB-{{prb_id}}{{end}}</small><a data-open href="/problems/{{prb_id}}"><strong>{{prb_name}}</strong></a>
 <footer>{{template "problem-weight" .prb_severity}}<span class="{{if and (ne $lane "Closed") (lt .prb_due (today 0))}}doclate{{else}}quiet{{end}}">{{if eq $lane "Closed"}}{{date .prb_closed}}{{else}}{{date .prb_due}}{{end}}</span><div class="spacer"></div>{{if .prb_usr_fk}}<i class="avatar" title="{{recordTitle "users" .prb_usr_fk}}">{{initials (recordTitle "users" .prb_usr_fk)}}</i>{{end}}</footer></div>{{end}}{{else}}<p class="nil">Nothing here</p>{{end}}

@@ -2,6 +2,8 @@ package erp_test
 
 import (
 	"fmt"
+	"os"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -224,4 +226,28 @@ func TestHeldGoodPickCanLeave(t *testing.T) {
 		}
 	}
 	a.perform("deliver_order", "orders", order, handOver, 200)
+}
+
+// The form of a delivery starts with the numbers that were picked. Without
+// them it would write down the batch that expires first instead.
+func TestDeliveryKeepsPickedNumbers(t *testing.T) {
+	a := openQuality(t)
+	a.token = "admin"
+	order, _ := a.pickedInReno(20, "TS-2609 x 20")
+	page := a.do("GET", "/app/orders/"+order, "", 200)
+	if !regexp.MustCompile(`name="delivery_lines\[0\]\[dll_numbers\]"[^>]*value="TS-2609 x 20"`).MatchString(page) {
+		t.Error("the form forgot what was picked")
+	}
+}
+
+// The rule about quiet buttons stood in the component three times, and only
+// the last one counted.
+func TestOneRuleForQuietButtons(t *testing.T) {
+	text, e := os.ReadFile("app/components/document-actions.html")
+	if e != nil {
+		t.Fatal(e)
+	}
+	if n := strings.Count(string(text), "$quiet := or"); n != 1 {
+		t.Errorf("there are %d rules for quiet buttons", n)
+	}
 }
