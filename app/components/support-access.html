@@ -1,5 +1,5 @@
 {{$visit := query "visit"}}
-<div class="doc ownpage supportpage">{{if $visit}}{{template "support-seen" (supportSeen $visit)}}{{else}}{{with $all := supportAccess}}
+<div class="doc ownpage supportpage">{{if $visit}}{{template "support-seen" (supportSeen $visit (query "before"))}}{{else}}{{with $all := supportAccess (query "before")}}
 <header class="dochead"><div class="doctitle"><div><h1>Support access</h1><p>Whoever runs this service can only look at your workspace after you say yes, each time again. They cannot change, export or send anything, and you see here which pages they opened.</p></div></div></header>
 {{if $all.asked}}<div class="subhead"><h2>Waiting for your answer</h2></div><ol class="ownlist">{{range $x := $all.asked}}<li><div class="supportask" data-part="support-request"><p><strong>{{$x.operator}}</strong> asks to look for {{$x.minutes}} minutes.</p><p class="supportwhy">{{$x.reason}}</p><p class="hint"><span>{{$x.ticket}}</span> · <span>{{moment $x.asked}}</span></p>
 <form method="post" action="/api/support-access" data-create="no" data-next="/support_access" class="supportform"><input type="hidden" name="id" value="{{$x.id}}">
@@ -10,4 +10,5 @@
 {{if $all.open}}<div class="subhead"><h2>Looking now</h2></div><ol class="ownlist">{{range $all.open}}<li><div class="rulerow"><div><a class="rulename" href="{{printf "/support_access?visit=%d" .id}}">{{.operator}}</a><p>{{.role}} · until {{moment .until}}{{if .personal}} · with personal data{{end}}</p><p>{{.ticket}} · {{.reason}}</p></div>
 <div class="rulestate"><form method="post" action="/api/support-access" data-create="no" data-next="/support_access"><input type="hidden" name="id" value="{{.id}}"><button class="danger" name="op" value="stop">Stop now</button></form></div></div></li>{{end}}</ol>{{end}}
 {{if $all.past}}<div class="subhead"><h2>Before</h2></div><ol class="ownlist">{{range $all.past}}<li><div class="rulerow"><div><a class="rulename" href="{{printf "/support_access?visit=%d" .id}}">{{.operator}}</a><p>{{.ticket}} · {{.reason}}</p></div><div class="rulestate"><span>{{template "support-state" .}}</span><span>{{moment .asked}}</span></div></div></li>{{end}}</ol>{{end}}
+{{if $all.more}}<p><a href="{{printf "/support_access?before=%d" $all.more}}">Older</a></p>{{end}}
 {{if not (or $all.asked $all.open $all.past)}}<div class="blank"><h3>Nobody asked for access</h3><p>A request also appears in the inbox of every administrator.</p></div>{{end}}{{else}}<div class="blank"><h3>Support access is not set up here</h3></div>{{end}}{{end}}</div>

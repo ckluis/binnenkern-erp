@@ -300,7 +300,7 @@ func TestSupportOnlyLooks(t *testing.T) {
 	}
 	s.see("/invoices?selected=accounts/2&view=late&q=Somebody%20Private", 200)
 	page := s.admin("/app/support_access?visit=1")
-	has(t, page, "Invoices", "view=late", "Searched for words", "/app/accounts/2")
+	has(t, page, "Invoices", "view=late", "q=", "/app/accounts/2")
 	if strings.Contains(page, "Somebody Private") {
 		t.Fatal("the words of a search are kept")
 	}
@@ -470,6 +470,107 @@ func (s *supportHouse) secrets() (out []string) {
 		}
 	}
 	return out
+}
+
+// A name that support may read is never filled from a text that it may not:
+// neither by an action, nor by a workflow, nor by a rule of a field.
+func TestSupportNamesAreNoCopies(t *testing.T) {
+	var app map[string]any
+	var records []struct {
+		Route  string
+		Fields []map[string]any
+	}
+	for name, to := range map[string]any{"app/app.json": &app, "app/registry.json": &records} {
+		raw, _ := os.ReadFile(name)
+		if e := json.Unmarshal(raw, to); e != nil {
+			t.Fatal(e)
+		}
+	}
+	list := func(name string) (out []string) {
+		values, _ := app["Support"].(map[string]any)[name].([]any)
+		for _, x := range values {
+			out = append(out, x.(string))
+		}
+		return out
+	}
+	shown, masked, without := list("Shown"), list("Masked"), list("Without")
+	read, hidden := map[string]bool{}, map[string]bool{}
+	for _, r := range records {
+		for _, f := range r.Fields {
+			key := f["name"].(string)
+			_, short, _ := strings.Cut(key, "_")
+			if f["type"] != "string" || f["enum"] != nil || strings.HasSuffix(key, "_fk") {
+				continue
+			}
+			open := (slices.Contains(shown, r.Route+"."+short) || slices.Contains(shown, "*."+short)) && !slices.Contains(masked, r.Route+"."+short) && !slices.Contains(without, r.Route)
+			read[key], hidden[key] = open, !open
+		}
+	}
+	word, fills := regexp.MustCompile(`[a-z]{3}_[a-z_]+`), 0
+	check := func(key string, from any) {
+		text, _ := json.Marshal(from)
+		fills++
+		for _, other := range word.FindAllString(string(text), -1) {
+			if hidden[other] {
+				t.Errorf("%s is filled from %s, which support does not read", key, other)
+			}
+		}
+	}
+	var walk func(any)
+	walk = func(x any) {
+		switch x := x.(type) {
+		case map[string]any:
+			for key, y := range x {
+				if read[key] {
+					check(key, y)
+				}
+				walk(y)
+			}
+		case []any:
+			for _, y := range x {
+				walk(y)
+			}
+		}
+	}
+	walk(app)
+	for _, r := range records {
+		for _, f := range r.Fields {
+			if key := f["name"].(string); read[key] {
+				for name, rule := range f {
+					if name != "name" && name != "description" && name != "label" {
+						check(key, rule)
+					}
+				}
+			}
+		}
+	}
+	if fills < 100 {
+		t.Fatal("looked at only", fills)
+	}
+}
+
+// Everything that an address asked for is on the list of the company, however
+// it is written, and nothing drops off it.
+func TestSupportSeenIsWhole(t *testing.T) {
+	s := openSupport(t, nil)
+	s.visit(1, "finance", false)
+	s.see("/accounts/2", 200)
+	s.see("/trace?lot=%2B2", 0)
+	s.see("/search?q=Looking+for+Jane", 0)
+	has(t, s.admin("/app/support_access?visit=1"), "lot=&#43;2", "q=Looking for Jane", "/app/accounts/2")
+	for range 205 {
+		s.see("/teams/1", 0)
+	}
+	page := s.admin("/app/support_access?visit=1")
+	older := regexp.MustCompile(`/support_access\?visit=1&amp;before=\d+`).FindString(page)
+	if strings.Contains(page, "/app/accounts/2") || older == "" {
+		t.Fatal("the test needs more pages")
+	}
+	has(t, s.admin("/app"+strings.ReplaceAll(older, "&amp;", "&")), "/app/accounts/2", "Looking for Jane")
+	s.see("/accounts?q="+strings.Repeat("x", 5000), 0)
+	if n := s.count("SELECT count(*) FROM support_seen WHERE length(beside)>4000"); n != 0 {
+		t.Fatal(n)
+	}
 }
 
 // In a real browser, because only there an open page can go away by itself.
