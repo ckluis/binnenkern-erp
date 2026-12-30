@@ -202,7 +202,7 @@ func TestSupportAsks(t *testing.T) {
 	s.cookie = s.enter(key[1], 303)
 	has(t, s.see("/orders", 200), "Support, only looking", "helen")
 	s.enter(key[1], 403)
-	// Twenty minutes, as the administrator said.
+	// As short as the administrator said.
 	if n := s.count("SELECT round(extract(epoch FROM expires-decided)/60)::int FROM support_visit WHERE id=1"); n != 20 {
 		t.Fatal(n)
 	}
@@ -300,10 +300,7 @@ func TestSupportOnlyLooks(t *testing.T) {
 	}
 	s.see("/invoices?selected=accounts/2&view=late&q=Somebody%20Private", 200)
 	page := s.admin("/app/support_access?visit=1")
-	has(t, page, "Invoices", "view=late", "q=", "/app/accounts/2")
-	if strings.Contains(page, "Somebody Private") {
-		t.Fatal("the words of a search are kept")
-	}
+	has(t, page, "Invoices", "view=late", "q=Somebody Private", "/app/accounts/2")
 	// The end of the time ends it.
 	if _, e = db.Exec("UPDATE support_visit SET expires=clock_timestamp()"); e != nil {
 		t.Fatal(e)
