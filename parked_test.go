@@ -96,6 +96,19 @@ func TestWaitingWhileParked(t *testing.T) {
 	t.Log("a quiet pass took", time.Since(start))
 	is("a day later", "Paused", 0)
 
+	// The next one finds nothing to do, and saves nothing.
+	commits := func() (n int) {
+		for _, in := range schemas {
+			n += count("SELECT count(*) FROM " + in + "commits")
+		}
+		return n
+	}
+	was := commits()
+	pass()
+	if n := commits(); n != was {
+		t.Fatalf("a pass without work saves %d times", n-was)
+	}
+
 	after = 49 * time.Hour
 	var all sync.WaitGroup
 	all.Go(pass)
