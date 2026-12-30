@@ -42,7 +42,7 @@ func deskOf(t *testing.T, north, south, desk string) *deskHouse {
 			t.Fatal(text, ": ", e)
 		}
 	}
-	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), DatabaseURL: at, InitDatabase: true, Tenant: "north", MaxResidentRows: 1 << 30}
+	o := bk.Options{Now: clock, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), DatabaseURL: at, InitDatabase: true, Tenant: "north", MaxResidentRows: 50000}
 	o.Identities = []bk.Identity{{Login: "alex", User: 1, Role: "admin", Secret: "alex"}}
 	x, e := prepared(t, o)
 	if e != nil {
@@ -93,7 +93,7 @@ func deskOf(t *testing.T, north, south, desk string) *deskHouse {
 		fleet.ServeHTTP(w, r)
 	})
 	both := []string{"north", "south"}
-	h, e := bk.OperatorFleet(broken, map[string]string{north: "north", south: "south"}, bk.OperatorDirectory{Host: desk, Hall: hall, Reports: bk.KeptReports(5 * time.Minute), Users: []bk.Operator{
+	h, e := bk.OperatorFleet(broken, map[string]string{north: "north", south: "south"}, bk.OperatorDirectory{Host: desk, Hall: hall, Reports: bk.KeptReports(), Users: []bk.Operator{
 		{Login: "olga", Role: "operations", Secret: strings.Repeat("olga", 6), Tenants: both, Workspaces: true},
 		{Login: "oscar", Role: "operations", Secret: strings.Repeat("oscar", 5), Tenants: both},
 		{Login: "helen", Role: "support", Secret: strings.Repeat("helen", 5), Tenants: both, Workspaces: true},
@@ -149,7 +149,7 @@ func TestHealthOfWorkspaces(t *testing.T) {
 		t.Fatal(e, raw)
 	}
 	n := v.Reports[0]
-	if h := n.Health; h == nil || h.EmailsFailed != 2 || h.SchedulesFailed != 1 || h.RunsFailed != 1 || h.Bytes < 1<<20 || n.Faults != 6 {
+	if h := n.Health; h == nil || h.EmailsFailed != 2 || h.SchedulesFailed != 1 || h.RunsFailed != 1 || h.Bytes < 1<<20 || n.Faults != 6 || n.Refused != 0 || h.LastUse != "" || h.Room < 1 || h.Room > 90 {
 		t.Fatalf("%+v %+v", n, n.Health)
 	}
 	if h := v.Reports[1].Health; h == nil || h.EmailsFailed+h.SchedulesFailed != 0 || v.Reports[1].Faults != 0 {
@@ -169,6 +169,44 @@ func TestHealthOfWorkspaces(t *testing.T) {
 	}
 	if text := d.ask("oscar", oscar, "/", nil, 200); strings.Contains(text, "harbor") {
 		t.Fatal("an operator sees workspaces that are not assigned")
+	}
+
+	// A disk without room refuses a save. The answer looks like any refusal, and
+	// the desk still counts it.
+	save := func(code int) {
+		t.Helper()
+		r := httptest.NewRequest("POST", "http://north.test/api/tasks", strings.NewReader(`{"tsk_name":"Call the harbor"}`))
+		r.SetBasicAuth("alex", "alex")
+		r.Header.Set("Content-Type", "application/json")
+		w := httptest.NewRecorder()
+		if d.h.ServeHTTP(w, r); w.Code != code {
+			t.Fatal(w.Code, w.Body)
+		}
+	}
+	now := func() *bk.TenantReport {
+		t.Helper()
+		v.Reports = nil
+		if e := json.Unmarshal([]byte(d.ask("olga", olga, "/api/portfolio", nil, 200)), &v); e != nil {
+			t.Fatal(e)
+		}
+		return v.Reports[0]
+	}
+	save(200)
+	if n = now(); n.Refused != 0 || n.Health.LastUse != time.Now().UTC().Format(time.DateOnly) {
+		t.Fatalf("%+v %+v", n, n.Health)
+	}
+	for _, text := range []string{"CREATE FUNCTION bk_fieldwork.full() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'no space left for Jane Private' USING ERRCODE='53100'; END $$", "CREATE TRIGGER full_disk BEFORE INSERT ON bk_fieldwork.task_tsk FOR EACH ROW EXECUTE FUNCTION bk_fieldwork.full()"} {
+		if _, e := d.db.Exec(text); e != nil {
+			t.Fatal(e)
+		}
+	}
+	save(422)
+	// The save is tried once more by itself.
+	if n = now(); n.Refused < 1 || n.Refused > 2 {
+		t.Fatalf("%+v", n)
+	}
+	if text := d.ask("olga", olga, "/", nil, 200); !strings.Contains(text, "The database could not do its work") || strings.Contains(text, "Private") {
+		t.Fatal(text)
 	}
 
 	turn := func(word, do, confirm string) url.Values {
