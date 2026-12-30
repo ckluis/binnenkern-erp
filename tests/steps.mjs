@@ -520,6 +520,16 @@ export const steps=(site,headers,colleague)=>{
    // The page goes on by itself. Another address before that breaks one of them off.
    await page.waitForURL(to=>to.href!==form,{waitUntil:'load'});await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
   },
+  async 'choose something before the page is ready'(page){
+   // On a slow connection a form shows before its scripts are there.
+   await page.route('**/live.js*',async r=>{await new Promise(done=>setTimeout(done,1500));await r.continue()})
+   await page.goto(site+'/app/automations?new=1',{waitUntil:'commit'});await page.locator('[data-rule-part=of]').selectOption('orders')
+   await page.locator('#rule-when [data-rule-part=kind] option[value=button]').waitFor({state:'attached'})
+   // And a lost connection is tried again.
+   let lost=0;await page.route(/_rule=/,r=>lost++?r.continue():r.abort())
+   await page.locator('#rule-when [data-rule-part=kind]').selectOption('button');await page.locator('#rule-when [data-rule-part=label]').waitFor()
+   await page.unrouteAll({behavior:'ignoreErrors'})
+  },
   async 'make a button that waits before it goes on'(page){
    const name=word(),label=word().slice(0,20);await page.goto(site+'/app/automations?new=1')
    const part=(at,x)=>page.locator(at+' [data-rule-part="'+x+'"]'),body=page.locator('[data-rule-body]')
