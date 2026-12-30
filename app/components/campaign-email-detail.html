@@ -2,7 +2,7 @@
 <div class="doc"><header class="dochead"><div class="docid"><span class="docnum">{{code "campaign_emails"}}-{{$id}}</span>{{template "document-state" (dict "route" "campaign_emails" "row" .)}}</div>
 <div class="doctitle"><div><h1>{{.cem_subject}}</h1><p><a {{if may "open" "campaigns"}}data-open href="/campaigns/{{.cem_cpg_fk}}"{{end}}>{{recordTitle "campaigns" .cem_cpg_fk}}</a> · {{recordTitle "users" .cem_usr_fk}}</p></div>
 <div class="docactions" data-keep="2"><document-actions></document-actions></div></div>
-{{with $m}}<dl class="figures"><div><dt>Sent</dt><dd>{{.sent}}{{if .waiting}}<small>{{.waiting}} on their way</small>{{end}}</dd></div><div><dt>Answered</dt><dd>{{.answered}}</dd></div><div><dt>Not sent</dt><dd>{{.failed}}</dd></div><div><dt>Still to get it</dt><dd>{{.next}}<small>as of today</small></dd></div></dl>{{end}}</header>
+{{with $m}}<dl class="figures"><div><dt>Sent</dt><dd>{{.sent}}{{if .waiting}}<small>{{.waiting}} on their way</small>{{end}}</dd></div><div><dt>Answered</dt><dd>{{.answered}}</dd></div><div><dt>Not sent</dt><dd>{{.failed}}</dd></div><div><dt>Still to get it</dt><dd>{{.next}}<small>{{if .without}}{{.without}} without a working address{{else}}as of today{{end}}</small></dd></div></dl>{{end}}</header>
 <div class="docgrid" data-parts><section class="docmain" data-column="main">
 {{with .cem_problem}}<p class="notice" role="status"><strong>It stopped.</strong> {{tr .}}</p>{{else}}{{with $m}}{{with .fault}}<p class="notice" role="status"><strong>This cannot go out yet.</strong> {{.}}</p>{{end}}{{end}}{{end}}
 {{if $free}}<record-form></record-form>{{else}}<p class="notes">{{.cem_body}}</p>{{if eq .cem_status "Sending"}}<p class="quiet">Choose Stop sending before you change the text.</p>{{end}}{{end}}</section>

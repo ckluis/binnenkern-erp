@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -49,6 +50,7 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 	has(t, page, "Ask for a visit", "We come and look.", "Your name", "How many sites?", "Two to five")
 	without(t, page, "Winter visit", "Advertising")
 	names := regexp.MustCompile(`name="(q[0-9]+)"`).FindAllStringSubmatch(page, -1)
+	names = slices.CompactFunc(names, func(x, y []string) bool { return x[1] == y[1] })
 	if len(names) != 4 {
 		t.Fatal(names)
 	}
@@ -63,6 +65,7 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 	}
 	send(-1, "Noor Visser", "no address", "One", "")
 	send(-1, "Noor Visser", "noor@visser.example", "Nine", "")
+	send(-1, "Jörg", "jörg@visser.example", "One", "")
 	send(303, "Noor Visser", "noor@visser.example", "Two to five", "Mornings are best")
 	var lead map[string]any
 	for _, x := range a.rows("leads") {
@@ -70,7 +73,7 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 			lead = x
 		}
 	}
-	if lead == nil || lead["led_company"] != "Noor Visser" || lead["led_source"] != "Advertising" || fmt.Sprint(lead["led_cpg_from_fk"]) != fmt.Sprint(campaign) || lead["led_need"] != "How many sites?: Two to five\nAnything else?: Mornings are best" {
+	if lead == nil || lead["led_company"] != "Ask for a visit" || lead["led_source"] != "Advertising" || fmt.Sprint(lead["led_cpg_from_fk"]) != fmt.Sprint(campaign) || lead["led_need"] != "How many sites?: Two to five\nAnything else?: Mornings are best" {
 		t.Fatal(lead)
 	}
 	// A form of a campaign that was called off still takes what visitors write.
@@ -83,6 +86,29 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 	ahead.Add(int64(10 * time.Second))
 	visitor.do("POST", old, 303, "form", portalKey.FindStringSubmatch(page)[1], regexp.MustCompile(`name="(q[0-9]+)"`).FindStringSubmatch(page)[1], "late@visitor.example")
 
+	// Answers with an address go to its own field, also when nobody chose that.
+	made := func(name, questions string) (int, string) {
+		t.Helper()
+		id := a.added("web_forms", fmt.Sprintf(`{"wfm_name":%q,"form_questions":[%s]}`, name, questions), "wfm_id")
+		a.does("open_web_form", "web_forms", id, "", 200)
+		return id, fmt.Sprintf("/portal/form/own-%d", id)
+	}
+	_, plain := made("Call me", `{"wfq_label":"Your email","wfq_kind":"Email"},{"wfq_label":"Your phone","wfq_kind":"Phone"},{"wfq_label":"One","wfq_kind":"Long text"},{"wfq_label":"Two","wfq_kind":"Long text"}`)
+	page = visitor.do("GET", plain, 200)
+	in, long := []string{"form", portalKey.FindStringSubmatch(page)[1]}, strings.Repeat("word ", 90)
+	for i, m := range regexp.MustCompile(`name="(q[0-9]+)"`).FindAllStringSubmatch(page, -1) {
+		in = append(in, m[1], []string{"mia@visser.example", "+31 20 555 0100", long + "end one", long + "end two"}[i])
+	}
+	ahead.Add(int64(10 * time.Second))
+	visitor.do("POST", plain, 303, in...)
+	for _, x := range a.rows("leads") {
+		if x["led_company"] == "Call me" && (x["led_email"] != "mia@visser.example" || x["led_phone"] != "+31 20 555 0100" || !strings.Contains(fmt.Sprint(x["led_need"]), "end one") || !strings.Contains(fmt.Sprint(x["led_need"]), "end two")) {
+			t.Fatal(x)
+		}
+	}
+	twice, closed := made("Two addresses", `{"wfq_label":"Your email","wfq_kind":"Email"},{"wfq_label":"Their email","wfq_kind":"Short text","wfq_into":"Email"}`)
+	visitor.do("GET", closed, 404)
+	has(t, a.get(fmt.Sprintf("/web_forms/%d", twice)), "Only one question can go to Email")
 	a.does("close_web_form", "web_forms", form, "", 200)
 	visitor.do("GET", path, 404)
 
@@ -93,11 +119,31 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 		a.does("invite_lead", "leads", id, fmt.Sprintf(`"cpm_cpg_fk":%d`, campaign), 200)
 		return id
 	}
-	person("Ada", "ada@one.example")
+	ada := person("Ada", "ada@one.example")
 	person("Ben", "ben@two.example")
 	person("Cas", "cas@three.example")
 	person("Ada again", "ADA@one.example")
-	first := a.added("campaign_emails", fmt.Sprintf(`{"cem_cpg_fk":%d,"cem_subject":"A visit in winter","cem_body":"Hello,\n\nShall we come by?\n\n{me}"}`, campaign), "cem_id")
+	// An address that does not work holds up nobody.
+	person("Dan", "dan at four")
+	person("Eva", "eva@five.example, fay@six.example")
+	// Somebody else wrote about Ada, and wants no emails.
+	a.token = "admin"
+	a.do("PATCH", fmt.Sprintf("/api/leads/%d", ada), fmt.Sprintf(`{"led_version":%s,"led_no_mail":false}`, a.version("leads", ada, "led")), 200)
+	a.email(200, "about", fmt.Sprintf("leads/%d", ada), "to", "ada@one.example", "subject", "Hello Ada", "body", "Hello", "do", "send")
+	a.token = "sales"
+	a.added("leads", `{"led_company":"Zed Ltd","led_person":"Zed","led_email":"zed@stop.example","led_no_mail":true}`, "led_id")
+	hello := waitFor(t, out, "Hello Ada")
+	a.token = "admin"
+	a.letter("Zed <zed@stop.example>", "Re: Hello Ada", "about-ada", hello, "I answer for her.", 200)
+	a.token = "sales"
+	// Ben is on the list of another campaign as well.
+	elsewhere := a.added("campaigns", `{"cpg_name":"Another one"}`, "cpg_id")
+	for _, x := range a.rows("leads") {
+		if x["led_email"] == "ben@two.example" {
+			a.does("invite_lead", "leads", int(x["led_id"].(float64)), fmt.Sprintf(`"cpm_cpg_fk":%d`, elsewhere), 200)
+		}
+	}
+	first := a.added("campaign_emails", fmt.Sprintf(`{"cem_cpg_fk":%d,"cem_subject":"A visit in winter","cem_body":"Hello {first name},\n\nShall we come by?\n\n{me}"}`, campaign), "cem_id")
 	second := a.added("campaign_emails", fmt.Sprintf(`{"cem_cpg_fk":%d,"cem_subject":"Still time for a visit","cem_body":"Hello again","cem_days":4}`, campaign), "cem_id")
 	a.does("start_campaign_email", "campaign_emails", first, "", 200)
 	a.does("start_campaign_email", "campaign_emails", second, "", 200)
@@ -141,7 +187,7 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 	got := wait("A visit in winter", 3)
 	stops := map[string]string{}
 	for to, text := range got {
-		has(t, text, "Shall we come by?", "List-Unsubscribe-Post: List-Unsubscribe=One-Click")
+		has(t, text, "Hello "+strings.ToUpper(to[:1])+to[1:3]+",", "Shall we come by?", "List-Unsubscribe-Post: List-Unsubscribe=One-Click")
 		at := regexp.MustCompile(`List-Unsubscribe: <https://erp\.example(/portal/stop/[0-9]+-[0-9a-f]{40})>`).FindStringSubmatch(strings.ReplaceAll(text, "\n ", ""))
 		if at == nil {
 			t.Fatal(text)
@@ -172,7 +218,12 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 	if wants("cas@three.example") || !wants("ada@one.example") {
 		t.Fatal("the wrong person was stopped")
 	}
-	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", first)), "A visit in winter", "<dt>Sent</dt><dd>3", "<dt>Answered</dt><dd>1")
+	has(t, a.get(fmt.Sprintf("/campaign_emails/%d", first)), "A visit in winter", "<dt>Sent</dt><dd>3", "<dt>Answered</dt><dd>1", "2 without a working address")
+	for _, x := range a.rows("campaign_members") {
+		if fmt.Sprint(x["cpm_cpg_fk"]) == fmt.Sprint(elsewhere) && x["cpm_status"] != "To contact" {
+			t.Fatal("an answer to one campaign counted for another")
+		}
+	}
 
 	// The second email waits four days, and only Ada is left.
 	if got := letters("Still time"); len(got) > 0 {
@@ -183,7 +234,31 @@ func TestCampaignFormsAndEmails(t *testing.T) {
 		t.Fatal(got)
 	}
 	a.do("PATCH", fmt.Sprintf("/api/campaign_emails/%d", first), fmt.Sprintf(`{"cem_version":%s,"cem_body":"Other"}`, a.version("campaign_emails", first, "cem")), 422)
+	// An order with many lines fits in one event, and a trial says so.
+	a.token = "admin"
+	line := `{"sol_prd_fk":1,"sol_quantity":2}`
+	a.add("orders", fmt.Sprintf(`{"sor_name":"A large one","sor_acc_fk":1,"order_lines":[%s]}`, strings.Repeat(line+",", 119)+line))
+	a.do("POST", "/api/automations", `{"op":"service-save","name":"Shop","address":"https://shop.example.com/hook"}`, 200)
+	said := a.do("POST", "/api/automations", `{"op":"try","rule":{"of":"orders","when":{"kind":"any"},"then":[{"do":"event","service":1,"event":{"fields":["sor_name","sor_acc_fk"],"lines":[{"of":"order_lines","fields":["sol_prd_fk","sol_quantity"]}]}}]}}`, 200)
+	has(t, said, `"problem":""`, "sol_quantity")
 	a.token = "ops"
 	a.do("GET", "/api/campaign_emails", "", 404)
 	a.do("GET", "/api/web_forms", "", 404)
+}
+
+// waitFor gives the key of an email that leaves soon.
+func waitFor(t *testing.T, dir, subject string) string {
+	t.Helper()
+	for range 300 {
+		files, _ := os.ReadDir(dir)
+		for _, f := range files {
+			raw, _ := os.ReadFile(filepath.Join(dir, f.Name()))
+			if strings.Contains(string(raw), "Subject: "+subject) {
+				return regexp.MustCompile(`(?mi)^Message-ID: <([^>]+)>`).FindStringSubmatch(string(raw))[1]
+			}
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	t.Fatal("no email about ", subject)
+	return ""
 }

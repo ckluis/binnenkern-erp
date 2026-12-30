@@ -98,7 +98,7 @@ func TestRoleScreens(t *testing.T) {
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
 	pages["sales"] += " promotions coupons price_lists customer_groups"
 	pages["store"] += " promotions coupons"
-	pages["sales"] += " merge forecast territories campaigns"
+	pages["sales"] += " merge forecast territories campaigns web_forms campaign_emails"
 	pages["support"] += " merge"
 	pages["store"] += " price_lists prices import"
 	for _, token := range []string{"finance", "sales"} {
