@@ -3,6 +3,7 @@ package erp_test
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -173,4 +174,33 @@ func TestReportsByEmail(t *testing.T) {
 	has(t, letters["finance"], "Overview", "Invoiced per month", "Unpaid by customer")
 	has(t, letters["sales"], "Overview", "Open deals by stage")
 	without(t, letters["sales"], "Invoiced per month", "Unpaid by customer")
+
+	// A dashboard with a number of its own and a record goes out the same way.
+	a.token = "finance"
+	a.do("POST", "/own-boards", "name=Closing", 303)
+	a.do("POST", "/own-boards/1", url.Values{"query": {"on=invoices&scope=issued&sum=inv_net_home:sum&dated=inv_issued&period=thisYear&chart=number"}, "title": {"Income so far"}}.Encode(), 303)
+	a.do("POST", "/own-boards/1", "record=INV-1", 303)
+	board := a.get("/dashboards?board=1&edit=yes")
+	has(t, board, "Income so far", "INV-1", "Change what it counts", "As the dashboard", `name="fields" value="inv_status" checked`)
+	without(t, board, "no value")
+	a.do("POST", "/own-sends", "board=1&every=month&monthday=1&at=08:00&to=2", 303)
+	a.do("POST", "/own-sends/4", "now=yes", 303)
+	letter := ""
+	for range 100 {
+		if files, _ = filepath.Glob(filepath.Join(box, "*.eml")); len(files) == 3 {
+			break
+		}
+		time.Sleep(200 * time.Millisecond)
+	}
+	for _, name := range files {
+		if b, _ := os.ReadFile(name); strings.Contains(string(b), "Closing") {
+			letter = string(b)
+		}
+	}
+	has(t, letter, "Income so far", "INV-1")
+	// The page for numbers and charts asks first what to count.
+	has(t, a.get("/reports?board=1&chart=number"), "What do you want to count?", "Only Closing shows it.", "on=invoices")
+	build := a.get("/reports?board=1&on=invoices&chart=number")
+	has(t, build, "Put it on the dashboard", "For Closing only", "board=1&amp;")
+	without(t, build, "no value", "Save a copy")
 }

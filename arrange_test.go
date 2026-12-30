@@ -281,6 +281,7 @@ func TestForgottenPersonLeavesArrangedPages(t *testing.T) {
 	a.placed("/own-pages", url.Values{"page": {"/home"}, "version": {"0"}, "placed": {arrangedText(map[string][]placedPart{"side": {{Part: "card:a", Card: card}, {Part: "card:b", Card: list}}})}}, 200)
 	a.placed("/own-boards", url.Values{"name": {"For " + name}}, 200)
 	a.placed("/own-boards/1", url.Values{"text": {"yes"}, "said": {"Ask " + name}}, 200)
+	a.placed("/own-boards/1", url.Values{"query": {url.Values{"on": {"contacts"}, "where": {"con_name:has:" + name}}.Encode()}, "title": {"Letters to " + name}}, 200)
 	if page := a.get("/home") + a.get("/dashboards?board=1"); strings.Count(page, name) < 4 {
 		t.Fatal("the cards are not there")
 	}

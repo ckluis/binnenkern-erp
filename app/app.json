@@ -20704,7 +20704,7 @@
         "make a dashboard",
         "change my dashboard"
       ],
-      "Answer": "Open a report and choose Add to dashboard, or open Dashboards and choose Make my own. With Arrange you drag reports to their place, make them wider or take them off, and add lists and texts. Under More, Open first chooses the dashboard that you start with.",
+      "Answer": "Open Dashboards and choose Make my own. With Arrange you add numbers, charts, saved reports, records, lists and texts, drag them to their place, make them wider or take them off. The pencil on a card gives it a period of its own or another chart. Under More, Open first chooses the dashboard that you start with.",
       "Link": "/dashboards"
     },
     {
@@ -68966,6 +68966,26 @@
           "Name": "Sales",
           "Tiles": [
             {
+              "name": "Open deals",
+              "query": "on=opportunities&scope=open&sum=opp_amount:sum&sum=count&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Open deals due this month",
+              "query": "on=opportunities&scope=open&sum=opp_amount:sum&sum=count&dated=opp_closeDate&period=thisMonth&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Orders this month",
+              "query": "on=orders&sum=sor_net_home:sum&sum=count&dated=sor_booked&period=thisMonth&compare=prior&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Orders this year",
+              "query": "on=orders&sum=sor_net_home:sum&sum=count&dated=sor_booked&period=thisYear&compare=year&chart=number",
+              "wide": 1
+            },
+            {
               "report": "pipeline",
               "wide": 2
             },
@@ -69010,6 +69030,26 @@
           "Name": "Money",
           "Tiles": [
             {
+              "name": "Invoiced this month",
+              "query": "on=invoices&scope=issued&sum=inv_net_home:sum&dated=inv_issued&period=thisMonth&compare=prior&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Invoiced this year",
+              "query": "on=invoices&scope=issued&sum=inv_net_home:sum&dated=inv_issued&period=thisYear&compare=year&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Customers pay late",
+              "query": "on=invoices&scope=overdue&sum=inv_balance_home:sum&sum=count&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "We pay late",
+              "query": "on=bills&scope=overdue&sum=bil_balance_home:sum&sum=count&chart=number",
+              "wide": 1
+            },
+            {
               "report": "invoiced_month",
               "wide": 2
             },
@@ -69046,6 +69086,26 @@
           "Name": "Support",
           "Tiles": [
             {
+              "name": "Open issues",
+              "query": "on=issues&scope=active&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "New issues this month",
+              "query": "on=issues&dated=iss_date&period=thisMonth&compare=prior&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Late issues",
+              "query": "on=issues&scope=late&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Nobody works on it",
+              "query": "on=issues&scope=unassigned&chart=number",
+              "wide": 1
+            },
+            {
               "report": "issues_month",
               "wide": 2
             },
@@ -69069,6 +69129,26 @@
         "floor": {
           "Name": "Production and quality",
           "Tiles": [
+            {
+              "name": "Open work orders",
+              "query": "on=works&scope=open&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Late work orders",
+              "query": "on=works&scope=late&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Open inspections",
+              "query": "on=inspections&scope=open&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Open quality problems",
+              "query": "on=problems&scope=open&chart=number",
+              "wide": 1
+            },
             {
               "report": "works_month",
               "wide": 2
@@ -69147,6 +69227,26 @@
         "overview": {
           "Name": "Overview",
           "Tiles": [
+            {
+              "name": "Invoiced this month",
+              "query": "on=invoices&scope=issued&sum=inv_net_home:sum&dated=inv_issued&period=thisMonth&compare=prior&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Orders this month",
+              "query": "on=orders&sum=sor_net_home:sum&sum=count&dated=sor_booked&period=thisMonth&compare=prior&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Customers pay late",
+              "query": "on=invoices&scope=overdue&sum=inv_balance_home:sum&sum=count&chart=number",
+              "wide": 1
+            },
+            {
+              "name": "Open issues",
+              "query": "on=issues&scope=active&chart=number",
+              "wide": 1
+            },
             {
               "report": "invoiced_month",
               "wide": 2

@@ -2,6 +2,9 @@
 {{if or $p.Missing (and $p.Problem $p.Asked)}}
 <header class="dochead"><h1>{{if $p.Missing}}This report is not here{{else}}{{or $p.Report.Name "This report cannot be shown"}}{{end}}</h1><p class="quiet">{{if $p.Missing}}It was removed, or it is not shared with you.{{else}}{{sentence $p.Problem}}.{{end}}</p></header>
 <p><a class="outline" href="/reports">{{template "icon-back"}}All reports</a></p>
+{{else if and $p.For (not $p.Asked)}}
+<header class="dochead"><div class="doctitle"><div><h1>What do you want to count?</h1><p class="quiet">Only {{$p.For.Name}} shows it.</p></div><div class="docactions"><a class="outline" href="{{$p.For.Href}}&amp;edit=yes">Cancel</a></div></div></header>
+<section data-narrows><input class="findlist" type="search" data-narrow autofocus placeholder="Find a list" aria-label="Find a list" autocomplete="off"><div class="picklist countlist">{{range $p.Sources}}{{if not .Line}}{{template "report-source" .}}{{end}}{{end}}</div><h2 class="counthead">Lines of documents</h2><div class="picklist countlist">{{range $p.Sources}}{{if .Line}}{{template "report-source" .}}{{end}}{{end}}</div></section>
 {{else if not $p.Asked}}
 <header class="dochead"><div class="doctitle"><div><h1>Reports</h1><p class="quiet">Count and add up what you can see, and keep the answer up to date.</p></div><div class="docactions"><button type="button" class="primary" popovertarget="report-on">{{template "icon-add"}}New report</button></div></div></header>
 {{template "report-sources" (dict "title" "What is it about?" "rows" $p.Sources)}}
@@ -10,16 +13,19 @@
 {{template "send-list" $p.Sends}}
 {{template "report-shelf" (dict "title" "Ready to use" "rows" $p.Ones)}}
 {{else}}{{$x := $p.Answer}}{{$k := $p.Report}}
-<header class="dochead"><div class="doctitle"><div><h1>{{if $k.Name}}{{$k.Name}}{{else}}{{$x.Title}}{{end}}</h1><p class="quiet">{{if $p.Changed}}Changed. <a href="{{$p.Back}}">Go back to the saved report</a>{{else if $k.About}}{{$k.About}}{{else if $k.Name}}{{$x.Title}}{{if and $k.By (not $k.Mine)}} · made by {{$k.By}}{{end}}{{else}}Not saved yet{{end}}</p></div>
+<header class="dochead"><div class="doctitle"><div><h1>{{if $k.Name}}{{$k.Name}}{{else}}{{or $p.Title $x.Title}}{{end}}</h1><p class="quiet">{{if $p.For}}{{if $p.At}}On {{$p.For.Name}} only{{else}}For {{$p.For.Name}} only{{end}}{{else if $p.Changed}}Changed. <a href="{{$p.Back}}">Go back to the saved report</a>{{else if $k.About}}{{$k.About}}{{else if $k.Name}}{{$x.Title}}{{if and $k.By (not $k.Mine)}} · made by {{$k.By}}{{end}}{{else}}Not saved yet{{end}}</p></div>
 <div class="docactions" data-keep="2">
-{{if $p.Boarding}}<button type="button" class="outline" popovertarget="report-board" {{if or $p.Changed (not $k.ID)}}disabled title="Save the report first"{{end}}>{{template "icon-board"}}Add to dashboard</button>{{end}}
+{{if $p.For}}<a class="outline" href="{{$p.For.Href}}&amp;edit=yes">Cancel</a><button type="button" class="primary" popovertarget="report-here">{{if $p.At}}Save{{else}}Put it on the dashboard{{end}}</button>
+{{else}}{{if $p.Boarding}}<button type="button" class="outline" popovertarget="report-board" {{if or $p.Changed (not $k.ID)}}disabled title="Save the report first"{{end}}>{{template "icon-board"}}Add to dashboard</button>{{end}}
 <a class="outline" download href="{{$p.Export}}">{{template "icon-out"}}CSV</a>
 {{with $p.Send}}<button type="button" class="outline" popovertarget="report-send" {{if $p.Changed}}disabled title="Save the report first"{{end}}>{{template "icon-mail"}}{{if .Sends}}Sent by email{{else}}Send{{end}}</button>{{end}}
 {{if $k.Edits}}<button type="button" class="outline" popovertarget="report-share">{{template "icon-share"}}{{if $k.Shared}}Shared{{else}}Share{{end}}</button>{{end}}
 {{if and $k.Edits $p.Changed}}<form method="post" action="/own-reports/{{$k.ID}}" data-leave><input type="hidden" name="query" value="{{$p.Query}}"><button class="primary">Save changes</button></form><button type="button" class="outline" popovertarget="report-save">Save as new</button>
 {{else if or $p.Changed (not $k.ID)}}<button type="button" class="primary" popovertarget="report-save">Save</button>
-{{else}}<button type="button" class="outline" popovertarget="report-save">{{if $k.Edits}}Copy{{else}}Save a copy{{end}}</button>{{end}}
+{{else}}<button type="button" class="outline" popovertarget="report-save">{{if $k.Edits}}Copy{{else}}Save a copy{{end}}</button>{{end}}{{end}}
 </div></div></header>
+{{with $p.For}}<form popover id="report-here" class="actionbox" method="post" action="/own-boards/{{.ID}}" data-leave="&amp;edit=yes" data-said="{{if $p.At}}Saved{{else}}Added{{end}}"><strong>{{.Name}}</strong><input type="hidden" name="query" value="{{$p.Query}}">{{if $p.At}}<input type="hidden" name="tile" value="{{$p.At}}"><input type="hidden" name="report" value="{{$p.AtMark}}">{{end}}
+<label>Name on the dashboard <input name="title" maxlength="80" value="{{$p.Title}}" placeholder="{{$x.Title}}" autofocus></label><div class="boxfoot"><button class="primary">{{if $p.At}}Save{{else}}Add{{end}}</button></div></form>{{end}}
 <form popover id="report-save" class="actionbox" method="post" action="/own-reports" data-leave data-said="Report saved"><strong>Save this report</strong><p>Only you see it until you share it. It always counts again when you open it.</p><input type="hidden" name="query" value="{{$p.Query}}">
 <label>Name <input name="name" maxlength="80" required value="{{if not $k.ID}}{{$x.Title}}{{end}}" autofocus></label><div class="boxfoot"><button class="primary">Save</button></div></form>
 {{if $k.Edits}}{{template "kept-share" (dict "id" "report-share" "action" (printf "/own-reports/%v" $k.ID) "kept" $k "roles" $p.Roles "what" "report")}}{{end}}

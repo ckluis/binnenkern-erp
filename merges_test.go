@@ -49,7 +49,12 @@ func TestMergeCustomers(t *testing.T) {
 	a.do("GET", "/api/merges/accounts", "", 403)
 	a.do("GET", "/merge?resource=accounts", "", 404)
 	a.token = "sales"
+	// A card on a dashboard follows the record.
+	a.do("POST", "/own-boards", "name=Look", 303)
+	a.do("POST", "/own-boards/1", fmt.Sprintf("record=ACC-%d", same), 303)
+	has(t, a.get("/dashboards?board=1"), "Nortwind Inc.")
 	merge("accounts", "acc", 1, same, 200)
+	has(t, a.get("/dashboards?board=1"), `href="/app/accounts/1"`, "ACC-1<")
 	if x := a.one("/api/accounts/1"); x["acc_city"] != "Chicago" || x["acc_ordered"] != owed {
 		t.Error(x)
 	}

@@ -1,5 +1,5 @@
 {{$c := .}}<section class="owncard" data-kind="{{.kind}}">{{if or (eq .kind "list") (and .name (ne .kind "empty"))}}<div class="linkhead"><h4>{{template "card-name" .}}{{if eq .kind "list"}} <b>{{.total}}</b>{{end}}</h4>{{if .add}}<a data-open href="{{.add}}">{{template "icon-add"}}New {{noun .on}}</a>{{end}}</div>{{end}}
 {{if eq .kind "fields"}}<dl data-edits="{{.edits}}" data-for="{{.route}}/{{.of}}">{{range .fields}}{{template "field-line" (dict "route" $c.route "row" $c.row "name" . "edits" $c.edits "label" "" "watch" false)}}{{end}}</dl>
-{{else if eq .kind "list" "text"}}{{template "tile-card" .}}
+{{else if eq .kind "list" "text" "record"}}{{template "tile-card" .}}
 {{else if eq .kind "report"}}{{with .answer}}{{if .Period}}<small class="quiet">{{.Period}}{{with .Against}}, next to {{.}}{{end}}</small>{{end}}{{if eq .Chart "table"}}{{template "report-table" .}}{{else}}{{.Draw 6}}{{end}}{{end}}{{with .href}}<a class="quiet" href="{{.}}">Open this report</a>{{end}}
 {{else}}<p class="nil">Your role sees nothing of this card, or it no longer exists.</p>{{end}}</section>

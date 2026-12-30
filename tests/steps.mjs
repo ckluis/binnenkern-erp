@@ -352,6 +352,25 @@ export const steps=(site,headers,colleague)=>{
    await page.waitForTimeout(3000)
    if(chosen===usual||await terms.inputValue()!==chosen)throw new Error('the terms went back to the usual ones')
   },
+  async 'make a dashboard with a number, a record and a period'(page){
+   const [,made]=[await page.goto(site+'/app/dashboards'),await page.evaluate(async()=>(await(await fetch('/own-boards',{method:'POST',headers:{Accept:'application/json'},body:new URLSearchParams({name:'Step'})})).json()).id)]
+   const at=site+`/app/dashboards?board=${made}&edit=yes`
+   await page.goto(at);await page.getByRole('link',{name:'Add a number'}).click()
+   await page.getByLabel('Find a list').fill('sales ord');await page.keyboard.press('Enter')
+   await page.getByRole('button',{name:'Put it on the dashboard'}).click()
+   await page.getByLabel('Name on the dashboard').fill('How many');await page.keyboard.press('Enter')
+   await page.waitForURL(/dashboards.*edit=yes/);await page.getByRole('heading',{name:'How many'}).waitFor()
+   await page.getByRole('button',{name:'Add a record'}).click()
+   await page.getByLabel('Name or number').fill('northwind');await page.locator('[data-found-records] button',{hasText:'ACC-1'}).first().click()
+   await page.locator('.cardrecord a',{hasText:'ACC-1'}).waitFor()
+   // A chart keeps a period of its own when the whole dashboard gets another.
+   await page.evaluate(id=>fetch('/own-boards/'+id,{method:'POST',body:new URLSearchParams({query:'on=orders&by=sor_booked:month&dated=sor_booked',title:'By month'})}),made)
+   await page.goto(at);await page.getByRole('button',{name:'Change: By month'}).click()
+   await page.locator('[id^=tile-set-]:popover-open').getByRole('button',{name:'This year'}).click()
+   const month=page.locator('.tile',{hasText:'By month'});await month.locator('header small',{hasText:'This year'}).waitFor()
+   await page.goto(site+`/app/dashboards?board=${made}&period=lastMonth`)
+   await month.locator('header small',{hasText:'This year'}).waitFor()
+  },
   async 'work through a list on a phone'(page){
    const out=await page.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true,extraHTTPHeaders:headers}),phone=await out.newPage();phone.setDefaultTimeout(10000)
    try{
