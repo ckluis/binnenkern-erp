@@ -520,6 +520,32 @@ export const steps=(site,headers,colleague)=>{
    // The page goes on by itself. Another address before that breaks one of them off.
    await page.waitForURL(to=>to.href!==form,{waitUntil:'load'});await page.goto(site+'/app/automations?tab=events');await page.getByText(name).first().waitFor()
   },
+  async 'make a button that waits before it goes on'(page){
+   const name=word(),label=word().slice(0,20);await page.goto(site+'/app/automations?new=1')
+   const part=(at,x)=>page.locator(at+' [data-rule-part="'+x+'"]'),body=page.locator('[data-rule-body]')
+   // Each choice draws the form again. The next one waits for what it needs.
+   await page.locator('[data-rule-part=of]').selectOption('orders');await part('#rule-when','kind').locator('option[value=button]').waitFor({state:'attached'})
+   await part('#rule-when','kind').selectOption('button');await part('#rule-when','label').fill(label);await page.getByLabel('Administrator',{exact:true}).check()
+   await body.getByRole('button',{name:'Add condition'}).click();await part('#rule-test-0','field').selectOption('sor_acc_fk.')
+   await part('#rule-test-0','far').selectOption('acc_city');await part('#rule-test-0','op').selectOption('present')
+   await part('#rule-step-0','do').selectOption('write');await part('#rule-step-0','text').fill('A first look')
+   await body.getByRole('button',{name:'Add step'}).click();await part('#rule-step-1','do').selectOption('wait')
+   await part('#rule-step-1','field').selectOption('sor_due');await part('#rule-step-1','side').selectOption('before');await part('#rule-step-1','days').fill('2')
+   await page.locator('[data-rule-words]').getByText('wait until 2 days before Promised for').waitFor()
+   await part('#rule-step-1','field').selectOption('');await part('#rule-step-1','unit').selectOption('hours');await part('#rule-step-1','days').fill('3')
+   await body.getByRole('button',{name:'Add step'}).click();await part('#rule-step-2','do').selectOption('write');await part('#rule-step-2','text').fill('A second look')
+   await page.locator('[data-rule-words]').getByText('then wait 3 hours, then write').waitFor()
+   await page.locator('[name=name]').fill(name)
+   const form=page.url(),answer=page.waitForResponse(r=>r.url().endsWith('/api/automations')&&r.request().method()==='POST')
+   await page.getByRole('button',{name:'Save and switch on'}).click();if(!(await answer).ok())throw new Error(await (await answer).text())
+   await page.waitForURL(to=>to.href!==form,{waitUntil:'load'})
+   const order=(await rows('/app/orders'))[0].sor_id
+   await page.goto(site+'/app/orders/'+order);await page.getByRole('button',{name:label}).click()
+   await page.goto(site+'/app/automations');await page.getByRole('link',{name}).click()
+   for(let n=0;n<20&&!await page.getByRole('button',{name:'Go on now'}).count();n++){await page.waitForTimeout(500);await page.reload()}
+   await page.getByRole('button',{name:'Go on now'}).click();await page.locator('.runlist').getByText('Done').waitFor()
+   if(await page.locator('.runlist small').getByText('Wrote a message').count()!==2)throw new Error('it did not go on with the second message')
+  },
  }
  const rows=async path=>{const list=await read(path+'?limit=500');return Array.isArray(list)?list:Object.values(list)[0]}
  const hours=async()=>({sum:(await rows('/app/time')).reduce((n,x)=>n+x.tim_hours,0)})
