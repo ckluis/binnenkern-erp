@@ -24233,6 +24233,51 @@
     ]
   },
   {
+    "route": "save_rules",
+    "table": "save_rule_svr",
+    "fields": [
+      {
+        "name": "svr_id",
+        "label": "Rule ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "svr_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "svr_say",
+        "label": "Sentence",
+        "type": "string",
+        "description": "What people read when the rule refuses a record.",
+        "limit": 200
+      },
+      {
+        "name": "svr_on",
+        "label": "On",
+        "type": "boolean",
+        "description": "No while it is switched off."
+      },
+      {
+        "name": "svr_rule",
+        "label": "Rule",
+        "type": "string",
+        "description": "Which records it is about and which conditions they may not meet.",
+        "limit": 16000
+      },
+      {
+        "name": "svr_usr_fk",
+        "label": "Made by",
+        "type": "integer",
+        "description": "Person who saved it last.",
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "automations",
     "table": "automation_aut",
     "fields": [

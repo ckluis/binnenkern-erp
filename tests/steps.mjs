@@ -371,6 +371,24 @@ export const steps=(site,headers,colleague)=>{
    await page.goto(site+`/app/dashboards?board=${made}&period=lastMonth`)
    await month.locator('header small',{hasText:'This year'}).waitFor()
   },
+  async 'refuse a record by a rule of your own'(page){
+   await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:'New rule'}).first().click()
+   await page.getByRole('link',{name:'Keep leads within reach'}).click()
+   const say='Reach '+word();await page.getByLabel('What people read').fill(say)
+   await page.getByRole('button',{name:'Show which records'}).click();await page.getByText('Records that break this rule now:').waitFor()
+   await page.getByRole('button',{name:'Save and switch on'}).click();await page.getByText('Email is empty and Phone is empty').waitFor()
+   try{
+    await page.goto(site+'/app/create?resource=leads')
+    await page.getByLabel('Company',{exact:true}).fill('Nobody '+word());await page.getByRole('button',{name:'Create lead'}).click()
+    await page.getByText(say).first().waitFor()
+    await page.getByLabel('Phone',{exact:true}).fill('555 0100');await page.getByRole('button',{name:'Create lead'}).click()
+    await page.waitForURL(/leads\/\d+/)
+   }finally{
+    await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:say}).click()
+    await page.getByRole('button',{name:'Delete'}).first().click();await page.locator('#rule-gone:popover-open button.danger').click()
+    await page.waitForURL(path=>path.pathname.endsWith('/save_rules')&&!path.search);if(await page.getByText(say).count())throw new Error('the rule is still there')
+   }
+  },
   async 'work through a list on a phone'(page){
    const out=await page.context().browser().newContext({viewport:{width:390,height:844},hasTouch:true,extraHTTPHeaders:headers}),phone=await out.newPage();phone.setDefaultTimeout(10000)
    try{
