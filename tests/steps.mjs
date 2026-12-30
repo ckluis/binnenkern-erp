@@ -554,6 +554,9 @@ export const steps=(site,headers,colleague)=>{
    // Leaving the page before the answer would drop the request.
    const pressed=page.waitForResponse(r=>r.url().endsWith('/api/automations/press'));await page.getByRole('button',{name:label}).click()
    if(!(await pressed).ok())throw new Error(await (await pressed).text())
+   // The order says what waits for it.
+   for(let n=0;n<20&&!await page.getByRole('button',{name:'planned'}).count();n++){await page.waitForTimeout(500);await page.reload()}
+   await page.getByRole('button',{name:'planned'}).click();await page.locator('.planlist').getByText(name).waitFor()
    await page.goto(site+'/app/automations');await page.getByRole('link',{name}).click()
    for(let n=0;n<20&&!await page.getByRole('button',{name:'Go on now'}).count();n++){await page.waitForTimeout(500);await page.reload()}
    await page.getByRole('button',{name:'Go on now'}).click();await page.locator('.runlist').getByText('Done').waitFor()

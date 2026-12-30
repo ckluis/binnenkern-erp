@@ -15,6 +15,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	bk "github.com/ckluis/binnenkern/framework"
 )
@@ -237,7 +238,7 @@ func TestSupportAsks(t *testing.T) {
 // A button that starts an automation is for the people of the company. Support
 // looks at the pages of a role that has it, and cannot see or press it.
 func TestSupportPressesNothing(t *testing.T) {
-	s := openSupport(t, nil)
+	s := openSupport(t, func(o *bk.Options) { o.HoldSchedules = false })
 	send := func(login, path, body string) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "http://north.test"+path, strings.NewReader(body))
 		r.Header.Set("Content-Type", "application/json")
@@ -275,6 +276,18 @@ func TestSupportPressesNothing(t *testing.T) {
 	}
 	if n := s.count("SELECT count(*) FROM automation_run_aur"); n != 1 {
 		t.Fatal("the role started", n)
+	}
+	// What waits for a record is not for support either.
+	for i := 0; s.count("SELECT count(*) FROM automation_run_aur WHERE aur_status='Paused'") == 0; i++ {
+		if i > 100 {
+			t.Fatal("the run does not wait")
+		}
+		time.Sleep(100 * time.Millisecond)
+	}
+	has(t, s.ask(r, 200).Body.String(), "1 planned", "Look again")
+	s.visit(3, "finance", true)
+	if page := s.see("/orders/1", 200); strings.Contains(page, "planned</button>") || strings.Contains(page, "Look again") {
+		t.Error("support sees what waits")
 	}
 }
 
