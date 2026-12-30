@@ -1,7 +1,7 @@
 {{$new := query "new"}}{{$id := query "id"}}
 <div class="doc ownpage rulepage">{{if or $new $id}}{{template "save-rule-form" (saveRule $id)}}{{else}}{{$all := saveRules}}
 <header class="dochead"><div class="doctitle"><div><h1>Rules</h1><p>Say what a record needs before anybody can save it, and tell people in your own words.</p></div></div></header>{{template "own-tabs" "rules"}}
-<div class="subhead"><h2>{{len $all}} {{if eq (len $all) 1}}rule{{else}}rules{{end}}</h2><span class="spacer"></span><a class="primary" href="/save_rules?new=1">{{template "icon-add"}}New rule</a></div>
+<div class="subhead"><h2>{{len $all}} {{if eq (len $all) 1}}rule{{else}}rules{{end}}</h2><span class="spacer"></span><a class="primary" href="/save_rules?new=1">{{template "icon-add"}}Make a rule</a></div>
 {{if $all}}<ol class="ownlist rulelist">{{range $all}}<li {{if not .on}}data-off{{end}}><div class="rulerow"><div><a class="rulename" href="{{printf "/save_rules?id=%d" .id}}">{{.say}}</a><p>{{.label}}{{with .words}} · {{.}}{{end}}</p>{{with .problem}}<small class="doclate">This rule does nothing now. To do: {{.}}.</small>{{end}}</div>
 <div class="rulestate">{{if .breaking}}<a class="quiet" href="{{printf "/save_rules?id=%d" .id}}#breaking">{{.breaking}} {{if eq .breaking 1}}record breaks it{{else}}records break it{{end}}</a>{{end}}
 <form method="post" action="/api/save-rules" data-create="no" data-next="/save_rules"><input type="hidden" name="id" value="{{.id}}"><button class="switch" name="op" value="{{if .on}}off{{else}}on{{end}}" role="switch" aria-checked="{{.on}}" aria-label="{{.say}}" title="{{if .on}}Switch off{{else}}Switch on{{end}}"><i></i></button></form></div></div></li>{{end}}</ol>

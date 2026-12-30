@@ -372,7 +372,7 @@ export const steps=(site,headers,colleague)=>{
    await month.locator('header small',{hasText:'This year'}).waitFor()
   },
   async 'refuse a record by a rule of your own'(page){
-   await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:'New rule'}).first().click()
+   await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:'Make a rule'}).first().click()
    await page.getByRole('link',{name:'Keep leads within reach'}).click()
    const say='Reach '+word();await page.getByLabel('What people read').fill(say)
    await page.getByRole('button',{name:'Show which records'}).click();await page.getByText('Records that break this rule now:').waitFor()
