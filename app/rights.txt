@@ -279,6 +279,7 @@ role buyer opens applicants
 role buyer opens appraisal_views
 role buyer opens appraisals
 role buyer opens approval_limits
+role buyer opens arrivals
 role buyer opens articles
 role buyer opens assets
 role buyer opens assistant
@@ -317,11 +318,14 @@ role buyer opens leave
 role buyer opens levels
 role buyer opens lots
 role buyer opens mailboxes
+role buyer opens material_issues
 role buyer opens me
 role buyer opens meetings
 role buyer opens movements
 role buyer opens openings
 role buyer opens options
+role buyer opens output_backs
+role buyer opens outputs
 role buyer opens packings
 role buyer opens pay_statements
 role buyer opens payslips
@@ -354,6 +358,7 @@ role buyer opens training_people
 role buyer opens training_sessions
 role buyer opens transfers
 role buyer opens warehouses
+role buyer opens work_moves
 role buyer opens work_shifts
 role buyer opens works
 role buyer reads users
@@ -1530,8 +1535,10 @@ role finance opens applicants
 role finance opens appraisal_views
 role finance opens appraisals
 role finance opens approval_limits
+role finance opens arrivals
 role finance opens articles
 role finance opens asset_categories
+role finance opens asset_changes
 role finance opens asset_counts
 role finance opens asset_jobs
 role finance opens asset_moves
@@ -1564,9 +1571,11 @@ role finance opens clockings
 role finance opens companies
 role finance opens company
 role finance opens conversations
+role finance opens counts
 role finance opens coupons
 role finance opens courses
 role finance opens create
+role finance opens credit_uses
 role finance opens credits
 role finance opens customer_goods
 role finance opens customer_groups
@@ -1575,6 +1584,8 @@ role finance opens dashboards
 role finance opens dealings
 role finance opens deferrals
 role finance opens deliveries
+role finance opens deposit_uses
+role finance opens disassemblies
 role finance opens discounts
 role finance opens disposals
 role finance opens documents
@@ -1586,11 +1597,13 @@ role finance opens expense_categories
 role finance opens expense_claims
 role finance opens families
 role finance opens gift_cards
+role finance opens gift_moves
 role finance opens goals
 role finance opens home
 role finance opens import
 role finance opens inbox
 role finance opens income
+role finance opens inspection_decisions
 role finance opens inspections
 role finance opens interviews
 role finance opens invoice_parts
@@ -1602,15 +1615,20 @@ role finance opens ledger
 role finance opens locations
 role finance opens lots
 role finance opens loyalty_cards
+role finance opens loyalty_moves
 role finance opens mailboxes
+role finance opens material_issues
 role finance opens me
 role finance opens meetings
 role finance opens movements
 role finance opens online_moves
 role finance opens online_payments
+role finance opens online_refunds
 role finance opens openings
 role finance opens options
 role finance opens orders
+role finance opens output_backs
+role finance opens outputs
 role finance opens own_statements
 role finance opens packages
 role finance opens packings
@@ -1645,6 +1663,7 @@ role finance opens recurring_steps
 role finance opens reminders
 role finance opens reports
 role finance opens reservations
+role finance opens return_uses
 role finance opens returns
 role finance opens revaluations
 role finance opens roster
@@ -1658,6 +1677,7 @@ role finance opens search
 role finance opens shift_swaps
 role finance opens shifts
 role finance opens spending
+role finance opens splits
 role finance opens stock
 role finance opens subcontracting
 role finance opens subscription_usage
@@ -1679,7 +1699,9 @@ role finance opens training_people
 role finance opens training_sessions
 role finance opens transfers
 role finance opens warehouses
+role finance opens work_moves
 role finance opens work_shifts
+role finance opens work_times
 role finance opens works
 role finance opens workstations
 role finance reads users
@@ -2333,6 +2355,7 @@ role fulfillment opens advances
 role fulfillment opens applicants
 role fulfillment opens appraisal_views
 role fulfillment opens appraisals
+role fulfillment opens arrivals
 role fulfillment opens articles
 role fulfillment opens asset_counts
 role fulfillment opens asset_jobs
@@ -2351,6 +2374,7 @@ role fulfillment opens channels
 role fulfillment opens clock
 role fulfillment opens clockings
 role fulfillment opens conversations
+role fulfillment opens counts
 role fulfillment opens courses
 role fulfillment opens create
 role fulfillment opens credits
@@ -2401,6 +2425,7 @@ role fulfillment opens roster
 role fulfillment opens scan
 role fulfillment opens search
 role fulfillment opens shift_swaps
+role fulfillment opens splits
 role fulfillment opens stock
 role fulfillment opens subcontracting
 role fulfillment opens suppliers
@@ -3311,6 +3336,8 @@ role operator opens mailboxes
 role operator opens me
 role operator opens meetings
 role operator opens openings
+role operator opens output_backs
+role operator opens outputs
 role operator opens pay_statements
 role operator opens payslips
 role operator opens recordings
@@ -3325,7 +3352,9 @@ role operator opens timesheets
 role operator opens trace
 role operator opens training_people
 role operator opens training_sessions
+role operator opens work_moves
 role operator opens work_shifts
+role operator opens work_times
 role operator opens works
 role operator reads users
 role operator reads tasks owned by tsk_usr_owner_fk, near by tsk_usr_asked_fk to self, as a member of its group, not in private groups of others
@@ -4315,6 +4344,7 @@ role production opens create
 role production opens customer_goods
 role production opens cycles
 role production opens dashboards
+role production opens disassemblies
 role production opens documents
 role production opens email
 role production opens employee_tasks
@@ -4324,17 +4354,21 @@ role production opens families
 role production opens goals
 role production opens home
 role production opens inbox
+role production opens inspection_decisions
 role production opens inspections
 role production opens interviews
 role production opens leave
 role production opens locations
 role production opens lots
 role production opens mailboxes
+role production opens material_issues
 role production opens me
 role production opens meetings
 role production opens movements
 role production opens openings
 role production opens options
+role production opens output_backs
+role production opens outputs
 role production opens packings
 role production opens pay_statements
 role production opens payslips
@@ -4361,7 +4395,9 @@ role production opens trace
 role production opens training_people
 role production opens training_sessions
 role production opens warehouses
+role production opens work_moves
 role production opens work_shifts
+role production opens work_times
 role production opens works
 role production opens workstations
 role production reads users
@@ -5358,6 +5394,7 @@ role quality opens families
 role quality opens goals
 role quality opens home
 role quality opens inbox
+role quality opens inspection_decisions
 role quality opens inspections
 role quality opens interviews
 role quality opens leave
@@ -6288,6 +6325,7 @@ role sales opens booking_pages
 role sales opens calendar
 role sales opens call
 role sales opens campaign_emails
+role sales opens campaign_members
 role sales opens campaigns
 role sales opens canvases
 role sales opens certificates
@@ -6359,6 +6397,7 @@ role sales opens satisfaction
 role sales opens scan
 role sales opens search
 role sales opens shift_swaps
+role sales opens splits
 role sales opens subscription_usage
 role sales opens subscriptions
 role sales opens surveys
@@ -6870,6 +6909,7 @@ role store_manager opens advances
 role store_manager opens applicants
 role store_manager opens appraisal_views
 role store_manager opens appraisals
+role store_manager opens arrivals
 role store_manager opens articles
 role store_manager opens assistant
 role store_manager opens assistant_panel
@@ -6884,6 +6924,7 @@ role store_manager opens channels
 role store_manager opens clock
 role store_manager opens clockings
 role store_manager opens conversations
+role store_manager opens counts
 role store_manager opens coupons
 role store_manager opens courses
 role store_manager opens create
@@ -6898,6 +6939,7 @@ role store_manager opens employees
 role store_manager opens expense_claims
 role store_manager opens families
 role store_manager opens gift_cards
+role store_manager opens gift_moves
 role store_manager opens goals
 role store_manager opens home
 role store_manager opens import
@@ -6907,6 +6949,7 @@ role store_manager opens leave
 role store_manager opens levels
 role store_manager opens lots
 role store_manager opens loyalty_cards
+role store_manager opens loyalty_moves
 role store_manager opens loyalty_programs
 role store_manager opens mailboxes
 role store_manager opens me
@@ -9582,6 +9625,9 @@ state apr_status reaches Preparing through "reopen_talk"
 state apr_status reaches To confirm through "finish_talk"
 state apr_status changes only through actions
 state apr_status starts only through a workflow
+state arv_status goes from  to Posted
+state arv_status changes only through actions
+state arv_status starts only through a workflow
 state ase_status goes from  to Posted
 state ase_status changes only through actions
 state ase_status starts only through a workflow
@@ -9858,6 +9904,13 @@ state gfc_status goes from In use to Blocked
 state gfc_status goes from In use to In use
 state gfc_status changes only through actions
 state gfc_status starts only through a workflow
+state gft_kind goes from  to Added
+state gft_kind goes from  to Used
+state gft_kind goes from  to Given back
+state gft_kind goes from  to Paid out
+state gft_kind goes from  to Taken as income
+state gft_kind changes only through actions
+state gft_kind starts only through a workflow
 state gol_status goes from  to Open
 state gol_status goes from Dropped to Open
 state gol_status goes from Open to Reached
@@ -10135,6 +10188,14 @@ state lyc_status goes from In use to Stopped
 state lyc_status goes from Stopped to In use
 state lyc_status changes only through actions
 state lyc_status starts only through a workflow
+state lym_kind goes from  to Earned
+state lym_kind goes from  to Used
+state lym_kind goes from  to Given back
+state lym_kind goes from  to Taken back
+state lym_kind goes from  to Given
+state lym_kind goes from  to Expired
+state lym_kind changes only through actions
+state lym_kind starts only through a workflow
 state mis_status goes from  to Posted
 state mis_status changes only through actions
 state mis_status starts only through a workflow
@@ -10462,6 +10523,9 @@ state sor_status reaches Closed through "close_order"
 state sor_status reaches Delivered through "deliver_order"
 state sor_status reaches Released through "release_order"
 state sor_status changes only through actions
+state spl_status goes from  to Posted
+state spl_status changes only through actions
+state spl_status starts only through a workflow
 state sqo_status goes from  to Asked
 state sqo_status goes from Answered to Answered
 state sqo_status goes from Answered to Declined

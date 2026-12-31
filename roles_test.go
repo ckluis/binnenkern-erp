@@ -117,6 +117,15 @@ func TestRoleScreens(t *testing.T) {
 		}
 		pages[token] += " reports dashboards"
 	}
+	// What happened with a document has a list, without a page file of its own.
+	pages["ops"] += " arrivals splits counts"
+	pages["buyer"] += " arrivals material_issues work_moves outputs output_backs"
+	pages["finance"] += " arrivals splits counts material_issues work_moves work_times outputs output_backs disassemblies inspection_decisions asset_changes credit_uses return_uses deposit_uses online_refunds loyalty_moves gift_moves"
+	pages["sales"] += " splits campaign_members"
+	pages["make"] += " material_issues work_moves work_times outputs output_backs disassemblies inspection_decisions"
+	pages["shop"] += " work_moves work_times outputs output_backs"
+	pages["check"] += " inspection_decisions"
+	pages["store"] += " arrivals counts loyalty_moves gift_moves"
 	closed := map[string]string{
 		"till":    "home till_report cash_moves tills tenders product_groups stock movements transfers warehouses lots suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities import schedules",
 		"store":   "suppliers purchases orders quotes invoices credits bills payments postings ledger income balance company leads opportunities schedules",
