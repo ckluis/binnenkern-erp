@@ -148,6 +148,10 @@ func TestFilesAndPinsInAChat(t *testing.T) {
 	}
 	send("sales", 200, map[string]string{"about": "channels/1", "text": ""}, "plan.txt", "The plan", "prices.csv", "a,b")
 	page := a.get("/app/channels/1")
+	// Everybody is in General, so there is nobody to choose.
+	has(t, page, "Everybody is in this channel already.")
+	without(t, page, "Choose a colleague")
+	has(t, a.get("/app/channels/2"), "Choose a colleague")
 	has(t, page, `class="sentfiles"`, "plan.txt", "Files sent here", "Pin for everybody")
 	var said struct{ Last int }
 	if e := json.Unmarshal([]byte(a.get("/api/discussions?about=channels/1")), &said); e != nil {
