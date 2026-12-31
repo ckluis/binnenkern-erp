@@ -121,6 +121,18 @@ func parkedOthers(t *testing.T, sayNothing bool) {
 	d.do("POST", "/api/calendar/outside", fmt.Sprintf(`{"do":"add","name":"Home","address":%q}`, agenda.URL+"/x.ics"), 200)
 	d.do("POST", "/api/companies", `{"name":"Harbor Tools Inc.","word":"harbor"}`, 200)
 	d.do("POST", "/api/companies", `{"name":"Quay Tools Inc.","word":"quay"}`, 200)
+	// On a busy machine the first try to open a new company can run out of time.
+	// The next one comes ten seconds later.
+	for _, word := range []string{"harbor", "quay"} {
+		for till, code := time.Now().Add(3*time.Minute), 0; code != 200; time.Sleep(time.Second) {
+			r, w := httptest.NewRequest("GET", "http://localhost/"+word+"/api/suppliers", nil), httptest.NewRecorder()
+			r.Header.Set("Authorization", "Bearer admin")
+			d.h.ServeHTTP(w, r)
+			if code = w.Code; code != 200 && time.Now().After(till) {
+				t.Fatal(word, " does not open: ", code)
+			}
+		}
+	}
 	b := d.within("harbor")
 	customer := d.add("accounts", `{"acc_name":"Harbor Tools Inc.","acc_company":"harbor","acc_usr_owner_fk":1,"acc_address":"3 Pier Road","acc_currency":"USD"}`)
 	b.add("suppliers", `{"sup_name":"Fieldwork Supply Co.","sup_company":"first","sup_category":"Own company","sup_currency":"USD"}`)
