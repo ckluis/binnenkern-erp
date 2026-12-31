@@ -82,6 +82,21 @@ func TestCanvases(t *testing.T) {
 	a.token = "project_manager"
 	has(t, drawn(mine), "very icy", "Harbor Foods")
 
+	// Somebody draws by hand, and people talk about one piece. A buyer who reads
+	// what was said about the card learns its number and no more.
+	draw(mine, 200, `{"key":"monday05","kind":"pen","path":"0,0 500,900 1000,0","look":"large","x":0,"y":300,"w":200,"h":80},{"key":"monday03","look":"curved dashed"}`)
+	has(t, drawn(mine), `"path":"0,0 500,900 1000,0"`, `"look":"curved dashed"`)
+	about := fmt.Sprintf("canvases/%d", mine)
+	a.talk(200, "about", about, "text", "Ask them on Monday", "passage", "monday02", "quote", "Harbor Foods")
+	a.talk(200, "about", about, "text", "Who spreads the salt?", "passage", "monday01")
+	a.token = "buyer"
+	page := a.get("/app/" + about)
+	has(t, page, `data-passage="monday02" data-quote="ACC-2"`, `data-quote="The ramp was very icy"`, "Ask them on Monday", "Show on the canvas", "data-canvas-picture")
+	without(t, page, "Harbor Foods")
+	a.token = "project_manager"
+	draw(mine, 200, `{"key":"monday01","do":"remove","was":"The ramp was very icy"}`)
+	has(t, a.get("/app/"+about), "no longer on the canvas")
+
 	// Out of the way, and read only.
 	a.change("canvases", mine, "cvs", `"cvs_archived":true`, 200)
 	without(t, a.get("/app/canvases"), "After the move")
