@@ -178,7 +178,11 @@ func parkedOthers(t *testing.T, sayNothing bool) {
 		away.Store(false)
 		d.after.Store(int64(2 * time.Hour))
 		usual := pass()
+		pass()
 		was := did()
+		if was != "moves 1 of 1, rates 1, events 1, purchases 1 of 1" {
+			t.Fatal(was)
+		}
 		silent.Store(true)
 		d.after.Store(int64(24 * time.Hour))
 		took := pass()
@@ -187,7 +191,7 @@ func parkedOthers(t *testing.T, sayNothing bool) {
 			t.Fatal("too long")
 		}
 		d.after.Add(int64(time.Minute))
-		if again := pass(); again > took-10*time.Second {
+		if again := pass(); again > usual+12*time.Second {
 			t.Fatal("the next pass waits for them again: ", again)
 		}
 		if is := did(); is != was {
