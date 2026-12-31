@@ -23,7 +23,12 @@ import (
 // online is booked, the rates of the day arrive, an outside calendar is read and
 // one company hears from the other. All of it happens once, also when several
 // passes and a server come at the same time. Everybody else is a stand-in here.
-func TestParkedWorkWithOthers(t *testing.T) {
+func TestParkedWorkWithOthers(t *testing.T) { parkedOthers(t, false) }
+
+// Others who say nothing cost a pass a limited time, and then they rest.
+func TestParkedWorkWithSilentOthers(t *testing.T) { parkedOthers(t, true) }
+
+func parkedOthers(t *testing.T, sayNothing bool) {
 	at := os.Getenv("BK_COMMERCE_DB")
 	if at == "" {
 		t.Skip("set BK_COMMERCE_DB")
@@ -64,12 +69,6 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	}))
 	t.Cleanup(func() { close(gone) })
 	inside, _ := url.Parse(agenda.URL)
-	reports, e := bk.OpenPortfolio(t.Context(), at, time.Hour)
-	if e != nil {
-		t.Fatal(e)
-	}
-	t.Cleanup(reports.Close)
-
 	o := bk.Options{Now: now, Dir: "app", DatabaseURL: at, Tenant: "north", InitDatabase: true, FileDirectory: t.TempDir(), RatesAddress: bank.URL + "/", InsideServices: []string{inside.Host}, PaymentAddresses: map[string]string{"stripe": stripe.URL},
 		Identities: []bk.Identity{{Login: "admin", User: 1, Role: "admin", Secret: "admin"}}}
 	x, e := prepared(t, o)
@@ -77,6 +76,11 @@ func TestParkedWorkWithOthers(t *testing.T) {
 		t.Fatal(e)
 	}
 	x.Close()
+	reports, e := bk.OpenPortfolio(t.Context(), at, time.Hour)
+	if e != nil {
+		t.Fatal(e)
+	}
+	t.Cleanup(reports.Close)
 	o.InitDatabase = false
 	inDatabase(&o)
 	db, e := sql.Open("pgx", at)
@@ -170,6 +174,28 @@ func TestParkedWorkWithOthers(t *testing.T) {
 			", purchases ", count("SELECT count(*) FROM bk_fieldwork__harbor.purchase_order_pur WHERE pur_company='first'"), " of ", count("SELECT count(*) FROM bk_fieldwork__harbor.company_dealing_dea"))
 	}
 
+	if sayNothing {
+		away.Store(false)
+		d.after.Store(int64(2 * time.Hour))
+		usual := pass()
+		was := did()
+		silent.Store(true)
+		d.after.Store(int64(24 * time.Hour))
+		took := pass()
+		t.Log("a usual pass took", usual, "and one with others who say nothing", took)
+		if took > usual+time.Minute {
+			t.Fatal("too long")
+		}
+		d.after.Add(int64(time.Minute))
+		if again := pass(); again > took-10*time.Second {
+			t.Fatal("the next pass waits for them again: ", again)
+		}
+		if is := did(); is != was {
+			t.Fatal(is, " and not ", was)
+		}
+		return
+	}
+
 	// While the others are away, the companies still hear from each other. The
 	// report says what does not work, once it lasts. A third company is broken,
 	// and keeps nothing from the others.
@@ -230,21 +256,5 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	t.Log("a quiet pass took", quiet)
 	if n := commits() - was; n != 0 || asked.Load() != 0 {
 		t.Fatalf("a pass without news saves %d times and asks %d times", n, asked.Load())
-	}
-
-	// Others who say nothing cost a pass a limited time, and then they rest.
-	silent.Store(true)
-	d.after.Store(int64(24 * time.Hour))
-	took = pass()
-	t.Log("a pass with others who say nothing took", took)
-	if took > quiet+time.Minute {
-		t.Fatal("too long")
-	}
-	d.after.Add(int64(time.Minute))
-	if took = pass(); took > 2*quiet+12*time.Second {
-		t.Fatal("the next pass waits for them again: ", took)
-	}
-	if is := did(); is != want {
-		t.Fatal(is)
 	}
 }
