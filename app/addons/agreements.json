@@ -1,0 +1,21 @@
+{
+  "addon": "agreements",
+  "name": "Agreements",
+  "version": 1,
+  "author": "Fieldwork",
+  "about": "Rent, insurance, maintenance and other agreements, with the last day to give notice.",
+  "lists": [
+    {"key": "agreements", "name": "Agreements", "one": "Agreement", "code": "AGR", "about": "What we signed, and until when.", "icon": "note", "place": "Finance", "roles": {"finance": "write", "buyer": "write"}, "lanes": "state", "day": "notice"}
+  ],
+  "fields": [
+    {"key": "supplier", "on": "agreements", "label": "With supplier", "kind": "link", "to": "suppliers", "listed": true},
+    {"key": "kind", "on": "agreements", "label": "Kind", "kind": "choice", "choices": ["Rent", "Insurance", "Maintenance", "Software", "Other"], "required": true, "listed": true},
+    {"key": "state", "on": "agreements", "label": "State", "kind": "choice", "choices": ["Being discussed", "Signed", "Ended"], "required": true, "listed": true},
+    {"key": "starts", "on": "agreements", "label": "Starts", "kind": "date", "group": "How long"},
+    {"key": "ends", "on": "agreements", "label": "Ends", "kind": "date", "group": "How long", "needed": "when", "when": [{"field": "state", "op": "eq", "values": ["Ended"]}]},
+    {"key": "notice", "on": "agreements", "label": "Give notice before", "kind": "date", "group": "How long", "listed": true},
+    {"key": "monthly", "on": "agreements", "label": "Costs a month", "kind": "amount", "lowest": 0, "group": "What it costs", "listed": true},
+    {"key": "yearly", "on": "agreements", "label": "Costs a year", "kind": "formula", "formula": "[monthly] * 12", "group": "What it costs"},
+    {"key": "terms", "on": "agreements", "label": "Terms", "kind": "long"}
+  ]
+}

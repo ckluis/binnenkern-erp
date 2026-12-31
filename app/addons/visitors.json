@@ -1,0 +1,18 @@
+{
+  "addon": "visitors",
+  "name": "Visitors",
+  "version": 1,
+  "author": "Fieldwork",
+  "about": "Who comes by, who they come for, and whether they are inside.",
+  "lists": [
+    {"key": "visits", "name": "Visitors", "one": "Visitor", "code": "VIS", "about": "Who comes by today.", "icon": "people", "place": "Workspace", "roles": {"people": "write", "support": "write", "fulfillment": "read"}, "opens": "board", "lanes": "state", "day": "day"}
+  ],
+  "fields": [
+    {"key": "state", "on": "visits", "label": "State", "kind": "choice", "choices": ["Expected", "Inside", "Gone"], "required": true, "listed": true},
+    {"key": "day", "on": "visits", "label": "Day", "kind": "date", "required": true, "listed": true},
+    {"key": "host", "on": "visits", "label": "Comes for", "kind": "link", "to": "users", "listed": true},
+    {"key": "company", "on": "visits", "label": "From", "kind": "text", "listed": true},
+    {"key": "phone", "on": "visits", "label": "Phone number", "kind": "phone", "personal": true},
+    {"key": "plate", "on": "visits", "label": "Number plate", "kind": "text", "personal": true}
+  ]
+}

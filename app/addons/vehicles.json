@@ -1,0 +1,24 @@
+{
+  "addon": "vehicles",
+  "name": "Vehicles",
+  "version": 1,
+  "author": "Fieldwork",
+  "about": "Cars and vans with their checks, who drives them, and what each fuel stop or repair costs.",
+  "lists": [
+    {"key": "vehicles", "name": "Vehicles", "one": "Vehicle", "code": "VEH", "about": "What we drive.", "icon": "asset", "place": "Assets", "roles": {"fulfillment": "write", "finance": "read"}, "lanes": "state", "day": "next_check"},
+    {"key": "costs", "name": "Vehicle costs", "one": "Vehicle cost", "code": "VCO", "about": "Fuel, repairs and tolls.", "icon": "receipt", "place": "Assets", "roles": {"fulfillment": "write", "finance": "read"}, "lanes": "kind", "day": "day"}
+  ],
+  "fields": [
+    {"key": "plate", "on": "vehicles", "label": "Number plate", "kind": "text", "required": true, "unique": true, "listed": true},
+    {"key": "state", "on": "vehicles", "label": "State", "kind": "choice", "choices": ["On the road", "In the garage", "For sale"], "listed": true},
+    {"key": "driver", "on": "vehicles", "label": "Driver", "kind": "link", "to": "employees", "listed": true},
+    {"key": "power", "on": "vehicles", "label": "Runs on", "kind": "choice", "choices": ["Diesel", "Petrol", "Electricity", "Hybrid"]},
+    {"key": "next_check", "on": "vehicles", "label": "Next inspection", "kind": "date", "group": "Upkeep", "listed": true},
+    {"key": "insurer", "on": "vehicles", "label": "Insured with", "kind": "link", "to": "suppliers", "group": "Upkeep"},
+    {"key": "vehicle", "on": "costs", "label": "Vehicle", "kind": "link", "to": "vehicles", "required": true, "listed": true},
+    {"key": "day", "on": "costs", "label": "Day", "kind": "date", "required": true, "listed": true},
+    {"key": "kind", "on": "costs", "label": "Kind", "kind": "choice", "choices": ["Fuel", "Repair", "Toll", "Parking", "Fine"], "required": true, "listed": true},
+    {"key": "amount", "on": "costs", "label": "Amount", "kind": "amount", "lowest": 0, "listed": true},
+    {"key": "litres", "on": "costs", "label": "Litres", "kind": "number", "lowest": 0, "needed": "when", "when": [{"field": "kind", "op": "eq", "values": ["Fuel"]}]}
+  ]
+}
