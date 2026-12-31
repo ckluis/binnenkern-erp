@@ -137,6 +137,7 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	// goes on, so it leaves the other one alone.
 	run("INSERT INTO bk_fieldwork.call_crc(crc_id,crc_version,crc_about,crc_usr_fk,crc_at,crc_picture,crc_wide,crc_until,crc_store) VALUES(9001,1,'accounts/1',1,'2026-11-01T09:00:00Z',false,false,'2026-12-01T09:00:00Z','x'),(9002,1,'accounts/1',1,'2026-12-20T09:00:00Z',false,false,'2027-02-01T09:00:00Z','y')")
 
+	broken := false
 	pass := func() time.Duration {
 		start, p := time.Now(), o
 		p.CheckOnly, p.Portfolio = true, reports
@@ -146,8 +147,8 @@ func TestParkedWorkWithOthers(t *testing.T) {
 			return 0
 		}
 		defer x.Close()
-		if e = x.ServiceTenant(t.Context()); e != nil {
-			t.Error(e)
+		if e = x.ServiceTenant(t.Context()); (e != nil) != broken {
+			t.Error("something is wrong: ", broken, e)
 		}
 		return time.Since(start)
 	}
@@ -170,9 +171,14 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	}
 
 	// While the others are away, the companies still hear from each other. The
-	// report says what does not work, once it lasts.
+	// report says what does not work, once it lasts. A third company is broken,
+	// and keeps nothing from the others.
 	d.after.Store(int64(2 * time.Hour))
+	run("ALTER TABLE bk_fieldwork__quay.registry RENAME TO registry_away")
+	broken = true
 	took := pass()
+	broken = false
+	run("ALTER TABLE bk_fieldwork__quay.registry_away RENAME TO registry")
 	t.Log("a pass while the others are away took", took)
 	if is := did(); is != "moves 0 of 0, rates 0, events 0, purchases 1 of 1" {
 		t.Fatal(is)
@@ -220,7 +226,8 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	}
 	was := commits()
 	asked.Store(0)
-	t.Log("a quiet pass took", pass())
+	quiet := pass()
+	t.Log("a quiet pass took", quiet)
 	if n := commits() - was; n != 0 || asked.Load() != 0 {
 		t.Fatalf("a pass without news saves %d times and asks %d times", n, asked.Load())
 	}
@@ -230,11 +237,11 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	d.after.Store(int64(24 * time.Hour))
 	took = pass()
 	t.Log("a pass with others who say nothing took", took)
-	if took > 75*time.Second {
+	if took > quiet+time.Minute {
 		t.Fatal("too long")
 	}
 	d.after.Add(int64(time.Minute))
-	if took = pass(); took > 15*time.Second {
+	if took = pass(); took > 2*quiet+12*time.Second {
 		t.Fatal("the next pass waits for them again: ", took)
 	}
 	if is := did(); is != want {
