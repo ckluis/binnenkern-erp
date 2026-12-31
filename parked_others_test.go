@@ -127,7 +127,7 @@ func TestParkedWorkWithOthers(t *testing.T) {
 	time.Sleep(1500 * time.Millisecond)
 	live.Close()
 	// The clock of the test is behind the one that the keys were given at.
-	run("UPDATE bk_fieldwork.payment_connection SET body=jsonb_set(body,'{connection,at}',to_jsonb('"+now().UTC().Format(time.RFC3339)+"'::text))")
+	run("UPDATE bk_fieldwork.payment_connection SET body=jsonb_set(body,'{connection,at}',to_jsonb('" + now().UTC().Format(time.RFC3339) + "'::text))")
 	run("ALTER TABLE bk_fieldwork__harbor.dealing_away RENAME TO company_dealing_dea")
 	if n := count("SELECT count(*) FROM bk_fieldwork.company_dealing_dea WHERE dea_status='Sending'"); n != 1 {
 		t.Fatalf("%d messages wait", n)

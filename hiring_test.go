@@ -21,6 +21,13 @@ import (
 // openHiring opens the application with people in several roles, and with a
 // clock that a test can move on.
 func openHiring(t *testing.T) (*suite, *atomic.Int64) {
+	t.Helper()
+	o, later := hiring(t)
+	return open(t, o), later
+}
+
+func hiring(t *testing.T) (bk.Options, *atomic.Int64) {
+	t.Helper()
 	later := new(atomic.Int64)
 	now := func() time.Time { return clock().Add(time.Duration(later.Load())) }
 	o := bk.Options{Now: now, HoldSchedules: true, Dir: "app", FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Mailer: &bk.Mailer{Folder: t.TempDir(), From: "office@fieldwork.example"}, DatabaseURL: os.Getenv("BK_COMMERCE_DB")}
@@ -40,7 +47,7 @@ func openHiring(t *testing.T) (*suite, *atomic.Int64) {
 		{Login: "sam", User: 3, Role: "team", Secret: "sam"},
 		{Login: "noah", User: 4, Role: "finance", Secret: "noah"},
 	}
-	return open(t, o), later
+	return o, later
 }
 
 // apply sends the public form with a file.
