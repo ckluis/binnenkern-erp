@@ -103,6 +103,50 @@ func TestPrintDesigner(t *testing.T) {
 	}
 	has(t, a.get("/own_prints"), "All documents", "Add the logo")
 
+	// One name for two pieces would hide or name both at once.
+	files, _ := filepath.Glob("app/components/print-*.html")
+	marks := regexp.MustCompile(`<(\w+)[^>]* data-piece="([^"]+)"`)
+	for _, path := range files {
+		raw, _ := os.ReadFile(path)
+		tags := map[string]string{}
+		for _, m := range marks.FindAllStringSubmatch(string(raw), -1) {
+			if was := tags[m[2]]; was != "" && was != m[1] {
+				t.Errorf("%s has two pieces with the name %s", path, m[2])
+			}
+			tags[m[2]] = m[1]
+		}
+	}
+	// What the law asks for stays, and the name of the company only makes room
+	// for its logo.
+	for _, name := range []string{"company_address", "company_taxid", "invoice_date", "quantity"} {
+		has(t, a.do("POST", "/api/print-designs", fmt.Sprintf(`{"op":"save","resource":"invoices","design":{"hidden":[%q]}}`, name), 422), "not complete without")
+	}
+	name := regexp.MustCompile(`data-piece="company"`)
+	if !name.MatchString(preview("invoices", `{"hidden":["company"]}`)) {
+		t.Error("a document without a logo lost the name of the company")
+	}
+	a.do("POST", "/api/print-designs", `{"op":"save","resource":"works","design":{"texts":{"text1":"Made before {wor_due}"},"foot":"Our foot"}}`, 200)
+
+	// Each language has its own words, also around a field, and the foot is in
+	// the language of the paper.
+	for from, to := range map[string]string{"Made before {wor_due}": "Gemaakt voor {wor_due}", "Our foot": "Onze voet"} {
+		a.do("POST", "/api/translations", fmt.Sprintf(`{"op":"save","language":"nl","text":%q,"words":%q}`, from+" (own)", to), 200)
+	}
+	has(t, a.get("/print/works/1?language=nl-NL"), "Gemaakt voor", "in=nl-NL")
+	has(t, a.get("/print.css?for=works&in=nl-NL"), "Onze voet")
+	has(t, a.get("/print.css?for=works&in=en-US"), "Our foot")
+	// Two fields with the same label stay apart.
+	fields := map[string]bool{}
+	var page struct{ Fields []struct{ Name, Label string } }
+	if e := json.Unmarshal([]byte(a.get("/api/print-designs?resource=shifts")), &page); e == nil {
+		for _, f := range page.Fields {
+			if fields[strings.ToLower(f.Label)] {
+				t.Errorf("two fields are called %s", f.Label)
+			}
+			fields[strings.ToLower(f.Label)] = true
+		}
+	}
+
 	// The logo is for whoever may change the company, and for every document.
 	send := func(raw []byte, status int) string {
 		t.Helper()
@@ -127,14 +171,20 @@ func TestPrintDesigner(t *testing.T) {
 	a.do("GET", "/print-logo", "", 404)
 	a.token = "admin"
 	send([]byte("<svg/>"), 422)
+	// A picture that says one size and has no dots.
+	send([]byte("GIF89a\x04\x00\x04\x00\x80\x00\x00\x00\x00\x00\xff\xff\xff,\x00\x00\x00\x00\x00\x00\x04\x00\x00\x02\x01\x44\x00;"), 422)
 	send(logo.Bytes(), 200)
+	without(t, a.get("/api/attachments?about=company/1"), "logo.png")
+	if name.MatchString(preview("invoices", `{"hidden":["company"]}`)) {
+		t.Error("the name of the company stays beside its logo")
+	}
 	a.token = "sales"
 	small, e := png.Decode(strings.NewReader(a.get("/print-logo")))
 	if e != nil || small.Bounds().Dx() != 900 || small.Bounds().Dy() != 150 {
 		t.Fatal(e, small)
 	}
-	page := a.get("/app/print/quotes/1")
-	has(t, page, "data-logo", `src="/print-logo?v=`)
+	sheet := a.get("/app/print/quotes/1")
+	has(t, sheet, "data-logo", `src="/print-logo?v=`)
 	has(t, a.get("/print/quotes/1?pdf=1"), "/XObject", "/Width 900")
 	a.token = "admin"
 	send(nil, 200)
