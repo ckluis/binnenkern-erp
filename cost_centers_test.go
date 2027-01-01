@@ -119,6 +119,66 @@ func TestCostCenters(t *testing.T) {
 	perform("spread_bill", "bills", bill, `,"dfr_amount":100,"dfr_lac_fk":6100,"dfr_start":"2026-12-22","dfr_months":2`)
 	says("spread", a.belonging("jrn_dfr_fk", len(a.all("deferrals"))), "1400/- 100.00, 6100/3 -100.00")
 
+	// The line that is spread can belong somewhere else than its bill.
+	a.do("POST", "/api/actions/spread_bill", fmt.Sprintf(`{"id":%d,"version":%v,"dfr_amount":40,"dfr_lac_fk":6000,"dfr_cct_fk":4,"dfr_start":"2026-12-22","dfr_months":2}`, bill, a.record(fmt.Sprint("/api/bills/", bill))["bil_version"]), 200)
+	says("spread line", a.belonging("jrn_dfr_fk", len(a.all("deferrals"))), "1400/- 40.00, 6000/4 -40.00")
+	project := made(t, a.do("POST", "/api/invoices", `{"inv_name":"Care","inv_acc_fk":1,"inv_prj_fk":3,"invoice_lines":[{"ivl_name":"Care","ivl_quantity":1,"ivl_price":120,"ivl_lac_fk":4100}]}`, 200), "inv_id")
+	perform("post_invoice", "invoices", project, "")
+	perform("spread_invoice", "invoices", project, `,"dfr_amount":120,"dfr_lac_fk":4100,"dfr_start":"2026-12-22","dfr_months":2`)
+	equal(t, "project of spread income", a.record(fmt.Sprint("/api/deferrals/", len(a.all("deferrals"))))["dfr_prj_fk"], 3)
+
+	// A line without one is never added to a line that has one.
+	a.do("PATCH", "/api/departments/1", fmt.Sprintf(`{"dep_version":%v,"dep_cct_pay_fk":6}`, a.record("/api/departments/1")["dep_version"]), 200)
+	run = made(t, a.do("POST", "/api/pay_runs", `{"pyr_name":"February","pyr_from":"2027-02-01","pyr_until":"2027-02-28","pyr_date":"2027-02-28"}`, 200), "pyr_id")
+	perform("prepare_run", "pay_runs", run, "")
+	perform("approve_run", "pay_runs", run, "")
+	own := 0.0
+	for _, p := range a.all("payslips") {
+		if fmt.Sprint(p["psl_pyr_fk"]) == fmt.Sprint(run) && fmt.Sprint(p["psl_cct_fk"]) == "6" {
+			own += p["psl_gross"].(float64)
+		}
+	}
+	equal(t, "wages of the department", own, 9800)
+	has(t, a.belonging("jrn_pyr_fk", run), fmt.Sprintf("6800/6 %.2f", own), "6800/- 25300.00", "6800/5 4300.00")
+	mixed := made(t, a.do("POST", "/api/bills", `{"bil_name":"Mixed","bil_sup_fk":4,"bil_date":"2026-12-22","bil_reference":"MIX-1","bill_lines":[{"bll_name":"One","bll_quantity":1,"bll_price":10,"bll_lac_fk":6000,"bll_cct_fk":4},{"bll_name":"Two","bll_quantity":1,"bll_price":20,"bll_lac_fk":6000}]}`, 200), "bil_id")
+	perform("post_bill", "bills", mixed, "")
+	says("mixed bill", a.belonging("jrn_bil_fk", mixed), "6000/4 10.00, 6000/- 20.00, 2000/- -30.00")
+
+	// A center that nobody uses any more still takes back what it got, and
+	// nobody can choose it.
+	a.do("PATCH", "/api/centers/4", fmt.Sprintf(`{"cct_version":%v,"cct_active":false}`, a.record("/api/centers/4")["cct_version"]), 200)
+	perform("void_bill", "bills", mixed, "")
+	says("voided", a.belonging("jrn_bil_fk", mixed), "")
+	has(t, a.do("POST", "/api/postings", `{"jrn_name":"Late","jrn_date":"2026-12-22","posting_lines":[{"jln_lac_fk":6000,"jln_debit":5,"jln_cct_fk":4},{"jln_lac_fk":6000,"jln_credit":5,"jln_cct_fk":1}]}`, 422), "cannot be used")
+
+	// An asset that moves takes back what it cost where that was booked, and a
+	// repair stays where its parts went.
+	use := made(t, a.do("POST", "/api/bills", `{"bil_name":"Van","bil_sup_fk":4,"bil_cct_fk":3,"bil_date":"2026-11-01","bil_reference":"VAN-1","bill_lines":[{"bll_name":"Van","bll_asc_fk":4,"bll_quantity":1,"bll_price":3600}]}`, 200), "bil_id")
+	perform("post_bill", "bills", use, "")
+	asset := len(a.all("assets"))
+	equal(t, "center of the asset", a.record(fmt.Sprint("/api/assets/", asset))["ast_cct_fk"], 3)
+	perform("start_asset", "assets", asset, `,"asm_date":"2026-11-01"`)
+	next := func() {
+		for _, p := range a.all("asset_parts") {
+			if fmt.Sprint(p["asp_ast_fk"]) == fmt.Sprint(asset) && p["asp_first"] == true {
+				perform("book_depreciation", "asset_parts", int(p["asp_id"].(float64)), "")
+				return
+			}
+		}
+		t.Fatal("nothing to book")
+	}
+	next()
+	moveTo := func(center int) {
+		a.do("PATCH", fmt.Sprint("/api/assets/", asset), fmt.Sprintf(`{"ast_version":%v,"ast_cct_fk":%d}`, a.record(fmt.Sprint("/api/assets/", asset))["ast_version"], center), 200)
+	}
+	job := made(t, a.do("POST", "/api/asset_jobs", fmt.Sprintf(`{"job_name":"Brakes","job_kind":"Repair","job_ast_fk":%d,"job_date":"2026-12-20"}`, asset), 200), "job_id")
+	equal(t, "center of the job", a.record(fmt.Sprint("/api/asset_jobs/", job))["job_cct_fk"], 3)
+	moveTo(1)
+	next()
+	has(t, a.belonging("jrn_ast_fk", asset), "/3 100.00", "/1 100.00")
+	perform("reopen_asset", "assets", asset, "")
+	without(t, a.belonging("jrn_ast_fk", asset), "/3", "/1")
+
 	// An entry of one's own says it on the line, and turning it back does too.
 	entry := made(t, a.do("POST", "/api/postings", `{"jrn_name":"To the workshop","jrn_date":"2026-12-22","posting_lines":[{"jln_lac_fk":6000,"jln_debit":50,"jln_cct_fk":5},{"jln_lac_fk":6000,"jln_credit":50,"jln_cct_fk":1}]}`, 200), "jrn_id")
 	perform("reverse_entry", "postings", entry, "")
@@ -127,7 +187,7 @@ func TestCostCenters(t *testing.T) {
 	// What is below a center counts for it, and everything together is what
 	// the books say.
 	got := a.get("/api/analyses/results?by=center&period=2026-12&compare=none&format=csv")
-	has(t, got, "Services,58863.92,61163.92,2240.00,58923.92,60.00,", "Services / Field service,2903.92,", "Office,-43.98,0.00,0.00,0.00,43.98,", "Workshop,-1246.60,0.00,-95.00,95.00,1341.60,")
+	has(t, got, "Services,59003.92,61163.92,2240.00,58923.92,-80.00,", "Services / Field service,3003.92,", "Office,-43.98,0.00,0.00,0.00,43.98,", "Workshop,-1246.60,0.00,-95.00,95.00,1341.60,")
 	booked, shown := 0.0, 0.0
 	for _, j := range a.all("postings") {
 		if !strings.HasPrefix(fmt.Sprint(j["jrn_date"]), "2026-12") {
@@ -153,6 +213,10 @@ func TestCostCenters(t *testing.T) {
 	a.do("GET", "/api/analyses/results", "", 403)
 	a.do("GET", "/results", "", 404)
 	a.do("POST", "/api/centers", `{"cct_name":"Mine"}`, 403)
+	// Who cannot read cost centers does not see them, and keeps them.
+	a.token = "make"
+	without(t, a.do("PATCH", "/api/workstations/1", fmt.Sprintf(`{"wks_version":%v,"wks_note":"By the door"}`, a.record("/api/workstations/1")["wks_version"]), 200)+a.get("/create?resource=workstations"), "wks_cct_fk")
 	a.token = "admin"
+	equal(t, "center of the workstation", a.record("/api/workstations/1")["wks_cct_fk"], 5)
 	a.do("PATCH", "/api/centers/2", `{"cct_version":1,"cct_cct_above_fk":3}`, 422)
 }

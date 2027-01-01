@@ -29134,12 +29134,14 @@
       "Inputs": [
         "dfr_amount",
         "dfr_lac_fk",
+        "dfr_cct_fk",
         "dfr_start",
         "dfr_months"
       ],
       "Suggest": {
         "dfr_amount": "$bil_unspread",
-        "dfr_lac_fk": 6000
+        "dfr_lac_fk": 6000,
+        "dfr_cct_fk": "$bil_cct_fk"
       },
       "Creates": {
         "Create": "deferrals",
@@ -29155,7 +29157,10 @@
         "dfr_lac_fk": {
           "Scope": "costs"
         }
-      }
+      },
+      "Optional": [
+        "dfr_cct_fk"
+      ]
     },
     "spread_invoice": {
       "Label": "Spread over months",
@@ -29165,12 +29170,14 @@
       "Inputs": [
         "dfr_amount",
         "dfr_lac_fk",
+        "dfr_cct_fk",
         "dfr_start",
         "dfr_months"
       ],
       "Suggest": {
         "dfr_amount": "$inv_unspread",
-        "dfr_lac_fk": 4100
+        "dfr_lac_fk": 4100,
+        "dfr_cct_fk": "$inv_cct_fk"
       },
       "Creates": {
         "Create": "deferrals",
@@ -29186,7 +29193,10 @@
         "dfr_lac_fk": {
           "Scope": "income"
         }
-      }
+      },
+      "Optional": [
+        "dfr_cct_fk"
+      ]
     },
     "book_deferral": {
       "Label": "Book",
@@ -35576,7 +35586,8 @@
           "ast_tax_gap",
           "ast_tax_next",
           "ast_tax_part",
-          "ast_tax_end"
+          "ast_tax_end",
+          "ast_cct_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -35590,13 +35601,23 @@
           "asc_tax_rate"
         ],
         "asset_jobs": [
-          "job_bil_fk"
+          "job_bil_fk",
+          "job_cct_fk"
         ],
         "packings": [
           "pun_price"
         ],
         "families": [
           "fam_price"
+        ],
+        "workstations": [
+          "wks_cct_fk"
+        ],
+        "works": [
+          "wor_cct_fk"
+        ],
+        "work_times": [
+          "wtm_cct_fk"
         ]
       },
       "Actions": [
@@ -35799,7 +35820,8 @@
         ],
         "workstations": [
           "wks_rate",
-          "wks_overhead"
+          "wks_overhead",
+          "wks_cct_fk"
         ],
         "works": [
           "wor_sol_fk",
@@ -35822,7 +35844,8 @@
           "wor_overhead_unit",
           "wor_planned_overhead",
           "wor_overhead_unit_booked",
-          "wor_overhead"
+          "wor_overhead",
+          "wor_cct_fk"
         ],
         "work_materials": [
           "wom_price",
@@ -35908,7 +35931,8 @@
           "ast_tax_gap",
           "ast_tax_next",
           "ast_tax_part",
-          "ast_tax_end"
+          "ast_tax_end",
+          "ast_cct_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -35927,7 +35951,8 @@
           "job_parts",
           "job_total",
           "job_added",
-          "job_sup_fk"
+          "job_sup_fk",
+          "job_cct_fk"
         ],
         "asset_plans": [
           "apl_sup_fk"
@@ -36197,7 +36222,8 @@
           "wor_overhead_unit",
           "wor_planned_overhead",
           "wor_overhead_unit_booked",
-          "wor_overhead"
+          "wor_overhead",
+          "wor_cct_fk"
         ],
         "work_materials": [
           "wom_price",
@@ -36220,7 +36246,8 @@
         ],
         "workstations": [
           "wks_rate",
-          "wks_overhead"
+          "wks_overhead",
+          "wks_cct_fk"
         ],
         "bom_leftovers": [
           "bmb_price"
@@ -36842,7 +36869,8 @@
           "prd_asc_fk"
         ],
         "sales": [
-          "tsl_cost"
+          "tsl_cost",
+          "tsl_cct_fk"
         ],
         "sale_lines": [
           "tsn_average",
@@ -36858,7 +36886,8 @@
           "trt_cost",
           "trt_lac_fk",
           "trt_lac_cash_fk",
-          "trt_card"
+          "trt_card",
+          "trt_cct_fk"
         ],
         "sale_return_lines": [
           "trl_average",
@@ -36872,7 +36901,8 @@
           "til_lac_fk",
           "til_lac_safe_fk",
           "til_lac_diff_fk",
-          "til_lac_spend_fk"
+          "til_lac_spend_fk",
+          "til_cct_fk"
         ],
         "cash_moves": [
           "csh_lac_fk",
@@ -37021,11 +37051,21 @@
           "til_lac_fk",
           "til_lac_safe_fk",
           "til_lac_diff_fk",
-          "til_lac_spend_fk"
+          "til_lac_spend_fk",
+          "til_cct_fk"
         ],
         "cash_moves": [
           "csh_lac_fk",
           "csh_lac_cash_fk"
+        ],
+        "shifts": [
+          "shf_cct_fk"
+        ],
+        "sales": [
+          "tsl_cct_fk"
+        ],
+        "sale_returns": [
+          "trt_cct_fk"
         ]
       },
       "Actions": [
@@ -41854,6 +41894,11 @@
               }
             ]
           }
+        },
+        {
+          "Set": {
+            "asp_cct_fk": "$asp_ast_fk.ast_cct_fk"
+          }
         }
       ]
     },
@@ -46404,6 +46449,13 @@
           "When": "in_use"
         },
         {
+          "Of": "$new.asset_parts",
+          "If": "$new.asset_parts.asp_amount",
+          "Set": {
+            "asp_cct_fk": "$ast_cct_fk"
+          }
+        },
+        {
           "Create": {
             "Create": "asset_entries",
             "If": "$new.asset_parts.asp_amount",
@@ -46806,8 +46858,12 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$ast_lac_expense_fk",
-                  "jln_credit": "$ast_depreciated"
-                }
+                  "jln_credit": "$asp_amount"
+                },
+                "Each": "asset_parts",
+                "Link": "asp_ast_fk",
+                "Scope": "booked",
+                "Merge": true
               }
             ]
           }
@@ -71789,15 +71845,15 @@
             "discount_lines": "dsl_bll_fk.bll_cct_fk, dsl_bll_fk.bll_bil_fk.bil_cct_fk",
             "discounts": "dsc_inv_fk.inv_cct_fk, dsc_bil_fk.bil_cct_fk",
             "return_lines": "rtl_bll_fk.bll_cct_fk, rtl_bll_fk.bll_bil_fk.bil_cct_fk",
-            "returns": "ret_bil_fk.bil_cct_fk, ret_pur_fk.pur_cct_fk, ret_ast_fk.ast_cct_fk",
+            "returns": "ret_ast_fk.ast_cct_fk, ret_bil_fk.bil_cct_fk, ret_pur_fk.pur_cct_fk",
             "credit_uses": "cru_inv_paid_fk.inv_cct_fk",
             "return_uses": "rtu_bil_paid_fk.bil_cct_fk",
             "works": "wor_cct_fk",
             "work_times": "wtm_cct_fk, wtm_wor_fk.wor_cct_fk",
             "outputs": "out_wor_fk.wor_cct_fk",
             "assets": "ast_cct_fk",
-            "asset_parts": "asp_ast_fk.ast_cct_fk",
-            "asset_jobs": "job_ast_fk.ast_cct_fk",
+            "asset_parts": "asp_cct_fk, asp_ast_fk.ast_cct_fk",
+            "asset_jobs": "job_cct_fk",
             "deferrals": "dfr_cct_fk",
             "deferral_parts": "dfp_dfr_fk.dfr_cct_fk",
             "expense_lines": "exl_cct_fk",

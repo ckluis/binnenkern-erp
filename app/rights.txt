@@ -963,6 +963,7 @@ role cashier reads packings
 role cashier reads tenders
 role cashier never sees tnd_lac_fk
 role cashier reads tills
+role cashier never sees til_cct_fk
 role cashier never sees til_lac_fk
 role cashier never sees til_lac_safe_fk
 role cashier never sees til_lac_diff_fk
@@ -972,6 +973,7 @@ role cashier reads cash_moves near by csh_usr_fk to self
 role cashier never sees csh_lac_fk
 role cashier never sees csh_lac_cash_fk
 role cashier reads sales
+role cashier never sees tsl_cct_fk
 role cashier never sees tsl_cost
 role cashier creates sales
 role cashier changes sales
@@ -988,6 +990,7 @@ role cashier reads sale_payments with sales
 role cashier never sees tsp_card
 role cashier never sees tsp_lac_fk
 role cashier reads sale_returns
+role cashier never sees trt_cct_fk
 role cashier never sees trt_lac_cash_fk
 role cashier never sees trt_card
 role cashier never sees trt_lac_fk
@@ -3417,6 +3420,7 @@ role operator reads calendar_closings with calendars
 role operator reads workstations
 role operator never sees wks_rate
 role operator never sees wks_overhead
+role operator never sees wks_cct_fk
 role operator reads boms
 role operator never sees bom_overhead_share
 role operator never sees bom_overhead_unit
@@ -3430,6 +3434,7 @@ role operator never sees wor_overhead_share
 role operator never sees wor_overhead_unit
 role operator never sees wor_sol_fk
 role operator never sees wor_sor_fk
+role operator never sees wor_cct_fk
 role operator never sees wor_planned_material
 role operator never sees wor_planned_work
 role operator never sees wor_planned_fee
@@ -3545,6 +3550,7 @@ role operator never sees asc_value
 role operator reads locations
 role operator reads assets
 role operator never sees ast_emp_fk
+role operator never sees ast_cct_fk
 role operator never sees ast_sup_fk
 role operator never sees ast_rcp_fk
 role operator never sees ast_bil_fk
@@ -3594,6 +3600,7 @@ role operator never sees ast_upkeep
 role operator reads asset_plans
 role operator never sees apl_sup_fk
 role operator reads asset_jobs
+role operator never sees job_cct_fk
 role operator never sees job_sup_fk
 role operator never sees job_bil_fk
 role operator never sees job_cost
@@ -4540,6 +4547,7 @@ role production changes calendars
 role production reads calendar_days with calendars
 role production reads calendar_closings with calendars
 role production reads workstations
+role production never sees wks_cct_fk
 role production creates workstations
 role production changes workstations
 role production reads boms
@@ -4549,6 +4557,7 @@ role production reads bom_lines with boms
 role production reads bom_operations with boms
 role production reads bom_leftovers with boms
 role production reads works
+role production never sees wor_cct_fk
 role production creates works
 role production changes works
 role production writes notes on works
@@ -4560,6 +4569,7 @@ role production reads material_issues
 role production reads material_issue_lines with material_issues
 role production reads work_moves
 role production reads work_times
+role production never sees wtm_cct_fk
 role production reads outputs
 role production reads output_lines with outputs
 role production reads output_backs
@@ -4598,6 +4608,7 @@ role production creates locations
 role production changes locations
 role production reads assets
 role production never sees ast_emp_fk
+role production never sees ast_cct_fk
 role production never sees ast_price
 role production never sees ast_rate
 role production never sees ast_rest
@@ -4649,6 +4660,7 @@ role production reads asset_plans
 role production creates asset_plans
 role production changes asset_plans
 role production reads asset_jobs
+role production never sees job_cct_fk
 role production never sees job_bil_fk
 role production creates asset_jobs
 role production changes asset_jobs
@@ -5627,6 +5639,7 @@ role quality reads issues
 role quality reads workstations
 role quality never sees wks_rate
 role quality never sees wks_overhead
+role quality never sees wks_cct_fk
 role quality reads boms
 role quality never sees bom_overhead_share
 role quality never sees bom_overhead_unit
@@ -5640,6 +5653,7 @@ role quality never sees wor_overhead_share
 role quality never sees wor_overhead_unit
 role quality never sees wor_sol_fk
 role quality never sees wor_sor_fk
+role quality never sees wor_cct_fk
 role quality never sees wor_planned_material
 role quality never sees wor_planned_work
 role quality never sees wor_planned_fee
@@ -7181,6 +7195,7 @@ role store_manager reads prices
 role store_manager reads tenders
 role store_manager never sees tnd_lac_fk
 role store_manager reads tills
+role store_manager never sees til_cct_fk
 role store_manager never sees til_lac_fk
 role store_manager never sees til_lac_safe_fk
 role store_manager never sees til_lac_diff_fk
@@ -7188,10 +7203,12 @@ role store_manager never sees til_lac_spend_fk
 role store_manager creates tills
 role store_manager changes tills
 role store_manager reads shifts
+role store_manager never sees shf_cct_fk
 role store_manager reads cash_moves
 role store_manager never sees csh_lac_fk
 role store_manager never sees csh_lac_cash_fk
 role store_manager reads sales
+role store_manager never sees tsl_cct_fk
 role store_manager creates sales
 role store_manager changes sales
 role store_manager emails about sales
@@ -7200,6 +7217,7 @@ role store_manager reads till_devices
 role store_manager reads sale_lines with sales
 role store_manager reads sale_payments with sales
 role store_manager reads sale_returns
+role store_manager never sees trt_cct_fk
 role store_manager creates sale_returns
 role store_manager reads sale_return_lines with sale_returns
 role store_manager reads loyalty_programs
@@ -9423,9 +9441,11 @@ action split_order needs sor_movable not 0
 action split_order chooses spl_whs_fk from {"Scope":"own_places","First":true}
 action spread_bill needs bil_status eq Open Paid
 action spread_bill needs bil_unspread not 0
+action spread_bill can go without dfr_cct_fk
 action spread_bill chooses dfr_lac_fk from {"Scope":"costs"}
 action spread_invoice needs inv_status eq Open Paid
 action spread_invoice needs inv_unspread not 0
+action spread_invoice can go without dfr_cct_fk
 action spread_invoice chooses dfr_lac_fk from {"Scope":"income"}
 action start_appraisal needs emp_here not 0
 action start_appraisal needs emp_usr_fk present

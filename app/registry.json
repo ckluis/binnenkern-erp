@@ -33132,6 +33132,14 @@
         "minimum": 0
       },
       {
+        "name": "asp_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Where this was booked.",
+        "derived": true,
+        "optional": true
+      },
+      {
         "name": "asp_left",
         "label": "Value after it",
         "type": "number",
@@ -34478,6 +34486,15 @@
         "description": "What it is about."
       },
       {
+        "name": "job_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the asset when the job was added. Its parts are booked there.",
+        "derived": true,
+        "optional": true,
+        "from": "job_ast_fk.ast_cct_fk"
+      },
+      {
         "name": "job_asset",
         "key": "asset",
         "label": "State of the asset",
@@ -34851,8 +34868,8 @@
         "name": "dfr_prj_fk",
         "label": "Project",
         "type": "integer",
-        "description": "The project that this cost belongs to.",
-        "from": "dfr_bil_fk.bil_prj_fk",
+        "description": "The project that this belongs to.",
+        "from": "dfr_bil_fk.bil_prj_fk, dfr_inv_fk.inv_prj_fk",
         "derived": true,
         "optional": true
       },
@@ -34860,10 +34877,11 @@
         "name": "dfr_cct_fk",
         "label": "Cost center",
         "type": "integer",
-        "description": "What this belongs to in the books.",
-        "derived": true,
+        "description": "Take the one of the line that you spread.",
         "from": "dfr_bil_fk.bil_cct_fk, dfr_inv_fk.inv_cct_fk",
-        "optional": true
+        "optional": true,
+        "fits": "active",
+        "loose": true
       },
       {
         "name": "dfr_most",
@@ -35197,7 +35215,7 @@
         "name": "dep_cct_pay_fk",
         "label": "Cost center for wages",
         "type": "integer",
-        "description": "Wages of this department go here in the books, from its next payslips on. Without it they stay together for the whole company. When one person works here, finance sees in the books what that person costs.",
+        "description": "Wages of this department go here in the books, from its next payslips on. Without it they stay together for the whole company. When one person works here, whoever sees the books or a budget for wages sees what that person costs.",
         "fits": "active",
         "optional": true,
         "loose": true
@@ -43817,9 +43835,9 @@
         "name": "trt_cct_fk",
         "label": "Cost center",
         "type": "integer",
-        "description": "The cost center of the till.",
+        "description": "The cost center of the sale, or else of the till.",
         "derived": true,
-        "from": "trt_til_fk.til_cct_fk",
+        "from": "trt_tsl_fk.tsl_cct_fk, trt_til_fk.til_cct_fk",
         "optional": true
       },
       {

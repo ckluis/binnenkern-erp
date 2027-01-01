@@ -30,6 +30,7 @@ func workspace(t *testing.T) *suite {
 		{Login: "controller", User: 4, Role: "finance", Secret: "finance"},
 		{Login: "purchasing", User: 3, Role: "buyer", Secret: "buyer"},
 		{Login: "operations", User: 2, Role: "fulfillment", Secret: "ops"},
+		{Login: "foreman", User: 4, Role: "production", Secret: "make"},
 	}
 	return open(t, o)
 }
