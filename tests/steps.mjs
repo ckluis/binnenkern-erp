@@ -395,6 +395,20 @@ export const steps=(site,headers,colleague)=>{
    const at=await page.locator('[data-alike=accounts]').getByRole('link',{name:'Make one of both'}).getAttribute('href')
    await page.goto(site+at);await page.getByRole('heading',{name:/^Make one .* of two$/}).waitFor()
   },
+  async 'arrange a printed document and see it before saving'(page){
+   await page.goto(site+'/app/own_prints');await page.getByRole('navigation',{name:'Documents'}).getByRole('link',{name:'Invoices'}).click();await page.waitForURL(/of=invoices/)
+   const paper=page.locator('[data-design-preview]'),form=page.locator('form[data-design]')
+   await paper.getByText('Payment terms').waitFor()
+   await form.getByLabel('Title').fill('Tax invoice');await form.getByLabel('Show Payment terms').uncheck()
+   await form.getByRole('button',{name:'Move Unit price up'}).click()
+   await form.getByRole('button',{name:'Add a text'}).click();await form.getByLabel('Your own text').fill('This is ');await form.getByLabel('Fill in a field').selectOption('Number')
+   await paper.getByRole('heading',{name:'Tax invoice'}).waitFor();await paper.getByText('Payment terms').waitFor({state:'detached'});await paper.getByText(/This is INV-\d+/).waitFor()
+   const heads=await paper.locator('table').first().locator('th').allTextContents();if(heads.indexOf('Unit price')>heads.indexOf('Quantity'))throw new Error('the columns are '+heads)
+   await form.getByRole('button',{name:'Save',exact:true}).click();await page.getByRole('button',{name:'As usual again'}).waitFor()
+   await page.goto(site+'/print/invoices/1');await page.getByRole('heading',{name:'Tax invoice'}).waitFor()
+   await page.goto(site+'/app/own_prints?of=invoices');await page.getByRole('button',{name:'As usual again'}).click();await page.getByRole('button',{name:'As usual again'}).waitFor({state:'detached'})
+   await page.goto(site+'/print/invoices/1');await page.getByRole('heading',{name:'Invoice',exact:true}).waitFor()
+  },
   async 'find who changed a field, in all lists'(page){
    await page.goto(site+'/app/changes');await page.getByRole('heading',{name:'Changes',exact:true}).waitFor()
    await page.evaluate(async()=>{const x=await(await fetch('/api/accounts/2')).json();const r=await fetch('/api/accounts/2',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({acc_version:x.acc_version,acc_city:'Stepford'})});if(!r.ok)throw Error(await r.text())})

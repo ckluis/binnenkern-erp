@@ -130,7 +130,7 @@ const record=(route,path)=>({name:'record '+route,async run(page){
 // What ends a record comes after what still needs it.
 const last=/\/(cancel|close|end|drop|remove|withdraw|retire|scrap|lose|decline|undo|complete|turn_down|skip|expire|reject|let_end|delete)/
 // These need something from outside, or end the work of the other forms.
-const never=/^\/api\/(assistant|attachments|layouts|language|companies)|^\/login|\/actions\/article_uses|^\/actions\/accounts edit-accounts$/
+const never=/^\/api\/(assistant|attachments|layouts|print-designs|print-logo|language|companies)|^\/login|\/actions\/article_uses|^\/actions\/accounts edit-accounts$/
 // Another page changed the same record in between, which is no fault of a form.
 const changed='somebody else changed the record'
 const button=(kind,places)=>({name:'form '+kind,async run(page){

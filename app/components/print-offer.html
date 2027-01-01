@@ -1,5 +1,5 @@
 {{$x := .}}{{$us := single "company"}}{{$who := record "applicants" .jof_cnd_fk}}{{template "print-head" (dict "name" "Job offer" "number" .number "mark" (iff (eq .jof_status "Draft") "Draft" (iff (eq .jof_status "Withdrawn") "Withdrawn" "")))}}
-<section data-columns="3 2" class="parties"><div><h2>For</h2><strong>{{recordTitle "applicants" .jof_cnd_fk}}</strong>{{with $who}}{{with .cnd_email}}<p class="address">{{.}}</p>{{end}}{{end}}</div><dl><dt>Date</dt><dd>{{fullDate (coalesce .jof_sent (today 0))}}</dd><dt>Answer by</dt><dd>{{fullDate .jof_until}}</dd></dl></section>
+<section data-columns="3 2" data-piece="parties" data-title="Address and details" data-kept class="parties"><div><h2>For</h2><strong>{{recordTitle "applicants" .jof_cnd_fk}}</strong>{{with $who}}{{with .cnd_email}}<p class="address">{{.}}</p>{{end}}{{end}}</div><dl><dt data-piece="date">Date</dt><dd>{{fullDate (coalesce .jof_sent (today 0))}}</dd><dt data-piece="answer_by">Answer by</dt><dd>{{fullDate .jof_until}}</dd></dl></section>
 <p class="address">Hello {{recordTitle "applicants" .jof_cnd_fk}},
 
 We are happy to offer you a job{{with $us}} at {{.cpy_name}}{{end}} as {{jof_job}}, with these terms:</p>
