@@ -129,6 +129,15 @@ func TestProjects(t *testing.T) {
 	a.token = "admin"
 	has(t, a.get("/inbox?source=projects_over"), "Rollout")
 
+	// Somebody who leads a project keeps its first plan. Who cannot change it
+	// does not.
+	a.token = "lead"
+	has(t, a.get("/projects/"+deal+"?tab=plan&path=critical"), "Keep these dates", `class="plan chain"`, `data-tie="Blocks"`)
+	a.do("POST", "/api/timelines/tasks", `{"of":`+deal+`,"do":"keep"}`, 200)
+	has(t, a.get("/projects/"+deal+"?tab=plan"), "As in the first plan", `class="firstplan"`, "Remove the first plan")
+	a.do("POST", "/api/timelines/tasks", `{"of":`+deal+`,"do":"forget"}`, 200)
+	has(t, a.get("/projects/"+deal), "Kept the dates as the first plan", "Removed the first plan")
+
 	// Only finished work with an amount joins the hours and the purchase.
 	a.token = "lead"
 	has(t, a.get("/projects/"+deal), "Draft invoice", "over budget")

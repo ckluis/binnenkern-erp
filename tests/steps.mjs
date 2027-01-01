@@ -409,6 +409,19 @@ export const steps=(site,headers,colleague)=>{
    await page.goto(site+'/app/own_prints?of=invoices');await page.getByRole('button',{name:'As usual again'}).click();await page.getByRole('button',{name:'As usual again'}).waitFor({state:'detached'})
    await page.goto(site+'/print/invoices/1');await page.getByRole('heading',{name:'Invoice',exact:true}).waitFor()
   },
+  async 'draw on a timeline what waits for what, and keep the first plan'(page){
+   await page.goto(site+'/app/projects/1?tab=plan');await page.locator('[data-plan-scroll][data-ready]').waitFor();const bar=name=>page.locator(`[data-span][data-title="${name}"]`)
+   const lines=await page.locator('.follow').count(),from=bar('Prepare the floor'),to=bar('Load test').locator('[data-bar]')
+   await from.hover();const a=await from.locator('[data-from-bar]').boundingBox(),z=await to.boundingBox()
+   await page.mouse.move(a.x+a.width/2,a.y+a.height/2);await page.mouse.down();await page.mouse.move(z.x-20,z.y,{steps:4});await page.mouse.move(z.x+8,z.y+8,{steps:4})
+   await page.getByText('Load test waits for Prepare the floor').waitFor()
+   const answer=page.waitForResponse(r=>r.url().endsWith('/api/relations/tasks')&&r.request().method()==='POST');await page.mouse.up();if(!(await answer).ok())throw new Error(await (await answer).text())
+   await page.waitForFunction(n=>document.querySelectorAll('.follow').length===n,lines+1)
+   await page.getByRole('link',{name:'Critical path'}).click();await page.locator('.plan.chain .critical [data-bar]').first().waitFor()
+   await page.getByText('later than the first plan').first().waitFor()
+   await page.getByRole('button',{name:'First plan'}).click();await page.getByRole('button',{name:'Keep the dates of today'}).click();await page.getByText('As in the first plan').waitFor()
+   await page.goto(site+'/app/tasks/224');await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).click();await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).waitFor({state:'detached'})
+  },
   async 'find who changed a field, in all lists'(page){
    await page.goto(site+'/app/changes');await page.getByRole('heading',{name:'Changes',exact:true}).waitFor()
    await page.evaluate(async()=>{const x=await(await fetch('/api/accounts/2')).json();const r=await fetch('/api/accounts/2',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({acc_version:x.acc_version,acc_city:'Stepford'})});if(!r.ok)throw Error(await r.text())})
