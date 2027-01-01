@@ -76,11 +76,11 @@ func TestSaveRules(t *testing.T) {
 
 	// Switched off, it asks nothing. Deleted, it is gone.
 	a.token = "admin"
-	rule("Services get no large discount", `{"of":"orders","if":[{"field":"order_lines.sol_discount","op":"gt","values":["20"]},{"field":"order_lines.sol_quantity","op":"lt","values":["5"]}]}`, 200)
+	rule("Small amounts get no large discount", `{"of":"orders","if":[{"field":"order_lines.sol_discount","op":"gt","values":["20"]},{"field":"order_lines.sol_quantity","op":"lt","values":["5"]}]}`, 200)
 	lines := func(first, second string) string {
 		return `{"sor_name":"Trial","sor_acc_fk":1,"order_lines":[{"sol_prd_fk":1,"sol_price":20,` + first + `},{"sol_prd_fk":1,"sol_price":20,` + second + `}]}`
 	}
-	has(t, a.do("POST", "/api/orders", lines(`"sol_quantity":1,"sol_discount":25`, `"sol_quantity":9,"sol_discount":0`), 422), "Services get no large discount")
+	has(t, a.do("POST", "/api/orders", lines(`"sol_quantity":1,"sol_discount":25`, `"sol_quantity":9,"sol_discount":0`), 422), "Small amounts get no large discount")
 	a.add("orders", lines(`"sol_quantity":1,"sol_discount":5`, `"sol_quantity":9,"sol_discount":25`))
 	has(t, a.get("/app/save_rules?id=3"), "No record breaks this rule now.", "The conditions about a line all have to be true for one and the same line.")
 	a.do("POST", "/api/save-rules", `{"op":"off","id":2}`, 200)

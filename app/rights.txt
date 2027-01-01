@@ -3727,7 +3727,6 @@ role operator runs approve_swap only as its sws_usr_lead_fk
 role operator runs cancel_appraisal
 role operator runs cancel_appraisal only as its apr_usr_fk
 role operator runs cancel_claim
-role operator runs cancel_inspection
 role operator runs cancel_interview
 role operator runs cancel_interview only as its itv_usr_fk
 role operator runs cancel_session
@@ -8725,6 +8724,7 @@ action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
 action cancel_inspection needs ins_status eq Open
 action cancel_inspection needs ins_moment eq Stock
+action cancel_inspection needs ins_failed eq 0
 action cancel_interview needs itv_status eq Planned
 action cancel_invoice needs inv_status to be "Draft"
 action cancel_job needs job_status eq Open In progress

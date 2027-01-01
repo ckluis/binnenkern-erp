@@ -7593,6 +7593,13 @@
           "Values": [
             "Stock"
           ]
+        },
+        {
+          "Field": "ins_failed",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
         }
       ]
     },
@@ -28239,7 +28246,7 @@
     "cancel_inspection": {
       "Label": "Cancel inspection",
       "Description": "The inspection was started by mistake. The units come off hold, and nothing is decided about them.",
-      "Refusal": "Only an inspection of stock that nobody has decided on yet can be cancelled.",
+      "Refusal": "Only an inspection of stock that nobody has decided on yet, and without a failed check, can be cancelled.",
       "Resource": "inspections",
       "Scope": "withdrawable",
       "Set": {
@@ -35933,7 +35940,6 @@
         "finish_work",
         "undo_output",
         "accept_inspection",
-        "cancel_inspection",
         "reject_inspection",
         "report_job",
         "take_job"
