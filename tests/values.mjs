@@ -13,6 +13,8 @@ export const values={
  expense_claims:()=>({'expense_lines[0][exl_exk_fk]':undefined,'expense_lines[0][exl_name]':'Lunch','expense_lines[0][exl_amount]':12}),
  pay_components:()=>({pac_code:word()}),
  salaries:()=>({sal_hours:40,sal_from:day(500)}),
+ // The form proposes last year, and a step before it can have made that one.
+ pay_years:()=>({pye_from:'2015-01-01',pye_until:'2015-12-31'}),
  equipment:()=>({eqp_name:'Test rack'}),
  service_levels:()=>({'service_targets[0][svt_answer]':4}),
  check_plans:()=>({'check_plan_lines[0][cpi_name]':'No scratches'}),
