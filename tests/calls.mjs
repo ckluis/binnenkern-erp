@@ -90,6 +90,29 @@ try{
  step='leave';await sam.click('footer [data-call-do=leave]');await sam.waitForSelector('[data-call][data-state=left]')
  await call.waitForSelector('.calltiles figure:has-text("Sam")',{state:'detached'})
 
+ // Everybody is heard with sixteen, and with more those who spoke last. The
+ // others come without a microphone, and the sound of Maya goes on.
+ step='grow past sixteen';await sam.click('[data-call-do=again]');await on(sam,'.callself [data-call-do=mic]');await sam.click('.callself [data-call-do=mic]');await sam.waitForSelector('.callself [data-call-do=mic][aria-pressed=false]')
+ const crowd=[sam]
+ const count=(page,n)=>page.waitForFunction(n=>[...document.querySelectorAll('[data-call-count]')].some(x=>x.textContent===String(n)),n)
+ const line=()=>call.evaluate(async()=>{let n=0;for(const x of (await lines.at(-1).getStats()).values())if(x.type==='inbound-rtp'&&x.kind==='audio')n=Math.max(n,x.packetsReceived);return[lines.length,n]})
+ await sam.click('[data-call-do=join]');await count(call,3)
+ for(let i=4;i<=18;i++){
+  const page=await sam.context().newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push('one of many: '+e.message));crowd.push(page)
+  await page.goto(site+'/call?about=channels/1');await page.waitForSelector('[data-call][data-state=ready]');await page.click('[data-call-do=join]');await page.waitForSelector('[data-call][data-state=in]');await count(call,i)
+  if(i===16){if(await call.locator('.calltiles figure').count()!==16)throw new Error('not everybody has a tile in a call of sixteen');await hears(call,'Maya')}
+ }
+ const [before]=await line();await call.waitForSelector('[data-call-crowd]:visible');await hears(call,'Maya');await sees(call,'Maya');await hears(mayas,'Alex')
+ const tiles=await call.locator('.calltiles figure').count();if(tiles<2||tiles>15)throw new Error('a large call has '+tiles+' tiles')
+ step='speak in a large call';const last=crowd.at(-1),seat=await last.evaluate(()=>call.seat)
+ if(await call.locator(`.calltiles figure[data-seat="${seat}"]`).count())throw new Error('whoever came last has a tile before they speak')
+ await last.click('footer [data-call-do=mic]');await call.waitForSelector(`.calltiles figure[data-seat="${seat}"][data-speaking]`);await mayas.waitForSelector(`.calltiles figure[data-seat="${seat}"][data-speaking]`)
+ await hears(call,'Maya');if((await line())[0]!==before)throw new Error('the connection began anew')
+ step='list everybody';await call.click('footer [popovertarget=call-people]');if(await call.locator('#call-people li:visible').count()!==18)throw new Error('the list lacks somebody')
+ await shot(call,'people');await call.fill('[data-call-find]','may');if(await call.locator('#call-people li:visible').count()!==1)throw new Error('the search finds too much');await call.fill('[data-call-find]','');await call.keyboard.press('Escape');await shot(call,'crowd')
+ step='shrink';for(const page of crowd.slice(1))await page.close();await sam.click('footer [data-call-do=leave]');await count(call,2);await hears(call,'Maya')
+ await call.waitForSelector('[data-call-crowd]',{state:'hidden'})
+
  step='restart';await stop();await call.waitForSelector('[data-call][data-state=back]');await start()
  await call.waitForSelector('[data-call][data-state=in]');await mayas.waitForSelector('[data-call][data-state=in]')
  await sees(call,'Maya');await sees(mayas,'Alex');await hears(call,'Maya')
