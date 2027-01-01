@@ -7187,29 +7187,6 @@
           ]
         }
       ],
-      "rejected_here": [
-        {
-          "Field": "lot_kind",
-          "Op": "eq",
-          "Values": [
-            "Batch"
-          ]
-        },
-        {
-          "Field": "lot_status",
-          "Op": "eq",
-          "Values": [
-            "Rejected"
-          ]
-        },
-        {
-          "Field": "lot_onhand",
-          "Op": "not",
-          "Values": [
-            "0"
-          ]
-        }
-      ],
       "used_up": [
         {
           "Field": "lot_status",
@@ -7282,6 +7259,16 @@
           "Values": [
             "In inspection",
             "Rejected"
+          ]
+        }
+      ],
+      "not_rejected": [
+        {
+          "Field": "lot_status",
+          "Op": "eq",
+          "Values": [
+            "Available",
+            "In inspection"
           ]
         }
       ]
@@ -7597,6 +7584,24 @@
         {
           "Field": "ins_failed",
           "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "waiting": [
+        {
+          "Field": "ins_waiting",
+          "Op": "not",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "refused_whole": [
+        {
+          "Field": "ins_again",
+          "Op": "not",
           "Values": [
             "0"
           ]
@@ -38182,7 +38187,8 @@
             "Numbers": "$rtl_ins_fk.ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
           "When": "held_here",
           "Set": {
@@ -40864,9 +40870,26 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
           "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            },
+            "Unclaimed": true
+          },
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           }
@@ -40885,9 +40908,26 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
           "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            },
+            "Unclaimed": true
+          },
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           }
@@ -40906,7 +40946,8 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
           "When": "checking",
           "Set": {
@@ -40921,9 +40962,25 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
+            },
+            "Unclaimed": true
+          },
+          "When": "held_here",
+          "Set": {
+            "lot_status": "Available"
+          }
+        },
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
             }
           },
-          "When": "available",
+          "When": "not_rejected",
           "Set": {
             "lot_status": "Rejected"
           },
@@ -40964,7 +41021,8 @@
             "Numbers": "$new.inspection_decisions.ind_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
           "When": "rejected",
           "Set": {
@@ -40979,9 +41037,10 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
-          "When": "rejected_here",
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           },
@@ -41047,9 +41106,10 @@
             "Numbers": "$ins_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
-          "When": "rejected_here",
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           },
@@ -43721,16 +43781,17 @@
         },
         {
           "Of": "lots",
-          "If": "$new.output_backs.obk_free",
+          "If": "$out_cleared",
           "Split": {
             "Trace": "numbers",
             "Item": "$out_prd_made_fk",
             "Numbers": "$out_numbers",
             "Values": {
               "lot_id": "$number.id"
-            }
+            },
+            "Unclaimed": true
           },
-          "When": "checking",
+          "When": "held_here",
           "Set": {
             "lot_status": "Available"
           }
@@ -45594,6 +45655,23 @@
           "When": "available",
           "Set": {
             "lot_status": "Rejected"
+          }
+        },
+        {
+          "Of": "lots",
+          "Each": "return_lines",
+          "If": "$rtl_ins_fk.ins_waiting",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$rtl_prd_fk",
+            "Numbers": "$rtl_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "available",
+          "Set": {
+            "lot_status": "In inspection"
           }
         }
       ]
@@ -57707,7 +57785,8 @@
           "receive_sent",
           "finish_work",
           "close_work",
-          "inspect_stock"
+          "inspect_stock",
+          "undo_return"
         ],
         "Rejected": [
           "reject_inspection",
@@ -68158,6 +68237,20 @@
             "ind_ins_fk.ins_faulty",
             "ind_ins_fk.ins_numbers"
           ]
+        }
+      ],
+      "Claims": [
+        {
+          "Resource": "inspections",
+          "Item": "ins_prd_fk",
+          "Numbers": "ins_numbers",
+          "Scope": "waiting"
+        },
+        {
+          "Resource": "inspections",
+          "Item": "ins_prd_fk",
+          "Numbers": "ins_numbers",
+          "Scope": "refused_whole"
         }
       ]
     }
