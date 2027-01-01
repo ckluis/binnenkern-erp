@@ -568,6 +568,21 @@ export const steps=(site,headers,colleague)=>{
    if(await page.locator('[name=sor_name]').inputValue()!=='Typed early'||await amount.first().inputValue()!=='7'||await amount.count()!==1)throw new Error('what was typed early is gone')
    await page.unrouteAll({behavior:'ignoreErrors'})
   },
+  async 'refuse a line with a large discount'(page){
+   await page.goto(site+'/app/save_rules?new=1');await page.getByText('Watch large discounts').click()
+   const part=(at,x)=>page.locator(at+' [data-rule-part="'+x+'"]'),say=word()
+   await part('#rule-test-1','field').waitFor();await page.getByRole('button',{name:'Add condition'}).click()
+   await part('#rule-test-2','field').selectOption('order_lines.');await part('#rule-test-2','far').selectOption('sol_quantity');await part('#rule-test-2','op').selectOption('gt')
+   await page.locator('[data-rule-body]:not([inert])').waitFor();await part('#rule-test-2','values').fill('2')
+   await page.locator('[data-rule-words]').getByText('Quantity is more than 2').waitFor();await page.locator('[name=say]').fill(say)
+   const form=page.url();await page.getByRole('button',{name:'Save and switch on'}).click();await page.waitForURL(to=>to.href!==form,{waitUntil:'load'})
+   const order=(quantity,discount)=>page.request.post(site+'/api/orders',{data:{sor_name:word(),sor_acc_fk:1,order_lines:[{sol_prd_fk:1,sol_quantity:quantity,sol_price:20,sol_discount:discount}]},headers:{...headers,'Content-Type':'application/json'}})
+   const bad=await order(3,30),good=await order(1,30)
+   if(bad.status()!==422||!(await bad.text()).includes(say)||!good.ok())throw new Error('the rule gave '+bad.status()+' and '+good.status())
+   // The rule would be in the way of the next steps.
+   await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:say}).first().click()
+   await page.getByRole('button',{name:'Delete',exact:true}).first().click();await page.locator('#rule-gone .danger').click();await page.waitForURL(/save_rules$/)
+  },
   async 'make a button that waits before it goes on'(page){
    const name=word(),label=word().slice(0,20);await page.goto(site+'/app/automations?new=1')
    const part=(at,x)=>page.locator(at+' [data-rule-part="'+x+'"]'),body=page.locator('[data-rule-body]')
@@ -580,7 +595,8 @@ export const steps=(site,headers,colleague)=>{
    await body.getByRole('button',{name:'Add step'}).click();await part('#rule-step-1','do').selectOption('wait')
    await part('#rule-step-1','field').selectOption('sor_due');await part('#rule-step-1','side').selectOption('before');await part('#rule-step-1','days').fill('2')
    await page.locator('[data-rule-words]').getByText('wait until 2 days before Promised for').waitFor()
-   await part('#rule-step-1','field').selectOption('');await part('#rule-step-1','unit').selectOption('hours');await part('#rule-step-1','days').fill('3')
+   await part('#rule-step-1','field').selectOption('');await part('#rule-step-1','time').fill('09:00')
+   await part('#rule-step-1','unit').selectOption('hours');await part('#rule-step-1','time').waitFor({state:'detached'});await part('#rule-step-1','days').fill('3')
    await body.getByRole('button',{name:'Add step'}).click();await part('#rule-step-2','do').selectOption('write');await part('#rule-step-2','text').fill('A second look')
    await page.locator('[data-rule-words]').getByText('then wait 3 hours, then write').waitFor()
    await page.locator('[name=name]').fill(name)
