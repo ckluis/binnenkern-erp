@@ -384,6 +384,19 @@ export const steps=(site,headers,colleague)=>{
    await page.goto(site+`/app/dashboards?board=${made}&period=lastMonth`)
    await month.locator('header small',{hasText:'This year'}).waitFor()
   },
+  async 'add a set of lists and take it away again'(page){
+   const shelf=page.locator('.addonlist>li',{hasText:'Visitors'})
+   await page.goto(site+'/app/add_ons');await shelf.getByRole('link',{name:'Look'}).click()
+   await page.getByText('What it brings').waitFor();await page.getByRole('button',{name:'Add this'}).click()
+   await shelf.getByText('In use',{exact:true}).waitFor()
+   // What it brought goes to somebody else as a file.
+   const make=page.locator('[data-addon-make]');await make.getByLabel('Name',{exact:true}).fill('Reception')
+   await make.getByRole('checkbox',{name:/^Visitors/}).check()
+   const [file]=await Promise.all([page.waitForEvent('download'),make.getByRole('button',{name:'Download the file'}).click()])
+   if(file.suggestedFilename()!=='reception.json')throw new Error(file.suggestedFilename())
+   await shelf.getByRole('button',{name:'Take away'}).first().click()
+   await page.locator('form:popover-open button.primary').click();await shelf.getByText('Taken away').waitFor()
+  },
   async 'refuse a record by a rule of your own'(page){
    await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:'Make a rule'}).first().click()
    await page.getByRole('link',{name:'Keep leads within reach'}).click()
