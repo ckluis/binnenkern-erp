@@ -1,0 +1,3 @@
+{{$by := alikeBy .route .id}}{{if $by}}<div class="across likethis" data-alike="{{.route}}" data-by="{{$by}}" data-id="{{.id}}" role="status" hidden>{{template "icon-merge"}}<div><strong>Is it one of these?</strong>
+<div data-alike-list></div><template><p><a data-there target="_blank" rel="noopener"><span data-title></span></a> <small><span data-number></span>, alike in <span data-why></span></small> <a data-merge class="linklike" target="_blank" rel="noopener">Make one of both</a></p></template>
+<small class="quiet">{{if .id}}Save first if you want to keep what you changed here.{{else if mayMerge .route}}You can still add this one, and make one of both later.{{else}}You can still add this one.{{end}}</small></div></div>{{end}}

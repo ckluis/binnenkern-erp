@@ -60,6 +60,7 @@
   {{if not $laid}}{{template "own-inputs" (dict "route" $route "id" $.id "row" $)}}{{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}
   {{if eq $route "accounts" "leads"}}{{template "known-words"}}{{end}}
+  {{template "like-this" (dict "route" $route "id" $.id)}}
   <button class="primary">{{if $.id}}Save changes{{else}}Create {{noun $route}}{{end}}</button>
 </form>
 {{else}}Choose a resource.{{end}}

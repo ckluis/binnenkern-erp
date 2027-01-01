@@ -384,6 +384,17 @@ export const steps=(site,headers,colleague)=>{
    await page.goto(site+`/app/dashboards?board=${made}&period=lastMonth`)
    await month.locator('header small',{hasText:'This year'}).waitFor()
   },
+  async 'hear of a customer like the one that is written down'(page){
+   await page.goto(site+'/app/create?resource=suppliers')
+   const name=await page.evaluate(async()=>(await(await fetch('/api/suppliers')).json())[0].sup_name),box=page.locator('[data-alike=suppliers]')
+   await page.locator('form.editor [name=sup_name]').pressSequentially(name.toUpperCase()+' Ltd.')
+   await box.getByRole('link',{name}).waitFor()
+   await page.locator('form.editor [name=sup_name]').fill('Quite another name');await box.waitFor({state:'hidden'})
+   const two=await page.evaluate(async()=>(await(await fetch('/api/accounts/3')).json()).acc_name)
+   await page.goto(site+'/app/accounts/2?tab=edit');await page.locator('form.editor [name=acc_name]').fill(two)
+   const at=await page.locator('[data-alike=accounts]').getByRole('link',{name:'Make one of both'}).getAttribute('href')
+   await page.goto(site+at);await page.getByRole('heading',{name:/^Make one .* of two$/}).waitFor()
+  },
   async 'find who changed a field, in all lists'(page){
    await page.goto(site+'/app/changes');await page.getByRole('heading',{name:'Changes',exact:true}).waitFor()
    await page.evaluate(async()=>{const x=await(await fetch('/api/accounts/2')).json();const r=await fetch('/api/accounts/2',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({acc_version:x.acc_version,acc_city:'Stepford'})});if(!r.ok)throw Error(await r.text())})
