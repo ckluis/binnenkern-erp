@@ -260,7 +260,7 @@ func TestSpendingLimits(t *testing.T) {
 
 	// A copy is a draft with the same lines that does not count yet.
 	a.do("POST", "/api/actions/copy_budget", fmt.Sprintf(`{"id":2,"version":%v,"bdg_name":"Legal advice, 2027","bdg_from":"2027-01-01","bdg_until":"2027-12-31"}`, a.record("/api/budgets/2")["bdg_version"]), 200)
-	again := a.record("/api/budgets/6")
+	again := a.record("/api/budgets/7")
 	equal(t, "copied amount", again["bdg_amount"], 6700)
 	if again["bdg_status"] != "Draft" || again["bdg_stop"] != true {
 		t.Fatal(again)
@@ -268,14 +268,14 @@ func TestSpendingLimits(t *testing.T) {
 	a.token = "admin"
 	big := buy(4, 6100, 9000, "2027-03-01")
 	without(t, a.get(fmt.Sprintf("/purchases/%d", big)), "budgetbox")
-	a.do("POST", "/api/actions/start_budget", fmt.Sprintf(`{"id":6,"version":%v}`, again["bdg_version"]), 200)
+	a.do("POST", "/api/actions/start_budget", fmt.Sprintf(`{"id":7,"version":%v}`, again["bdg_version"]), 200)
 	has(t, a.get(fmt.Sprintf("/purchases/%d", big)), "Nobody can approve this")
 
 	// Finance closes and opens it again.
 	a.token = "finance"
-	a.do("POST", "/api/actions/close_budget", fmt.Sprintf(`{"id":6,"version":%v}`, a.record("/api/budgets/6")["bdg_version"]), 200)
+	a.do("POST", "/api/actions/close_budget", fmt.Sprintf(`{"id":7,"version":%v}`, a.record("/api/budgets/7")["bdg_version"]), 200)
 	without(t, a.get(fmt.Sprintf("/purchases/%d", big)), "budgetbox")
-	a.do("POST", "/api/actions/reopen_budget", fmt.Sprintf(`{"id":6,"version":%v}`, a.record("/api/budgets/6")["bdg_version"]), 200)
+	a.do("POST", "/api/actions/reopen_budget", fmt.Sprintf(`{"id":7,"version":%v}`, a.record("/api/budgets/7")["bdg_version"]), 200)
 	has(t, a.get(fmt.Sprintf("/purchases/%d", big)), "budgetbox")
 
 	// The buyer sees budgets and leaves them as they are.

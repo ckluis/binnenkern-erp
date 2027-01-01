@@ -474,6 +474,7 @@ role buyer reads asset_moves
 role buyer reads asset_plans
 role buyer reads asset_jobs
 role buyer reads asset_job_parts
+role buyer reads centers
 role buyer reads departments
 role buyer reads budgets
 role buyer reads budget_lines with budgets
@@ -1564,6 +1565,7 @@ role finance opens cash
 role finance opens cash_flow
 role finance opens cash_moves
 role finance opens cash_plans
+role finance opens centers
 role finance opens certificates
 role finance opens channels
 role finance opens clock
@@ -1663,6 +1665,7 @@ role finance opens recurring_steps
 role finance opens reminders
 role finance opens reports
 role finance opens reservations
+role finance opens results
 role finance opens return_uses
 role finance opens returns
 role finance opens revaluations
@@ -1927,6 +1930,9 @@ role finance changes asset_jobs
 role finance reads asset_job_parts
 role finance reads deferrals
 role finance reads deferral_parts
+role finance reads centers
+role finance creates centers
+role finance changes centers
 role finance reads departments
 role finance reads budgets
 role finance creates budgets
@@ -2347,6 +2353,7 @@ role finance reads the report till_sales
 role finance reads the report trial_balance
 role finance reads the report working_capital
 role finance reads the figures of cash
+role finance reads the figures of results
 role finance reads the figures of sales
 role finance reads the figures of spending
 role fulfillment starts at home
@@ -2652,6 +2659,7 @@ role fulfillment creates asset_jobs
 role fulfillment reads asset_job_parts
 role fulfillment never sees jpa_average
 role fulfillment never sees jpa_cost
+role fulfillment reads centers
 role fulfillment reads departments
 role fulfillment reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role fulfillment never sees emp_status
@@ -4023,6 +4031,7 @@ role people never sees ast_tax_end
 role people never sees ast_waiting
 role people never sees ast_upkeep
 role people reads asset_moves
+role people reads centers
 role people reads departments
 role people creates departments
 role people changes departments
@@ -4456,6 +4465,7 @@ role production reads orders
 role production never sees sor_opp_fk
 role production never sees sor_quo_fk
 role production never sees sor_prj_fk
+role production never sees sor_cct_fk
 role production never sees sor_currency
 role production never sees sor_rte_fk
 role production never sees sor_worth
@@ -4490,6 +4500,7 @@ role production never sees sol_tax_home
 role production never sees sol_open_home
 role production reads purchases
 role production never sees pur_prj_fk
+role production never sees pur_cct_fk
 role production never sees pur_currency
 role production never sees pur_rte_fk
 role production never sees pur_worth
@@ -5123,6 +5134,7 @@ role project_manager never sees ast_basis
 role project_manager never sees ast_part
 role project_manager never sees ast_waiting
 role project_manager never sees ast_upkeep
+role project_manager reads centers
 role project_manager reads departments
 role project_manager reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role project_manager never sees emp_status
@@ -5488,6 +5500,7 @@ role quality reads orders
 role quality never sees sor_opp_fk
 role quality never sees sor_quo_fk
 role quality never sees sor_prj_fk
+role quality never sees sor_cct_fk
 role quality never sees sor_currency
 role quality never sees sor_rte_fk
 role quality never sees sor_worth
@@ -5527,6 +5540,7 @@ role quality never sees dll_average
 role quality never sees dll_cost
 role quality reads purchases
 role quality never sees pur_prj_fk
+role quality never sees pur_cct_fk
 role quality never sees pur_currency
 role quality never sees pur_rte_fk
 role quality never sees pur_worth
@@ -6592,6 +6606,7 @@ role sales never sees ast_basis
 role sales never sees ast_part
 role sales never sees ast_waiting
 role sales never sees ast_upkeep
+role sales reads centers
 role sales reads departments
 role sales reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role sales never sees emp_status
@@ -8698,6 +8713,7 @@ action book_deferral needs dfp_first eq true
 action book_depreciation needs asp_first eq true
 action book_depreciation needs asp_state eq In use
 action book_line needs bkl_status to be "Open"
+action book_line can go without bkl_cct_fk
 action book_offline_sale needs ofs_status eq Waiting
 action book_offline_sale can go without ofs_date
 action book_online_fee needs omv_status eq To book
@@ -9725,6 +9741,7 @@ state bil_status freezes bil_ter_fk
 state bil_status freezes bil_prj_fk
 state bil_status freezes bil_rebill
 state bil_status freezes bil_dep_fk
+state bil_status freezes bil_cct_fk
 state bil_status reaches Cancelled through "cancel_bill"
 state bil_status reaches Credited through ["return_receipt","return_asset"]
 state bil_status reaches Open through ["post_bill","undo_return","undo_return_use","undo_discount"]
@@ -9971,6 +9988,7 @@ state inv_status freezes inv_address
 state inv_status freezes inv_ter_fk
 state inv_status freezes inv_txc_fk
 state inv_status freezes inv_prj_fk
+state inv_status freezes inv_cct_fk
 state inv_status freezes inv_until
 state inv_status freezes inv_prl_fk
 state inv_status reaches Cancelled through "cancel_invoice"
@@ -10356,6 +10374,7 @@ state pur_status freezes pur_address
 state pur_status freezes pur_ter_fk
 state pur_status freezes pur_prj_fk
 state pur_status freezes pur_dep_fk
+state pur_status freezes pur_cct_fk
 state pur_status reaches Approved through "approve_purchase"
 state pur_status reaches Cancelled through "cancel_purchase"
 state pur_status reaches Closed through "close_purchase"
@@ -10520,6 +10539,7 @@ state sor_status freezes sor_address
 state sor_status freezes sor_ter_fk
 state sor_status freezes sor_txc_fk
 state sor_status freezes sor_prj_fk
+state sor_status freezes sor_cct_fk
 state sor_status freezes sor_prl_fk
 state sor_status freezes sor_con_ordered_fk
 state sor_status freezes sor_wish

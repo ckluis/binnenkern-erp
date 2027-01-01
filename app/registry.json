@@ -5151,6 +5151,16 @@
         }
       },
       {
+        "name": "sor_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to in the books.",
+        "fits": "active",
+        "from": "sor_prj_fk.prj_cct_fk",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "sor_booked",
         "label": "Order date",
         "type": "date",
@@ -6766,6 +6776,16 @@
         }
       },
       {
+        "name": "inv_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to in the books.",
+        "fits": "active",
+        "from": "inv_sor_fk.sor_cct_fk, inv_rin_fk.rin_cct_fk, inv_prj_fk.prj_cct_fk",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "inv_dsp_fk",
         "label": "Asset sold",
         "type": "integer",
@@ -8134,6 +8154,15 @@
         "type": "integer",
         "description": "Who gets the invoices.",
         "key": "account"
+      },
+      {
+        "name": "rin_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Its invoices belong to this.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "rin_every",
@@ -11281,6 +11310,16 @@
         "description": "The department that this is for. It counts towards its budget.",
         "fits": "active",
         "optional": true
+      },
+      {
+        "name": "pur_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to in the books. It counts towards its budget.",
+        "fits": "active",
+        "from": "pur_prj_fk.prj_cct_fk, pur_dep_fk.dep_cct_fk",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "pur_sqo_fk",
@@ -15152,6 +15191,16 @@
         "optional": true
       },
       {
+        "name": "bil_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to in the books. A line can say something else.",
+        "fits": "active",
+        "from": "bil_pur_fk.pur_cct_fk, bil_rbl_fk.rbl_cct_fk, bil_prj_fk.prj_cct_fk, bil_dep_fk.dep_cct_fk",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "bil_rebill",
         "label": "Bill it to the customer",
         "type": "boolean",
@@ -16208,6 +16257,15 @@
         "from": "bll_bil_fk.bil_prj_fk"
       },
       {
+        "name": "bll_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this line belongs to, when that is not the same for the whole bill.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "bll_state",
         "label": "Bill status",
         "type": "string",
@@ -16619,6 +16677,16 @@
         "description": "The department that these costs belong to.",
         "fits": "active",
         "optional": true
+      },
+      {
+        "name": "rbl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Its bills belong to this.",
+        "fits": "active",
+        "from": "rbl_dep_fk.dep_cct_fk",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "rbl_every",
@@ -21665,6 +21733,15 @@
         "optional": true
       },
       {
+        "name": "bkl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to, when it goes straight to an account of income or cost.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "bkl_booked",
         "label": "Booked on",
         "type": "date",
@@ -22374,6 +22451,15 @@
         "type": "integer",
         "description": "The project that this amount belongs to.",
         "optional": true
+      },
+      {
+        "name": "jln_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center that this amount belongs to. Only income and costs have one.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "jln_debit",
@@ -24649,6 +24735,15 @@
         "optional": true
       },
       {
+        "name": "prj_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Income and costs of this project go here, unless a document says otherwise.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "prj_usr_owner_fk",
         "label": "Manager",
         "type": "integer",
@@ -26298,6 +26393,15 @@
         "optional": true
       },
       {
+        "name": "wks_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Hours worked here go to this cost center.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "wks_note",
         "label": "Notes",
         "type": "string",
@@ -26941,6 +27045,15 @@
         "label": "Sales order",
         "type": "integer",
         "description": "Order this is made for.",
+        "optional": true
+      },
+      {
+        "name": "wor_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the sales order.",
+        "derived": true,
+        "from": "wor_sor_fk.sor_cct_fk",
         "optional": true
       },
       {
@@ -28413,6 +28526,15 @@
         "quiet": true,
         "from": "wtm_wks_fk.wks_ctk_fk",
         "derived": true,
+        "optional": true
+      },
+      {
+        "name": "wtm_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the workstation.",
+        "derived": true,
+        "from": "wtm_wks_fk.wks_cct_fk",
         "optional": true
       },
       {
@@ -31951,6 +32073,16 @@
         "derived": true
       },
       {
+        "name": "ast_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Depreciation and repairs go here. You can change it, and it counts from then on.",
+        "fits": "active",
+        "from": "ast_bll_fk.bll_cct_fk, ast_bil_fk.bil_cct_fk",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "ast_bought",
         "label": "Bought on",
         "type": "date",
@@ -34725,6 +34857,15 @@
         "optional": true
       },
       {
+        "name": "dfr_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this belongs to in the books.",
+        "derived": true,
+        "from": "dfr_bil_fk.bil_cct_fk, dfr_inv_fk.inv_cct_fk",
+        "optional": true
+      },
+      {
         "name": "dfr_most",
         "label": "Can be spread",
         "type": "number",
@@ -34955,6 +35096,64 @@
     ]
   },
   {
+    "route": "centers",
+    "table": "cost_center_cct",
+    "fields": [
+      {
+        "name": "cct_id",
+        "label": "Cost center ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cct_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cct_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Workshop or Field service.",
+        "limit": 120,
+        "unique": true
+      },
+      {
+        "name": "cct_code",
+        "label": "Code",
+        "type": "string",
+        "description": "A short code, when you use those.",
+        "limit": 20,
+        "unique": true,
+        "optional": true
+      },
+      {
+        "name": "cct_cct_above_fk",
+        "label": "Part of",
+        "type": "integer",
+        "description": "A larger cost center. Its figures and budgets have this one in them.",
+        "fits": "active",
+        "optional": true
+      },
+      {
+        "name": "cct_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Offer it on documents.",
+        "default": true
+      },
+      {
+        "name": "cct_note",
+        "label": "Notes",
+        "type": "string",
+        "description": "What belongs to it.",
+        "limit": 1000,
+        "optional": true
+      }
+    ]
+  },
+  {
     "route": "departments",
     "table": "department_dep",
     "fields": [
@@ -34984,6 +35183,24 @@
         "type": "boolean",
         "description": "Offer it for employees.",
         "default": true
+      },
+      {
+        "name": "dep_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Costs of this department go here, unless a document says otherwise.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
+        "name": "dep_cct_pay_fk",
+        "label": "Cost center for wages",
+        "type": "integer",
+        "description": "Wages of this department go here in the books, from its next payslips on. Without it they stay together for the whole company. When one person works here, finance sees in the books what that person costs.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "dep_note",
@@ -35052,6 +35269,15 @@
         "type": "integer",
         "description": "Only costs of this project count. Leave it empty for all of them.",
         "optional": true
+      },
+      {
+        "name": "bdg_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Only costs of this cost center count, with everything that is part of it. Leave it empty for all of them.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
       },
       {
         "name": "bdg_from",
@@ -35166,6 +35392,15 @@
         "type": "integer",
         "description": "The project of the budget.",
         "follows": "bdl_bdg_fk.bdg_prj_fk",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "bdl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the budget.",
+        "follows": "bdl_bdg_fk.bdg_cct_fk",
         "derived": true,
         "optional": true
       },
@@ -37836,6 +38071,15 @@
         "optional": true
       },
       {
+        "name": "exc_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the department.",
+        "derived": true,
+        "from": "exc_dep_fk.dep_cct_fk",
+        "optional": true
+      },
+      {
         "name": "exc_date",
         "label": "Date",
         "type": "date",
@@ -38015,6 +38259,15 @@
         "type": "integer",
         "description": "Counts the cost for this project.",
         "key": "project",
+        "optional": true
+      },
+      {
+        "name": "exl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "What this expense belongs to in the books.",
+        "derived": true,
+        "from": "exl_prj_fk.prj_cct_fk, exl_exc_fk.exc_cct_fk",
         "optional": true
       },
       {
@@ -38836,6 +39089,15 @@
         "optional": true,
         "derived": true,
         "from": "psl_emp_fk.emp_dep_fk"
+      },
+      {
+        "name": "psl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Where the books have this pay, when the department says so.",
+        "derived": true,
+        "from": "psl_dep_fk.dep_cct_pay_fk",
+        "optional": true
       },
       {
         "name": "psl_from",
@@ -41296,6 +41558,15 @@
         "default": 1
       },
       {
+        "name": "til_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "Sales at this till go here.",
+        "fits": "active",
+        "optional": true,
+        "loose": true
+      },
+      {
         "name": "til_float",
         "label": "Usual change money",
         "type": "number",
@@ -41432,6 +41703,15 @@
         "label": "Till",
         "type": "integer",
         "description": "Where the person works."
+      },
+      {
+        "name": "shf_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the till.",
+        "derived": true,
+        "from": "shf_til_fk.til_cct_fk",
+        "optional": true
       },
       {
         "name": "shf_usr_fk",
@@ -41972,6 +42252,15 @@
         "derived": true,
         "default": 1,
         "from": "tsl_til_fk.til_whs_fk"
+      },
+      {
+        "name": "tsl_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the till.",
+        "derived": true,
+        "from": "tsl_til_fk.til_cct_fk",
+        "optional": true
       },
       {
         "name": "tsl_date",
@@ -43523,6 +43812,15 @@
         "derived": true,
         "default": 1,
         "from": "trt_til_fk.til_whs_fk"
+      },
+      {
+        "name": "trt_cct_fk",
+        "label": "Cost center",
+        "type": "integer",
+        "description": "The cost center of the till.",
+        "derived": true,
+        "from": "trt_til_fk.til_cct_fk",
+        "optional": true
       },
       {
         "name": "trt_lac_cash_fk",

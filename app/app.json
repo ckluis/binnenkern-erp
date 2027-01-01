@@ -8454,6 +8454,38 @@
             "Liability"
           ]
         }
+      ],
+      "direct_costs": [
+        {
+          "Field": "lac_type",
+          "Op": "eq",
+          "Values": [
+            "Expense"
+          ]
+        },
+        {
+          "Field": "lac_direct",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "other_costs": [
+        {
+          "Field": "lac_type",
+          "Op": "eq",
+          "Values": [
+            "Expense"
+          ]
+        },
+        {
+          "Field": "lac_direct",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        }
       ]
     },
     "employees": {
@@ -14725,6 +14757,17 @@
           "Op": "eq",
           "Values": [
             "Stopped"
+          ]
+        }
+      ]
+    },
+    "centers": {
+      "active": [
+        {
+          "Field": "cct_active",
+          "Op": "eq",
+          "Values": [
+            "true"
           ]
         }
       ]
@@ -24749,6 +24792,7 @@
               "jln_net": "-$jln_net",
               "jln_dep_fk": "$jln_dep_fk",
               "jln_prj_fk": "$jln_prj_fk",
+              "jln_cct_fk": "$jln_cct_fk",
               "jln_currency": "$jln_currency",
               "jln_foreign": "-$jln_foreign",
               "jln_declared": "$jln_declared"
@@ -25640,6 +25684,7 @@
       },
       "Inputs": [
         "bkl_lac_booked_fk",
+        "bkl_cct_fk",
         "bkl_booked"
       ],
       "Suggest": {
@@ -25647,7 +25692,10 @@
       },
       "Set": {
         "bkl_status": "Matched"
-      }
+      },
+      "Optional": [
+        "bkl_cct_fk"
+      ]
     },
     "reverse_booking": {
       "Label": "Undo booking",
@@ -25728,7 +25776,8 @@
           "bil_sup_fk": "$bil_sup_fk",
           "bil_ter_fk": "$bil_ter_fk",
           "bil_date": "$today",
-          "bil_dep_fk": "$bil_dep_fk"
+          "bil_dep_fk": "$bil_dep_fk",
+          "bil_cct_fk": "$bil_cct_fk"
         },
         "Lines": [
           {
@@ -26592,7 +26641,8 @@
           "rbl_status": "Active",
           "rbl_sup_fk": "$bil_sup_fk",
           "rbl_ter_fk": "$bil_ter_fk",
-          "rbl_dep_fk": "$bil_dep_fk"
+          "rbl_dep_fk": "$bil_dep_fk",
+          "rbl_cct_fk": "$bil_cct_fk"
         },
         "Lines": [
           {
@@ -30603,6 +30653,7 @@
         "Values": {
           "bdg_dep_fk": "$bdg_dep_fk",
           "bdg_prj_fk": "$bdg_prj_fk",
+          "bdg_cct_fk": "$bdg_cct_fk",
           "bdg_stop": "$bdg_stop"
         },
         "Lines": [
@@ -33407,7 +33458,8 @@
         "asset_jobs",
         "asset_job_parts",
         "dealings",
-        "customer_goods"
+        "customer_goods",
+        "centers"
       ],
       "Actions": [
         "book_order",
@@ -33816,7 +33868,8 @@
         "payment_returns",
         "online_refunds",
         "saved_cards",
-        "customer_goods"
+        "customer_goods",
+        "centers"
       ],
       "Actions": [
         "collect_invoice",
@@ -34101,7 +34154,9 @@
         "deposit_uses",
         "online_refunds",
         "loyalty_moves",
-        "gift_moves"
+        "gift_moves",
+        "centers",
+        "results"
       ],
       "Create": [
         "postings",
@@ -34142,7 +34197,8 @@
         "plans",
         "subscription_usage",
         "sales_targets",
-        "asset_counts"
+        "asset_counts",
+        "centers"
       ],
       "Edit": [
         "ledger",
@@ -34180,7 +34236,8 @@
         "plans",
         "subscription_usage",
         "sales_targets",
-        "asset_counts"
+        "asset_counts",
+        "centers"
       ],
       "Email": [
         "invoices",
@@ -34198,7 +34255,8 @@
       "Figures": {
         "sales": "",
         "spending": "",
-        "cash": ""
+        "cash": "",
+        "results": ""
       },
       "Hidden": {
         "dealings": [
@@ -34262,7 +34320,8 @@
         "landed_costs",
         "budgets",
         "departments",
-        "dealings"
+        "dealings",
+        "centers"
       ],
       "Actions": [
         "approve_purchase",
@@ -34472,7 +34531,8 @@
         "loyalty_programs",
         "loyalty_cards",
         "loyalty_moves",
-        "customer_goods"
+        "customer_goods",
+        "centers"
       ],
       "Actions": [
         "send_quote",
@@ -34933,7 +34993,8 @@
         "project_updates",
         "articles",
         "article_votes",
-        "article_uses"
+        "article_uses",
+        "centers"
       ],
       "Actions": [
         "activate_project",
@@ -35392,6 +35453,7 @@
           "sor_opp_fk",
           "sor_quo_fk",
           "sor_prj_fk",
+          "sor_cct_fk",
           "sor_ter_fk",
           "sor_txc_fk",
           "sor_reference",
@@ -35448,6 +35510,7 @@
           "pur_tax",
           "pur_amount",
           "pur_prj_fk",
+          "pur_cct_fk",
           "pur_ter_fk",
           "pur_reclaim",
           "pur_address",
@@ -36030,6 +36093,7 @@
           "sor_opp_fk",
           "sor_quo_fk",
           "sor_prj_fk",
+          "sor_cct_fk",
           "sor_ter_fk",
           "sor_txc_fk",
           "sor_reference",
@@ -36086,6 +36150,7 @@
           "pur_tax",
           "pur_amount",
           "pur_prj_fk",
+          "pur_cct_fk",
           "pur_ter_fk",
           "pur_reclaim",
           "pur_address",
@@ -36364,7 +36429,8 @@
         "courses",
         "training_sessions",
         "training_people",
-        "certificates"
+        "certificates",
+        "centers"
       ],
       "Pages": [
         "home",
@@ -37175,6 +37241,7 @@
               "inv_address": "$sor_address",
               "inv_ter_fk": "$sor_ter_fk",
               "inv_prj_fk": "$sor_prj_fk",
+              "inv_cct_fk": "$sor_cct_fk",
               "inv_prl_fk": "$sor_prl_fk"
             },
             "Lines": [
@@ -37435,7 +37502,8 @@
               "bil_ter_fk": "$pur_ter_fk",
               "bil_reclaim": "$pur_reclaim",
               "bil_prj_fk": "$pur_prj_fk",
-              "bil_dep_fk": "$pur_dep_fk"
+              "bil_dep_fk": "$pur_dep_fk",
+              "bil_cct_fk": "$pur_cct_fk"
             },
             "Lines": [
               {
@@ -44376,6 +44444,7 @@
               "bil_reclaim": "$rcp_pur_fk.pur_reclaim",
               "bil_prj_fk": "$rcp_pur_fk.pur_prj_fk",
               "bil_dep_fk": "$rcp_pur_fk.pur_dep_fk",
+              "bil_cct_fk": "$rcp_pur_fk.pur_cct_fk",
               "bil_reference": "$rcp_invoice",
               "bil_date": "$rcp_sent"
             },
@@ -50844,6 +50913,7 @@
         "sor_name",
         "sor_acc_fk",
         "sor_prj_fk",
+        "sor_cct_fk",
         "sor_booked",
         "sor_due",
         "sor_whs_fk",
@@ -50930,6 +51000,7 @@
         "inv_name",
         "inv_acc_fk",
         "inv_prj_fk",
+        "inv_cct_fk",
         "inv_issued",
         "inv_ter_fk",
         "inv_prl_fk",
@@ -50963,6 +51034,7 @@
         "pur_sup_fk",
         "pur_prj_fk",
         "pur_dep_fk",
+        "pur_cct_fk",
         "pur_whs_fk",
         "pur_due",
         "pur_ter_fk",
@@ -51037,6 +51109,7 @@
         "bil_sup_fk",
         "bil_prj_fk",
         "bil_dep_fk",
+        "bil_cct_fk",
         "bil_rebill",
         "bil_reference",
         "bil_date",
@@ -51266,6 +51339,7 @@
         "bll_name",
         "bll_asc_fk",
         "bll_lac_fk",
+        "bll_cct_fk",
         "bll_quantity",
         "bll_price",
         "bll_discount",
@@ -51292,6 +51366,7 @@
         "jln_lac_fk",
         "jln_memo",
         "jln_dep_fk",
+        "jln_cct_fk",
         "jln_foreign",
         "jln_debit",
         "jln_credit"
@@ -52118,6 +52193,7 @@
         "rbl_name",
         "rbl_sup_fk",
         "rbl_dep_fk",
+        "rbl_cct_fk",
         "rbl_every",
         "rbl_next",
         "rbl_until",
@@ -52297,6 +52373,7 @@
         "prj_usr_owner_fk",
         "prj_start",
         "prj_end",
+        "prj_cct_fk",
         "prj_budget_hours",
         "prj_budget",
         "prj_note",
@@ -52503,6 +52580,7 @@
         "wks_overhead",
         "wks_places",
         "wks_cal_fk",
+        "wks_cct_fk",
         "wks_ctk_fk",
         "wks_active",
         "wks_note"
@@ -53003,6 +53081,7 @@
         "ast_sup_fk",
         "ast_loc_fk",
         "ast_usr_fk",
+        "ast_cct_fk",
         "ast_start",
         "ast_method",
         "ast_months",
@@ -53037,6 +53116,7 @@
         "ast_name",
         "ast_loc_fk",
         "ast_usr_fk",
+        "ast_cct_fk",
         "ast_serial",
         "ast_note"
       ]
@@ -53355,6 +53435,8 @@
       ],
       "Columns": [
         "dep_name",
+        "dep_cct_fk",
+        "dep_cct_pay_fk",
         "dep_note",
         "dep_active"
       ],
@@ -53908,6 +53990,7 @@
       "Columns": [
         "til_name",
         "til_whs_fk",
+        "til_cct_fk",
         "til_float",
         "til_most",
         "til_active",
@@ -54329,6 +54412,7 @@
         "bdg_until",
         "bdg_dep_fk",
         "bdg_prj_fk",
+        "bdg_cct_fk",
         "bdg_stop",
         "bdg_note"
       ],
@@ -56651,6 +56735,30 @@
         "ces_cpm_fk",
         "ces_day"
       ]
+    },
+    "centers": {
+      "Title": "cct_name",
+      "Views": [
+        "active"
+      ],
+      "List": [
+        "cct_name",
+        "cct_code",
+        "cct_cct_above_fk",
+        "cct_note",
+        "cct_active"
+      ],
+      "Columns": [
+        "cct_name",
+        "cct_code",
+        "cct_cct_above_fk",
+        "cct_note",
+        "cct_active"
+      ],
+      "Quick": [
+        "cct_name",
+        "cct_code"
+      ]
     }
   },
   "Quality": {
@@ -56773,6 +56881,7 @@
         "sor_ter_fk",
         "sor_txc_fk",
         "sor_prj_fk",
+        "sor_cct_fk",
         "sor_prl_fk",
         "sor_con_ordered_fk",
         "sor_wish"
@@ -56835,6 +56944,7 @@
         "inv_ter_fk",
         "inv_txc_fk",
         "inv_prj_fk",
+        "inv_cct_fk",
         "inv_until",
         "inv_prl_fk"
       ],
@@ -56879,7 +56989,8 @@
         "pur_address",
         "pur_ter_fk",
         "pur_prj_fk",
-        "pur_dep_fk"
+        "pur_dep_fk",
+        "pur_cct_fk"
       ],
       "Creator": "pur_usr_fk"
     },
@@ -56946,7 +57057,8 @@
         "bil_ter_fk",
         "bil_prj_fk",
         "bil_rebill",
-        "bil_dep_fk"
+        "bil_dep_fk",
+        "bil_cct_fk"
       ]
     },
     "pay_status": {
@@ -69043,7 +69155,8 @@
       "By": {
         "account": "bdl_lac_fk",
         "department": "bdl_dep_fk",
-        "project": "bdl_prj_fk"
+        "project": "bdl_prj_fk",
+        "center": "bdl_cct_fk"
       },
       "Sources": [
         {
@@ -69057,7 +69170,8 @@
           "By": {
             "account": "jln_lac_fk",
             "department": "jln_dep_fk",
-            "project": "jln_prj_fk"
+            "project": "jln_prj_fk",
+            "center": "jln_cct_fk"
           }
         },
         {
@@ -69072,7 +69186,8 @@
           "By": {
             "account": "pul_lac_fk",
             "department": "pul_pur_fk.pur_dep_fk",
-            "project": "pul_pur_fk.pur_prj_fk"
+            "project": "pul_pur_fk.pur_prj_fk",
+            "center": "pul_pur_fk.pur_cct_fk"
           }
         },
         {
@@ -69087,7 +69202,8 @@
           "By": {
             "account": "pul_lac_fk",
             "department": "pul_pur_fk.pur_dep_fk",
-            "project": "pul_pur_fk.pur_prj_fk"
+            "project": "pul_pur_fk.pur_prj_fk",
+            "center": "pul_pur_fk.pur_cct_fk"
           },
           "Planned": true
         },
@@ -69103,7 +69219,8 @@
           "By": {
             "account": "bll_lac_fk",
             "department": "bll_bil_fk.bil_dep_fk",
-            "project": "bll_bil_fk.bil_prj_fk"
+            "project": "bll_bil_fk.bil_prj_fk",
+            "center": "bll_cct_fk, bll_bil_fk.bil_cct_fk"
           },
           "Planned": true
         },
@@ -69119,7 +69236,8 @@
           "By": {
             "account": "exl_lac_fk",
             "department": "exl_exc_fk.exc_dep_fk",
-            "project": "exl_prj_fk"
+            "project": "exl_prj_fk",
+            "center": "exl_cct_fk"
           },
           "Planned": true
         }
@@ -69427,6 +69545,116 @@
           "Name": "project",
           "Label": "Project",
           "None": "Without a project"
+        }
+      ]
+    },
+    "results": {
+      "Label": "Results",
+      "Description": "Income and costs in the books, for every part of the business. What is part of a cost center counts for it too.",
+      "Sources": [
+        {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Of": {
+            "account": "income"
+          },
+          "Sums": {
+            "net": "-jln_change",
+            "income": "-jln_change"
+          },
+          "By": {
+            "center": "jln_cct_fk",
+            "department": "jln_dep_fk",
+            "project": "jln_prj_fk",
+            "account": "jln_lac_fk"
+          }
+        },
+        {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Of": {
+            "account": "direct_costs"
+          },
+          "Sums": {
+            "net": "-jln_change",
+            "direct": "jln_change"
+          },
+          "By": {
+            "center": "jln_cct_fk",
+            "department": "jln_dep_fk",
+            "project": "jln_prj_fk",
+            "account": "jln_lac_fk"
+          }
+        },
+        {
+          "Resource": "posting_lines",
+          "Date": "jln_jrn_fk.jrn_date",
+          "Of": {
+            "account": "other_costs"
+          },
+          "Sums": {
+            "net": "-jln_change",
+            "other": "jln_change"
+          },
+          "By": {
+            "center": "jln_cct_fk",
+            "department": "jln_dep_fk",
+            "project": "jln_prj_fk",
+            "account": "jln_lac_fk"
+          }
+        }
+      ],
+      "Measures": [
+        {
+          "Name": "net",
+          "Label": "Result"
+        },
+        {
+          "Name": "income",
+          "Label": "Income"
+        },
+        {
+          "Name": "direct",
+          "Label": "Cost of sales"
+        },
+        {
+          "Name": "gross",
+          "Label": "Gross profit",
+          "Left": "income",
+          "Right": "direct",
+          "Op": "difference"
+        },
+        {
+          "Name": "other",
+          "Label": "Other costs"
+        },
+        {
+          "Name": "rate",
+          "Label": "Result %",
+          "Left": "net",
+          "Right": "income",
+          "Op": "percent"
+        }
+      ],
+      "Subjects": [
+        {
+          "Name": "center",
+          "Label": "Cost center",
+          "None": "Without a cost center"
+        },
+        {
+          "Name": "department",
+          "Label": "Department",
+          "None": "Without a department"
+        },
+        {
+          "Name": "project",
+          "Label": "Project",
+          "None": "Without a project"
+        },
+        {
+          "Name": "account",
+          "Label": "Account"
         }
       ]
     }
@@ -69769,6 +69997,9 @@
         "tsk_cyc_fk",
         "tsk_mls_fk"
       ]
+    },
+    "centers": {
+      "Parent": "cct_cct_above_fk"
     }
   },
   "Rounds": {
@@ -71529,6 +71760,77 @@
           "Scope": "going",
           "Left": "unbilled",
           "Void": "void"
+        }
+      }
+    }
+  },
+  "Dimensions": {
+    "posting_lines": {
+      "When": [
+        {
+          "Field": "jln_lac_fk.lac_type",
+          "Op": "eq",
+          "Values": [
+            "Income",
+            "Expense"
+          ]
+        }
+      ],
+      "Fields": {
+        "jln_cct_fk": {
+          "From": {
+            "bill_lines": "bll_cct_fk, bll_bil_fk.bil_cct_fk",
+            "bills": "bil_cct_fk",
+            "invoices": "inv_cct_fk",
+            "orders": "sor_cct_fk",
+            "purchases": "pur_cct_fk",
+            "receipts": "rcp_pur_fk.pur_cct_fk",
+            "credits": "crd_inv_fk.inv_cct_fk",
+            "discount_lines": "dsl_bll_fk.bll_cct_fk, dsl_bll_fk.bll_bil_fk.bil_cct_fk",
+            "discounts": "dsc_inv_fk.inv_cct_fk, dsc_bil_fk.bil_cct_fk",
+            "return_lines": "rtl_bll_fk.bll_cct_fk, rtl_bll_fk.bll_bil_fk.bil_cct_fk",
+            "returns": "ret_bil_fk.bil_cct_fk, ret_pur_fk.pur_cct_fk, ret_ast_fk.ast_cct_fk",
+            "credit_uses": "cru_inv_paid_fk.inv_cct_fk",
+            "return_uses": "rtu_bil_paid_fk.bil_cct_fk",
+            "works": "wor_cct_fk",
+            "work_times": "wtm_cct_fk, wtm_wor_fk.wor_cct_fk",
+            "outputs": "out_wor_fk.wor_cct_fk",
+            "assets": "ast_cct_fk",
+            "asset_parts": "asp_ast_fk.ast_cct_fk",
+            "asset_jobs": "job_ast_fk.ast_cct_fk",
+            "deferrals": "dfr_cct_fk",
+            "deferral_parts": "dfp_dfr_fk.dfr_cct_fk",
+            "expense_lines": "exl_cct_fk",
+            "expense_claims": "exc_cct_fk",
+            "payslip_lines": "pyl_psl_fk.psl_cct_fk",
+            "sales": "tsl_cct_fk",
+            "sale_returns": "trt_cct_fk",
+            "shifts": "shf_cct_fk",
+            "offline_sales": "ofs_shf_fk.shf_cct_fk",
+            "landed_costs": "lco_rcp_fk.rcp_pur_fk.pur_cct_fk, lco_bil_fk.bil_cct_fk",
+            "bank_lines": "bkl_cct_fk",
+            "posting_lines": "jln_cct_fk",
+            "online_moves": "omv_inv_fk.inv_cct_fk, omv_crd_fk.crd_inv_fk.inv_cct_fk",
+            "inspections": "ins_rcp_fk.rcp_pur_fk.pur_cct_fk, ins_wor_fk.wor_cct_fk, ins_sor_fk.sor_cct_fk",
+            "inspection_decisions": "ind_ins_fk.ins_rcp_fk.rcp_pur_fk.pur_cct_fk, ind_ins_fk.ins_wor_fk.wor_cct_fk, ind_ins_fk.ins_sor_fk.sor_cct_fk",
+            "transfers": "trf_wor_fk.wor_cct_fk",
+            "gift_cards": "gfc_shf_fk.shf_cct_fk, gfc_tsl_fk.tsl_cct_fk"
+          }
+        },
+        "jln_prj_fk": {
+          "From": {
+            "invoices": "inv_prj_fk",
+            "orders": "sor_prj_fk",
+            "credits": "crd_inv_fk.inv_prj_fk",
+            "discounts": "dsc_inv_fk.inv_prj_fk, dsc_bil_fk.bil_prj_fk",
+            "credit_uses": "cru_inv_paid_fk.inv_prj_fk",
+            "return_uses": "rtu_bil_paid_fk.bil_prj_fk",
+            "posting_lines": "jln_prj_fk",
+            "online_moves": "omv_inv_fk.inv_prj_fk, omv_crd_fk.crd_inv_fk.inv_prj_fk",
+            "works": "wor_sor_fk.sor_prj_fk",
+            "work_times": "wtm_wor_fk.wor_sor_fk.sor_prj_fk",
+            "outputs": "out_wor_fk.wor_sor_fk.sor_prj_fk"
+          }
         }
       }
     }
