@@ -49,6 +49,9 @@ role assistant never sees ast_part_rest
 role assistant never sees ast_kept_rest
 role assistant never sees ast_cost
 role assistant never sees ast_depreciated
+role assistant never sees ast_in_parts
+role assistant never sees ast_lowered
+role assistant never sees ast_raised
 role assistant never sees ast_cct_value_fk
 role assistant never sees ast_value
 role assistant never sees ast_opening
@@ -105,6 +108,7 @@ role assistant creates expense_claims
 role assistant changes expense_claims
 role assistant reads expense_lines with expense_claims
 role assistant never sees exl_cct_fk
+role assistant never sees exl_lac_fk
 role assistant reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role assistant creates advances
 role assistant changes advances
@@ -896,6 +900,9 @@ role cashier never sees ast_part_rest
 role cashier never sees ast_kept_rest
 role cashier never sees ast_cost
 role cashier never sees ast_depreciated
+role cashier never sees ast_in_parts
+role cashier never sees ast_lowered
+role cashier never sees ast_raised
 role cashier never sees ast_cct_value_fk
 role cashier never sees ast_value
 role cashier never sees ast_opening
@@ -952,6 +959,7 @@ role cashier creates expense_claims
 role cashier changes expense_claims
 role cashier reads expense_lines with expense_claims
 role cashier never sees exl_cct_fk
+role cashier never sees exl_lac_fk
 role cashier reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role cashier creates advances
 role cashier changes advances
@@ -1316,6 +1324,9 @@ role executive never sees ast_part_rest
 role executive never sees ast_kept_rest
 role executive never sees ast_cost
 role executive never sees ast_depreciated
+role executive never sees ast_in_parts
+role executive never sees ast_lowered
+role executive never sees ast_raised
 role executive never sees ast_cct_value_fk
 role executive never sees ast_value
 role executive never sees ast_opening
@@ -1372,6 +1383,7 @@ role executive creates expense_claims
 role executive changes expense_claims
 role executive reads expense_lines with expense_claims
 role executive never sees exl_cct_fk
+role executive never sees exl_lac_fk
 role executive reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role executive creates advances
 role executive changes advances
@@ -2655,6 +2667,9 @@ role fulfillment never sees ast_part_tax_rest
 role fulfillment never sees ast_kept_tax_rest
 role fulfillment never sees ast_cost
 role fulfillment never sees ast_depreciated
+role fulfillment never sees ast_in_parts
+role fulfillment never sees ast_lowered
+role fulfillment never sees ast_raised
 role fulfillment never sees ast_value
 role fulfillment never sees ast_apart
 role fulfillment never sees ast_tax_worn
@@ -3091,6 +3106,9 @@ role manager never sees ast_part_rest
 role manager never sees ast_kept_rest
 role manager never sees ast_cost
 role manager never sees ast_depreciated
+role manager never sees ast_in_parts
+role manager never sees ast_lowered
+role manager never sees ast_raised
 role manager never sees ast_cct_value_fk
 role manager never sees ast_value
 role manager never sees ast_opening
@@ -3147,6 +3165,7 @@ role manager creates expense_claims
 role manager changes expense_claims
 role manager reads expense_lines with expense_claims
 role manager never sees exl_cct_fk
+role manager never sees exl_lac_fk
 role manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role manager creates advances
 role manager changes advances
@@ -3617,6 +3636,9 @@ role operator never sees ast_part_tax_rest
 role operator never sees ast_kept_tax_rest
 role operator never sees ast_cost
 role operator never sees ast_depreciated
+role operator never sees ast_in_parts
+role operator never sees ast_lowered
+role operator never sees ast_raised
 role operator never sees ast_cct_value_fk
 role operator never sees ast_value
 role operator never sees ast_apart
@@ -3691,6 +3713,7 @@ role operator creates expense_claims
 role operator changes expense_claims
 role operator reads expense_lines with expense_claims
 role operator never sees exl_cct_fk
+role operator never sees exl_lac_fk
 role operator reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role operator creates advances
 role operator changes advances
@@ -4062,6 +4085,9 @@ role people never sees ast_part_tax_rest
 role people never sees ast_kept_tax_rest
 role people never sees ast_cost
 role people never sees ast_depreciated
+role people never sees ast_in_parts
+role people never sees ast_lowered
+role people never sees ast_raised
 role people never sees ast_value
 role people never sees ast_apart
 role people never sees ast_tax_worn
@@ -4677,6 +4703,9 @@ role production never sees ast_part_tax_rest
 role production never sees ast_kept_tax_rest
 role production never sees ast_cost
 role production never sees ast_depreciated
+role production never sees ast_in_parts
+role production never sees ast_lowered
+role production never sees ast_raised
 role production never sees ast_cct_value_fk
 role production never sees ast_value
 role production never sees ast_apart
@@ -4754,6 +4783,7 @@ role production creates expense_claims
 role production changes expense_claims
 role production reads expense_lines with expense_claims
 role production never sees exl_cct_fk
+role production never sees exl_lac_fk
 role production reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role production creates advances
 role production changes advances
@@ -5185,6 +5215,9 @@ role project_manager never sees ast_part_rest
 role project_manager never sees ast_kept_rest
 role project_manager never sees ast_cost
 role project_manager never sees ast_depreciated
+role project_manager never sees ast_in_parts
+role project_manager never sees ast_lowered
+role project_manager never sees ast_raised
 role project_manager never sees ast_cct_value_fk
 role project_manager never sees ast_value
 role project_manager never sees ast_opening
@@ -5779,6 +5812,9 @@ role quality never sees ast_part_rest
 role quality never sees ast_kept_rest
 role quality never sees ast_cost
 role quality never sees ast_depreciated
+role quality never sees ast_in_parts
+role quality never sees ast_lowered
+role quality never sees ast_raised
 role quality never sees ast_cct_value_fk
 role quality never sees ast_value
 role quality never sees ast_opening
@@ -5835,6 +5871,7 @@ role quality creates expense_claims
 role quality changes expense_claims
 role quality reads expense_lines with expense_claims
 role quality never sees exl_cct_fk
+role quality never sees exl_lac_fk
 role quality reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role quality creates advances
 role quality changes advances
@@ -6156,6 +6193,9 @@ role rep never sees ast_part_rest
 role rep never sees ast_kept_rest
 role rep never sees ast_cost
 role rep never sees ast_depreciated
+role rep never sees ast_in_parts
+role rep never sees ast_lowered
+role rep never sees ast_raised
 role rep never sees ast_cct_value_fk
 role rep never sees ast_value
 role rep never sees ast_opening
@@ -6212,6 +6252,7 @@ role rep creates expense_claims
 role rep changes expense_claims
 role rep reads expense_lines with expense_claims
 role rep never sees exl_cct_fk
+role rep never sees exl_lac_fk
 role rep reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role rep creates advances
 role rep changes advances
@@ -6677,6 +6718,9 @@ role sales never sees ast_part_rest
 role sales never sees ast_kept_rest
 role sales never sees ast_cost
 role sales never sees ast_depreciated
+role sales never sees ast_in_parts
+role sales never sees ast_lowered
+role sales never sees ast_raised
 role sales never sees ast_cct_value_fk
 role sales never sees ast_value
 role sales never sees ast_opening
@@ -7174,6 +7218,9 @@ role store_manager never sees ast_part_rest
 role store_manager never sees ast_kept_rest
 role store_manager never sees ast_cost
 role store_manager never sees ast_depreciated
+role store_manager never sees ast_in_parts
+role store_manager never sees ast_lowered
+role store_manager never sees ast_raised
 role store_manager never sees ast_cct_value_fk
 role store_manager never sees ast_value
 role store_manager never sees ast_opening
@@ -7230,6 +7277,7 @@ role store_manager creates expense_claims
 role store_manager changes expense_claims
 role store_manager reads expense_lines with expense_claims
 role store_manager never sees exl_cct_fk
+role store_manager never sees exl_lac_fk
 role store_manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role store_manager creates advances
 role store_manager changes advances
@@ -7546,6 +7594,9 @@ role success never sees ast_part_rest
 role success never sees ast_kept_rest
 role success never sees ast_cost
 role success never sees ast_depreciated
+role success never sees ast_in_parts
+role success never sees ast_lowered
+role success never sees ast_raised
 role success never sees ast_cct_value_fk
 role success never sees ast_value
 role success never sees ast_opening
@@ -7602,6 +7653,7 @@ role success creates expense_claims
 role success changes expense_claims
 role success reads expense_lines with expense_claims
 role success never sees exl_cct_fk
+role success never sees exl_lac_fk
 role success reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role success creates advances
 role success changes advances
@@ -8042,6 +8094,9 @@ role support never sees ast_part_rest
 role support never sees ast_kept_rest
 role support never sees ast_cost
 role support never sees ast_depreciated
+role support never sees ast_in_parts
+role support never sees ast_lowered
+role support never sees ast_raised
 role support never sees ast_cct_value_fk
 role support never sees ast_value
 role support never sees ast_opening
@@ -8098,6 +8153,7 @@ role support creates expense_claims
 role support changes expense_claims
 role support reads expense_lines with expense_claims
 role support never sees exl_cct_fk
+role support never sees exl_lac_fk
 role support reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role support creates advances
 role support changes advances
@@ -8494,6 +8550,9 @@ role team never sees ast_part_rest
 role team never sees ast_kept_rest
 role team never sees ast_cost
 role team never sees ast_depreciated
+role team never sees ast_in_parts
+role team never sees ast_lowered
+role team never sees ast_raised
 role team never sees ast_cct_value_fk
 role team never sees ast_value
 role team never sees ast_opening
@@ -8550,6 +8609,7 @@ role team creates expense_claims
 role team changes expense_claims
 role team reads expense_lines with expense_claims
 role team never sees exl_cct_fk
+role team never sees exl_lac_fk
 role team reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role team creates advances
 role team changes advances

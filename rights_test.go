@@ -89,6 +89,12 @@ func TestCentersStayHidden(t *testing.T) {
 	}
 	n := 0
 	for role := range roles {
+		// What an asset lost by plan or by hand adds up to its depreciation.
+		for _, f := range []string{"ast_in_parts", "ast_lowered", "ast_raised"} {
+			if rights["role "+role+" never sees ast_depreciated"] != rights["role "+role+" never sees "+f] {
+				t.Errorf("%s gets %s without the depreciation", role, f)
+			}
+		}
 		if rights["role "+role+" reads centers"] {
 			continue
 		}
