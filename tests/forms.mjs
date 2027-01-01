@@ -21,7 +21,7 @@
 import {execFileSync,spawn} from 'node:child_process'
 import {randomUUID} from 'node:crypto'
 import {once} from 'node:events'
-import {cp,mkdtemp,rm,writeFile} from 'node:fs/promises'
+import {cp,mkdir,mkdtemp,rm,writeFile} from 'node:fs/promises'
 import {createRequire} from 'node:module'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
@@ -39,8 +39,13 @@ await writeFile(join(work,'people.json'),JSON.stringify([{Login:'admin',User:1,R
 // publishes exchange rates. No test asks the real ones.
 const till=port-1;execFileSync('go',['build','-o',join(work,'standin'),'./tests/standin/serve'])
 await writeFile(join(work,'pay.json'),JSON.stringify({stripe:`http://127.0.0.1:${till}`}))
+// A list of add-ons that somebody else made and signed.
+await mkdir(join(work,'others'))
+await writeFile(join(work,'others','tools.json'),JSON.stringify({addon:'tools',name:'Tool room',version:1,author:'Ada',about:'Who has which tool.',lists:[{key:'tools',name:'Tools',icon:'asset',roles:{fulfillment:'write'}}],fields:[{key:'number',on:'tools',label:'Number on it',kind:'text',required:true,unique:true}]}))
+execFileSync(binary,['market','key',join(work,'maker')]);execFileSync(binary,['market','sign','-key',join(work,'maker'),'-name','Friends',join(work,'others')])
+await writeFile(join(work,'market.json'),JSON.stringify({From:join(work,'others','index.json')}))
 const standin=spawn(join(work,'standin'),[String(till)],{stdio:'ignore'})
-const server=spawn(binary,['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_IDENTITIES:join(work,'people.json'),BINNENKERN_PAYMENT_ADDRESSES:join(work,'pay.json'),BINNENKERN_RATES_ADDRESS:`http://127.0.0.1:${till}/bank/`},stdio:['ignore','ignore','inherit']})
+const server=spawn(binary,['-app',join(work,'app'),'-port',String(port)],{env:{...process.env,BINNENKERN_IDENTITIES:join(work,'people.json'),BINNENKERN_PAYMENT_ADDRESSES:join(work,'pay.json'),BINNENKERN_MARKET:join(work,'market.json'),BINNENKERN_RATES_ADDRESS:`http://127.0.0.1:${till}/bank/`},stdio:['ignore','ignore','inherit']})
 for(let i=0;;i++){
  try{await fetch(site+'/app/home');break}catch{if(i>150)throw new Error('the server does not start');await new Promise(r=>setTimeout(r,200))}
 }

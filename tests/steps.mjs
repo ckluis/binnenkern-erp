@@ -397,6 +397,17 @@ export const steps=(site,headers,colleague)=>{
    await shelf.getByRole('button',{name:'Take away'}).first().click()
    await page.locator('form:popover-open button.primary').click();await shelf.getByText('Taken away').waitFor()
   },
+  async 'add what somebody else made'(page){
+   await page.goto(site+'/app/add_ons');await page.getByRole('button',{name:/^Look (what there is|again)$/}).click();await page.getByText('Tool room').first().waitFor()
+   await page.getByRole('searchbox',{name:'Search add-ons of others'}).fill('tool');await page.getByRole('button',{name:'Search',exact:true}).click()
+   await page.getByRole('button',{name:'Look at Tool room'}).click()
+   // Everything that it does is there before it happens.
+   await page.getByText('Nobody here checked who made this.').waitFor();await page.getByText('Has to be filled in').waitFor()
+   await page.getByRole('button',{name:'Add this'}).click()
+   const shelf=page.locator('.addonlist>li',{hasText:'Tool room'}).first();await shelf.getByText('In use',{exact:true}).waitFor()
+   await shelf.getByRole('button',{name:'Take away'}).first().click()
+   await page.locator('form:popover-open button.primary').click();await shelf.getByText('Taken away').waitFor()
+  },
   async 'refuse a record by a rule of your own'(page){
    await page.goto(site+'/app/save_rules');await page.getByRole('link',{name:'Make a rule'}).first().click()
    await page.getByRole('link',{name:'Keep leads within reach'}).click()
