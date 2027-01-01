@@ -134,8 +134,15 @@ func TestAutomationsWaitForgetsAndMerges(t *testing.T) {
 		t.Fatal(runs)
 	}
 	in, plan := fmt.Sprintf(`{"operation":"pseudonymize","resource":"contacts","id":%d`, who), map[string]any{}
-	json.Unmarshal([]byte(a.do("POST", "/api/privacy/cleanup", in+"}", 200)), &plan)
-	a.do("POST", "/api/privacy/cleanup", in+fmt.Sprintf(`,"revision":%v,"confirm":%q}`, plan["revision"], plan["confirmation"]), 200)
+	// The email goes out meanwhile. Whoever is in between has to look again.
+	for range 20 {
+		json.Unmarshal([]byte(a.do("POST", "/api/privacy/cleanup", in+"}", 200)), &plan)
+		if _, code := a.answer("POST", "/api/privacy/cleanup", in+fmt.Sprintf(`,"revision":%v,"confirm":%q}`, plan["revision"], plan["confirmation"])); code == 200 {
+			break
+		} else if code != 409 {
+			t.Fatal(code)
+		}
+	}
 	runs := a.ran()
 	if len(runs) != 1 || runs[0]["aur_status"] != "Skipped" || runs[0]["aur_detail"] != "[removed]" || runs[0]["aur_left"] != nil || runs[0]["aur_until"] != nil || strings.Contains(fmt.Sprint(runs), "Quirina") {
 		t.Fatal(runs)
