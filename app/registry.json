@@ -5156,6 +5156,7 @@
         "type": "integer",
         "description": "What this belongs to in the books.",
         "fits": "active",
+        "outlives": true,
         "from": "sor_prj_fk.prj_cct_fk",
         "optional": true,
         "loose": true
@@ -6781,6 +6782,7 @@
         "type": "integer",
         "description": "What this belongs to in the books.",
         "fits": "active",
+        "outlives": true,
         "from": "inv_sor_fk.sor_cct_fk, inv_rin_fk.rin_cct_fk, inv_prj_fk.prj_cct_fk",
         "optional": true,
         "loose": true
@@ -8161,6 +8163,7 @@
         "type": "integer",
         "description": "Its invoices belong to this.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -11317,6 +11320,7 @@
         "type": "integer",
         "description": "What this belongs to in the books. It counts towards its budget.",
         "fits": "active",
+        "outlives": true,
         "from": "pur_prj_fk.prj_cct_fk, pur_dep_fk.dep_cct_fk",
         "optional": true,
         "loose": true
@@ -15196,6 +15200,7 @@
         "type": "integer",
         "description": "What this belongs to in the books. A line can say something else.",
         "fits": "active",
+        "outlives": true,
         "from": "bil_pur_fk.pur_cct_fk, bil_rbl_fk.rbl_cct_fk, bil_prj_fk.prj_cct_fk, bil_dep_fk.dep_cct_fk",
         "optional": true,
         "loose": true
@@ -16262,6 +16267,7 @@
         "type": "integer",
         "description": "What this line belongs to, when that is not the same for the whole bill.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -16684,6 +16690,7 @@
         "type": "integer",
         "description": "Its bills belong to this.",
         "fits": "active",
+        "outlives": true,
         "from": "rbl_dep_fk.dep_cct_fk",
         "optional": true,
         "loose": true
@@ -21738,6 +21745,7 @@
         "type": "integer",
         "description": "What this belongs to, when it goes straight to an account of income or cost.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -22443,6 +22451,7 @@
         "type": "integer",
         "description": "The department that this amount belongs to.",
         "fits": "active",
+        "outlives": true,
         "optional": true
       },
       {
@@ -22458,6 +22467,7 @@
         "type": "integer",
         "description": "The cost center that this amount belongs to. Only income and costs have one.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -24740,6 +24750,7 @@
         "type": "integer",
         "description": "Income and costs of this project go here, unless a document says otherwise.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -26398,6 +26409,7 @@
         "type": "integer",
         "description": "Hours worked here go to this cost center.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -32078,6 +32090,7 @@
         "type": "integer",
         "description": "Depreciation and repairs go here. You can change it, and it counts from then on.",
         "fits": "active",
+        "outlives": true,
         "from": "ast_bll_fk.bll_cct_fk, ast_bil_fk.bil_cct_fk",
         "optional": true,
         "loose": true
@@ -32642,6 +32655,42 @@
         "minimum": 0
       },
       {
+        "name": "ast_in_parts",
+        "label": "Depreciation by plan",
+        "type": "number",
+        "description": "What was booked from the plan.",
+        "formula": "sum(asp_booked)",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "ast_lowered",
+        "label": "Lowered by hand",
+        "type": "number",
+        "description": "Loss of value apart from the plan.",
+        "formula": "max(0, ast_depreciated - ast_in_parts)",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "ast_raised",
+        "label": "Raised by hand",
+        "type": "number",
+        "description": "Gain in value apart from the plan.",
+        "formula": "max(0, ast_in_parts - ast_depreciated)",
+        "unit": "USD",
+        "quiet": true
+      },
+      {
+        "name": "ast_cct_value_fk",
+        "label": "Cost center of the value",
+        "type": "integer",
+        "description": "Where the last change of the value was booked.",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
         "name": "ast_value",
         "label": "Value",
         "type": "number",
@@ -33130,6 +33179,15 @@
         "default": 0,
         "unit": "USD",
         "minimum": 0
+      },
+      {
+        "name": "asp_booked",
+        "label": "Booked",
+        "type": "number",
+        "description": "The amount, once it is booked.",
+        "formula": "asp_amount * is(asp_status, Booked)",
+        "unit": "USD",
+        "quiet": true
       },
       {
         "name": "asp_cct_fk",
@@ -34881,6 +34939,7 @@
         "from": "dfr_bil_fk.bil_cct_fk, dfr_inv_fk.inv_cct_fk",
         "optional": true,
         "fits": "active",
+        "outlives": true,
         "loose": true
       },
       {
@@ -35208,6 +35267,7 @@
         "type": "integer",
         "description": "Costs of this department go here, unless a document says otherwise.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -35217,6 +35277,7 @@
         "type": "integer",
         "description": "Wages of this department go here in the books, from its next payslips on. Without it they stay together for the whole company. When one person works here, whoever sees the books or a budget for wages sees what that person costs.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -35294,6 +35355,7 @@
         "type": "integer",
         "description": "Only costs of this cost center count, with everything that is part of it. Leave it empty for all of them.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },
@@ -41581,6 +41643,7 @@
         "type": "integer",
         "description": "Sales at this till go here.",
         "fits": "active",
+        "outlives": true,
         "optional": true,
         "loose": true
       },

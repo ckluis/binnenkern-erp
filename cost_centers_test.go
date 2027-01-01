@@ -176,8 +176,32 @@ func TestCostCenters(t *testing.T) {
 	moveTo(1)
 	next()
 	has(t, a.belonging("jrn_ast_fk", asset), "/3 100.00", "/1 100.00")
+	perform("revalue_asset", "assets", asset, `,"asv_date":"2026-12-31","asv_value":3000,"asv_reason":"Dented"`)
+	has(t, a.belonging("jrn_ast_fk", asset), "/1 500.00")
+	moveTo(6)
 	perform("reopen_asset", "assets", asset, "")
-	without(t, a.belonging("jrn_ast_fk", asset), "/3", "/1")
+	without(t, a.belonging("jrn_ast_fk", asset), "/3", "/1", "/6")
+	// The same once more, with a value that went up.
+	perform("start_asset", "assets", asset, `,"asm_date":"2026-11-01"`)
+	next()
+	perform("revalue_asset", "assets", asset, `,"asv_date":"2026-12-31","asv_value":3550,"asv_reason":"Repaired"`)
+	moveTo(3)
+	perform("reopen_asset", "assets", asset, "")
+	without(t, a.belonging("jrn_ast_fk", asset), "/3", "/1", "/6")
+
+	// An order from before a center was closed still gets its invoice.
+	late := made(t, a.do("POST", "/api/orders", `{"sor_name":"Late","sor_acc_fk":1,"sor_cct_fk":5,"order_lines":[{"sol_prd_fk":1,"sol_quantity":1,"sol_price":100}]}`, 200), "sor_id")
+	perform("book_order", "orders", late, "")
+	perform("release_order", "orders", late, "")
+	a.do("PATCH", "/api/centers/5", fmt.Sprintf(`{"cct_version":%v,"cct_active":false}`, a.record("/api/centers/5")["cct_version"]), 200)
+	perform("deliver_order", "orders", late, `,"dlv_date":"2026-12-21"`)
+	for _, x := range a.all("invoices") {
+		if fmt.Sprint(x["inv_sor_fk"]) == fmt.Sprint(late) {
+			equal(t, "center of a late invoice", x["inv_cct_fk"], 5)
+			has(t, a.do("POST", "/api/actions/spread_invoice", fmt.Sprintf(`{"id":%v,"version":%v,"dfr_amount":50,"dfr_lac_fk":4000,"dfr_cct_fk":5,"dfr_start":"2026-12-22","dfr_months":2}`, x["inv_id"], x["inv_version"]), 422), "cannot be used as cost center")
+		}
+	}
+	a.do("PATCH", "/api/centers/5", fmt.Sprintf(`{"cct_version":%v,"cct_active":true}`, a.record("/api/centers/5")["cct_version"]), 200)
 
 	// An entry of one's own says it on the line, and turning it back does too.
 	entry := made(t, a.do("POST", "/api/postings", `{"jrn_name":"To the workshop","jrn_date":"2026-12-22","posting_lines":[{"jln_lac_fk":6000,"jln_debit":50,"jln_cct_fk":5},{"jln_lac_fk":6000,"jln_credit":50,"jln_cct_fk":1}]}`, 200), "jrn_id")
@@ -187,7 +211,7 @@ func TestCostCenters(t *testing.T) {
 	// What is below a center counts for it, and everything together is what
 	// the books say.
 	got := a.get("/api/analyses/results?by=center&period=2026-12&compare=none&format=csv")
-	has(t, got, "Services,59003.92,61163.92,2240.00,58923.92,-80.00,", "Services / Field service,3003.92,", "Office,-43.98,0.00,0.00,0.00,43.98,", "Workshop,-1246.60,0.00,-95.00,95.00,1341.60,")
+	has(t, got, "Services,59003.92,61163.92,2240.00,58923.92,-80.00,", "Services / Field service,3003.92,", "Office,56.02,0.00,0.00,0.00,-56.02,", "Workshop,-2266.60,100.00,1025.00,-925.00,1341.60,")
 	booked, shown := 0.0, 0.0
 	for _, j := range a.all("postings") {
 		if !strings.HasPrefix(fmt.Sprint(j["jrn_date"]), "2026-12") {

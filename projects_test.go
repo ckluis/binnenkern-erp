@@ -97,6 +97,7 @@ func TestProjects(t *testing.T) {
 	start := monday.AddDate(0, 0, -7).Format(time.DateOnly)
 	key := deal + "-" + second + "-0-0"
 	// The hours of that week were handed in, so the manager opens them again.
+	has(t, a.perform("log_time", "tasks", first, `,"tim_date":"`+start+`","tim_hours":1`, 422), "handed in")
 	crew := a.token
 	a.token = "admin"
 	for _, x := range a.rows("timesheets") {

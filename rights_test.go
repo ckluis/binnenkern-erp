@@ -59,3 +59,50 @@ func TestEmailRightsHaveTheirPage(t *testing.T) {
 		t.Fatalf("only %d roles write emails", n)
 	}
 }
+
+// Who cannot read cost centers does not get their numbers either.
+func TestCentersStayHidden(t *testing.T) {
+	raw, e := os.ReadFile("app/registry.json")
+	if e != nil {
+		t.Fatal(e)
+	}
+	var registry []struct {
+		Route  string
+		Fields []struct{ Name string }
+	}
+	if e = json.Unmarshal(raw, &registry); e != nil {
+		t.Fatal(e)
+	}
+	saved, e := os.ReadFile("app/rights.txt")
+	if e != nil {
+		t.Fatal(e)
+	}
+	lines := strings.Split(string(saved), "\n")
+	rights := map[string]bool{}
+	roles := map[string]bool{}
+	for _, l := range lines {
+		if w := strings.Fields(l); len(w) >= 4 && w[0] == "role" {
+			roles[w[1]] = true
+			rights[strings.Join(w[:min(5, len(w))], " ")] = true
+			rights[strings.Join(w[:4], " ")] = true
+		}
+	}
+	n := 0
+	for role := range roles {
+		if rights["role "+role+" reads centers"] {
+			continue
+		}
+		for _, r := range registry {
+			for _, f := range r.Fields {
+				if strings.Contains(f.Name, "_cct_") && r.Route != "centers" && rights["role "+role+" reads "+r.Route] {
+					if n++; !rights["role "+role+" never sees "+f.Name] {
+						t.Errorf("%s gets %s of %s", role, f.Name, r.Route)
+					}
+				}
+			}
+		}
+	}
+	if n == 0 {
+		t.Fatal("nothing was compared")
+	}
+}

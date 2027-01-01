@@ -33199,7 +33199,12 @@
         "reports",
         "dashboards"
       ],
-      "Home": "home"
+      "Home": "home",
+      "Hidden": {
+        "expense_lines": [
+          "exl_cct_fk"
+        ]
+      }
     },
     "manager": {
       "Owner": {
@@ -33289,7 +33294,12 @@
       "Edit": [
         "articles",
         "article_topics"
-      ]
+      ],
+      "Hidden": {
+        "expense_lines": [
+          "exl_cct_fk"
+        ]
+      }
     },
     "success": {
       "Owner": {
@@ -33343,7 +33353,12 @@
       "Edit": [
         "articles",
         "article_topics"
-      ]
+      ],
+      "Hidden": {
+        "expense_lines": [
+          "exl_cct_fk"
+        ]
+      }
     },
     "executive": {
       "Shared": [
@@ -33388,7 +33403,15 @@
         "recurring_steps",
         "plans"
       ],
-      "Home": "home"
+      "Home": "home",
+      "Hidden": {
+        "recurring_invoices": [
+          "rin_cct_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
+        ]
+      }
     },
     "assistant": {
       "Owner": {
@@ -33414,6 +33437,11 @@
           "Field": "tsk_usr_asked_fk",
           "Reach": "self"
         }
+      },
+      "Hidden": {
+        "expense_lines": [
+          "exl_cct_fk"
+        ]
       }
     },
     "fulfillment": {
@@ -34835,7 +34863,8 @@
           "prj_over",
           "prj_opp_fk",
           "prj_sor_fk",
-          "prj_expenses"
+          "prj_expenses",
+          "prj_cct_fk"
         ],
         "tasks": [
           "tsk_amount",
@@ -34896,6 +34925,9 @@
           "fam_price",
           "fam_cost",
           "fam_sup_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -35194,7 +35226,8 @@
           "prj_over",
           "prj_opp_fk",
           "prj_sor_fk",
-          "prj_expenses"
+          "prj_expenses",
+          "prj_cct_fk"
         ],
         "products": [
           "prd_cost",
@@ -35271,7 +35304,8 @@
           "wor_overhead_unit",
           "wor_planned_overhead",
           "wor_overhead_unit_booked",
-          "wor_overhead"
+          "wor_overhead",
+          "wor_cct_fk"
         ],
         "families": [
           "fam_cost",
@@ -35279,7 +35313,11 @@
         ],
         "orders": [
           "sor_cpn_fk",
-          "sor_coupon"
+          "sor_coupon",
+          "sor_cct_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -35587,7 +35625,8 @@
           "ast_tax_next",
           "ast_tax_part",
           "ast_tax_end",
-          "ast_cct_fk"
+          "ast_cct_fk",
+          "ast_cct_value_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -35618,6 +35657,9 @@
         ],
         "work_times": [
           "wtm_cct_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -35879,7 +35921,8 @@
           "wtm_overhead_more",
           "wtm_overhead_less",
           "wtm_full_more",
-          "wtm_full_less"
+          "wtm_full_less",
+          "wtm_cct_fk"
         ],
         "bom_leftovers": [
           "bmb_price"
@@ -35932,7 +35975,8 @@
           "ast_tax_next",
           "ast_tax_part",
           "ast_tax_end",
-          "ast_cct_fk"
+          "ast_cct_fk",
+          "ast_cct_value_fk"
         ],
         "asset_categories": [
           "asc_lac_cost_fk",
@@ -36022,6 +36066,9 @@
         "work_moves": [
           "wmv_rate",
           "wmv_overhead"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -36308,6 +36355,9 @@
         "boms": [
           "bom_overhead_share",
           "bom_overhead_unit"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -36929,6 +36979,12 @@
         ],
         "offline_sales": [
           "ofs_data"
+        ],
+        "shifts": [
+          "shf_cct_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Enters": {
@@ -37066,6 +37122,9 @@
         ],
         "sale_returns": [
           "trt_cct_fk"
+        ],
+        "expense_lines": [
+          "exl_cct_fk"
         ]
       },
       "Actions": [
@@ -41501,6 +41560,11 @@
                 }
               }
             ]
+          }
+        },
+        {
+          "Set": {
+            "ast_cct_value_fk": "$ast_cct_fk"
           }
         }
       ]
@@ -46858,12 +46922,31 @@
                 "Nonzero": "jln_credit",
                 "Values": {
                   "jln_lac_fk": "$ast_lac_expense_fk",
-                  "jln_credit": "$asp_amount"
+                  "jln_credit": "$asp_amount",
+                  "jln_cct_fk": "$asp_cct_fk"
                 },
                 "Each": "asset_parts",
                 "Link": "asp_ast_fk",
                 "Scope": "booked",
                 "Merge": true
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_credit": "$ast_lowered",
+                  "jln_cct_fk": "$ast_cct_value_fk"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$ast_lac_expense_fk",
+                  "jln_debit": "$ast_raised",
+                  "jln_cct_fk": "$ast_cct_value_fk"
+                }
               }
             ]
           }
@@ -68854,7 +68937,9 @@
         "ast_sup_fk",
         "ast_bil_fk",
         "ast_rcp_fk",
-        "ast_prd_fk"
+        "ast_prd_fk",
+        "ast_cct_fk",
+        "ast_cct_value_fk"
       ],
       "tasks": [
         "tsk_amount",
@@ -68879,6 +68964,16 @@
       ],
       "applicants": [
         "cnd_wish"
+      ],
+      "departments": [
+        "dep_cct_fk",
+        "dep_cct_pay_fk"
+      ],
+      "expense_claims": [
+        "exc_cct_fk"
+      ],
+      "payslips": [
+        "psl_cct_fk"
       ]
     },
     "Pages": [
@@ -71852,7 +71947,7 @@
             "work_times": "wtm_cct_fk, wtm_wor_fk.wor_cct_fk",
             "outputs": "out_wor_fk.wor_cct_fk",
             "assets": "ast_cct_fk",
-            "asset_parts": "asp_cct_fk, asp_ast_fk.ast_cct_fk",
+            "asset_parts": "asp_ast_fk.ast_cct_fk",
             "asset_jobs": "job_cct_fk",
             "deferrals": "dfr_cct_fk",
             "deferral_parts": "dfp_dfr_fk.dfr_cct_fk",

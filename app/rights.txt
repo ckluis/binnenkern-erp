@@ -27,6 +27,7 @@ role assistant reads calendars
 role assistant reads calendar_days with calendars
 role assistant reads calendar_closings with calendars
 role assistant reads assets owned by ast_usr_fk
+role assistant never sees ast_cct_fk
 role assistant never sees ast_sup_fk
 role assistant never sees ast_prd_fk
 role assistant never sees ast_rcp_fk
@@ -48,6 +49,7 @@ role assistant never sees ast_part_rest
 role assistant never sees ast_kept_rest
 role assistant never sees ast_cost
 role assistant never sees ast_depreciated
+role assistant never sees ast_cct_value_fk
 role assistant never sees ast_value
 role assistant never sees ast_opening
 role assistant never sees ast_basis
@@ -55,6 +57,8 @@ role assistant never sees ast_part
 role assistant never sees ast_waiting
 role assistant never sees ast_upkeep
 role assistant reads departments
+role assistant never sees dep_cct_fk
+role assistant never sees dep_cct_pay_fk
 role assistant reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role assistant never sees emp_status
 role assistant never sees emp_contract
@@ -96,16 +100,18 @@ role assistant never sees tms_awaits
 role assistant reads expense_categories
 role assistant never sees exk_lac_fk
 role assistant reads expense_claims near by exc_emp_fk to team
+role assistant never sees exc_cct_fk
 role assistant creates expense_claims
 role assistant changes expense_claims
 role assistant reads expense_lines with expense_claims
-role assistant never sees exl_lac_fk
+role assistant never sees exl_cct_fk
 role assistant reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role assistant creates advances
 role assistant changes advances
 role assistant reads salaries near by sal_emp_fk to self
 role assistant reads salary_lines with salaries
 role assistant reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role assistant never sees psl_cct_fk
 role assistant reads payslip_lines with payslips
 role assistant never sees pyl_lac_fk
 role assistant never sees pyl_lac_owed_fk
@@ -520,6 +526,7 @@ role buyer never sees tms_awaits
 role buyer reads expense_categories
 role buyer never sees exk_lac_fk
 role buyer reads expense_claims near by exc_emp_fk to team
+role buyer never sees exc_cct_fk
 role buyer creates expense_claims
 role buyer changes expense_claims
 role buyer reads expense_lines with expense_claims
@@ -530,6 +537,7 @@ role buyer changes advances
 role buyer reads salaries near by sal_emp_fk to self
 role buyer reads salary_lines with salaries
 role buyer reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role buyer never sees psl_cct_fk
 role buyer reads payslip_lines with payslips
 role buyer never sees pyl_lac_fk
 role buyer never sees pyl_lac_owed_fk
@@ -866,6 +874,7 @@ role cashier reads calendar_days with calendars
 role cashier reads calendar_closings with calendars
 role cashier reads lots
 role cashier reads assets owned by ast_usr_fk
+role cashier never sees ast_cct_fk
 role cashier never sees ast_sup_fk
 role cashier never sees ast_prd_fk
 role cashier never sees ast_rcp_fk
@@ -887,6 +896,7 @@ role cashier never sees ast_part_rest
 role cashier never sees ast_kept_rest
 role cashier never sees ast_cost
 role cashier never sees ast_depreciated
+role cashier never sees ast_cct_value_fk
 role cashier never sees ast_value
 role cashier never sees ast_opening
 role cashier never sees ast_basis
@@ -894,6 +904,8 @@ role cashier never sees ast_part
 role cashier never sees ast_waiting
 role cashier never sees ast_upkeep
 role cashier reads departments
+role cashier never sees dep_cct_fk
+role cashier never sees dep_cct_pay_fk
 role cashier reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role cashier never sees emp_status
 role cashier never sees emp_contract
@@ -935,16 +947,18 @@ role cashier never sees tms_awaits
 role cashier reads expense_categories
 role cashier never sees exk_lac_fk
 role cashier reads expense_claims near by exc_emp_fk to team
+role cashier never sees exc_cct_fk
 role cashier creates expense_claims
 role cashier changes expense_claims
 role cashier reads expense_lines with expense_claims
-role cashier never sees exl_lac_fk
+role cashier never sees exl_cct_fk
 role cashier reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role cashier creates advances
 role cashier changes advances
 role cashier reads salaries near by sal_emp_fk to self
 role cashier reads salary_lines with salaries
 role cashier reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role cashier never sees psl_cct_fk
 role cashier reads payslip_lines with payslips
 role cashier never sees pyl_lac_fk
 role cashier never sees pyl_lac_owed_fk
@@ -969,6 +983,7 @@ role cashier never sees til_lac_safe_fk
 role cashier never sees til_lac_diff_fk
 role cashier never sees til_lac_spend_fk
 role cashier reads shifts near by shf_usr_fk to self
+role cashier never sees shf_cct_fk
 role cashier reads cash_moves near by csh_usr_fk to self
 role cashier never sees csh_lac_fk
 role cashier never sees csh_lac_cash_fk
@@ -1262,6 +1277,7 @@ role executive never sees cpy_note
 role executive reads plans
 role executive reads plan_lines with plans
 role executive reads recurring_invoices
+role executive never sees rin_cct_fk
 role executive reads recurring_invoice_lines with recurring_invoices
 role executive reads recurring_charges
 role executive reads subscription_usage
@@ -1278,6 +1294,7 @@ role executive reads calendars
 role executive reads calendar_days with calendars
 role executive reads calendar_closings with calendars
 role executive reads assets owned by ast_usr_fk
+role executive never sees ast_cct_fk
 role executive never sees ast_sup_fk
 role executive never sees ast_prd_fk
 role executive never sees ast_rcp_fk
@@ -1299,6 +1316,7 @@ role executive never sees ast_part_rest
 role executive never sees ast_kept_rest
 role executive never sees ast_cost
 role executive never sees ast_depreciated
+role executive never sees ast_cct_value_fk
 role executive never sees ast_value
 role executive never sees ast_opening
 role executive never sees ast_basis
@@ -1306,6 +1324,8 @@ role executive never sees ast_part
 role executive never sees ast_waiting
 role executive never sees ast_upkeep
 role executive reads departments
+role executive never sees dep_cct_fk
+role executive never sees dep_cct_pay_fk
 role executive reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role executive never sees emp_status
 role executive never sees emp_contract
@@ -1347,16 +1367,18 @@ role executive never sees tms_awaits
 role executive reads expense_categories
 role executive never sees exk_lac_fk
 role executive reads expense_claims near by exc_emp_fk to team
+role executive never sees exc_cct_fk
 role executive creates expense_claims
 role executive changes expense_claims
 role executive reads expense_lines with expense_claims
-role executive never sees exl_lac_fk
+role executive never sees exl_cct_fk
 role executive reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role executive creates advances
 role executive changes advances
 role executive reads salaries near by sal_emp_fk to self
 role executive reads salary_lines with salaries
 role executive reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role executive never sees psl_cct_fk
 role executive reads payslip_lines with payslips
 role executive never sees pyl_lac_fk
 role executive never sees pyl_lac_owed_fk
@@ -1999,6 +2021,7 @@ role finance reads salaries near by sal_emp_fk to self
 role finance reads salary_lines with salaries
 role finance reads pay_runs
 role finance reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role finance never sees psl_cct_fk
 role finance reads payslip_lines with payslips
 role finance never sees pyl_lac_fk
 role finance never sees pyl_lac_owed_fk
@@ -2664,6 +2687,8 @@ role fulfillment never sees jpa_average
 role fulfillment never sees jpa_cost
 role fulfillment reads centers
 role fulfillment reads departments
+role fulfillment never sees dep_cct_fk
+role fulfillment never sees dep_cct_pay_fk
 role fulfillment reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role fulfillment never sees emp_status
 role fulfillment never sees emp_contract
@@ -2705,6 +2730,7 @@ role fulfillment never sees tms_awaits
 role fulfillment reads expense_categories
 role fulfillment never sees exk_lac_fk
 role fulfillment reads expense_claims near by exc_emp_fk to team
+role fulfillment never sees exc_cct_fk
 role fulfillment creates expense_claims
 role fulfillment changes expense_claims
 role fulfillment reads expense_lines with expense_claims
@@ -2715,6 +2741,7 @@ role fulfillment changes advances
 role fulfillment reads salaries near by sal_emp_fk to self
 role fulfillment reads salary_lines with salaries
 role fulfillment reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role fulfillment never sees psl_cct_fk
 role fulfillment reads payslip_lines with payslips
 role fulfillment never sees pyl_lac_fk
 role fulfillment never sees pyl_lac_owed_fk
@@ -3042,6 +3069,7 @@ role manager reads calendars
 role manager reads calendar_days with calendars
 role manager reads calendar_closings with calendars
 role manager reads assets owned by ast_usr_fk
+role manager never sees ast_cct_fk
 role manager never sees ast_sup_fk
 role manager never sees ast_prd_fk
 role manager never sees ast_rcp_fk
@@ -3063,6 +3091,7 @@ role manager never sees ast_part_rest
 role manager never sees ast_kept_rest
 role manager never sees ast_cost
 role manager never sees ast_depreciated
+role manager never sees ast_cct_value_fk
 role manager never sees ast_value
 role manager never sees ast_opening
 role manager never sees ast_basis
@@ -3070,6 +3099,8 @@ role manager never sees ast_part
 role manager never sees ast_waiting
 role manager never sees ast_upkeep
 role manager reads departments
+role manager never sees dep_cct_fk
+role manager never sees dep_cct_pay_fk
 role manager reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role manager never sees emp_status
 role manager never sees emp_contract
@@ -3111,16 +3142,18 @@ role manager never sees tms_awaits
 role manager reads expense_categories
 role manager never sees exk_lac_fk
 role manager reads expense_claims near by exc_emp_fk to team
+role manager never sees exc_cct_fk
 role manager creates expense_claims
 role manager changes expense_claims
 role manager reads expense_lines with expense_claims
-role manager never sees exl_lac_fk
+role manager never sees exl_cct_fk
 role manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role manager creates advances
 role manager changes advances
 role manager reads salaries near by sal_emp_fk to self
 role manager reads salary_lines with salaries
 role manager reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role manager never sees psl_cct_fk
 role manager reads payslip_lines with payslips
 role manager never sees pyl_lac_fk
 role manager never sees pyl_lac_owed_fk
@@ -3471,6 +3504,7 @@ role operator reads work_moves
 role operator never sees wmv_rate
 role operator never sees wmv_overhead
 role operator reads work_times owned by wtm_usr_fk
+role operator never sees wtm_cct_fk
 role operator never sees wtm_rate
 role operator never sees wtm_overhead
 role operator never sees wtm_cost
@@ -3583,6 +3617,7 @@ role operator never sees ast_part_tax_rest
 role operator never sees ast_kept_tax_rest
 role operator never sees ast_cost
 role operator never sees ast_depreciated
+role operator never sees ast_cct_value_fk
 role operator never sees ast_value
 role operator never sees ast_apart
 role operator never sees ast_tax_worn
@@ -3608,6 +3643,8 @@ role operator never sees job_parts
 role operator never sees job_total
 role operator never sees job_added
 role operator reads departments
+role operator never sees dep_cct_fk
+role operator never sees dep_cct_pay_fk
 role operator reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role operator never sees emp_status
 role operator never sees emp_contract
@@ -3649,16 +3686,18 @@ role operator never sees tms_awaits
 role operator reads expense_categories
 role operator never sees exk_lac_fk
 role operator reads expense_claims near by exc_emp_fk to team
+role operator never sees exc_cct_fk
 role operator creates expense_claims
 role operator changes expense_claims
 role operator reads expense_lines with expense_claims
-role operator never sees exl_lac_fk
+role operator never sees exl_cct_fk
 role operator reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role operator creates advances
 role operator changes advances
 role operator reads salaries near by sal_emp_fk to self
 role operator reads salary_lines with salaries
 role operator reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role operator never sees psl_cct_fk
 role operator reads payslip_lines with payslips
 role operator never sees pyl_lac_fk
 role operator never sees pyl_lac_owed_fk
@@ -4638,6 +4677,7 @@ role production never sees ast_part_tax_rest
 role production never sees ast_kept_tax_rest
 role production never sees ast_cost
 role production never sees ast_depreciated
+role production never sees ast_cct_value_fk
 role production never sees ast_value
 role production never sees ast_apart
 role production never sees ast_tax_worn
@@ -4666,6 +4706,8 @@ role production creates asset_jobs
 role production changes asset_jobs
 role production reads asset_job_parts
 role production reads departments
+role production never sees dep_cct_fk
+role production never sees dep_cct_pay_fk
 role production reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role production never sees emp_status
 role production never sees emp_contract
@@ -4707,16 +4749,18 @@ role production never sees tms_awaits
 role production reads expense_categories
 role production never sees exk_lac_fk
 role production reads expense_claims near by exc_emp_fk to team
+role production never sees exc_cct_fk
 role production creates expense_claims
 role production changes expense_claims
 role production reads expense_lines with expense_claims
-role production never sees exl_lac_fk
+role production never sees exl_cct_fk
 role production reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role production creates advances
 role production changes advances
 role production reads salaries near by sal_emp_fk to self
 role production reads salary_lines with salaries
 role production reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role production never sees psl_cct_fk
 role production reads payslip_lines with payslips
 role production never sees pyl_lac_fk
 role production never sees pyl_lac_owed_fk
@@ -5119,6 +5163,7 @@ role project_manager reads equipment
 role project_manager reads issues
 role project_manager creates issues
 role project_manager reads assets owned by ast_usr_fk
+role project_manager never sees ast_cct_fk
 role project_manager never sees ast_sup_fk
 role project_manager never sees ast_prd_fk
 role project_manager never sees ast_rcp_fk
@@ -5140,6 +5185,7 @@ role project_manager never sees ast_part_rest
 role project_manager never sees ast_kept_rest
 role project_manager never sees ast_cost
 role project_manager never sees ast_depreciated
+role project_manager never sees ast_cct_value_fk
 role project_manager never sees ast_value
 role project_manager never sees ast_opening
 role project_manager never sees ast_basis
@@ -5148,6 +5194,8 @@ role project_manager never sees ast_waiting
 role project_manager never sees ast_upkeep
 role project_manager reads centers
 role project_manager reads departments
+role project_manager never sees dep_cct_fk
+role project_manager never sees dep_cct_pay_fk
 role project_manager reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role project_manager never sees emp_status
 role project_manager never sees emp_contract
@@ -5189,6 +5237,7 @@ role project_manager never sees tms_awaits
 role project_manager reads expense_categories
 role project_manager never sees exk_lac_fk
 role project_manager reads expense_claims near by exc_emp_fk to team
+role project_manager never sees exc_cct_fk
 role project_manager creates expense_claims
 role project_manager changes expense_claims
 role project_manager reads expense_lines with expense_claims
@@ -5199,6 +5248,7 @@ role project_manager changes advances
 role project_manager reads salaries near by sal_emp_fk to self
 role project_manager reads salary_lines with salaries
 role project_manager reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role project_manager never sees psl_cct_fk
 role project_manager reads payslip_lines with payslips
 role project_manager never sees pyl_lac_fk
 role project_manager never sees pyl_lac_owed_fk
@@ -5707,6 +5757,7 @@ role quality creates problems
 role quality changes problems
 role quality writes notes on problems
 role quality reads assets owned by ast_usr_fk
+role quality never sees ast_cct_fk
 role quality never sees ast_sup_fk
 role quality never sees ast_prd_fk
 role quality never sees ast_rcp_fk
@@ -5728,6 +5779,7 @@ role quality never sees ast_part_rest
 role quality never sees ast_kept_rest
 role quality never sees ast_cost
 role quality never sees ast_depreciated
+role quality never sees ast_cct_value_fk
 role quality never sees ast_value
 role quality never sees ast_opening
 role quality never sees ast_basis
@@ -5735,6 +5787,8 @@ role quality never sees ast_part
 role quality never sees ast_waiting
 role quality never sees ast_upkeep
 role quality reads departments
+role quality never sees dep_cct_fk
+role quality never sees dep_cct_pay_fk
 role quality reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role quality never sees emp_status
 role quality never sees emp_contract
@@ -5776,16 +5830,18 @@ role quality never sees tms_awaits
 role quality reads expense_categories
 role quality never sees exk_lac_fk
 role quality reads expense_claims near by exc_emp_fk to team
+role quality never sees exc_cct_fk
 role quality creates expense_claims
 role quality changes expense_claims
 role quality reads expense_lines with expense_claims
-role quality never sees exl_lac_fk
+role quality never sees exl_cct_fk
 role quality reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role quality creates advances
 role quality changes advances
 role quality reads salaries near by sal_emp_fk to self
 role quality reads salary_lines with salaries
 role quality reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role quality never sees psl_cct_fk
 role quality reads payslip_lines with payslips
 role quality never sees pyl_lac_fk
 role quality never sees pyl_lac_owed_fk
@@ -6078,6 +6134,7 @@ role rep reads calendars
 role rep reads calendar_days with calendars
 role rep reads calendar_closings with calendars
 role rep reads assets owned by ast_usr_fk
+role rep never sees ast_cct_fk
 role rep never sees ast_sup_fk
 role rep never sees ast_prd_fk
 role rep never sees ast_rcp_fk
@@ -6099,6 +6156,7 @@ role rep never sees ast_part_rest
 role rep never sees ast_kept_rest
 role rep never sees ast_cost
 role rep never sees ast_depreciated
+role rep never sees ast_cct_value_fk
 role rep never sees ast_value
 role rep never sees ast_opening
 role rep never sees ast_basis
@@ -6106,6 +6164,8 @@ role rep never sees ast_part
 role rep never sees ast_waiting
 role rep never sees ast_upkeep
 role rep reads departments
+role rep never sees dep_cct_fk
+role rep never sees dep_cct_pay_fk
 role rep reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role rep never sees emp_status
 role rep never sees emp_contract
@@ -6147,16 +6207,18 @@ role rep never sees tms_awaits
 role rep reads expense_categories
 role rep never sees exk_lac_fk
 role rep reads expense_claims near by exc_emp_fk to team
+role rep never sees exc_cct_fk
 role rep creates expense_claims
 role rep changes expense_claims
 role rep reads expense_lines with expense_claims
-role rep never sees exl_lac_fk
+role rep never sees exl_cct_fk
 role rep reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role rep creates advances
 role rep changes advances
 role rep reads salaries near by sal_emp_fk to self
 role rep reads salary_lines with salaries
 role rep reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role rep never sees psl_cct_fk
 role rep reads payslip_lines with payslips
 role rep never sees pyl_lac_fk
 role rep never sees pyl_lac_owed_fk
@@ -6593,6 +6655,7 @@ role sales reads check_plan_lines with check_plans
 role sales reads inspections
 role sales reads inspection_lines with inspections
 role sales reads assets owned by ast_usr_fk
+role sales never sees ast_cct_fk
 role sales never sees ast_sup_fk
 role sales never sees ast_prd_fk
 role sales never sees ast_rcp_fk
@@ -6614,6 +6677,7 @@ role sales never sees ast_part_rest
 role sales never sees ast_kept_rest
 role sales never sees ast_cost
 role sales never sees ast_depreciated
+role sales never sees ast_cct_value_fk
 role sales never sees ast_value
 role sales never sees ast_opening
 role sales never sees ast_basis
@@ -6622,6 +6686,8 @@ role sales never sees ast_waiting
 role sales never sees ast_upkeep
 role sales reads centers
 role sales reads departments
+role sales never sees dep_cct_fk
+role sales never sees dep_cct_pay_fk
 role sales reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role sales never sees emp_status
 role sales never sees emp_contract
@@ -6663,6 +6729,7 @@ role sales never sees tms_awaits
 role sales reads expense_categories
 role sales never sees exk_lac_fk
 role sales reads expense_claims near by exc_emp_fk to team
+role sales never sees exc_cct_fk
 role sales creates expense_claims
 role sales changes expense_claims
 role sales reads expense_lines with expense_claims
@@ -6673,6 +6740,7 @@ role sales changes advances
 role sales reads salaries near by sal_emp_fk to self
 role sales reads salary_lines with salaries
 role sales reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role sales never sees psl_cct_fk
 role sales reads payslip_lines with payslips
 role sales never sees pyl_lac_fk
 role sales never sees pyl_lac_owed_fk
@@ -7084,6 +7152,7 @@ role store_manager reads calendar_days with calendars
 role store_manager reads calendar_closings with calendars
 role store_manager reads lots
 role store_manager reads assets owned by ast_usr_fk
+role store_manager never sees ast_cct_fk
 role store_manager never sees ast_sup_fk
 role store_manager never sees ast_prd_fk
 role store_manager never sees ast_rcp_fk
@@ -7105,6 +7174,7 @@ role store_manager never sees ast_part_rest
 role store_manager never sees ast_kept_rest
 role store_manager never sees ast_cost
 role store_manager never sees ast_depreciated
+role store_manager never sees ast_cct_value_fk
 role store_manager never sees ast_value
 role store_manager never sees ast_opening
 role store_manager never sees ast_basis
@@ -7112,6 +7182,8 @@ role store_manager never sees ast_part
 role store_manager never sees ast_waiting
 role store_manager never sees ast_upkeep
 role store_manager reads departments
+role store_manager never sees dep_cct_fk
+role store_manager never sees dep_cct_pay_fk
 role store_manager reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role store_manager never sees emp_status
 role store_manager never sees emp_contract
@@ -7153,16 +7225,18 @@ role store_manager never sees tms_awaits
 role store_manager reads expense_categories
 role store_manager never sees exk_lac_fk
 role store_manager reads expense_claims near by exc_emp_fk to team
+role store_manager never sees exc_cct_fk
 role store_manager creates expense_claims
 role store_manager changes expense_claims
 role store_manager reads expense_lines with expense_claims
-role store_manager never sees exl_lac_fk
+role store_manager never sees exl_cct_fk
 role store_manager reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role store_manager creates advances
 role store_manager changes advances
 role store_manager reads salaries near by sal_emp_fk to self
 role store_manager reads salary_lines with salaries
 role store_manager reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role store_manager never sees psl_cct_fk
 role store_manager reads payslip_lines with payslips
 role store_manager never sees pyl_lac_fk
 role store_manager never sees pyl_lac_owed_fk
@@ -7450,6 +7524,7 @@ role success reads calendars
 role success reads calendar_days with calendars
 role success reads calendar_closings with calendars
 role success reads assets owned by ast_usr_fk
+role success never sees ast_cct_fk
 role success never sees ast_sup_fk
 role success never sees ast_prd_fk
 role success never sees ast_rcp_fk
@@ -7471,6 +7546,7 @@ role success never sees ast_part_rest
 role success never sees ast_kept_rest
 role success never sees ast_cost
 role success never sees ast_depreciated
+role success never sees ast_cct_value_fk
 role success never sees ast_value
 role success never sees ast_opening
 role success never sees ast_basis
@@ -7478,6 +7554,8 @@ role success never sees ast_part
 role success never sees ast_waiting
 role success never sees ast_upkeep
 role success reads departments
+role success never sees dep_cct_fk
+role success never sees dep_cct_pay_fk
 role success reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role success never sees emp_status
 role success never sees emp_contract
@@ -7519,16 +7597,18 @@ role success never sees tms_awaits
 role success reads expense_categories
 role success never sees exk_lac_fk
 role success reads expense_claims near by exc_emp_fk to team
+role success never sees exc_cct_fk
 role success creates expense_claims
 role success changes expense_claims
 role success reads expense_lines with expense_claims
-role success never sees exl_lac_fk
+role success never sees exl_cct_fk
 role success reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role success creates advances
 role success changes advances
 role success reads salaries near by sal_emp_fk to self
 role success reads salary_lines with salaries
 role success reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role success never sees psl_cct_fk
 role success reads payslip_lines with payslips
 role success never sees pyl_lac_fk
 role success never sees pyl_lac_owed_fk
@@ -7840,6 +7920,7 @@ role support never sees sup_reclaim
 role support never sees sup_low
 role support reads company
 role support reads orders
+role support never sees sor_cct_fk
 role support never sees sor_cpn_fk
 role support never sees sor_coupon
 role support reads order_lines with orders
@@ -7856,6 +7937,7 @@ role support reads email_templates
 role support creates email_templates
 role support changes email_templates
 role support reads projects
+role support never sees prj_cct_fk
 role support never sees prj_rate
 role support never sees prj_rebill
 role support never sees prj_markup
@@ -7907,6 +7989,7 @@ role support never sees wor_overhead_share
 role support never sees wor_overhead_unit
 role support never sees wor_sol_fk
 role support never sees wor_sor_fk
+role support never sees wor_cct_fk
 role support never sees wor_planned_material
 role support never sees wor_planned_work
 role support never sees wor_planned_fee
@@ -7937,6 +8020,7 @@ role support reads problems
 role support creates problems
 role support changes problems
 role support reads assets owned by ast_usr_fk
+role support never sees ast_cct_fk
 role support never sees ast_sup_fk
 role support never sees ast_prd_fk
 role support never sees ast_rcp_fk
@@ -7958,6 +8042,7 @@ role support never sees ast_part_rest
 role support never sees ast_kept_rest
 role support never sees ast_cost
 role support never sees ast_depreciated
+role support never sees ast_cct_value_fk
 role support never sees ast_value
 role support never sees ast_opening
 role support never sees ast_basis
@@ -7965,6 +8050,8 @@ role support never sees ast_part
 role support never sees ast_waiting
 role support never sees ast_upkeep
 role support reads departments
+role support never sees dep_cct_fk
+role support never sees dep_cct_pay_fk
 role support reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role support never sees emp_status
 role support never sees emp_contract
@@ -8006,16 +8093,18 @@ role support never sees tms_awaits
 role support reads expense_categories
 role support never sees exk_lac_fk
 role support reads expense_claims near by exc_emp_fk to team
+role support never sees exc_cct_fk
 role support creates expense_claims
 role support changes expense_claims
 role support reads expense_lines with expense_claims
-role support never sees exl_lac_fk
+role support never sees exl_cct_fk
 role support reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role support creates advances
 role support changes advances
 role support reads salaries near by sal_emp_fk to self
 role support reads salary_lines with salaries
 role support reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role support never sees psl_cct_fk
 role support reads payslip_lines with payslips
 role support never sees pyl_lac_fk
 role support never sees pyl_lac_owed_fk
@@ -8348,6 +8437,7 @@ role team never sees cpy_bank_abroad
 role team never sees cpy_terms
 role team never sees cpy_note
 role team reads projects
+role team never sees prj_cct_fk
 role team never sees prj_rate
 role team never sees prj_rebill
 role team never sees prj_markup
@@ -8382,6 +8472,7 @@ role team reads calendars
 role team reads calendar_days with calendars
 role team reads calendar_closings with calendars
 role team reads assets owned by ast_usr_fk
+role team never sees ast_cct_fk
 role team never sees ast_sup_fk
 role team never sees ast_prd_fk
 role team never sees ast_rcp_fk
@@ -8403,6 +8494,7 @@ role team never sees ast_part_rest
 role team never sees ast_kept_rest
 role team never sees ast_cost
 role team never sees ast_depreciated
+role team never sees ast_cct_value_fk
 role team never sees ast_value
 role team never sees ast_opening
 role team never sees ast_basis
@@ -8410,6 +8502,8 @@ role team never sees ast_part
 role team never sees ast_waiting
 role team never sees ast_upkeep
 role team reads departments
+role team never sees dep_cct_fk
+role team never sees dep_cct_pay_fk
 role team reads employees in here [{"Field":"emp_here","Op":"not","Values":["0"]}]
 role team never sees emp_status
 role team never sees emp_contract
@@ -8451,16 +8545,18 @@ role team never sees tms_awaits
 role team reads expense_categories
 role team never sees exk_lac_fk
 role team reads expense_claims near by exc_emp_fk to team
+role team never sees exc_cct_fk
 role team creates expense_claims
 role team changes expense_claims
 role team reads expense_lines with expense_claims
-role team never sees exl_lac_fk
+role team never sees exl_cct_fk
 role team reads advances near by adv_emp_fk to team, of others in asked_for [{"Field":"adv_psl_fk","Op":"missing","Values":null}]
 role team creates advances
 role team changes advances
 role team reads salaries near by sal_emp_fk to self
 role team reads salary_lines with salaries
 role team reads payslips near by psl_emp_fk to self, in final [{"Field":"psl_status","Op":"eq","Values":["Approved","Paid"]},{"Field":"psl_skipped","Op":"eq","Values":["false"]}]
+role team never sees psl_cct_fk
 role team reads payslip_lines with payslips
 role team never sees pyl_lac_fk
 role team never sees pyl_lac_owed_fk
