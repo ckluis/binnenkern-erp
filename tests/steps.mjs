@@ -384,6 +384,15 @@ export const steps=(site,headers,colleague)=>{
    await page.goto(site+`/app/dashboards?board=${made}&period=lastMonth`)
    await month.locator('header small',{hasText:'This year'}).waitFor()
   },
+  async 'find who changed a field, in all lists'(page){
+   await page.goto(site+'/app/changes');await page.getByRole('heading',{name:'Changes',exact:true}).waitFor()
+   await page.evaluate(async()=>{const x=await(await fetch('/api/accounts/2')).json();const r=await fetch('/api/accounts/2',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({acc_version:x.acc_version,acc_city:'Stepford'})});if(!r.ok)throw Error(await r.text())})
+   await page.goto(site+'/app/accounts/2');await page.getByRole('link',{name:'Search all changes'}).click()
+   await page.locator('.changefind select[name=field]').selectOption('acc_city');await page.waitForURL(/field=acc_city/)
+   await page.locator('.changelog .event',{hasText:'Stepford'}).first().waitFor()
+   await page.getByRole('link',{name:'Clear'}).click();await page.getByPlaceholder('A name, number or value').fill('stepford');await page.keyboard.press('Enter')
+   await page.waitForURL(/words=stepford/);await page.locator('.changelog .event',{hasText:'Stepford'}).first().waitFor()
+  },
   async 'add a set of lists and take it away again'(page){
    const shelf=page.locator('.addonlist>li',{hasText:'Visitors'})
    await page.goto(site+'/app/add_ons');await shelf.getByRole('link',{name:'Look'}).click()
