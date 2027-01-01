@@ -13,6 +13,7 @@ import {chromium} from 'playwright-core'
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {cp,mkdir,mkdtemp,readdir,readFile,rm,writeFile} from 'node:fs/promises'
+import {rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {randomUUID} from 'node:crypto'
@@ -45,6 +46,9 @@ try{
   await c.addInitScript(()=>{const Line=RTCPeerConnection;window.lines=[];window.RTCPeerConnection=class extends Line{constructor(...x){super(...x);lines.push(this)}}})
  }
  const [alex,maya,sam]=pages
+ // A browser opens six lines to one place, and every page keeps some open. So
+ // each of many has a browser of their own.
+ const another=async()=>{const c=await browser.newContext({viewport:{width:900,height:600},permissions:['microphone','camera'],extraHTTPHeaders:{Authorization:'Bearer '+people[2].secret}});await c.addInitScript(()=>{try{localStorage.setItem('bk-call','{"mic":false}')}catch{/* An empty page has none. */}});return c.newPage()}
  const shot=(page,name)=>process.env.SHOTS&&page.screenshot({path:join(process.env.SHOTS,name+'.png')})
  const on=(page,what)=>page.waitForSelector(`${what}[aria-pressed=true]`)
  // A picture that moves, and a sound that is heard.
@@ -80,6 +84,9 @@ try{
  step='third';await sam.goto(site+'/call?about=channels/1');await on(sam,'.callself [data-call-do=mic]');await sam.click('[data-call-do=join]')
  await sees(sam,'Alex');await sees(sam,'Maya');await hears(sam,'Maya')
  step='screen';await mayas.click('footer [data-call-do=screen]');await sees(call,'Maya','screen');await sees(sam,'Maya','screen')
+ // It goes on when somebody else changes something.
+ await sam.click('footer [data-call-do=mic]');await mayas.waitForSelector('.calltiles figure[data-silent]:has-text("Sam")');await sam.click('footer [data-call-do=mic]');await mayas.waitForSelector('.calltiles figure:not([data-silent]):has-text("Sam")')
+ await on(mayas,'footer [data-call-do=screen]');const at=()=>document.querySelector('.calltiles figure[data-kind=screen] video').currentTime,shown=await sam.evaluate(at);await sam.waitForFunction(x=>document.querySelector('.calltiles figure[data-kind=screen] video')?.currentTime>x+.3,shown)
  if(!await call.isDisabled('footer [data-call-do=screen]'))throw new Error('two people can show a screen')
  await mayas.click('footer [data-call-do=screen]');await call.waitForSelector('.calltiles figure[data-kind=screen]',{state:'detached'})
 
@@ -98,7 +105,7 @@ try{
  const line=()=>call.evaluate(async()=>{let n=0;for(const x of (await lines.at(-1).getStats()).values())if(x.type==='inbound-rtp'&&x.kind==='audio')n=Math.max(n,x.packetsReceived);return[lines.length,n]})
  await sam.click('[data-call-do=join]');await count(call,3)
  for(let i=4;i<=18;i++){
-  const page=await sam.context().newPage();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push('one of many: '+e.message));crowd.push(page)
+  const page=await another();page.setDefaultTimeout(30000);page.on('pageerror',e=>errors.push('one of many: '+e.message));crowd.push(page)
   await page.goto(site+'/call?about=channels/1');await page.waitForSelector('[data-call][data-state=ready]');await page.click('[data-call-do=join]');await page.waitForSelector('[data-call][data-state=in]');await count(call,i)
   if(i===16){if(await call.locator('.calltiles figure').count()!==16)throw new Error('not everybody has a tile in a call of sixteen');await hears(call,'Maya')}
  }
@@ -110,7 +117,7 @@ try{
  await hears(call,'Maya');if((await line())[0]!==before)throw new Error('the connection began anew')
  step='list everybody';await call.click('footer [popovertarget=call-people]');if(await call.locator('#call-people li:visible').count()!==18)throw new Error('the list lacks somebody')
  await shot(call,'people');await call.fill('[data-call-find]','may');if(await call.locator('#call-people li:visible').count()!==1)throw new Error('the search finds too much');await call.fill('[data-call-find]','');await call.keyboard.press('Escape');await shot(call,'crowd')
- step='shrink';for(const page of crowd.slice(1))await page.close();await sam.click('footer [data-call-do=leave]');await count(call,2);await hears(call,'Maya')
+ step='shrink';for(const page of crowd.slice(1))await page.context().close();await sam.click('footer [data-call-do=leave]');await count(call,2);await hears(call,'Maya')
  await call.waitForSelector('[data-call-crowd]',{state:'hidden'})
 
  step='restart';await stop();await call.waitForSelector('[data-call][data-state=back]');await start()
@@ -163,6 +170,8 @@ try{
  console.log('Calls work: ringing, sound, pictures, a screen, leaving, a restart, a recording and a guest on a network that allows only websites')
 }catch(e){
  console.error('Failed at '+step+': '+e.message+'\n'+errors.join('\n'))
+ // A page that hangs does not answer.
+ setTimeout(()=>{server?.kill();rmSync(work,{recursive:true,force:true});process.exit(1)},60000).unref()
  for(const c of browser.contexts())for(const p of c.pages())console.error(p.url(),await p.evaluate(()=>document.querySelector('[data-call]')?.innerText?.slice(0,400)+' '+document.querySelector('[data-call]')?.dataset.state).catch(()=>''),await p.evaluate(async()=>{const o=[];for(const l of window.lines||[])for(const x of (await l.getStats()).values())if((x.kind==='audio'&&(x.type==='media-source'||/^(in|out)bound-rtp$/.test(x.type)&&(x.packetsReceived||x.packetsSent)))||x.type==='media-playout')o.push([x.type,x.audioLevel,x.totalAudioEnergy,x.packetsSent||x.packetsReceived,x.totalSamplesDuration]);return JSON.stringify(o)}).catch(e=>e.message))
  process.exitCode=1
 }finally{
