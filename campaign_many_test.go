@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -189,4 +190,75 @@ func TestCampaignEmailsGoOn(t *testing.T) {
 	ahead.Add(int64(11 * time.Minute))
 	until("it did not go on by itself", func() bool { return letters() == 4 })
 	without(t, page(next), "An email could not be saved.")
+}
+
+// No more go out on one day than the application allows, for all campaign emails
+// together. The rest follows the next day, and nobody gets one twice.
+func TestCampaignEmailsInADay(t *testing.T) {
+	apart(t)
+	dir := demo(t)
+	file := filepath.Join(dir, "app.json")
+	text, e := os.ReadFile(file)
+	if e != nil {
+		t.Fatal(e)
+	}
+	less := strings.Replace(string(text), `"Daily": 1000,`, `"Daily": 3,`, 1)
+	if less == string(text) {
+		t.Fatal("the number for a day is not there")
+	}
+	if e = os.WriteFile(file, []byte(less), 0o600); e != nil {
+		t.Fatal(e)
+	}
+	var ahead atomic.Int64
+	out := t.TempDir()
+	a := open(t, bk.Options{Now: func() time.Time { return clock().Add(time.Duration(ahead.Load())) }, Dir: dir, FileDirectory: t.TempDir(), File: filepath.Join(t.TempDir(), "state.json"), Address: "https://erp.example",
+		Mailer:     &bk.Mailer{Folder: out, From: "office@fieldwork.example"},
+		Identities: []bk.Identity{{Login: "seller", User: 1, Role: "sales", Secret: "sales", Purposes: []string{"sales"}}}})
+	a.token = "sales"
+	var mailings []int
+	for c := range 2 {
+		campaign := a.added("campaigns", fmt.Sprintf(`{"cpg_name":"Round %d"}`, c), "cpg_id")
+		a.does("start_campaign", "campaigns", campaign, "", 200)
+		for i := range 4 {
+			id := a.added("leads", fmt.Sprintf(`{"led_company":"Firm %d %d","led_email":"c%dl%d@many.example"}`, c, i, c, i), "led_id")
+			a.does("invite_lead", "leads", id, fmt.Sprintf(`"cpm_cpg_fk":%d`, campaign), 200)
+		}
+		id := a.added("campaign_emails", fmt.Sprintf(`{"cem_cpg_fk":%d,"cem_subject":"Letter %d","cem_body":"Hello"}`, campaign, c), "cem_id")
+		a.does("start_campaign_email", "campaign_emails", id, "", 200)
+		mailings = append(mailings, id)
+	}
+	letters := func() int { files, _ := os.ReadDir(out); return len(files) }
+	for day, want := range []int{3, 6, 8} {
+		for i := 0; letters() < want; i++ {
+			if i == 1400 {
+				t.Fatalf("day %d: %d emails went out, wanted %d", day+1, letters(), want)
+			}
+			time.Sleep(25 * time.Millisecond)
+		}
+		// The server writes them in a round every ten seconds. On the first day one
+		// more round goes by, which must not start counting again.
+		if day == 0 {
+			time.Sleep(11 * time.Second)
+		}
+		time.Sleep(time.Second)
+		if n := letters(); n != want {
+			t.Fatalf("day %d: %d emails went out, wanted %d", day+1, n, want)
+		}
+		ahead.Add(int64(24 * time.Hour))
+	}
+	to := map[string]int{}
+	files, _ := os.ReadDir(out)
+	for _, f := range files {
+		letter, e := os.ReadFile(filepath.Join(out, f.Name()))
+		if e != nil {
+			t.Fatal(e)
+		}
+		to[regexp.MustCompile(`c[01]l[0-3]@many\.example`).FindString(string(letter))]++
+	}
+	if len(to) != 8 || to[""] != 0 {
+		t.Fatal("not everybody got one: ", to)
+	}
+	for _, id := range mailings {
+		has(t, a.get(fmt.Sprintf("/campaign_emails/%d", id)), "<dt>Sent</dt><dd>4", "<dt>Not sent</dt><dd>0<")
+	}
 }
