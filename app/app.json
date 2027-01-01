@@ -7578,6 +7578,22 @@
             "Stock"
           ]
         }
+      ],
+      "withdrawable": [
+        {
+          "Field": "ins_status",
+          "Op": "eq",
+          "Values": [
+            "Open"
+          ]
+        },
+        {
+          "Field": "ins_moment",
+          "Op": "eq",
+          "Values": [
+            "Stock"
+          ]
+        }
       ]
     },
     "problems": {
@@ -18624,6 +18640,20 @@
       ]
     },
     {
+      "Title": "Cancel an inspection of stock",
+      "Terms": [
+        "cancel_inspection",
+        "cancel an inspection",
+        "inspection by mistake"
+      ],
+      "Tool": "act_cancel_inspection",
+      "Answer": "Open the inspection and choose Cancel inspection. The units come off hold. An inspection of goods that arrived or were finished is accepted or rejected instead.",
+      "Link": "/inspections?scope=open",
+      "Fields": [
+        "ins_status"
+      ]
+    },
+    {
       "Title": "Accept inspected goods",
       "Terms": [
         "accept_inspection",
@@ -28206,6 +28236,17 @@
       },
       "Batch": true
     },
+    "cancel_inspection": {
+      "Label": "Cancel inspection",
+      "Description": "The inspection was started by mistake. The units come off hold, and nothing is decided about them.",
+      "Refusal": "Only an inspection of stock that nobody has decided on yet can be cancelled.",
+      "Resource": "inspections",
+      "Scope": "withdrawable",
+      "Set": {
+        "ins_status": "Cancelled",
+        "ins_done": "$today"
+      }
+    },
     "reject_inspection": {
       "Label": "Reject",
       "Description": "Say how many units failed and what is wrong. The others can be used. A quality problem is opened to find the cause.",
@@ -35516,6 +35557,7 @@
         "check_product",
         "inspect_stock",
         "accept_inspection",
+        "cancel_inspection",
         "reject_inspection",
         "use_rejected",
         "scrap_rejected",
@@ -35891,6 +35933,7 @@
         "finish_work",
         "undo_output",
         "accept_inspection",
+        "cancel_inspection",
         "reject_inspection",
         "report_job",
         "take_job"
@@ -36166,6 +36209,7 @@
       },
       "Actions": [
         "accept_inspection",
+        "cancel_inspection",
         "reject_inspection",
         "use_rejected",
         "scrap_rejected",
@@ -40805,6 +40849,27 @@
     "accept_inspection_numbers": {
       "Resource": "inspections",
       "On": "accept_inspection",
+      "Steps": [
+        {
+          "Of": "lots",
+          "Split": {
+            "Trace": "numbers",
+            "Item": "$ins_prd_fk",
+            "Numbers": "$ins_numbers",
+            "Values": {
+              "lot_id": "$number.id"
+            }
+          },
+          "When": "checking",
+          "Set": {
+            "lot_status": "Available"
+          }
+        }
+      ]
+    },
+    "cancel_inspection_numbers": {
+      "Resource": "inspections",
+      "On": "cancel_inspection",
       "Steps": [
         {
           "Of": "lots",
@@ -48559,6 +48624,12 @@
       "expect": "available",
       "tool": "act_accept_inspection"
     },
+    "cancel_inspection": {
+      "question": "Cancel an inspection of stock",
+      "role": "quality",
+      "expect": "available",
+      "tool": "act_cancel_inspection"
+    },
     "reject_inspection": {
       "question": "Reject an inspection",
       "role": "quality",
@@ -52743,6 +52814,7 @@
       "Actions": [
         "accept_inspection",
         "reject_inspection",
+        "cancel_inspection",
         "use_rejected",
         "scrap_rejected"
       ]
@@ -57617,6 +57689,7 @@
         "Available": [
           "release_lot",
           "accept_inspection",
+          "cancel_inspection",
           "reject_inspection",
           "use_rejected",
           "undo_output",
@@ -57703,7 +57776,11 @@
       },
       "Via": {
         "Accepted": "accept_inspection",
-        "Rejected": "reject_inspection"
+        "Rejected": "reject_inspection",
+        "Cancelled": [
+          "cancel_inspection",
+          "undo_output"
+        ]
       },
       "ActionOnly": true,
       "Editable": [

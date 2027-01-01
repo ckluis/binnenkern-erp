@@ -441,6 +441,25 @@ export const steps=(site,headers,colleague)=>{
    await sheet.locator('.passfail [value=Pass]').first().check();await sheet.locator('.measure input').fill('80');await sheet.locator('.verdict[data-value=Pass]').nth(2).waitFor()
    saved(await send(page,sheet));await press(page,path,'accept_inspection');await says(path,{ins_status:'Accepted',ins_accepted:30})
   },
+  async 'photograph a check and cancel the inspection'(page){
+   const name='Lamp '+word(),product=await make(page,'products',{prd_name:name,prd_code:code(),prd_stocked:true})
+   await press(page,product,'count_stock',{cnt_quantity:5,cnt_price:4})
+   await press(page,product,'inspect_stock',{ins_quantity:5,ins_cpl_fk:'Incoming tablets'})
+   const id=(await (await fetch(site+'/api/inspections',{headers:{...headers,Accept:'application/json'}})).json()).find(x=>x.ins_name===name).ins_id,path='/app/inspections/'+id
+   const picture={name:'crack.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64')}
+   await page.goto(site+path)
+   // What somebody wrote or chose, and did not save, stays when a photo goes up.
+   const row=page.locator('.checkrows li').first(),note=row.locator('.checknote'),letter=page.locator('form[data-attach]').first()
+   await note.fill('Scratch at the edge');await letter.locator('input[type=file]').setInputFiles({name:'later.txt',mimeType:'text/plain',buffer:Buffer.from('later')});await letter.locator('[data-chosen]').getByText('later.txt').waitFor()
+   const [asked]=await Promise.all([page.waitForEvent('filechooser'),row.locator('[data-choose]').click()]);await asked.setFiles([picture])
+   await row.locator('.photo img').waitFor()
+   if(await note.inputValue()!=='Scratch at the edge')throw new Error('the remark is gone')
+   await letter.locator('[data-chosen]').getByText('later.txt').waitFor()
+   if(await page.locator('#files .file').count())throw new Error('the photo is with the record as well')
+   await row.locator('.photo').hover();await row.locator('.photo button').click();await page.locator('.actionbox:popover-open [value=remove]').click()
+   await row.locator('.photo').waitFor({state:'detached'})
+   await press(page,path,'cancel_inspection');await says(path,{ins_status:'Cancelled'})
+  },
   async 'move a problem over the board'(page){
    const name='Dent '+word(),problem=await make(page,'problems',{prb_name:name,prb_severity:'Minor'}),id=problem.split('/').at(-1)
    const card=page.locator(`.card[data-key="${id}"]`),lane=x=>page.locator(`[data-lane="${x}"]`)

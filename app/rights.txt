@@ -3727,6 +3727,7 @@ role operator runs approve_swap only as its sws_usr_lead_fk
 role operator runs cancel_appraisal
 role operator runs cancel_appraisal only as its apr_usr_fk
 role operator runs cancel_claim
+role operator runs cancel_inspection
 role operator runs cancel_interview
 role operator runs cancel_interview only as its itv_usr_fk
 role operator runs cancel_session
@@ -4780,6 +4781,7 @@ role production runs cancel_appraisal
 role production runs cancel_appraisal only as its apr_usr_fk
 role production runs cancel_asset_count
 role production runs cancel_claim
+role production runs cancel_inspection
 role production runs cancel_interview
 role production runs cancel_interview only as its itv_usr_fk
 role production runs cancel_job
@@ -5846,6 +5848,7 @@ role quality runs block_lot
 role quality runs cancel_appraisal
 role quality runs cancel_appraisal only as its apr_usr_fk
 role quality runs cancel_claim
+role quality runs cancel_inspection
 role quality runs cancel_interview
 role quality runs cancel_interview only as its itv_usr_fk
 role quality runs cancel_session
@@ -8720,6 +8723,8 @@ action cancel_appraisal needs apr_status eq Preparing To confirm
 action cancel_asset_count needs aco_status eq Draft Counting
 action cancel_bill needs bil_status to be "Draft"
 action cancel_claim needs exc_status eq Draft
+action cancel_inspection needs ins_status eq Open
+action cancel_inspection needs ins_moment eq Stock
 action cancel_interview needs itv_status eq Planned
 action cancel_invoice needs inv_status to be "Draft"
 action cancel_job needs job_status eq Open In progress
@@ -9943,6 +9948,7 @@ state ins_status freezes ins_date
 state ins_status freezes ins_note
 state ins_status freezes ins_usr_fk
 state ins_status reaches Accepted through "accept_inspection"
+state ins_status reaches Cancelled through ["cancel_inspection","undo_output"]
 state ins_status reaches Rejected through "reject_inspection"
 state ins_status changes only through actions
 state inv_status goes from  to Draft
@@ -10176,7 +10182,7 @@ state lot_status can be edited in Expired
 state lot_status freezes lot_name
 state lot_status freezes lot_prd_fk
 state lot_status freezes lot_since
-state lot_status reaches Available through ["release_lot","accept_inspection","reject_inspection","use_rejected","undo_output","scrap_rejected","return_receipt"]
+state lot_status reaches Available through ["release_lot","accept_inspection","cancel_inspection","reject_inspection","use_rejected","undo_output","scrap_rejected","return_receipt"]
 state lot_status reaches Blocked through "block_lot"
 state lot_status reaches Expired through "expire_lot"
 state lot_status reaches In inspection through ["receive_purchase","receive_sent","finish_work","close_work","inspect_stock"]
