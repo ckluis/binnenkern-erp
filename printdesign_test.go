@@ -137,7 +137,9 @@ func TestPrintDesigner(t *testing.T) {
 	has(t, a.get("/print.css?for=works&in=en-US"), "Our foot")
 	// Two fields with the same label stay apart.
 	fields := map[string]bool{}
-	var page struct{ Fields []struct{ Name, Label string } }
+	var page struct {
+		Fields []struct{ Name, Label string }
+	}
 	if e := json.Unmarshal([]byte(a.get("/api/print-designs?resource=shifts")), &page); e == nil {
 		for _, f := range page.Fields {
 			if fields[strings.ToLower(f.Label)] {
