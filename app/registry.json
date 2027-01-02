@@ -21601,6 +21601,14 @@
         "optional": true
       },
       {
+        "name": "bnk_own",
+        "label": "In the currency of the books",
+        "type": "number",
+        "description": "Whether the account has the currency of your books.",
+        "formula": "is(bnk_currency, USD)",
+        "quiet": true
+      },
+      {
         "name": "bnk_start",
         "label": "Balance date",
         "type": "date",
@@ -22460,6 +22468,13 @@
         "label": "Money between companies",
         "type": "integer",
         "description": "Loan or capital that was booked.",
+        "optional": true
+      },
+      {
+        "name": "jrn_lon_fk",
+        "label": "Loan",
+        "type": "integer",
+        "description": "Loan that was booked.",
         "optional": true
       }
     ]
@@ -35228,6 +35243,506 @@
         "type": "number",
         "description": "Amount of an income.",
         "formula": "dfp_amount * is(dfp_kind, Income)",
+        "unit": "USD",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "loans",
+    "table": "loan_lon",
+    "fields": [
+      {
+        "name": "lon_id",
+        "label": "Loan ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lon_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lon_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Such as Loan for the van.",
+        "limit": 160
+      },
+      {
+        "name": "lon_way",
+        "label": "Way",
+        "type": "string",
+        "description": "Whether you borrow the money or lend it to somebody.",
+        "enum": [
+          "Borrowed",
+          "Lent"
+        ],
+        "default": "Borrowed"
+      },
+      {
+        "name": "lon_party",
+        "label": "With",
+        "type": "string",
+        "description": "Bank or person on the other side.",
+        "limit": 160
+      },
+      {
+        "name": "lon_number",
+        "label": "Contract number",
+        "type": "string",
+        "description": "Number on the contract.",
+        "limit": 80,
+        "optional": true
+      },
+      {
+        "name": "lon_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Draft",
+          "Running",
+          "Paid back",
+          "Dropped"
+        ],
+        "default": "Draft",
+        "derived": true
+      },
+      {
+        "name": "lon_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "What is lent, in the currency of your books. For a loan that runs already, what is still open.",
+        "unit": "USD",
+        "minimum": 0.01
+      },
+      {
+        "name": "lon_start",
+        "label": "Money moves on",
+        "type": "date",
+        "description": "Interest counts from this day. For a loan that runs already, the day of its last payment.",
+        "default": "$today"
+      },
+      {
+        "name": "lon_opens",
+        "label": "First payment",
+        "type": "date",
+        "description": "Day of the first payment. Leave it empty for one period later.",
+        "optional": true
+      },
+      {
+        "name": "lon_every",
+        "label": "Payment every",
+        "type": "string",
+        "description": "How often something is paid.",
+        "enum": [
+          "Month",
+          "Quarter",
+          "Half year",
+          "Year"
+        ],
+        "default": "Month"
+      },
+      {
+        "name": "lon_months",
+        "label": "Months",
+        "type": "integer",
+        "description": "How long it takes to pay it back.",
+        "default": 60,
+        "minimum": 1,
+        "maximum": 600
+      },
+      {
+        "name": "lon_method",
+        "label": "Paid back",
+        "type": "string",
+        "description": "The same payment each time, the same part of the loan each time with less and less interest, or all of it with the last payment.",
+        "enum": [
+          "Same payment",
+          "Same part",
+          "At the end"
+        ],
+        "default": "Same payment"
+      },
+      {
+        "name": "lon_rate",
+        "label": "Interest % a year",
+        "type": "number",
+        "description": "Percentage a year. A new rate counts from the next payment.",
+        "default": 0,
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "lon_bnk_fk",
+        "label": "Bank account",
+        "type": "integer",
+        "description": "Where the payments are made, in the currency of your books.",
+        "optional": true,
+        "fits": "own"
+      },
+      {
+        "name": "lon_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Of the bank account.",
+        "optional": true,
+        "derived": true,
+        "follows": "lon_bnk_fk.bnk_lac_fk",
+        "quiet": true
+      },
+      {
+        "name": "lon_auto",
+        "label": "Books itself",
+        "type": "boolean",
+        "description": "Book each payment on its day. Otherwise it waits in the inbox until you book it.",
+        "default": true
+      },
+      {
+        "name": "lon_through",
+        "label": "Booked through",
+        "type": "date",
+        "description": "Last day that is booked.",
+        "optional": true,
+        "derived": true
+      },
+      {
+        "name": "lon_next",
+        "label": "Next payment",
+        "type": "date",
+        "description": "Day of the next payment.",
+        "optional": true
+      },
+      {
+        "name": "lon_pays",
+        "label": "Payment",
+        "type": "number",
+        "description": "What is paid the next time, with interest.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_end",
+        "label": "Last payment",
+        "type": "date",
+        "description": "Day of the last payment.",
+        "optional": true
+      },
+      {
+        "name": "lon_extra",
+        "label": "Paid back extra",
+        "type": "number",
+        "description": "Amount that goes off the loan next to its plan.",
+        "optional": true,
+        "quiet": true,
+        "derived": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_extra_on",
+        "label": "Day",
+        "type": "date",
+        "description": "Day on which it is paid.",
+        "default": "$today",
+        "quiet": true,
+        "derived": true
+      },
+      {
+        "name": "lon_back",
+        "label": "Paid back so far",
+        "type": "number",
+        "description": "What went off the loan.",
+        "formula": "sum(lnp_amount, booked)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_left",
+        "label": "Still open",
+        "type": "number",
+        "description": "Amount less what was paid back.",
+        "formula": "lon_amount - lon_back",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_interest",
+        "label": "Interest so far",
+        "type": "number",
+        "description": "Interest that was paid.",
+        "formula": "sum(lnp_interest, booked)",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_to_come",
+        "label": "Interest to come",
+        "type": "number",
+        "description": "Interest in the payments of the plan.",
+        "optional": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_in",
+        "label": "Came in",
+        "type": "number",
+        "description": "Amount that you borrowed.",
+        "formula": "lon_amount * is(lon_way, Borrowed)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_out",
+        "label": "Went out",
+        "type": "number",
+        "description": "Amount that you lent.",
+        "formula": "lon_amount * is(lon_way, Lent)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lon_account",
+        "label": "Account",
+        "type": "integer",
+        "description": "Where the loan is in the books.",
+        "formula": "is(lon_way, Borrowed) * 2600 + is(lon_way, Lent) * 1600",
+        "quiet": true
+      },
+      {
+        "name": "lon_cost",
+        "label": "Interest account",
+        "type": "integer",
+        "description": "Where its interest is in the books.",
+        "formula": "is(lon_way, Borrowed) * 6950 + is(lon_way, Lent) * 4900",
+        "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "loan_parts",
+    "table": "loan_part_lnp",
+    "fields": [
+      {
+        "name": "lnp_id",
+        "label": "Payment ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "lnp_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "lnp_lon_fk",
+        "label": "Loan",
+        "type": "integer",
+        "description": "What it pays back."
+      },
+      {
+        "name": "lnp_name",
+        "label": "Name",
+        "type": "string",
+        "description": "From the loan.",
+        "limit": 160,
+        "follows": "lnp_lon_fk.lon_name",
+        "derived": true,
+        "optional": true
+      },
+      {
+        "name": "lnp_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the payments."
+      },
+      {
+        "name": "lnp_status",
+        "label": "Status",
+        "type": "string",
+        "description": "A booked payment stays as it is, unless it is taken back.",
+        "enum": [
+          "Planned",
+          "Booked",
+          "Reversed"
+        ],
+        "default": "Planned"
+      },
+      {
+        "name": "lnp_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day of its interest."
+      },
+      {
+        "name": "lnp_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day of the payment."
+      },
+      {
+        "name": "lnp_amount",
+        "label": "Off the loan",
+        "type": "number",
+        "description": "Part that pays back the loan.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_interest",
+        "label": "Interest",
+        "type": "number",
+        "description": "Interest since the payment before.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_total",
+        "label": "Payment",
+        "type": "number",
+        "description": "What goes over the bank.",
+        "formula": "lnp_amount + lnp_interest",
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_left",
+        "label": "Left after it",
+        "type": "number",
+        "description": "What is still open after this payment.",
+        "default": 0,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_first",
+        "label": "Next",
+        "type": "boolean",
+        "description": "The next payment to book.",
+        "default": false
+      },
+      {
+        "name": "lnp_way",
+        "label": "Way",
+        "type": "string",
+        "description": "From the loan.",
+        "enum": [
+          "Borrowed",
+          "Lent"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "lnp_lon_fk.lon_way"
+      },
+      {
+        "name": "lnp_state",
+        "label": "Status of the loan",
+        "type": "string",
+        "description": "From the loan.",
+        "enum": [
+          "Draft",
+          "Running",
+          "Paid back",
+          "Dropped"
+        ],
+        "optional": true,
+        "derived": true,
+        "follows": "lnp_lon_fk.lon_status",
+        "quiet": true
+      },
+      {
+        "name": "lnp_auto",
+        "label": "Books itself",
+        "type": "boolean",
+        "description": "From the loan.",
+        "optional": true,
+        "derived": true,
+        "follows": "lnp_lon_fk.lon_auto",
+        "quiet": true
+      },
+      {
+        "name": "lnp_account",
+        "label": "Account",
+        "type": "integer",
+        "description": "Where the loan is in the books.",
+        "formula": "is(lnp_way, Borrowed) * 2600 + is(lnp_way, Lent) * 1600",
+        "quiet": true
+      },
+      {
+        "name": "lnp_cost",
+        "label": "Interest account",
+        "type": "integer",
+        "description": "Where its interest is in the books.",
+        "formula": "is(lnp_way, Borrowed) * 6950 + is(lnp_way, Lent) * 4900",
+        "quiet": true
+      },
+      {
+        "name": "lnp_out",
+        "label": "Goes out",
+        "type": "number",
+        "description": "Payment of a loan that you borrowed.",
+        "formula": "lnp_total * is(lnp_way, Borrowed)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_out_off",
+        "label": "Goes out, off the loan",
+        "type": "number",
+        "description": "Its part of the loan.",
+        "formula": "lnp_amount * is(lnp_way, Borrowed)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_out_interest",
+        "label": "Goes out, interest",
+        "type": "number",
+        "description": "Its interest.",
+        "formula": "lnp_interest * is(lnp_way, Borrowed)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_in",
+        "label": "Comes in",
+        "type": "number",
+        "description": "Payment of a loan that you gave.",
+        "formula": "lnp_total * is(lnp_way, Lent)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_in_off",
+        "label": "Comes in, off the loan",
+        "type": "number",
+        "description": "Its part of the loan.",
+        "formula": "lnp_amount * is(lnp_way, Lent)",
+        "quiet": true,
+        "unit": "USD",
+        "minimum": 0
+      },
+      {
+        "name": "lnp_in_interest",
+        "label": "Comes in, interest",
+        "type": "number",
+        "description": "Its interest.",
+        "formula": "lnp_interest * is(lnp_way, Lent)",
+        "quiet": true,
         "unit": "USD",
         "minimum": 0
       }

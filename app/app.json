@@ -899,6 +899,12 @@
     },
     "stakes": {
       "": "-stk_from"
+    },
+    "loan_parts": {
+      "": "lnp_date"
+    },
+    "loans": {
+      "": "-lon_start"
     }
   },
   "FeedbackWorkflows": {
@@ -3106,6 +3112,10 @@
         },
         {
           "Field": "jrn_cmt_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_lon_fk",
           "Op": "missing"
         }
       ],
@@ -14962,6 +14972,239 @@
           ]
         }
       ]
+    },
+    "banks": {
+      "own": [
+        {
+          "Field": "bnk_own",
+          "Op": "eq",
+          "Values": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "loans": {
+      "running": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "borrowed": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lon_way",
+          "Op": "eq",
+          "Values": [
+            "Borrowed"
+          ]
+        }
+      ],
+      "lent": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lon_way",
+          "Op": "eq",
+          "Values": [
+            "Lent"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Paid back"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Draft",
+            "Running"
+          ]
+        }
+      ],
+      "empty": [
+        {
+          "Field": "lon_status",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lon_left",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ]
+    },
+    "loan_parts": {
+      "booked": [
+        {
+          "Field": "lnp_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "planned": [
+        {
+          "Field": "lnp_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        }
+      ],
+      "next": [
+        {
+          "Field": "lnp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "lnp_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        }
+      ],
+      "auto": [
+        {
+          "Field": "lnp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "lnp_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lnp_auto",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ],
+      "due": [
+        {
+          "Field": "lnp_first",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        },
+        {
+          "Field": "lnp_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lnp_auto",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
+        },
+        {
+          "Field": "lnp_date",
+          "Op": "lte",
+          "Values": [
+            "today"
+          ]
+        }
+      ],
+      "to_pay": [
+        {
+          "Field": "lnp_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "lnp_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lnp_way",
+          "Op": "eq",
+          "Values": [
+            "Borrowed"
+          ]
+        }
+      ],
+      "to_get": [
+        {
+          "Field": "lnp_status",
+          "Op": "eq",
+          "Values": [
+            "Planned"
+          ]
+        },
+        {
+          "Field": "lnp_state",
+          "Op": "eq",
+          "Values": [
+            "Running"
+          ]
+        },
+        {
+          "Field": "lnp_way",
+          "Op": "eq",
+          "Values": [
+            "Lent"
+          ]
+        }
+      ]
     }
   },
   "Rollup": {
@@ -23560,6 +23803,109 @@
       "Fields": [
         "crs_signup",
         "tse_signup"
+      ]
+    },
+    {
+      "Title": "Start a loan",
+      "Terms": [
+        "start_loan",
+        "loan from the bank",
+        "borrow money",
+        "lend money",
+        "mortgage"
+      ],
+      "Tool": "act_start_loan",
+      "Answer": "Add the loan with its interest and its months. The page shows every payment before anything is booked. When the money is on your bank, choose Record the money.",
+      "Link": "/loans",
+      "Fields": [
+        "lon_amount",
+        "lon_rate",
+        "lon_months"
+      ]
+    },
+    {
+      "Title": "A loan from before you started",
+      "Terms": [
+        "take_over_loan",
+        "existing loan",
+        "loan that runs already"
+      ],
+      "Tool": "act_take_over_loan",
+      "Answer": "Add it, and choose It runs already. Give what is still open after the last payment and the day of that payment. The loan itself belongs in your opening balance.",
+      "Link": "/loans",
+      "Fields": [
+        "lon_amount",
+        "lon_start"
+      ]
+    },
+    {
+      "Title": "Close the draft of a loan",
+      "Terms": [
+        "drop_loan",
+        "loan that was not given"
+      ],
+      "Tool": "act_drop_loan",
+      "Answer": "Open the draft and choose Drop. Nothing is booked.",
+      "Link": "/loans?scope=draft",
+      "Fields": [
+        "lon_status"
+      ]
+    },
+    {
+      "Title": "Book a payment of a loan",
+      "Terms": [
+        "book_loan_part",
+        "loan payment",
+        "interest of a loan",
+        "instalment"
+      ],
+      "Tool": "act_book_loan_part",
+      "Answer": "A schedule books each payment on its day. When a loan does not book itself, or the bank took another amount, book the next one on the page of the loan.",
+      "Link": "/loans",
+      "Fields": [
+        "lnp_amount",
+        "lnp_interest"
+      ]
+    },
+    {
+      "Title": "Take back a payment of a loan",
+      "Terms": [
+        "undo_loan_part",
+        "loan payment that failed"
+      ],
+      "Tool": "act_undo_loan_part",
+      "Answer": "Choose Take back on the last booked payment of the loan. An opposite entry takes it out of the books, and the payment is planned again.",
+      "Link": "/loans",
+      "Fields": [
+        "lnp_status"
+      ]
+    },
+    {
+      "Title": "Pay back a part of a loan early",
+      "Terms": [
+        "repay_loan",
+        "extra repayment"
+      ],
+      "Tool": "act_repay_loan",
+      "Answer": "On a running loan, choose Pay back extra. The interest through that day goes with it, and the payments after it get smaller.",
+      "Link": "/loans",
+      "Fields": [
+        "lon_extra",
+        "lon_extra_on"
+      ]
+    },
+    {
+      "Title": "Pay back a whole loan",
+      "Terms": [
+        "end_loan",
+        "redeem a loan",
+        "pay off a loan"
+      ],
+      "Tool": "act_end_loan",
+      "Answer": "On a running loan, choose Pay back all of it. The interest through that day is added.",
+      "Link": "/loans",
+      "Fields": [
+        "lon_extra_on"
       ]
     }
   ],
@@ -33457,6 +33803,107 @@
           "First": true
         }
       }
+    },
+    "start_loan": {
+      "Label": "Record the money",
+      "Description": "Record that the money of the loan moved on your bank. Its payments are booked from then on. No funds move.",
+      "Resource": "loans",
+      "Scope": "draft",
+      "Set": {
+        "lon_status": "Running"
+      },
+      "Inputs": [
+        "lon_start",
+        "lon_bnk_fk"
+      ],
+      "Choices": {
+        "lon_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "take_over_loan": {
+      "Label": "It runs already",
+      "Description": "Use this for a loan from before you started here. Give what is still open after the last payment, and the day of that payment. The loan itself is in your opening balance, so nothing is booked now.",
+      "Resource": "loans",
+      "Scope": "draft",
+      "Set": {
+        "lon_status": "Running"
+      },
+      "Inputs": [
+        "lon_amount",
+        "lon_start",
+        "lon_bnk_fk"
+      ],
+      "Choices": {
+        "lon_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "drop_loan": {
+      "Label": "Drop",
+      "Description": "Close this draft. Nothing is booked.",
+      "Resource": "loans",
+      "Scope": "draft",
+      "Set": {
+        "lon_status": "Dropped"
+      }
+    },
+    "book_loan_part": {
+      "Label": "Book payment",
+      "Description": "Book this payment with its interest. When the bank took another amount, change it here, and the rest is planned again.",
+      "Resource": "loan_parts",
+      "Scope": "next",
+      "Set": {
+        "lnp_status": "Booked"
+      },
+      "Inputs": [
+        "lnp_amount",
+        "lnp_interest"
+      ],
+      "Optional": [
+        "lnp_amount",
+        "lnp_interest"
+      ],
+      "Suggest": {
+        "lnp_amount": "$lnp_amount",
+        "lnp_interest": "$lnp_interest"
+      }
+    },
+    "undo_loan_part": {
+      "Label": "Take back",
+      "Description": "This payment did not happen. An opposite entry takes it out of the books, and it is planned again. Take back the last one first.",
+      "Resource": "loan_parts",
+      "Scope": "booked",
+      "Set": {
+        "lnp_status": "Reversed"
+      }
+    },
+    "repay_loan": {
+      "Label": "Pay back extra",
+      "Description": "Record an amount that goes off the loan next to its plan. The interest through that day is paid with it, and the payments after it get smaller. No funds move.",
+      "Resource": "loans",
+      "Scope": "running",
+      "Inputs": [
+        "lon_extra",
+        "lon_extra_on"
+      ],
+      "Suggest": {
+        "lon_extra_on": "$today"
+      }
+    },
+    "end_loan": {
+      "Label": "Pay back all of it",
+      "Description": "Record that everything that is still open was paid back, with the interest through that day. No funds move.",
+      "Resource": "loans",
+      "Scope": "running",
+      "Inputs": [
+        "lon_extra_on"
+      ],
+      "Suggest": {
+        "lon_extra_on": "$today"
+      }
     }
   },
   "Policies": {
@@ -34253,7 +34700,9 @@
         "customer_goods",
         "centers",
         "company_money",
-        "stakes"
+        "stakes",
+        "loans",
+        "loan_parts"
       ],
       "Actions": [
         "collect_invoice",
@@ -34393,7 +34842,14 @@
         "receive_from_company",
         "drop_company_money",
         "get_back_company",
-        "pay_back_company"
+        "pay_back_company",
+        "start_loan",
+        "take_over_loan",
+        "drop_loan",
+        "book_loan_part",
+        "undo_loan_part",
+        "repay_loan",
+        "end_loan"
       ],
       "Reports": [
         "working_capital",
@@ -34547,7 +35003,8 @@
         "centers",
         "results",
         "company_money",
-        "stakes"
+        "stakes",
+        "loans"
       ],
       "Create": [
         "postings",
@@ -34591,7 +35048,8 @@
         "asset_counts",
         "centers",
         "company_money",
-        "stakes"
+        "stakes",
+        "loans"
       ],
       "Edit": [
         "ledger",
@@ -34632,7 +35090,8 @@
         "asset_counts",
         "centers",
         "company_money",
-        "stakes"
+        "stakes",
+        "loans"
       ],
       "Email": [
         "invoices",
@@ -48633,6 +49092,374 @@
           }
         }
       ]
+    },
+    "start_loan_documents": {
+      "Resource": "loans",
+      "On": "start_loan",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lon_start",
+              "jrn_name": "$lon_name",
+              "jrn_lon_fk": "$lon_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_debit": "$lon_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_credit": "$lon_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_debit": "$lon_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_credit": "$lon_out"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "book_loan_part_documents": {
+      "Resource": "loan_parts",
+      "On": "book_loan_part",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lnp_date",
+              "jrn_name": "$lnp_lon_fk.lon_name",
+              "jrn_lon_fk": "$lnp_lon_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_account",
+                  "jln_debit": "$lnp_out_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_cost",
+                  "jln_debit": "$lnp_out_interest"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_credit": "$lnp_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_debit": "$lnp_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_account",
+                  "jln_credit": "$lnp_in_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_cost",
+                  "jln_credit": "$lnp_in_interest"
+                }
+              }
+            ],
+            "If": "$lnp_total"
+          }
+        },
+        {
+          "Of": "$lnp_lon_fk",
+          "When": "empty",
+          "Set": {
+            "lon_status": "Paid back"
+          }
+        }
+      ]
+    },
+    "undo_loan_part_documents": {
+      "Resource": "loan_parts",
+      "On": "undo_loan_part",
+      "Steps": [
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lnp_date",
+              "jrn_name": "$lnp_lon_fk.lon_name",
+              "jrn_lon_fk": "$lnp_lon_fk"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_account",
+                  "jln_credit": "$lnp_out_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_cost",
+                  "jln_credit": "$lnp_out_interest"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_debit": "$lnp_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_credit": "$lnp_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_account",
+                  "jln_debit": "$lnp_in_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lnp_cost",
+                  "jln_debit": "$lnp_in_interest"
+                }
+              }
+            ],
+            "If": "$lnp_total"
+          }
+        },
+        {
+          "Of": "$lnp_lon_fk",
+          "When": "paid",
+          "Set": {
+            "lon_status": "Running"
+          }
+        }
+      ]
+    },
+    "repay_loan_documents": {
+      "Resource": "loans",
+      "On": "repay_loan",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "loan_parts",
+            "Through": "$lon_extra_on",
+            "Amount": "$lon_extra"
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lon_extra_on",
+              "jrn_name": "$lon_name",
+              "jrn_lon_fk": "$lon_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_debit": "$new.loan_parts.lnp_out_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_cost",
+                  "jln_debit": "$new.loan_parts.lnp_out_interest"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_credit": "$new.loan_parts.lnp_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_debit": "$new.loan_parts.lnp_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_credit": "$new.loan_parts.lnp_in_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_cost",
+                  "jln_credit": "$new.loan_parts.lnp_in_interest"
+                }
+              }
+            ],
+            "If": "$new.loan_parts.lnp_total"
+          }
+        },
+        {
+          "Set": {
+            "lon_extra": null
+          }
+        },
+        {
+          "When": "empty",
+          "Set": {
+            "lon_status": "Paid back"
+          }
+        }
+      ]
+    },
+    "end_loan_documents": {
+      "Resource": "loans",
+      "On": "end_loan",
+      "Steps": [
+        {
+          "Book": {
+            "Spread": "loan_parts",
+            "Through": "$lon_extra_on",
+            "All": true
+          }
+        },
+        {
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$lon_extra_on",
+              "jrn_name": "$lon_name",
+              "jrn_lon_fk": "$lon_id"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_debit": "$new.loan_parts.lnp_out_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_cost",
+                  "jln_debit": "$new.loan_parts.lnp_out_interest"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_credit": "$new.loan_parts.lnp_out"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$lon_lac_fk",
+                  "jln_debit": "$new.loan_parts.lnp_in"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_account",
+                  "jln_credit": "$new.loan_parts.lnp_in_off"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$lon_cost",
+                  "jln_credit": "$new.loan_parts.lnp_in_interest"
+                }
+              }
+            ],
+            "If": "$new.loan_parts.lnp_total"
+          }
+        },
+        {
+          "When": "empty",
+          "Set": {
+            "lon_status": "Paid back"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -57706,6 +58533,64 @@
         "stk_from",
         "stk_share"
       ]
+    },
+    "loans": {
+      "Title": "lon_name",
+      "State": "lon_status",
+      "Value": "lon_left",
+      "Views": [
+        "borrowed",
+        "lent",
+        "draft",
+        "paid"
+      ],
+      "List": [
+        "lon_name",
+        "lon_party",
+        "lon_way",
+        "lon_status",
+        "lon_rate",
+        "lon_next",
+        "lon_pays",
+        "lon_left"
+      ],
+      "Columns": [
+        "lon_name",
+        "lon_party",
+        "lon_way",
+        "lon_number",
+        "lon_method",
+        "lon_every",
+        "lon_rate",
+        "lon_bnk_fk",
+        "lon_auto"
+      ],
+      "Actions": [
+        "start_loan",
+        "take_over_loan",
+        "repay_loan",
+        "end_loan",
+        "drop_loan"
+      ]
+    },
+    "loan_parts": {
+      "Title": "lnp_name",
+      "State": "lnp_status",
+      "Views": [
+        "due",
+        "next",
+        "booked",
+        "planned"
+      ],
+      "List": [
+        "lnp_date",
+        "lnp_lon_fk",
+        "lnp_status",
+        "lnp_amount",
+        "lnp_interest",
+        "lnp_total",
+        "lnp_left"
+      ]
     }
   },
   "Quality": {
@@ -60678,6 +61563,73 @@
       "Editable": [
         "Draft"
       ]
+    },
+    "lon_status": {
+      "Resource": "loans",
+      "Allowed": {
+        "": [
+          "Draft"
+        ],
+        "Draft": [
+          "Running",
+          "Dropped"
+        ],
+        "Running": [
+          "Paid back"
+        ],
+        "Paid back": [
+          "Running"
+        ]
+      },
+      "Via": {
+        "Running": [
+          "start_loan",
+          "take_over_loan",
+          "undo_loan_part"
+        ],
+        "Paid back": [
+          "book_loan_part",
+          "repay_loan",
+          "end_loan"
+        ],
+        "Dropped": [
+          "drop_loan"
+        ]
+      },
+      "ActionOnly": true,
+      "Editable": [
+        "Draft"
+      ],
+      "Partly": [
+        "Running"
+      ],
+      "Frozen": [
+        "lon_way",
+        "lon_amount",
+        "lon_start",
+        "lon_opens",
+        "lon_every"
+      ]
+    },
+    "lnp_status": {
+      "Resource": "loan_parts",
+      "Allowed": {
+        "": [
+          "Planned",
+          "Booked"
+        ],
+        "Planned": [
+          "Booked"
+        ],
+        "Booked": [
+          "Reversed"
+        ]
+      },
+      "Via": {
+        "Booked": "book_loan_part",
+        "Reversed": "undo_loan_part"
+      },
+      "ActionOnly": true
     }
   },
   "Lines": {
@@ -61388,6 +62340,30 @@
         "lac_name": "Capital from our companies",
         "lac_type": "Equity",
         "lac_flow": "Financing"
+      },
+      {
+        "lac_id": 1600,
+        "lac_name": "Loans to others",
+        "lac_type": "Asset",
+        "lac_flow": "Investments"
+      },
+      {
+        "lac_id": 2600,
+        "lac_name": "Loans",
+        "lac_type": "Liability",
+        "lac_flow": "Financing"
+      },
+      {
+        "lac_id": 4900,
+        "lac_name": "Interest received",
+        "lac_type": "Income",
+        "lac_direct": true
+      },
+      {
+        "lac_id": 6950,
+        "lac_name": "Interest paid",
+        "lac_type": "Expense",
+        "lac_direct": true
       }
     ],
     "tax_codes": [
@@ -65364,6 +66340,17 @@
         "Due": "txr_until"
       },
       {
+        "Name": "loan_payments",
+        "Label": "Payments of loans to book",
+        "Resource": "loan_parts",
+        "Scope": "due",
+        "Actions": [
+          "book_loan_part"
+        ],
+        "Due": "lnp_date",
+        "Value": "lnp_total"
+      },
+      {
         "Name": "tax_to_pay",
         "Label": "Tax to pay",
         "Resource": "tax_returns",
@@ -68728,6 +69715,19 @@
           "finance"
         ],
         "Result": "/loyalty_cards"
+      },
+      "loan_payments": {
+        "Label": "Payments of loans",
+        "Description": "Books each payment of a loan on its day, for loans that book themselves.",
+        "Resource": "loan_parts",
+        "Scope": "auto",
+        "Do": "book_loan_part",
+        "Date": "lnp_date",
+        "Past": true,
+        "Roles": [
+          "finance"
+        ],
+        "Result": "/loans"
       }
     }
   },
@@ -69575,6 +70575,45 @@
         "Amount": "ast_tax_part",
         "End": "ast_tax_end",
         "Scope": "tax_planned"
+      }
+    },
+    "loan_parts": {
+      "Link": "lnp_lon_fk",
+      "Position": "lnp_position",
+      "Status": "lnp_status",
+      "From": "lnp_from",
+      "Date": "lnp_date",
+      "Amount": "lnp_amount",
+      "Left": "lnp_left",
+      "Interest": "lnp_interest",
+      "First": "lnp_first",
+      "Undo": true,
+      "Lock": "books",
+      "Document": {
+        "Value": "lon_left",
+        "Start": "lon_start",
+        "Opens": "lon_opens",
+        "Months": "lon_months",
+        "Every": "lon_every",
+        "Steps": {
+          "Month": 1,
+          "Quarter": 3,
+          "Half year": 6,
+          "Year": 12
+        },
+        "Method": "lon_method",
+        "Methods": {
+          "Same payment": "payment",
+          "Same part": "even",
+          "At the end": "end"
+        },
+        "Rate": "lon_rate",
+        "Through": "lon_through",
+        "Next": "lon_next",
+        "Payment": "lon_pays",
+        "Interest": "lon_to_come",
+        "End": "lon_end",
+        "Scope": "planned"
       }
     }
   },
@@ -70893,6 +71932,24 @@
           "Amount": "txr_balance",
           "Date": "txr_filed",
           "Out": true
+        },
+        {
+          "Name": "loans",
+          "Label": "Payments of loans",
+          "Resource": "loan_parts",
+          "Scope": "to_pay",
+          "Amount": "lnp_total",
+          "Date": "lnp_date",
+          "Out": true
+        },
+        {
+          "Name": "loans_back",
+          "Label": "Loans that come back",
+          "Resource": "loan_parts",
+          "Scope": "to_get",
+          "Amount": "lnp_total",
+          "Date": "lnp_date",
+          "Late": true
         },
         {
           "Name": "plans",

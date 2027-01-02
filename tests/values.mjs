@@ -21,6 +21,7 @@ export const values={
  products:()=>({prd_code:word().toUpperCase()}),
  families:()=>({fam_code:word().toUpperCase()}),
  options:()=>({'option_values[0][opv_name]':'Red','option_values[0][opv_code]':'RED'}),
+ loans:()=>({lon_amount:600}),
  coupons:()=>({cpn_code:word()}),
  prices:()=>({prc_price:12}),
  bills:()=>({'bill_lines[0][bll_price]':5}),

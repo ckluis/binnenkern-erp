@@ -1652,6 +1652,7 @@ role finance opens issues
 role finance opens landed_costs
 role finance opens leave
 role finance opens ledger
+role finance opens loans
 role finance opens locations
 role finance opens lots
 role finance opens loyalty_cards
@@ -1969,6 +1970,10 @@ role finance changes asset_jobs
 role finance reads asset_job_parts
 role finance reads deferrals
 role finance reads deferral_parts
+role finance reads loans
+role finance creates loans
+role finance changes loans
+role finance reads loan_parts
 role finance reads centers
 role finance creates centers
 role finance changes centers
@@ -2170,6 +2175,7 @@ role finance runs book_claim
 role finance runs book_deferral
 role finance runs book_depreciation
 role finance runs book_line
+role finance runs book_loan_part
 role finance runs book_online_fee
 role finance runs book_online_receipt
 role finance runs book_online_return
@@ -2224,11 +2230,13 @@ role finance runs decline_work
 role finance runs decline_work only as a member
 role finance runs drop_company_money
 role finance runs drop_goal
+role finance runs drop_loan
 role finance runs end_bills
 role finance runs end_cycle
 role finance runs end_cycle only as a member
 role finance runs end_deferral
 role finance runs end_invoices
+role finance runs end_loan
 role finance runs end_online_payment
 role finance runs enter_bill
 role finance runs expire_points
@@ -2324,6 +2332,7 @@ role finance runs reopen_return
 role finance runs reopen_talk
 role finance runs reopen_talk only as its apr_usr_fk
 role finance runs reopen_task
+role finance runs repay_loan
 role finance runs repeat_bill
 role finance runs repeat_invoice
 role finance runs report_job
@@ -2357,6 +2366,7 @@ role finance runs start_appraisal
 role finance runs start_asset
 role finance runs start_asset_count
 role finance runs start_budget
+role finance runs start_loan
 role finance runs start_order_project
 role finance runs stop_saved_card
 role finance runs subscribe
@@ -2365,6 +2375,7 @@ role finance runs take_discount
 role finance runs take_from_pay
 role finance runs take_gift_card
 role finance runs take_job
+role finance runs take_over_loan
 role finance runs take_shift
 role finance runs take_shift only as a member
 role finance runs take_swap
@@ -2373,6 +2384,7 @@ role finance runs tell_rise
 role finance runs undo_credit
 role finance runs undo_credit_use
 role finance runs undo_discount
+role finance runs undo_loan_part
 role finance runs undo_return
 role finance runs undo_return_use
 role finance runs unmatch_line
@@ -8901,6 +8913,10 @@ action book_depreciation needs asp_first eq true
 action book_depreciation needs asp_state eq In use
 action book_line needs bkl_status to be "Open"
 action book_line can go without bkl_cct_fk
+action book_loan_part needs lnp_first eq true
+action book_loan_part needs lnp_state eq Running
+action book_loan_part can go without lnp_amount
+action book_loan_part can go without lnp_interest
 action book_offline_sale needs ofs_status eq Waiting
 action book_offline_sale can go without ofs_date
 action book_online_fee needs omv_status eq To book
@@ -9065,6 +9081,7 @@ action drop_company_money needs cmt_status eq Draft
 action drop_goal needs gol_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
 action drop_lead can go without led_remark
+action drop_loan needs lon_status eq Draft
 action drop_return needs trt_status eq Waiting Allowed
 action drop_sale needs tsl_status to be "Parked"
 action end_agreement needs eqp_status eq In use
@@ -9076,6 +9093,7 @@ action end_deferral needs dfr_status eq Running
 action end_invoices needs rin_status eq Active Paused
 action end_invoices can go without rin_reason
 action end_invoices can go without rin_why
+action end_loan needs lon_status eq Running
 action end_online_payment needs opy_status eq Starting Open Under way
 action end_online_payment needs opy_waits eq false
 action enter_bill needs bil_status eq Open
@@ -9485,6 +9503,7 @@ action reopen_run needs pyr_status eq Approved
 action reopen_run needs pyr_owed eq 0
 action reopen_talk needs apr_status eq To confirm
 action reopen_task needs tsk_done eq true
+action repay_loan needs lon_status eq Running
 action repeat_bill needs bil_pur_fk missing
 action repeat_bill needs bil_status not Draft
 action repeat_invoice needs inv_sor_fk missing
@@ -9568,6 +9587,7 @@ action reverse_entry needs jrn_rvl_fk missing
 action reverse_entry needs jrn_dpu_fk missing
 action reverse_entry needs jrn_dsc_fk missing
 action reverse_entry needs jrn_cmt_fk missing
+action reverse_entry needs jrn_lon_fk missing
 action revise_bom needs bom_status eq Active Retired
 action revise_quote needs quo_status eq Sent Declined
 action scrap_asset needs ast_status eq In use
@@ -9656,6 +9676,8 @@ action start_checklist needs emp_here not 0
 action start_checklist chooses clr_chl_fk from {"Scope":"active"}
 action start_deal_project needs opp_stage eq closedWon
 action start_employee needs emp_status eq Joining
+action start_loan needs lon_status eq Draft
+action start_loan chooses lon_bnk_fk from {"First":true}
 action start_loyalty needs lyc_status eq Stopped
 action start_order_project needs sor_status eq Draft Booked Released
 action start_order_project needs sor_prj_fk missing
@@ -9690,6 +9712,8 @@ action take_gift_card needs gfc_until lt today
 action take_issue needs iss_status eq Open Waiting
 action take_issue needs iss_usr_fk missing
 action take_job needs job_status eq Open
+action take_over_loan needs lon_status eq Draft
+action take_over_loan chooses lon_bnk_fk from {"First":true}
 action take_problem needs prb_status eq Open
 action take_shift needs wsh_status eq Published
 action take_shift needs wsh_date gte today
@@ -9720,6 +9744,7 @@ action undo_credit_use needs cru_status eq Posted
 action undo_credit_use needs cru_given eq 0
 action undo_discount needs dsc_status eq Posted
 action undo_discount needs dsc_cut eq 0
+action undo_loan_part needs lnp_status eq Booked
 action undo_output needs out_status eq Posted
 action undo_output needs out_dropped eq 0
 action undo_output needs out_billed eq 0
@@ -10394,6 +10419,29 @@ state led_status reaches Converted through "convert_lead"
 state led_status reaches Dropped through "drop_lead"
 state led_status reaches Qualified through "qualify_lead"
 state led_status changes only through actions
+state lnp_status goes from  to Planned
+state lnp_status goes from  to Booked
+state lnp_status goes from Booked to Reversed
+state lnp_status goes from Planned to Booked
+state lnp_status reaches Booked through "book_loan_part"
+state lnp_status reaches Reversed through "undo_loan_part"
+state lnp_status changes only through actions
+state lon_status goes from  to Draft
+state lon_status goes from Draft to Running
+state lon_status goes from Draft to Dropped
+state lon_status goes from Paid back to Running
+state lon_status goes from Running to Paid back
+state lon_status can be edited in Draft
+state lon_status can partly be edited in Running
+state lon_status freezes lon_way
+state lon_status freezes lon_amount
+state lon_status freezes lon_start
+state lon_status freezes lon_opens
+state lon_status freezes lon_every
+state lon_status reaches Dropped through "drop_loan"
+state lon_status reaches Paid back through ["book_loan_part","repay_loan","end_loan"]
+state lon_status reaches Running through ["start_loan","take_over_loan","undo_loan_part"]
+state lon_status changes only through actions
 state lot_status goes from  to Available
 state lot_status goes from Available to In inspection
 state lot_status goes from Available to Blocked
