@@ -314,6 +314,28 @@ export const steps=(site,headers,colleague)=>{
    const less=(await read(order)).sor_subtotal,all=(await read(usual)).sor_subtotal
    if(!(less<all))throw new Error(`the coupon takes nothing off: ${less} and ${all}`)
   },
+  async 'sell a bundle and give more discount in steps'(page){
+   const bundle=await make(page,'bundles',{bnd_price:100,'bundle_lines[0][bnl_prd_fk]':'Vehicle dock','bundle_lines[0][bnl_quantity]':2}),{bnd_name}=await read(bundle)
+   await page.goto(`${site}/app/create?resource=orders`)
+   const form=page.locator('form[data-create=yes][action$="/actions/orders"]').first(),at=page.url()
+   await put(page,field(form,'sor_name'),word());await put(page,field(form,'sor_acc_fk'),customer)
+   await page.getByRole('button',{name:'Add a bundle'}).click()
+   const box=page.locator('#bundle-order_lines')
+   await box.locator('[data-bundled]').selectOption({label:bnd_name});await box.locator('[data-fill]').first().waitFor({state:'attached'})
+   await box.locator('[data-times]').fill('3');await box.locator('[data-fill-lines]').click()
+   await box.waitFor({state:'hidden'})
+   saved(await send(page,form));await page.waitForURL(url=>url.href!==at)
+   await says(new URL(page.url()).pathname,{sor_subtotal:300})
+   await page.goto(`${site}/app/create?resource=promotions`)
+   const offers=page.locator('form[data-create=yes][action$="/actions/promotions"]').first(),from=page.url()
+   await offers.locator('[data-add-line]').click()
+   await fill(page,offers,{prm_percent:30,prm_buy:5,prm_prd_fk:'Steel offcuts','promotion_steps[0][pms_buy]':10,'promotion_steps[0][pms_percent]':60})
+   saved(await send(page,offers));await page.waitForURL(url=>url.href!==from)
+   const deal=new URL(page.url()).pathname
+   const order=await make(page,'orders',{sor_acc_fk:customer,'order_lines[0][sol_prd_fk]':'Steel offcuts','order_lines[0][sol_quantity]':10})
+   const line=(await read(order)).order_lines[0],offer=await read(deal)
+   if(line.sol_discount!==60||line.sol_promotion!==offer.prm_name)throw new Error(`the second step gives ${line.sol_discount}%`)
+  },
   async 'give a quote and an invoice to another customer'(page){
    // What the first customer brought goes, and the total follows.
    const first=word()+' Exempt',second=word()+' Taxed',other=(await rows('/app/terms')).find(x=>x.ter_id!==1).ter_name

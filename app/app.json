@@ -893,6 +893,9 @@
       "received": "-cgd_date,-cgd_id",
       "returned": "-cgd_date,-cgd_id",
       "posted": "-cgd_date,-cgd_id"
+    },
+    "bundles": {
+      "": "bnd_name"
     }
   },
   "FeedbackWorkflows": {
@@ -14761,6 +14764,17 @@
         }
       ]
     },
+    "bundles": {
+      "active": [
+        {
+          "Field": "bnd_active",
+          "Op": "eq",
+          "Values": [
+            "true"
+          ]
+        }
+      ]
+    },
     "centers": {
       "active": [
         {
@@ -20719,6 +20733,34 @@
       "Link": "/promotions",
       "Fields": [
         "prm_percent"
+      ]
+    },
+    {
+      "Title": "Give more discount to who buys more",
+      "Terms": [
+        "tiered discount",
+        "volume discount",
+        "steps of a discount",
+        "quantity discount"
+      ],
+      "Answer": "Open a promotion and add steps, such as 5% from 10 units, 10% from 25 and 15% from 100. The last step that is reached counts for everything the promotion is about. A quotation or order in draft says how much is missing for the next one.",
+      "Link": "/promotions",
+      "Fields": [
+        "pms_percent"
+      ]
+    },
+    {
+      "Title": "Sell products as a bundle",
+      "Terms": [
+        "bundle",
+        "product set",
+        "package price",
+        "kit for sale"
+      ],
+      "Answer": "Add a bundle with the products in it and a price for all of them together, or a percentage off. Choose Add a bundle on a quotation or an order. Each product becomes a line with its part of the price, so stock and tax keep working, and customers read the bundle with one price on paper.",
+      "Link": "/bundles",
+      "Fields": [
+        "bnd_price"
       ]
     },
     {
@@ -33877,6 +33919,7 @@
         "sales",
         "sale_returns",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -34155,6 +34198,7 @@
         "tenders",
         "product_groups",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -34232,6 +34276,7 @@
         "tills",
         "product_groups",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -34271,6 +34316,7 @@
         "tills",
         "product_groups",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -34550,6 +34596,7 @@
         "inspections",
         "check_plans",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -34675,6 +34722,7 @@
         "recall_notices",
         "scan",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "customer_groups",
@@ -37092,6 +37140,7 @@
         "counts",
         "suppliers",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -37221,6 +37270,7 @@
         "email",
         "email_templates",
         "promotions",
+        "bundles",
         "coupons",
         "price_lists",
         "prices",
@@ -37245,6 +37295,7 @@
         "transfers",
         "email_templates",
         "promotions",
+        "bundles",
         "loyalty_programs",
         "sale_returns",
         "coupons"
@@ -37260,6 +37311,7 @@
         "transfers",
         "email_templates",
         "promotions",
+        "bundles",
         "loyalty_programs",
         "coupons"
       ],
@@ -38646,7 +38698,8 @@
                   "sol_txc_fk": "$qul_txc_fk",
                   "sol_pun_fk": "$qul_pun_fk",
                   "sol_deal": "$qul_deal",
-                  "sol_prm_fk": "$qul_prm_fk"
+                  "sol_prm_fk": "$qul_prm_fk",
+                  "sol_bnd_fk": "$qul_bnd_fk"
                 }
               }
             ]
@@ -40013,7 +40066,8 @@
               "sol_prm_fk": "$sll_sol_fk.sol_prm_fk",
               "sol_deal": "$sll_sol_fk.sol_deal",
               "sol_quantity": "$sll_part",
-              "sol_whs_own_fk": "$sll_whs_fk"
+              "sol_whs_own_fk": "$sll_whs_fk",
+              "sol_bnd_fk": "$sll_sol_fk.sol_bnd_fk"
             }
           }
         }
@@ -56899,6 +56953,47 @@
         "ces_day"
       ]
     },
+    "promotion_steps": {
+      "Columns": [
+        "pms_buy",
+        "pms_amount",
+        "pms_percent",
+        "pms_off"
+      ]
+    },
+    "bundles": {
+      "Title": "bnd_name",
+      "List": [
+        "bnd_name",
+        "bnd_price",
+        "bnd_percent",
+        "bnd_sold",
+        "bnd_active"
+      ],
+      "Columns": [
+        "bnd_name",
+        "bnd_price",
+        "bnd_percent",
+        "bnd_active",
+        "bnd_note"
+      ],
+      "Views": [
+        "active"
+      ]
+    },
+    "bundle_lines": {
+      "Title": "bnl_name",
+      "Columns": [
+        "bnl_prd_fk",
+        "bnl_quantity",
+        "bnl_pun_fk",
+        "bnl_optional"
+      ],
+      "Quick": [
+        "bnl_prd_fk",
+        "bnl_quantity"
+      ]
+    },
     "centers": {
       "Title": "cct_name",
       "Views": [
@@ -60311,6 +60406,17 @@
       "Position": "wfq_position",
       "Minimum": 1,
       "Maximum": 40
+    },
+    "promotion_steps": {
+      "Parent": "promotions",
+      "Link": "pms_prm_fk",
+      "Position": "pms_position"
+    },
+    "bundle_lines": {
+      "Parent": "bundles",
+      "Link": "bnl_bnd_fk",
+      "Position": "bnl_position",
+      "Minimum": 1
     }
   },
   "Records": {
@@ -61171,6 +61277,9 @@
       "rates",
       "customer_groups",
       "promotions",
+      "promotion_steps",
+      "bundles",
+      "bundle_lines",
       "price_lists",
       "prices",
       "email_templates",
@@ -66420,6 +66529,7 @@
             "qul_unit",
             "qul_price",
             "qul_discount",
+            "qul_bundle",
             "qul_promotion",
             "qul_amount"
           ]
@@ -66556,6 +66666,7 @@
             "sol_delivered",
             "sol_price",
             "sol_discount",
+            "sol_bundle",
             "sol_promotion",
             "sol_amount"
           ]
@@ -67940,6 +68051,7 @@
       "families.name",
       "packings.name",
       "promotions.name",
+      "bundles.name",
       "tenders.name",
       "tills.name",
       "shifts.name",
@@ -67953,6 +68065,7 @@
       "*.unit",
       "*.numbers",
       "*.promotion",
+      "*.bundle",
       "*.company",
       "products.code",
       "products.barcode",
@@ -70966,7 +71079,10 @@
         "Worth": "qul_worth",
         "Where": "prm_sales",
         "Coupon": "quo_cpn_fk",
-        "Party": "quo_acc_fk"
+        "Party": "quo_acc_fk",
+        "Bundle": "qul_bnd_fk",
+        "Item": "qul_prd_fk",
+        "Unit": "qul_pun_fk"
       },
       "order_lines": {
         "Link": "sol_prm_fk",
@@ -70994,7 +71110,10 @@
         },
         "Coupon": "sor_cpn_fk",
         "Party": "sor_acc_fk",
-        "Counts": "counted"
+        "Counts": "counted",
+        "Bundle": "sol_bnd_fk",
+        "Item": "sol_prd_fk",
+        "Unit": "sol_pun_fk"
       },
       "sale_lines": {
         "Link": "tsn_prm_fk",
@@ -71016,6 +71135,32 @@
           "prm_cgr_fk": "tsl_acc_fk.acc_cgr_fk"
         },
         "Where": "prm_till"
+      }
+    },
+    "Steps": {
+      "Lines": "promotion_steps",
+      "Buy": "pms_buy",
+      "Amount": "pms_amount",
+      "Percent": "pms_percent",
+      "Off": "pms_off"
+    },
+    "Bundles": {
+      "Resource": "bundles",
+      "Active": "bnd_active",
+      "Price": "bnd_price",
+      "Percent": "bnd_percent",
+      "Parts": "bundle_lines",
+      "Item": "bnl_prd_fk",
+      "Quantity": "bnl_quantity",
+      "Unit": "bnl_pun_fk",
+      "Units": "bnl_units",
+      "Optional": "bnl_optional",
+      "Copies": {
+        "invoice_lines": {
+          "Bundle": "ivl_dll_fk.dll_sol_fk.sol_bnd_fk",
+          "Item": "ivl_dll_fk.dll_prd_fk",
+          "Units": "ivl_dll_fk.dll_units"
+        }
       }
     }
   },

@@ -4570,6 +4570,23 @@
         "from": "qul_prc_fk.prc_percent"
       },
       {
+        "name": "qul_bnd_fk",
+        "label": "Bundle",
+        "type": "integer",
+        "description": "The bundle this line is part of. Send only a bundle and a quantity to get a line for each of its products.",
+        "optional": true
+      },
+      {
+        "name": "qul_bundle",
+        "label": "Bundle name",
+        "type": "string",
+        "description": "Name of the bundle this line is part of.",
+        "limit": 80,
+        "optional": true,
+        "derived": true,
+        "from": "qul_bnd_fk.bnd_name"
+      },
+      {
         "name": "qul_prm_fk",
         "label": "Promotion used",
         "type": "integer",
@@ -5889,6 +5906,23 @@
         "maximum": 100,
         "default": 0,
         "from": "sol_prc_fk.prc_percent"
+      },
+      {
+        "name": "sol_bnd_fk",
+        "label": "Bundle",
+        "type": "integer",
+        "description": "The bundle this line is part of. Send only a bundle and a quantity to get a line for each of its products.",
+        "optional": true
+      },
+      {
+        "name": "sol_bundle",
+        "label": "Bundle name",
+        "type": "string",
+        "description": "Name of the bundle this line is part of.",
+        "limit": 80,
+        "optional": true,
+        "derived": true,
+        "from": "sol_bnd_fk.bnd_name"
       },
       {
         "name": "sol_prm_fk",
@@ -41152,6 +41186,238 @@
         "unit": "USD",
         "formula": "sum(sol_saved, sold) + sum(tsn_saved, sold)",
         "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "promotion_steps",
+    "table": "promotion_step_pms",
+    "fields": [
+      {
+        "name": "pms_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "pms_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "pms_prm_fk",
+        "label": "Promotion",
+        "type": "integer",
+        "description": "The promotion this step belongs to."
+      },
+      {
+        "name": "pms_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the steps."
+      },
+      {
+        "name": "pms_buy",
+        "label": "From units",
+        "type": "number",
+        "description": "From how many units this step counts, all lines it is about together.",
+        "minimum": 0,
+        "default": 0
+      },
+      {
+        "name": "pms_amount",
+        "label": "From an amount of",
+        "type": "number",
+        "description": "From which amount this step counts, before tax and in the currency of the books.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      },
+      {
+        "name": "pms_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "How much less everything costs from here on. It replaces the discount before it.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "pms_off",
+        "label": "Amount off",
+        "type": "number",
+        "description": "What comes off instead, when the promotion takes a fixed amount off.",
+        "minimum": 0,
+        "default": 0,
+        "unit": "USD"
+      }
+    ]
+  },
+  {
+    "route": "bundles",
+    "table": "product_bundle_bnd",
+    "fields": [
+      {
+        "name": "bnd_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bnd_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bnd_name",
+        "label": "Name",
+        "type": "string",
+        "description": "What customers read on a quotation, an order and an invoice.",
+        "limit": 80
+      },
+      {
+        "name": "bnd_active",
+        "label": "In use",
+        "type": "boolean",
+        "description": "Turn it off to stop offering it. Documents that have it keep it.",
+        "default": true
+      },
+      {
+        "name": "bnd_price",
+        "label": "Price of one",
+        "type": "number",
+        "description": "What everything that always comes with it costs together, before tax and in the currency of the books. Leave it empty to take a percentage off.",
+        "minimum": 0,
+        "optional": true,
+        "unit": "USD"
+      },
+      {
+        "name": "bnd_percent",
+        "label": "Discount %",
+        "type": "number",
+        "description": "How much less than by themselves the products cost. It counts when there is no price.",
+        "minimum": 0,
+        "maximum": 100,
+        "default": 0
+      },
+      {
+        "name": "bnd_note",
+        "label": "Note",
+        "type": "string",
+        "description": "What to keep in mind when you sell it. Customers do not see this.",
+        "limit": 400,
+        "optional": true
+      },
+      {
+        "name": "bnd_sold",
+        "label": "Sold with it",
+        "type": "number",
+        "description": "What lines of this bundle cost customers, in booked orders, before tax.",
+        "unit": "USD",
+        "formula": "sum(sol_home, sold)",
+        "minimum": 0
+      }
+    ]
+  },
+  {
+    "route": "bundle_lines",
+    "table": "product_bundle_line_bnl",
+    "fields": [
+      {
+        "name": "bnl_id",
+        "label": "Id",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "bnl_version",
+        "label": "Version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "bnl_bnd_fk",
+        "label": "Bundle",
+        "type": "integer",
+        "description": "The bundle this product is part of."
+      },
+      {
+        "name": "bnl_position",
+        "label": "Position",
+        "type": "integer",
+        "description": "Order of the products."
+      },
+      {
+        "name": "bnl_prd_fk",
+        "label": "Product",
+        "type": "integer",
+        "description": "A product that is part of the bundle.",
+        "fits": "ours"
+      },
+      {
+        "name": "bnl_name",
+        "label": "Name",
+        "type": "string",
+        "description": "Copied from the product.",
+        "limit": 160,
+        "from": "bnl_prd_fk.prd_name"
+      },
+      {
+        "name": "bnl_quantity",
+        "label": "Quantity",
+        "type": "number",
+        "description": "How many go into one bundle.",
+        "minimum": 1e-06,
+        "default": 1
+      },
+      {
+        "name": "bnl_pun_fk",
+        "label": "Unit",
+        "type": "integer",
+        "description": "What the quantity counts, such as boxes. Empty is the unit the product is counted in.",
+        "optional": true,
+        "fits": "active",
+        "agrees": {
+          "bnl_prd_fk": "pun_prd_fk"
+        },
+        "none": "bnl_prd_fk.prd_unit"
+      },
+      {
+        "name": "bnl_size",
+        "label": "Units in one",
+        "type": "number",
+        "description": "How many of the unit the product is counted in go into one of this line.",
+        "minimum": 0,
+        "default": 1,
+        "derived": true,
+        "from": "bnl_pun_fk.pun_size"
+      },
+      {
+        "name": "bnl_unit",
+        "label": "Unit name",
+        "type": "string",
+        "description": "The unit in words, as it was when the line was written.",
+        "limit": 40,
+        "optional": true,
+        "derived": true,
+        "from": "bnl_pun_fk.pun_name, bnl_prd_fk.prd_unit"
+      },
+      {
+        "name": "bnl_units",
+        "label": "Units",
+        "type": "number",
+        "description": "The quantity in the unit the product is counted in.",
+        "minimum": 0,
+        "formula": "bnl_quantity * bnl_size"
+      },
+      {
+        "name": "bnl_optional",
+        "label": "Extra",
+        "type": "boolean",
+        "description": "Whether somebody chooses it apart. It costs extra when the bundle has a price, and has the discount of the bundle otherwise.",
+        "default": false
       }
     ]
   },

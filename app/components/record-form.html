@@ -60,6 +60,7 @@
   {{if not $laid}}{{template "own-inputs" (dict "route" $route "id" $.id "row" $)}}{{end}}
   {{if eq $route "email_templates"}}{{template "word-list" (dict "etm_for" (index $ "etm_for"))}}{{end}}
   {{if eq $route "accounts" "leads"}}{{template "known-words"}}{{end}}
+  {{if eq $route "promotions"}}<section class="across"><h4 class="formpart">More for who buys more</h4><p class="quiet">Add a step for each next discount, such as 10% from 25 units. The last step that is reached counts for everything the promotion is about.</p>{{$rows := lines "promotion_steps" (or $.id 0)}}{{template "line-editor" (dict "lines" "promotion_steps" "rows" $rows "blanks" (spares 1 (len $rows)))}}</section>{{end}}
   {{template "like-this" (dict "route" $route "id" $.id)}}
   <button class="primary">{{if $.id}}Save changes{{else}}Create {{noun $route}}{{end}}</button>
 </form>

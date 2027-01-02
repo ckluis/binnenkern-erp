@@ -94,10 +94,10 @@ func TestRoleScreens(t *testing.T) {
 	for _, token := range []string{"plan", "team", "people", "support", "leads"} {
 		pages[token] += " workload"
 	}
-	pages["finance"] += " promotions coupons price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
+	pages["finance"] += " promotions bundles coupons price_lists prices customer_groups quote_requests supplier_quotes approval_limits"
 	pages["buyer"] += " supplier_prices quote_requests supplier_quotes approval_limits"
-	pages["sales"] += " promotions coupons price_lists customer_groups"
-	pages["store"] += " promotions coupons"
+	pages["sales"] += " promotions bundles coupons price_lists customer_groups"
+	pages["store"] += " promotions bundles coupons"
 	pages["sales"] += " merge forecast territories campaigns web_forms campaign_emails"
 	pages["support"] += " merge"
 	pages["store"] += " price_lists prices import"
@@ -142,8 +142,8 @@ func TestRoleScreens(t *testing.T) {
 		"shop":    "check_plans problems quality recalls recall_notices home products packings families options boms planning capacity production workstations stock movements orders purchases accounts postings ledger calendars schedules asset_categories locations asset_register disposals asset_plans deferrals asset_moves",
 	}
 	for token, list := range map[string]string{
-		"till": "price_lists promotions approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
-		"ops": "promotions coupons prices supplier_prices quote_requests approval_limits", "buyer": "promotions coupons price_lists prices customer_groups", "finance": "supplier_prices surveys satisfaction", "plan": "promotions price_lists supplier_quotes approval_limits",
+		"till": "price_lists promotions bundles approval_limits", "store": "quote_requests approval_limits", "sales": "prices supplier_prices quote_requests supplier_quotes approval_limits",
+		"ops": "promotions bundles coupons prices supplier_prices quote_requests approval_limits", "buyer": "promotions bundles coupons price_lists prices customer_groups", "finance": "supplier_prices surveys satisfaction", "plan": "promotions bundles price_lists supplier_quotes approval_limits",
 	} {
 		closed[token] += " " + list
 	}
