@@ -15127,6 +15127,13 @@
           "Values": [
             "true"
           ]
+        },
+        {
+          "Field": "lnp_waits",
+          "Op": "eq",
+          "Values": [
+            "false"
+          ]
         }
       ],
       "due": [
@@ -15142,13 +15149,6 @@
           "Op": "eq",
           "Values": [
             "Running"
-          ]
-        },
-        {
-          "Field": "lnp_auto",
-          "Op": "eq",
-          "Values": [
-            "false"
           ]
         },
         {
@@ -23831,11 +23831,12 @@
         "loan that runs already"
       ],
       "Tool": "act_take_over_loan",
-      "Answer": "Add it, and choose It runs already. Give what is still open after the last payment and the day of that payment. The loan itself belongs in your opening balance.",
+      "Answer": "Add it, and choose It runs already. Give what is still open after the last payment, the day of that payment and the months that are left. The loan itself belongs in your opening balance.",
       "Link": "/loans",
       "Fields": [
         "lon_amount",
-        "lon_start"
+        "lon_start",
+        "lon_months"
       ]
     },
     {
@@ -23874,7 +23875,7 @@
         "loan payment that failed"
       ],
       "Tool": "act_undo_loan_part",
-      "Answer": "Choose Take back on the last booked payment of the loan. An opposite entry takes it out of the books, and the payment is planned again.",
+      "Answer": "Choose Take back on the last booked payment of the loan. An opposite entry takes it out of the books, and the payment waits in the inbox until you book it again.",
       "Link": "/loans",
       "Fields": [
         "lnp_status"
@@ -33824,7 +33825,7 @@
     },
     "take_over_loan": {
       "Label": "It runs already",
-      "Description": "Use this for a loan from before you started here. Give what is still open after the last payment, and the day of that payment. The loan itself is in your opening balance, so nothing is booked now.",
+      "Description": "Use this for a loan from before you started here. Give what is still open after the last payment, the day of that payment and the months that are left. The loan itself is in your opening balance, so nothing is booked now.",
       "Resource": "loans",
       "Scope": "draft",
       "Set": {
@@ -33833,6 +33834,7 @@
       "Inputs": [
         "lon_amount",
         "lon_start",
+        "lon_months",
         "lon_bnk_fk"
       ],
       "Choices": {
@@ -33873,7 +33875,7 @@
     },
     "undo_loan_part": {
       "Label": "Take back",
-      "Description": "This payment did not happen. An opposite entry takes it out of the books, and it is planned again. Take back the last one first.",
+      "Description": "This payment did not happen. An opposite entry takes it out of the books, and it waits in the inbox until you book it again. Take back the last one first.",
       "Resource": "loan_parts",
       "Scope": "booked",
       "Set": {
@@ -49211,6 +49213,17 @@
           }
         },
         {
+          "Set": {
+            "lnp_lac_fk": "$lnp_lon_fk.lon_lac_fk"
+          }
+        },
+        {
+          "Of": "$lnp_lon_fk",
+          "Set": {
+            "lon_waits": false
+          }
+        },
+        {
           "Of": "$lnp_lon_fk",
           "When": "empty",
           "Set": {
@@ -49228,7 +49241,7 @@
             "Create": "postings",
             "Values": {
               "jrn_status": "Posted",
-              "jrn_date": "$lnp_date",
+              "jrn_date": "$latest(lnp_date)",
               "jrn_name": "$lnp_lon_fk.lon_name",
               "jrn_lon_fk": "$lnp_lon_fk"
             },
@@ -49253,7 +49266,7 @@
                 "Into": "posting_lines",
                 "Nonzero": "jln_debit",
                 "Values": {
-                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_lac_fk": "$lnp_lac_fk",
                   "jln_debit": "$lnp_out"
                 }
               },
@@ -49261,7 +49274,7 @@
                 "Into": "posting_lines",
                 "Nonzero": "jln_credit",
                 "Values": {
-                  "jln_lac_fk": "$lnp_lon_fk.lon_lac_fk",
+                  "jln_lac_fk": "$lnp_lac_fk",
                   "jln_credit": "$lnp_in"
                 }
               },
@@ -49290,6 +49303,12 @@
           "When": "paid",
           "Set": {
             "lon_status": "Running"
+          }
+        },
+        {
+          "Of": "$lnp_lon_fk",
+          "Set": {
+            "lon_waits": true
           }
         }
       ]

@@ -35350,7 +35350,7 @@
         "name": "lon_months",
         "label": "Months",
         "type": "integer",
-        "description": "How long it takes to pay it back.",
+        "description": "How long it takes to pay it back. For a loan that runs already, the months that are left.",
         "default": 60,
         "minimum": 1,
         "maximum": 600
@@ -35400,6 +35400,15 @@
         "type": "boolean",
         "description": "Book each payment on its day. Otherwise it waits in the inbox until you book it.",
         "default": true
+      },
+      {
+        "name": "lon_waits",
+        "label": "Waits",
+        "type": "boolean",
+        "description": "A payment was taken back, so the next one waits until somebody books it.",
+        "default": false,
+        "derived": true,
+        "quiet": true
       },
       {
         "name": "lon_through",
@@ -35669,6 +35678,25 @@
         "derived": true,
         "follows": "lnp_lon_fk.lon_auto",
         "quiet": true
+      },
+      {
+        "name": "lnp_waits",
+        "label": "Waits",
+        "type": "boolean",
+        "description": "From the loan.",
+        "optional": true,
+        "derived": true,
+        "follows": "lnp_lon_fk.lon_waits",
+        "quiet": true
+      },
+      {
+        "name": "lnp_lac_fk",
+        "label": "Ledger account",
+        "type": "integer",
+        "description": "Of the bank account when it was booked.",
+        "optional": true,
+        "quiet": true,
+        "from": "lnp_lon_fk.lon_lac_fk"
       },
       {
         "name": "lnp_account",
