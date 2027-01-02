@@ -297,7 +297,7 @@ The main gaps:
 - A loan with its interest and plan of repayment, and a register of who holds shares. Book the entries of a loan by hand.
 - Undoing freight and duty that is part of the value of goods, and departments on wages and depreciation. Those can have a cost center.
 - Dividing one cost over several cost centers by a fixed share. Use a line for each, or a journal entry. Differences from counting stock, points that expire and payments for a whole account have no cost center. Amounts from before you started have none either, and income booked before this version has no project. When you void or credit such an invoice, its project shows that as a loss. A journal entry moves these amounts.
-- A number of days between two tasks. A task starts when the one before it is done.
+- A task that starts or ends together with another one, or that overlaps it. A task starts after the one before it has ended, at once or after a number of working days.
 - A shop on a website for everybody. Customers you invite can order in the portal.
 - An electronic signature. A customer accepts a quotation in the portal, or signs it on paper.
 - Text messages and WhatsApp, and joining a call by phone. Messages go by email and in the app, and a call opens in the browser.
