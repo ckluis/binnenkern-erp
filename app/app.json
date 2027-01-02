@@ -893,6 +893,12 @@
       "received": "-cgd_date,-cgd_id",
       "returned": "-cgd_date,-cgd_id",
       "posted": "-cgd_date,-cgd_id"
+    },
+    "company_money": {
+      "": "-cmt_date"
+    },
+    "stakes": {
+      "": "-stk_from"
     }
   },
   "FeedbackWorkflows": {
@@ -1406,6 +1412,12 @@
           "Values": [
             "0"
           ]
+        }
+      ],
+      "companies": [
+        {
+          "Field": "acc_company",
+          "Op": "present"
         }
       ]
     },
@@ -3090,6 +3102,10 @@
         },
         {
           "Field": "jrn_dsc_fk",
+          "Op": "missing"
+        },
+        {
+          "Field": "jrn_cmt_fk",
           "Op": "missing"
         }
       ],
@@ -14768,6 +14784,94 @@
           "Op": "eq",
           "Values": [
             "true"
+          ]
+        }
+      ]
+    },
+    "company_money": {
+      "to_pay": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "to_receive": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        },
+        {
+          "Field": "cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "booked": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        }
+      ],
+      "paid": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "draft": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Draft"
+          ]
+        }
+      ],
+      "loans": [
+        {
+          "Field": "cmt_kind",
+          "Op": "eq",
+          "Values": [
+            "Loan",
+            "Repayment"
+          ]
+        }
+      ],
+      "capital": [
+        {
+          "Field": "cmt_kind",
+          "Op": "eq",
+          "Values": [
+            "Capital",
+            "Capital back"
           ]
         }
       ]
@@ -33121,6 +33225,80 @@
       "Set": {
         "cem_status": "Stopped"
       }
+    },
+    "pay_to_company": {
+      "Label": "Record payment",
+      "Description": "Record that the money left the bank. The other company gets a draft to book on its side. No funds move.",
+      "Resource": "company_money",
+      "Scope": "to_pay",
+      "Set": {
+        "cmt_status": "Booked"
+      },
+      "Inputs": [
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_cmt_fk": "$cmt_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_amount": "$cmt_amount"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "receive_from_company": {
+      "Label": "Record receipt",
+      "Description": "Record that the money came in on the bank. No funds move.",
+      "Resource": "company_money",
+      "Scope": "to_receive",
+      "Set": {
+        "cmt_status": "Booked"
+      },
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk"
+      ],
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_cmt_fk": "$cmt_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      },
+      "Suggest": {
+        "pay_amount": "$cmt_amount"
+      }
+    },
+    "drop_company_money": {
+      "Label": "Drop",
+      "Description": "Close this draft. Nothing is booked.",
+      "Resource": "company_money",
+      "Scope": "draft",
+      "Set": {
+        "cmt_status": "Dropped"
+      }
     }
   },
   "Policies": {
@@ -33915,7 +34093,9 @@
         "online_refunds",
         "saved_cards",
         "customer_goods",
-        "centers"
+        "centers",
+        "company_money",
+        "stakes"
       ],
       "Actions": [
         "collect_invoice",
@@ -34050,7 +34230,10 @@
         "leave_online_move",
         "refund_online",
         "stop_saved_card",
-        "end_online_payment"
+        "end_online_payment",
+        "pay_to_company",
+        "receive_from_company",
+        "drop_company_money"
       ],
       "Reports": [
         "working_capital",
@@ -34202,7 +34385,9 @@
         "loyalty_moves",
         "gift_moves",
         "centers",
-        "results"
+        "results",
+        "company_money",
+        "stakes"
       ],
       "Create": [
         "postings",
@@ -34244,7 +34429,9 @@
         "subscription_usage",
         "sales_targets",
         "asset_counts",
-        "centers"
+        "centers",
+        "company_money",
+        "stakes"
       ],
       "Edit": [
         "ledger",
@@ -34283,7 +34470,9 @@
         "subscription_usage",
         "sales_targets",
         "asset_counts",
-        "centers"
+        "centers",
+        "company_money",
+        "stakes"
       ],
       "Email": [
         "invoices",
@@ -47900,6 +48089,166 @@
           }
         }
       ]
+    },
+    "pay_to_company_documents": {
+      "Resource": "company_money",
+      "On": "pay_to_company",
+      "Steps": [
+        {
+          "When": "loans",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "capital",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_debit": "$new.payments.pay_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Set": {
+            "cmt_date": "$new.payments.pay_date",
+            "cmt_amount": "$new.payments.pay_amount"
+          }
+        }
+      ]
+    },
+    "receive_from_company_documents": {
+      "Resource": "company_money",
+      "On": "receive_from_company",
+      "Steps": [
+        {
+          "When": "loans",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "capital",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_credit": "$new.payments.pay_home"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "Set": {
+            "cmt_date": "$new.payments.pay_date",
+            "cmt_amount": "$new.payments.pay_amount"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -56922,6 +57271,53 @@
         "cct_name",
         "cct_code"
       ]
+    },
+    "company_money": {
+      "Title": "cmt_name",
+      "State": "cmt_status",
+      "Value": "cmt_amount",
+      "Views": [
+        "to_pay",
+        "to_receive",
+        "booked"
+      ],
+      "List": [
+        "cmt_name",
+        "cmt_acc_fk",
+        "cmt_kind",
+        "cmt_date",
+        "cmt_status",
+        "cmt_amount"
+      ],
+      "Columns": [
+        "cmt_name",
+        "cmt_kind",
+        "cmt_acc_fk",
+        "cmt_way",
+        "cmt_date",
+        "cmt_amount"
+      ],
+      "Actions": [
+        "pay_to_company",
+        "receive_from_company",
+        "drop_company_money"
+      ]
+    },
+    "stakes": {
+      "Title": "stk_name",
+      "Value": "stk_share",
+      "List": [
+        "stk_name",
+        "stk_company",
+        "stk_from",
+        "stk_share"
+      ],
+      "Columns": [
+        "stk_name",
+        "stk_company",
+        "stk_from",
+        "stk_share"
+      ]
     }
   },
   "Quality": {
@@ -60548,6 +60944,26 @@
         "lac_name": "Loyalty points given",
         "lac_type": "Income",
         "lac_direct": false
+      },
+      {
+        "lac_id": 1160,
+        "lac_name": "Lent to our companies",
+        "lac_type": "Asset"
+      },
+      {
+        "lac_id": 1170,
+        "lac_name": "Shares in our companies",
+        "lac_type": "Asset"
+      },
+      {
+        "lac_id": 2060,
+        "lac_name": "Borrowed from our companies",
+        "lac_type": "Liability"
+      },
+      {
+        "lac_id": 3010,
+        "lac_name": "Capital from our companies",
+        "lac_type": "Equity"
       }
     ],
     "tax_codes": [
@@ -61888,6 +62304,23 @@
             "undo_discount"
           ],
           "Ends": true
+        },
+        "transfer_paid": {
+          "Label": "Money from this company",
+          "Resource": "company_money",
+          "When": "paid",
+          "With": "$cmt_acc_fk",
+          "Create": {
+            "Create": "company_money",
+            "Values": {
+              "cmt_name": "$cmt_name",
+              "cmt_kind": "$cmt_kind",
+              "cmt_way": "Received",
+              "cmt_acc_fk": "$partner",
+              "cmt_date": "$cmt_date",
+              "cmt_amount": "$cmt_amount"
+            }
+          }
         }
       },
       "Through": {
@@ -61916,7 +62349,23 @@
         "Date": "inv_issued",
         "Booked": "inv_booked",
         "Sum": "inv_home"
-      }
+      },
+      "Between": [
+        [
+          1160,
+          2060
+        ],
+        [
+          1170,
+          3010
+        ]
+      ]
+    },
+    "Stakes": {
+      "Resource": "stakes",
+      "Company": "stk_company",
+      "Share": "stk_share",
+      "From": "stk_from"
     }
   },
   "DailyRates": {

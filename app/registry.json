@@ -17537,7 +17537,7 @@
         ],
         "default": "USD",
         "derived": true,
-        "from": "pay_acc_fk.acc_currency, pay_sup_fk.sup_currency"
+        "from": "pay_acc_fk.acc_currency, pay_sup_fk.sup_currency, pay_cmt_fk.cmt_currency"
       },
       {
         "name": "pay_held",
@@ -17884,6 +17884,13 @@
         "currencyField": "pay_held",
         "minimum": 0,
         "formula": "pay_home * is(pay_held, USD) + pay_amount * same(pay_held, pay_currency) * (1 - is(pay_held, USD))"
+      },
+      {
+        "name": "pay_cmt_fk",
+        "label": "Money between companies",
+        "type": "integer",
+        "description": "Loan or capital that was paid or came in.",
+        "optional": true
       }
     ]
   },
@@ -22146,7 +22153,7 @@
         "type": "string",
         "description": "Word of your other company, when this entry is about a document with one of them.",
         "limit": 40,
-        "from": "jrn_inv_fk.inv_company, jrn_bil_fk.bil_company, jrn_pay_fk.pay_company, jrn_crd_fk.crd_company, jrn_ret_fk.ret_company",
+        "from": "jrn_inv_fk.inv_company, jrn_bil_fk.bil_company, jrn_pay_fk.pay_company, jrn_crd_fk.crd_company, jrn_ret_fk.ret_company, jrn_cmt_fk.cmt_company",
         "derived": true,
         "optional": true
       },
@@ -22399,6 +22406,13 @@
         "label": "Use of a return",
         "type": "integer",
         "description": "Use of a return behind this entry.",
+        "optional": true
+      },
+      {
+        "name": "jrn_cmt_fk",
+        "label": "Money between companies",
+        "type": "integer",
+        "description": "Loan or capital that was booked.",
         "optional": true
       }
     ]
@@ -50630,6 +50644,194 @@
         "formula": "cgl_quantity * is(cgl_kind, Returned)",
         "minimum": 0,
         "quiet": true
+      }
+    ]
+  },
+  {
+    "route": "company_money",
+    "table": "company_money_cmt",
+    "fields": [
+      {
+        "name": "cmt_id",
+        "label": "Money ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "cmt_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "cmt_name",
+        "label": "What for",
+        "type": "string",
+        "description": "Such as Start of the shop in Oslo.",
+        "limit": 160
+      },
+      {
+        "name": "cmt_kind",
+        "label": "Kind",
+        "type": "string",
+        "description": "What the money is. Interest and costs go on an invoice.",
+        "enum": [
+          "Loan",
+          "Repayment",
+          "Capital",
+          "Capital back"
+        ],
+        "default": "Loan"
+      },
+      {
+        "name": "cmt_way",
+        "label": "Way",
+        "type": "string",
+        "description": "Whether this company pays it or gets it.",
+        "enum": [
+          "Paid",
+          "Received"
+        ],
+        "default": "Paid",
+        "derived": true
+      },
+      {
+        "name": "cmt_status",
+        "label": "Status",
+        "type": "string",
+        "description": "Where it stands.",
+        "enum": [
+          "Draft",
+          "Booked",
+          "Dropped"
+        ],
+        "default": "Draft",
+        "derived": true
+      },
+      {
+        "name": "cmt_acc_fk",
+        "label": "Company",
+        "type": "integer",
+        "description": "Your other company, as a customer.",
+        "fits": "companies"
+      },
+      {
+        "name": "cmt_company",
+        "label": "Word of the company",
+        "type": "string",
+        "description": "From the customer.",
+        "limit": 40,
+        "from": "cmt_acc_fk.acc_company",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "cmt_date",
+        "label": "Day",
+        "type": "date",
+        "description": "Day on which the money moves.",
+        "default": "$today"
+      },
+      {
+        "name": "cmt_amount",
+        "label": "Amount",
+        "type": "number",
+        "description": "In the currency of the other company.",
+        "currencyField": "cmt_currency",
+        "minimum": 0.01
+      },
+      {
+        "name": "cmt_currency",
+        "label": "Currency",
+        "type": "string",
+        "description": "Currency of the amount. It is the one of the other company.",
+        "enum": [
+          "USD",
+          "EUR",
+          "GBP",
+          "CHF",
+          "CAD",
+          "AUD",
+          "NZD",
+          "SEK",
+          "NOK",
+          "DKK",
+          "PLN",
+          "CZK",
+          "HUF",
+          "RON",
+          "JPY",
+          "CNY",
+          "HKD",
+          "SGD",
+          "INR",
+          "KRW",
+          "MXN",
+          "BRL",
+          "ZAR",
+          "TRY",
+          "ILS",
+          "AED"
+        ],
+        "default": "USD",
+        "derived": true,
+        "from": "cmt_acc_fk.acc_currency"
+      },
+      {
+        "name": "cmt_account",
+        "label": "Account",
+        "type": "integer",
+        "description": "Where it is booked against the bank.",
+        "quiet": true,
+        "formula": "is(cmt_way, Paid) * (is(cmt_kind, Loan) * 1160 + is(cmt_kind, Repayment) * 2060 + is(cmt_kind, Capital) * 1170 + is(cmt_kind, Capital back) * 3010) + is(cmt_way, Received) * (is(cmt_kind, Loan) * 2060 + is(cmt_kind, Repayment) * 1160 + is(cmt_kind, Capital) * 3010 + is(cmt_kind, Capital back) * 1170)"
+      }
+    ]
+  },
+  {
+    "route": "stakes",
+    "table": "company_stake_stk",
+    "fields": [
+      {
+        "name": "stk_id",
+        "label": "Share ID",
+        "type": "integer",
+        "description": "Stable record identifier."
+      },
+      {
+        "name": "stk_version",
+        "label": "Record version",
+        "type": "integer",
+        "description": "Send this revision when editing. A stale revision returns HTTP 409."
+      },
+      {
+        "name": "stk_name",
+        "label": "Note",
+        "type": "string",
+        "description": "Such as Sold a quarter to the manager.",
+        "limit": 160
+      },
+      {
+        "name": "stk_company",
+        "label": "Company",
+        "type": "string",
+        "description": "Word of your other company.",
+        "limit": 40
+      },
+      {
+        "name": "stk_share",
+        "label": "Owned by the group",
+        "type": "number",
+        "description": "Percentage that belongs to your first company. The rest belongs to others.",
+        "minimum": 0,
+        "maximum": 100
+      },
+      {
+        "name": "stk_from",
+        "label": "From",
+        "type": "date",
+        "description": "First day on which this holds.",
+        "default": "$today"
       }
     ]
   }
