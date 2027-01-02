@@ -275,21 +275,28 @@ Set `BINNENKERN_IDENTITIES` to its absolute path and start the app. The browser 
 The main gaps:
 
 - Restocking goods billed by a version from before credit notes. Credit those without a return, then count the stock.
-- Sending an asset back for another amount than you paid, or one that was split, changed in value or bought long ago without a bill. Sell or scrap those.
+- Sending an asset back for another amount than you paid, or one without a bill or a receipt here. Sell or scrap those.
 - Undoing a payment.
 - A charge for materials that a supplier wasted, an inspection that starts by itself when materials of a customer arrive, and materials of a customer that go on to a supplier. Start an inspection by hand.
 - A discount for paying early on each instalment. It is for the whole invoice or bill.
-- Coupons at the till, and many different codes for one promotion.
+- Coupons at the till, and making many codes for one promotion at once. You add them one by one.
+- One price for a bundle of products, and discounts in steps, where each next group of units has its own rate. A price list can give all units a lower price from a quantity on, and a promotion can start at an amount.
 - Tax tables for payroll. The app has no rules for any country, so the example rules must be replaced with your own, and it sends nothing to a tax office or a bank.
-- Official forms for the tax office, such as a yearly statement in the form your country asks for.
+- Official forms for the tax office, such as a yearly statement in the form your country asks for, and sending a tax return electronically. You copy the amounts of a return into the site of the tax office.
 - Without a connection the till sells for cash, or with a card machine that has a line of its own. Gift cards, points, returns, promotions, prices of one customer, parked sales, products with a serial number, and opening and closing wait until it is back. The site needs HTTPS to open the till again without a connection. A card terminal and a cash drawer are not connected: you type what the terminal took.
 - Sales on account, bar codes with a weight in them, and prices that include tax. A cashier can look up every till sale, because a customer may return goods at another till.
 - Bringing in gift cards or points from another system, giving gift cards away, and gift cards or points in the customer portal and on orders. A return without a receipt takes no points back. When a customer pays with points, tax stays on the full price; ask your accountant if that is right where you sell.
 - Paying online with something else than Stripe, saving a card without paying an invoice, and answering a dispute from the app. A card that is saved pays invoices of subscriptions only. It was tested against a stand-in and not yet with a real Stripe account.
-- Bank feeds. You import a file from your bank.
+- Bank feeds, and a file with payments for your bank. You import a statement, and make the payments at the bank yourself.
 - Texts in more languages than English, Dutch and part of Arabic, and a Dutch or Arabic text that a native speaker has checked. Claude wrote both. In Arabic the screens are translated, and the long explanations and help are still in English. An administrator can add and correct texts in the app, but nothing is translated by itself, an import cannot be undone in one step, and a PDF has no Arabic letters: it comes in English, and printing from the browser gives the Arabic. What people type, such as names of products and terms, stays as they typed it.
-- Books of the first company in a currency other than dollars, and money that one of your companies lends to another.
+- Books of the first company in a currency other than dollars.
+- One set of accounts for a whole group. All companies together are shown without what they sold each other, and not yet without money they lent or put into each other, or with the part that belongs to other owners.
+- A loan with its interest and plan of repayment, and a register of who holds shares. Book the entries of a loan by hand.
 - Undoing freight and duty that is part of the value of goods, and departments on wages and depreciation.
+- A number of days between two tasks. A task starts when the one before it is done.
+- A shop on a website for everybody. Customers you invite can order in the portal.
+- An electronic signature. A customer accepts a quotation in the portal, or signs it on paper.
+- Text messages and WhatsApp, and joining a call by phone. Messages go by email and in the app, and a call opens in the browser.
 - Sharing the value of one deal between several people, and targets in numbers of deals or of products.
 - Saving at a very large scale. Saves that arrive together are written in turn, and share one step to the disk where they can. Reading is not the limit: with PostgreSQL, long lists stay in the database and totals per day are kept with every save. On a laptop with 10.8 million records, the server started in 0.4 seconds and screens and reports took 0.03 to 0.2 seconds, the same as with one million. The account of a customer with 50,000 invoices took 0.3 seconds, and a tax return over 800,000 lines 4. `BK_SCALE=40000 go test -run TestScale -v .` repeats the measurement. Set `BK_COMMERCE_DB` to an empty database for it.
 
