@@ -2,6 +2,8 @@ package erp_test
 
 import (
 	"fmt"
+	"math"
+	"strings"
 	"testing"
 )
 
@@ -55,12 +57,21 @@ func TestMoneyBetweenCompanies(t *testing.T) {
 	if n := len(a.rows("company_money")); n != 1 {
 		t.Errorf("%d in the first company", n)
 	}
-	// A part comes back, and capital follows.
+	// A part comes back, which books itself on the other side, and capital follows.
 	first := int(b.row("company_money", there)["cmt_acc_fk"].(float64))
-	send(b, first, "Repayment", 1000)
-	a.does("receive_from_company", "company_money", a.last("company_money", "cmt"), `"pay_amount":1000,"pay_date":"2026-12-12","pay_reference":"HT-4"`, 200)
-	send(a, customer, "Capital", 2000)
+	a.does("pay_back_company", "company_money", loan, `"pay_amount":1000,"pay_date":"2026-12-12","pay_reference":"HT-4"`, 409)
+	b.does("pay_back_company", "company_money", there, `"pay_amount":6000,"pay_date":"2026-12-12","pay_reference":"HT-4"`, 422)
+	b.does("pay_back_company", "company_money", there, `"pay_amount":1000,"pay_date":"2026-12-12","pay_reference":"HT-4"`, 200)
+	b.holds("company_money", there, map[string]any{"cmt_status": "Booked", "cmt_open": 4000})
+	a.holds("company_money", loan, map[string]any{"cmt_status": "Booked", "cmt_open": 4000})
+	shares := send(a, customer, "Capital", 2000)
 	b.does("receive_from_company", "company_money", b.last("company_money", "cmt"), `"pay_amount":2000,"pay_date":"2026-12-12","pay_reference":"HT-5"`, 200)
+	// What a loan moves is no daily business.
+	flow := a.get("/cash_flow?period=2026-12")
+	has(t, flow, "Lent to our companies", "Shares in our companies")
+	if _, later, ok := strings.Cut(flow, `rowgroup">Investments`); !ok || !strings.Contains(later, "Lent to our companies") {
+		t.Error("a loan is not among the investments")
+	}
 	is(a, 1160, 4000)
 	is(b, 2060, -4000)
 	is(a, 1170, 2000)
@@ -71,13 +82,23 @@ func TestMoneyBetweenCompanies(t *testing.T) {
 		}
 	}
 	// A draft that nobody books stays open on the other side, and can be dropped.
-	send(b, first, "Capital back", 300)
-	if x := a.cells("balance", "2026", "1170"); x[3] != 300 {
+	send(b, first, "Loan", 300)
+	if x := a.cells("balance", "2026", "1160"); x[3] != 300 {
 		t.Errorf("what only one of them has: %v", x)
 	}
 	dropped := a.last("company_money", "cmt")
 	a.does("drop_company_money", "company_money", dropped, "", 200)
-	a.holds("company_money", dropped, map[string]any{"cmt_status": "Dropped"})
+	a.holds("company_money", dropped, map[string]any{"cmt_status": "Dropped", "cmt_open": 0})
+	// The one who gave it can be the first to see the money back.
+	a.does("get_back_company", "company_money", loan, `"pay_amount":4000,"pay_date":"2026-12-15","pay_reference":"HT-8"`, 200)
+	a.holds("company_money", loan, map[string]any{"cmt_status": "Paid back", "cmt_open": 0})
+	b.holds("company_money", there, map[string]any{"cmt_status": "Paid back", "cmt_open": 0})
+	a.does("get_back_company", "company_money", shares, `"pay_amount":500,"pay_date":"2026-12-15","pay_reference":"HT-9"`, 200)
+	is(a, 1160, 0)
+	is(b, 1160, 300)
+	is(b, 2060, 0)
+	is(a, 1170, 1500)
+	is(b, 3010, -1500)
 	// A fifth of the other company belongs to somebody else.
 	a.add("stakes", `{"stk_name":"Sold a part","stk_company":"harbor","stk_share":80,"stk_from":"2026-12-01"}`)
 	page = a.get("/companies?view=balance&period=2026-12")
@@ -87,6 +108,13 @@ func TestMoneyBetweenCompanies(t *testing.T) {
 	has(t, a.get(fmt.Sprintf("/company_money/%d", loan)), "Loan to Harbor", "Payment", "Journal")
 	has(t, a.get("/stakes"), "Owners of companies", "Harbor", "80%")
 	has(t, a.get("/create?resource=stakes"), `<option value="harbor"`)
+	// From a later day on it is less, and until then it stays as it was.
+	a.add("stakes", `{"stk_name":"Sells more","stk_company":"harbor","stk_share":50,"stk_from":"2027-06-01"}`)
+	has(t, a.get("/companies?period=all"), "20% of Harbor")
+	has(t, b.get("/companies?period=2026-12"), "20% of Harbor")
+	a.do("POST", "/api/stakes", `{"stk_name":"Typed wrong","stk_company":"harbour","stk_share":80}`, 422)
+	b.do("POST", "/api/stakes", `{"stk_name":"Here","stk_company":"harbor","stk_share":80}`, 422)
+	without(t, b.get("/home"), `href="/stakes"`, `/stakes"`)
 	a.do("POST", "/api/stakes", `{"stk_name":"Too much","stk_company":"harbor","stk_share":120}`, 422)
 
 	// These entries belong to a document, and are no payments of a customer.
@@ -121,6 +149,43 @@ func TestMoneyBetweenCompaniesInEuros(t *testing.T) {
 	for _, account := range []string{"1170", "3010"} {
 		if x := a.cells("balance", "2026-12", account); x[3] != 0 {
 			t.Errorf("capital in %s: %v", account, x)
+		}
+	}
+}
+
+// A loan stands at the rate of its day. When it comes back at another one, the
+// difference is a result, and nothing is left on the loan.
+func TestLoanBetweenCompaniesPaidBack(t *testing.T) {
+	apart(t)
+	a, b, customer, _ := pairIn(t, "EUR", `,"rate":1.25`)
+	// The first company is a customer there already, in its own currency.
+	b.add("accounts", `{"acc_name":"Fieldwork Supply Co.","acc_company":"first","acc_usr_owner_fk":1,"acc_currency":"USD"}`)
+	id := a.add("company_money", fmt.Sprintf(`{"cmt_name":"For the shop","cmt_kind":"Loan","cmt_acc_fk":%d,"cmt_amount":1000}`, customer))
+	a.does("pay_to_company", "company_money", id, `"pay_date":"2026-12-10","pay_reference":"HT-1"`, 200)
+	lent := a.row("payments", a.last("payments", "pay"))
+	a.holds("payments", a.last("payments", "pay"), map[string]any{"pay_gain": 0, "pay_up": 0, "pay_down": 0})
+	there := b.last("company_money", "cmt")
+	b.holds("company_money", there, map[string]any{"cmt_currency": "EUR", "cmt_amount": 1000})
+	b.does("receive_from_company", "company_money", there, `"pay_amount":1000,"pay_date":"2026-12-10","pay_reference":"HT-2"`, 200)
+	a.add("rates", `{"rte_currency":"EUR","rte_from":"2026-12-16","rte_worth":1.5}`)
+	b.does("pay_back_company", "company_money", there, `"pay_amount":400,"pay_date":"2026-12-16","pay_reference":"HT-3"`, 200)
+	worth := lent["pay_home"].(float64)
+	a.holds("company_money", id, map[string]any{"cmt_open": 600, "cmt_open_home": math.Round(worth*60) / 100})
+	a.holds("payments", a.last("payments", "pay"), map[string]any{"pay_home": 600, "pay_gain": 600 - math.Round(worth*40)/100})
+	b.does("pay_back_company", "company_money", there, `"pay_amount":600,"pay_date":"2026-12-16","pay_reference":"HT-4"`, 200)
+	a.holds("company_money", id, map[string]any{"cmt_status": "Paid back", "cmt_open": 0, "cmt_open_home": 0})
+	sum := 0.0
+	for _, x := range a.rows("posting_lines") {
+		if fmt.Sprint(x["jln_lac_fk"]) == "1160" {
+			sum += x["jln_debit"].(float64) - x["jln_credit"].(float64)
+		}
+	}
+	if math.Abs(sum) > 0.004 {
+		t.Errorf("%v stays on the loan", sum)
+	}
+	for _, account := range []string{"1160", "2060"} {
+		if x := a.cells("balance", "2026-12", account); len(x) > 0 && x[3] != 0 {
+			t.Errorf("account %s together: %v", account, x)
 		}
 	}
 }

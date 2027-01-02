@@ -2249,6 +2249,7 @@ role finance runs finish_view only as its avw_usr_fk
 role finance runs found_asset
 role finance runs found_elsewhere
 role finance runs freight_bill
+role finance runs get_back_company
 role finance runs give_discount
 role finance runs hand_in_claim
 role finance runs hand_in_hours
@@ -2281,6 +2282,7 @@ role finance runs pass_training only as its tpe_usr_lead_fk
 role finance runs pause_bills
 role finance runs pause_invoices
 role finance runs pay_advance
+role finance runs pay_back_company
 role finance runs pay_claim
 role finance runs pay_run
 role finance runs pay_to_company
@@ -9139,6 +9141,11 @@ action found_elsewhere chooses aci_loc_here_fk from {"Scope":"active"}
 action freight_bill needs bil_status eq Open Paid Credited
 action freight_bill needs bil_loose not 0
 action freight_bill chooses lco_rcp_fk from {"Scope":"landable"}
+action get_back_company needs cmt_status eq Booked
+action get_back_company needs cmt_way eq Paid
+action get_back_company can go without pay_bnk_fk
+action get_back_company can go without pay_got
+action get_back_company chooses pay_bnk_fk from {"First":true}
 action give_discount needs inv_status eq Open
 action give_discount needs inv_early_left not 0
 action give_notice needs emp_status eq Active
@@ -9299,6 +9306,11 @@ action pause_invoices needs rin_status eq Active
 action pay_advance needs adv_status eq Approved
 action pay_advance can go without pay_bnk_fk
 action pay_advance chooses pay_bnk_fk from {"First":true}
+action pay_back_company needs cmt_status eq Booked
+action pay_back_company needs cmt_way eq Received
+action pay_back_company can go without pay_bnk_fk
+action pay_back_company can go without pay_got
+action pay_back_company chooses pay_bnk_fk from {"First":true}
 action pay_claim needs exc_status eq Booked
 action pay_claim can go without pay_bnk_fk
 action pay_claim chooses pay_bnk_fk from {"First":true}
@@ -9993,11 +10005,13 @@ state clk_status reaches Removed through "remove_clocking"
 state clk_status changes only through actions
 state clk_status starts only through a workflow
 state cmt_status goes from  to Draft
+state cmt_status goes from Booked to Paid back
 state cmt_status goes from Draft to Booked
 state cmt_status goes from Draft to Dropped
 state cmt_status can be edited in Draft
 state cmt_status reaches Booked through ["pay_to_company","receive_from_company"]
 state cmt_status reaches Dropped through "drop_company_money"
+state cmt_status reaches Paid back through ["pay_back_company","get_back_company"]
 state cmt_status changes only through actions
 state cnd_status goes from  to New
 state cnd_status goes from Interview to Offer

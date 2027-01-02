@@ -17537,7 +17537,7 @@
         ],
         "default": "USD",
         "derived": true,
-        "from": "pay_acc_fk.acc_currency, pay_sup_fk.sup_currency, pay_cmt_fk.cmt_currency"
+        "from": "pay_cmt_fk.cmt_currency, pay_acc_fk.acc_currency, pay_sup_fk.sup_currency"
       },
       {
         "name": "pay_held",
@@ -17845,7 +17845,7 @@
         "type": "number",
         "description": "What this moved on the account of the other party in the books.",
         "unit": "USD",
-        "formula": "pay_direct_home + sum(pml_home) + pay_advance_home",
+        "formula": "pay_direct_home + sum(pml_home) + pay_advance_home + pay_first_home",
         "minimum": 0,
         "quiet": true
       },
@@ -17890,7 +17890,54 @@
         "label": "Money between companies",
         "type": "integer",
         "description": "Loan or capital that was paid or came in.",
-        "optional": true
+        "optional": true,
+        "agrees": {
+          "pay_currency": "cmt_currency"
+        }
+      },
+      {
+        "name": "pay_cmt_way",
+        "label": "Way of the loan or capital",
+        "type": "string",
+        "description": "Whether this company gave it or got it.",
+        "enum": [
+          "Paid",
+          "Received"
+        ],
+        "from": "pay_cmt_fk.cmt_way",
+        "derived": true,
+        "optional": true,
+        "quiet": true
+      },
+      {
+        "name": "pay_back",
+        "label": "Paid back",
+        "type": "number",
+        "description": "Part of a loan or of capital that this pays back.",
+        "minimum": 0,
+        "currencyField": "pay_currency",
+        "formula": "pay_amount * (is(pay_cmt_way, Paid) * is(pay_direction, Received) + is(pay_cmt_way, Received) * is(pay_direction, Sent))",
+        "quiet": true
+      },
+      {
+        "name": "pay_back_home",
+        "label": "Paid back, in the books",
+        "type": "number",
+        "description": "What it was worth when the money first moved.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pay_direct_home * (is(pay_cmt_way, Paid) * is(pay_direction, Received) + is(pay_cmt_way, Received) * is(pay_direction, Sent))",
+        "quiet": true
+      },
+      {
+        "name": "pay_first_home",
+        "label": "Given or received, in the books",
+        "type": "number",
+        "description": "Value of a loan or of capital on the day it moved.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "pay_home * (is(pay_cmt_way, Paid) * is(pay_direction, Sent) + is(pay_cmt_way, Received) * is(pay_direction, Received))",
+        "quiet": true
       }
     ]
   },
@@ -50677,9 +50724,7 @@
         "description": "What the money is. Interest and costs go on an invoice.",
         "enum": [
           "Loan",
-          "Repayment",
-          "Capital",
-          "Capital back"
+          "Capital"
         ],
         "default": "Loan"
       },
@@ -50703,6 +50748,7 @@
         "enum": [
           "Draft",
           "Booked",
+          "Paid back",
           "Dropped"
         ],
         "default": "Draft",
@@ -50742,6 +50788,26 @@
         "minimum": 0.01
       },
       {
+        "name": "cmt_open",
+        "label": "Still open",
+        "type": "number",
+        "description": "Amount less what was paid back.",
+        "minimum": 0,
+        "formula": "(cmt_amount - sum(pay_back)) * (1 - is(cmt_status, Draft)) * (1 - is(cmt_status, Dropped))",
+        "currencyField": "cmt_currency",
+        "home": "cmt_open_home"
+      },
+      {
+        "name": "cmt_open_home",
+        "label": "Open, in the books",
+        "type": "number",
+        "description": "What is open at the exchange rate of the day on which the money moved.",
+        "unit": "USD",
+        "minimum": 0,
+        "formula": "sum(pay_first_home) - sum(pay_back_home)",
+        "quiet": true
+      },
+      {
         "name": "cmt_currency",
         "label": "Currency",
         "type": "string",
@@ -50775,7 +50841,6 @@
           "AED"
         ],
         "default": "USD",
-        "derived": true,
         "from": "cmt_acc_fk.acc_currency"
       },
       {
@@ -50784,7 +50849,7 @@
         "type": "integer",
         "description": "Where it is booked against the bank.",
         "quiet": true,
-        "formula": "is(cmt_way, Paid) * (is(cmt_kind, Loan) * 1160 + is(cmt_kind, Repayment) * 2060 + is(cmt_kind, Capital) * 1170 + is(cmt_kind, Capital back) * 3010) + is(cmt_way, Received) * (is(cmt_kind, Loan) * 2060 + is(cmt_kind, Repayment) * 1160 + is(cmt_kind, Capital) * 3010 + is(cmt_kind, Capital back) * 1170)"
+        "formula": "is(cmt_way, Paid) * (is(cmt_kind, Loan) * 1160 + is(cmt_kind, Capital) * 1170) + is(cmt_way, Received) * (is(cmt_kind, Loan) * 2060 + is(cmt_kind, Capital) * 3010)"
       }
     ]
   },

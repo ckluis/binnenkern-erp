@@ -3369,6 +3369,38 @@
             "0"
           ]
         }
+      ],
+      "inside_back": [
+        {
+          "Field": "pay_cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Sent"
+          ]
+        }
+      ],
+      "inside_got_back": [
+        {
+          "Field": "pay_cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        },
+        {
+          "Field": "pay_direction",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
       ]
     },
     "products": {
@@ -14860,8 +14892,7 @@
           "Field": "cmt_kind",
           "Op": "eq",
           "Values": [
-            "Loan",
-            "Repayment"
+            "Loan"
           ]
         }
       ],
@@ -14870,8 +14901,64 @@
           "Field": "cmt_kind",
           "Op": "eq",
           "Values": [
-            "Capital",
-            "Capital back"
+            "Capital"
+          ]
+        }
+      ],
+      "to_pay_back": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Received"
+          ]
+        }
+      ],
+      "to_get_back": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "cmt_way",
+          "Op": "eq",
+          "Values": [
+            "Paid"
+          ]
+        }
+      ],
+      "settled": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
+          ]
+        },
+        {
+          "Field": "cmt_open",
+          "Op": "eq",
+          "Values": [
+            "0"
+          ]
+        }
+      ],
+      "open": [
+        {
+          "Field": "cmt_status",
+          "Op": "eq",
+          "Values": [
+            "Booked"
           ]
         }
       ]
@@ -33299,6 +33386,76 @@
       "Set": {
         "cmt_status": "Dropped"
       }
+    },
+    "pay_back_company": {
+      "Label": "Pay back",
+      "Description": "Record that all of it or a part went back to the other company. It is booked there too. No funds move.",
+      "Resource": "company_money",
+      "Scope": "to_pay_back",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk",
+        "pay_got"
+      ],
+      "Suggest": {
+        "pay_amount": "$cmt_open"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_cmt_fk": "$cmt_id",
+          "pay_direction": "Sent",
+          "pay_status": "Posted",
+          "pay_due": "$cmt_open",
+          "pay_due_home": "$cmt_open_home"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk",
+        "pay_got"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
+    },
+    "get_back_company": {
+      "Label": "Record what came back",
+      "Description": "Record that the other company paid all of it or a part back. It is booked there too. No funds move.",
+      "Resource": "company_money",
+      "Scope": "to_get_back",
+      "Inputs": [
+        "pay_amount",
+        "pay_date",
+        "pay_reference",
+        "pay_bnk_fk",
+        "pay_got"
+      ],
+      "Suggest": {
+        "pay_amount": "$cmt_open"
+      },
+      "Creates": {
+        "Create": "payments",
+        "Values": {
+          "pay_cmt_fk": "$cmt_id",
+          "pay_direction": "Received",
+          "pay_status": "Posted",
+          "pay_due": "$cmt_open",
+          "pay_due_home": "$cmt_open_home"
+        }
+      },
+      "Optional": [
+        "pay_bnk_fk",
+        "pay_got"
+      ],
+      "Choices": {
+        "pay_bnk_fk": {
+          "First": true
+        }
+      }
     }
   },
   "Policies": {
@@ -34233,7 +34390,9 @@
         "end_online_payment",
         "pay_to_company",
         "receive_from_company",
-        "drop_company_money"
+        "drop_company_money",
+        "get_back_company",
+        "pay_back_company"
       ],
       "Reports": [
         "working_capital",
@@ -48249,6 +48408,230 @@
           }
         }
       ]
+    },
+    "pay_back_company_documents": {
+      "Resource": "company_money",
+      "On": "pay_back_company",
+      "Steps": [
+        {
+          "When": "loans",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_debit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "capital",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_debit": "$new.payments.pay_settled_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_credit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "-$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "cmt_status": "Paid back"
+          }
+        }
+      ]
+    },
+    "get_back_company_documents": {
+      "Resource": "company_money",
+      "On": "get_back_company",
+      "Steps": [
+        {
+          "When": "loans",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_credit": "$new.payments.pay_settled_home",
+                  "jln_currency": "$new.payments.pay_currency",
+                  "jln_foreign": "-$new.payments.pay_amount"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "capital",
+          "Create": {
+            "Create": "postings",
+            "Values": {
+              "jrn_status": "Posted",
+              "jrn_date": "$new.payments.pay_date",
+              "jrn_name": "$cmt_name",
+              "jrn_cmt_fk": "$cmt_id",
+              "jrn_pay_fk": "$new.payments"
+            },
+            "Lines": [
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": "$new.payments.pay_lac_fk",
+                  "jln_debit": "$new.payments.pay_home",
+                  "jln_currency": "$new.payments.pay_held",
+                  "jln_foreign": "$new.payments.pay_banked"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": "$cmt_account",
+                  "jln_credit": "$new.payments.pay_settled_home"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_credit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_credit": "$new.payments.pay_up"
+                }
+              },
+              {
+                "Into": "posting_lines",
+                "Nonzero": "jln_debit",
+                "Values": {
+                  "jln_lac_fk": 7100,
+                  "jln_debit": "$new.payments.pay_down"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "When": "settled",
+          "Set": {
+            "cmt_status": "Paid back"
+          }
+        }
+      ]
     }
   },
   "Notices": [
@@ -57287,7 +57670,8 @@
         "cmt_kind",
         "cmt_date",
         "cmt_status",
-        "cmt_amount"
+        "cmt_amount",
+        "cmt_open"
       ],
       "Columns": [
         "cmt_name",
@@ -57295,11 +57679,14 @@
         "cmt_acc_fk",
         "cmt_way",
         "cmt_date",
-        "cmt_amount"
+        "cmt_amount",
+        "cmt_open"
       ],
       "Actions": [
         "pay_to_company",
         "receive_from_company",
+        "pay_back_company",
+        "get_back_company",
         "drop_company_money"
       ]
     },
@@ -60268,6 +60655,9 @@
         "Draft": [
           "Booked",
           "Dropped"
+        ],
+        "Booked": [
+          "Paid back"
         ]
       },
       "Via": {
@@ -60277,6 +60667,10 @@
         ],
         "Dropped": [
           "drop_company_money"
+        ],
+        "Paid back": [
+          "pay_back_company",
+          "get_back_company"
         ]
       },
       "ActionOnly": true,
@@ -60973,22 +61367,26 @@
       {
         "lac_id": 1160,
         "lac_name": "Lent to our companies",
-        "lac_type": "Asset"
+        "lac_type": "Asset",
+        "lac_flow": "Investments"
       },
       {
         "lac_id": 1170,
         "lac_name": "Shares in our companies",
-        "lac_type": "Asset"
+        "lac_type": "Asset",
+        "lac_flow": "Investments"
       },
       {
         "lac_id": 2060,
         "lac_name": "Borrowed from our companies",
-        "lac_type": "Liability"
+        "lac_type": "Liability",
+        "lac_flow": "Financing"
       },
       {
         "lac_id": 3010,
         "lac_name": "Capital from our companies",
-        "lac_type": "Equity"
+        "lac_type": "Equity",
+        "lac_flow": "Financing"
       }
     ],
     "tax_codes": [
@@ -62343,9 +62741,42 @@
               "cmt_way": "Received",
               "cmt_acc_fk": "$partner",
               "cmt_date": "$cmt_date",
-              "cmt_amount": "$cmt_amount"
+              "cmt_amount": "$cmt_amount",
+              "cmt_currency": "$cmt_currency"
             }
           }
+        },
+        "loan_paid_back": {
+          "Label": "Paid back",
+          "Resource": "payments",
+          "When": "inside_back",
+          "With": "$pay_cmt_fk.cmt_acc_fk",
+          "Do": [
+            "get_back_company"
+          ],
+          "Of": "$pay_cmt_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
+        },
+        "loan_got_back": {
+          "Label": "Paid back",
+          "Resource": "payments",
+          "When": "inside_got_back",
+          "With": "$pay_cmt_fk.cmt_acc_fk",
+          "Do": [
+            "pay_back_company"
+          ],
+          "Of": "$pay_cmt_fk",
+          "Inputs": {
+            "pay_date": "$pay_date",
+            "pay_reference": "$pay_reference",
+            "pay_amount": "$pay_amount"
+          },
+          "Day": "pay_date"
         }
       },
       "Through": {
