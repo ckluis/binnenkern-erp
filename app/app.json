@@ -17793,13 +17793,17 @@
         "task depends on",
         "starts after",
         "critical path",
-        "gantt"
+        "gantt",
+        "lag between tasks",
+        "days between tasks",
+        "waiting time"
       ],
-      "Answer": "Set Starts after on a task. If the first one is moved later, the next ones move along and keep their length, without weekends. Moving it earlier leaves them where they are.",
+      "Answer": "Set Starts after on a task. If the first one is moved later, the next ones move along and keep their length, without weekends. Moving it earlier leaves them where they are. With Days in between, that many working days pass first, such as paint that dries. A task that is done holds up nothing any more.",
       "Link": "/tasks?mode=plan",
       "Fields": [
         "tsk_tsk_after_fk",
-        "tsk_start"
+        "tsk_start",
+        "tsk_gap"
       ]
     },
     {
@@ -68229,6 +68233,7 @@
       "Start": "tsk_start",
       "End": "tsk_dueDate",
       "After": "tsk_tsk_after_fk",
+      "Gap": "tsk_gap",
       "Ties": true,
       "Whole": "tsk_prj_fk",
       "First": {
@@ -70255,6 +70260,7 @@
       "Kind": "tre_kind",
       "Blocked": "tsk_blocked",
       "Done": "tsk_done",
+      "Gap": "tre_gap",
       "Kinds": [
         {
           "Name": "Blocks",

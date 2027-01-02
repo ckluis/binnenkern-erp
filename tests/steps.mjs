@@ -442,7 +442,9 @@ export const steps=(site,headers,colleague)=>{
    await page.getByRole('link',{name:'Critical path'}).click();await page.locator('.plan.chain .critical [data-bar]').first().waitFor()
    await page.getByText('later than the first plan').first().waitFor()
    await page.getByRole('button',{name:'First plan'}).click();await page.getByRole('button',{name:'Keep the dates of today'}).click();await page.getByText('As in the first plan').waitFor()
-   await page.goto(site+'/app/tasks/224');await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).click();await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).waitFor({state:'detached'})
+   await page.goto(site+'/app/tasks/224');const gap=page.getByLabel('Days in between: Blocked by Prepare the floor');await gap.fill('3');await page.locator('.tiegap').getByRole('button',{name:'Save'}).click()
+   await page.getByText('Changed the days between this and TSK-222 to 3').first().waitFor();if(await gap.inputValue()!=='3')throw new Error('the days are '+await gap.inputValue())
+   await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).click();await page.getByRole('button',{name:'Remove: Blocked by Prepare the floor'}).waitFor({state:'detached'})
   },
   async 'find who changed a field, in all lists'(page){
    await page.goto(site+'/app/changes');await page.getByRole('heading',{name:'Changes',exact:true}).waitFor()
