@@ -9326,6 +9326,7 @@ action pay_sale chooses tsl_shf_fk from {"Scope":"open","Match":{"shf_til_fk":"$
 action pay_to_company needs cmt_status eq Draft
 action pay_to_company needs cmt_way eq Paid
 action pay_to_company can go without pay_bnk_fk
+action pay_to_company can go without pay_got
 action pay_to_company chooses pay_bnk_fk from {"First":true}
 action pick_order needs sor_status eq Released
 action pick_order needs sor_answer not Declined
@@ -9369,6 +9370,7 @@ action recall_receipt can go without rca_through
 action receive_from_company needs cmt_status eq Draft
 action receive_from_company needs cmt_way eq Received
 action receive_from_company can go without pay_bnk_fk
+action receive_from_company can go without pay_got
 action receive_from_company chooses pay_bnk_fk from {"First":true}
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0

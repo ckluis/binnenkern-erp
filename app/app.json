@@ -33324,7 +33324,8 @@
       "Inputs": [
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Creates": {
         "Create": "payments",
@@ -33336,7 +33337,8 @@
         }
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
@@ -33346,36 +33348,35 @@
     },
     "receive_from_company": {
       "Label": "Record receipt",
-      "Description": "Record that the money came in on the bank. No funds move.",
+      "Description": "Record that the money came in on the bank. Costs of the bank go on a journal entry. No funds move.",
       "Resource": "company_money",
       "Scope": "to_receive",
       "Set": {
         "cmt_status": "Booked"
       },
       "Inputs": [
-        "pay_amount",
         "pay_date",
         "pay_reference",
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Creates": {
         "Create": "payments",
         "Values": {
           "pay_cmt_fk": "$cmt_id",
           "pay_direction": "Received",
-          "pay_status": "Posted"
+          "pay_status": "Posted",
+          "pay_amount": "$cmt_amount"
         }
       },
       "Optional": [
-        "pay_bnk_fk"
+        "pay_bnk_fk",
+        "pay_got"
       ],
       "Choices": {
         "pay_bnk_fk": {
           "First": true
         }
-      },
-      "Suggest": {
-        "pay_amount": "$cmt_amount"
       }
     },
     "drop_company_money": {
