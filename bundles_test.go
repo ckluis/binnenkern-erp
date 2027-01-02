@@ -81,7 +81,7 @@ func TestBundles(t *testing.T) {
 	extra := a.get(fmt.Sprintf("/print/quotes/%d", a.add("quotes", `{"quo_name":"Extra","quo_acc_fk":3,"quote_lines":[{"qul_bnd_fk":1},{"qul_bnd_fk":1,"qul_prd_fk":3,"qul_quantity":2}]}`)))
 	has(t, extra, `<td class="num">1</td><td class="num">$1,199.00</td>`, `<td class="num">$400.00</td>`)
 	over := a.get(fmt.Sprintf("/print/quotes/%d", a.add("quotes", `{"quo_name":"Over","quo_acc_fk":3,"quote_lines":[{"qul_bnd_fk":1,"qul_prd_fk":8,"qul_quantity":3},{"qul_bnd_fk":1,"qul_prd_fk":9,"qul_quantity":2}]}`)))
-	has(t, over, `<tr class="set"><td>`+tablet+`</td><td class="num">2</td><td></td>`, "$1,120.00")
+	has(t, over, `<tr class="set"><td>`+tablet+`</td><td class="num">2</td><td class="num"></td>`, "$1,120.00")
 
 	// A line whose product somebody took out again is no second bundle.
 	got = lines("quotes", "quote_lines", quote)
