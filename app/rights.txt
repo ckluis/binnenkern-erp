@@ -1609,6 +1609,7 @@ role finance opens clock
 role finance opens clockings
 role finance opens companies
 role finance opens company
+role finance opens company_money
 role finance opens conversations
 role finance opens counts
 role finance opens coupons
@@ -1718,6 +1719,7 @@ role finance opens shift_swaps
 role finance opens shifts
 role finance opens spending
 role finance opens splits
+role finance opens stakes
 role finance opens stock
 role finance opens subcontracting
 role finance opens subscription_usage
@@ -2137,6 +2139,12 @@ role finance reads training_people owned by tpe_usr_lead_fk, near by tpe_emp_fk 
 role finance reads certificates near by crt_emp_fk to team
 role finance reads customer_goods
 role finance reads customer_goods_lines with customer_goods
+role finance reads company_money
+role finance creates company_money
+role finance changes company_money
+role finance reads stakes
+role finance creates stakes
+role finance changes stakes
 role finance runs accept_swap
 role finance runs accept_swap only as a member
 role finance runs accept_training
@@ -2214,6 +2222,7 @@ role finance runs decline_training
 role finance runs decline_training only as its tpe_usr_fk
 role finance runs decline_work
 role finance runs decline_work only as a member
+role finance runs drop_company_money
 role finance runs drop_goal
 role finance runs end_bills
 role finance runs end_cycle
@@ -2274,6 +2283,7 @@ role finance runs pause_invoices
 role finance runs pay_advance
 role finance runs pay_claim
 role finance runs pay_run
+role finance runs pay_to_company
 role finance runs plan_interview
 role finance runs post_bill
 role finance runs post_invoice
@@ -2282,6 +2292,7 @@ role finance runs publish_shift
 role finance runs publish_shift only as its wsh_usr_lead_fk
 role finance runs raise_prices
 role finance runs reach_goal
+role finance runs receive_from_company
 role finance runs receive_line
 role finance runs recount_asset
 role finance runs recur_bill
@@ -9048,6 +9059,7 @@ action deliver_order needs sor_waiting eq 0
 action deliver_order can go without dlv_carrier
 action deliver_order can go without dlv_tracking
 action drop_cash needs shf_status eq Open
+action drop_company_money needs cmt_status eq Draft
 action drop_goal needs gol_status eq Open
 action drop_lead needs led_status eq New Contacted Qualified
 action drop_lead can go without led_remark
@@ -9299,6 +9311,10 @@ action pay_sale needs tsl_status eq Parked
 action pay_sale needs tsl_due eq 0
 action pay_sale needs tsl_units not 0
 action pay_sale chooses tsl_shf_fk from {"Scope":"open","Match":{"shf_til_fk":"$tsl_til_fk"},"First":true}
+action pay_to_company needs cmt_status eq Draft
+action pay_to_company needs cmt_way eq Paid
+action pay_to_company can go without pay_bnk_fk
+action pay_to_company chooses pay_bnk_fk from {"First":true}
 action pick_order needs sor_status eq Released
 action pick_order needs sor_answer not Declined
 action pick_order needs sor_to_pick not 0
@@ -9338,6 +9354,10 @@ action recall_lot needs lot_open eq false
 action recall_lot can go without rca_through
 action recall_receipt needs rcp_goods not 0
 action recall_receipt can go without rca_through
+action receive_from_company needs cmt_status eq Draft
+action receive_from_company needs cmt_way eq Received
+action receive_from_company can go without pay_bnk_fk
+action receive_from_company chooses pay_bnk_fk from {"First":true}
 action receive_line needs bkl_status eq Open
 action receive_line needs bkl_in not 0
 action receive_purchase needs pur_status eq Approved
@@ -9533,6 +9553,7 @@ action reverse_entry needs jrn_pyr_fk missing
 action reverse_entry needs jrn_rvl_fk missing
 action reverse_entry needs jrn_dpu_fk missing
 action reverse_entry needs jrn_dsc_fk missing
+action reverse_entry needs jrn_cmt_fk missing
 action revise_bom needs bom_status eq Active Retired
 action revise_quote needs quo_status eq Sent Declined
 action scrap_asset needs ast_status eq In use
@@ -9971,6 +9992,13 @@ state clk_status reaches Done through ["clock_out","correct_clocking"]
 state clk_status reaches Removed through "remove_clocking"
 state clk_status changes only through actions
 state clk_status starts only through a workflow
+state cmt_status goes from  to Draft
+state cmt_status goes from Draft to Booked
+state cmt_status goes from Draft to Dropped
+state cmt_status can be edited in Draft
+state cmt_status reaches Booked through ["pay_to_company","receive_from_company"]
+state cmt_status reaches Dropped through "drop_company_money"
+state cmt_status changes only through actions
 state cnd_status goes from  to New
 state cnd_status goes from Interview to Offer
 state cnd_status goes from Interview to Turned down

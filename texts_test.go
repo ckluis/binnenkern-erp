@@ -52,7 +52,7 @@ func TestOwnTexts(t *testing.T) {
 	save("de", "Accounts", "Kunden")
 	without(t, as("kurt", "/accounts"), "Kunden")
 	send(200, map[string]string{"op": "on", "language": "de"})
-	has(t, as("kurt", "/accounts"), "Kunden", "Contacts")
+	has(t, as("kurt", "/accounts"), "Kunden", "Messages")
 
 	a.do("POST", "/api/own-lists", `{"op":"add","name":"Vehicles","one":"Vehicle","icon":"stock","place":"Projects","roles":{"sales":"write"}}`, 200)
 	a.do("POST", "/api/own-fields", `{"op":"add","resource":"accounts","kind":"text","label":"House mark","listed":true}`, 200)

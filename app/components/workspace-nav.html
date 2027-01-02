@@ -183,6 +183,8 @@
 {{if may "open" "own_statements"}}<a href="/own_statements">{{template "icon-reports"}}Own statements</a>{{end}}
 {{if and $offices (may "open" "companies")}}<a href="/companies">{{template "icon-accounts"}}All companies</a>{{end}}
 {{if and $offices (may "open" "dealings")}}<a href="/dealings">{{template "icon-repeat"}}Between companies<b data-region="dealings" title="To decide">{{with tally "dealings" "to_decide"}}{{.}}{{end}}</b></a>{{end}}
+{{if and $offices (may "open" "company_money")}}<a href="/company_money">{{template "icon-credit"}}Loans and capital<b data-region="company_money" title="To book">{{with tally "company_money" "to_receive"}}{{.}}{{end}}</b></a>{{end}}
+{{if and $offices (may "open" "stakes")}}<a href="/stakes">{{template "icon-accounts"}}Owners of companies</a>{{end}}
 {{if may "open" "cash"}}<a href="/cash">{{template "icon-pay"}}Expected cash</a>{{end}}
 {{if may "open" "budgets"}}<a href="/budgets?scope=active">{{template "icon-credit"}}Budgets</a>{{end}}
 {{if may "open" "centers"}}<a href="/centers">{{template "icon-list"}}Cost centers</a>{{end}}

@@ -38,6 +38,8 @@ func TestMoneyBetweenCompanies(t *testing.T) {
 	loan := send(a, customer, "Loan", 5000)
 	a.holds("company_money", loan, map[string]any{"cmt_status": "Booked", "cmt_way": "Paid", "cmt_company": "harbor", "cmt_date": "2026-12-10"})
 	is(a, 1160, 5000)
+	// What is booked stays as it is.
+	a.do("PATCH", fmt.Sprintf("/api/company_money/%d", loan), `{"cmt_version":`+a.version("company_money", loan, "cmt")+`,"cmt_amount":7}`, 422)
 	page := a.get("/companies?view=balance&period=2026-12")
 	has(t, page, "Lent to our companies")
 	// The other side has a draft, and can only say that the money came in.
@@ -78,6 +80,13 @@ func TestMoneyBetweenCompanies(t *testing.T) {
 	a.holds("company_money", dropped, map[string]any{"cmt_status": "Dropped"})
 	// A fifth of the other company belongs to somebody else.
 	a.add("stakes", `{"stk_name":"Sold a part","stk_company":"harbor","stk_share":80,"stk_from":"2026-12-01"}`)
+	page = a.get("/companies?view=balance&period=2026-12")
+	has(t, page, "Loans and capital between them", "Both agree", "Only one of them has booked it", "Of the equity, for other owners", "20% of Harbor")
+	has(t, a.get("/companies?period=2026-12"), "Of the result, for other owners", "Of the result, for the group")
+	has(t, a.get("/company_money"), "New loan or capital", "For the shop")
+	has(t, a.get(fmt.Sprintf("/company_money/%d", loan)), "Loan to Harbor", "Payment", "Journal")
+	has(t, a.get("/stakes"), "Owners of companies", "Harbor", "80%")
+	has(t, a.get("/create?resource=stakes"), `<option value="harbor"`)
 	a.do("POST", "/api/stakes", `{"stk_name":"Too much","stk_company":"harbor","stk_share":120}`, 422)
 
 	// These entries belong to a document, and are no payments of a customer.

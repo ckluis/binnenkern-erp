@@ -64,7 +64,7 @@ func TestDutch(t *testing.T) {
 
 	has(t, a.get("/home"), `lang="nl"`, "Rapporten", "Hallo Alex")
 	work := a.get("/works/1")
-	has(t, work, "Uren", "8,8", "Nodig")
+	has(t, work, "Uren", "8,8", "Materialen")
 	without(t, work, ">8.8", ">Hours<")
 	has(t, a.get("/timesheet"), "Uren opslaan")
 	has(t, a.get("/calendar?view=month"), "december 2026")
