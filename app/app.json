@@ -20745,7 +20745,7 @@
         "tiered discount",
         "volume discount",
         "steps of a discount",
-        "quantity discount"
+        "graduated discount"
       ],
       "Answer": "Open a promotion and add steps, such as 5% from 10 units, 10% from 25 and 15% from 100. The last step that is reached counts for everything the promotion is about. A quotation or order in draft says how much is missing for the next one.",
       "Link": "/promotions",
@@ -38703,7 +38703,8 @@
                   "sol_pun_fk": "$qul_pun_fk",
                   "sol_deal": "$qul_deal",
                   "sol_prm_fk": "$qul_prm_fk",
-                  "sol_bnd_fk": "$qul_bnd_fk"
+                  "sol_bnd_fk": "$qul_bnd_fk",
+                  "sol_bundle_terms": "$qul_bundle_terms"
                 }
               }
             ]
@@ -40071,7 +40072,8 @@
               "sol_deal": "$sll_sol_fk.sol_deal",
               "sol_quantity": "$sll_part",
               "sol_whs_own_fk": "$sll_whs_fk",
-              "sol_bnd_fk": "$sll_sol_fk.sol_bnd_fk"
+              "sol_bnd_fk": "$sll_sol_fk.sol_bnd_fk",
+              "sol_bundle_terms": "$sll_sol_fk.sol_bundle_terms"
             }
           }
         }
@@ -71088,7 +71090,8 @@
         "Party": "quo_acc_fk",
         "Bundle": "qul_bnd_fk",
         "Item": "qul_prd_fk",
-        "Unit": "qul_pun_fk"
+        "Unit": "qul_pun_fk",
+        "Terms": "qul_bundle_terms"
       },
       "order_lines": {
         "Link": "sol_prm_fk",
@@ -71119,7 +71122,8 @@
         "Counts": "counted",
         "Bundle": "sol_bnd_fk",
         "Item": "sol_prd_fk",
-        "Unit": "sol_pun_fk"
+        "Unit": "sol_pun_fk",
+        "Terms": "sol_bundle_terms"
       },
       "sale_lines": {
         "Link": "tsn_prm_fk",
@@ -71165,7 +71169,8 @@
         "invoice_lines": {
           "Bundle": "ivl_dll_fk.dll_sol_fk.sol_bnd_fk",
           "Item": "ivl_dll_fk.dll_prd_fk",
-          "Units": "ivl_dll_fk.dll_units"
+          "Units": "ivl_dll_fk.dll_units",
+          "Terms": "ivl_dll_fk.dll_sol_fk.sol_bundle_terms"
         }
       }
     }

@@ -4605,6 +4605,14 @@
         "from": "qul_bnd_fk.bnd_name"
       },
       {
+        "name": "qul_bundle_terms",
+        "label": "Bundle as agreed",
+        "type": "string",
+        "description": "What the bundle was when it came on this document. Somebody who changes the bundle later does not change it here.",
+        "optional": true,
+        "derived": true
+      },
+      {
         "name": "qul_prm_fk",
         "label": "Promotion used",
         "type": "integer",
@@ -5941,6 +5949,14 @@
         "optional": true,
         "derived": true,
         "from": "sol_bnd_fk.bnd_name"
+      },
+      {
+        "name": "sol_bundle_terms",
+        "label": "Bundle as agreed",
+        "type": "string",
+        "description": "What the bundle was when it came on this document. Somebody who changes the bundle later does not change it here.",
+        "optional": true,
+        "derived": true
       },
       {
         "name": "sol_prm_fk",
@@ -41307,7 +41323,7 @@
         "label": "Price of one",
         "type": "number",
         "description": "What everything that always comes with it costs together, before tax and in the currency of the books. Leave it empty to take a percentage off.",
-        "minimum": 0,
+        "minimum": 0.01,
         "optional": true,
         "unit": "USD"
       },

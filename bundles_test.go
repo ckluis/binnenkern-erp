@@ -60,6 +60,37 @@ func TestBundles(t *testing.T) {
 		t.Error("a packing slip lists a bundle")
 	}
 
+	// Documents keep what the bundle was when it came there.
+	change := func(id int, more string, status int) string {
+		t.Helper()
+		return a.do("PATCH", fmt.Sprintf("/api/bundles/%d", id), fmt.Sprintf(`{"bnd_version":%v,%s`, a.row("bundles", id)["bnd_version"], more), status)
+	}
+	draft := a.add("orders", `{"sor_name":"Kept","sor_acc_fk":3,"order_lines":[{"sol_bnd_fk":2}]}`)
+	change(1, `"bnd_name":"Something else","bnd_price":9,"bundle_lines":[{"bnl_prd_fk":8,"bnl_quantity":2},{"bnl_prd_fk":9,"bnl_quantity":2}]}`, 200)
+	paper(fmt.Sprintf("/print/orders/%d", order))
+	paper(fmt.Sprintf("/print/invoices/%d", a.last("invoices", "inv")))
+	change(2, `"bnd_percent":50}`, 200)
+	l := lines("orders", "order_lines", draft)
+	a.do("PATCH", fmt.Sprintf("/api/orders/%d", draft), fmt.Sprintf(`{"sor_version":%v,"order_lines":[{"sol_id":%v},{"sol_id":%v},{"sol_id":%v},{"sol_prd_fk":3}]}`, a.row("orders", draft)["sor_version"], l[0]["sol_id"], l[1]["sol_id"], l[2]["sol_id"]), 200)
+	a.holds("orders", draft, map[string]any{"sor_subtotal": 2137.5 + 200})
+	change(2, `"bnd_percent":10}`, 200)
+	has(t, change(2, `"bnd_price":0}`, 422), "0.01")
+
+	// An extra part and what is left over have a price of their own on paper.
+	change(1, `"bnd_active":true,"bnd_name":"Tablet for a vehicle","bnd_price":1199,"bundle_lines":[{"bnl_prd_fk":8},{"bnl_prd_fk":9},{"bnl_prd_fk":3,"bnl_optional":true}]}`, 200)
+	extra := a.get(fmt.Sprintf("/print/quotes/%d", a.add("quotes", `{"quo_name":"Extra","quo_acc_fk":3,"quote_lines":[{"qul_bnd_fk":1},{"qul_bnd_fk":1,"qul_prd_fk":3,"qul_quantity":2}]}`)))
+	has(t, extra, `<td class="num">1</td><td class="num">$1,199.00</td>`, `<td class="num">$400.00</td>`)
+	over := a.get(fmt.Sprintf("/print/quotes/%d", a.add("quotes", `{"quo_name":"Over","quo_acc_fk":3,"quote_lines":[{"qul_bnd_fk":1,"qul_prd_fk":8,"qul_quantity":3},{"qul_bnd_fk":1,"qul_prd_fk":9,"qul_quantity":2}]}`)))
+	has(t, over, `<tr class="set"><td>`+tablet+`</td><td class="num">2</td><td></td>`, "$1,120.00")
+
+	// A line whose product somebody took out again is no second bundle.
+	got = lines("quotes", "quote_lines", quote)
+	form := "quo_name=Form&quo_acc_fk=3&quote_lines=&quote_lines%5B0%5D%5Bqul_bnd_fk%5D=1&quote_lines%5B0%5D%5Bqul_prd_fk%5D=8&quote_lines%5B0%5D%5Bqul_quantity%5D=1&quote_lines%5B1%5D%5Bqul_bnd_fk%5D=1&quote_lines%5B1%5D%5Bqul_prd_fk%5D=&quote_lines%5B1%5D%5Bqul_quantity%5D="
+	a.do("POST", "/actions/quotes", form, 303)
+	if got = lines("quotes", "quote_lines", a.last("quotes", "quo")); len(got) != 1 {
+		t.Error("the form made", got)
+	}
+
 	// A bundle with a box in it and a percentage, and an extra part at that rate.
 	id := a.add("orders", `{"sor_name":"Cold","sor_acc_fk":3,"order_lines":[{"sol_bnd_fk":2},{"sol_bnd_fk":2,"sol_prd_fk":3,"sol_quantity":4}]}`)
 	got = lines("orders", "order_lines", id)
@@ -75,7 +106,7 @@ func TestBundles(t *testing.T) {
 	as("sales")
 	has(t, a.get("/bundles"), tablet)
 	has(t, a.get("/bundles/1?take=1"), `data-fill="8"`, `data-each="1"`, "data-with")
-	a.do("PATCH", "/api/bundles/2", `{"bnd_version":1,"bnd_percent":50}`, 403)
+	change(2, `"bnd_percent":50}`, 403)
 	as("finance")
 	has(t, a.do("POST", "/api/bundles", `{"bnd_name":"Nothing","bundle_lines":[{"bnl_prd_fk":8,"bnl_optional":true}]}`, 422), "always comes with it")
 	a.add("bundles", `{"bnd_name":"Two docks","bnd_price":300,"bundle_lines":[{"bnl_prd_fk":9,"bnl_quantity":2}]}`)
